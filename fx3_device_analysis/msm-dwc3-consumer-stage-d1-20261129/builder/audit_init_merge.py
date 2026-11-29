@@ -58,7 +58,7 @@ def main() -> int:
             merged.replace('/*loadrep("/modules/arm_smmu.ko");*/', "")
         ),
         "single_capture_label": merged.count("\nscm_capture_and_handoff:") == 1,
-        "d1_phase_banner": "phase=msm-dwc3-consumer-d1" in merged,
+        "d1c_phase_banner": "phase=msm-dwc3-consumer-d1c" in merged,
     }
 
     # Line-level diff against Stage-A: classify every changed hunk.
