@@ -37,3 +37,25 @@ Codex Astra requires explicit approval.
 ## Reporting
 Report changes, tests, risks, delegated models,
 and actual usage when available.
+
+## Version Control Discipline
+
+The workspace `/home/bruce/kernel_build` is a git repository
+(remote: `git@github.com:toraidl/oneplus11_a16_kernel.git`, branch `master`).
+It tracks text evidence only; large binaries are excluded via `.gitignore`
+and remain hash-pinned in SHA256SUMS/diagnostic manifests.
+
+- **Every major update is committed atomically.** One PROGRESS.md entry,
+  one device-run record, one completed offline delivery or one review
+  decision = one commit. Do not batch unrelated events.
+- A commit includes: the report/summary, its supporting text evidence
+  (manifests, validator JSON, logs, builder scripts, patches) and the
+  PROGRESS.md entry — nothing else.
+- Commit promptly after the milestone is recorded; do not leave completed
+  milestones uncommitted while starting new work.
+- Do not commit in-flight/incomplete work. If a stage is interrupted,
+  say so in the commit message rather than pretending completion.
+- Never commit device secrets, credentials, or partition images.
+  Large binaries stay out of git; verify `.gitignore` before adding
+  new artifact types.
+- Push to origin after each atomic commit unless the user says otherwise.
