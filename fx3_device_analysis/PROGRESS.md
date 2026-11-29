@@ -5188,3 +5188,8 @@ D1-D achieved the first real usb30_prim_gdsc consumer vote. Breadcrumb run D1-C2
 ## SMMU_PRESTATE_D0DIAG_20261129
 
 D0-diag (image 7c7f2e2a, no arm_smmu, no dwc3) read the MMNOC TBU GDSC state before any SMMU load: all four are state=disabled num_users=0 (hlos1_vote_mmnoc_mmu_tbu_hf0/hf1/sf0/sf1). gcc-sm8250 flags are VOTABLE only (no ALWAYS_ON) and gdsc-regulator has no qcom,always-on parser, so the late-unused pass closes them. This is consistent with the ID0 hang hypothesis but is a necessary-condition check, not proven root cause; the parent SMMU/TCU supply is still unknown. Next: a tiny module that holds votes on these four GDSCs before arm_smmu load, as a single-variable test. Evidence: exp-boot1/device-logs/usbfix-d0-diag-regulator-20261129/d0-diag-findings-20261129.md.
+
+
+## MSM_DWC3_D1E0_TBU_VOTE_FAILED_20261129
+
+D1-E0 (image 9bf767f1, 40 modules, DT keeps ssusb iommus with dr_mode=otg) loaded tbu-gdsc-vote.ko before arm_smmu.ko(disable_bypass=0) and did NOT load dwc3. Result: capture_ok=0, 60 s back to stock, same hang pattern as D1. The four MMNOC TBU GDSCs being held is therefore not the fix for the arm_smmu hang; the parent SMMU/TCU clock or another supply remains open. Caveat: no 5.15 log, so the vote module runtime state is unverified. Decision: stop blind GDSC/clock permutations on arm_smmu, keep it as an open item requiring breadcrumb or UART, and move the USB mainline to D2 (normal PHY init path on the D1-D bypass base). Evidence: exp-boot1/device-logs/usbfix-msm-dwc3-d1e0-20261129/d1e0-tbu-vote-result-20261129.md.

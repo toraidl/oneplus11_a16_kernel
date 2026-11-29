@@ -4,7 +4,7 @@
     "cmdline_sha256": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
     "dtb_addr": "0x1f00000",
     "dtb_matches_file": true,
-    "dtb_size": 572317,
+    "dtb_size": 572341,
     "header_size": 1660,
     "header_version": 2,
     "kernel_addr": "0x8000",
@@ -14,8 +14,8 @@
     "page_size": 4096,
     "ramdisk_addr": "0x1000000",
     "ramdisk_matches_file": true,
-    "ramdisk_size": 34450294,
-    "total_size": 76906496
+    "ramdisk_size": 35128392,
+    "total_size": 77586432
   },
   "closure": {
     "active_load_order": [
@@ -52,22 +52,22 @@
       "/modules/usbpd.ko",
       "/modules/qpnp-pdphy.ko",
       "/modules/phy-msm-ssusb-qmp.ko",
-      "/modules/phy-generic.ko",
-      "/modules/redriver.ko",
-      "/modules/eud.ko",
-      "/modules/dwc3-msm.ko",
+      "/modules/tbu-gdsc-vote.ko",
+      "/modules/arm_smmu.ko",
       "/modules/fx3kmsg.ko"
     ],
-    "arm_smmu_active_load": false,
-    "arm_smmu_forbidden": true,
-    "dwc3_active_load": true,
-    "dwc3_gdsc_only_param": true,
-    "forbidden_active": [
-      "/modules/arm_smmu.ko"
-    ],
-    "module_count": 38,
+    "arm_smmu_active_load": true,
+    "arm_smmu_disable_bypass_zero": true,
+    "dwc3_active_load": false,
+    "forbidden_active": [],
+    "module_count": 40,
     "order_errors": [],
     "peer_dependencies": {
+      "modules/arm_smmu.ko": [
+        "modules/iommu-logger.ko",
+        "modules/qcom-scm.ko",
+        "modules/qcom_iommu_util.ko"
+      ],
       "modules/clk-qcom.ko": [
         "modules/gdsc-regulator.ko"
       ],
@@ -147,10 +147,8 @@
       "/modules/iommu-logger.ko",
       "/modules/qcom_iommu_util.ko",
       "/modules/phy-msm-ssusb-qmp.ko",
-      "/modules/phy-generic.ko",
-      "/modules/redriver.ko",
-      "/modules/eud.ko",
-      "/modules/dwc3-msm.ko"
+      "/modules/arm_smmu.ko",
+      "/modules/tbu-gdsc-vote.ko"
     ],
     "result": "PASS",
     "scm_module_parameters": [
@@ -187,15 +185,13 @@
       "ssphy_no_gdsc_supply": true,
       "ssphy_no_power_domains": true,
       "ssphy_node": true,
-      "ssusb_no_iommus": true,
-      "ssusb_present": true,
       "tbu_count": 12,
       "tbu_iova_width_count": 10
     },
     "problems": [],
     "result": "PASS"
   },
-  "dtb_sha256": "44056c1710b3bcc8bf905ef60fd63dab35306d080f7e4ea4dd8f47de950ea7ec",
+  "dtb_sha256": "33e261e6895cb986a9edaceb751f7eb707c3bfde2d73e063bf57a4e547c1132d",
   "kernel_sha256": "5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4",
   "result": "PASS"
 }

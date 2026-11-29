@@ -1588,76 +1588,76 @@ void _start(void){
 			}
 		}
 	}
-	/* D1-C: controlled bypass slice.
-	 * The DT removed ssusb's iommus, so dwc3-msm no longer defers on
-	 * apps-smmu.  arm_smmu is NOT loaded.  gdsc_only=1 keeps the GDSC vote
-	 * and controller clocks but skips PHY init, core populate, gadget, UDC. */
-	loadrep("/modules/phy-generic.ko");
-	loadrep("/modules/redriver.ko");
-	loadrep("/modules/eud.ko");
-	loadrep_params("/modules/dwc3-msm.ko", "gdsc_only=1");
+	/* D1-E0: hold MMNOC TBU GDSC votes, then probe arm_smmu only.
+	 * No dwc3, no PHY, no UDC.  Single variable versus D1. */
+	loadrep("/modules/tbu-gdsc-vote.ko");
 	{
-		int retry, reg = 0, bound = 0;
-		char dline[1000];
+		int retry, shown = 0;
+		char tline[300], path[256], name[80], state[32], users[32], rline[400], nb[24];
 		int p;
-		for (retry = 0; retry < 12; retry++) {
-			reg = exists("/sys/bus/platform/drivers/msm-dwc3");
-			bound = exists("/sys/bus/platform/drivers/msm-dwc3/a600000.ssusb");
-			if (bound) break;
+		for (retry = 0; retry < 4; retry++) {
+			if (exists("/sys/module/tbu_gdsc_vote")) break;
 			nsleep(1);
 		}
-		p = addstr(dline, 0, sizeof(dline), "FX3DIAG: DWC3-PROBE driver_registered=");
-		p = addstr(dline, p, sizeof(dline), reg ? "1" : "0");
-		p = addstr(dline, p, sizeof(dline), " ssusb_driver_symlink=");
-		p = addstr(dline, p, sizeof(dline), bound ? "BOUND" : "NOT-BOUND");
-		p = addstr(dline, p, sizeof(dline), " ssusb_device=");
-		p = addstr(dline, p, sizeof(dline), exists("/sys/bus/platform/devices/a600000.ssusb") ? "1" : "0");
-		p = addstr(dline, p, sizeof(dline), " gdsc_only_param=1 udc=");
-		p = addstr(dline, p, sizeof(dline), exists("/sys/class/udc/a600000.dwc3") ? "PRESENT-UNEXPECTED" : "absent-expected");
-		p = addstr(dline, p, sizeof(dline), " wait_limit_s=12\n");
-		klog(dline);
-	}
-	{
-		int i, found = 0, sr = 0, ur = 0;
-		char base[256], path[300], name[64], state[32], users[32], gline[800], nb[24];
-		int p, q;
-		nsleep(2);
-		for (i = 0; i < 120; i++) {
-			q = addstr(path, 0, sizeof(path), "/sys/class/regulator/regulator.");
+		p = addstr(tline, 0, sizeof(tline), "FX3DIAG: TBU-VOTE module=");
+		p = addstr(tline, p, sizeof(tline), exists("/sys/module/tbu_gdsc_vote") ? "LOADED" : "MISSING");
+		p = addstr(tline, p, sizeof(tline), "\n");
+		klog(tline);
+		for (int i = 0; i < 200; i++) {
+			int q = addstr(path, 0, sizeof(path), "/sys/class/regulator/regulator.");
+			int nl = 0;
 			num2str(i, nb);
 			q = addstr(path, q, sizeof(path), nb);
 			q = addstr(path, q, sizeof(path), "/name");
-			if (read_text_value(path, name, sizeof(name)) == 1 && str_eq(name, "usb30_prim_gdsc")) {
-				found = 1;
-				break;
-			}
-		}
-		p = addstr(gline, 0, sizeof(gline), "FX3DIAG: GDSC-GATE result=");
-		if (!found) {
-			p = addstr(gline, p, sizeof(gline), "NOT-FOUND\n");
-		} else {
-			q = addstr(base, 0, sizeof(base), "/sys/class/regulator/regulator.");
+			if (read_text_value(path, name, sizeof(name)) != 1) continue;
+			while (name[nl]) nl++;
+			if (!byte_contains(name, nl, "mmnoc")) continue;
+			p = addstr(rline, 0, sizeof(rline), "FX3DIAG: TBU-GDSC name=");
+			p = addstr(rline, p, sizeof(rline), name);
+			q = addstr(path, 0, sizeof(path), "/sys/class/regulator/regulator.");
 			num2str(i, nb);
-			q = addstr(base, q, sizeof(base), nb);
-			q = addstr(path, 0, sizeof(path), base);
+			q = addstr(path, q, sizeof(path), nb);
 			q = addstr(path, q, sizeof(path), "/state");
-			sr = read_text_value(path, state, sizeof(state));
-			q = addstr(path, 0, sizeof(path), base);
+			if (read_text_value(path, state, sizeof(state)) == 1) {
+				p = addstr(rline, p, sizeof(rline), " state=");
+				p = addstr(rline, p, sizeof(rline), state);
+			} else {
+				p = addstr(rline, p, sizeof(rline), " state=<unavailable>");
+			}
+			q = addstr(path, 0, sizeof(path), "/sys/class/regulator/regulator.");
+			num2str(i, nb);
+			q = addstr(path, q, sizeof(path), nb);
 			q = addstr(path, q, sizeof(path), "/num_users");
-			ur = read_text_value(path, users, sizeof(users));
-			p = addstr(gline, p, sizeof(gline), "FOUND state=");
-			p = addstr(gline, p, sizeof(gline), sr == 1 ? state : "<unavailable>");
-			p = addstr(gline, p, sizeof(gline), " num_users=");
-			p = addstr(gline, p, sizeof(gline), ur == 1 ? users : "<unavailable>");
-			q = addstr(path, 0, sizeof(path), base);
-			q = addstr(path, q, sizeof(path), "/a600000.ssusb-USB3_GDSC");
-			p = addstr(gline, p, sizeof(gline), " consumer_link=");
-			p = addstr(gline, p, sizeof(gline), exists(path) ? "1" : "0");
-			p = addstr(gline, p, sizeof(gline), "\n");
+			if (read_text_value(path, users, sizeof(users)) == 1) {
+				p = addstr(rline, p, sizeof(rline), " num_users=");
+				p = addstr(rline, p, sizeof(rline), users);
+			} else {
+				p = addstr(rline, p, sizeof(rline), " num_users=<unavailable>");
+			}
+			p = addstr(rline, p, sizeof(rline), "\n");
+			klog(rline);
+			shown++;
 		}
-		klog(gline);
+		if (!shown) klog("FX3DIAG: TBU-GDSC result=NONE-MATCHED\n");
 	}
-	klog("FX3ISO: phase=msm-dwc3-consumer-d1c; scm_provider=1 iommu_cma_provider=1 ssphy_load=1 arm_smmu_load=0 dwc3_load=1 dwc3_gdsc_only=1 dt_ssusb_iommus=removed udc=0 usb_phy_init=0 peripheral_dma=0\n");
+	loadrep_params("/modules/arm_smmu.ko", "disable_bypass=0");
+	{
+		int retry, smmub = 0;
+		char sline[700];
+		int p;
+		for (retry = 0; retry < 12; retry++) {
+			smmub = exists("/sys/bus/platform/drivers/arm-smmu/15000000.apps-smmu");
+			if (smmub) break;
+			nsleep(1);
+		}
+		p = addstr(sline, 0, sizeof(sline), "FX3DIAG: SMMU-PROBE driver_registered=");
+		p = addstr(sline, p, sizeof(sline), exists("/sys/bus/platform/drivers/arm-smmu") ? "1" : "0");
+		p = addstr(sline, p, sizeof(sline), " apps_smmu_bound=");
+		p = addstr(sline, p, sizeof(sline), smmub ? "1" : "0");
+		p = addstr(sline, p, sizeof(sline), " disable_bypass_param=0 wait_limit_s=12\n");
+		klog(sline);
+	}
+	klog("FX3ISO: phase=msm-dwc3-d1e0; tbu_vote=1 arm_smmu_load=1 dwc3_load=0 udc=0 usb_phy_init=0 mmio=0\n");
 
 
 scm_capture_and_handoff:

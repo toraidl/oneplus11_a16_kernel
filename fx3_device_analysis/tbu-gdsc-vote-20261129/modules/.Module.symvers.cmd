@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/tbu-gdsc-vote-20261129/modules/Module.symvers := sed 's/\.ko$$/.lto\.o/' /home/bruce/kernel_build/fx3_device_analysis/tbu-gdsc-vote-20261129/modules/modules.order | scripts/mod/modpost -m  -E -o /home/bruce/kernel_build/fx3_device_analysis/tbu-gdsc-vote-20261129/modules/Module.symvers -e -v gf91e39215253 -i Module.symvers   -n -T -

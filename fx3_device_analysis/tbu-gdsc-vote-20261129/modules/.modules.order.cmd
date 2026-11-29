@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/tbu-gdsc-vote-20261129/modules/modules.order := {   echo /home/bruce/kernel_build/fx3_device_analysis/tbu-gdsc-vote-20261129/modules/tbu-gdsc-vote.ko; :; } | awk '!x[$$0]++' - > /home/bruce/kernel_build/fx3_device_analysis/tbu-gdsc-vote-20261129/modules/modules.order
