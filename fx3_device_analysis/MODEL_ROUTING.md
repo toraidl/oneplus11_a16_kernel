@@ -9,12 +9,18 @@ project-specific overrides agreed during the Find X3 5.15 bring-up.
 |---|---|---|
 | Coordinator / light implementation | `opencode` `deepseek-v4.1-flash` | variant as configured |
 | Free implementation and builds | `acpRegistry_devin` `swe-2-1-medium` | mode=accept-edits, thought_level=max |
-| Static research / review | `codex` `gpt-6-luna` | reasoningEffort=max, serviceTier=default |
+| Cost-effective analysis (cheap but slow) | `codex` `gpt-6-luna` | reasoningEffort=max, serviceTier=default |
 | Hard debugging / critical review | `codex` `gpt-6.2-sol` | **reasoningEffort=high** (not max) |
 | Strong model alternative | `acpRegistry_devin` `claude-opus-5-5-medium` | mode=accept-edits; no effort option, fixed medium |
 | Strong model with explicit high | `codex` `ninerouter/kiro-a/claude-opus-5.5` | reasoningEffort=high (only value) |
 | Strong model via opencode | `opencode` `opencode/claude-opus-5-5` | variant=high |
 | Architecture / exceptional risk | `codex` `gpt-6.2-astra` | requires explicit user approval |
+
+## Tier clarification (2026-11-29)
+
+Luna MAX is a **cost-performance** model, not a strong model. It is cheap
+and slow; use it when latency does not matter and the task needs a lot of
+reading. Strong models are Sol, Gemini 4 Neon and Opus 5.5 (see below).
 
 ## User instruction (2026-11-29)
 
