@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "analysis_date": "2026-11-29",
+  "workspace": "/home/bruce/kernel_build",
+  "artifact_scope": "Static source analysis and existing evidence only; no device operations performed.",
+  "constraints": {
+    "device_operations": "prohibited and not performed",
+    "write_scope": "/home/bruce/kernel_build/fx3_device_analysis/udc-bind-hang-analysis-20261129/",
+    "created_artifacts": [
+      "analysis.md",
+      "evidence.json"
+    ]
+  },
+  "input_observations": [
+    {
+      "id": "D2",
+      "status": "user-reported as physically confirmed",
+      "facts": [
+        "DWC3 probe succeeded",
+        "PHY init succeeded",
+        "GDSC vote succeeded",
+        "UDC registered at /sys/class/udc/a600000.dwc3"
+      ],
+      "limits": "UDC registration does not prove gadget driver bind, UDC start callback, pullup, or EP0 operation."
+    },
+    {
+      "id": "D3",
+      "status": "existing device record",
+      "facts": [
+        "configfs gadget setup and ACM function symlink succeeded",
+        "write UDC was attempted",
+        "about 90 seconds without USB",
+        "capture_ok=0 and returned to stock"
+      ],
+      "source": {
+        "path": "fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d3lite-20261129/d3-bind-hang-20261129.md",
+        "lines": "3-8"
+      }
+    },
+    {
+      "id": "D3-lite",
+      "status": "existing device record",
+      "facts": [
+        "same configfs/ACM preparation succeeded without writing UDC",
+        "capture_ok=1",
+        "result=CONFIGURED",
+        "no oops, BUG, or SError reported"
+      ],
+      "source": {
+        "path": "fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d3lite-20261129/d3-bind-hang-20261129.md",
+        "lines": "10-38"
+      }
+    },
+    {
+      "id": "iommu_dt",
+      "status": "user-reported configuration",
+      "facts": [
+        "SSUSB iommus removed from current DT",
+        "no arm_smmu",
+        "dwc3 reported msm iommu domain not available"
+      ],
+      "limits": "No causal relationship to the bind hang established."
+    },
+    {
+      "id": "kernel_config",
+      "status": "user-reported configuration",
+      "facts": [
+        "CONFIG_USB_CONFIGFS=y",
+        "CONFIG_USB_F_ACM=y",
+        "CONFIG_USB_F_FS=y",
+        "CONFIG_USB_LIBCOMPOSITE=y"
+      ],
+      "limits": "These options do not establish that ECM/NCM are enabled in the target image."
+    }
+  ],
+  "synchronous_call_chain": [
+    {
+      "order": 1,
+      "symbol": "gadget_dev_desc_UDC_store",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/configfs.c",
+      "lines": "292-328",
+      "effect": "Holds gi->lock and synchronously calls usb_gadget_probe_driver for a non-empty UDC name."
+    },
+    {
+      "order": 2,
+      "symbol": "usb_gadget_probe_driver -> udc_bind_to_driver",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/udc/core.c",
+      "lines": "1499-1524,1544-1589",
+      "effect": "Matches registered UDC, holds UDC core lock, invokes bind, then udc_start, then connect control."
+    },
+    {
+      "order": 3,
+      "symbol": "configfs_composite_bind",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/configfs.c",
+      "lines": "1326-1465,1726-1740",
+      "effect": "Actual configfs driver bind; prepares composite device and synchronously attaches configured functions."
+    },
+    {
+      "order": 4,
+      "symbol": "usb_add_function -> acm_bind",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/composite.c",
+      "lines": "314-364",
+      "effect": "Calls the function bind callback synchronously."
+    },
+    {
+      "order": 5,
+      "symbol": "acm_bind",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/function/f_acm.c",
+      "lines": "611-703",
+      "effect": "Assigns string/interface IDs, autoconfigures endpoints, allocates notification request, assigns descriptors."
+    },
+    {
+      "order": 6,
+      "symbol": "usb_gadget_udc_start -> dwc3_gadget_start",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/udc/core.c",
+      "lines": "1113-1127,1514",
+      "effect": "Dispatches UDC start callback after function bind."
+    },
+    {
+      "order": 7,
+      "symbol": "dwc3_gadget_start",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/gadget.c",
+      "lines": "2871-2893,3052-3059",
+      "effect": "Requests threaded gadget IRQ and stores driver pointer; this callback itself is not the gadget core hardware start."
+    },
+    {
+      "order": 8,
+      "symbol": "usb_udc_connect_control -> usb_gadget_connect",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/udc/core.c",
+      "lines": "673-698,1051-1060,1334-1338,1518-1520",
+      "effect": "UDC vbus defaults true; absent deactivation, connect calls gadget pullup synchronously."
+    },
+    {
+      "order": 9,
+      "symbol": "dwc3_gadget_pullup -> runtime PM -> soft connect",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/gadget.c",
+      "lines": "2500-2573,2651-2713,2788-2868",
+      "effect": "Calls runtime PM synchronously. If pm_runtime_get_sync returns 0 or a negative value, pullup returns early; only a positive return and a changed pullup state proceed to soft-connect, EP0 startup, IRQ enable and RUN/STOP. Depending on PM state, the DWC3 child resume and/or parent glue resume may run."
+    },
+    {
+      "order": 10,
+      "symbol": "dwc3_msm_resume",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+      "lines": "4084-4194",
+      "effect": "When required by runtime PM, restores GDSC/reset/clocks, resumes PHYs, and performs controller POR/MMIO."
+    }
+  ],
+  "critical_distinctions": [
+    {
+      "claim": "The configfs path uses configfs_composite_bind, not generic composite_bind.",
+      "sources": [
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/configfs.c",
+          "lines": "1326-1465,1726-1740"
+        },
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/composite.c",
+          "lines": "2368-2415"
+        }
+      ]
+    },
+    {
+      "claim": "ACM TTY port allocation/device registration occurs while creating the function instance, before UDC store; gserial_connect and data endpoint enable happen later on host set_alt.",
+      "sources": [
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/function/f_acm.c",
+          "lines": "423-466,836-854"
+        },
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/function/u_serial.c",
+          "lines": "1224-1279,1302-1360,1490-1523"
+        }
+      ]
+    },
+    {
+      "claim": "DWC3 UDC start callback requests IRQ; controller soft-connect and EP0 startup happen later through pullup.",
+      "sources": [
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/gadget.c",
+          "lines": "2651-2713,2788-2893,3052-3059"
+        }
+      ]
+    },
+    {
+      "claim": "DWC3 child runtime resume can reset, enable clocks, initialize core and resume gadget; msm-dwc3 glue resume separately restores its LPM resources when applicable.",
+      "sources": [
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/core.c",
+          "lines": "1832-1855,1917-1976,2012-2039"
+        },
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+          "lines": "4084-4194"
+        }
+      ]
+    },
+    {
+      "claim": "EP0 TRB and bounce coherent buffers are allocated during gadget initialization before UDC bind; soft-connect configures event buffers and EP0 setup reception.",
+      "sources": [
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/gadget.c",
+          "lines": "2651-2664,2836-2859,4502-4535"
+        },
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/ep0.c",
+          "lines": "276-285"
+        }
+      ]
+    },
+    {
+      "claim": "The EP command and RUN/STOP software polls are bounded, but a non-returning MMIO access can bypass those software timeouts.",
+      "sources": [
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/gadget.c",
+          "lines": "298-461,2500-2573"
+        }
+      ]
+    }
+  ],
+  "candidate_hang_domains": [
+    {
+      "domain": "Lock contention or synchronous configfs/UDC registration",
+      "static_evidence": [
+        "configfs.c:308-327",
+        "udc/core.c:1499-1524"
+      ],
+      "dynamic_confirmation": "Not available."
+    },
+    {
+      "domain": "Composite function bind, request allocations, endpoint autoconfiguration",
+      "static_evidence": [
+        "composite.c:314-364",
+        "f_acm.c:611-703"
+      ],
+      "dynamic_confirmation": "Not available."
+    },
+    {
+      "domain": "UDC start IRQ registration",
+      "static_evidence": [
+        "gadget.c:2871-2893"
+      ],
+      "dynamic_confirmation": "Not available."
+    },
+    {
+      "domain": "Runtime PM resume: GDSC, reset, clocks, PHY resume, POR/MMIO",
+      "static_evidence": [
+        "dwc3-msm-core.c:3007-3032",
+        "dwc3-msm-core.c:4084-4194",
+        "gadget.c:2690-2709"
+      ],
+      "dynamic_confirmation": "Not available."
+    },
+    {
+      "domain": "DWC3 register commands, EP0 setup, RUN/STOP and MMIO access",
+      "static_evidence": [
+        "gadget.c:298-461",
+      "dwc3/core.c:1832-1855,1917-1976,2012-2039",
+        "gadget.c:2500-2573",
+        "gadget.c:2788-2868",
+        "ep0.c:276-285"
+      ],
+      "dynamic_confirmation": "Not available."
+    },
+    {
+      "domain": "TTY registration",
+      "static_evidence": [
+        "f_acm.c:836-854",
+        "u_serial.c:1224-1279"
+      ],
+      "assessment": "Runs during function-instance creation before UDC write; D3-lite success lowers its priority as a direct UDC-store hang cause."
+    }
+  ],
+  "recommended_experiment_order": [
+    {
+      "step": 1,
+      "name": "Offline identity and path audit",
+      "criteria": [
+        "Confirm target kernel config and function availability.",
+        "Confirm ACM instance creation succeeded before UDC write.",
+        "Check whether gadget/function is deactivated.",
+        "Do not infer runtime behavior from config options alone."
+      ],
+      "offline_verifiable": true
+    },
+    {
+      "step": 2,
+      "name": "Add staged breadcrumbs and independent log persistence",
+      "criteria": [
+        "Record before/after UDC probe, function bind, UDC start, pullup runtime get, soft-connect, EP0 start and RUN/STOP.",
+        "Ensure logs do not depend on the USB path under test.",
+        "Treat last breadcrumb as a boundary only; absence of a return marker does not alone distinguish a hard MMIO hang from lost logging."
+      ],
+      "offline_verifiable": "Patch coverage and logging design only; no device run performed."
+    },
+    {
+      "step": 3,
+      "name": "Choose a single variable based on last breadcrumb",
+      "criteria": [
+        "If stopped within function bind, test an actually enabled non-gserial function.",
+        "If stopped at or after pullup/runtime resume, changing ACM to ECM/NCM does not remove the common DWC3 path.",
+        "Keep image/config constant except for the selected variable."
+      ],
+      "offline_verifiable": "Availability and source paths yes; runtime classification no."
+    },
+    {
+      "step": 4,
+      "name": "Use immediate kexec only as post-return window control",
+      "criteria": [
+        "A synchronous UDC write that does not return cannot reach the following kexec command.",
+        "A pre-armed userspace watchdog does not guarantee recovery from an uninterruptible MMIO/CPU/IRQ hang.",
+        "Preserve logs before recovery."
+      ],
+      "offline_verifiable": "Control-flow review only."
+    }
+  ],
+  "overall_assessment": {
+    "most_likely_domain": "DWC3 pullup/runtime-resume/soft-connect path, with DWC3 MMIO and PHY/power sequencing highest priority; exact hang point unproven.",
+    "first_recommended_split": "Offline confirm function and target build identity; then one short bind attempt with staged breadcrumbs persisted outside USB.",
+    "decision_standard": "The last paired breadcrumb narrows the synchronous boundary. Function substitution is useful only if the trace stops in function bind; kexec-after-write is useful only if the write returns.",
+    "confidence": "Moderate that the fault is inside the UDC-write synchronous path; low confidence in any exact function or register."
+  },
+  "source_files_read": [
+    "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/configfs.c",
+    "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/udc/core.c",
+    "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/composite.c",
+    "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/function/f_acm.c",
+    "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/function/u_serial.c",
+    "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/gadget.c",
+    "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+    "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/core.c",
+    "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/ep0.c",
+    "fx3_device_analysis/phy-init-stage-design-20261129/design.md",
+    "fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d3lite-20261129/d3-bind-hang-20261129.md"
+  ]
+}
