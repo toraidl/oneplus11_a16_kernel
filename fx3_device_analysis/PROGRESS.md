@@ -5233,3 +5233,8 @@ Root rechecked the Gemini claim that D3 failures reset via PS_HOLD at t=53s. All
 ## UDC_BIND_STATUS_20261129
 
 UDC bind blocker status after D3/D3-lite/D3-E/D3-MS/D3-P: configfs, init, ACM/gserial and PHY runtime are all excluded. Remaining hypotheses are (1) the first EP0 DMA hitting an unmanaged apps-SMMU, (2) zero AggreNoC vote because the DT has no interconnect-names for of_icc_get("usb-ddr"/"usb-ipa"/"ddr-usb"), and (3) the dwc3-msm-ops kretprobe in atomic context. Evidence capture is limited: no UART, no DEVMEM, ramoops does not survive, and the PS_HOLD post-dmesg line also appears on the successful D1-noarm control. Suggested next: add the three interconnect paths to the kona ssusb DT node (single variable, cheap), then crashkernel capture if that fails. Evidence: exp-boot1/device-logs/usbfix-msm-dwc3-d3p-20261129/UDC-BIND-STATUS-20261129.md.
+
+
+## APID31_QUIESCE_VERIFY_BLOCKED_20261129
+
+D2-A (image 706bfcbd) replaced qpnp-smb5-main.ko with the apid31 quiesce build. The module loaded and the driver registered, but the SMB5 device stayed unbound (SMB5-WAIT TIMEOUT, device_driver=unbound), so smb5_shutdown never ran and no SMB5-DCDC-KEXEC-QUIESCE log appeared. The reader side still shows spurious apid=31 and cleanup_irq apid=31 irq=4. Import CRC all matched, so the likely cause is a source-version difference between the rebuild (msm-kernel tree) and the dist module. This is a pre-condition failure, not a quiesce failure. Next: rebuild the quiesce patch on the dist source, or diff the probe paths. Evidence: exp-boot1/device-logs/usbfix-msm-dwc3-d2a-apid31-20261129/d2a-apid31-result-20261129.md.
