@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/dwc3-no-pullup-20261129/modules.order := {   echo /home/bruce/kernel_build/fx3_device_analysis/dwc3-no-pullup-20261129/dwc3-no-pullup.ko; :; } | awk '!x[$$0]++' - > /home/bruce/kernel_build/fx3_device_analysis/dwc3-no-pullup-20261129/modules.order

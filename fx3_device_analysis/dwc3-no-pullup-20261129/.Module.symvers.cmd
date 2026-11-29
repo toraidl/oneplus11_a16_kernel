@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/dwc3-no-pullup-20261129/Module.symvers := sed 's/\.ko$$/.lto\.o/' /home/bruce/kernel_build/fx3_device_analysis/dwc3-no-pullup-20261129/modules.order | scripts/mod/modpost -m  -E -o /home/bruce/kernel_build/fx3_device_analysis/dwc3-no-pullup-20261129/Module.symvers -e -i Module.symvers   -n -T -

@@ -1695,7 +1695,8 @@ void _start(void){
 	loadrep("/modules/phy-generic.ko");
 	loadrep("/modules/redriver.ko");
 	loadrep("/modules/eud.ko");
-	loadrep_params("/modules/dwc3-msm.ko", "skip_phy_runtime=1");
+	loadrep("/modules/dwc3-msm.ko");
+	loadrep("/modules/dwc3-no-pullup.ko");
 	{
 		int retry, reg = 0, bound = 0, udc = 0;
 		char dline[1000];

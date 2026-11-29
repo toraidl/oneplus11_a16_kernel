@@ -5248,3 +5248,8 @@ Accepted Opus 5.5 (Devin) analysis. Two plan-changing points: (1) adding interco
 ## APID31_QUIESCE_V2_PASS_20261130
 
 D2-A2 (image baf648d6) replaced qpnp-smb5-main.ko with quiesce v2 (d33e3805). The v2 build restores the live-DT compatible qcom,qpnp-smb5 that the dist binary patch had and the v1 rebuild lacked. Runtime: SMB5-WAIT result=BOUND; SMB5-DCDC-KEXEC-QUIESCE mask=0x30 latched_before=0x0 latched_after=0x0 rt=0x80 rc=0; reader-side reserve5 has zero spurious apid=31 and zero cleanup_irq apid=31; smb5_bound/pdphy_bound/diagnostic_chain all true. So the quiesce path executes and the SMB5 binds. Caveat: latched_before was already 0x0, so this run cannot separate a working cleanup from a run with no latch; repeat runs, especially ones that would otherwise show apid31, are needed before claiming the hygiene item closed. Evidence: exp-boot1/device-logs/usbfix-msm-dwc3-d2a2-apid31-v2-20261130/d2a2-apid31-v2-pass-20261130.md.
+
+
+## USB_D3NP_M1_BIND_WITHOUT_PULLUP_20261130
+
+D3-NP loaded the dwc3-no-pullup kprobe module (dwc3_gadget_pullup forced to return 0) on top of the D3 configfs+ACM package. Result: DWC3-NO-PULLUP registered and hit=1, write_UDC rc=13, verify_UDC rc=0, UDC PRESENT, GDSC enabled num_users=1 consumer_link=1, and the system reached kexec with capture_ok=1 and no oops/BUG/SError. This is M1: configfs, composite bind and UDC start are stable; the failure is specifically after pullup. It matches Opus: the first EP0 TRB fetch after connect is where the bus dies. Next is M2 (USB-independent capture) or M3 (SMMU/TCU hardware state) before any DMA path work. Evidence: exp-boot1/device-logs/usbfix-msm-dwc3-d3np-20261130/d3np-m1-bind-without-pullup-20261130.md.
