@@ -5208,3 +5208,13 @@ D3 (configfs + acm.usb0 + write UDC) failed with capture_ok=0 after ~90 s of no 
 ## USB_D3E_FORK_BIND_FAILED_20261129
 
 D3-E forked the UDC write into a child (clone SIGCHLD) and had the parent wait only 4 s before kexec. Result: capture_ok=0, 64 s back to stock. So the UDC bind hang is global, not a parent waiting on a stuck child; fork+timeout cannot localize it. No 5.15 log. Next binary split: write UDC with an empty config (no function) to separate the composite/UDC pullup path from ACM/gserial. Evidence: exp-boot1/device-logs/usbfix-msm-dwc3-d3e-20261129/d3e-fork-bind-failed-20261129.md.
+
+
+## SOL_BLOCKER_ANALYSIS_FILTERED_20261129
+
+The Codex Sol blocker analysis was stopped by the provider cybersecurity filter. Its last message still gave a usable result: an empty composite config returns -EINVAL during bind and never reaches UDC start/pullup, so the D3-E2 empty-config image is not a valid split. Next split keeps a real function and swaps acm.usb0 (gserial) for ecm.usb0 (gether); if ECM also hangs the fault is in the composite/UDC pullup path, otherwise it is ACM-specific. Note: sol-blocker-analysis-20261129/RUN-FAILED.md.
+
+
+## USB_D3MS_COMMON_PATH_20261129
+
+D3-MS replaced acm.usb0 with mass_storage.0 (non-gserial) and still failed: capture_ok=0, 63 s back to stock. Both gserial and non-gserial functions hang after the UDC write, so the fault is in the composite/UDC common path (udc bind -> dwc3_gadget_start IRQ -> connect_control -> pullup -> pm_runtime_get_sync -> core/glue resume -> soft_connect/EP0), not in ACM. Reserve5 and proc-boot_dmesg contain no 5.15 marker, breadcrumb or panic; the global hang cannot be captured through the current kexec reader path. Evidence: exp-boot1/device-logs/usbfix-msm-dwc3-d3ms-20261129/d3ms-common-path-20261129.md.
