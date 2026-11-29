@@ -1,0 +1,178 @@
+# Config and ELF-derived evidence (read-only; no .config modified)
+
+## 1. Exact Image / vmlinux
+
+Image: 0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d
+vmlinux: /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/vmlinux
+vmlinux SHA-256: 8d05d7468729dbc47466405bed77e94f088495c97ecfc6a5ef17e21c749dfe0
+vermagic: 5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64
+
+Sources:
+- parallel-opencode-glm-dwc3-20261129/evidence/module-import-audit.json
+- parallel-opencode-glm-dwc3-20261129/evidence/exact-vmlinux-ikconfig.txt
+- parallel-opencode-deepseek-eud-20261129/evidence/source-hashes.txt
+
+## 2. Why the exact vmlinux IKCONFIG is not the whole story
+
+The embedded IKCONFIG is the GKI core kernel configuration. Vendor drivers are
+modules built by the msm-kernel build, with a separate vendor configuration.
+Therefore:
+
+- `CONFIG_QCOM_SCM` is absent from the GKI core IKCONFIG (it is a vendor module).
+- `CONFIG_POWER_RESET_MSM` is `# not set` in the GKI core IKCONFIG, but the
+  vendor module build has it `=m`. `qcom_scm.c` is compiled in the vendor
+  module, so `IS_ENABLED(CONFIG_POWER_RESET_MSM)` is true there.
+- `fx3_device_analysis/dist-kernel.config` is a 5.15 GKI-side config that has
+  KEXEC disabled and no QCOM_SCM; it is NOT the final Image config and must not
+  be used for the SCM/kexec branches.
+
+## 3. Vendor auto.conf (matching 5.15.197 vendor build family)
+
+File: fx3_device_analysis/reserve5-writer-offline/build/msm-kernel-output/include/config/auto.conf
+
+179  CONFIG_POWER_RESET_MSM=m
+628  CONFIG_POWER_RESET_SYSCON=y
+1425 CONFIG_ARM_SMMU=m
+1794 CONFIG_QCOM_IOMMU_UTIL=m
+1944 CONFIG_QCOM_SCM=m
+
+Absent:
+- CONFIG_QCOM_SCM_HAB
+- CONFIG_QCOM_SCM_DOWNLOAD_MODE_DEFAULT
+
+Implications:
+- is_dload_enabled() is compile-time true (POWER_RESET_MSM=m).
+- download_mode = IS_ENABLED(CONFIG_QCOM_SCM_DOWNLOAD_MODE_DEFAULT) = false.
+- qcom_scm_hab.o is not built; the HAB stub is used; hab_calling_convention
+  stays false; all SCM calls use arm_smccc_smc_quirk.
+
+Caveat: this auto.conf is saved from the reserve5 offline build of the same
+5.15.197 vendor tree, not from out/kona-thinlto. The dist qcom-scm.ko's import
+audit (next section) independently shows no HAB imports, and kona_GKI.config has
+the same QCOM_SCM/POWER_RESET_MSM settings.
+
+## 4. qcom-scm.ko module evidence (existing verified ELF audit)
+
+File: parallel-opencode-deepseek-eud-20261129/evidence/eud-abi-audit.json
+File: iio-gate-fix-20261129/candidates/arm-a-smb5-consumer/module-abi-audit.json
+
+qcom-scm.ko:
+  sha256: 7a6588626482ed11dd8475074febecec3fe304437d3cd26d0bc83f04494d34b1
+  size: 1140472
+  imports: 81
+  kernel_imports: 81
+  peer_imports: 0
+  mismatches: 0
+  has_module_layout: true
+
+Interpretation:
+- No peer imports means qcom-scm.ko exports its own symbols; it does not import
+  from another vendor peer.
+- The existing audits do not list habmm_socket_* imports; combined with the
+  vendor auto.conf lacking CONFIG_QCOM_SCM_HAB, the QCPE HAB branch is compiled
+  out.
+- A direct readelf/objdump was not available in this offline session; no new
+  binary extraction is claimed. The import/CRC audit is the existing
+  ELF-derived evidence.
+
+Other dist modules relevant to this audit:
+- msm-poweroff.ko exists at out/kona-thinlto/dist/msm-poweroff.ko and
+  staging/.../drivers/power/reset/msm-poweroff.ko
+  => the actual vendor build has CONFIG_POWER_RESET_MSM=m.
+
+Peer Module.symvers exports (exact dist build):
+File: out/kona-thinlto/msm-kernel/Module.symvers
+  0x117f115a  qcom_scm_halt_spmi_pmic_arbiter  drivers/firmware/qcom-scm  EXPORT_SYMBOL
+  0x4e2e74c1  qcom_scm_io_readl               drivers/firmware/qcom-scm  EXPORT_SYMBOL
+  0x1de67f9b  qcom_scm_io_writel               drivers/firmware/qcom-scm  EXPORT_SYMBOL
+  0x34a9f581  qcom_scm_disable_sdi            drivers/firmware/qcom-scm  EXPORT_SYMBOL
+
+=> The dist qcom-scm.ko is the vendor msm-kernel variant that exports
+   disable_sdi and halt_spmi_pmic_arbiter, not the GKI common variant.
+   This is build-artifact evidence for the shutdown branches used in this
+   audit (no readelf/objdump was available in this offline session).
+
+The same peer Module.symvers has no scm_qcpe_hab_open / scm_call_qcpe /
+scm_qcpe_hab_close exports and no habmm_socket_* exports, corroborating that
+CONFIG_QCOM_SCM_HAB is not built (the inline -EOPNOTSUPP stubs are used).
+
+The same two exports are present in
+reserve5-writer-offline/build/msm-kernel-output/Module.symvers, corroborating
+the vendor auto.conf from the same tree/build family.
+
+## 5. Exact IKCONFIG excerpts (core, not vendor)
+
+parallel-opencode-glm-dwc3-20261129/evidence/exact-vmlinux-ikconfig.txt:
+
+442  CONFIG_KEXEC=y
+443  CONFIG_KEXEC_FILE=y
+444  # CONFIG_KEXEC_SIG is not set
+445  # CONFIG_CRASH_DUMP is not set
+(no CONFIG_KEXEC_JUMP)
+
+6845 CONFIG_PANIC_ON_OOPS=y
+6846 CONFIG_PANIC_ON_OOPS_VALUE=1
+6847 CONFIG_PANIC_TIMEOUT=-1
+
+6758 CONFIG_MAGIC_SYSRQ=y
+6759 CONFIG_MAGIC_SYSRQ_DEFAULT_ENABLE=0x1
+6760 CONFIG_MAGIC_SYSRQ_SERIAL=y
+
+6201 CONFIG_PSTORE=y
+6212 CONFIG_PSTORE_CONSOLE=y
+6214 CONFIG_PSTORE_RAM=y
+
+## 6. kexec FDT override in the frozen Image
+
+File: common/drivers/of/kexec.c
+
+281 /* fx3: allow a loaded module to override the fdt used for kexec. */
+282
+283 /* fx3: embedded stock boot fdt for kexec reader kernel */
+284 asm(".pushsection .rodata,\"a\"\n"
+285     ".balign 8\n"
+286     ".global fx3_stock_fdt\n"
+287     "fx3_stock_fdt:\n"
+288     ".incbin \"/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/out/stock-boot-fdt.dtb\"\n"
+289     ".popsection");
+290 extern const char fx3_stock_fdt[];
+...
+303 	const void *base_fdt = fx3_stock_fdt;
+
+=> the kexec reader always receives the embedded stock boot FDT, not the live
+   5.15 tree. The added /firmware/qcom_scm node is not inherited by the reader.
+
+## 7. /firmware population and device naming
+
+common/drivers/of/platform.c
+535 	node = of_find_node_by_path("/firmware");
+536 	if (node) {
+537 		of_platform_populate(node, NULL, NULL, NULL);
+538 		of_node_put(node);
+539 	}
+...
+546 arch_initcall_sync(of_platform_default_populate_init);
+
+74 static void of_device_make_bus_id(struct device *dev)
+...
+86 		reg = of_get_property(node, "reg", NULL);
+87 		if (reg && (addr = of_translate_address(node, reg)) != OF_BAD_ADDR) {
+88 			dev_set_name(dev, dev_name(dev) ? "%llx.%pOFn:%s" : "%llx.%pOFn",
+...
+94 		dev_set_name(dev, dev_name(dev) ? "%s:%s" : "%s",
+
+=> a no-reg /firmware/qcom_scm child is created at arch_initcall_sync and
+   named from the parent basename ("firmware") + node name ("qcom_scm").
+   The actual name must be discovered dynamically from
+   /sys/bus/platform/devices/*/of_node/compatible, not assumed.
+
+## 8. Probe resource helpers that do not fail on the minimal node
+
+clk.c:2443-2448: clk_set_rate(NULL, ...) returns 0.
+clk.c:1057-1060: clk_prepare(NULL) returns 0.
+direct.c:516-527: dma_direct_supported() returns 1 for mask >= DMA_BIT_MASK(32);
+                   dma_set_mask_and_coherent(64) is expected to succeed.
+reset/core.c:142-164: devm_reset_controller_register() does not require
+                   #reset-cells at registration time.
+
+These are static expectations; the probe bind symlink remains the runtime gate.

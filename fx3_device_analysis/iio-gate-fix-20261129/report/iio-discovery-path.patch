@@ -1,0 +1,32 @@
+--- old-init.c
++++ fixed-init.c
+@@ -182,12 +182,12 @@
+    if(reclen<20||pos+reclen>n)break;while(name[len]&&len<(int)sizeof(entry)-1)len++;
+    if(len>10&&name[0]=='i'&&name[1]=='i'&&name[2]=='o'&&name[3]==':'){
+     for(i=0;i<len;i++)entry[i]=name[i];entry[len]=0;
+-    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/device/of_node/compatible");cc=readprop(path,(unsigned char *)ofc,sizeof(ofc));
+-    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/device/of_node/reg");rr=readprop(path,reg,sizeof(reg));
+-    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/device/of_node/../compatible");pn=readprop(path,(unsigned char *)pc,sizeof(pc));
+-    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/device/of_node/../reg");sn=readprop(path,sid,sizeof(sid));
+-    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/device/driver");int driver_link_bound=exists(path);
+-    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/device/uevent");un=readprop(path,(unsigned char *)uev,sizeof(uev));
++    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/of_node/compatible");cc=readprop(path,(unsigned char *)ofc,sizeof(ofc));
++    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/of_node/reg");rr=readprop(path,reg,sizeof(reg));
++    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/of_node/../compatible");pn=readprop(path,(unsigned char *)pc,sizeof(pc));
++    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/of_node/../reg");sn=readprop(path,sid,sizeof(sid));
++    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/../driver");int driver_link_bound=exists(path);
++    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/../uevent");un=readprop(path,(unsigned char *)uev,sizeof(uev));
+     if(cc>0&&rr>=4&&pn>0&&sn>=4&&un>0&&prop_has_token(ofc,cc,"qcom,spmi-adc5")&&prop_has_token(pc,pn,"qcom,spmi-pmic")&&prop_has_line(uev,un,"DRIVER=qcom-spmi-adc5")&&prop_has_line(uev,un,"OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150b@2/vadc@3100")&&prop_be32(reg)==0x3100&&prop_be32(sid)==2&&driver_link_bound&&exists("/sys/bus/platform/drivers/qcom-spmi-adc5")){
+      p=addstr(out,0,cap,"/sys/bus/iio/devices/");addstr(out,p,cap,entry);sc3(SYS_close,fd,0,0);return 1;
+     }
+@@ -247,8 +247,8 @@
+ 		p=addfile(line,p,sizeof(line)," smb5_io_channel_names=","/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,qpnp-smb5/io-channel-names",1);
+ 		p=addstr(line,p,sizeof(line)," provider_device=");p=addstr(line,p,sizeof(line),adcdev);
+ 		p=addstr(line,p,sizeof(line)," required_channels=mid_voltage,usb_in_current,sbux_res,vph_voltage,chg_temp");
+-		q=addstr(path,0,sizeof(path),adcdev);q=addstr(path,q,sizeof(path),"/device/of_node/compatible");p=addfile(line,p,sizeof(line)," provider_compatible=",path,1);
+-		q=addstr(path,0,sizeof(path),adcdev);q=addstr(path,q,sizeof(path),"/device/driver");p=addstr(line,p,sizeof(line)," provider_driver_bound=");p=addstr(line,p,sizeof(line),exists(path)?"1":"0");
++		q=addstr(path,0,sizeof(path),adcdev);q=addstr(path,q,sizeof(path),"/of_node/compatible");p=addfile(line,p,sizeof(line)," provider_compatible=",path,1);
++		q=addstr(path,0,sizeof(path),adcdev);q=addstr(path,q,sizeof(path),"/../driver");p=addstr(line,p,sizeof(line)," provider_driver_bound=");p=addstr(line,p,sizeof(line),exists(path)?"1":"0");
+ 		p=append_adc_channel_attrs(line,p,sizeof(line),adcdev);
+ 	}
+ 	if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);

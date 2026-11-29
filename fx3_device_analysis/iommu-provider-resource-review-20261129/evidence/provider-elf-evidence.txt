@@ -1,0 +1,12 @@
+actual ELF provider evidence (host read-only)
+
+gcc-sm8250.ko sha256 fd5e24de433c4b9b22098928c626fdf08751696d9ad27d5311277aa23e9603b2
+- modinfo: name gcc_sm8250, alias of:N*T*Cqcom,gcc-sm8250, depends clk-qcom, vermagic 5.15.197-g8b939bbf6d30-dirty.
+- readelf symbols: gcc_sm8250_clocks is a 1680-byte table at .data+0xf0 (210 eight-byte pointer slots); gpll9 object at .data+0xa20 size 200; gcc_aggre_noc_pcie_tbu_clk object at .data+0xae8 size 152.
+- relocation decode: slot index 3 (.data+0x108) targets .data+0xa60, inside gpll9; slot index 4 (.data+0x110) targets .data+0xb00, gcc_aggre_noc_pcie_tbu_clk+0x18 (its clk_regmap member).
+- therefore effective DT clocks=<0x16 0x03> acquires GPLL9 in the actual frozen provider, not gcc_aggre_noc_pcie_tbu_clk. The correct 5.15 numeric specifier is 4. This is an actual-ELF finding, not a header-only inference.
+
+gdsc-regulator.ko sha256 ac214c13c1710c7735a93f14b36b7ca6b096f7f6aceed19fb44cc37a490076de
+- source/compiled module registers platform driver compatible qcom,gdsc (gdsc-regulator.c:1039-1191).
+- the four TBU supplier nodes are direct qcom,gdsc platform nodes at 0x17d050/58/54/6c, so no additional unwritten platform provider is needed for the DT-declared regulator contract.
+- gcc-sm8250.ko also contains power-domain GDSC objects at offsets 0x7d050/58/54/6c; with GCC base 0x100000 these are the same physical registers. qcom_cc_really_probe registers them as generic power domains. The TBUs do not reference power-domains, so the declared consumer path is the independent qcom,gdsc regulator nodes. Potential duplicate-interface ownership is a contract/ownership audit gap, not evidence of an active consumer conflict.

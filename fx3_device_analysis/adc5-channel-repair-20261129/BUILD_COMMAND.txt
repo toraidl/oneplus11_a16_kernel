@@ -1,0 +1,7 @@
+Run from any working directory:
+
+  bash /home/bruce/kernel_build/fx3_device_analysis/adc5-channel-repair-20261129/build/rebuild.sh
+
+The script writes only under fx3_device_analysis/adc5-channel-repair-20261129/. The Kbuild source is the verified actual 5.15 msm-kernel source tree, used read-only; all config/generated headers and Kbuild output are the task-local copy build/kbuild-out copied from out/kona-thinlto/msm-kernel. The external module directory and all generated .o/.ko/Module.symvers outputs are task-local. It then runs the static all-channel coverage audit and rebuilds SMB5 and provider-only candidates from the same frozen v30h Image/DTB/cmdline/CPIO inputs.
+
+Toolchain: Android clang-r450784e, clang 14.0.7, (8508608, based on r450784e); ARCH=arm64, LLVM=1, LLVM_IAS=1. No Image relink, shared Kbuild output, CRC override, vermagic change, or source-tree edit is used.

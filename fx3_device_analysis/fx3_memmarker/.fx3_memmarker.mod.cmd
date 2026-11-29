@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/fx3_memmarker/fx3_memmarker.mod := printf '%s\n'   fx3_memmarker.o | awk '!x[$$0]++ { print("/home/bruce/kernel_build/fx3_device_analysis/fx3_memmarker/"$$0) }' > /home/bruce/kernel_build/fx3_device_analysis/fx3_memmarker/fx3_memmarker.mod

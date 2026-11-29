@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/fx3dtb/fx3dtb.usyms := llvm-nm /home/bruce/kernel_build/fx3_device_analysis/fx3dtb/fx3dtb.o | sed -n 's/^  *U //p' > /home/bruce/kernel_build/fx3_device_analysis/fx3dtb/fx3dtb.usyms

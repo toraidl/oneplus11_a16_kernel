@@ -1,0 +1,70 @@
+build_kind=patched
+build_start_utc=2026-11-29T08:40:19Z
+pwd=/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-controlled-pair-20261129/builds/src-controlled
+clang=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin/clang
+Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)
+lld=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin/ld.lld
+LLD 14.0.7 (compatible with GNU linkers)
+make argv: make -j12 Image modules
+env: ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc
+metadata: KBUILD_BUILD_TIMESTAMP=Sat Nov 28 11:19:39 CST 2026 KBUILD_BUILD_USER=bruce KBUILD_BUILD_HOST=bruce-GEM12 prelink_version=3 scmversion=-o-g5f6c469e916c-dirty
+config_sha256=2fd02f997518680e6bb585bb2f04d22d438e38e14a8dda4abfac7b2225d01a1a
+phy_c_sha256=c5a0cd48aa69acc40eefe70cd4b504ce22894cce2d40f9bbf205a634cc112c8e
+  DESCEND bpf/resolve_btfids
+  CALL    scripts/atomic/check-atomics.sh
+  CALL    scripts/checksyscalls.sh
+  CHK     include/generated/compile.h
+  UPD     include/generated/compile.h
+  CC      init/version.o
+  AR      init/built-in.a
+  CHK     kernel/kheaders_data.tar.xz
+  CC      drivers/usb/phy/phy.o
+  AR      drivers/usb/phy/built-in.a
+  AR      drivers/usb/built-in.a
+  AR      drivers/built-in.a
+  CHK     include/generated/autoksyms.h
+  GEN     .version
+  CHK     include/generated/compile.h
+  UPD     include/generated/compile.h
+  CC      init/version.o
+  AR      init/built-in.a
+  GEN     .tmp_initcalls.lds
+  GEN     .tmp_symversions.lds
+  LTO     vmlinux.o
+  MODPOST vmlinux.symvers
+  MODINFO modules.builtin.modinfo
+  GEN     modules.builtin
+  LD      .tmp_vmlinux.btf
+  BTF     .btf.vmlinux.bin.o
+  LD      .tmp_vmlinux.kallsyms1
+  KSYMS   .tmp_vmlinux.kallsyms1.S
+  AS      .tmp_vmlinux.kallsyms1.o
+  LD      .tmp_vmlinux.kallsyms2
+  KSYMS   .tmp_vmlinux.kallsyms2.S
+  AS      .tmp_vmlinux.kallsyms2.o
+  LD      vmlinux
+  BTFIDS  vmlinux
+WARN: multiple IDs found for 'file': 301, 17162 - using 301
+WARN: multiple IDs found for 'path': 304, 17163 - using 304
+WARN: multiple IDs found for 'vm_area_struct': 73, 17203 - using 73
+WARN: multiple IDs found for 'task_struct': 465, 17238 - using 465
+WARN: multiple IDs found for 'seq_file': 434, 17269 - using 434
+WARN: resolve_btfids: unresolved symbol vfs_getattr
+WARN: resolve_btfids: unresolved symbol tcp_slow_start
+WARN: resolve_btfids: unresolved symbol tcp_reno_undo_cwnd
+WARN: resolve_btfids: unresolved symbol tcp_reno_ssthresh
+WARN: resolve_btfids: unresolved symbol tcp_reno_cong_avoid
+WARN: resolve_btfids: unresolved symbol tcp_cong_avoid_ai
+WARN: resolve_btfids: unresolved symbol should_failslab
+WARN: resolve_btfids: unresolved symbol should_fail_alloc_page
+WARN: resolve_btfids: unresolved symbol filp_close
+WARN: resolve_btfids: unresolved symbol dentry_open
+WARN: resolve_btfids: unresolved symbol __add_to_page_cache_locked
+  SORTTAB vmlinux
+  SYSMAP  System.map
+  OBJCOPY arch/arm64/boot/Image
+  MODPOST modules-only.symvers
+  GEN     Module.symvers
+  BTF [M] drivers/block/zram/zram.ko
+  BTF [M] mm/zsmalloc.ko
+build_end_utc=2026-11-29T08:42:07Z rc=0

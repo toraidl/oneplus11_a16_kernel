@@ -1,0 +1,252 @@
+--- mask-baseline/init_kexecfull.c
++++ arm-b-hsphy-then-smb5/init_kexecfull.c
+@@ -148,6 +148,180 @@
+ }
+ static void loadrep(const char*p){loadrep_params(p,"");}
+ 
++static int byte_contains(const char *buf,long n,const char *needle){
++	int i,j;for(i=0;i<n;i++){for(j=0;needle[j]&&i+j<n&&buf[i+j]==needle[j];j++){ }if(!needle[j])return 1;}return 0;
++}
++static int append_adc_channel_attrs(char *line,int p,int cap,const char *devpath){
++	char buf[2048];long fd=sc4(SYS_openat,AT_FDCWD,(long)devpath,O_RDONLY,0);int count=0;
++	if(fd<0)return addstr(line,p,cap," adc_attributes=<unavailable>");
++	p=addstr(line,p,cap," adc_attributes=");
++	for(;;){long n=sc3(SYS_getdents64,fd,(long)buf,sizeof(buf));long pos=0;if(n<=0)break;
++		while(pos+19<n){unsigned short reclen=(unsigned short)((unsigned char)buf[pos+16]|((unsigned char)buf[pos+17]<<8));char *name=buf+pos+19;int len=0,j;
++			if(reclen<20||pos+reclen>n)break;while(name[len]&&len<190)len++;
++			if(len>4&&name[0]=='i'&&name[1]=='n'&&name[2]=='_'&&
++			   (byte_contains(name,len,"_raw")||byte_contains(name,len,"_input"))&&count<24){
++				if(count)p=addstr(line,p,cap,"|");for(j=0;j<len;j++){if(p<cap-1)line[p++]=name[j];}line[p]=0;count++;
++			}
++			pos+=reclen;
++		}
++	}
++	sc3(SYS_close,fd,0,0);if(!count)p=addstr(line,p,cap,"<none>");return p;
++}
++static int readprop(const char *path, unsigned char *out, int cap){
++ long fd=sc4(SYS_openat,AT_FDCWD,(long)path,O_RDONLY,0);long n;if(fd<0)return (int)fd;
++ n=sc3(SYS_read,fd,(long)out,cap);sc3(SYS_close,fd,0,0);return (int)n;
++}
++static unsigned long prop_be32(const unsigned char *b){return ((unsigned long)b[0]<<24)|((unsigned long)b[1]<<16)|((unsigned long)b[2]<<8)|b[3];}
++static int prop_has_token(const char *b,long n,const char *word){long i=0;int j;while(i<n){j=0;while(word[j]&&i+j<n&&b[i+j]==word[j])j++;if(!word[j]&&(i+j==n||b[i+j]==0))return 1;while(i<n&&b[i])i++;i++;}return 0;}
++static int prop_has_line(const char *b,long n,const char *word){long i=0;int j;while(i<n){j=0;while(word[j]&&i+j<n&&b[i+j]==word[j])j++;if(!word[j]&&(i+j==n||b[i+j]=='\n'||b[i+j]=='\r'))return 1;while(i<n&&b[i]!='\n')i++;i++;}return 0;}
++static int adc5_find(char *out,int cap){
++ char buf[2048],entry[192],path[512],ofc[256],pc[256],uev[512];unsigned char reg[16],sid[8];long fd;int i;
++ fd=sc4(SYS_openat,AT_FDCWD,(long)"/sys/bus/iio/devices",O_RDONLY,0);if(fd<0)return 0;
++ for(;;){long n=sc3(SYS_getdents64,fd,(long)buf,sizeof(buf));long pos=0;if(n<=0)break;
++  while(pos+19<n){unsigned short reclen=(unsigned short)((unsigned char)buf[pos+16]|((unsigned char)buf[pos+17]<<8));char *name=buf+pos+19;int len=0,p;long cc,pn,rr,sn,un;
++   if(reclen<20||pos+reclen>n)break;while(name[len]&&len<(int)sizeof(entry)-1)len++;
++   if(len>10&&name[0]=='i'&&name[1]=='i'&&name[2]=='o'&&name[3]==':'){
++    for(i=0;i<len;i++)entry[i]=name[i];entry[len]=0;
++    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/of_node/compatible");cc=readprop(path,(unsigned char *)ofc,sizeof(ofc));
++    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/of_node/reg");rr=readprop(path,reg,sizeof(reg));
++    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/of_node/../compatible");pn=readprop(path,(unsigned char *)pc,sizeof(pc));
++    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/of_node/../reg");sn=readprop(path,sid,sizeof(sid));
++    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/../driver");int driver_link_bound=exists(path);
++    p=addstr(path,0,sizeof(path),"/sys/bus/iio/devices/");p=addstr(path,p,sizeof(path),entry);p=addstr(path,p,sizeof(path),"/../uevent");un=readprop(path,(unsigned char *)uev,sizeof(uev));
++    if(cc>0&&rr>=4&&pn>0&&sn>=4&&un>0&&prop_has_token(ofc,cc,"qcom,spmi-adc5")&&prop_has_token(pc,pn,"qcom,spmi-pmic")&&prop_has_line(uev,un,"DRIVER=qcom-spmi-adc5")&&prop_has_line(uev,un,"OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150b@2/vadc@3100")&&prop_be32(reg)==0x3100&&prop_be32(sid)==2&&driver_link_bound&&exists("/sys/bus/platform/drivers/qcom-spmi-adc5")){
++     p=addstr(out,0,cap,"/sys/bus/iio/devices/");addstr(out,p,cap,entry);sc3(SYS_close,fd,0,0);return 1;
++    }
++   }pos+=reclen;
++  }
++ }sc3(SYS_close,fd,0,0);if(cap)out[0]=0;return 0;
++}
++static void diag_adc5_nodes(void){
++ static const struct {const char *name,*dt,*dev,*meta;} nodes[]={
++  {"pm8150@0","/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150@0/vadc@3100","/sys/bus/platform/devices/c440000.qcom,spmi:qcom,pm8150@0:vadc@3100","00:ref_gnd:1/1;01:vref_1p25:1/1;06:die_temp:1/1;83:vph_pwr:1/3;85:vcoin:1/3;4c:xo_therm:1/1,R,200;4d:skin_therm:1/1,R,200;4e:pa_therm1:1/1,R,200"},
++  {"pm8150b@2","/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150b@2/vadc@3100","/sys/bus/platform/devices/c440000.qcom,spmi:qcom,pm8150b@2:vadc@3100","00:ref_gnd:1/1;01:vref_1p25:1/1;06:die_temp:1/1;09:chg_temp:1/1;4b:bat_id:1/1,R,200;0e:smb1390_therm:1/1,200;4e:smb1355_therm:1/1,R,200;50:usb_temp_adc:1/1,R,200;12:board_id_vdata:1/1,R;53:pm8150b_therm1:1/1,R,200;54:pm8150b_therm2:1/1,R,200;83:vph_pwr:1/3;4f:conn_therm:1/1,R,200;99:chg_sbux:1/3;1e:chg_mid:1/6;07:usb_in_i_uv:1/1;08:usb_in_v_div_16:1/16;55:usb_supplementary_temp_adc:1/1,R"},
++  {"pm8150l@4","/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150l@4/vadc@3100","/sys/bus/platform/devices/c440000.qcom,spmi:qcom,pm8150l@4:vadc@3100","00:ref_gnd:1/1;01:vref_1p25:1/1;06:die_temp:1/1;12:board_id_vdata:1/1,R;54:pm8150l_therm1:1/1,R,200;83:vph_pwr:1/3;4d:camera_flash_therm:1/1,R,200;4e:skin_msm_therm:1/1,R,200;4f:pa_therm2:1/1,R,200"}};
++ char line[900],meta[1500],path[512];int i,p,q;
++ for(i=0;i<3;i++){line[0]=0;p=addstr(line,0,sizeof(line),"FX3DIAG: ADC5-NODE name=");p=addstr(line,p,sizeof(line),nodes[i].name);
++  q=addstr(path,0,sizeof(path),nodes[i].dt);q=addstr(path,q,sizeof(path),"/compatible");p=addfile(line,p,sizeof(line)," compatible=",path,1);
++  q=addstr(path,0,sizeof(path),nodes[i].dt);q=addstr(path,q,sizeof(path),"/status");p=addfile(line,p,sizeof(line)," status=",path,0);
++  q=addstr(path,0,sizeof(path),nodes[i].dt);q=addstr(path,q,sizeof(path),"/reg");p=addfile(line,p,sizeof(line)," reg_hex=",path,2);
++  q=addstr(path,0,sizeof(path),nodes[i].dt);q=addstr(path,q,sizeof(path),"/../compatible");p=addfile(line,p,sizeof(line)," parent_compatible=",path,1);
++  q=addstr(path,0,sizeof(path),nodes[i].dt);q=addstr(path,q,sizeof(path),"/../reg");p=addfile(line,p,sizeof(line)," parent_reg_hex=",path,2);
++  q=addstr(path,0,sizeof(path),nodes[i].dev);q=addstr(path,q,sizeof(path),"/driver");p=addstr(line,p,sizeof(line)," driver_bound=");p=addstr(line,p,sizeof(line),exists(path)?"1":"0");
++  q=addstr(path,0,sizeof(path),nodes[i].dev);q=addstr(path,q,sizeof(path),"/uevent");p=addfile(line,p,sizeof(line)," driver_uevent=",path,0);
++  if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);
++  meta[0]=0;p=addstr(meta,0,sizeof(meta),"FX3DIAG: ADC5-CHANNEL-REFERENCE-STATIC name=");p=addstr(meta,p,sizeof(meta),nodes[i].name);p=addstr(meta,p,sizeof(meta)," reg_label_ratio_flags=");p=addstr(meta,p,sizeof(meta),nodes[i].meta);if(p<sizeof(meta)-2){meta[p++]='\n';meta[p]=0;}klog(meta);
++ }
++}
++static int rtc_alarmtimer_selected(char *path,int cap){
++	char buf[2048],entry[192],base[512];long fd;fd=sc4(SYS_openat,AT_FDCWD,(long)"/sys/bus/platform/devices",O_RDONLY,0);if(fd<0){if(cap)path[0]=0;return 0;}
++	for(;;){long n=sc3(SYS_getdents64,fd,(long)buf,sizeof(buf));long pos=0;if(n<=0)break;
++		while(pos+19<n){unsigned short reclen=(unsigned short)((unsigned char)buf[pos+16]|((unsigned char)buf[pos+17]<<8));char *name=buf+pos+19;int len=0,p;
++			if(reclen<20||pos+reclen>n)break;while(name[len]&&len<(int)sizeof(entry)-1)len++;
++			if(len>10&&name[0]=='a'&&name[1]=='l'&&name[2]=='a'&&name[3]=='r'&&name[4]=='m'&&name[5]=='t'&&name[6]=='i'&&name[7]=='m'&&name[8]=='e'&&name[9]=='r'&&name[10]=='.'){
++				int i;for(i=0;i<len;i++)entry[i]=name[i];entry[len]=0;
++				p=addstr(base,0,sizeof(base),"/sys/bus/platform/devices/");p=addstr(base,p,sizeof(base),entry);
++				p=addstr(path,0,cap,base);p=addstr(path,p,cap,"/driver");
++				if(exists(path)){p=addstr(path,0,cap,base);sc3(SYS_close,fd,0,0);return 1;}
++			}
++			pos+=reclen;
++		}
++	}
++	sc3(SYS_close,fd,0,0);if(cap)path[0]=0;return 0;
++}
++static void diag_rtc_adc(void){
++	char line[1500],path[512],rtcdev[256],adcdev[512];int p,q,alarm,adc;
++	line[0]=0;p=addstr(line,0,sizeof(line),"FX3DIAG: RTC-LIVE rtc0_present=");p=addstr(line,p,sizeof(line),exists("/sys/class/rtc/rtc0/name")?"1":"0");
++	p=addfile(line,p,sizeof(line)," name=","/sys/class/rtc/rtc0/name",0);
++	p=addfile(line,p,sizeof(line)," compatible=","/sys/class/rtc/rtc0/device/of_node/compatible",1);
++	p=addstr(line,p,sizeof(line)," driver_bound=");p=addstr(line,p,sizeof(line),exists("/sys/class/rtc/rtc0/device/driver")?"1":"0");
++	p=addfile(line,p,sizeof(line)," modalias=","/sys/class/rtc/rtc0/device/modalias",0);
++	p=addfile(line,p,sizeof(line)," wakeup=","/sys/class/rtc/rtc0/device/power/wakeup",0);
++	alarm=rtc_alarmtimer_selected(rtcdev,sizeof(rtcdev));
++	p=addstr(line,p,sizeof(line)," alarmtimer_driver_bound=");p=addstr(line,p,sizeof(line),alarm?"1":"0");
++	if(alarm){p=addstr(line,p,sizeof(line)," alarmtimer_selected_device=");p=addstr(line,p,sizeof(line),rtcdev);}
++	if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);
++	adc=adc5_find(adcdev,sizeof(adcdev));line[0]=0;p=addstr(line,0,sizeof(line),"FX3DIAG: ADC5-LIVE provider_iio_bound=");p=addstr(line,p,sizeof(line),adc?"1":"0");
++	p=addfile(line,p,sizeof(line)," smb5_io_channel_names=","/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,qpnp-smb5/io-channel-names",1);
++	p=addstr(line,p,sizeof(line)," required_channels_reference=mid_voltage,usb_in_current,sbux_res,vph_voltage,chg_temp");
++	if(adc){
++		q=addstr(path,0,sizeof(path),adcdev);q=addstr(path,q,sizeof(path),"/name");p=addfile(line,p,sizeof(line)," iio_name=",path,0);
++		p=addstr(line,p,sizeof(line)," provider_device=");p=addstr(line,p,sizeof(line),adcdev);
++		q=addstr(path,0,sizeof(path),adcdev);q=addstr(path,q,sizeof(path),"/of_node/compatible");p=addfile(line,p,sizeof(line)," provider_compatible=",path,1);
++		q=addstr(path,0,sizeof(path),adcdev);q=addstr(path,q,sizeof(path),"/../driver");p=addstr(line,p,sizeof(line)," provider_driver_bound=");p=addstr(line,p,sizeof(line),exists(path)?"1":"0");
++		p=append_adc_channel_attrs(line,p,sizeof(line),adcdev);
++	}
++	if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);
++}
++
++
++static void diag_tlmm_reserved_ranges_live(void){
++ char line[512];int p=0;line[0]=0;
++ p=addstr(line,p,sizeof(line),"FX3DIAG: TLMM-RESERVED-RANGES-LIVE source=sysfs gpio-reserved-ranges_hex=");
++ p=addfile(line,p,sizeof(line),"","/sys/firmware/devicetree/base/soc/pinctrl@f000000/gpio-reserved-ranges",2);
++ if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);
++}
++#define SYS_readlinkat 78
++static int read_text_value(const char *path,char *out,int cap){
++	long fd=sc4(SYS_openat,AT_FDCWD,(long)path,O_RDONLY,0);long n;int i,j=0;
++	if(fd<0)return -1;n=sc3(SYS_read,fd,(long)db,255);sc3(SYS_close,fd,0,0);
++	if(n<0)return -2;if(n==0)return 0;if(n>255)n=255;
++	for(i=0;i<n&&j<cap-1;i++){unsigned char c=(unsigned char)db[i];if(!c)break;if(c=='\n'||c=='\r')continue;if(c>=32&&c<127)out[j++]=c;else out[j++]='?';}
++	while(j>0&&out[j-1]==' ')j--;out[j]=0;return j?1:0;
++}
++static int read_link_value(const char *path,char *out,int cap){
++	long n=sc4(SYS_readlinkat,AT_FDCWD,(long)path,(long)out,cap-1);if(n<0)return -1;if(n==0)return 0;if(n>=cap)n=cap-1;out[n]=0;return 1;
++}
++static void diag_hsphy_live(void){
++	char line[1800];int p=0;
++	line[0]=0;p=addstr(line,p,sizeof(line),"FX3DIAG: HSPHY-DT-LIVE node=/soc/hsphy@88e3000 compatible=");
++	p=addfile(line,p,sizeof(line),"","/sys/firmware/devicetree/base/soc/hsphy@88e3000/compatible",1);
++	p=addfile(line,p,sizeof(line)," status=","/sys/firmware/devicetree/base/soc/hsphy@88e3000/status",0);
++	p=addfile(line,p,sizeof(line)," reg_hex=","/sys/firmware/devicetree/base/soc/hsphy@88e3000/reg",2);
++	p=addfile(line,p,sizeof(line)," clock_names=","/sys/firmware/devicetree/base/soc/hsphy@88e3000/clock-names",1);
++	p=addfile(line,p,sizeof(line)," clocks_hex=","/sys/firmware/devicetree/base/soc/hsphy@88e3000/clocks",2);
++	p=addfile(line,p,sizeof(line)," reset_names=","/sys/firmware/devicetree/base/soc/hsphy@88e3000/reset-names",1);
++	p=addfile(line,p,sizeof(line)," resets_hex=","/sys/firmware/devicetree/base/soc/hsphy@88e3000/resets",2);
++	p=addfile(line,p,sizeof(line)," vdd_supply_phandle_hex=","/sys/firmware/devicetree/base/soc/hsphy@88e3000/vdd-supply",2);
++	p=addfile(line,p,sizeof(line)," vdda18_supply_phandle_hex=","/sys/firmware/devicetree/base/soc/hsphy@88e3000/vdda18-supply",2);
++	p=addfile(line,p,sizeof(line)," vdda33_supply_phandle_hex=","/sys/firmware/devicetree/base/soc/hsphy@88e3000/vdda33-supply",2);
++	if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);
++	line[0]=0;p=addstr(line,p,sizeof(line),"FX3DIAG: HSPHY-LIVE device=88e3000.hsphy compatible=");
++	p=addfile(line,p,sizeof(line),"","/sys/bus/platform/devices/88e3000.hsphy/of_node/compatible",1);
++	p=addfile(line,p,sizeof(line)," status=","/sys/bus/platform/devices/88e3000.hsphy/of_node/status",0);
++	p=addfile(line,p,sizeof(line)," modalias=","/sys/bus/platform/devices/88e3000.hsphy/modalias",0);
++	p=addfile(line,p,sizeof(line)," uevent=","/sys/bus/platform/devices/88e3000.hsphy/uevent",0);
++	p=addstr(line,p,sizeof(line)," driver_bound=");p=addstr(line,p,sizeof(line),exists("/sys/bus/platform/devices/88e3000.hsphy/driver")?"1":"0");
++	p=addstr(line,p,sizeof(line)," driver_registered=");p=addstr(line,p,sizeof(line),exists("/sys/bus/platform/drivers/msm-usb-hsphy")?"1":"0");
++	if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);
++}
++static void diag_dpdm_regulator(void){
++	char dent[4096],path[320],attr[256],link[256],line[1200];long fd;int found=0,scan=1,name_errors=0;
++	fd=sc4(SYS_openat,AT_FDCWD,(long)"/sys/class/regulator",O_RDONLY,0);
++	if(fd<0){klog("FX3DIAG: HSPHY-DPDM-REG class_scan=OPENFAIL object=UNKNOWN\n");return;}
++	for(;;){long n=sc3(SYS_getdents64,fd,(long)dent,sizeof(dent)),pos=0;if(n<0){scan=0;break;}if(n==0)break;
++		while(pos+19<n){unsigned short reclen=(unsigned short)((unsigned char)dent[pos+16]|((unsigned char)dent[pos+17]<<8));char *name=dent+pos+19;int i,j=0,rc;
++			if(reclen<20||pos+reclen>n){scan=0;break;}
++			if(name[0]=='r'&&name[1]=='e'&&name[2]=='g'&&name[3]=='u'&&name[4]=='l'&&name[5]=='a'&&name[6]=='t'&&name[7]=='o'&&name[8]=='r'&&name[9]=='.'){
++				while(name[j]&&j<100)j++;path[0]=0;for(i=0;i<j;i++)path[i]=name[i];path[j]=0;
++				{char q[320];int k=0;const char *pre="/sys/class/regulator/";while(pre[k]){q[k]=pre[k];k++;}for(i=0;i<j&&k<300;i++)q[k++]=name[i];q[k]=0;
++					int x=k;const char *suf="/name";for(i=0;suf[i];i++)q[x++]=suf[i];q[x]=0;rc=read_text_value(q,attr,sizeof(attr));if(rc<0)name_errors++;
++					if(rc==1&&attr[0]=='h'&&attr[1]=='s'&&attr[2]=='p'&&attr[3]=='h'&&attr[4]=='y'&&attr[5]=='@'&&attr[6]=='8'&&attr[7]=='8'&&attr[8]=='e'&&attr[9]=='3'&&attr[10]=='0'&&attr[11]=='0'&&attr[12]=='0'){
++						found=1;line[0]=0;int p=0;p=addstr(line,p,sizeof(line),"FX3DIAG: HSPHY-DPDM-REG class_scan=OK object=");p=addstr(line,p,sizeof(line),path);p=addstr(line,p,sizeof(line)," name=");p=addstr(line,p,sizeof(line),attr);p=addstr(line,p,sizeof(line)," name_read=OK of_node=");
++						{int z=k;const char *s="/of_node";for(i=0;s[i];i++)q[z++]=s[i];q[z]=0;}x=read_link_value(q,link,sizeof(link));if(x==1)p=addstr(line,p,sizeof(line),link);else p=addstr(line,p,sizeof(line),x==0?"<empty>":"<readlink-fail>");p=addstr(line,p,sizeof(line),x==1?" of_node_read=OK":" of_node_read=FAIL");
++						{int z=k;const char *s="/device";for(i=0;s[i];i++)q[z++]=s[i];q[z]=0;}x=read_link_value(q,link,sizeof(link));p=addstr(line,p,sizeof(line)," parent_device=");if(x==1)p=addstr(line,p,sizeof(line),link);else p=addstr(line,p,sizeof(line),x==0?"<empty>":"<readlink-fail>");p=addstr(line,p,sizeof(line),x==1?" parent_read=OK":" parent_read=FAIL");
++						p=addstr(line,p,sizeof(line)," parent_driver_bound=");p=addstr(line,p,sizeof(line),exists("/sys/bus/platform/devices/88e3000.hsphy/driver")?"1":"0");if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);
++					}
++				}
++			}
++			pos+=reclen;
++		}
++		if(!scan)break;
++	}
++	sc3(SYS_close,fd,0,0);
++	if(!found){if(!scan)klog("FX3DIAG: HSPHY-DPDM-REG class_scan=READFAIL object=UNKNOWN\n");else if(name_errors)klog("FX3DIAG: HSPHY-DPDM-REG class_scan=OK object=UNKNOWN name_read=FAIL\n");else klog("FX3DIAG: HSPHY-DPDM-REG class_scan=OK object=NOT-FOUND name_read=OK no_match=1\n");}
++}
++
+ static void diag(void){
+ 	klog("FX3DIAG: begin\n");
+ 	if(exists("/sys/bus/platform/devices/a600000.dwc3/driver"))klog("FX3DIAG: a600000.dwc3 BOUND\n");else klog("FX3DIAG: a600000.dwc3 not-bound\n");
+@@ -155,6 +329,9 @@
+ 	if(exists("/sys/bus/platform/devices/88eb000.ssphy/driver"))klog("FX3DIAG: 88eb000.ssphy BOUND\n");else klog("FX3DIAG: 88eb000.ssphy not-bound\n");
+ 	if(exists("/sys/bus/platform/devices/100000.qcom,gcc/driver"))klog("FX3DIAG: gcc BOUND\n");else klog("FX3DIAG: gcc not-bound\n");
+ 	diag_spmi();
++	diag_tlmm_reserved_ranges_live();
++	diag_adc5_nodes();
++	diag_rtc_adc();
+ 	diag_pmic_gpio();
+ 	diag_tlmm_live();
+ 	if(exists("/sys/bus/platform/devices/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/driver"))klog("FX3DIAG: SMB5 BOUND\n");else klog("FX3DIAG: SMB5 not-bound\n");
+@@ -170,16 +347,19 @@
+ 			sc3(SYS_close,fd,0,0);
+ 			if(n>0){
+ 				db[n]=0;
+-				klog("FX3DIAG: deferred-list:\n");
++				klog("FX3DIAG: deferred-list status=DATA\n");
+ 				klog(db);
+ 				klog("\n");
+-			}else klog("FX3DIAG: deferred empty\n");
+-		}else klog("FX3DIAG: no devices_deferred\n");
++			}else if(n==0)klog("FX3DIAG: deferred-list status=EMPTY\n");
++			else klog("FX3DIAG: deferred-list status=READFAIL\n");
++		}else klog("FX3DIAG: deferred-list status=OPENFAIL\n");
+ 	}
+ 	if(exists("/sys/bus/platform/devices/a600000.ssusb/modalias"))klog("FX3DIAG: ssusb modalias-exists\n");
+ 	if(exists("/sys/bus/platform/drivers/msm-dwc3/a600000.ssusb"))klog("FX3DIAG: ssusb BOUND-msm-dwc3\n");else klog("FX3DIAG: ssusb unbound\n");
+ 	if(exists("/sys/bus/platform/drivers/msm-dwc3"))klog("FX3DIAG: driver msm-dwc3 registered\n");else klog("FX3DIAG: driver msm-dwc3 NOT-registered\n");
+ 	if(exists("/sys/bus/platform/drivers/dwc3"))klog("FX3DIAG: driver dwc3 registered\n");else klog("FX3DIAG: driver dwc3 NOT-registered\n");
++	diag_hsphy_live();
++	diag_dpdm_regulator();
+ 	klog("FX3DIAG: end\n");
+ }
+ static void log_iso_num(const char *tag,long value){char nb[24],line[256];int p=0;num2str(value,nb);p=addstr(line,p,sizeof(line),tag);p=addstr(line,p,sizeof(line),nb);p=addstr(line,p,sizeof(line),"\n");klog(line);}
+@@ -189,6 +369,7 @@
+ 	long pid=sc5(SYS_clone,SIGCHLD,0,0,0,0);if(pid==0)wdchild();
+ 	sc5(SYS_mount,(long)"sysfs",(long)"/sys",(long)"sysfs",0,0);
+ 	klog("FX3DIAG: init-alive\n");
++	klog("FX3DIAG: DIAGNOSTIC_ONLY standard-mask baseline; read-only TLMM direction trace; no GPIO direction writes\n");
+ 	/* let boot logs accumulate, then load chain - all probe errors go to console=>ramoops */
+ 	{int i;for(i=0;i<8;i++)nsleep(1);}
+ 	loadrep("/modules/qcom_ipc_logging.ko");
+@@ -196,8 +377,11 @@
+ 	loadrep("/modules/spmi-pmic-arb.ko");
+ 	loadrep("/modules/qti-regmap-debugfs.ko");
+ 	loadrep("/modules/qcom-spmi-pmic.ko");
++	loadrep("/modules/rtc-pm8xxx.ko");
++	loadrep("/modules/qcom-vadc-common.ko");
++	loadrep("/modules/qcom-spmi-adc5.ko");
+ 	loadrep("/modules/pinctrl-spmi-gpio.ko");
+-	klog("FX3ISO: smb5_driver_load=0\n");
++	klog("FX3ISO: smb5_stage_preload=0\n");
+ 	loadrep("/modules/qcom_hwspinlock.ko");
+ 	loadrep("/modules/smem.ko");
+ 	loadrep("/modules/cmd-db.ko");
+@@ -238,7 +422,13 @@
+ 	loadrep("/modules/icc-rpmh.ko");
+ 	loadrep_params("/modules/pinctrl-msm.ko", "fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1");
+ 	loadrep("/modules/pinctrl-kona.ko");
+-	klog("FX3ISO: downstream_loads=0 tlmm_load=2 usbpd_pdphy_phy_redriver_eud_dwc3_load=0\n");
++	/* Bounded RTC/ADC and TLMM settle, then register the HS-PHY supplier. */
++	{int retry;char rp[512],ap[512];for(retry=0;retry<12;retry++){if(rtc_alarmtimer_selected(rp,sizeof(rp))&&adc5_find(ap,sizeof(ap)))break;nsleep(1);}}
++	loadrep("/modules/phy-msm-snps-hs.ko");
++	/* Wait at most 12 seconds for HS-PHY probe and deferred supplier retries. */
++	{int retry,bound=0;for(retry=0;retry<12;retry++){if(exists("/sys/bus/platform/devices/88e3000.hsphy/driver")){bound=1;break;}nsleep(1);}if(bound)klog("FX3DIAG: HSPHY-WAIT result=BOUND wait_limit_s=12\n");else klog("FX3DIAG: HSPHY-WAIT result=TIMEOUT wait_limit_s=12\n");}
++	loadrep("/modules/qpnp-smb5-main.ko");
++	klog("FX3ISO: phase=validated-base-and-TLMM hsphy_provider_load_follows; usbpd_pdphy_ssphy_generic_phy_redriver_eud_dwc3_loads=0\n");
+ 
+ 	/* wait for deferred probe retries + all error output to hit console */
+ 	{int i;for(i=0;i<15;i++)nsleep(1);}

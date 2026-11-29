@@ -1,0 +1,51 @@
+# Inputs and hashes (sha256 unless noted)
+generated: 2026-11-29T05:45:30Z
+
+## boot/DT artifacts
+fbbc3359587697fd572097014290f5f5a0efc0f30e8c3fd0902de136cc332aca  fx3_device_analysis/usbpd-pdphy-iio-live-gate-20261129/candidate/dtb-v3e.dtb
+0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d  fx3_device_analysis/usbpd-pdphy-iio-live-gate-20261129/candidate/kernel.Image
+e0769456dc4071c2e9bf6dc8380711a3cdf19030880acc44ba73607dc4f6ac6f  fx3_device_analysis/usbpd-pdphy-iio-live-gate-20261129/candidate/initramfs-kcap.cpio
+49a2b1f4a5d7a650cfe7975209da6f6863aef2e33f7cd662c576c8b31199c5af  fx3_device_analysis/usbpd-pdphy-iio-live-gate-20261129/candidate/usb-cascade-repair.img
+28386b83550287c64ee767cb8494d150f68e2e60864f4bda477aab32f8586c93  fx3_device_analysis/usbpd-pdphy-iio-map-20261129/source/candidate-effective-base-plus-stock-dtbo.dtb
+32b1340b802f6254bde06ddf74b3350d40905544733a438854f7e0d5923a08eb  fx3_device_analysis/boot-dtb-split/dtb.0
+568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6  fx3_device_analysis/dtbo/dtbo.0
+
+## runtime capture
+4bbfc4b2b333b6a0d81a9cee575565adb4c6bc0b0ea70acf04ab69c7ba71f094  fx3_device_analysis/exp-boot1/device-logs/usbfix-usbpd-pdphy-iio-live-reviewed-20261129/ffs-capture.bin
+0d6fb3c13257ec29ba386a7ad12ebb282c223d88e8cf467240b1439d51fafd4b  fx3_device_analysis/exp-boot1/device-logs/usbfix-usbpd-pdphy-iio-live-reviewed-20261129/ffs-validation.json
+
+## packaged modules (extracted read-only from the candidate CPIO into /tmp/cpio/modules)
+fd5e24de433c4b9b22098928c626fdf08751696d9ad27d5311277aa23e9603b2  /tmp/cpio/modules/gcc-sm8250.ko
+79baeb930d20de2217c0acf22e74c1352b7639700312599698a0849b44a99425  /tmp/cpio/modules/clk-qcom.ko
+52f8e32eb2ac751d41d65bf78ee0f4f8c4b0886ce6fe2e5c62945df62416959d  /tmp/cpio/modules/clk-rpmh.ko
+9e77edb3148b627274dd95b8adbaf92a7b90e48027cb35105fc6a065eca9d6ce  /tmp/cpio/modules/rpmh-regulator.ko
+ac214c13c1710c7735a93f14b36b7ca6b096f7f6aceed19fb44cc37a490076de  /tmp/cpio/modules/gdsc-regulator.ko
+
+## matching build output (proves packaged gcc-sm8250.ko provenance)
+fd5e24de433c4b9b22098928c626fdf08751696d9ad27d5311277aa23e9603b2  oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel/drivers/clk/qcom/gcc-sm8250.ko
+42b11c1ce916235292ccb08bacbc58e755296859bda8294fa024da2a7536f9fd  oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel/drivers/clk/qcom/.gcc-sm8250.o.cmd
+
+## 5.15 provider/consumer sources
+1dd16eff3a940d94c2540e0f2af3d6bec2f502b56b6c6824e3e0be00bfb5d28b  oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/gcc-sm8250.c
+62264a54dffc9856d2a7ec4d805ba9829c290e5e50574a6fb042c56b22659f28  oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/clock/qcom,gcc-sm8250.h
+5316200861de58092670bd2dde1419ab0c73657fe0a6daddcdef50a29f834c46  oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/clk-rpmh.c
+edd68649c76bac385fd1f8db888d0c7bac6432957ae9e4e8f7cbaf3d670e9eb4  oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/common.c
+bd47a1fb5599bff44697cda54075688945337570f03576fca4fb1a704499f114  oneplus11_a16/kernel_platform/common/drivers/clk/clk.c
+be5e498449534ba0e6a242bf5d0633e76ad637a04397b7ee546230248e514cde  oneplus11_a16/kernel_platform/common/drivers/clk/clkdev.c
+841685c245331d53f7917bb4c137c1154c8e36e7c6c9ae4f9ddfd603821d48cb  oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c
+c1ee77d20b11b06528bb44d7838c45569a4291be07f77562041ee3023d4ab5b8  oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c
+b0b6f7711e7d9324fed0cc7cbe60955b004e9306930563e3c452b61e6424e16a  oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-snps-hs.c
+9139f3b894be53d74d2506df09ed45b5381c39a4581a8467204e5fc94632dfea  oneplus11_a16/kernel_platform/msm-kernel/drivers/soc/qcom/eud.c
+7d148147c87acc0988625a423dfcee6563e264721213839c89416349c72accd0  oneplus11_a16/kernel_platform/qcom/proprietary/devicetree/qcom/kona-usb.dtsi
+bcfac78231180a38eedef590bdd32141bb75200c2e4e76ce76ab9ab536d2d59e  oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/clock/qcom,rpmh.h
+
+## 4.19 reference (extracted from lineage_sm8250_sparse git object store)
+ed208678508c983d0989f1f135fac898c5a9a91c14af1fa42cd7ea2f24cd14cd  /tmp/gcc-kona-419.c
+ec7b2a775a7f96a543c064c7fc733fb83ffa7e3dae3c4bb517200627ae5f7fed  /tmp/gcc-kona-419.h
+git HEAD 98a7970af93b7e01ee77156e7fa0eb7e059a57f0
+
+## candidate 9073883 (SSPHY provider), read-only
+9073883bb9c3e85afdf39b3fb905c70da4113f952c113947790e456ff249f947  candidate/usb-cascade-repair.img
+fbbc3359587697fd572097014290f5f5a0efc0f30e8c3fd0902de136cc332aca  candidate/dtb-v3e.dtb
+a7c0f5db289182e1af1a77619aafe0b9708571c52b240029497bdddd597ded0d  candidate/phy-msm-ssusb-qmp.ko
+fd5e24de433c4b9b22098928c626fdf08751696d9ad27d5311277aa23e9603b2  /tmp/cpio-ssphy/modules/gcc-sm8250.ko

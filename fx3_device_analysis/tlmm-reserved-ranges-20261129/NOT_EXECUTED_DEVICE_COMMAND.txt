@@ -1,0 +1,10 @@
+STATUS: NOT EXECUTED. Offline-only instruction for this task was honored.
+Blocker: main-thread review plus exact frozen Image/gpiolib source-to-binary binding is still required.
+
+Exact strict recovery-runner command, if later approved by the main thread:
+timeout 330s bash /home/bruce/kernel_build/fx3_device_analysis/exp-boot1/run-safe-ffs-test.sh /home/bruce/kernel_build/fx3_device_analysis/tlmm-reserved-ranges-20261129/candidate/arm-a-tlmm-reserved-ranges/usb-cascade-repair.img usbfix-tlmm-reserved-ranges-20261129 300
+
+
+## Main-thread follow-up: exact core binding resolved (2026-11-29)
+
+The earlier statement that no matching vmlinux exists is superseded by main-core-binding/MAIN_REVIEW.md. common/vmlinux reproduces the actual packed frozen kernel byte-for-byte with objcopy; its disassembly directly confirms property parsing, bitmap clearing and valid-bit-gated direction calls. The different dist/Image is not the source of this candidate. The implementation identity blocker is closed; runtime173reads/probe/capture remain untested. No device was booted during this follow-up.

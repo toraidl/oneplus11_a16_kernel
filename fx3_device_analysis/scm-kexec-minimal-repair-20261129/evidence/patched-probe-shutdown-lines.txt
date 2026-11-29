@@ -1,0 +1,269 @@
+# patched lifecycle and shutdown lines
+  3078		    download_mode));
+  3079	}
+  3080	
+  3081	static int qcom_scm_kexec_reboot_notifier(struct notifier_block *nb,
+  3082						 unsigned long code, void *data)
+  3083	{
+  3084		struct qcom_scm *scm = container_of(nb, struct qcom_scm, reboot_nb);
+  3085	
+  3086		if (code == SYS_RESTART && data && !strcmp(data, "kexec reboot"))
+  3087			scm->skip_poweroff_actions_once = true;
+  3088		else
+  3089			scm->skip_poweroff_actions_once = false;
+  3090	
+  3091		return NOTIFY_OK;
+  3092	}
+  3093	
+  3094	static void qcom_scm_unregister_notifiers(struct qcom_scm *scm)
+  3095	{
+  3096		if (scm->reboot_nb_registered) {
+  3097			unregister_reboot_notifier(&scm->reboot_nb);
+  3098			scm->reboot_nb_registered = false;
+  3099		}
+  3100	
+  3101		if (scm->restart_nb_registered) {
+  3102			unregister_restart_handler(&scm->restart_nb);
+  3103			scm->restart_nb_registered = false;
+  3104		}
+  3105	}
+  3106	
+  3107	static int qcom_scm_probe(struct platform_device *pdev)
+  3108	{
+  3109		struct qcom_scm *scm;
+  3110		unsigned long clks;
+  3111		int irq, ret;
+  3112	
+  3113		scm = devm_kzalloc(&pdev->dev, sizeof(*scm), GFP_KERNEL);
+  3114		if (!scm)
+  3115			return -ENOMEM;
+  3116	
+  3117		scm->dev = &pdev->dev;
+  3118		spin_lock_init(&scm->waitq.idr_lock);
+  3119		idr_init(&scm->waitq.idr);
+  3120		INIT_WORK(&scm->waitq.scm_irq_work, scm_irq_work);
+  3121		platform_set_drvdata(pdev, scm);
+  3122	
+  3123		if (diag_skip_dload_query && download_mode) {
+  3124			dev_err(&pdev->dev,
+  3125				"diag_skip_dload_query conflicts with download_mode\n");
+  3126			ret = -EINVAL;
+  3127			goto err_clear_drvdata;
+  3128		}
+  3129	
+  3130		/*
+  3131		 * For some target checking _qcom_scm_is_call_available on
+  3132		 * QCOM_SCM_BOOT_SET_DLOAD_MODE just hangs, so, to be on safer
+  3133		 * side, check only if the configs are enabled.
+  3134		 */
+  3135		if (is_dload_enabled()) {
+  3136			ret = qcom_scm_find_dload_address(&pdev->dev, &scm->dload_mode_addr);
+  3137			if (ret < 0)
+  3138				goto err_clear_drvdata;
+  3139	
+  3140			if (!scm->dload_mode_addr && !diag_skip_dload_query) {
+  3141				scm->legacy_dload_method = __qcom_scm_is_call_available(&pdev->dev,
+  3142						QCOM_SCM_SVC_BOOT, QCOM_SCM_BOOT_SET_DLOAD_MODE);
+  3143			}
+  3144		}
+  3145	
+  3146		clks = (unsigned long)of_device_get_match_data(&pdev->dev);
+  3147	
+  3148		scm->core_clk = devm_clk_get(&pdev->dev, "core");
+  3149		if (IS_ERR(scm->core_clk)) {
+  3150			ret = PTR_ERR(scm->core_clk);
+  3151			if (ret == -EPROBE_DEFER)
+  3152				goto err_clear_drvdata;
+  3153	
+  3154			if (clks & SCM_HAS_CORE_CLK) {
+  3155				dev_err(&pdev->dev, "failed to acquire core clk\n");
+  3156				goto err_clear_drvdata;
+  3157			}
+  3158	
+  3159			scm->core_clk = NULL;
+  3160		}
+  3161	
+  3162		scm->iface_clk = devm_clk_get(&pdev->dev, "iface");
+  3163		if (IS_ERR(scm->iface_clk)) {
+  3164			ret = PTR_ERR(scm->iface_clk);
+  3165			if (ret == -EPROBE_DEFER)
+  3166				goto err_clear_drvdata;
+  3167	
+  3168			if (clks & SCM_HAS_IFACE_CLK) {
+  3169				dev_err(&pdev->dev, "failed to acquire iface clk\n");
+  3170				goto err_clear_drvdata;
+  3171			}
+  3172	
+  3173			scm->iface_clk = NULL;
+  3174		}
+  3175	
+  3176		scm->bus_clk = devm_clk_get(&pdev->dev, "bus");
+  3177		if (IS_ERR(scm->bus_clk)) {
+  3178			ret = PTR_ERR(scm->bus_clk);
+  3179			if (ret == -EPROBE_DEFER)
+  3180				goto err_clear_drvdata;
+  3181	
+  3182			if (clks & SCM_HAS_BUS_CLK) {
+  3183				dev_err(&pdev->dev, "failed to acquire bus clk\n");
+  3184				goto err_clear_drvdata;
+  3185			}
+  3186	
+  3187			scm->bus_clk = NULL;
+  3188		}
+  3189	
+  3190		/* vote for max clk rate for highest performance */
+  3191		ret = clk_set_rate(scm->core_clk, INT_MAX);
+  3192		if (ret)
+  3193			goto err_clear_drvdata;
+  3194	
+  3195		ret = dma_set_mask_and_coherent(&pdev->dev, DMA_BIT_MASK(64));
+  3196		if (ret)
+  3197			goto err_clear_drvdata;
+  3198	
+  3199		if (of_device_is_compatible(pdev->dev.of_node, "qcom,scm-v1.1")) {
+  3200			irq = platform_get_irq(pdev, 0);
+  3201			if (irq < 0) {
+  3202				pr_err("IRQ not specified: %d\n", irq);
+  3203				ret = irq;
+  3204				goto err_clear_drvdata;
+  3205			}
+  3206	
+  3207			ret = devm_request_threaded_irq(&pdev->dev, irq, NULL,
+  3208				qcom_scm_irq_handler, IRQF_ONESHOT, "qcom-scm", scm);
+  3209			if (ret < 0) {
+  3210				pr_err("Failed to request qcom-scm irq: %d\n", ret);
+  3211				goto err_clear_drvdata;
+  3212			}
+  3213		}
+  3214	
+  3215		scm->reset.ops = &qcom_scm_pas_reset_ops;
+  3216		scm->reset.nr_resets = 1;
+  3217		scm->reset.of_node = pdev->dev.of_node;
+  3218		ret = devm_reset_controller_register(&pdev->dev, &scm->reset);
+  3219		if (ret)
+  3220			goto err_clear_drvdata;
+  3221	
+  3222		__qcom_scm_init();
+  3223	
+  3224		scm->restart_nb.notifier_call = qcom_scm_do_restart;
+  3225		scm->restart_nb.priority = 130;
+  3226		ret = register_restart_handler(&scm->restart_nb);
+  3227		if (ret)
+  3228			goto err_clear_drvdata;
+  3229		scm->restart_nb_registered = true;
+  3230	
+  3231		if (diag_skip_kexec_poweroff_actions) {
+  3232			scm->reboot_nb.notifier_call = qcom_scm_kexec_reboot_notifier;
+  3233			ret = register_reboot_notifier(&scm->reboot_nb);
+  3234			if (ret)
+  3235				goto err_unregister_notifiers;
+  3236			scm->reboot_nb_registered = true;
+  3237		}
+  3238	
+  3239		__scm = scm;
+  3240		__get_convention();
+  3241	
+  3242		/*
+  3243		 * If requested enable "download mode", from this point on warmboot
+  3244		 * will cause the the boot stages to enter download mode, unless
+  3245		 * disabled below by a clean shutdown/reboot.
+  3246		 */
+  3247		if (download_mode)
+  3248			qcom_scm_set_download_mode(QCOM_DOWNLOAD_FULLDUMP, 0);
+  3249	
+  3250		return 0;
+  3251	
+  3252	err_unregister_notifiers:
+  3253		qcom_scm_unregister_notifiers(scm);
+  3254	err_clear_drvdata:
+  3255		platform_set_drvdata(pdev, NULL);
+  3256		idr_destroy(&scm->waitq.idr);
+  3257		return ret;
+  3258	}
+  3259	
+  3260	static void qcom_scm_shutdown(struct platform_device *pdev)
+  3261	{
+  3262		struct qcom_scm *scm = platform_get_drvdata(pdev);
+  3263	
+  3264		if (!scm)
+  3265			return;
+  3266	
+  3267		idr_destroy(&scm->waitq.idr);
+  3268		if (scm->skip_poweroff_actions_once) {
+  3269			scm->skip_poweroff_actions_once = false;
+  3270			dev_info(&pdev->dev,
+  3271				 "diagnostic: skipping SDI and SPMI halt for kexec shutdown\n");
+  3272		} else {
+  3273			qcom_scm_disable_sdi();
+  3274			qcom_scm_halt_spmi_pmic_arbiter();
+  3275		}
+  3276		/* Clean shutdown, disable download mode to allow normal restart */
+  3277		if (download_mode)
+  3278			qcom_scm_set_download_mode(QCOM_DOWNLOAD_NODUMP, 0);
+  3279	}
+  3280	
+  3281	static int qcom_scm_remove(struct platform_device *pdev)
+  3282	{
+  3283		struct qcom_scm *scm = platform_get_drvdata(pdev);
+  3284	
+  3285		if (!scm)
+  3286			return 0;
+  3287	
+  3288		if (__scm == scm)
+  3289			__scm = NULL;
+  3290		qcom_scm_unregister_notifiers(scm);
+  3291		platform_set_drvdata(pdev, NULL);
+  3292		idr_destroy(&scm->waitq.idr);
+  3293	
+  3294		return 0;
+  3295	}
+  3296	
+  3297	static const struct of_device_id qcom_scm_dt_match[] = {
+  3298		{ .compatible = "qcom,scm-apq8064",
+  3299		  /* FIXME: This should have .data = (void *) SCM_HAS_CORE_CLK */
+  3300		},
+  3301		{ .compatible = "qcom,scm-apq8084", .data = (void *)(SCM_HAS_CORE_CLK |
+  3302								     SCM_HAS_IFACE_CLK |
+  3303								     SCM_HAS_BUS_CLK)
+  3304		},
+  3305		{ .compatible = "qcom,scm-ipq4019" },
+  3306		{ .compatible = "qcom,scm-mdm9607", .data = (void *)(SCM_HAS_CORE_CLK |
+  3307								     SCM_HAS_IFACE_CLK |
+  3308								     SCM_HAS_BUS_CLK) },
+  3309		{ .compatible = "qcom,scm-msm8660", .data = (void *) SCM_HAS_CORE_CLK },
+  3310		{ .compatible = "qcom,scm-msm8960", .data = (void *) SCM_HAS_CORE_CLK },
+  3311		{ .compatible = "qcom,scm-msm8916", .data = (void *)(SCM_HAS_CORE_CLK |
+  3312								     SCM_HAS_IFACE_CLK |
+  3313								     SCM_HAS_BUS_CLK)
+  3314		},
+  3315		{ .compatible = "qcom,scm-msm8974", .data = (void *)(SCM_HAS_CORE_CLK |
+  3316								     SCM_HAS_IFACE_CLK |
+  3317								     SCM_HAS_BUS_CLK)
+  3318		},
+  3319		{ .compatible = "qcom,scm-msm8994" },
+  3320		{ .compatible = "qcom,scm-msm8996" },
+  3321		{ .compatible = "qcom,scm" },
+  3322		{ .compatible = "qcom,scm-v1.1" },
+  3323		{}
+  3324	};
+  3325	MODULE_DEVICE_TABLE(of, qcom_scm_dt_match);
+  3326	
+  3327	static struct platform_driver qcom_scm_driver = {
+  3328		.driver = {
+  3329			.name	= "qcom_scm",
+  3330			.of_match_table = qcom_scm_dt_match,
+  3331			.suppress_bind_attrs = true,
+  3332		},
+  3333		.probe = qcom_scm_probe,
+  3334		.remove = qcom_scm_remove,
+  3335		.shutdown = qcom_scm_shutdown,
+  3336	};
+  3337	
+  3338	static int __init qcom_scm_init(void)
+  3339	{
+  3340		int ret;
+  3341	
+  3342		if (diag_skip_dload_query && download_mode)
+  3343			return -EINVAL;
+  3344	
+  3345		ret = platform_driver_register(&qcom_scm_driver);

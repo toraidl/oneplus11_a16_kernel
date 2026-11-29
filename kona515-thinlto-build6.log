@@ -1,0 +1,1125 @@
+Add: bsp_inject_test.config not added, OPLUS_FEATURE_BSP_DRV_INJECT_TEST:
+========================================================
+ Setting up for build
++ cd common
++ make LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common -j4 gki_defconfig
+make[1]: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common'
+  GEN     Makefile
+#
+# configuration written to .config
+#
+make[1]: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common'
++ set +x
+========================================================
+ Running pre-make command(s):
++ eval check_defconfig
+++ check_defconfig
+++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common
+++ make LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common savedefconfig
+  GEN     Makefile
+++ '[' arm64 = x86_64 -o arm64 = i386 ']'
+++ RES=0
+++ [[ -f common/arch/arm64/configs/gki_defconfig ]]
+++ diff -u common/arch/arm64/configs/gki_defconfig /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common/defconfig
+++ '[' 0 -ne 0 ']'
+++ return 0
++ set +x
+========================================================
+ Modifying LTO mode to 'thin'
++ '[' thin = none ']'
++ '[' thin = thin ']'
++ common/scripts/config --file /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common/.config -e LTO_CLANG -d LTO_NONE -e LTO_CLANG_THIN -d LTO_CLANG_FULL -e THINLTO
++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common
++ make LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common -j4 olddefconfig
+  GEN     Makefile
+#
+# configuration written to .config
+#
++ set +x
++ PGO_MKFLAGS=()
++ '[' common = common ']'
++ '[' '' -eq 1 ']'
+./build/build.sh: line 774: [: : integer expected
++ '[' '' -eq 2 ']'
+./build/build.sh: line 781: [: : integer expected
++ echo ' kpgo disabled'
+ kpgo disabled
++ common/scripts/config --file /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common/.config -d ARCH_SUPPORTS_PGO_CLANG -d PGO_CLANG
++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common
++ make 'LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc' O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common -j4 olddefconfig
+  GEN     Makefile
+#
+# configuration written to .config
+#
++ echo 'pgo mkflags: '
+pgo mkflags: 
++ set +x
+========================================================
+ Copying abi definition to /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/abi.xml
+~/kernel_build/oneplus11_a16/kernel_platform/common ~/kernel_build/oneplus11_a16/kernel_platform
+~/kernel_build/oneplus11_a16/kernel_platform
+========================================================
+Generating ABI symbol list definition in /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/abi_symbollist
+Generating ABI symbol report /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/abi_symbollist.report
+~/kernel_build/oneplus11_a16/kernel_platform/common ~/kernel_build/oneplus11_a16/kernel_platform
+  GEN     Makefile
+#
+# configuration written to .config
+#
+~/kernel_build/oneplus11_a16/kernel_platform
+========================================================
+ Building kernel
++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common
++ make O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc -j4 Image modules Image.lz4 Image.gz
+  SYNC    include/config/auto.conf.cmd
+  GEN     Makefile
+  GEN     Makefile
+  DESCEND bpf/resolve_btfids
+  CALL    /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/scripts/atomic/check-atomics.sh
+  CALL    /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/scripts/checksyscalls.sh
+  CHK     include/generated/compile.h
+  CHK     kernel/kheaders_data.tar.xz
+  CHK     include/generated/autoksyms.h
++ set +x
+========================================================
+ Checking the list of modules:
+========================================================
+ Comparing the KMI and the symbol lists:
++ gki_modules_list=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/android/gki_system_dlkm_modules
+++ sed 's/\.ko$//' /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/android/gki_system_dlkm_modules
+++ tr '\n' ' '
++ KMI_STRICT_MODE_OBJECTS='vmlinux drivers/block/zram/zram mm/zsmalloc '
++ /home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/abi/compare_to_symbol_list /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common/Module.symvers /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common/abi_symbollist.raw
++ set +x
+========================================================
+ Installing kernel modules into staging directory
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/staging/lib/modules/5.15.197-android13-8-o-g5f6c469e916c/kernel/mm/zsmalloc.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/staging/lib/modules/5.15.197-android13-8-o-g5f6c469e916c/kernel/drivers/block/zram/zram.ko
+  SIGN    /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/staging/lib/modules/5.15.197-android13-8-o-g5f6c469e916c/kernel/mm/zsmalloc.ko
+  SIGN    /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/staging/lib/modules/5.15.197-android13-8-o-g5f6c469e916c/kernel/drivers/block/zram/zram.ko
+  DEPMOD  /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/staging/lib/modules/5.15.197-android13-8-o-g5f6c469e916c
+========================================================
+ Generating gki_certification_tools.tar.gz
+========================================================
+ Generating test_mappings.zip
+========================================================
+ Copying files
+  arch/arm64/boot/Image
+  vmlinux
+  System.map
+  vmlinux.symvers
+  modules.builtin
+  modules.builtin.modinfo
+  arch/arm64/boot/Image.lz4
+  arch/arm64/boot/Image.gz
+========================================================
+ Copying modules files
+========================================================
+ Creating system_dlkm image
+========================================================
+ Files copied to /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist
+Creating boot-img.tar.gz for gki-info.txt boot.img boot-gz.img boot-lz4.img
+========================================================
+ Setting up for build
+========================================================
+ Running pre-defconfig command(s):
++ eval compile_external_dtc '&&' merge_defconfig_fragments
+++ compile_external_dtc
+++ OUT_DIR=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/external/dtc
+++ '[' 1 '!=' 1 ']'
+++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/external/dtc
+++ DTC_MAKE_ARGS=("CC=${HOSTCC}" "AR=${AR}")
+++ DTC_MAKE_ARGS+=("LDFLAGS=${HOSTLDFLAGS} -fuse-ld=${LD##*.} --rtlib=compiler-rt")
+++ DTC_MAKE_ARGS+=("EXTRA_CFLAGS=${HOSTCFLAGS}")
+++ DTC_MAKE_ARGS+=("PKG_CONFIG=false")
+++ make all install CC=clang AR=llvm-ar 'LDFLAGS=--sysroot=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/sysroot  -Wl,-rpath,/home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/kernel-build-tools/linux-x86/lib64 -L /home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/kernel-build-tools/linux-x86/lib64 -fuse-ld=lld --rtlib=compiler-rt -fuse-ld=lld --rtlib=compiler-rt' 'EXTRA_CFLAGS=--sysroot=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/sysroot  -I/home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/kernel-build-tools/linux-x86/include ' PKG_CONFIG=false NO_PYTHON=1 PREFIX=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/host
+	 INSTALL-BIN
+	 INSTALL-LIB
+	 INSTALL-INC
+++ merge_defconfig_fragments
+++ '[' -z 'msm-kernel/arch/arm64/configs/gki_defconfig msm-kernel/arch/arm64/configs/vendor/kona_GKI.config' ']'
+++ '[' 'msm-kernel/arch/arm64/configs/gki_defconfig msm-kernel/arch/arm64/configs/vendor/kona_GKI.config' = vendor/kona-gki_defconfig ']'
++++ mktemp
+++ local output=/tmp/tmp.XXXXXAaroL
+++ KCONFIG_CONFIG=msm-kernel/arch/arm64/configs/vendor/kona-gki_defconfig
+++ msm-kernel/scripts/kconfig/merge_config.sh -m -r -y msm-kernel/arch/arm64/configs/gki_defconfig msm-kernel/arch/arm64/configs/vendor/kona_GKI.config
+++ tee /tmp/tmp.XXXXXAaroL
+Using msm-kernel/arch/arm64/configs/gki_defconfig as base
+Merging msm-kernel/arch/arm64/configs/vendor/kona_GKI.config
+Value of CONFIG_ARCH_QCOM is redundant by fragment msm-kernel/arch/arm64/configs/vendor/kona_GKI.config:
+Value of CONFIG_SPMI_MSM_PMIC_ARB is redefined by fragment msm-kernel/arch/arm64/configs/vendor/kona_GKI.config:
+Previous value: # CONFIG_SPMI_MSM_PMIC_ARB is not set
+New value: CONFIG_SPMI_MSM_PMIC_ARB=m
+
+#
+# merged configuration written to msm-kernel/arch/arm64/configs/vendor/kona-gki_defconfig (needs make)
+#
+++ set +x
+make[1]: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel'
+  GEN     Makefile
+#
+# configuration written to /tmp/tmp.XXXX8VEjzg
+#
+make[1]: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel'
++ set +x
++ cd msm-kernel
++ make LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel -j4 KBUILD_MIXED_TREE=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist vendor/kona-gki_defconfig
+make[1]: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel'
+  GEN     Makefile
+#
+# configuration written to .config
+#
+make[1]: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel'
++ set +x
+========================================================
+ Running pre-make command(s):
++ eval check_merged_defconfig '&&' sanity_check_abi
+++ check_merged_defconfig
+++ '[' -z 'msm-kernel/arch/arm64/configs/gki_defconfig msm-kernel/arch/arm64/configs/vendor/kona_GKI.config' ']'
+++ '[' 'msm-kernel/arch/arm64/configs/gki_defconfig msm-kernel/arch/arm64/configs/vendor/kona_GKI.config' = vendor/kona-gki_defconfig ']'
++++ mktemp
+++ local output=/tmp/tmp.XXXXMTEb7m
+++ msm-kernel/scripts/diffconfig msm-kernel/arch/arm64/configs/vendor/kona-gki_defconfig /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel/.config
+++ set +x
+++ sanity_check_abi
+++ '[' -z common/build.config.gki.aarch64 -a -z '' ']'
++ set +x
+========================================================
+ Modifying LTO mode to 'thin'
++ '[' thin = none ']'
++ '[' thin = thin ']'
++ msm-kernel/scripts/config --file /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel/.config -e LTO_CLANG -d LTO_NONE -e LTO_CLANG_THIN -d LTO_CLANG_FULL -e THINLTO
++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel
++ make LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel -j4 KBUILD_MIXED_TREE=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist olddefconfig
+  GEN     Makefile
+#
+# configuration written to .config
+#
++ set +x
++ PGO_MKFLAGS=()
++ '[' msm-kernel = common ']'
++ set +x
+========================================================
+ Copying abi definition to /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/abi.xml
+~/kernel_build/oneplus11_a16/kernel_platform/msm-kernel ~/kernel_build/oneplus11_a16/kernel_platform
+~/kernel_build/oneplus11_a16/kernel_platform
+========================================================
+Generating ABI symbol list definition in /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/abi_symbollist
+Generating ABI symbol report /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/abi_symbollist.report
+~/kernel_build/oneplus11_a16/kernel_platform/msm-kernel ~/kernel_build/oneplus11_a16/kernel_platform
+~/kernel_build/oneplus11_a16/kernel_platform
+========================================================
+ Building kernel
++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel
++ make O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc -j4 KBUILD_MIXED_TREE=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist modules dtbs
+  SYNC    include/config/auto.conf.cmd
+  GEN     Makefile
+  GEN     Makefile
+  DESCEND bpf/resolve_btfids
+  CALL    /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/atomic/check-atomics.sh
+  CALL    /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/checksyscalls.sh
+  CC [M]  kernel/sched/walt/walt.o
+  CC [M]  drivers/soc/oplus/boot/project_info/boot_mode.o
+  CC [M]  drivers/soc/oplus/device_info/device_info.o
+  AR [M]  kernel/sched/walt/sched-walt.o
+  CC [M]  drivers/soc/oplus/mdmrst/oplus_mdmrst.o
+  LTO [M] kernel/sched/walt/sched-walt.lto.o
+  LTO [M] drivers/soc/oplus/boot/project_info/boot_mode.lto.o
+  LTO [M] drivers/soc/oplus/mdmrst/oplus_mdmrst.lto.o
+  LTO [M] drivers/soc/oplus/device_info/device_info.lto.o
+  MODPOST modules-only.symvers
+  GEN     Module.symvers
+  CC [M]  drivers/base/regmap/qti-regmap-debugfs.mod.o
+  CC [M]  drivers/base/regmap/regmap-spmi.mod.o
+  CC [M]  drivers/bus/mhi/devices/mhi_dev_satellite.mod.o
+  CC [M]  drivers/bus/mhi/devices/mhi_dev_uci.mod.o
+  CC [M]  drivers/bus/mhi/host/mhi.mod.o
+  CC [M]  drivers/char/frpc-adsprpc.mod.o
+  CC [M]  drivers/char/rdbg.mod.o
+  CC [M]  drivers/clk/qcom/camcc-sm8250.mod.o
+  CC [M]  drivers/clk/qcom/clk-dummy.mod.o
+  CC [M]  drivers/clk/qcom/clk-qcom.mod.o
+  CC [M]  drivers/clk/qcom/clk-rpmh.mod.o
+  CC [M]  drivers/clk/qcom/debugcc-sm8250.mod.o
+  CC [M]  drivers/clk/qcom/dispcc-sm8250.mod.o
+  CC [M]  drivers/clk/qcom/gcc-sm8250.mod.o
+  CC [M]  drivers/clk/qcom/gdsc-regulator.mod.o
+  CC [M]  drivers/clk/qcom/gpucc-sm8250.mod.o
+  CC [M]  drivers/clk/qcom/npucc-sm8250.mod.o
+  CC [M]  drivers/clk/qcom/videocc-sm8250.mod.o
+  CC [M]  drivers/cpufreq/qcom-cpufreq-hw-debug.mod.o
+  CC [M]  drivers/cpufreq/qcom-cpufreq-hw.mod.o
+  CC [M]  drivers/cpuidle/governors/qcom_lpm.mod.o
+  CC [M]  drivers/dma-buf/heaps/qcom_dma_heaps.mod.o
+  CC [M]  drivers/dma/qcom/bam_dma.mod.o
+  CC [M]  drivers/dma/qcom/msm_gpi.mod.o
+  CC [M]  drivers/edac/kryo_arm64_edac.mod.o
+  CC [M]  drivers/edac/qcom_edac.mod.o
+  CC [M]  drivers/firmware/qcom-scm.mod.o
+  CC [M]  drivers/hwspinlock/qcom_hwspinlock.mod.o
+  CC [M]  drivers/hwtracing/coresight/coresight-csr.mod.o
+  CC [M]  drivers/hwtracing/coresight/coresight-cti.mod.o
+  CC [M]  drivers/hwtracing/coresight/coresight-dummy.mod.o
+  CC [M]  drivers/hwtracing/coresight/coresight-funnel.mod.o
+  CC [M]  drivers/hwtracing/coresight/coresight-hwevent.mod.o
+  CC [M]  drivers/hwtracing/coresight/coresight-remote-etm.mod.o
+  CC [M]  drivers/hwtracing/coresight/coresight-replicator.mod.o
+  CC [M]  drivers/hwtracing/coresight/coresight-stm.mod.o
+  CC [M]  drivers/hwtracing/coresight/coresight-tgu.mod.o
+  CC [M]  drivers/hwtracing/coresight/coresight-tmc.mod.o
+  CC [M]  drivers/hwtracing/coresight/coresight-tpda.mod.o
+  CC [M]  drivers/hwtracing/coresight/coresight-tpdm.mod.o
+  CC [M]  drivers/hwtracing/coresight/coresight.mod.o
+  CC [M]  drivers/hwtracing/stm/stm_core.mod.o
+  CC [M]  drivers/hwtracing/stm/stm_ftrace.mod.o
+  CC [M]  drivers/hwtracing/stm/stm_p_ost.mod.o
+  CC [M]  drivers/i2c/busses/i2c-msm-geni.mod.o
+  CC [M]  drivers/iio/adc/qcom-spmi-adc5.mod.o
+  CC [M]  drivers/iio/adc/qcom-vadc-common.mod.o
+  CC [M]  drivers/input/misc/qpnp-power-on.mod.o
+  CC [M]  drivers/input/misc/qti-haptics.mod.o
+  CC [M]  drivers/interconnect/icc-test.mod.o
+  CC [M]  drivers/interconnect/qcom/icc-bcm-voter.mod.o
+  CC [M]  drivers/interconnect/qcom/icc-debug.mod.o
+  CC [M]  drivers/interconnect/qcom/icc-rpmh.mod.o
+  CC [M]  drivers/interconnect/qcom/qnoc-kona.mod.o
+  CC [M]  drivers/interconnect/qcom/qnoc-qos.mod.o
+  CC [M]  drivers/iommu/arm/arm-smmu/arm_smmu.mod.o
+  CC [M]  drivers/iommu/iommu-logger.mod.o
+  CC [M]  drivers/iommu/msm_dma_iommu_mapping.mod.o
+  CC [M]  drivers/iommu/qcom_iommu_debug.mod.o
+  CC [M]  drivers/iommu/qcom_iommu_util.mod.o
+  CC [M]  drivers/irqchip/msm_show_resume_irq.mod.o
+  CC [M]  drivers/irqchip/qcom-pdc.mod.o
+  CC [M]  drivers/leds/leds-qpnp-flash-v2.mod.o
+  CC [M]  drivers/leds/leds-qti-tri-led.mod.o
+  CC [M]  drivers/mailbox/msm_qmp.mod.o
+  CC [M]  drivers/media/platform/msm/synx/qcom_ipc_lite.mod.o
+  CC [M]  drivers/media/platform/msm/synx/synx-driver.mod.o
+  CC [M]  drivers/mfd/qcom-i2c-pmic.mod.o
+  CC [M]  drivers/mfd/qcom-spmi-pmic.mod.o
+  CC [M]  drivers/mmc/host/cqhci.mod.o
+  CC [M]  drivers/mmc/host/sdhci-msm.mod.o
+  CC [M]  drivers/nvme/host/nvme-core.mod.o
+  CC [M]  drivers/nvme/host/nvme.mod.o
+  CC [M]  drivers/nvmem/nvmem_qcom-spmi-sdam.mod.o
+  CC [M]  drivers/nvmem/nvmem_qfprom.mod.o
+  CC [M]  drivers/pci/controller/pci-msm-drv.mod.o
+  CC [M]  drivers/perf/arm_dsu_pmu.mod.o
+  CC [M]  drivers/perf/qcom_llcc_pmu.mod.o
+  CC [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-crow.mod.o
+  CC [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-kalama.mod.o
+  CC [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-khaje.mod.o
+  CC [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-kona.mod.o
+  CC [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-lahaina.mod.o
+  CC [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-waipio.mod.o
+  CC [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4.mod.o
+  CC [M]  drivers/phy/qualcomm/phy-qcom-ufs.mod.o
+  CC [M]  drivers/pinctrl/qcom/pinctrl-kona.mod.o
+  CC [M]  drivers/pinctrl/qcom/pinctrl-msm.mod.o
+  CC [M]  drivers/pinctrl/qcom/pinctrl-spmi-gpio.mod.o
+  CC [M]  drivers/pinctrl/qcom/pinctrl-spmi-mpp.mod.o
+  CC [M]  drivers/platform/msm/qpnp-revid.mod.o
+  CC [M]  drivers/power/reset/msm-poweroff.mod.o
+  CC [M]  drivers/power/supply/qcom/qcom-smb1390-charger.mod.o
+  CC [M]  drivers/power/supply/qcom/qpnp-qnovo5-main.mod.o
+  CC [M]  drivers/power/supply/qcom/qpnp-smb5-main.mod.o
+  CC [M]  drivers/pwm/pwm-qti-lpg.mod.o
+  CC [M]  drivers/regulator/qpnp-amoled-regulator.mod.o
+  CC [M]  drivers/regulator/qpnp-lcdb-regulator.mod.o
+  CC [M]  drivers/regulator/refgen.mod.o
+  CC [M]  drivers/regulator/rpmh-regulator.mod.o
+  CC [M]  drivers/remoteproc/qcom_pil_info.mod.o
+  CC [M]  drivers/remoteproc/qcom_q6v5.mod.o
+  CC [M]  drivers/remoteproc/qcom_q6v5_pas.mod.o
+  CC [M]  drivers/remoteproc/qcom_spss.mod.o
+  CC [M]  drivers/remoteproc/qcom_sysmon.mod.o
+  CC [M]  drivers/remoteproc/rproc_qcom_common.mod.o
+  CC [M]  drivers/rpmsg/qcom_glink.mod.o
+  CC [M]  drivers/rpmsg/qcom_glink_smem.mod.o
+  CC [M]  drivers/rpmsg/qcom_glink_spss.mod.o
+  CC [M]  drivers/rpmsg/qcom_smd.mod.o
+  CC [M]  drivers/rtc/rtc-pm8xxx.mod.o
+  CC [M]  drivers/scsi/sg.mod.o
+  CC [M]  drivers/scsi/ufs/ufs_qcom.mod.o
+  CC [M]  drivers/scsi/ufs/ufshcd-crypto-qti.mod.o
+  CC [M]  drivers/slimbus/slim-qcom-ngd-ctrl.mod.o
+  CC [M]  drivers/slimbus/slimbus.mod.o
+  CC [M]  drivers/soc/oplus/boot/project_info/boot_mode.mod.o
+  CC [M]  drivers/soc/oplus/device_info/device_info.mod.o
+  CC [M]  drivers/soc/oplus/mdmrst/oplus_mdmrst.mod.o
+  CC [M]  drivers/soc/qcom/boot_stats.mod.o
+  CC [M]  drivers/soc/qcom/cdsprm.mod.o
+  CC [M]  drivers/soc/qcom/cmd-db.mod.o
+  CC [M]  drivers/soc/qcom/core_hang_detect.mod.o
+  CC [M]  drivers/soc/qcom/crypto-qti-common.mod.o
+  CC [M]  drivers/soc/qcom/crypto-qti-tz.mod.o
+  CC [M]  drivers/soc/qcom/dcc_v2.mod.o
+  CC [M]  drivers/soc/qcom/dcvs/bwmon.mod.o
+  CC [M]  drivers/soc/qcom/dcvs/memlat.mod.o
+  CC [M]  drivers/soc/qcom/dcvs/qcom-dcvs.mod.o
+  CC [M]  drivers/soc/qcom/dcvs/qcom-pmu-lib.mod.o
+  CC [M]  drivers/soc/qcom/eud.mod.o
+  CC [M]  drivers/soc/qcom/fsa4480-i2c.mod.o
+  CC [M]  drivers/soc/qcom/glink_probe.mod.o
+  CC [M]  drivers/soc/qcom/glink_pkt.mod.o
+  CC [M]  drivers/soc/qcom/llcc-qcom.mod.o
+  CC [M]  drivers/soc/qcom/llcc_perfmon.mod.o
+  CC [M]  drivers/soc/qcom/mdt_loader.mod.o
+  CC [M]  drivers/soc/qcom/mem-offline.mod.o
+  CC [M]  drivers/soc/qcom/mem_buf/mem_buf.mod.o
+  CC [M]  drivers/soc/qcom/mem_buf/mem_buf_dev.mod.o
+  CC [M]  drivers/soc/qcom/memory_dump_v2.mod.o
+  CC [M]  drivers/soc/qcom/minidump.mod.o
+  CC [M]  drivers/soc/qcom/msm_performance.mod.o
+  CC [M]  drivers/soc/qcom/pdr_interface.mod.o
+  CC [M]  drivers/soc/qcom/qcom_aoss.mod.o
+  CC [M]  drivers/soc/qcom/qcom_cpu_vendor_hooks.mod.o
+  CC [M]  drivers/soc/qcom/qcom_ipcc.mod.o
+  CC [M]  drivers/soc/qcom/qcom_ramdump.mod.o
+  CC [M]  drivers/soc/qcom/qcom_rpmh.mod.o
+  CC [M]  drivers/soc/qcom/qcom_soc_wdt.mod.o
+  CC [M]  drivers/soc/qcom/qcom_va_minidump.mod.o
+  CC [M]  drivers/soc/qcom/qcom_wdt_core.mod.o
+  CC [M]  drivers/soc/qcom/qdsp6v2/cdsp-loader.mod.o
+  CC [M]  drivers/soc/qcom/qdss_bridge.mod.o
+  CC [M]  drivers/soc/qcom/qmi_helpers.mod.o
+  CC [M]  drivers/soc/qcom/qpnp-pbs.mod.o
+  CC [M]  drivers/soc/qcom/rq_stats.mod.o
+  CC [M]  drivers/soc/qcom/secure_buffer.mod.o
+  CC [M]  drivers/soc/qcom/sensors_ssc.mod.o
+  CC [M]  drivers/soc/qcom/smem.mod.o
+  CC [M]  drivers/soc/qcom/smp2p.mod.o
+  CC [M]  drivers/soc/qcom/smp2p_sleepstate.mod.o
+  CC [M]  drivers/soc/qcom/soc_sleep_stats.mod.o
+  CC [M]  drivers/soc/qcom/socinfo.mod.o
+  CC [M]  drivers/soc/qcom/spcom.mod.o
+  CC [M]  drivers/soc/qcom/sps/sps_drv.mod.o
+  CC [M]  drivers/soc/qcom/spss_utils.mod.o
+  CC [M]  drivers/soc/qcom/subsystem_sleep_stats.mod.o
+  CC [M]  drivers/soc/qcom/sysmon_subsystem_stats.mod.o
+  CC [M]  drivers/soc/qcom/usb_bam.mod.o
+  CC [M]  drivers/spi/spi-msm-geni.mod.o
+  CC [M]  drivers/spmi/spmi-pmic-arb-debug.mod.o
+  CC [M]  drivers/thermal/qcom/bcl_pmic5.mod.o
+  CC [M]  drivers/spmi/spmi-pmic-arb.mod.o
+  CC [M]  drivers/thermal/qcom/bcl_soc.mod.o
+  CC [M]  drivers/thermal/qcom/cpu_hotplug.mod.o
+  CC [M]  drivers/thermal/qcom/msm-tsens-driver.mod.o
+  CC [M]  drivers/thermal/qcom/msm_lmh_dcvs.mod.o
+  CC [M]  drivers/thermal/qcom/qcom-spmi-adc-tm5.mod.o
+  CC [M]  drivers/thermal/qcom/qcom-spmi-temp-alarm.mod.o
+  CC [M]  drivers/thermal/qcom/qcom_tsens.mod.o
+  CC [M]  drivers/thermal/qcom/qti_cpufreq_cdev.mod.o
+  CC [M]  drivers/thermal/qcom/qti_devfreq_cdev.mod.o
+  CC [M]  drivers/thermal/qcom/qti_qmi_cdev.mod.o
+  CC [M]  drivers/thermal/qcom/qti_qmi_sensor.mod.o
+  CC [M]  drivers/thermal/qcom/thermal_pause.mod.o
+  CC [M]  drivers/tty/serial/msm_geni_serial.mod.o
+  CC [M]  drivers/uio/msm_sharedmem/msm_sharedmem.mod.o
+  CC [M]  drivers/usb/dwc3/dwc3-msm.mod.o
+  CC [M]  drivers/usb/gadget/function/usb_f_diag.mod.o
+  CC [M]  drivers/usb/pd/qpnp-pdphy.mod.o
+  CC [M]  drivers/usb/pd/usbpd.mod.o
+  CC [M]  drivers/usb/phy/phy-generic.mod.o
+  CC [M]  drivers/usb/phy/phy-msm-snps-hs.mod.o
+  CC [M]  drivers/usb/phy/phy-msm-ssusb-qmp.mod.o
+  CC [M]  drivers/usb/redriver/nb7vpq904m.mod.o
+  CC [M]  drivers/usb/redriver/redriver.mod.o
+  CC [M]  drivers/video/backlight/qcom-wled.mod.o
+  CC [M]  kernel/sched/walt/sched-walt.mod.o
+  CC [M]  kernel/trace/qcom_ipc_logging.mod.o
+  CC [M]  net/qrtr/qrtr-mhi.mod.o
+  CC [M]  net/qrtr/qrtr-smd.mod.o
+  CC [M]  net/qrtr/qrtr.mod.o
+  CC [M]  net/wireless/cfg80211.mod.o
+  CC [M]  sound/soc/codecs/snd-soc-tas5805m.mod.o
+  CC [M]  sound/usb/snd-usb-audio-qmi.mod.o
+  LD [M]  drivers/base/regmap/qti-regmap-debugfs.ko
+  BTF [M] drivers/base/regmap/qti-regmap-debugfs.ko
+  LD [M]  drivers/base/regmap/regmap-spmi.ko
+  BTF [M] drivers/base/regmap/regmap-spmi.ko
+  LD [M]  drivers/bus/mhi/devices/mhi_dev_satellite.ko
+  LD [M]  drivers/bus/mhi/devices/mhi_dev_uci.ko
+  LD [M]  drivers/bus/mhi/host/mhi.ko
+  BTF [M] drivers/bus/mhi/devices/mhi_dev_satellite.ko
+  BTF [M] drivers/bus/mhi/devices/mhi_dev_uci.ko
+  BTF [M] drivers/bus/mhi/host/mhi.ko
+  LD [M]  drivers/char/frpc-adsprpc.ko
+  BTF [M] drivers/char/frpc-adsprpc.ko
+  LD [M]  drivers/char/rdbg.ko
+  LD [M]  drivers/clk/qcom/camcc-sm8250.ko
+  LD [M]  drivers/clk/qcom/clk-dummy.ko
+  BTF [M] drivers/char/rdbg.ko
+  BTF [M] drivers/clk/qcom/camcc-sm8250.ko
+  BTF [M] drivers/clk/qcom/clk-dummy.ko
+  LD [M]  drivers/clk/qcom/clk-qcom.ko
+  BTF [M] drivers/clk/qcom/clk-qcom.ko
+  LD [M]  drivers/clk/qcom/clk-rpmh.ko
+  LD [M]  drivers/clk/qcom/debugcc-sm8250.ko
+  LD [M]  drivers/clk/qcom/dispcc-sm8250.ko
+  BTF [M] drivers/clk/qcom/clk-rpmh.ko
+  BTF [M] drivers/clk/qcom/debugcc-sm8250.ko
+  BTF [M] drivers/clk/qcom/dispcc-sm8250.ko
+  LD [M]  drivers/clk/qcom/gcc-sm8250.ko
+  LD [M]  drivers/clk/qcom/gdsc-regulator.ko
+  LD [M]  drivers/clk/qcom/gpucc-sm8250.ko
+  BTF [M] drivers/clk/qcom/gcc-sm8250.ko
+  BTF [M] drivers/clk/qcom/gdsc-regulator.ko
+  BTF [M] drivers/clk/qcom/gpucc-sm8250.ko
+  LD [M]  drivers/clk/qcom/npucc-sm8250.ko
+  BTF [M] drivers/clk/qcom/npucc-sm8250.ko
+  LD [M]  drivers/clk/qcom/videocc-sm8250.ko
+  LD [M]  drivers/cpufreq/qcom-cpufreq-hw-debug.ko
+  LD [M]  drivers/cpufreq/qcom-cpufreq-hw.ko
+  BTF [M] drivers/clk/qcom/videocc-sm8250.ko
+  BTF [M] drivers/cpufreq/qcom-cpufreq-hw-debug.ko
+  BTF [M] drivers/cpufreq/qcom-cpufreq-hw.ko
+  LD [M]  drivers/cpuidle/governors/qcom_lpm.ko
+  BTF [M] drivers/cpuidle/governors/qcom_lpm.ko
+  LD [M]  drivers/dma/qcom/bam_dma.ko
+  LD [M]  drivers/dma-buf/heaps/qcom_dma_heaps.ko
+  LD [M]  drivers/dma/qcom/msm_gpi.ko
+  BTF [M] drivers/dma/qcom/bam_dma.ko
+  BTF [M] drivers/dma-buf/heaps/qcom_dma_heaps.ko
+  BTF [M] drivers/dma/qcom/msm_gpi.ko
+  LD [M]  drivers/edac/kryo_arm64_edac.ko
+  BTF [M] drivers/edac/kryo_arm64_edac.ko
+  LD [M]  drivers/edac/qcom_edac.ko
+  BTF [M] drivers/edac/qcom_edac.ko
+  LD [M]  drivers/firmware/qcom-scm.ko
+  LD [M]  drivers/hwspinlock/qcom_hwspinlock.ko
+  BTF [M] drivers/firmware/qcom-scm.ko
+  BTF [M] drivers/hwspinlock/qcom_hwspinlock.ko
+  LD [M]  drivers/hwtracing/coresight/coresight-csr.ko
+  LD [M]  drivers/hwtracing/coresight/coresight-cti.ko
+  BTF [M] drivers/hwtracing/coresight/coresight-csr.ko
+  BTF [M] drivers/hwtracing/coresight/coresight-cti.ko
+  LD [M]  drivers/hwtracing/coresight/coresight-dummy.ko
+  LD [M]  drivers/hwtracing/coresight/coresight-funnel.ko
+  BTF [M] drivers/hwtracing/coresight/coresight-dummy.ko
+  BTF [M] drivers/hwtracing/coresight/coresight-funnel.ko
+  LD [M]  drivers/hwtracing/coresight/coresight-hwevent.ko
+  LD [M]  drivers/hwtracing/coresight/coresight-remote-etm.ko
+  BTF [M] drivers/hwtracing/coresight/coresight-hwevent.ko
+  LD [M]  drivers/hwtracing/coresight/coresight-replicator.ko
+  BTF [M] drivers/hwtracing/coresight/coresight-remote-etm.ko
+  LD [M]  drivers/hwtracing/coresight/coresight-stm.ko
+  BTF [M] drivers/hwtracing/coresight/coresight-replicator.ko
+  BTF [M] drivers/hwtracing/coresight/coresight-stm.ko
+  LD [M]  drivers/hwtracing/coresight/coresight-tgu.ko
+  BTF [M] drivers/hwtracing/coresight/coresight-tgu.ko
+  LD [M]  drivers/hwtracing/coresight/coresight-tmc.ko
+  LD [M]  drivers/hwtracing/coresight/coresight-tpda.ko
+  LD [M]  drivers/hwtracing/coresight/coresight-tpdm.ko
+  BTF [M] drivers/hwtracing/coresight/coresight-tpda.ko
+  BTF [M] drivers/hwtracing/coresight/coresight-tmc.ko
+  BTF [M] drivers/hwtracing/coresight/coresight-tpdm.ko
+  LD [M]  drivers/hwtracing/coresight/coresight.ko
+  LD [M]  drivers/hwtracing/stm/stm_core.ko
+  BTF [M] drivers/hwtracing/coresight/coresight.ko
+  LD [M]  drivers/hwtracing/stm/stm_ftrace.ko
+  BTF [M] drivers/hwtracing/stm/stm_core.ko
+  BTF [M] drivers/hwtracing/stm/stm_ftrace.ko
+  LD [M]  drivers/hwtracing/stm/stm_p_ost.ko
+  LD [M]  drivers/i2c/busses/i2c-msm-geni.ko
+  BTF [M] drivers/hwtracing/stm/stm_p_ost.ko
+  LD [M]  drivers/iio/adc/qcom-spmi-adc5.ko
+  LD [M]  drivers/iio/adc/qcom-vadc-common.ko
+  BTF [M] drivers/i2c/busses/i2c-msm-geni.ko
+  BTF [M] drivers/iio/adc/qcom-spmi-adc5.ko
+  BTF [M] drivers/iio/adc/qcom-vadc-common.ko
+  LD [M]  drivers/input/misc/qpnp-power-on.ko
+  LD [M]  drivers/input/misc/qti-haptics.ko
+  LD [M]  drivers/interconnect/icc-test.ko
+  BTF [M] drivers/input/misc/qpnp-power-on.ko
+  LD [M]  drivers/interconnect/qcom/icc-bcm-voter.ko
+  BTF [M] drivers/interconnect/icc-test.ko
+  BTF [M] drivers/input/misc/qti-haptics.ko
+  BTF [M] drivers/interconnect/qcom/icc-bcm-voter.ko
+  LD [M]  drivers/interconnect/qcom/icc-debug.ko
+  LD [M]  drivers/interconnect/qcom/icc-rpmh.ko
+  LD [M]  drivers/interconnect/qcom/qnoc-kona.ko
+  LD [M]  drivers/interconnect/qcom/qnoc-qos.ko
+  BTF [M] drivers/interconnect/qcom/icc-debug.ko
+  BTF [M] drivers/interconnect/qcom/icc-rpmh.ko
+  BTF [M] drivers/interconnect/qcom/qnoc-kona.ko
+  BTF [M] drivers/interconnect/qcom/qnoc-qos.ko
+  LD [M]  drivers/iommu/arm/arm-smmu/arm_smmu.ko
+  LD [M]  drivers/iommu/iommu-logger.ko
+  LD [M]  drivers/iommu/qcom_iommu_debug.ko
+  LD [M]  drivers/iommu/msm_dma_iommu_mapping.ko
+  BTF [M] drivers/iommu/iommu-logger.ko
+  BTF [M] drivers/iommu/msm_dma_iommu_mapping.ko
+  BTF [M] drivers/iommu/qcom_iommu_debug.ko
+  BTF [M] drivers/iommu/arm/arm-smmu/arm_smmu.ko
+  LD [M]  drivers/iommu/qcom_iommu_util.ko
+  LD [M]  drivers/irqchip/msm_show_resume_irq.ko
+  LD [M]  drivers/irqchip/qcom-pdc.ko
+  BTF [M] drivers/irqchip/msm_show_resume_irq.ko
+  BTF [M] drivers/iommu/qcom_iommu_util.ko
+  BTF [M] drivers/irqchip/qcom-pdc.ko
+  LD [M]  drivers/leds/leds-qpnp-flash-v2.ko
+  BTF [M] drivers/leds/leds-qpnp-flash-v2.ko
+  LD [M]  drivers/leds/leds-qti-tri-led.ko
+  BTF [M] drivers/leds/leds-qti-tri-led.ko
+  LD [M]  drivers/mailbox/msm_qmp.ko
+  LD [M]  drivers/media/platform/msm/synx/qcom_ipc_lite.ko
+  BTF [M] drivers/mailbox/msm_qmp.ko
+  BTF [M] drivers/media/platform/msm/synx/qcom_ipc_lite.ko
+  LD [M]  drivers/media/platform/msm/synx/synx-driver.ko
+  BTF [M] drivers/media/platform/msm/synx/synx-driver.ko
+  LD [M]  drivers/mfd/qcom-i2c-pmic.ko
+  LD [M]  drivers/mfd/qcom-spmi-pmic.ko
+  BTF [M] drivers/mfd/qcom-i2c-pmic.ko
+  LD [M]  drivers/mmc/host/cqhci.ko
+  BTF [M] drivers/mfd/qcom-spmi-pmic.ko
+  BTF [M] drivers/mmc/host/cqhci.ko
+  LD [M]  drivers/mmc/host/sdhci-msm.ko
+  BTF [M] drivers/mmc/host/sdhci-msm.ko
+  LD [M]  drivers/nvme/host/nvme-core.ko
+  LD [M]  drivers/nvme/host/nvme.ko
+  BTF [M] drivers/nvme/host/nvme-core.ko
+  LD [M]  drivers/nvmem/nvmem_qcom-spmi-sdam.ko
+  BTF [M] drivers/nvme/host/nvme.ko
+  BTF [M] drivers/nvmem/nvmem_qcom-spmi-sdam.ko
+  LD [M]  drivers/nvmem/nvmem_qfprom.ko
+  BTF [M] drivers/nvmem/nvmem_qfprom.ko
+  LD [M]  drivers/pci/controller/pci-msm-drv.ko
+  LD [M]  drivers/perf/arm_dsu_pmu.ko
+  LD [M]  drivers/perf/qcom_llcc_pmu.ko
+  BTF [M] drivers/perf/arm_dsu_pmu.ko
+  BTF [M] drivers/pci/controller/pci-msm-drv.ko
+  BTF [M] drivers/perf/qcom_llcc_pmu.ko
+  LD [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-crow.ko
+  BTF [M] drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-crow.ko
+  LD [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-kalama.ko
+  LD [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-khaje.ko
+  LD [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-kona.ko
+  BTF [M] drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-kalama.ko
+  BTF [M] drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-khaje.ko
+  BTF [M] drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-kona.ko
+  LD [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-lahaina.ko
+  BTF [M] drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-lahaina.ko
+  LD [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-waipio.ko
+  LD [M]  drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4.ko
+  LD [M]  drivers/phy/qualcomm/phy-qcom-ufs.ko
+  BTF [M] drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-waipio.ko
+  BTF [M] drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4.ko
+  BTF [M] drivers/phy/qualcomm/phy-qcom-ufs.ko
+  LD [M]  drivers/pinctrl/qcom/pinctrl-kona.ko
+  LD [M]  drivers/pinctrl/qcom/pinctrl-msm.ko
+  BTF [M] drivers/pinctrl/qcom/pinctrl-kona.ko
+  LD [M]  drivers/pinctrl/qcom/pinctrl-spmi-gpio.ko
+  LD [M]  drivers/pinctrl/qcom/pinctrl-spmi-mpp.ko
+  BTF [M] drivers/pinctrl/qcom/pinctrl-msm.ko
+  BTF [M] drivers/pinctrl/qcom/pinctrl-spmi-gpio.ko
+  BTF [M] drivers/pinctrl/qcom/pinctrl-spmi-mpp.ko
+  LD [M]  drivers/platform/msm/qpnp-revid.ko
+  LD [M]  drivers/power/reset/msm-poweroff.ko
+  LD [M]  drivers/power/supply/qcom/qcom-smb1390-charger.ko
+  BTF [M] drivers/platform/msm/qpnp-revid.ko
+  LD [M]  drivers/power/supply/qcom/qpnp-qnovo5-main.ko
+  BTF [M] drivers/power/reset/msm-poweroff.ko
+  BTF [M] drivers/power/supply/qcom/qcom-smb1390-charger.ko
+  BTF [M] drivers/power/supply/qcom/qpnp-qnovo5-main.ko
+  LD [M]  drivers/power/supply/qcom/qpnp-smb5-main.ko
+  LD [M]  drivers/pwm/pwm-qti-lpg.ko
+  LD [M]  drivers/regulator/qpnp-amoled-regulator.ko
+  BTF [M] drivers/power/supply/qcom/qpnp-smb5-main.ko
+  BTF [M] drivers/pwm/pwm-qti-lpg.ko
+  BTF [M] drivers/regulator/qpnp-amoled-regulator.ko
+  LD [M]  drivers/regulator/qpnp-lcdb-regulator.ko
+  BTF [M] drivers/regulator/qpnp-lcdb-regulator.ko
+  LD [M]  drivers/regulator/refgen.ko
+  LD [M]  drivers/regulator/rpmh-regulator.ko
+  BTF [M] drivers/regulator/refgen.ko
+  BTF [M] drivers/regulator/rpmh-regulator.ko
+  LD [M]  drivers/remoteproc/qcom_pil_info.ko
+  BTF [M] drivers/remoteproc/qcom_pil_info.ko
+  LD [M]  drivers/remoteproc/qcom_q6v5.ko
+  BTF [M] drivers/remoteproc/qcom_q6v5.ko
+  LD [M]  drivers/remoteproc/qcom_spss.ko
+  LD [M]  drivers/remoteproc/qcom_q6v5_pas.ko
+  BTF [M] drivers/remoteproc/qcom_spss.ko
+  BTF [M] drivers/remoteproc/qcom_q6v5_pas.ko
+  LD [M]  drivers/remoteproc/qcom_sysmon.ko
+  BTF [M] drivers/remoteproc/qcom_sysmon.ko
+  LD [M]  drivers/remoteproc/rproc_qcom_common.ko
+  BTF [M] drivers/remoteproc/rproc_qcom_common.ko
+  LD [M]  drivers/rpmsg/qcom_glink.ko
+  LD [M]  drivers/rpmsg/qcom_glink_smem.ko
+  BTF [M] drivers/rpmsg/qcom_glink.ko
+  BTF [M] drivers/rpmsg/qcom_glink_smem.ko
+  LD [M]  drivers/rpmsg/qcom_glink_spss.ko
+  BTF [M] drivers/rpmsg/qcom_glink_spss.ko
+  LD [M]  drivers/rpmsg/qcom_smd.ko
+  BTF [M] drivers/rpmsg/qcom_smd.ko
+  LD [M]  drivers/rtc/rtc-pm8xxx.ko
+  LD [M]  drivers/scsi/sg.ko
+  BTF [M] drivers/rtc/rtc-pm8xxx.ko
+  BTF [M] drivers/scsi/sg.ko
+  LD [M]  drivers/scsi/ufs/ufs_qcom.ko
+  BTF [M] drivers/scsi/ufs/ufs_qcom.ko
+  LD [M]  drivers/scsi/ufs/ufshcd-crypto-qti.ko
+  BTF [M] drivers/scsi/ufs/ufshcd-crypto-qti.ko
+  LD [M]  drivers/slimbus/slim-qcom-ngd-ctrl.ko
+  LD [M]  drivers/slimbus/slimbus.ko
+  BTF [M] drivers/slimbus/slim-qcom-ngd-ctrl.ko
+  BTF [M] drivers/slimbus/slimbus.ko
+  LD [M]  drivers/soc/oplus/boot/project_info/boot_mode.ko
+  LD [M]  drivers/soc/oplus/device_info/device_info.ko
+  BTF [M] drivers/soc/oplus/boot/project_info/boot_mode.ko
+  BTF [M] drivers/soc/oplus/device_info/device_info.ko
+  LD [M]  drivers/soc/oplus/mdmrst/oplus_mdmrst.ko
+  LD [M]  drivers/soc/qcom/boot_stats.ko
+  BTF [M] drivers/soc/oplus/mdmrst/oplus_mdmrst.ko
+  BTF [M] drivers/soc/qcom/boot_stats.ko
+  LD [M]  drivers/soc/qcom/cdsprm.ko
+  LD [M]  drivers/soc/qcom/cmd-db.ko
+  BTF [M] drivers/soc/qcom/cdsprm.ko
+  BTF [M] drivers/soc/qcom/cmd-db.ko
+  LD [M]  drivers/soc/qcom/core_hang_detect.ko
+  LD [M]  drivers/soc/qcom/crypto-qti-common.ko
+  BTF [M] drivers/soc/qcom/core_hang_detect.ko
+  BTF [M] drivers/soc/qcom/crypto-qti-common.ko
+  LD [M]  drivers/soc/qcom/crypto-qti-tz.ko
+  LD [M]  drivers/soc/qcom/dcc_v2.ko
+  BTF [M] drivers/soc/qcom/crypto-qti-tz.ko
+  BTF [M] drivers/soc/qcom/dcc_v2.ko
+  LD [M]  drivers/soc/qcom/dcvs/bwmon.ko
+  LD [M]  drivers/soc/qcom/dcvs/memlat.ko
+  BTF [M] drivers/soc/qcom/dcvs/bwmon.ko
+  BTF [M] drivers/soc/qcom/dcvs/memlat.ko
+  LD [M]  drivers/soc/qcom/dcvs/qcom-dcvs.ko
+  LD [M]  drivers/soc/qcom/dcvs/qcom-pmu-lib.ko
+  BTF [M] drivers/soc/qcom/dcvs/qcom-dcvs.ko
+  BTF [M] drivers/soc/qcom/dcvs/qcom-pmu-lib.ko
+  LD [M]  drivers/soc/qcom/eud.ko
+  LD [M]  drivers/soc/qcom/fsa4480-i2c.ko
+  BTF [M] drivers/soc/qcom/eud.ko
+  BTF [M] drivers/soc/qcom/fsa4480-i2c.ko
+  LD [M]  drivers/soc/qcom/glink_pkt.ko
+  LD [M]  drivers/soc/qcom/glink_probe.ko
+  LD [M]  drivers/soc/qcom/llcc-qcom.ko
+  BTF [M] drivers/soc/qcom/glink_probe.ko
+  BTF [M] drivers/soc/qcom/glink_pkt.ko
+  BTF [M] drivers/soc/qcom/llcc-qcom.ko
+  LD [M]  drivers/soc/qcom/llcc_perfmon.ko
+  BTF [M] drivers/soc/qcom/llcc_perfmon.ko
+  LD [M]  drivers/soc/qcom/mdt_loader.ko
+  LD [M]  drivers/soc/qcom/mem-offline.ko
+  LD [M]  drivers/soc/qcom/mem_buf/mem_buf.ko
+  BTF [M] drivers/soc/qcom/mdt_loader.ko
+  BTF [M] drivers/soc/qcom/mem-offline.ko
+  BTF [M] drivers/soc/qcom/mem_buf/mem_buf.ko
+  LD [M]  drivers/soc/qcom/mem_buf/mem_buf_dev.ko
+  BTF [M] drivers/soc/qcom/mem_buf/mem_buf_dev.ko
+  LD [M]  drivers/soc/qcom/memory_dump_v2.ko
+  LD [M]  drivers/soc/qcom/minidump.ko
+  LD [M]  drivers/soc/qcom/msm_performance.ko
+  BTF [M] drivers/soc/qcom/memory_dump_v2.ko
+  BTF [M] drivers/soc/qcom/minidump.ko
+  BTF [M] drivers/soc/qcom/msm_performance.ko
+  LD [M]  drivers/soc/qcom/pdr_interface.ko
+  BTF [M] drivers/soc/qcom/pdr_interface.ko
+  LD [M]  drivers/soc/qcom/qcom_aoss.ko
+  LD [M]  drivers/soc/qcom/qcom_cpu_vendor_hooks.ko
+  LD [M]  drivers/soc/qcom/qcom_ipcc.ko
+  BTF [M] drivers/soc/qcom/qcom_aoss.ko
+  BTF [M] drivers/soc/qcom/qcom_cpu_vendor_hooks.ko
+  BTF [M] drivers/soc/qcom/qcom_ipcc.ko
+  LD [M]  drivers/soc/qcom/qcom_ramdump.ko
+  BTF [M] drivers/soc/qcom/qcom_ramdump.ko
+  LD [M]  drivers/soc/qcom/qcom_rpmh.ko
+  LD [M]  drivers/soc/qcom/qcom_soc_wdt.ko
+  LD [M]  drivers/soc/qcom/qcom_va_minidump.ko
+  BTF [M] drivers/soc/qcom/qcom_soc_wdt.ko
+  BTF [M] drivers/soc/qcom/qcom_rpmh.ko
+  BTF [M] drivers/soc/qcom/qcom_va_minidump.ko
+  LD [M]  drivers/soc/qcom/qcom_wdt_core.ko
+  BTF [M] drivers/soc/qcom/qcom_wdt_core.ko
+  LD [M]  drivers/soc/qcom/qdsp6v2/cdsp-loader.ko
+  LD [M]  drivers/soc/qcom/qdss_bridge.ko
+  LD [M]  drivers/soc/qcom/qmi_helpers.ko
+  BTF [M] drivers/soc/qcom/qdsp6v2/cdsp-loader.ko
+  BTF [M] drivers/soc/qcom/qdss_bridge.ko
+  BTF [M] drivers/soc/qcom/qmi_helpers.ko
+  LD [M]  drivers/soc/qcom/qpnp-pbs.ko
+  BTF [M] drivers/soc/qcom/qpnp-pbs.ko
+  LD [M]  drivers/soc/qcom/rq_stats.ko
+  LD [M]  drivers/soc/qcom/secure_buffer.ko
+  LD [M]  drivers/soc/qcom/sensors_ssc.ko
+  BTF [M] drivers/soc/qcom/rq_stats.ko
+  BTF [M] drivers/soc/qcom/secure_buffer.ko
+  BTF [M] drivers/soc/qcom/sensors_ssc.ko
+  LD [M]  drivers/soc/qcom/smem.ko
+  BTF [M] drivers/soc/qcom/smem.ko
+  LD [M]  drivers/soc/qcom/smp2p.ko
+  LD [M]  drivers/soc/qcom/smp2p_sleepstate.ko
+  LD [M]  drivers/soc/qcom/soc_sleep_stats.ko
+  BTF [M] drivers/soc/qcom/smp2p.ko
+  BTF [M] drivers/soc/qcom/smp2p_sleepstate.ko
+  BTF [M] drivers/soc/qcom/soc_sleep_stats.ko
+  LD [M]  drivers/soc/qcom/socinfo.ko
+  BTF [M] drivers/soc/qcom/socinfo.ko
+  LD [M]  drivers/soc/qcom/spcom.ko
+  LD [M]  drivers/soc/qcom/sps/sps_drv.ko
+  LD [M]  drivers/soc/qcom/spss_utils.ko
+  BTF [M] drivers/soc/qcom/spcom.ko
+  BTF [M] drivers/soc/qcom/spss_utils.ko
+  BTF [M] drivers/soc/qcom/sps/sps_drv.ko
+  LD [M]  drivers/soc/qcom/subsystem_sleep_stats.ko
+  BTF [M] drivers/soc/qcom/subsystem_sleep_stats.ko
+  LD [M]  drivers/soc/qcom/sysmon_subsystem_stats.ko
+  LD [M]  drivers/soc/qcom/usb_bam.ko
+  LD [M]  drivers/spi/spi-msm-geni.ko
+  BTF [M] drivers/soc/qcom/sysmon_subsystem_stats.ko
+  BTF [M] drivers/soc/qcom/usb_bam.ko
+  BTF [M] drivers/spi/spi-msm-geni.ko
+  LD [M]  drivers/spmi/spmi-pmic-arb-debug.ko
+  LD [M]  drivers/spmi/spmi-pmic-arb.ko
+  BTF [M] drivers/spmi/spmi-pmic-arb-debug.ko
+  LD [M]  drivers/thermal/qcom/bcl_pmic5.ko
+  LD [M]  drivers/thermal/qcom/bcl_soc.ko
+  BTF [M] drivers/spmi/spmi-pmic-arb.ko
+  BTF [M] drivers/thermal/qcom/bcl_pmic5.ko
+  BTF [M] drivers/thermal/qcom/bcl_soc.ko
+  LD [M]  drivers/thermal/qcom/cpu_hotplug.ko
+  LD [M]  drivers/thermal/qcom/msm-tsens-driver.ko
+  BTF [M] drivers/thermal/qcom/cpu_hotplug.ko
+  LD [M]  drivers/thermal/qcom/msm_lmh_dcvs.ko
+  LD [M]  drivers/thermal/qcom/qcom-spmi-adc-tm5.ko
+  BTF [M] drivers/thermal/qcom/msm-tsens-driver.ko
+  BTF [M] drivers/thermal/qcom/qcom-spmi-adc-tm5.ko
+  BTF [M] drivers/thermal/qcom/msm_lmh_dcvs.ko
+  LD [M]  drivers/thermal/qcom/qcom-spmi-temp-alarm.ko
+  LD [M]  drivers/thermal/qcom/qcom_tsens.ko
+  LD [M]  drivers/thermal/qcom/qti_cpufreq_cdev.ko
+  BTF [M] drivers/thermal/qcom/qcom-spmi-temp-alarm.ko
+  LD [M]  drivers/thermal/qcom/qti_devfreq_cdev.ko
+  BTF [M] drivers/thermal/qcom/qcom_tsens.ko
+  BTF [M] drivers/thermal/qcom/qti_cpufreq_cdev.ko
+  BTF [M] drivers/thermal/qcom/qti_devfreq_cdev.ko
+  LD [M]  drivers/thermal/qcom/qti_qmi_cdev.ko
+  LD [M]  drivers/thermal/qcom/qti_qmi_sensor.ko
+  LD [M]  drivers/thermal/qcom/thermal_pause.ko
+  LD [M]  drivers/tty/serial/msm_geni_serial.ko
+  BTF [M] drivers/thermal/qcom/qti_qmi_cdev.ko
+  BTF [M] drivers/thermal/qcom/qti_qmi_sensor.ko
+  BTF [M] drivers/thermal/qcom/thermal_pause.ko
+  BTF [M] drivers/tty/serial/msm_geni_serial.ko
+  LD [M]  drivers/uio/msm_sharedmem/msm_sharedmem.ko
+  LD [M]  drivers/usb/dwc3/dwc3-msm.ko
+  LD [M]  drivers/usb/gadget/function/usb_f_diag.ko
+  LD [M]  drivers/usb/pd/qpnp-pdphy.ko
+  BTF [M] drivers/uio/msm_sharedmem/msm_sharedmem.ko
+  BTF [M] drivers/usb/gadget/function/usb_f_diag.ko
+  BTF [M] drivers/usb/dwc3/dwc3-msm.ko
+  BTF [M] drivers/usb/pd/qpnp-pdphy.ko
+  LD [M]  drivers/usb/pd/usbpd.ko
+  LD [M]  drivers/usb/phy/phy-generic.ko
+  LD [M]  drivers/usb/phy/phy-msm-snps-hs.ko
+  LD [M]  drivers/usb/phy/phy-msm-ssusb-qmp.ko
+  BTF [M] drivers/usb/phy/phy-generic.ko
+  BTF [M] drivers/usb/pd/usbpd.ko
+  BTF [M] drivers/usb/phy/phy-msm-snps-hs.ko
+  BTF [M] drivers/usb/phy/phy-msm-ssusb-qmp.ko
+  LD [M]  drivers/usb/redriver/nb7vpq904m.ko
+  LD [M]  drivers/usb/redriver/redriver.ko
+  LD [M]  drivers/video/backlight/qcom-wled.ko
+  LD [M]  kernel/sched/walt/sched-walt.ko
+  BTF [M] drivers/usb/redriver/redriver.ko
+  BTF [M] drivers/usb/redriver/nb7vpq904m.ko
+  BTF [M] drivers/video/backlight/qcom-wled.ko
+  BTF [M] kernel/sched/walt/sched-walt.ko
+  LD [M]  kernel/trace/qcom_ipc_logging.ko
+  LD [M]  net/qrtr/qrtr-mhi.ko
+  LD [M]  net/qrtr/qrtr-smd.ko
+  BTF [M] net/qrtr/qrtr-mhi.ko
+  BTF [M] kernel/trace/qcom_ipc_logging.ko
+  BTF [M] net/qrtr/qrtr-smd.ko
+  LD [M]  net/qrtr/qrtr.ko
+  LD [M]  net/wireless/cfg80211.ko
+  LD [M]  sound/soc/codecs/snd-soc-tas5805m.ko
+  BTF [M] net/qrtr/qrtr.ko
+  BTF [M] sound/soc/codecs/snd-soc-tas5805m.ko
+  LD [M]  sound/usb/snd-usb-audio-qmi.ko
+  BTF [M] net/wireless/cfg80211.ko
+  BTF [M] sound/usb/snd-usb-audio-qmi.ko
++ set +x
+========================================================
+ Installing kernel modules into staging directory
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/base/regmap/qti-regmap-debugfs.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/base/regmap/regmap-spmi.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/bus/mhi/devices/mhi_dev_satellite.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/bus/mhi/devices/mhi_dev_uci.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/bus/mhi/host/mhi.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/char/frpc-adsprpc.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/char/rdbg.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/clk/qcom/camcc-sm8250.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/clk/qcom/clk-dummy.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/clk/qcom/clk-qcom.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/clk/qcom/clk-rpmh.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/clk/qcom/debugcc-sm8250.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/clk/qcom/dispcc-sm8250.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/clk/qcom/gcc-sm8250.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/clk/qcom/gdsc-regulator.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/clk/qcom/gpucc-sm8250.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/clk/qcom/npucc-sm8250.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/clk/qcom/videocc-sm8250.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/cpufreq/qcom-cpufreq-hw-debug.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/cpufreq/qcom-cpufreq-hw.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/cpuidle/governors/qcom_lpm.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/dma-buf/heaps/qcom_dma_heaps.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/dma/qcom/bam_dma.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/dma/qcom/msm_gpi.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/edac/kryo_arm64_edac.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/edac/qcom_edac.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/firmware/qcom-scm.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwspinlock/qcom_hwspinlock.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/coresight/coresight-csr.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/coresight/coresight-cti.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/coresight/coresight-dummy.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/coresight/coresight-funnel.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/coresight/coresight-hwevent.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/coresight/coresight-remote-etm.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/coresight/coresight-replicator.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/coresight/coresight-stm.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/coresight/coresight-tgu.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/coresight/coresight-tmc.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/coresight/coresight-tpda.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/coresight/coresight-tpdm.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/stm/stm_core.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/coresight/coresight.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/stm/stm_ftrace.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/hwtracing/stm/stm_p_ost.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/i2c/busses/i2c-msm-geni.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/iio/adc/qcom-spmi-adc5.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/iio/adc/qcom-vadc-common.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/input/misc/qpnp-power-on.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/input/misc/qti-haptics.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/interconnect/qcom/icc-bcm-voter.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/interconnect/icc-test.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/interconnect/qcom/icc-debug.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/interconnect/qcom/icc-rpmh.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/interconnect/qcom/qnoc-qos.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/interconnect/qcom/qnoc-kona.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/iommu/arm/arm-smmu/arm_smmu.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/iommu/iommu-logger.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/iommu/qcom_iommu_debug.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/iommu/msm_dma_iommu_mapping.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/iommu/qcom_iommu_util.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/irqchip/msm_show_resume_irq.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/irqchip/qcom-pdc.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/leds/leds-qpnp-flash-v2.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/leds/leds-qti-tri-led.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/mailbox/msm_qmp.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/media/platform/msm/synx/qcom_ipc_lite.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/media/platform/msm/synx/synx-driver.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/mfd/qcom-i2c-pmic.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/mfd/qcom-spmi-pmic.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/mmc/host/cqhci.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/mmc/host/sdhci-msm.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/nvme/host/nvme-core.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/nvme/host/nvme.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/nvmem/nvmem_qcom-spmi-sdam.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/nvmem/nvmem_qfprom.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/pci/controller/pci-msm-drv.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/perf/arm_dsu_pmu.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/perf/qcom_llcc_pmu.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-crow.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-kalama.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-khaje.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-kona.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-lahaina.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-waipio.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/phy/qualcomm/phy-qcom-ufs.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/pinctrl/qcom/pinctrl-kona.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/pinctrl/qcom/pinctrl-msm.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/pinctrl/qcom/pinctrl-spmi-gpio.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/pinctrl/qcom/pinctrl-spmi-mpp.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/platform/msm/qpnp-revid.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/power/reset/msm-poweroff.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/power/supply/qcom/qcom-smb1390-charger.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/power/supply/qcom/qpnp-qnovo5-main.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/power/supply/qcom/qpnp-smb5-main.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/pwm/pwm-qti-lpg.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/regulator/qpnp-amoled-regulator.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/regulator/qpnp-lcdb-regulator.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/regulator/refgen.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/regulator/rpmh-regulator.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/remoteproc/qcom_pil_info.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/remoteproc/qcom_q6v5.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/remoteproc/qcom_q6v5_pas.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/remoteproc/qcom_spss.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/remoteproc/qcom_sysmon.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/remoteproc/rproc_qcom_common.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/rpmsg/qcom_glink.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/rpmsg/qcom_glink_smem.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/rpmsg/qcom_glink_spss.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/rpmsg/qcom_smd.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/rtc/rtc-pm8xxx.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/scsi/sg.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/scsi/ufs/ufs_qcom.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/scsi/ufs/ufshcd-crypto-qti.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/slimbus/slim-qcom-ngd-ctrl.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/slimbus/slimbus.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/oplus/boot/project_info/boot_mode.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/oplus/device_info/device_info.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/oplus/mdmrst/oplus_mdmrst.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/boot_stats.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/cdsprm.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/cmd-db.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/core_hang_detect.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/crypto-qti-common.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/crypto-qti-tz.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/dcc_v2.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/dcvs/bwmon.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/dcvs/memlat.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/dcvs/qcom-dcvs.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/dcvs/qcom-pmu-lib.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/eud.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/fsa4480-i2c.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/glink_pkt.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/glink_probe.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/llcc-qcom.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/llcc_perfmon.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/mdt_loader.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/mem-offline.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/mem_buf/mem_buf.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/mem_buf/mem_buf_dev.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/memory_dump_v2.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/minidump.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/msm_performance.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/pdr_interface.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/qcom_aoss.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/qcom_cpu_vendor_hooks.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/qcom_ipcc.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/qcom_ramdump.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/qcom_rpmh.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/qcom_soc_wdt.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/qcom_va_minidump.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/qcom_wdt_core.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/qdsp6v2/cdsp-loader.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/qdss_bridge.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/qmi_helpers.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/qpnp-pbs.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/rq_stats.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/secure_buffer.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/sensors_ssc.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/smem.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/smp2p.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/smp2p_sleepstate.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/soc_sleep_stats.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/socinfo.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/spcom.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/sps/sps_drv.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/spss_utils.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/subsystem_sleep_stats.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/sysmon_subsystem_stats.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/soc/qcom/usb_bam.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/spi/spi-msm-geni.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/spmi/spmi-pmic-arb-debug.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/spmi/spmi-pmic-arb.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/thermal/qcom/bcl_pmic5.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/thermal/qcom/bcl_soc.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/thermal/qcom/cpu_hotplug.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/thermal/qcom/msm-tsens-driver.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/thermal/qcom/msm_lmh_dcvs.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/thermal/qcom/qcom-spmi-adc-tm5.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/thermal/qcom/qcom-spmi-temp-alarm.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/thermal/qcom/qcom_tsens.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/thermal/qcom/qti_cpufreq_cdev.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/thermal/qcom/qti_devfreq_cdev.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/thermal/qcom/qti_qmi_cdev.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/thermal/qcom/qti_qmi_sensor.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/thermal/qcom/thermal_pause.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/tty/serial/msm_geni_serial.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/uio/msm_sharedmem/msm_sharedmem.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/usb/dwc3/dwc3-msm.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/usb/gadget/function/usb_f_diag.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/usb/pd/qpnp-pdphy.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/usb/pd/usbpd.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/usb/phy/phy-generic.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/usb/phy/phy-msm-snps-hs.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/usb/phy/phy-msm-ssusb-qmp.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/usb/redriver/nb7vpq904m.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/usb/redriver/redriver.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/drivers/video/backlight/qcom-wled.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/kernel/sched/walt/sched-walt.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/kernel/trace/qcom_ipc_logging.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/net/qrtr/qrtr-mhi.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/net/qrtr/qrtr-smd.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/net/qrtr/qrtr.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/net/wireless/cfg80211.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/sound/soc/codecs/snd-soc-tas5805m.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel/sound/usb/snd-usb-audio-qmi.ko
+  DEPMOD  /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty
+========================================================
+ Generating test_mappings.zip
+========================================================
+ Copying files
+  arch/arm64/boot/Image is not a file, skipping
+  vmlinux is not a file, skipping
+  System.map is not a file, skipping
+  vmlinux.symvers is not a file, skipping
+  modules.builtin is not a file, skipping
+  modules.builtin.modinfo is not a file, skipping
+  .config
+  Module.symvers
+========================================================
+ Installing UAPI kernel headers:
+make: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel'
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/kernel_uapi_headers/usr/include
+make: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel'
+ Copying kernel UAPI headers to /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/kernel-uapi-headers.tar.gz
+========================================================
+ Copying kernel headers to /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/kernel-headers.tar.gz
+~/kernel_build/oneplus11_a16/kernel_platform/msm-kernel ~/kernel_build/oneplus11_a16/kernel_platform
+~/kernel_build/oneplus11_a16/kernel_platform
+========================================================
+ Copying files from GKI kernel
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/Image'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/Image.gz'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/Image.lz4'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/System.map'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/abi.prop'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/abi.xml'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/abi_symbollist'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/abi_symbollist.report'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/boot-gz.img'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/boot-img.tar.gz'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/boot-lz4.img'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/boot.img'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/gki-info.txt'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/gki_aarch64_modules'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/gki_certification_tools.tar.gz'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/modules.builtin'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/modules.builtin.modinfo'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/system_dlkm.img'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/system_dlkm.modules.load'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/system_dlkm_staging_archive.tar.gz'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/test_mappings.zip'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/vmlinux'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/vmlinux.symvers'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/zram.ko'
+cp '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/zsmalloc.ko'
+========================================================
+ Running extra dist command(s):
++ eval install_dtbs '&&' prepare_vendor_dlkm '&&' prepare_system_dlkm '&&' make_dtbo_img '&&' copy_dist_bins
+++ install_dtbs
+++ local INSTALL_DTBS_PATH=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dtb_staging
+++ local dtb_types=kona-
+++ '[' 1 -eq 1 ']'
+++ dtb_types=kona-overlays-
+++ rm -rf /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dtb_staging
+++ cd msm-kernel
+++ make 'LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc' O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel -j4 KBUILD_MIXED_TREE=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist INSTALL_DTBS_PATH=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dtb_staging DTB_TYPES=kona-overlays- dtbs_install
+make[1]: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel'
+make[1]: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel'
++++ find /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dtb_staging -type f '(' -name '*.dtb' -o -name '*.dtbo' ')'
+find: '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dtb_staging': No such file or directory
+++ cp /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist
+cp: Needs 2 arguments

@@ -1,0 +1,34 @@
+# USB0 (a600000) enablement closure from the ACTUAL effective tree
+# Artifact: fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/candidate-effective-base-plus-stock-dtbo.dts
+# (base DTB sha 0839955a245bb45e3210814833c818c230b1c372bea2daf37c0fccdd075b40db + stock DTBO entry0; extcon properties come only from DTBO fragments 9/10)
+# Live-state column reflects ONLY runtime-proven facts from captures 6d0fd472... and 242a1590... (HS+SMB5 arms); everything else is static.
+node_full_path,compatible,status_effective,resource,dt_value_or_phandle,provider_node,provider_compatible,provider_status_effective,provider_module,provider_live_state_proven
+/soc/ssusb@a600000,qcom,dwc-usb3-msm,enabled (no status prop),reg-names core_base,"<0xa600000 0x100000>",self,,n/a,dwc3-msm.ko,NOT LOADED in current arms (UDC absent; never probed)
+/soc/ssusb@a600000,qcom,dwc-usb3-msm,enabled (no status prop),iommus,"<0x47 0x00 0x00>",/soc/apps-smmu@15000000,qcom,qsmmu-v500,enabled (no status prop),arm_smmu.ko (NOT in package),NOT BOUND (module never loaded)
+/soc/ssusb@a600000,qcom,dwc-usb3-msm,enabled (no status prop),qcom,iommu-dma,"""atomic"" + addr-pool <0x90000000 0x60000000>",consumed only when SMMU ops attach,,n/a,arm_smmu.ko,inert while SMMU driver unregistered
+/soc/ssusb@a600000,qcom,dwc-usb3-msm,enabled (no status prop),USB3_GDSC-supply,<0x181>,/soc/qcom,gdsc@10f004 (usb30_prim_gdsc),qcom,gdsc,enabled,gdsc-regulator.ko (+gcc-sm8250.ko),provider modules loaded+GCC/Kona probe rc0 proven; usb30_prim_gdsc device binding itself not individually snapshotted yet
+/soc/ssusb@a600000,qcom,dwc-usb3-msm,enabled (no status prop),dpdm-supply,<0x182>,/soc/hsphy@88e3000 DPDM regulator,qcom,usb-hsphy-snps-femto,enabled,phy-msm-snps-hs.ko,BOUND (regulator.78 object + parent_driver_bound=1 proven)
+/soc/ssusb@a600000,qcom,dwc-usb3-msm,enabled (no status prop),clocks,"core/iface/bus_aggr/utmi/sleep/xo (GCC + rpmh xo)",/soc/clock-controller@... (gcc-sm8250) + rpmh clk,enabled,gcc-sm8250.ko/clk-rpmh.ko,GCC bound (Kona probe rc0 proven)
+/soc/ssusb@a600000,qcom,dwc-usb3-msm,enabled (no status prop),resets core_reset,<0x16 0x22>,gcc,enabled,gcc-sm8250.ko,bound
+/soc/ssusb@a600000,qcom,dwc-usb3-msm,enabled (no status prop),interrupts dp_hs/pwr_event/ss_phy/dm_hs,PDC hwirq 14/17/0x82(GIC130?)/15,"/soc/pdc@... 0x75",qcom,kona-pdc,enabled,qcom-pdc.ko,BOUND (PDC bound proven)
+/soc/ssusb@a600000,qcom,dwc-usb3-msm,enabled (no status prop),extcon (DTBO fragment@9 only),"<0x70a 0x3a2> = pdphy + eud",/soc/qcom,spmi.../qcom,usb-pdphy@1700 + /soc/qcom,msm-eud@ff0000,qcom,qpnp-pdphy + qcom,msm-eud,enabled,usbpd.ko+qpnp-pdphy.ko / eud.ko (NONE loaded yet),NOT BOUND (PDPHY unbound + EUD module absent = current deferred-supplier state)
+/soc/ssusb@a600000,qcom,dwc-usb3-msm,enabled (no status prop),qcom,msm-bus legacy props,"present; NO interconnect-names",n/a (no ICC provider nodes referenced),,n/a,n/a,5.15 glue degrades to default bus votes (dev_err + continue) — non-fatal
+/soc/ssusb@a600000/qcom,usbbam@a704000,qcom,usb-bam-msm,enabled (child of ssusb),compatible only,n/a,spmi? none,,n/a,usb_bam.ko+sps_drv.ko (not in package),unbound optional child; not required for UDC
+/soc/ssusb@a600000/dwc3@a600000,snps,dwc3,enabled (no status prop),dr_mode,"""drd"" (legacy)",n/a,,n/a,built-in dwc3 core (CONFIG_USB_DWC3=y in exact kernel),NEVER PROBED yet in 5.15; on 4.19 stock this string parsed to USB_DR_MODE_DRD
+/soc/ssusb@a600000/dwc3@a600000,snps,dwc3,enabled (no status prop),usb-phy,"<0x182 0x183> = hsphy@88e3000 + ssphy@88e8000",/soc/hsphy@88e3000 + /soc/ssphy@88e8000,snps-femto + qmp-dp-combo,enabled,phy-msm-snps-hs.ko (bound) / phy-msm-ssusb-qmp.ko (NOT loaded),HS bound proven; SS not bound yet
+/soc/ssusb@a600000/dwc3@a600000,snps,dwc3,enabled (no status prop),usb-role-switch,ABSENT (whole tree),n/a,,n/a,required by 5.15 glue role mechanism (dwc3_drd_sw lookup),GAP: without it dwc3_drd_sw=NULL and usb_role_switch_set_role() no-ops -> dwc3_gadget_init never runs via glue role path
+/soc/hsphy@88e3000,qcom,usb-hsphy-snps-femto,enabled (no status prop),vdd/vdda18/vdda33,<0x7b/0x184/0x185> = pm8150_l5/l12/l2,pm8150 rpmh arc regulators,enabled,rpmh-regulator.ko,BOUND + DPDM regulator registered (proven live)
+/soc/ssphy@88e8000,qcom,usb-ssphy-qmp-dp-combo,enabled (no status prop),reg qmp_phy_base,"<0x88e8000 0x3000>",self,,n/a,phy-msm-ssusb-qmp.ko,NOT LOADED
+/soc/ssphy@88e8000,qcom,usb-ssphy-qmp-dp-combo,enabled (no status prop),vdd-supply,<0x186> = pm8150_l18,pm8150 rpmh arc,enabled,rpmh-regulator.ko,provider bound (L18 device itself not individually snapshotted)
+/soc/ssphy@88e8000,qcom,usb-ssphy-qmp-dp-combo,enabled (no status prop),core-supply,<0x7c> = pm8150_l9,pm8150 rpmh arc,enabled,rpmh-regulator.ko,provider bound
+/soc/ssphy@88e8000,qcom,usb-ssphy-qmp-dp-combo,enabled (no status prop),clocks aux/pipe/pipe_clk_mux/pipe_clk_ext_src/ref_clk_src/com_aux_clk,GCC 0x16 + rpmh 0x15,enabled,gcc-sm8250.ko/clk-rpmh.ko,bound
+/soc/ssphy@88e8000,qcom,usb-ssphy-qmp-dp-combo,enabled (no status prop),resets global_phy_reset + phy_reset,<0x16 0x24 0x26>,gcc,enabled,gcc-sm8250.ko,bound
+/soc/ssphy@88e8000,qcom,usb-ssphy-qmp-dp-combo,enabled (no status prop),extcon (DTBO fragment@10 only),"<0x70a> = pdphy",/soc/.../qcom,usb-pdphy@1700,qcom,qpnp-pdphy,enabled,usbpd.ko+qpnp-pdphy.ko (not loaded),NOT BOUND -> fw_devlink keeps 88e8000.ssphy probe deferred until PDPHY binds
+/soc/ssphy@88e8000,qcom,usb-ssphy-qmp-dp-combo,enabled (no status prop),usb3_dp_phy_gdsc-supply,ABSENT (optional; -ENODEV tolerated at phy-msm-ssusb-qmp.c:1137-1145),n/a,,n/a,none,non-fatal by driver code
+/soc/qcom,msm-eud@ff0000,qcom,msm-eud,"status = ""ok""",reg eud_base + eud_mode_mgr2,"<0x88e0000 0x2000> <0x88e2000 0x1000>",self,,n/a,eud.ko (not in package),NOT BOUND
+/soc/qcom,msm-eud@ff0000,qcom,msm-eud,"status = ""ok""",interrupt eud_irq PDC hwirq 11,<0x75>,/soc/pdc@...,qcom,kona-pdc,enabled,qcom-pdc.ko,BOUND
+/soc/qcom,msm-eud@ff0000,qcom,msm-eud,"status = ""ok""",clock eud_ahb2phy_clk,<0x16 0x2a>,gcc,enabled,gcc-sm8250.ko,bound
+/soc/qcom,msm-eud@ff0000,qcom,msm-eud,"status = ""ok""",qcom,secure-eud-en,SCM read of eud_mode_mgr2 during probe,qcom-scm,,n/a,qcom-scm.ko,loaded (package) + used successfully by other arms
+/.../qcom,pm8150b@2/qcom,usb-pdphy@1700,qcom,qpnp-pdphy,enabled (no status prop),vdd-pdphy-supply,<0x185> = pm8150_l2,pm8150 rpmh arc,enabled,rpmh-regulator.ko,provider bound
+/.../qcom,pm8150b@2/qcom,usb-pdphy@1700,qcom,qpnp-pdphy,enabled (no status prop),vbus-supply + vconn-supply,"<0x718> <0x719> = smb5-vbus + smb5-vconn",qcom,qpnp-smb5 sibling node,qcom,qpnp-smb5,enabled,qpnp-smb5-main.ko,BOUND (QPNP SMB5 probed successfully proven)
+/.../qcom,pm8150b@2/qcom,usb-pdphy@1700,qcom,qpnp-pdphy,enabled (no status prop),SPMI interrupts 8x,SID2 pmic arb,enabled,spmi-pmic-arb.ko,BOUND (10/10 SPMI proven)

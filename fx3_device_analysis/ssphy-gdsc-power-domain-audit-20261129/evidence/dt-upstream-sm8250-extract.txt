@@ -1,0 +1,161 @@
+# Upstream-style SM8250 DT evidence from local common tree
+## GCC provider
+   475			gcc: clock-controller@100000 {
+   476				compatible = "qcom,gcc-sm8250";
+   477				reg = <0x0 0x00100000 0x0 0x1f0000>;
+   478				#clock-cells = <1>;
+   479				#reset-cells = <1>;
+   480				#power-domain-cells = <1>;
+   481				clock-names = "bi_tcxo",
+   482					      "bi_tcxo_ao",
+   483					      "sleep_clk";
+   484				clocks = <&rpmhcc RPMH_CXO_CLK>,
+## USB HS and QMP PHY nodes
+  2252			usb_1_hsphy: phy@88e3000 {
+  2253				compatible = "qcom,sm8250-usb-hs-phy",
+  2254					     "qcom,usb-snps-hs-7nm-phy";
+  2255				reg = <0 0x088e3000 0 0x400>;
+  2256				status = "disabled";
+  2257				#phy-cells = <0>;
+  2258	
+  2259				clocks = <&rpmhcc RPMH_CXO_CLK>;
+  2260				clock-names = "ref";
+  2261	
+  2262				resets = <&gcc GCC_QUSB2PHY_PRIM_BCR>;
+  2263			};
+  2264	
+  2265			usb_2_hsphy: phy@88e4000 {
+  2266				compatible = "qcom,sm8250-usb-hs-phy",
+  2267					     "qcom,usb-snps-hs-7nm-phy";
+  2268				reg = <0 0x088e4000 0 0x400>;
+  2269				status = "disabled";
+  2270				#phy-cells = <0>;
+  2271	
+  2272				clocks = <&rpmhcc RPMH_CXO_CLK>;
+  2273				clock-names = "ref";
+  2274	
+  2275				resets = <&gcc GCC_QUSB2PHY_SEC_BCR>;
+  2276			};
+  2277	
+  2278			usb_1_qmpphy: phy@88e9000 {
+  2279				compatible = "qcom,sm8250-qmp-usb3-dp-phy";
+  2280				reg = <0 0x088e9000 0 0x200>,
+  2281				      <0 0x088e8000 0 0x40>,
+  2282				      <0 0x088ea000 0 0x200>;
+  2283				status = "disabled";
+  2284				#address-cells = <2>;
+  2285				#size-cells = <2>;
+  2286				ranges;
+  2287	
+  2288				clocks = <&gcc GCC_USB3_PRIM_PHY_AUX_CLK>,
+  2289					 <&rpmhcc RPMH_CXO_CLK>,
+  2290					 <&gcc GCC_USB3_PRIM_PHY_COM_AUX_CLK>;
+  2291				clock-names = "aux", "ref_clk_src", "com_aux";
+  2292	
+  2293				resets = <&gcc GCC_USB3_DP_PHY_PRIM_BCR>,
+  2294					 <&gcc GCC_USB3_PHY_PRIM_BCR>;
+  2295				reset-names = "phy", "common";
+  2296	
+  2297				usb_1_ssphy: usb3-phy@88e9200 {
+  2298					reg = <0 0x088e9200 0 0x200>,
+  2299					      <0 0x088e9400 0 0x200>,
+  2300					      <0 0x088e9c00 0 0x400>,
+  2301					      <0 0x088e9600 0 0x200>,
+  2302					      <0 0x088e9800 0 0x200>,
+  2303					      <0 0x088e9a00 0 0x100>;
+  2304					#clock-cells = <0>;
+  2305					#phy-cells = <0>;
+  2306					clocks = <&gcc GCC_USB3_PRIM_PHY_PIPE_CLK>;
+  2307					clock-names = "pipe0";
+  2308					clock-output-names = "usb3_phy_pipe_clk_src";
+  2309				};
+  2310	
+  2311				dp_phy: dp-phy@88ea200 {
+  2312					reg = <0 0x088ea200 0 0x200>,
+  2313					      <0 0x088ea400 0 0x200>,
+  2314					      <0 0x088eaa00 0 0x200>,
+  2315					      <0 0x088ea600 0 0x200>,
+  2316					      <0 0x088ea800 0 0x200>;
+  2317					#phy-cells = <0>;
+  2318					#clock-cells = <1>;
+  2319				};
+  2320			};
+  2321	
+## USB1 controller power domain
+  2418			usb_1: usb@a6f8800 {
+  2419				compatible = "qcom,sm8250-dwc3", "qcom,dwc3";
+  2420				reg = <0 0x0a6f8800 0 0x400>;
+  2421				status = "disabled";
+  2422				#address-cells = <2>;
+  2423				#size-cells = <2>;
+  2424				ranges;
+  2425				dma-ranges;
+  2426	
+  2427				clocks = <&gcc GCC_CFG_NOC_USB3_PRIM_AXI_CLK>,
+  2428					 <&gcc GCC_USB30_PRIM_MASTER_CLK>,
+  2429					 <&gcc GCC_AGGRE_USB3_PRIM_AXI_CLK>,
+  2430					 <&gcc GCC_USB30_PRIM_MOCK_UTMI_CLK>,
+  2431					 <&gcc GCC_USB30_PRIM_SLEEP_CLK>,
+  2432					 <&gcc GCC_USB3_SEC_CLKREF_EN>;
+  2433				clock-names = "cfg_noc", "core", "iface", "mock_utmi",
+  2434					      "sleep", "xo";
+  2435	
+  2436				assigned-clocks = <&gcc GCC_USB30_PRIM_MOCK_UTMI_CLK>,
+  2437						  <&gcc GCC_USB30_PRIM_MASTER_CLK>;
+  2438				assigned-clock-rates = <19200000>, <200000000>;
+  2439	
+  2440				interrupts-extended = <&intc GIC_SPI 131 IRQ_TYPE_LEVEL_HIGH>,
+  2441						      <&pdc 14 IRQ_TYPE_EDGE_BOTH>,
+  2442						      <&pdc 15 IRQ_TYPE_EDGE_BOTH>,
+  2443						      <&pdc 17 IRQ_TYPE_LEVEL_HIGH>;
+  2444				interrupt-names = "hs_phy_irq", "dp_hs_phy_irq",
+  2445						  "dm_hs_phy_irq", "ss_phy_irq";
+  2446	
+  2447				power-domains = <&gcc USB30_PRIM_GDSC>;
+  2448	
+  2449				resets = <&gcc GCC_USB30_PRIM_BCR>;
+  2450	
+  2451				usb_1_dwc3: usb@a600000 {
+  2452					compatible = "snps,dwc3";
+  2453					reg = <0 0x0a600000 0 0xcd00>;
+  2454					interrupts = <GIC_SPI 133 IRQ_TYPE_LEVEL_HIGH>;
+  2455					iommus = <&apps_smmu 0x0 0x0>;
+  2456					snps,dis_u2_susphy_quirk;
+  2457					snps,dis_enblslpm_quirk;
+  2458					phys = <&usb_1_hsphy>, <&usb_1_ssphy>;
+  2459					phy-names = "usb2-phy", "usb3-phy";
+  2460				};
+  2461			};
+## USB2 controller power domain
+  2469			usb_2: usb@a8f8800 {
+  2470				compatible = "qcom,sm8250-dwc3", "qcom,dwc3";
+  2471				reg = <0 0x0a8f8800 0 0x400>;
+  2472				status = "disabled";
+  2473				#address-cells = <2>;
+  2474				#size-cells = <2>;
+  2475				ranges;
+  2476				dma-ranges;
+  2477	
+  2478				clocks = <&gcc GCC_CFG_NOC_USB3_SEC_AXI_CLK>,
+  2479					 <&gcc GCC_USB30_SEC_MASTER_CLK>,
+  2480					 <&gcc GCC_AGGRE_USB3_SEC_AXI_CLK>,
+  2481					 <&gcc GCC_USB30_SEC_MOCK_UTMI_CLK>,
+  2482					 <&gcc GCC_USB30_SEC_SLEEP_CLK>,
+  2483					 <&gcc GCC_USB3_SEC_CLKREF_EN>;
+  2484				clock-names = "cfg_noc", "core", "iface", "mock_utmi",
+  2485					      "sleep", "xo";
+  2486	
+  2487				assigned-clocks = <&gcc GCC_USB30_SEC_MOCK_UTMI_CLK>,
+  2488						  <&gcc GCC_USB30_SEC_MASTER_CLK>;
+  2489				assigned-clock-rates = <19200000>, <200000000>;
+  2490	
+  2491				interrupts-extended = <&intc GIC_SPI 136 IRQ_TYPE_LEVEL_HIGH>,
+  2492						      <&pdc 12 IRQ_TYPE_EDGE_BOTH>,
+  2493						      <&pdc 13 IRQ_TYPE_EDGE_BOTH>,
+  2494						      <&pdc 16 IRQ_TYPE_LEVEL_HIGH>;
+  2495				interrupt-names = "hs_phy_irq", "dp_hs_phy_irq",
+  2496						  "dm_hs_phy_irq", "ss_phy_irq";
+  2497	
+  2498				power-domains = <&gcc USB30_SEC_GDSC>;
+  2499	
+  2500				resets = <&gcc GCC_USB30_SEC_BCR>;

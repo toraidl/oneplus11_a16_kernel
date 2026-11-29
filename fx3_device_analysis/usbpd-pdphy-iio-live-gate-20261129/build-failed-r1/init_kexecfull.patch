@@ -1,0 +1,83 @@
+--- previous-init
++++ live-gated-init
+@@ -323,6 +323,62 @@
+ }
+ 
+ static int str_eq(const char *a,const char *b){int i=0;while(a[i]&&b[i]&&a[i]==b[i])i++;return !a[i]&&!b[i];}
++/* Shared by the freestanding init and host fixture harness. */
++static const char *const pdphy_iio_names[] = {
++ "pd_active", "typec_cc_orientation", "connector_type", "typec_power_role",
++ "pd_usb_suspend_supported", "typec_src_rp", "pd_in_hard_reset", "pr_current_max",
++ "pr_swap", "pd_voltage_min", "pd_voltage_max", "real_type", "typec_mode", "pe_start"
++};
++static const unsigned int pdphy_iio_ids[] = {4,3,13,2,31,29,30,0,32,12,11,10,1,7};
++static unsigned long pdphy_be32(const unsigned char *p) {
++ return ((unsigned long)p[0]<<24)|((unsigned long)p[1]<<16)|((unsigned long)p[2]<<8)|p[3];
++}
++/* Distinguish shape, provider and name errors. Never accept a prefix match. */
++static int pdphy_validate_iio(const unsigned char *refs, long nr,
++ const char *names, long nn, const unsigned char *ph, long np,
++ const unsigned char *cells, long nc) {
++ long at=0; unsigned long handle; int i,j;
++ if(nr!=112||np!=4||nc!=4||nn<=0) return 1;
++ handle=pdphy_be32(ph);
++ if(!handle||handle==0xffffffffUL||pdphy_be32(cells)!=1) return 2;
++ for(i=0;i<14;i++) {
++  if(pdphy_be32(refs+8*i)!=handle||pdphy_be32(refs+8*i+4)!=pdphy_iio_ids[i]) return 3;
++  for(j=0;pdphy_iio_names[i][j];j++)
++   if(at>=nn||names[at++]!=pdphy_iio_names[i][j]) return 4;
++  if(at>=nn||names[at++]!=0) return 4;
++ }
++ return at==nn?0:4;
++}
++
++static int pdphy_live_iio_gate(void) {
++ static const char *const pp="/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700/";
++ static const char *const sp="/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,qpnp-smb5/";
++ char path[320],names[512],line[1600],nb[32]; unsigned char refs[113],ph[5],cells[5];
++ long nr,nn,np,nc; int p,base,rc,i;
++ base=addstr(path,0,sizeof(path),pp);addstr(path,base,sizeof(path),"io-channels");
++ nr=read_bytes(path,(char *)refs,sizeof(refs));
++ line[0]=0;p=addstr(line,0,sizeof(line),"FX3DIAG: PDPHY-IIO-LIVE refs_hex=");p=addfile(line,p,sizeof(line),"",path,2);
++ addstr(path,base,sizeof(path),"io-channel-names");nn=read_bytes(path,names,sizeof(names));
++ p=addfile(line,p,sizeof(line)," names=",path,1);p=addstr(line,p,sizeof(line),"\n");klog(line);
++ base=addstr(path,0,sizeof(path),sp);addstr(path,base,sizeof(path),"phandle");
++ np=read_bytes(path,(char *)ph,sizeof(ph));line[0]=0;p=addstr(line,0,sizeof(line),"FX3DIAG: SMB5-IIO-PROVIDER-LIVE phandle_hex=");p=addfile(line,p,sizeof(line),"",path,2);
++ addstr(path,base,sizeof(path),"#io-channel-cells");nc=read_bytes(path,(char *)cells,sizeof(cells));
++ p=addfile(line,p,sizeof(line)," cells_hex=",path,2);p=addstr(line,p,sizeof(line),"\n");klog(line);
++ rc=pdphy_validate_iio(refs,nr,names,nn,ph,np,cells,nc);
++ if(!exists("/sys/bus/platform/devices/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/driver"))rc=5;
++ line[0]=0;p=addstr(line,0,sizeof(line),"FX3DIAG: PDPHY-IIO-GATE result=");p=addstr(line,p,sizeof(line),rc?"FAIL":"PASS");
++ num2str(rc,nb);p=addstr(line,p,sizeof(line)," code=");p=addstr(line,p,sizeof(line),nb);
++ p=addstr(line,p,sizeof(line)," expected_channels=14\n");klog(line);
++ if(rc)return 0;
++ for(i=0;i<14;i++) {
++  line[0]=0;p=addstr(line,0,sizeof(line),"FX3DIAG: PDPHY-IIO-CHANNEL name=");p=addstr(line,p,sizeof(line),pdphy_iio_names[i]);
++  num2str(pdphy_be32(refs+8*i),nb);p=addstr(line,p,sizeof(line)," provider_phandle=");p=addstr(line,p,sizeof(line),nb);
++  num2str(pdphy_be32(refs+8*i+4),nb);p=addstr(line,p,sizeof(line)," channel_id=");p=addstr(line,p,sizeof(line),nb);
++  p=addstr(line,p,sizeof(line)," verified=1\n");klog(line);
++ }
++ return 1;
++}
++
+ static void diag_pdphy_live(void){
+  char line[1800];int p=0;
+  line[0]=0;p=addstr(line,0,sizeof(line),"FX3DIAG: PDPHY-DT-LIVE path=/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700 compatible=");
+@@ -488,13 +544,16 @@
+ 	{int retry,bound=0;for(retry=0;retry<12;retry++){if(exists("/sys/bus/platform/devices/88e3000.hsphy/driver")){bound=1;break;}nsleep(1);}if(bound)klog("FX3DIAG: HSPHY-WAIT result=BOUND wait_limit_s=12\n");else klog("FX3DIAG: HSPHY-WAIT result=TIMEOUT wait_limit_s=12\n");}
+ 	loadrep("/modules/qpnp-smb5-main.ko");	/* Preserve the proven HS-PHY then SMB5 order; wait for SMB5 provider binding. */
+ 	{int retry,bound=0;for(retry=0;retry<12;retry++){if(exists("/sys/bus/platform/devices/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/driver")){bound=1;break;}nsleep(1);}if(bound)klog("FX3DIAG: SMB5-WAIT result=BOUND wait_limit_s=12\n");else klog("FX3DIAG: SMB5-WAIT result=TIMEOUT wait_limit_s=12\n");}
++	if(pdphy_live_iio_gate()){
+ 	/* usbpd registers the USB-PD class; qpnp-pdphy then creates its child. */
+ 	loadrep("/modules/usbpd.ko");
+ 	{int retry,ready=0;for(retry=0;retry<4;retry++){if(exists("/sys/class/usbpd")){ready=1;break;}nsleep(1);}if(ready)klog("FX3DIAG: USBPD-CLASS-CORE result=REGISTERED wait_limit_s=4\n");else klog("FX3DIAG: USBPD-CLASS-CORE result=NOT-REGISTERED wait_limit_s=4\n");}
+ 	loadrep("/modules/qpnp-pdphy.ko");
+ 	{int retry,bound=0;for(retry=0;retry<12;retry++){if(exists("/sys/bus/platform/devices/c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700/driver")){bound=1;break;}nsleep(1);}if(bound)klog("FX3DIAG: PDPHY-WAIT result=BOUND wait_limit_s=12\n");else klog("FX3DIAG: PDPHY-WAIT result=TIMEOUT wait_limit_s=12\n");}
+ 
+-	klog("FX3ISO: phase=validated-base-and-TLMM hsphy_provider_load_follows; usbpd_pdphy_ssphy_generic_phy_redriver_eud_dwc3_loads=0\n");
++	}else klog("FX3DIAG: USBPD-PDPHY SKIPPED reason=live_iio_gate_failed\n");
++
++	klog("FX3ISO: phase=usbpd-pdphy-live-iio-gated; ssphy_generic_phy_redriver_eud_dwc3_loads=0\n");
+ 
+ 	/* wait for deferred probe retries + all error output to hit console */
+ 	{int i;for(i=0;i<15;i++)nsleep(1);}

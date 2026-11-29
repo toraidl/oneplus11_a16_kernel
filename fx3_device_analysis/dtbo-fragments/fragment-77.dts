@@ -1,0 +1,198 @@
+fragment@77 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			status = "okay";
+			qcom,clk-freq-out = <0x186a0>;
+
+			da9313-divider@68 {
+				status = "okay";
+				compatible = "oplus,da9313-divider";
+				reg = <0x68 0x00>;
+			};
+
+			bq27541-battery@55 {
+				status = "okay";
+				compatible = "oplus,bq27541-battery";
+				reg = <0x55>;
+				qcom,modify-soc-smooth;
+				qcom,modify-soc-calibration;
+				qcom,batt_bq28z610;
+			};
+
+			rk826_fastcg@0a {
+				status = "okay";
+				compatible = "oplus,rk826-fastcg";
+				reg = <0x0a 0x00>;
+				qcom,vooc-low-temp = <0x00>;
+				qcom,oplus_batt_4400mv;
+				qcom,support_vooc_by_normal_charger_path;
+				qcom,vooc_fw_update_newmethod;
+				qcom,vooc-high-temp = <0x1f4>;
+				qcom,vooc-low-soc = <0x01>;
+				qcom,vooc-high-soc = <0x5a>;
+				qcom,vooc-fw-type = <0x05>;
+				qcom,vooc_reply_mcu_bits = <0x07>;
+				qcom,vooc-version = <0x05>;
+				qcom,vooc-normal-high-temp = <0x1ae>;
+				qcom,vooc-warm-allow-vol = <0x1022>;
+				qcom,vooc-warm-allow-soc = <0x32>;
+				qcom,vooc_multistep_adjust_current_support;
+				qcom,vooc_multistep_initial_batt_temp = <0x3e8>;
+				qcom,vooc_strategy_normal_current = <0x0c>;
+				qcom,vooc_batt_over_high_temp = <0x1fe>;
+				qcom,vooc_strategy1_batt_high_temp0 = <0x190>;
+				qcom,vooc_strategy1_batt_high_temp1 = <0x1a4>;
+				qcom,vooc_strategy1_batt_high_temp2 = <0x1ae>;
+				qcom,vooc_strategy1_batt_low_temp2 = <0x1a4>;
+				qcom,vooc_strategy1_batt_low_temp1 = <0x19a>;
+				qcom,vooc_strategy1_batt_low_temp0 = <0x186>;
+				qcom,vooc_strategy1_high_current0 = <0x09>;
+				qcom,vooc_strategy1_high_current1 = <0x07>;
+				qcom,vooc_strategy1_high_current2 = <0x05>;
+				qcom,vooc_strategy1_low_current2 = <0x07>;
+				qcom,vooc_strategy1_low_current1 = <0x09>;
+				qcom,vooc_strategy1_low_current0 = <0x0c>;
+				qcom,vooc_current_lvl = <0x3e8 0x5dc 0x7d0 0x9c4 0xbb8 0xdac 0xfa0 0x1194 0x1388 0x157c 0x1770 0x1964 0x1b58 0x1d4c 0x1f40 0x2134 0x2328 0x251c 0x2710 0x2904 0x2af8 0x2cec 0x2ee0 0x30d4>;
+				qcom,abnormal_adapter_current = <0x00 0x00 0x09 0x09 0x07 0x07 0x05 0x05 0x03 0x03>;
+				pinctrl-names = "switch1_act_switch2_act\0switch1_sleep_switch2_sleep\0switch1_act_switch3_act\0switch1_sleep_switch3_sleep\0switch1_act_switch2_sleep\0switch1_sleep_switch2_act\0clock_active\0clock_sleep\0data_active\0data_sleep\0reset_active\0reset_sleep\0vooc_asic_id_active\0vooc_asic_id_sleep";
+				pinctrl-0 = <0xffffffff>;
+				pinctrl-1 = <0xffffffff>;
+				pinctrl-2 = <0xffffffff>;
+				pinctrl-3 = <0xffffffff>;
+				pinctrl-4 = <0xffffffff>;
+				pinctrl-5 = <0xffffffff>;
+				pinctrl-6 = <0xffffffff>;
+				pinctrl-7 = <0xffffffff>;
+				pinctrl-8 = <0xffffffff>;
+				pinctrl-9 = <0xffffffff>;
+				pinctrl-10 = <0xffffffff>;
+				pinctrl-11 = <0xffffffff>;
+				pinctrl-12 = <0xffffffff>;
+				pinctrl-13 = <0xffffffff>;
+				qcom,charging_switch1-gpio = <0xffffffff 0x52 0x00>;
+				qcom,charging_switch1_ctr1-gpio = <0xffffffff 0x78 0x00>;
+				qcom,charging_reset-gpio = <0xffffffff 0x0a 0x00>;
+				qcom,charging_clock-gpio = <0xffffffff 0x79 0x00>;
+				qcom,charging_data-gpio = <0xffffffff 0x7a 0x00>;
+				qcom,vooc_asic_id-gpio = <0xffffffff 0x40 0x00>;
+				qcom,vooc-max-input-volt-support = <0x2710>;
+				qcom,vooc-max-input-current-support = <0x1964>;
+
+				vooc_charge_strategy_30w {
+
+					strategy_1 {
+						capacity_range = <0x00 0x4b>;
+						temp_range = <0x78 0xa0>;
+						input_current = <0xfa0 0x1162 0x00 0xbb8 0x1176 0x00 0x7d0 0x1180 0x00>;
+					};
+
+					strategy_2 {
+						capacity_range = <0x00 0x4b>;
+						temp_range = <0xa0 0x19a>;
+						input_current = <0x1770 0x1068 0x384 0x1388 0x1068 0x00 0x1194 0x1162 0x00 0xfa0 0x1162 0x00 0xbb8 0x1176 0x00 0x7d0 0x1180 0x00>;
+					};
+
+					strategy_3 {
+						capacity_range = <0x00 0x4b>;
+						temp_range = <0x19a 0x1a4>;
+						input_current = <0xfa0 0x1176 0x00 0x7d0 0x1180 0x00>;
+					};
+
+					strategy_4 {
+						capacity_range = <0x00 0x4b>;
+						temp_range = <0x1a4 0x1a9>;
+						input_current = <0xfa0 0x1180 0x00>;
+					};
+
+					strategy_5 {
+						capacity_range = <0x00 0x4b>;
+						temp_range = <0x1a9 0x1b3>;
+						input_current = <0xbb8 0x1180 0x00>;
+					};
+				};
+
+				vooc_charge_strategy_65w {
+
+					strategy_1 {
+						capacity_range = <0x00 0x32>;
+						temp_range = <0x78 0xa0>;
+						input_current = <0x1388 0x1058 0x00 0x1194 0x1058 0x00 0xfa0 0x1166 0x00 0xdac 0x1166 0x00 0xbb8 0x1166 0x00 0x7d0 0x1184 0x00 0x5dc 0x1184 0x00>;
+					};
+
+					strategy_2 {
+						capacity_range = <0x00 0x32>;
+						temp_range = <0xa0 0x172>;
+						input_current = <0x1964 0x1080 0x00 0x1770 0x1080 0x00 0x157c 0x1080 0x12c 0x1388 0x1080 0x00 0x1194 0x1080 0x00 0xfa0 0x1166 0x00 0xdac 0x1166 0x00 0x7d0 0x1184 0x00 0x5dc 0x1184 0x00>;
+					};
+
+					strategy_3 {
+						capacity_range = <0x00 0x5a>;
+						temp_range = <0x172 0x1ae>;
+						input_current = <0x1964 0x1080 0x00 0x1770 0x1080 0x00 0x157c 0x1080 0x12c 0x1388 0x1080 0x00 0x1194 0x1080 0x00 0xfa0 0x1166 0x00 0xdac 0x1166 0x00 0x7d0 0x1184 0x00 0x5dc 0x1184 0x00>;
+					};
+				};
+			};
+
+			stm8s_fastcg@26 {
+				status = "disabled";
+				compatible = "oplus,stm8s-fastcg";
+				reg = <0x26>;
+				qcom,vooc-low-temp = <0x32>;
+				qcom,oplus_batt_4400mv;
+				qcom,support_vooc_by_normal_charger_path;
+				qcom,vooc_fw_update_newmethod;
+				qcom,vooc-high-temp = <0x1ae>;
+				qcom,vooc-low-soc = <0x01>;
+				qcom,vooc-high-soc = <0x5a>;
+				qcom,vooc-fw-type = <0x27>;
+				qcom,vooc_multistep_adjust_current_support;
+				qcom,vooc_multistep_initial_batt_temp = <0x136>;
+				qcom,vooc_strategy_normal_current = <0x06>;
+				qcom,vooc-normal-to-little-cool-current = <0x05>;
+				qcom,vooc_batt_over_high_temp = <0x1b8>;
+				qcom,vooc_batt_over_low_temp = <0x2d>;
+				qcom,vooc_over_high_or_low_current = <0x00>;
+				qcom,vooc_strategy1_batt_high_temp0 = <0x1a9>;
+				qcom,vooc_strategy1_batt_high_temp1 = <0x1ae>;
+				qcom,vooc_strategy1_batt_high_temp2 = <0x1b3>;
+				qcom,vooc_strategy1_batt_low_temp2 = <0x1a4>;
+				qcom,vooc_strategy1_batt_low_temp1 = <0x19f>;
+				qcom,vooc_strategy1_batt_low_temp0 = <0x190>;
+				qcom,vooc_strategy1_high_current0 = <0x04>;
+				qcom,vooc_strategy1_high_current1 = <0x03>;
+				qcom,vooc_strategy1_high_current2 = <0x02>;
+				qcom,vooc_strategy1_low_current2 = <0x03>;
+				qcom,vooc_strategy1_low_current1 = <0x04>;
+				qcom,vooc_strategy1_low_current0 = <0x04>;
+				qcom,vooc_strategy2_batt_up_temp1 = <0x177>;
+				qcom,vooc_strategy2_batt_up_down_temp2 = <0x17c>;
+				qcom,vooc_strategy2_batt_up_temp3 = <0x186>;
+				qcom,vooc_strategy2_batt_up_down_temp4 = <0x190>;
+				qcom,vooc_strategy2_batt_up_temp5 = <0x19a>;
+				qcom,vooc_strategy2_batt_up_temp6 = <0x19f>;
+				qcom,vooc_strategy2_high0_current = <0x05>;
+				qcom,vooc_strategy2_high1_current = <0x04>;
+				qcom,vooc_strategy2_high2_current = <0x03>;
+				qcom,vooc_strategy2_high3_current = <0x02>;
+				qcom,abnormal_adapter_current = <0x00 0x00 0x09 0x09 0x07 0x07 0x05 0x05 0x03 0x03>;
+				pinctrl-names = "switch1_act_switch2_act\0switch1_sleep_switch2_sleep\0switch1_act_switch3_act\0switch1_sleep_switch3_sleep\0switch1_act_switch2_sleep\0switch1_sleep_switch2_act\0clock_active\0clock_sleep\0data_active\0data_sleep\0reset_active\0reset_sleep";
+				pinctrl-0 = <0xffffffff>;
+				pinctrl-1 = <0xffffffff>;
+				pinctrl-2 = <0xffffffff>;
+				pinctrl-3 = <0xffffffff>;
+				pinctrl-4 = <0xffffffff>;
+				pinctrl-5 = <0xffffffff>;
+				pinctrl-6 = <0xffffffff>;
+				pinctrl-7 = <0xffffffff>;
+				pinctrl-8 = <0xffffffff>;
+				pinctrl-9 = <0xffffffff>;
+				pinctrl-10 = <0xffffffff>;
+				pinctrl-11 = <0xffffffff>;
+				qcom,charging_switch1-gpio = <0xffffffff 0x52 0x00>;
+				qcom,charging_reset-gpio = <0xffffffff 0x0a 0x00>;
+				qcom,charging_clock-gpio = <0xffffffff 0x83 0x00>;
+				qcom,charging_data-gpio = <0xffffffff 0x81 0x00>;
+			};
+		};
+	};

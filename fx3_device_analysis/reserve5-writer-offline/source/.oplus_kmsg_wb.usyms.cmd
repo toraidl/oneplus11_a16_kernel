@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/reserve5-writer-offline/source/oplus_kmsg_wb.usyms := llvm-nm /home/bruce/kernel_build/fx3_device_analysis/reserve5-writer-offline/source/oplus_kmsg_wb.lto.o | sed -n 's/^  *U //p' > /home/bruce/kernel_build/fx3_device_analysis/reserve5-writer-offline/source/oplus_kmsg_wb.usyms

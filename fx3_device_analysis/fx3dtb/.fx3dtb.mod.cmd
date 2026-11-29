@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/fx3dtb/fx3dtb.mod := printf '%s\n'   fx3dtb.o | awk '!x[$$0]++ { print("/home/bruce/kernel_build/fx3_device_analysis/fx3dtb/"$$0) }' > /home/bruce/kernel_build/fx3_device_analysis/fx3dtb/fx3dtb.mod

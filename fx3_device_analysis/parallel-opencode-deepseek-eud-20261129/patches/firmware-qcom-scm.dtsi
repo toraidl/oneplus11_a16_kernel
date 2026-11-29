@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: GPL-2.0-only
+//
+// DRAFT ONLY — not applied, not built, not booted.
+//
+// Purpose: give the 5.15 qcom_scm platform driver a device so that
+// __scm is non-NULL before eud.ko can probe its secure path.
+//
+// Apply to the BASE DTB that is packed into the temporary boot image
+// (dtb-v3e.dtb), i.e. before the stock DTBO is applied by the
+// bootloader. Do NOT apply it only to the post-overlay effective DTB;
+// the bootloader re-applies the stock DTBO at boot.
+//
+// Minimal node: no reg, no clocks, no resets, no qcom,dload-mode.
+// - 5.15 qcom_scm_probe() accepts the "qcom,scm" match with no clock data.
+// - The stock tree has no qcom,tcsr node, so the vendor 5.15
+//   qcom,dload-mode = <&tcsr 0x13000> cannot be reproduced; it is optional.
+// - is_dload_enabled() is true in this build (CONFIG_POWER_RESET_MSM=m),
+//   but qcom_scm_find_dload_address() returns 0 when the property is absent
+//   and probe then only runs one call-available query.
+//
+// The device name produced by of_device_make_bus_id() is
+// "firmware:qcom_scm" (no reg -> "<parent-basename>:<node-name>").
+//
+// Acceptance gate before loading eud.ko:
+//   /sys/firmware/devicetree/base/firmware/qcom_scm/compatible == "qcom,scm"
+//   /sys/bus/platform/devices/firmware:qcom_scm/driver exists
+
+/ {
+	firmware {
+		qcom_scm {
+			compatible = "qcom,scm";
+		};
+	};
+};

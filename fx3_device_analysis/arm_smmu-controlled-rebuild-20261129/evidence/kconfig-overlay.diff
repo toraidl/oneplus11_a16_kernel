@@ -1,0 +1,36 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/evidence/Kconfig.controlled.before	2026-11-27 13:51:13.000000000 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/kernel/drivers/iommu/Kconfig	2026-11-29 19:42:33.773653825 +0800
+@@ -48,6 +48,18 @@
+ 
+ 	  If unsure, say N here.
+ 
++config IOMMU_IO_PGTABLE_FAST
++	bool "Fast ARMv7/v8 Long Descriptor Format"
++	depends on (ARM || ARM64) && IOMMU_DMA
++	help
++          Enable support for a subset of the ARM long descriptor pagetable
++	  format.  This allocator achieves fast performance by
++	  pre-allocating and pre-populating page table memory up front.
++	  only supports a 32 bit virtual address space.
++
++          This implementation is mainly optimized for use cases where the
++	  buffers are small (<= 64K) since it only supports 4K page sizes.
++
+ config IOMMU_IO_PGTABLE_ARMV7S
+ 	bool "ARMv7/v8 Short Descriptor Format"
+ 	select IOMMU_IO_PGTABLE
+@@ -290,6 +302,14 @@
+ 	  Enables bits of IOMMU API required by VFIO. The iommu_ops
+ 	  is not implemented as it is not necessary for VFIO.
+ 
++config QTI_IOMMU_SUPPORT
++	tristate "Support for QTI iommu drivers"
++	help
++	  The QTI GPU device may switch between multiple iommu domains,
++	  depending on usecase. This introduces a need to track all such
++	  domains in a non-driver specific manner.
++	  If in doubt say N.
++
+ config APPLE_DART
+ 	tristate "Apple DART IOMMU Support"
+ 	depends on ARCH_APPLE || (COMPILE_TEST && !GENERIC_ATOMIC64)

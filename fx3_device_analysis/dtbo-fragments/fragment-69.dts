@@ -1,0 +1,68 @@
+fragment@69 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+
+			qcom,smb1390@10 {
+				compatible = "qcom,i2c-pmic";
+				reg = <0x10>;
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+				interrupt-parent = <0xffffffff>;
+				interrupts = <0x02 0xc5 0x00 0x08>;
+				interrupt_names = "smb1390";
+				interrupt-controller;
+				#interrupt-cells = <0x03>;
+				qcom,periph-map = <0x10>;
+				status = "disabled";
+				phandle = <0x8f>;
+
+				qcom,revid@100 {
+					compatible = "qcom,qpnp-revid";
+					reg = <0x100>;
+					phandle = <0x8e>;
+				};
+
+				qcom,charge_pump {
+					compatible = "qcom,smb1390-charger-psy";
+					qcom,pmic-revid = <0x8e>;
+					interrupt-parent = <0x8f>;
+					status = "ok";
+					io-channels = <0x03 0x0e>;
+					io-channel-names = "cp_die_temp";
+					qcom,parallel-output-mode = <0x02>;
+					qcom,min-ilim-ua = <0xb71b0>;
+					phandle = <0x14c>;
+
+					qcom,core {
+						interrupts = <0x10 0x00 0x03 0x10 0x01 0x03 0x10 0x02 0x03 0x10 0x03 0x03 0x10 0x04 0x03 0x10 0x05 0x01 0x10 0x06 0x01 0x10 0x07 0x01>;
+						interrupt-names = "switcher-off-window\0switcher-off-fault\0tsd-fault\0irev-fault\0vph-ov-hard\0vph-ov-soft\0ilim\0temp-alarm";
+					};
+				};
+			};
+
+			qcom,smb1390_slave@18 {
+				compatible = "qcom,i2c-pmic";
+				reg = <0x18>;
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+				qcom,periph-map = <0x10>;
+				status = "ok";
+				phandle = <0x14d>;
+
+				qcom,charge_pump_slave {
+					compatible = "qcom,smb1390-slave";
+					status = "ok";
+					phandle = <0x14e>;
+				};
+			};
+
+			halo,hl6111r@25 {
+				compatible = "halo,hl6111r";
+				reg = <0x25>;
+				status = "ok";
+			};
+		};
+	};

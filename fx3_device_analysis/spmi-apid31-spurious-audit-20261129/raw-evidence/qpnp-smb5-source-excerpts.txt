@@ -1,0 +1,156 @@
+## qpnp-smb5.c key excerpts
+### DCDC irq table lines 2408-2437
+  2408		/* DCDC IRQs */
+  2409		[OTG_FAIL_IRQ] = {
+  2410			.name		= "otg-fail",
+  2411			.handler	= smb5_default_irq_handler,
+  2412		},
+  2413		[OTG_OC_DISABLE_SW_IRQ] = {
+  2414			.name		= "otg-oc-disable-sw",
+  2415		},
+  2416		[OTG_OC_HICCUP_IRQ] = {
+  2417			.name		= "otg-oc-hiccup",
+  2418		},
+  2419		[BSM_ACTIVE_IRQ] = {
+  2420			.name		= "bsm-active",
+  2421		},
+  2422		[HIGH_DUTY_CYCLE_IRQ] = {
+  2423			.name		= "high-duty-cycle",
+  2424			.handler	= smb5_high_duty_cycle_irq_handler,
+  2425			.wake		= true,
+  2426		},
+  2427		[INPUT_CURRENT_LIMITING_IRQ] = {
+  2428			.name		= "input-current-limiting",
+  2429			.handler	= smb5_default_irq_handler,
+  2430		},
+  2431		[CONCURRENT_MODE_DISABLE_IRQ] = {
+  2432			.name		= "concurrent-mode-disable",
+  2433		},
+  2434		[SWITCHER_POWER_OK_IRQ] = {
+  2435			.name		= "switcher-power-ok",
+  2436			.handler	= smb5_switcher_power_ok_irq_handler,
+  2437		},
+### request/free/disable irq lines 2658-2741
+  2658		irq = of_irq_get_byname(node, irq_name);
+  2659		if (irq < 0) {
+  2660			pr_err("Couldn't get irq %s byname\n", irq_name);
+  2661			return irq;
+  2662		}
+  2663	
+  2664		irq_index = smb5_get_irq_index_byname(irq_name);
+  2665		if (irq_index < 0) {
+  2666			pr_err("%s is not a defined irq\n", irq_name);
+  2667			return irq_index;
+  2668		}
+  2669	
+  2670		if (!smb5_irqs[irq_index].handler)
+  2671			return 0;
+  2672	
+  2673		irq_data = devm_kzalloc(chg->dev, sizeof(*irq_data), GFP_KERNEL);
+  2674		if (!irq_data)
+  2675			return -ENOMEM;
+  2676	
+  2677		irq_data->parent_data = chip;
+  2678		irq_data->name = irq_name;
+  2679		irq_data->storm_data = smb5_irqs[irq_index].storm_data;
+  2680		mutex_init(&irq_data->storm_data.storm_lock);
+  2681	
+  2682		smb5_irqs[irq_index].enabled = true;
+  2683		rc = devm_request_threaded_irq(chg->dev, irq, NULL,
+  2684						smb5_irqs[irq_index].handler,
+  2685						IRQF_ONESHOT, irq_name, irq_data);
+  2686		if (rc < 0) {
+  2687			pr_err("Couldn't request irq %d\n", irq);
+  2688			return rc;
+  2689		}
+  2690	
+  2691		smb5_irqs[irq_index].irq = irq;
+  2692		smb5_irqs[irq_index].irq_data = irq_data;
+  2693		if (smb5_irqs[irq_index].wake)
+  2694			enable_irq_wake(irq);
+  2695	
+  2696		return rc;
+  2697	}
+  2698	
+  2699	static int smb5_request_interrupts(struct smb5 *chip)
+  2700	{
+  2701		struct smb_charger *chg = &chip->chg;
+  2702		struct device_node *node = chg->dev->of_node;
+  2703		struct device_node *child;
+  2704		int rc = 0;
+  2705		const char *name;
+  2706		struct property *prop;
+  2707	
+  2708		for_each_available_child_of_node(node, child) {
+  2709			of_property_for_each_string(child, "interrupt-names",
+  2710						    prop, name) {
+  2711				rc = smb5_request_interrupt(chip, child, name);
+  2712				if (rc < 0)
+  2713					return rc;
+  2714			}
+  2715		}
+  2716	
+  2717		vote(chg->limited_irq_disable_votable, CHARGER_TYPE_VOTER, true, 0);
+  2718		vote(chg->hdc_irq_disable_votable, CHARGER_TYPE_VOTER, true, 0);
+  2719	
+  2720		return rc;
+  2721	}
+  2722	
+  2723	static void smb5_free_interrupts(struct smb_charger *chg)
+  2724	{
+  2725		int i;
+  2726	
+  2727		for (i = 0; i < ARRAY_SIZE(smb5_irqs); i++) {
+  2728			if (smb5_irqs[i].irq > 0)
+  2729				if (smb5_irqs[i].wake)
+  2730					disable_irq_wake(smb5_irqs[i].irq);
+  2731		}
+  2732	}
+  2733	
+  2734	static void smb5_disable_interrupts(struct smb_charger *chg)
+  2735	{
+  2736		int i;
+  2737	
+  2738		for (i = 0; i < ARRAY_SIZE(smb5_irqs); i++) {
+  2739			if (smb5_irqs[i].irq > 0)
+  2740				disable_irq(smb5_irqs[i].irq);
+  2741		}
+### probe request ordering lines 3169-3185
+  3169		rc = smb5_determine_initial_status(chip);
+  3170		if (rc < 0) {
+  3171			pr_err("Couldn't determine initial status rc=%d\n",
+  3172				rc);
+  3173			goto cleanup;
+  3174		}
+  3175	
+  3176		rc = smb5_request_interrupts(chip);
+  3177		if (rc < 0) {
+  3178			pr_err("Couldn't request interrupts rc=%d\n", rc);
+  3179			goto cleanup;
+  3180		}
+  3181	
+  3182		rc = smb5_post_init(chip);
+  3183		if (rc < 0) {
+  3184			pr_err("Failed in post init rc=%d\n", rc);
+  3185			goto free_irq;
+### shutdown lines 3234-3253
+  3234	static void smb5_shutdown(struct platform_device *pdev)
+  3235	{
+  3236		struct smb5 *chip = platform_get_drvdata(pdev);
+  3237		struct smb_charger *chg = &chip->chg;
+  3238	
+  3239		/* disable all interrupts */
+  3240		smb5_disable_interrupts(chg);
+  3241	
+  3242		/* disable the SMB_EN configuration */
+  3243		smblib_masked_write(chg, MISC_SMB_EN_CMD_REG, EN_CP_CMD_BIT, 0);
+  3244	
+  3245		/* configure power role for UFP */
+  3246		if (chg->connector_type == QTI_POWER_SUPPLY_CONNECTOR_TYPEC)
+  3247			smblib_masked_write(chg, TYPE_C_MODE_CFG_REG,
+  3248					TYPEC_POWER_ROLE_CMD_MASK, EN_SNK_ONLY_BIT);
+  3249	
+  3250		/* force enable and rerun APSD */
+  3251		smblib_apsd_enable(chg, true);
+  3252		smblib_hvdcp_exit_config(chg);
+  3253	}

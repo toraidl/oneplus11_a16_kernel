@@ -1,0 +1,88 @@
+# 4.19 lineage sparse coverage evidence
+## Makefile version
+     1	# SPDX-License-Identifier: GPL-2.0
+     2	VERSION = 4
+     3	PATCHLEVEL = 19
+     4	SUBLEVEL = 325
+     5	EXTRAVERSION =
+     6	NAME = "People's Front"
+     7	
+     8	# *DOCUMENTATION*
+## kona.dts includes missing base
+     1	/dts-v1/;
+     2	
+     3	#include "../qcom/kona.dtsi"
+     4	#include "kona.dtsi"
+     5	
+     6	/ {
+     7		model = "Qualcomm Technologies, Inc. kona v1 SoC";
+     8		compatible = "qcom,kona";
+     9		qcom,board-id = <0 0>;
+    10		oplus,dtsi_no = <19805 19811 19821 19855 20809 20828>;
+    11		oplus,pcb_range = <0 56>;
+    12	};
+## local overlay-only USB edits
+   935	// kona-usb.dtsi
+   936	&usb0 {
+   937		qcom,pm-qos-latency = <61>; /* CUP0-WFI-LVL latency +1 */
+   938		dwc3@a600000 {
+   939			maximum-speed = "super-speed";
+   940		};
+   941	};
+   942	
+   943	&usb1 {
+   944		status = "disabled";
+   945	};
+## expected missing paths
+ls: cannot access '/home/bruce/kernel_build/lineage_sm8250_sparse/arch/arm64/boot/dts/vendor/qcom/kona.dtsi': No such file or directory
+ls: cannot access '/home/bruce/kernel_build/lineage_sm8250_sparse/drivers/usb/phy/phy-msm-ssusb-qmp.c': No such file or directory
+## broad lineage search for usb3_dp_phy_gdsc/ssphy@88e8000
+NO MATCH in sparse checkout
+## frozen v3e DT USB evidence
+3210-			phandle = <0x375>;
+3211-		};
+3212-
+3213:		qcom,gdsc@10f004 {
+3214-			compatible = "qcom,gdsc";
+3215-			reg = <0x10f004 0x04>;
+3216-			regulator-name = "usb30_prim_gdsc";
+--
+17149-			interrupts-extended = <0x75 0x0e 0x03 0x01 0x00 0x82 0x04 0x75 0x11 0x04 0x75 0x0f 0x03>;
+17150-			interrupt-names = "dp_hs_phy_irq\0pwr_event_irq\0ss_phy_irq\0dm_hs_phy_irq";
+17151-			qcom,use-pdc-interrupts;
+17152:			USB3_GDSC-supply = <0x181>;
+17153-			dpdm-supply = <0x182>;
+17154-			clocks = <0x16 0xb6 0x16 0x0f 0x16 0x08 0x16 0xb8 0x16 0xbb 0x16 0xc7>;
+17155-			clock-names = "core_clk\0iface_clk\0bus_aggr_clk\0utmi_clk\0sleep_clk\0xo";
+--
+17230-			phandle = <0x182>;
+17231-		};
+17232-
+17233:		ssphy@88e8000 {
+17234-			compatible = "qcom,usb-ssphy-qmp-dp-combo";
+17235-			reg = <0x88e8000 0x3000>;
+17236-			reg-names = "qmp_phy_base";
+--
+17274-			interrupts-extended = <0x75 0x0c 0x03 0x01 0x00 0x87 0x04 0x75 0x10 0x04 0x75 0x0d 0x03>;
+17275-			interrupt-names = "dp_hs_phy_irq\0pwr_event_irq\0ss_phy_irq\0dm_hs_phy_irq";
+17276-			qcom,use-pdc-interrupts;
+17277:			USB3_GDSC-supply = <0x187>;
+17278-			clocks = <0x16 0xbc 0x16 0x10 0x16 0x09 0x16 0xbe 0x16 0xc1 0x16 0xc7>;
+17279-			clock-names = "core_clk\0iface_clk\0bus_aggr_clk\0utmi_clk\0sleep_clk\0xo";
+17280-			resets = <0x16 0x23>;
+--
+26260-		pcie_1_gdsc = "/soc/qcom,gdsc@18d004";
+26261-		pcie_2_gdsc = "/soc/qcom,gdsc@106004";
+26262-		ufs_phy_gdsc = "/soc/qcom,gdsc@177004";
+26263:		usb30_prim_gdsc = "/soc/qcom,gdsc@10f004";
+26264-		usb30_sec_gdsc = "/soc/qcom,gdsc@110004";
+26265-		hlos1_vote_mmnoc_mmu_tbu_hf0_gdsc = "/soc/qcom,gdsc@17d050";
+26266-		hlos1_vote_mmnoc_mmu_tbu_hf1_gdsc = "/soc/qcom,gdsc@17d058";
+--
+27103-		usb0 = "/soc/ssusb@a600000";
+27104-		dwc0 = "/soc/ssusb@a600000/dwc3@a600000";
+27105-		usb2_phy0 = "/soc/hsphy@88e3000";
+27106:		usb_qmp_dp_phy = "/soc/ssphy@88e8000";
+27107-		usb_nop_phy = "/soc/usb_nop_phy";
+27108-		usb1 = "/soc/ssusb@a800000";
+27109-		dwc1 = "/soc/ssusb@a800000/dwc3@a800000";

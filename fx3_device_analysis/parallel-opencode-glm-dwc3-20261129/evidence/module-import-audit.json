@@ -1,0 +1,135 @@
+{
+  "audit_method": "Same methodology as adc5-channel-repair-20261129/build/audit_module_abi.py: per-module imports via modprobe --show-modversions, each import classified against the pinned kernel-first Module.symvers (SHA-256 b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f = kernel_platform/common/Module.symvers of the exact Image) and the vendor peer symvers (SHA-256 925ddca2c4bde9d8c9b1e902e74e3119194cc33036a1dfe2164204394b1512ae = out/kona-thinlto/msm-kernel/Module.symvers). No device was touched; all inputs are existing build artifacts.",
+  "exact_kernel": {
+    "image_sha256": "0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d",
+    "vmlinux": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/vmlinux",
+    "vmlinux_sha256": "8d05d7468729dbc47466405bed77e94f088495c97ecfc6a5ef17e21c749dfe0",
+    "kernel_first_symvers_sha256": "b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f",
+    "peer_symvers_sha256": "925ddca2c4bde9d8c9b1e902e74e3119194cc33036a1dfe2164204394b1512ae",
+    "module_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64"
+  },
+  "modules_dir": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/kernel",
+  "already_in_current_hs_smb5_package": ["qcom-scm.ko", "secure_buffer.ko", "qcom_ipc_logging.ko", "clk-qcom.ko", "gdsc-regulator.ko", "gcc-sm8250.ko", "rpmh-regulator.ko", "clk-rpmh.ko", "cmd-db.ko", "qcom_rpmh.ko", "spmi-pmic-arb.ko", "regmap-spmi.ko", "qcom-spmi-pmic.ko", "pinctrl-*", "qcom-pdc.ko", "qcom_hwspinlock.ko", "smem.ko", "socinfo.ko", "qti-regmap-debugfs.ko", "icc-*.ko", "rtc-pm8xxx.ko", "qcom-spmi-adc5.ko", "qcom-vadc-common.ko", "phy-msm-snps-hs.ko", "qpnp-smb5-main.ko"],
+  "audited_modules": [
+    {
+      "module": "dwc3-msm.ko",
+      "path": "drivers/usb/dwc3/dwc3-msm.ko",
+      "modinfo_depends": ["qcom_ipc_logging", "clk-qcom", "redriver"],
+      "import_count": 181,
+      "not_in_kernel_first": 13,
+      "not_in_kernel_first_symbols": [
+        {"symbol": "ipc_log_context_create", "provided_by": "kernel/trace/qcom_ipc_logging", "in_current_package": true},
+        {"symbol": "ipc_log_context_destroy", "provided_by": "kernel/trace/qcom_ipc_logging", "in_current_package": true},
+        {"symbol": "ipc_log_string", "provided_by": "kernel/trace/qcom_ipc_logging", "in_current_package": true},
+        {"symbol": "qcom_clk_set_flags", "provided_by": "drivers/clk/qcom/clk-qcom", "in_current_package": true},
+        {"symbol": "usb_get_redriver_by_phandle", "provided_by": "drivers/usb/redriver/redriver", "in_current_package": false},
+        {"symbol": "usb_put_redriver", "provided_by": "drivers/usb/redriver/redriver", "in_current_package": false},
+        {"symbol": "usb_redriver_gadget_pullup_enter", "provided_by": "drivers/usb/redriver/redriver", "in_current_package": false},
+        {"symbol": "usb_redriver_gadget_pullup_exit", "provided_by": "drivers/usb/redriver/redriver", "in_current_package": false},
+        {"symbol": "usb_redriver_get_orientation", "provided_by": "drivers/usb/redriver/redriver", "in_current_package": false},
+        {"symbol": "usb_redriver_host_powercycle", "provided_by": "drivers/usb/redriver/redriver", "in_current_package": false},
+        {"symbol": "usb_redriver_notify_connect", "provided_by": "drivers/usb/redriver/redriver", "in_current_package": false},
+        {"symbol": "usb_redriver_notify_disconnect", "provided_by": "drivers/usb/redriver/redriver", "in_current_package": false},
+        {"symbol": "usb_redriver_release_lanes", "provided_by": "drivers/usb/redriver/redriver", "in_current_package": false}
+      ],
+      "verdict": "statically loadable on the exact Image iff redriver.ko is added to the package (all other imports resolve kernel-first or to modules already present); zero dwc3_* imports — the glue talks to the built-in core only through struct fields and usb_role_switch_*/extcon_* kernel APIs"
+    },
+    {
+      "module": "redriver.ko",
+      "path": "drivers/usb/redriver/redriver.ko",
+      "modinfo_depends": [],
+      "import_count": 9,
+      "not_in_kernel_first": 0,
+      "verdict": "loadable standalone; no DT node required (glue tolerates missing 'ssusb_redriver' phandle, usb_get_redriver_by_phandle returns NULL when phandle absent)"
+    },
+    {
+      "module": "eud.ko",
+      "path": "drivers/soc/qcom/eud.ko",
+      "modinfo_depends": ["qcom-scm"],
+      "import_count": 52,
+      "not_in_kernel_first": 2,
+      "not_in_kernel_first_symbols": [
+        {"symbol": "qcom_scm_io_readl", "provided_by": "drivers/firmware/qcom-scm", "in_current_package": true},
+        {"symbol": "qcom_scm_io_writel", "provided_by": "drivers/firmware/qcom-scm", "in_current_package": true}
+      ],
+      "verdict": "statically loadable with current package"
+    },
+    {
+      "module": "phy-msm-ssusb-qmp.ko",
+      "path": "drivers/usb/phy/phy-msm-ssusb-qmp.ko",
+      "modinfo_depends": [],
+      "import_count": 39,
+      "not_in_kernel_first": 0,
+      "verdict": "loadable standalone; no dwc3_* or extcon_* imports (SS PHY driver ignores the DTBO-added extcon property; that dependency is imposed by fw_devlink at the device level, not by the driver)"
+    },
+    {
+      "module": "usbpd.ko",
+      "path": "drivers/usb/pd/usbpd.ko",
+      "modinfo_depends": ["qcom_ipc_logging"],
+      "import_count": 85,
+      "not_in_kernel_first": 2,
+      "not_in_kernel_first_symbols": [
+        {"symbol": "ipc_log_context_create", "provided_by": "kernel/trace/qcom_ipc_logging", "in_current_package": true},
+        {"symbol": "ipc_log_string", "provided_by": "kernel/trace/qcom_ipc_logging", "in_current_package": true}
+      ],
+      "verdict": "loadable with current package (PDPHY-stage module, owned by the separate PDPHY task)"
+    },
+    {
+      "module": "qpnp-pdphy.ko",
+      "path": "drivers/usb/pd/qpnp-pdphy.ko",
+      "modinfo_depends": ["usbpd"],
+      "import_count": 49,
+      "not_in_kernel_first": 2,
+      "not_in_kernel_first_symbols": [
+        {"symbol": "usbpd_create", "provided_by": "drivers/usb/pd/usbpd", "in_current_package": false},
+        {"symbol": "usbpd_destroy", "provided_by": "drivers/usb/pd/usbpd", "in_current_package": false}
+      ],
+      "verdict": "loadable after usbpd.ko (PDPHY-stage module, owned by the separate PDPHY task)"
+    },
+    {
+      "module": "arm_smmu.ko",
+      "path": "drivers/iommu/arm/arm-smmu/arm_smmu.ko",
+      "modinfo_depends": ["qcom-scm", "qcom_iommu_util", "iommu-logger"],
+      "import_count": 162,
+      "not_in_kernel_first": 15,
+      "not_in_kernel_first_symbols": [
+        {"symbol": "fast_smmu_init_mapping", "provided_by": "drivers/iommu/qcom_iommu_util", "in_current_package": false},
+        {"symbol": "fast_smmu_put_dma_cookie", "provided_by": "drivers/iommu/qcom_iommu_util", "in_current_package": false},
+        {"symbol": "iommu_logger_register", "provided_by": "drivers/iommu/iommu-logger", "in_current_package": false},
+        {"symbol": "iommu_logger_unregister", "provided_by": "drivers/iommu/iommu-logger", "in_current_package": false},
+        {"symbol": "qcom_alloc_io_pgtable_ops", "provided_by": "drivers/iommu/qcom_iommu_util", "in_current_package": false},
+        {"symbol": "qcom_dma_iommu_is_ready", "provided_by": "drivers/iommu/qcom_iommu_util", "in_current_package": false},
+        {"symbol": "qcom_free_io_pgtable_ops", "provided_by": "drivers/iommu/qcom_iommu_util", "in_current_package": false},
+        {"symbol": "qcom_iommu_generate_resv_regions", "provided_by": "drivers/iommu/qcom_iommu_util", "in_current_package": false},
+        {"symbol": "qcom_iommu_get_fast_iova_range", "provided_by": "drivers/iommu/qcom_iommu_util", "in_current_package": false},
+        {"symbol": "qcom_io_pgtable_free_page", "provided_by": "drivers/iommu/qcom_iommu_util", "in_current_package": false},
+        {"symbol": "qcom_scm_io_readl", "provided_by": "drivers/firmware/qcom-scm", "in_current_package": true},
+        {"symbol": "qcom_scm_io_writel", "provided_by": "drivers/firmware/qcom-scm", "in_current_package": true},
+        {"symbol": "qcom_scm_is_available", "provided_by": "drivers/firmware/qcom-scm", "in_current_package": true},
+        {"symbol": "qcom_scm_qsmmu500_wait_safe_toggle", "provided_by": "drivers/firmware/qcom-scm", "in_current_package": true},
+        {"symbol": "qcom_scm_restore_sec_cfg", "provided_by": "drivers/firmware/qcom-scm", "in_current_package": true}
+      ],
+      "verdict": "statically loadable iff qcom_iommu_util.ko and iommu-logger.ko are added together (qcom-scm.ko already in package); the module bundles arm-smmu.o+arm-smmu-impl.o+arm-smmu-qcom.o (+qcom pm/debug) so the qcom,qsmmu-v500 impl including qsmmuv500 TBU handling is inside this one .ko"
+    },
+    {
+      "module": "qcom_iommu_util.ko",
+      "path": "drivers/iommu/qcom_iommu_util.ko",
+      "modinfo_depends": ["secure_buffer"],
+      "import_count": 116,
+      "not_in_kernel_first": 1,
+      "not_in_kernel_first_symbols": [
+        {"symbol": "hyp_assign_phys", "provided_by": "drivers/soc/qcom/secure_buffer", "in_current_package": true}
+      ],
+      "verdict": "loadable with current package"
+    },
+    {
+      "module": "iommu-logger.ko",
+      "path": "drivers/iommu/iommu-logger.ko",
+      "modinfo_depends": [],
+      "import_count": 13,
+      "not_in_kernel_first": 0,
+      "verdict": "loadable standalone"
+    }
+  ],
+  "overall_conclusion": "Every import of every audited future-stage module resolves to the pinned b728 kernel-first table or to a peer module. The only NEW packages needed for the DWC3 stage are redriver.ko (hard dep of dwc3-msm.ko) plus, if the SMMU-backed-DMA option is chosen, the arm_smmu/qcom_iommu_util/iommu-logger trio. Static import resolution is necessary, not sufficient: it does not predict probe success or runtime behavior."
+}

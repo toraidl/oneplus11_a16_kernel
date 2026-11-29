@@ -1,0 +1,617 @@
+fragment@4 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			#address-cells = <0x02>;
+			#size-cells = <0x00>;
+			interrupt-controller;
+			#interrupt-cells = <0x04>;
+
+			qcom,pm8150l@4 {
+				compatible = "qcom,spmi-pmic";
+				reg = <0x04 0x00>;
+				#address-cells = <0x02>;
+				#size-cells = <0x00>;
+
+				qcom,revid@100 {
+					compatible = "qcom,qpnp-revid";
+					reg = <0x100 0x100>;
+					phandle = <0x23>;
+				};
+
+				qcom,power-on@800 {
+					compatible = "qcom,qpnp-power-on";
+					reg = <0x800 0x100>;
+				};
+
+				qcom,temp-alarm@2400 {
+					compatible = "qcom,spmi-temp-alarm";
+					reg = <0x2400 0x100>;
+					interrupts = <0x04 0x24 0x00 0x03>;
+					io-channels = <0x21 0x06>;
+					io-channel-names = "thermal";
+					#thermal-sensor-cells = <0x00>;
+					qcom,temperature-threshold-set = <0x01>;
+					phandle = <0x26>;
+				};
+
+				clock-controller@5b00 {
+					compatible = "qcom,spmi-clkdiv";
+					reg = <0x5b00 0x100>;
+					#clock-cells = <0x01>;
+					qcom,num-clkdivs = <0x01>;
+					clock-output-names = "pm8150l_div_clk1";
+					clocks = <0xffffffff 0x00>;
+					clock-names = "xo";
+					phandle = <0xb6>;
+				};
+
+				pinctrl@c000 {
+					compatible = "qcom,spmi-gpio";
+					reg = <0xc000 0xc00>;
+					interrupts = <0x04 0xc0 0x00 0x00 0x04 0xc2 0x00 0x00 0x04 0xc3 0x00 0x00 0x04 0xc4 0x00 0x00 0x04 0xc5 0x00 0x00 0x04 0xc6 0x00 0x00 0x04 0xc7 0x00 0x00 0x04 0xc9 0x00 0x00 0x04 0xca 0x00 0x00>;
+					interrupt-names = "pm8150l_gpio1\0pm8150l_gpio3\0pm8150l_gpio4\0pm8150l_gpio5\0pm8150l_gpio6\0pm8150l_gpio7\0pm8150l_gpio8\0pm8150l_gpio10\0pm8150l_gpio11";
+					gpio-controller;
+					#gpio-cells = <0x02>;
+					qcom,gpios-disallowed = <0x02 0x09 0x0c>;
+					phandle = <0x0a>;
+
+					gpio5_adc {
+
+						gpio5_adc_default {
+							pins = "gpio5";
+							function = "normal";
+							bias-high-impedance;
+							phandle = <0x0f>;
+						};
+					};
+
+					mps_otg_en_active {
+						pins = "gpio3";
+						function = "normal";
+						bias-disable;
+						power-source = <0x00>;
+						output-high;
+						qcom,drive-strength = <0x03>;
+						phandle = <0x13>;
+					};
+
+					mps_otg_en_sleep {
+						pins = "gpio3";
+						function = "normal";
+						bias-disable;
+						power-source = <0x00>;
+						output-low;
+						qcom,drive-strength = <0x03>;
+						phandle = <0x14>;
+					};
+
+					mps_otg_en_default {
+						pins = "gpio3";
+						function = "normal";
+						bias-disable;
+						power-source = <0x00>;
+						output-low;
+						qcom,drive-strength = <0x03>;
+						phandle = <0x15>;
+					};
+
+					wrx_otg_en_active {
+						pins = "gpio11";
+						function = "normal";
+						bias-disable;
+						power-source = <0x01>;
+						output-high;
+						qcom,drive-strength = <0x03>;
+						phandle = <0x99>;
+					};
+
+					wrx_otg_en_sleep {
+						pins = "gpio11";
+						function = "normal";
+						bias-disable;
+						power-source = <0x01>;
+						output-low;
+						qcom,drive-strength = <0x03>;
+						phandle = <0x9a>;
+					};
+
+					wrx_otg_en_default {
+						pins = "gpio11";
+						function = "normal";
+						bias-disable;
+						power-source = <0x01>;
+						input-enable;
+						qcom,drive-strength = <0x03>;
+						phandle = <0x9b>;
+					};
+
+					wrx_en_active {
+						pins = "gpio8";
+						function = "normal";
+						bias-disable;
+						power-source = <0x01>;
+						output-high;
+						qcom,drive-strength = <0x03>;
+						phandle = <0x96>;
+					};
+
+					wrx_en_sleep {
+						pins = "gpio8";
+						function = "normal";
+						bias-disable;
+						power-source = <0x01>;
+						output-low;
+						qcom,drive-strength = <0x03>;
+						phandle = <0x97>;
+					};
+
+					wrx_en_default {
+						pins = "gpio8";
+						function = "normal";
+						bias-disable;
+						power-source = <0x01>;
+						input-enable;
+						qcom,drive-strength = <0x03>;
+						phandle = <0x98>;
+					};
+
+					gpio7D_adc {
+
+						gpio7D_adc_default {
+							pins = "gpio7";
+							function = "normal";
+							bias-high-impedance;
+							bias-disable;
+							phandle = <0x22>;
+						};
+					};
+				};
+
+				vadc@3100 {
+					compatible = "qcom,spmi-adc5";
+					reg = <0x3100 0x100>;
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					interrupts = <0x04 0x31 0x00 0x01>;
+					interrupt-names = "eoc-int-en-set";
+					qcom,adc-vdd-reference = <0x753>;
+					#io-channel-cells = <0x01>;
+					io-channel-ranges;
+					pinctrl-names = "default";
+					pinctrl-0 = <0x22>;
+					phandle = <0x21>;
+
+					ref_gnd@0 {
+						reg = <0x00>;
+						label = "ref_gnd";
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					vref_1p25@1 {
+						reg = <0x01>;
+						label = "vref_1p25";
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					die_temp@2 {
+						reg = <0x06>;
+						label = "die_temp";
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					board_id {
+						reg = <0x12>;
+						label = "board_id_vdata";
+						qcom,ratiometric;
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					pm8150l_therm1@54 {
+						reg = <0x54>;
+						label = "pm8150l_therm1";
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					vph_pwr@83 {
+						reg = <0x83>;
+						label = "vph_pwr";
+						qcom,pre-scaling = <0x01 0x03>;
+					};
+
+					camera_flash_therm@4d {
+						reg = <0x4d>;
+						label = "camera_flash_therm";
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					skin_msm_therm@4e {
+						reg = <0x4e>;
+						label = "skin_msm_therm";
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+
+					pa_therm2@4f {
+						reg = <0x4f>;
+						label = "pa_therm2";
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+						qcom,pre-scaling = <0x01 0x01>;
+					};
+				};
+
+				bcl@3d00 {
+					compatible = "qcom,bcl-v5";
+					reg = <0x3d00 0x100>;
+					interrupts = <0x04 0x3d 0x00 0x00 0x04 0x3d 0x01 0x00 0x04 0x3d 0x02 0x00>;
+					interrupt-names = "bcl-lvl0\0bcl-lvl1\0bcl-lvl2";
+					#thermal-sensor-cells = <0x01>;
+					phandle = <0x27>;
+				};
+
+				adc_tm@3500 {
+					compatible = "qcom,adc-tm5";
+					reg = <0x3500 0x100>;
+					interrupts = <0x04 0x35 0x00 0x01>;
+					interrupt-names = "thr-int-en";
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					#thermal-sensor-cells = <0x01>;
+					io-channels = <0x21 0x4d 0x21 0x4e 0x21 0x4f 0x21 0x54>;
+					phandle = <0x25>;
+
+					pm8150l_therm1@54 {
+						reg = <0x54>;
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+					};
+
+					camera_flash_therm@4d {
+						reg = <0x4d>;
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+					};
+
+					skin_msm_therm@4e {
+						reg = <0x4e>;
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+					};
+
+					pa_therm2@4f {
+						reg = <0x4f>;
+						qcom,ratiometric;
+						qcom,hw-settle-time = <0xc8>;
+					};
+				};
+			};
+
+			qcom,pm8150l@5 {
+				compatible = "qcom,spmi-pmic";
+				reg = <0x05 0x00>;
+				#address-cells = <0x02>;
+				#size-cells = <0x00>;
+
+				qcom,lcdb@ec00 {
+					compatible = "qcom,qpnp-lcdb-regulator";
+					reg = <0xec00 0x100>;
+					interrupts = <0x05 0xec 0x01 0x01>;
+					interrupt-names = "sc-irq";
+					qcom,pmic-revid = <0x23>;
+					qcom,voltage-step-ramp;
+					status = "disabled";
+					phandle = <0xb7>;
+
+					ldo {
+						label = "ldo";
+						regulator-name = "lcdb_ldo";
+						regulator-min-microvolt = "\0=\t";
+						regulator-max-microvolt = <0x5b8d80>;
+						phandle = <0xb8>;
+					};
+
+					ncp {
+						label = "ncp";
+						regulator-name = "lcdb_ncp";
+						regulator-min-microvolt = "\0=\t";
+						regulator-max-microvolt = <0x5b8d80>;
+						phandle = <0xb9>;
+					};
+
+					bst {
+						label = "bst";
+						regulator-name = "lcdb_bst";
+						regulator-min-microvolt = <0x47b760>;
+						regulator-max-microvolt = <0x5fbfb8>;
+						phandle = <0xba>;
+					};
+				};
+
+				qcom,leds@d300 {
+					compatible = "qcom,qpnp-flash-led-v2";
+					status = "okay";
+					reg = <0xd300 0x100>;
+					label = "flash";
+					interrupts = <0x05 0xd3 0x00 0x01 0x05 0xd3 0x03 0x01 0x05 0xd3 0x04 0x01>;
+					interrupt-names = "led-fault-irq\0all-ramp-down-done-irq\0all-ramp-up-done-irq";
+					qcom,hdrm-auto-mode;
+					qcom,short-circuit-det;
+					qcom,open-circuit-det;
+					qcom,vph-droop-det;
+					qcom,thermal-derate-en;
+					qcom,thermal-derate-current = <0xc8 0x1f4 0x3e8>;
+					qcom,isc-delay = <0xc0>;
+					qcom,pmic-revid = <0x23>;
+					phandle = <0xbb>;
+
+					qcom,flash_0 {
+						label = "flash";
+						qcom,led-name = "led:flash_0";
+						qcom,max-current = <0x5dc>;
+						qcom,default-led-trigger = "flash0_trigger";
+						qcom,id = <0x00>;
+						qcom,current-ma = <0x44c>;
+						qcom,duration-ms = <0x500>;
+						qcom,ires-ua = <0x30d4>;
+						qcom,hdrm-voltage-mv = <0x145>;
+						qcom,hdrm-vol-hi-lo-win-mv = <0x64>;
+						phandle = <0x33>;
+					};
+
+					qcom,flash_1 {
+						label = "flash";
+						qcom,led-name = "led:flash_1";
+						qcom,max-current = <0x5dc>;
+						qcom,default-led-trigger = "flash1_trigger";
+						qcom,id = <0x01>;
+						qcom,current-ma = <0x3e8>;
+						qcom,duration-ms = <0x500>;
+						qcom,ires-ua = <0x1388>;
+						qcom,hdrm-voltage-mv = <0x145>;
+						qcom,hdrm-vol-hi-lo-win-mv = <0x64>;
+						phandle = <0x36>;
+					};
+
+					qcom,flash_2 {
+						label = "flash";
+						qcom,led-name = "led:flash_2";
+						qcom,max-current = <0x2ee>;
+						qcom,default-led-trigger = "flash2_trigger";
+						qcom,id = <0x02>;
+						qcom,current-ma = <0x1f4>;
+						qcom,duration-ms = <0x500>;
+						qcom,ires-ua = <0x1388>;
+						qcom,hdrm-voltage-mv = <0x145>;
+						qcom,hdrm-vol-hi-lo-win-mv = <0x64>;
+						phandle = <0x37>;
+					};
+
+					qcom,torch_0 {
+						label = "torch";
+						qcom,led-name = "led:torch_0";
+						qcom,max-current = <0x1f4>;
+						qcom,default-led-trigger = "torch0_trigger";
+						qcom,id = <0x00>;
+						qcom,current-ma = <0x12c>;
+						qcom,ires-ua = <0x30d4>;
+						qcom,hdrm-voltage-mv = <0x145>;
+						qcom,hdrm-vol-hi-lo-win-mv = <0x64>;
+						phandle = <0x34>;
+					};
+
+					qcom,torch_1 {
+						label = "torch";
+						qcom,led-name = "led:torch_1";
+						qcom,max-current = <0x17>;
+						qcom,default-led-trigger = "torch1_trigger";
+						qcom,id = <0x01>;
+						qcom,current-ma = <0x17>;
+						qcom,ires-ua = <0x1388>;
+						qcom,hdrm-voltage-mv = <0x145>;
+						qcom,hdrm-vol-hi-lo-win-mv = <0x64>;
+						phandle = <0x38>;
+					};
+
+					qcom,torch_2 {
+						label = "torch";
+						qcom,led-name = "led:torch_2";
+						qcom,max-current = <0x17>;
+						qcom,default-led-trigger = "torch2_trigger";
+						qcom,id = <0x02>;
+						qcom,current-ma = <0x17>;
+						qcom,ires-ua = <0x1388>;
+						qcom,hdrm-voltage-mv = <0x145>;
+						qcom,hdrm-vol-hi-lo-win-mv = <0x64>;
+						phandle = <0x39>;
+					};
+
+					qcom,led_switch_0 {
+						label = "switch";
+						qcom,led-name = "led:switch_0";
+						qcom,led-mask = <0x01>;
+						qcom,default-led-trigger = "switch0_trigger";
+						phandle = <0x35>;
+					};
+
+					qcom,led_switch_1 {
+						label = "switch";
+						qcom,led-name = "led:switch_1";
+						qcom,led-mask = <0x02>;
+						qcom,default-led-trigger = "switch1_trigger";
+						phandle = <0xbc>;
+					};
+
+					qcom,led_switch_2 {
+						label = "switch";
+						qcom,led-name = "led:switch_2";
+						qcom,led-mask = <0x03>;
+						qcom,default-led-trigger = "switch2_trigger";
+						phandle = <0xbd>;
+					};
+
+					qcom,led_switch_3 {
+						label = "switch";
+						qcom,led-name = "led:switch_3";
+						qcom,led-mask = <0x06>;
+						qcom,default-led-trigger = "switch3_trigger";
+						phandle = <0x3a>;
+					};
+				};
+
+				qcom,wled@d800 {
+					compatible = "qcom,pm8150l-spmi-wled";
+					reg = <0xd800 0x100 0xd900 0x100>;
+					reg-names = "wled-ctrl-base\0wled-sink-base";
+					label = "backlight";
+					interrupts = <0x05 0xd8 0x01 0x01 0x05 0xd8 0x04 0x03 0x05 0xd8 0x05 0x03>;
+					interrupt-names = "ovp-irq\0pre-flash-irq\0flash-irq";
+					qcom,pmic-revid = <0x23>;
+					qcom,auto-calibration;
+					status = "disabled";
+					phandle = <0xbe>;
+
+					qcom,wled-flash {
+						label = "flash";
+						qcom,default-led-trigger = "wled_flash";
+						phandle = <0xbf>;
+					};
+
+					qcom,wled-torch {
+						label = "torch";
+						qcom,default-led-trigger = "wled_torch";
+						qcom,wled-torch-timer = <0x4b0>;
+						phandle = <0xc0>;
+					};
+
+					qcom,wled-switch {
+						label = "switch";
+						qcom,default-led-trigger = "wled_switch";
+						phandle = <0xc1>;
+					};
+				};
+
+				qcom,pwms@b100 {
+					compatible = "qcom,pwm-lpg";
+					reg = <0xb100 0x300 0xb000 0x100>;
+					reg-names = "lpg-base\0lut-base";
+					#pwm-cells = <0x02>;
+					qcom,num-lpg-channels = <0x03>;
+					qcom,lut-patterns = <0x00 0x0a 0x14 0x1e 0x28 0x32 0x3c 0x46 0x50 0x5a 0x64 0x5a 0x50 0x46 0x3c 0x32 0x28 0x1e 0x14 0x0a 0x00>;
+					phandle = <0x24>;
+
+					lpg1 {
+						qcom,lpg-chan-id = <0x01>;
+						qcom,ramp-step-ms = <0x64>;
+						qcom,ramp-pause-hi-count = <0x02>;
+						qcom,ramp-pause-lo-count = <0x02>;
+						qcom,ramp-low-index = <0x00>;
+						qcom,ramp-high-index = <0x14>;
+						qcom,ramp-from-low-to-high;
+						qcom,ramp-pattern-repeat;
+					};
+
+					lpg2 {
+						qcom,lpg-chan-id = <0x02>;
+						qcom,ramp-step-ms = <0x64>;
+						qcom,ramp-pause-hi-count = <0x02>;
+						qcom,ramp-pause-lo-count = <0x02>;
+						qcom,ramp-low-index = <0x00>;
+						qcom,ramp-high-index = <0x14>;
+						qcom,ramp-from-low-to-high;
+						qcom,ramp-pattern-repeat;
+					};
+
+					lpg3 {
+						qcom,lpg-chan-id = <0x03>;
+						qcom,ramp-step-ms = <0x64>;
+						qcom,ramp-pause-hi-count = <0x02>;
+						qcom,ramp-pause-lo-count = <0x02>;
+						qcom,ramp-low-index = <0x00>;
+						qcom,ramp-high-index = <0x14>;
+						qcom,ramp-from-low-to-high;
+						qcom,ramp-pattern-repeat;
+					};
+				};
+
+				qcom,pwms@bc00 {
+					compatible = "qcom,pwm-lpg";
+					reg = <0xbc00 0x200>;
+					reg-names = "lpg-base";
+					#pwm-cells = <0x02>;
+					qcom,num-lpg-channels = <0x02>;
+					phandle = <0xc2>;
+				};
+
+				qcom,leds@d000 {
+					compatible = "qcom,tri-led";
+					reg = <0xd000 0x100>;
+					phandle = <0xc3>;
+
+					red {
+						label = "red";
+						pwms = <0x24 0x00 0xf4240>;
+						led-sources = <0x00>;
+						linux,default-trigger = "timer";
+					};
+
+					green {
+						label = "green";
+						pwms = <0x24 0x01 0xf4240>;
+						led-sources = <0x01>;
+						linux,default-trigger = "timer";
+					};
+
+					blue {
+						label = "blue";
+						pwms = <0x24 0x02 0xf4240>;
+						led-sources = <0x02>;
+						linux,default-trigger = "timer";
+					};
+				};
+
+				qcom,amoled {
+					compatible = "qcom,qpnp-amoled-regulator";
+					#address-cells = <0x01>;
+					#size-cells = <0x01>;
+					status = "ok";
+					phandle = <0xc4>;
+
+					oledb@e000 {
+						reg = <0xe000 0x100>;
+						reg-names = "oledb_base";
+						regulator-name = "oledb";
+						regulator-min-microvolt = <0x4b2648>;
+						regulator-max-microvolt = <0x7b98a0>;
+						qcom,swire-control;
+						phandle = <0xc5>;
+					};
+
+					ab@de00 {
+						reg = <0xde00 0x100>;
+						reg-names = "ab_base";
+						regulator-name = "ab";
+						regulator-min-microvolt = <0x4630c0>;
+						regulator-max-microvolt = <0x5d1420>;
+						qcom,swire-control;
+						phandle = <0xc6>;
+					};
+
+					ibb@dc00 {
+						reg = <0xdc00 0x100>;
+						reg-names = "ibb_base";
+						regulator-name = "ibb";
+						regulator-min-microvolt = "\0\f5";
+						regulator-max-microvolt = <0x5265c0>;
+						qcom,swire-control;
+						phandle = <0xc7>;
+					};
+				};
+			};
+		};
+	};

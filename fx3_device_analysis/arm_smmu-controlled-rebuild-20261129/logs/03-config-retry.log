@@ -1,0 +1,64 @@
+== retry make olddefconfig after materializing controlled links ==
+#
+# configuration written to .config
+#
+== make syncconfig ==
+== make prepare ==
+  UPD     include/config/kernel.release
+  UPD     include/generated/utsrelease.h
+  CALL    scripts/checksyscalls.sh
+  CALL    scripts/atomic/check-atomics.sh
+  DESCEND bpf/resolve_btfids
+clang   -o /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/kernel/tools/bpf/resolve_btfids/fixdep /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/kernel/tools/bpf/resolve_btfids/fixdep-in.o
+rm -f /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/kernel/tools/bpf/resolve_btfids/libsubcmd/libsubcmd.a && llvm-ar rcs /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/kernel/tools/bpf/resolve_btfids/libsubcmd/libsubcmd.a /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/kernel/tools/bpf/resolve_btfids/libsubcmd/libsubcmd-in.o
+  CC      arch/arm64/kernel/vdso/vgettimeofday.o
+  LD      arch/arm64/kernel/vdso/vdso.so.dbg
+  VDSOSYM include/generated/vdso-offsets.h
+  OBJCOPY arch/arm64/kernel/vdso/vdso.so
+  CC32    arch/arm64/kernel/vdso32/vgettimeofday.o
+  LD32    arch/arm64/kernel/vdso32/vdso.so.raw
+  MUNGE   arch/arm64/kernel/vdso32/vdso.so.dbg
+  VDSOSYM include/generated/vdso32-offsets.h
+  OBJCOPY arch/arm64/kernel/vdso32/vdso.so
+== config.diff ==
+--- /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/evidence/config.controlled.before	2026-11-29 16:02:21.157516866 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/evidence/config.final	2026-11-29 19:44:19.180305488 +0800
+@@ -1812,6 +1812,8 @@
+ # CONFIG_ARM_SDE_INTERFACE is not set
+ # CONFIG_FIRMWARE_MEMMAP is not set
+ # CONFIG_FW_CFG_SYSFS is not set
++CONFIG_QCOM_SCM=m
++# CONFIG_QCOM_SCM_DOWNLOAD_MODE_DEFAULT is not set
+ CONFIG_SYSFB=y
+ # CONFIG_SYSFB_SIMPLEFB is not set
+ # CONFIG_ARM_FFA_TRANSPORT is not set
+@@ -5287,6 +5289,7 @@
+ CONFIG_IOMMU_IO_PGTABLE=y
+ CONFIG_IOMMU_IO_PGTABLE_LPAE=y
+ # CONFIG_IOMMU_IO_PGTABLE_LPAE_SELFTEST is not set
++CONFIG_IOMMU_IO_PGTABLE_FAST=y
+ CONFIG_IOMMU_IO_PGTABLE_ARMV7S=y
+ # CONFIG_IOMMU_IO_PGTABLE_ARMV7S_SELFTEST is not set
+ # end of Generic IOMMU Pagetable Support
+@@ -5298,7 +5301,10 @@
+ CONFIG_OF_IOMMU=y
+ CONFIG_IOMMU_DMA=y
+ # CONFIG_SUN50I_IOMMU is not set
+-# CONFIG_ARM_SMMU is not set
++CONFIG_QTI_IOMMU_SUPPORT=m
++CONFIG_ARM_SMMU=m
++CONFIG_ARM_SMMU_DISABLE_BYPASS_BY_DEFAULT=y
++CONFIG_ARM_SMMU_QCOM=m
+ # CONFIG_ARM_SMMU_V3 is not set
+ # CONFIG_QCOM_IOMMU is not set
+ # CONFIG_VIRTIO_IOMMU is not set
+== autoconf selected lines ==
+#define CONFIG_QTI_IOMMU_SUPPORT_MODULE 1
+#define CONFIG_IOMMU_IO_PGTABLE_FAST 1
+#define CONFIG_ARM_SMMU_MODULE 1
+#define CONFIG_ARM_SMMU_DISABLE_BYPASS_BY_DEFAULT 1
+#define CONFIG_ARM_SMMU_QCOM_MODULE 1
+#define CONFIG_QCOM_SCM_MODULE 1
+== root Module.symvers post-config ==
+b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f  /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/kernel/Module.symvers
+88cb4810380895c5a796989f415fb3b92b47ffbbcd042e1326de07ea73d351c3  /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/kernel/vmlinux.symvers

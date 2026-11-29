@@ -1,0 +1,266 @@
+{
+  "scope": "Static offline inventory of frozen candidate and packaged Kona module outputs only; no bind, UFS enumeration, partition visibility, or runtime validation is claimed.",
+  "official_inputs": {
+    "modules_list": "oneplus11_a16/kernel_platform/msm-kernel/modules.list.msm.kona",
+    "modules_load": "oneplus11_a16/kernel_platform/out/kona-thinlto/dist/modules.load",
+    "modules_dep": "oneplus11_a16/kernel_platform/out/kona-thinlto/staging/lib/modules/5.15.197-g8b939bbf6d30-dirty/modules.dep"
+  },
+  "candidate_cpio": "fx3_device_analysis/exp-boot1/candidates/usb-cascade-repair-20261128-v21-tlmm-only-helper/ramdisk/initramfs-kcap.cpio",
+  "candidate_cpio_presence": {
+    "ufs_qcom.ko": false,
+    "phy-qcom-ufs.ko": false,
+    "phy-qcom-ufs-qmp-v4-kona.ko": false,
+    "ufshcd-crypto-qti.ko": false,
+    "oplus_kmsg_wb.ko": false,
+    "crypto-qti-common.ko": false,
+    "crypto-qti-tz.ko": false,
+    "oplus_phoenix.ko": false,
+    "oplus_project.ko": false,
+    "pinctrl-msm.ko": true,
+    "pinctrl-kona.ko": true
+  },
+  "candidate_dtb": {
+    "path": "fx3_device_analysis/reserve5-writer-offline/evidence/frozen-dtb-v3e.dtb",
+    "sha256": "7a91c9a188d7b48650a00ca44aa5a1b51b41ad0728053a9ccd57de15e391ed55",
+    "ufs_phy_node": "/soc/ufsphy_mem@1d87000",
+    "ufs_phy_status": "disabled",
+    "ufs_host_node": "/soc/ufshc@1d84000",
+    "ufs_host_status": "disabled",
+    "reset_pinctrl_names": [
+      "dev-reset-assert",
+      "dev-reset-deassert"
+    ],
+    "reset_pin": "ufs_reset"
+  },
+  "ufs_driver_roots": [
+    "ufs_qcom.ko",
+    "phy-qcom-ufs-qmp-v4-kona.ko"
+  ],
+  "dependency_first_elf_load_order": [
+    {
+      "module": "device_info.ko",
+      "dependencies": [],
+      "modules_list": true,
+      "modules_load_position_1based": 44,
+      "dist_artifact_exists": true
+    },
+    {
+      "module": "qcom-scm.ko",
+      "dependencies": [],
+      "modules_list": true,
+      "modules_load_position_1based": 13,
+      "dist_artifact_exists": true
+    },
+    {
+      "module": "crypto-qti-tz.ko",
+      "dependencies": [
+        "qcom-scm.ko"
+      ],
+      "modules_list": true,
+      "modules_load_position_1based": 67,
+      "dist_artifact_exists": true
+    },
+    {
+      "module": "crypto-qti-common.ko",
+      "dependencies": [
+        "crypto-qti-tz.ko",
+        "qcom-scm.ko"
+      ],
+      "modules_list": true,
+      "modules_load_position_1based": 68,
+      "dist_artifact_exists": true
+    },
+    {
+      "module": "ufshcd-crypto-qti.ko",
+      "dependencies": [
+        "crypto-qti-common.ko",
+        "crypto-qti-tz.ko",
+        "qcom-scm.ko"
+      ],
+      "modules_list": true,
+      "modules_load_position_1based": 69,
+      "dist_artifact_exists": true
+    },
+    {
+      "module": "smem.ko",
+      "dependencies": [],
+      "modules_list": true,
+      "modules_load_position_1based": 14,
+      "dist_artifact_exists": true
+    },
+    {
+      "module": "minidump.ko",
+      "dependencies": [
+        "smem.ko"
+      ],
+      "modules_list": true,
+      "modules_load_position_1based": 7,
+      "dist_artifact_exists": true
+    },
+    {
+      "module": "phy-qcom-ufs.ko",
+      "dependencies": [
+        "minidump.ko",
+        "smem.ko"
+      ],
+      "modules_list": true,
+      "modules_load_position_1based": 46,
+      "dist_artifact_exists": true
+    },
+    {
+      "module": "gdsc-regulator.ko",
+      "dependencies": [],
+      "modules_list": true,
+      "modules_load_position_1based": 23,
+      "dist_artifact_exists": true
+    },
+    {
+      "module": "clk-qcom.ko",
+      "dependencies": [
+        "gdsc-regulator.ko"
+      ],
+      "modules_list": true,
+      "modules_load_position_1based": 26,
+      "dist_artifact_exists": true
+    },
+    {
+      "module": "qcom_ipc_logging.ko",
+      "dependencies": [],
+      "modules_list": true,
+      "modules_load_position_1based": 42,
+      "dist_artifact_exists": true
+    },
+    {
+      "module": "ufs_qcom.ko",
+      "dependencies": [
+        "device_info.ko",
+        "ufshcd-crypto-qti.ko",
+        "crypto-qti-common.ko",
+        "crypto-qti-tz.ko",
+        "phy-qcom-ufs.ko",
+        "minidump.ko",
+        "smem.ko",
+        "clk-qcom.ko",
+        "gdsc-regulator.ko",
+        "qcom-scm.ko",
+        "qcom_ipc_logging.ko"
+      ],
+      "modules_list": true,
+      "modules_load_position_1based": 45,
+      "dist_artifact_exists": true
+    },
+    {
+      "module": "phy-qcom-ufs-qmp-v4-kona.ko",
+      "dependencies": [
+        "phy-qcom-ufs.ko",
+        "minidump.ko",
+        "smem.ko"
+      ],
+      "modules_list": true,
+      "modules_load_position_1based": 48,
+      "dist_artifact_exists": true
+    }
+  ],
+  "additional_dt_platform_module_inventory": [
+    {
+      "module": "gcc-sm8250.ko",
+      "modules_list": true,
+      "modules_load_position_1based": 28,
+      "dist_artifact_exists": true,
+      "elf_ufs_closure": false
+    },
+    {
+      "module": "icc-rpmh.ko",
+      "modules_list": true,
+      "modules_load_position_1based": 30,
+      "dist_artifact_exists": true,
+      "elf_ufs_closure": false
+    },
+    {
+      "module": "qnoc-kona.ko",
+      "modules_list": true,
+      "modules_load_position_1based": 31,
+      "dist_artifact_exists": true,
+      "elf_ufs_closure": false
+    },
+    {
+      "module": "qnoc-qos.ko",
+      "modules_list": true,
+      "modules_load_position_1based": 32,
+      "dist_artifact_exists": true,
+      "elf_ufs_closure": false
+    },
+    {
+      "module": "icc-bcm-voter.ko",
+      "modules_list": true,
+      "modules_load_position_1based": 33,
+      "dist_artifact_exists": true,
+      "elf_ufs_closure": false
+    },
+    {
+      "module": "pinctrl-msm.ko",
+      "modules_list": true,
+      "modules_load_position_1based": 54,
+      "dist_artifact_exists": true,
+      "elf_ufs_closure": false
+    },
+    {
+      "module": "pinctrl-kona.ko",
+      "modules_list": true,
+      "modules_load_position_1based": 55,
+      "dist_artifact_exists": true,
+      "elf_ufs_closure": false
+    },
+    {
+      "module": "arm_smmu.ko",
+      "modules_list": true,
+      "modules_load_position_1based": 38,
+      "dist_artifact_exists": true,
+      "elf_ufs_closure": false
+    },
+    {
+      "module": "qcom_iommu_util.ko",
+      "modules_list": true,
+      "modules_load_position_1based": 40,
+      "dist_artifact_exists": true,
+      "elf_ufs_closure": false
+    },
+    {
+      "module": "iommu-logger.ko",
+      "modules_list": true,
+      "modules_load_position_1based": 41,
+      "dist_artifact_exists": true,
+      "elf_ufs_closure": false
+    },
+    {
+      "module": "boot_mode.ko",
+      "modules_list": true,
+      "modules_load_position_1based": 43,
+      "dist_artifact_exists": true,
+      "elf_ufs_closure": false
+    },
+    {
+      "module": "phy-qcom-ufs-qmp-v4.ko",
+      "modules_list": true,
+      "modules_load_position_1based": 47,
+      "dist_artifact_exists": true,
+      "elf_ufs_closure": false
+    }
+  ],
+  "interpretation": [
+    "The standard dist contains the UFS and Kona PHY modules; the frozen experiment CPIO contains neither UFS nor PHY nor crypto writer modules. It contains pinctrl-msm and pinctrl-kona.",
+    "The UFS host and PHY are disabled in the candidate DTB; copying or loading the full module closure does not make these nodes bind or enumerate oplusreserve5.",
+    "UFS DT reset states refer to the ufs_reset TLMM pin; if enabling this DT path, TLMM is a prerequisite and is not runtime-tested here.",
+    "The UFS host has qcom,msm-bus vector properties. Interconnect drivers are included in the official module list, but the ELF dependency graph does not prove their provider probe or live bus voting.",
+    "The candidate UFS node has no iommus property, and IOMMU modules are absent from the computed ELF closure; they are not established as prerequisites by this offline check.",
+    "Before any future writer load, require exact target/build identity, enabled and bound UFS/PHY, visible and verified PARTLABEL, and a read-only reserve5 baseline with the known target geometry. No device loader or writer is included in this directory."
+  ],
+  "writer_provider_artifacts": {
+    "oplus_kmsg_wb.ko_in_current_candidate_cpio": false,
+    "oplus_kmsg_wb.ko_in_current_dist": false,
+    "oplus_phoenix.ko_in_current_dist": false,
+    "oplus_project.ko_in_current_dist": false
+  },
+  "modules_load_order_note": "The text file lists ufs_qcom.ko at position 45 while ufshcd-crypto-qti.ko, crypto-qti-common.ko and crypto-qti-tz.ko appear at positions 69, 68 and 67 respectively. modules.dep encodes dependencies, but this static audit does not establish which loader consumes modules.load or prove runtime dependency resolution.",
+  "dt_and_hardware_boundary": "The v3e candidate DTB is an offline artifact, not a live-device effective-DT readback. Its UFS host and PHY nodes are disabled. No module bind, UFS enumeration, block device, or PARTLABEL was checked on hardware."
+}

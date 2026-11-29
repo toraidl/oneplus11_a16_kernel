@@ -1,0 +1,136 @@
+# Conditional SCM callers in the 29-module baseline (read-only)
+
+Question: after adding /firmware/qcom_scm and binding __scm, which already-loaded
+drivers change behavior and start calling firmware?
+
+Baseline module dependency evidence:
+- iio-gate-fix-20261129/candidates/arm-a-smb5-consumer/module-dependencies.json
+  lists qcom-scm.ko as a dependency of:
+    pinctrl-msm.ko
+    qcom-pdc.ko
+    secure_buffer.ko
+- phy-msm-snps-hs.ko's modinfo also depends on qcom-scm (HS PHY source imports
+  qcom_scm_io_writel; EUD/GLM audits record the dependency).
+  (Later-stage modules also depend on qcom-scm but are not loaded here.)
+
+## 1. qcom-pdc
+
+File: msm-kernel/drivers/irqchip/qcom-pdc.c
+
+114 static u32 __spi_pin_read(unsigned int pin)
+115 {
+116 	void __iomem *cfg_reg = spi_cfg->base + pin * 4;
+117 	u64 scm_cfg_reg = spi_cfg->start + pin * 4;
+118
+119 	if (spi_cfg->scm_io) {
+120 		unsigned int val;
+121
+122 		qcom_scm_io_readl(scm_cfg_reg, &val);
+123 		return val;
+124 	} else {
+125 		return readl(cfg_reg);
+126 	}
+127 }
+
+134 	if (spi_cfg->scm_io)
+135 		qcom_scm_io_writel(scm_cfg_reg, val);
+136 	else
+137 		writel(val, cfg_reg);
+
+591 		spi_cfg->scm_io = of_find_property(node,
+592 						   "qcom,scm-spi-cfg", NULL);
+...
+594 		if (spi_cfg->scm_io) {
+595 			spi_cfg->start = res.start;
+596 		} else {
+597 			spi_cfg->base = ioremap(res.start, spi_cfg->size);
+
+Effective DTS PDC node
+(hsphy-dpdm-smb5-20261129/source/input/mask-baseline/candidate-effective-base-plus-stock-dtbo.dts:3674-3682):
+  compatible = "qcom,kona-pdc\0qcom,pdc";
+  reg = <0xb220000 0x30000 0x17c000f0 0x60>;
+  qcom,pdc-ranges = ...;
+  #interrupt-cells = <0x02>;
+  interrupt-parent = <0x01>;
+  interrupt-controller;
+  phandle = <0x75>;
+
+No qcom,scm-spi-cfg => scm_io is false => ioremap path, not SCM.
+Conclusion: __scm binding does not change PDC's access path on this DT.
+
+## 2. pinctrl-msm
+
+File: msm-kernel/drivers/pinctrl/qcom/pinctrl-msm.c
+
+1291 	if (pctrl->intr_target_use_scm) {
+1292 		u32 addr = pctrl->phys_base[0] + g->intr_target_reg;
+1293 		int ret;
+1294 		qcom_scm_io_readl(addr, &val);
+...
+1297 		ret = qcom_scm_io_writel(addr, val);
+...
+1302 	} else {
+1303 		val = msm_readl_intr_target(pctrl, g);
+...
+1306 		msm_writel_intr_target(val, pctrl, g);
+1307 	}
+
+2082 	pctrl->intr_target_use_scm = of_device_is_compatible(
+2083 					pctrl->dev->of_node,
+2084 					"qcom,ipq8064-pinctrl");
+
+Effective DT: TLMM is compatible "qcom,kona-pinctrl".
+=> intr_target_use_scm is false on kona; no SCM path.
+
+## 3. phy-msm-snps-hs
+
+File: msm-kernel/drivers/usb/phy/phy-msm-snps-hs.c
+
+434 #define EUD_EN2 BIT(0)
+435 static int msm_hsphy_init(struct usb_phy *uphy)
+...
+442 	if (phy->eud_enable_reg) {
+443 		eud_csr_reg = readl_relaxed(phy->eud_enable_reg);
+444 		if (eud_csr_reg & EUD_EN2) {
+...
+448 			if (phy->phy.flags & PHY_HOST_MODE) {
+449 				qcom_scm_io_writel(phy->eud_reg, 0x0);
+450 				phy->re_enable_eud = true;
+451 			} else {
+...
+467 				return ret;
+468 			}
+...
+600 	if (suspend) { /* Bus suspend */
+...
+622 			if (phy->re_enable_eud) {
+623 				dev_dbg(uphy->dev, "re-enabling EUD\n");
+624 				qcom_scm_io_writel(phy->eud_reg, 0x1);
+625 				phy->re_enable_eud = false;
+626 			}
+
+1019 	if (phy->eud_enable_reg && readl_relaxed(phy->eud_enable_reg))
+1020 		msm_hsphy_enable_power(phy, true);
+
+- HS PHY probe tail only reads eud_enable_reg (MMIO), no SCM.
+- The SCM writes require usb_phy_init (host mode) or suspend with
+  re_enable_eud, neither of which is triggered by the SCM-only baseline
+  (no DWC3/UDC).
+- EUD-only stage later adds qcom_scm_io_readl(0x88e2000) in eud probe, not here.
+
+## 4. secure_buffer
+
+File: msm-kernel/drivers/soc/qcom/secure_buffer.c
+- Exports functions that call qcom_scm_assign_mem_regions, but only when a
+  consumer invokes them.
+- No consumer in the SCM-only 29-module baseline.
+
+## Conclusion
+
+Binding __scm in the SCM-only stage does not by itself add SCM calls from the
+already-loaded baseline modules. The new firmware activity is:
+
+1. qcom_scm_probe() pre-__scm: convention probe + dload availability query.
+2. qcom_scm_shutdown() at kexec: disable_sdi + halt_spmi.
+
+EUD-only later adds EUD's two IO_READ calls.

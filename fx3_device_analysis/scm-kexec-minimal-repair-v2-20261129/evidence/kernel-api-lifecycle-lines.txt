@@ -1,0 +1,224 @@
+# upstream kernel API evidence used by v2 (read-only source excerpts)
+## devm_free_irq destroys matching devres then calls free_irq
+   128	/**
+   129	 *	devm_free_irq - free an interrupt
+   130	 *	@dev: device to free interrupt for
+   131	 *	@irq: Interrupt line to free
+   132	 *	@dev_id: Device identity to free
+   133	 *
+   134	 *	Except for the extra @dev argument, this function takes the
+   135	 *	same arguments and performs the same function as free_irq().
+   136	 *	This function instead of free_irq() should be used to manually
+   137	 *	free IRQs allocated with devm_request_irq().
+   138	 */
+   139	void devm_free_irq(struct device *dev, unsigned int irq, void *dev_id)
+   140	{
+   141		struct irq_devres match_data = { irq, dev_id };
+   142	
+   143		WARN_ON(devres_destroy(dev, devm_irq_release, devm_irq_match,
+   144				       &match_data));
+   145		free_irq(irq, dev_id);
+   146	}
+   147	EXPORT_SYMBOL(devm_free_irq);
+## free_irq removes handler and waits for executing interrupts
+  2011	/**
+  2012	 *	free_irq - free an interrupt allocated with request_irq
+  2013	 *	@irq: Interrupt line to free
+  2014	 *	@dev_id: Device identity to free
+  2015	 *
+  2016	 *	Remove an interrupt handler. The handler is removed and if the
+  2017	 *	interrupt line is no longer in use by any driver it is disabled.
+  2018	 *	On a shared IRQ the caller must ensure the interrupt is disabled
+  2019	 *	on the card it drives before calling this function. The function
+  2020	 *	does not return until any executing interrupts for this IRQ
+  2021	 *	have completed.
+  2022	 *
+  2023	 *	This function must not be called from interrupt context.
+  2024	 *
+  2025	 *	Returns the devname argument passed to request_irq.
+  2026	 */
+  2027	const void *free_irq(unsigned int irq, void *dev_id)
+  2028	{
+  2029		struct irq_desc *desc = irq_to_desc(irq);
+  2030		struct irqaction *action;
+  2031		const char *devname;
+  2032	
+  2033		if (!desc || WARN_ON(irq_settings_is_per_cpu_devid(desc)))
+  2034			return NULL;
+  2035	
+  2036	#ifdef CONFIG_SMP
+  2037		if (WARN_ON(desc->affinity_notify))
+  2038			desc->affinity_notify = NULL;
+  2039	#endif
+  2040	
+  2041		action = __free_irq(desc, dev_id);
+  2042	
+  2043		if (!action)
+  2044			return NULL;
+  2045	
+  2046		devname = action->name;
+  2047		kfree(action);
+  2048		return devname;
+  2049	}
+## blocking reboot notifier unregister uses chain write side
+   241	/**
+   242	 *	blocking_notifier_chain_unregister - Remove notifier from a blocking notifier chain
+   243	 *	@nh: Pointer to head of the blocking notifier chain
+   244	 *	@n: Entry to remove from notifier chain
+   245	 *
+   246	 *	Removes a notifier from a blocking notifier chain.
+   247	 *	Must be called from process context.
+   248	 *
+   249	 *	Returns zero on success or %-ENOENT on failure.
+   250	 */
+   251	int blocking_notifier_chain_unregister(struct blocking_notifier_head *nh,
+   252			struct notifier_block *n)
+   253	{
+   254		int ret;
+   255	
+   256		/*
+   257		 * This code gets used during boot-up, when task switching is
+   258		 * not yet working and interrupts must remain disabled.  At
+   259		 * such times we must not call down_write().
+   260		 */
+   261		if (unlikely(system_state == SYSTEM_BOOTING))
+   262			return notifier_chain_unregister(&nh->head, n);
+   263	
+   264		down_write(&nh->rwsem);
+   265		ret = notifier_chain_unregister(&nh->head, n);
+   266		up_write(&nh->rwsem);
+   267		return ret;
+   268	}
+   269	EXPORT_SYMBOL_GPL(blocking_notifier_chain_unregister);
+## atomic restart notifier unregister uses synchronize_rcu
+   161	int atomic_notifier_chain_unregister(struct atomic_notifier_head *nh,
+   162			struct notifier_block *n)
+   163	{
+   164		unsigned long flags;
+   165		int ret;
+   166	
+   167		spin_lock_irqsave(&nh->lock, flags);
+   168		ret = notifier_chain_unregister(&nh->head, n);
+   169		spin_unlock_irqrestore(&nh->lock, flags);
+   170		synchronize_rcu();
+   171		return ret;
+   172	}
+## reset controller register/unregister semantics; no implicit callback drain
+    96	 * reset_controller_register - register a reset controller device
+    97	 * @rcdev: a pointer to the initialized reset controller device
+    98	 */
+    99	int reset_controller_register(struct reset_controller_dev *rcdev)
+   100	{
+   101		if (!rcdev->of_xlate) {
+   102			rcdev->of_reset_n_cells = 1;
+   103			rcdev->of_xlate = of_reset_simple_xlate;
+   104		}
+   105	
+   106		INIT_LIST_HEAD(&rcdev->reset_control_head);
+   107	
+   108		mutex_lock(&reset_list_mutex);
+   109		list_add(&rcdev->list, &reset_controller_list);
+   110		mutex_unlock(&reset_list_mutex);
+   111	
+   112		return 0;
+   113	}
+   114	EXPORT_SYMBOL_GPL(reset_controller_register);
+   115	
+   116	/**
+   117	 * reset_controller_unregister - unregister a reset controller device
+   118	 * @rcdev: a pointer to the reset controller device
+   119	 */
+   120	void reset_controller_unregister(struct reset_controller_dev *rcdev)
+   121	{
+   122		mutex_lock(&reset_list_mutex);
+   123		list_del(&rcdev->list);
+   124		mutex_unlock(&reset_list_mutex);
+   125	}
+   126	EXPORT_SYMBOL_GPL(reset_controller_unregister);
+## driver core remove/probe-failure devres release happens only after remove/probe return
+   595		ret = call_driver_probe(dev, drv);
+   596		if (ret) {
+   597			/*
+   598			 * Return probe errors as positive values so that the callers
+   599			 * can distinguish them from other errors.
+   600			 */
+   601			ret = -ret;
+   602			goto probe_failed;
+   603		}
+   604	
+   605		ret = device_add_groups(dev, drv->dev_groups);
+   606		if (ret) {
+   607			dev_err(dev, "device_add_groups() failed\n");
+   608			goto dev_groups_failed;
+   609		}
+   610	
+   611		if (dev_has_sync_state(dev)) {
+   612			ret = device_create_file(dev, &dev_attr_state_synced);
+   613			if (ret) {
+   614				dev_err(dev, "state_synced sysfs add failed\n");
+   615				goto dev_sysfs_state_synced_failed;
+   616			}
+   617		}
+   618	
+   619		if (test_remove) {
+   620			test_remove = false;
+   621	
+   622			device_remove_file(dev, &dev_attr_state_synced);
+   623			device_remove_groups(dev, drv->dev_groups);
+   624	
+   625			if (dev->bus->remove)
+   626				dev->bus->remove(dev);
+   627			else if (drv->remove)
+   628				drv->remove(dev);
+   629	
+   630			devres_release_all(dev);
+   631			arch_teardown_dma_ops(dev);
+   632			kfree(dev->dma_range_map);
+   633			dev->dma_range_map = NULL;
+   634			driver_sysfs_remove(dev);
+   635			dev->driver = NULL;
+   636			dev_set_drvdata(dev, NULL);
+   637			if (dev->pm_domain && dev->pm_domain->dismiss)
+   638				dev->pm_domain->dismiss(dev);
+   639			pm_runtime_reinit(dev);
+   640	
+   641			goto re_probe;
+   642		}
+   643	
+   644		pinctrl_init_done(dev);
+   645	
+   646		if (dev->pm_domain && dev->pm_domain->sync)
+   647			dev->pm_domain->sync(dev);
+   648	
+   649		driver_bound(dev);
+   650		pr_debug("bus: '%s': %s: bound device %s to driver %s\n",
+   651			 drv->bus->name, __func__, dev_name(dev), drv->name);
+   652		goto done;
+   653	
+   654	dev_sysfs_state_synced_failed:
+   655		device_remove_groups(dev, drv->dev_groups);
+   656	dev_groups_failed:
+   657		if (dev->bus->remove)
+   658			dev->bus->remove(dev);
+   659		else if (drv->remove)
+   660			drv->remove(dev);
+   661	probe_failed:
+   662		if (dev->bus)
+   663			blocking_notifier_call_chain(&dev->bus->p->bus_notifier,
+   664						     BUS_NOTIFY_DRIVER_NOT_BOUND, dev);
+   665	pinctrl_bind_failed:
+   666		device_links_no_driver(dev);
+   667		devres_release_all(dev);
+   668		arch_teardown_dma_ops(dev);
+  1226			if (dev->bus && dev->bus->remove)
+  1227				dev->bus->remove(dev);
+  1228			else if (drv->remove)
+  1229				drv->remove(dev);
+  1230	
+  1231			devres_release_all(dev);
+  1232			arch_teardown_dma_ops(dev);
+  1233			kfree(dev->dma_range_map);
+  1234			dev->dma_range_map = NULL;
+  1235			dev->driver = NULL;
+  1236			dev_set_drvdata(dev, NULL);
+  1237			if (dev->pm_domain && dev->pm_domain->dismiss)

@@ -1,0 +1,276 @@
+
+/home/bruce/kernel_build/fx3_device_analysis/iommu-cma-provider-stage-a-r1-20261129/work/build1/iommu-logger.ko:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000000000 <__cfi_check>:
+       0:      	hint	#25
+       4:      	mov	x8, #28732
+       8:      	movk	x8, #28465, lsl #16
+       c:      	movk	x8, #56307, lsl #32
+      10:      	movk	x8, #48771, lsl #48
+      14:      	cmp	x0, x8
+      18:      	b.eq	0x40 <__cfi_check+0x40>
+      1c:      	mov	x8, #7586
+      20:      	movk	x8, #39170, lsl #16
+      24:      	movk	x8, #60158, lsl #32
+      28:      	movk	x8, #23588, lsl #48
+      2c:      	cmp	x0, x8
+      30:      	b.ne	0x58 <__cfi_check+0x58>
+      34:      	adrp	x8, 0x0 <__cfi_check+0x34>
+		0000000000000034:  R_AARCH64_ADR_PREL_PG_HI21	.text+0x70
+      38:      	add	x8, x8, #0
+		0000000000000038:  R_AARCH64_ADD_ABS_LO12_NC	.text+0x70
+      3c:      	b	0x48 <__cfi_check+0x48>
+      40:      	adrp	x8, 0x0 <__cfi_check+0x40>
+		0000000000000040:  R_AARCH64_ADR_PREL_PG_HI21	.text+0x78
+      44:      	add	x8, x8, #0
+		0000000000000044:  R_AARCH64_ADD_ABS_LO12_NC	.text+0x78
+      48:      	cmp	x1, x8
+      4c:      	b.ne	0x58 <__cfi_check+0x58>
+      50:      	hint	#29
+      54:      	ret
+      58:      	mov	x0, x2
+      5c:      	hint	#29
+      60:      	b	0x60 <__cfi_check+0x60>
+		0000000000000060:  R_AARCH64_JUMP26	__cfi_check_fail
+
+0000000000000064 <$x.10>:
+      64:      	hint	#25
+      68:      	brk	#0x1
+      6c:      	udf	#0
+
+0000000000000070 <iommu_logger_register.cfi_jt>:
+      70:      	hint	#34
+      74:      	b	0x74 <iommu_logger_register.cfi_jt+0x4>
+		0000000000000074:  R_AARCH64_JUMP26	iommu_logger_register
+
+0000000000000078 <iommu_logger_unregister.cfi_jt>:
+      78:      	hint	#34
+      7c:      	b	0x7c <iommu_logger_unregister.cfi_jt+0x4>
+		000000000000007c:  R_AARCH64_JUMP26	iommu_logger_unregister
+
+0000000000000080 <iommu_logger_register>:
+      80:      	hint	#25
+      84:      	str	x30, [x18], #8
+      88:      	stp	x29, x30, [sp, #-96]!
+      8c:      	stp	x28, x27, [sp, #16]
+      90:      	mov	x29, sp
+      94:      	stp	x26, x25, [sp, #32]
+      98:      	stp	x24, x23, [sp, #48]
+      9c:      	stp	x22, x21, [sp, #64]
+      a0:      	stp	x20, x19, [sp, #80]
+      a4:      	mov	w20, #-22
+      a8:      	cbz	x0, 0x208 <iommu_logger_register+0x188>
+      ac:      	mov	x22, x2
+      b0:      	cbz	x2, 0x208 <iommu_logger_register+0x188>
+      b4:      	cbz	x3, 0x208 <iommu_logger_register+0x188>
+      b8:      	ldr	w8, [x3]
+      bc:      	mov	x19, x0
+      c0:      	mov	x21, x1
+      c4:      	mov	w25, wzr
+      c8:      	add	w24, w8, #2
+      cc:      	cmp	w24, #4
+      d0:      	b.hi	0xf8 <iommu_logger_register+0x78>
+      d4:      	cmp	w24, #3
+      d8:      	b.eq	0xf8 <iommu_logger_register+0x78>
+      dc:      	ldr	x9, [x3, #24]
+      e0:      	ldr	w10, [x3, #32]
+      e4:      	rbit	x9, x9
+      e8:      	clz	x9, x9
+      ec:      	sub	w10, w10, #4
+      f0:      	sub	w9, w9, #3
+      f4:      	udiv	w25, w10, w9
+      f8:      	cmp	w24, #4
+      fc:      	b.hi	0x204 <iommu_logger_register+0x184>
+     100:      	mov	w9, #23
+     104:      	mov	x20, #-22
+     108:      	lsr	w9, w9, w24
+     10c:      	tbz	w9, #0, 0x208 <iommu_logger_register+0x188>
+     110:      	cbz	w25, 0x208 <iommu_logger_register+0x188>
+     114:      	add	w8, w8, #2
+     118:      	cmp	w8, #4
+     11c:      	b.hi	0x208 <iommu_logger_register+0x188>
+     120:      	cmp	w8, #3
+     124:      	b.eq	0x208 <iommu_logger_register+0x188>
+     128:      	adrp	x9, 0x0 <iommu_logger_register+0xa8>
+		0000000000000128:  R_AARCH64_ADR_PREL_PG_HI21	kmalloc_caches+0x38
+     12c:      	adrp	x8, 0x0 <iommu_logger_register+0xac>
+		000000000000012c:  R_AARCH64_ADR_PREL_PG_HI21	memstart_addr
+     130:      	mov	w1, #3520
+     134:      	mov	w2, #64
+     138:      	ldr	x26, [x3, #64]
+     13c:      	ldr	x0, [x9]
+		000000000000013c:  R_AARCH64_LDST64_ABS_LO12_NC	kmalloc_caches+0x38
+     140:      	ldr	x27, [x8]
+		0000000000000140:  R_AARCH64_LDST64_ABS_LO12_NC	memstart_addr
+     144:      	bl	0x144 <iommu_logger_register+0xc4>
+		0000000000000144:  R_AARCH64_CALL26	kmem_cache_alloc_trace
+     148:      	cbz	x0, 0x230 <iommu_logger_register+0x1b0>
+     14c:      	adrp	x1, 0x0 <iommu_logger_register+0xcc>
+		000000000000014c:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x5
+     150:      	mov	x20, x0
+     154:      	ldr	x2, [x22]
+     158:      	add	x1, x1, #0
+		0000000000000158:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x5
+     15c:      	mov	w0, #3264
+     160:      	bl	0x160 <iommu_logger_register+0xe0>
+		0000000000000160:  R_AARCH64_CALL26	kasprintf
+     164:      	cbz	x0, 0x238 <iommu_logger_register+0x1b8>
+     168:      	adrp	x8, 0x0 <iommu_logger_register+0xe8>
+		0000000000000168:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x8
+     16c:      	mov	x23, x0
+     170:      	add	x8, x8, #0
+		0000000000000170:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x8
+     174:      	mov	x0, x22
+     178:      	ldr	w28, [x8, w24, sxtw #2]
+     17c:      	sub	x8, x26, x27
+     180:      	orr	x26, x8, #0xffffff8000000000
+     184:      	bl	0x184 <iommu_logger_register+0x104>
+		0000000000000184:  R_AARCH64_CALL26	iommu_group_get
+     188:      	mov	x24, x0
+     18c:      	bl	0x18c <iommu_logger_register+0x10c>
+		000000000000018c:  R_AARCH64_CALL26	iommu_group_put
+     190:      	add	x22, x20, #48
+     194:      	cmn	x20, #4095
+     198:      	str	x22, [x20, #48]
+     19c:      	str	x22, [x20, #56]
+     1a0:      	stp	x21, x24, [x20]
+     1a4:      	str	x23, [x20, #16]
+     1a8:      	stp	w28, w25, [x20, #24]
+     1ac:      	stp	x26, xzr, [x20, #32]
+     1b0:      	b.hs	0x208 <iommu_logger_register+0x188>
+     1b4:      	adrp	x0, 0x0 <iommu_logger_register+0x134>
+		00000000000001b4:  R_AARCH64_ADR_PREL_PG_HI21	.data
+     1b8:      	add	x0, x0, #0
+		00000000000001b8:  R_AARCH64_ADD_ABS_LO12_NC	.data
+     1bc:      	bl	0x1bc <iommu_logger_register+0x13c>
+		00000000000001bc:  R_AARCH64_CALL26	mutex_lock
+     1c0:      	adrp	x21, 0x0 <iommu_logger_register+0x140>
+		00000000000001c0:  R_AARCH64_ADR_PREL_PG_HI21	.data+0x30
+     1c4:      	mov	x0, x22
+     1c8:      	add	x21, x21, #0
+		00000000000001c8:  R_AARCH64_ADD_ABS_LO12_NC	.data+0x30
+     1cc:      	mov	x1, x21
+     1d0:      	ldr	x23, [x21]
+     1d4:      	mov	x2, x23
+     1d8:      	bl	0x1d8 <iommu_logger_register+0x158>
+		00000000000001d8:  R_AARCH64_CALL26	__list_add_valid
+     1dc:      	tbz	w0, #0, 0x1ec <iommu_logger_register+0x16c>
+     1e0:      	str	x22, [x23, #8]
+     1e4:      	stp	x23, x21, [x20, #48]
+     1e8:      	str	x22, [x21]
+     1ec:      	adrp	x0, 0x0 <iommu_logger_register+0x16c>
+		00000000000001ec:  R_AARCH64_ADR_PREL_PG_HI21	.data
+     1f0:      	add	x0, x0, #0
+		00000000000001f0:  R_AARCH64_ADD_ABS_LO12_NC	.data
+     1f4:      	bl	0x1f4 <iommu_logger_register+0x174>
+		00000000000001f4:  R_AARCH64_CALL26	mutex_unlock
+     1f8:      	str	x20, [x19]
+     1fc:      	mov	w20, wzr
+     200:      	b	0x208 <iommu_logger_register+0x188>
+     204:      	mov	x20, #-22
+     208:      	mov	w0, w20
+     20c:      	ldp	x20, x19, [sp, #80]
+     210:      	ldp	x22, x21, [sp, #64]
+     214:      	ldp	x24, x23, [sp, #48]
+     218:      	ldp	x26, x25, [sp, #32]
+     21c:      	ldp	x28, x27, [sp, #16]
+     220:      	ldp	x29, x30, [sp], #96
+     224:      	ldr	x30, [x18, #-8]!
+     228:      	hint	#29
+     22c:      	ret
+     230:      	mov	x20, #-12
+     234:      	b	0x208 <iommu_logger_register+0x188>
+     238:      	mov	x0, x20
+     23c:      	bl	0x23c <iommu_logger_register+0x1bc>
+		000000000000023c:  R_AARCH64_CALL26	kfree
+     240:      	mov	x20, #-12
+     244:      	b	0x208 <iommu_logger_register+0x188>
+
+0000000000000248 <iommu_logger_unregister>:
+     248:      	hint	#34
+     24c:      	cbz	x0, 0x2cc <iommu_logger_unregister+0x84>
+     250:      	hint	#25
+     254:      	str	x30, [x18], #8
+     258:      	stp	x29, x30, [sp, #-32]!
+     25c:      	str	x19, [sp, #16]
+     260:      	mov	x29, sp
+     264:      	mov	x19, x0
+     268:      	adrp	x0, 0x0 <iommu_logger_unregister+0x20>
+		0000000000000268:  R_AARCH64_ADR_PREL_PG_HI21	.data
+     26c:      	add	x0, x0, #0
+		000000000000026c:  R_AARCH64_ADD_ABS_LO12_NC	.data
+     270:      	bl	0x270 <iommu_logger_unregister+0x28>
+		0000000000000270:  R_AARCH64_CALL26	mutex_lock
+     274:      	add	x0, x19, #48
+     278:      	bl	0x278 <iommu_logger_unregister+0x30>
+		0000000000000278:  R_AARCH64_CALL26	__list_del_entry_valid
+     27c:      	tbz	w0, #0, 0x28c <iommu_logger_unregister+0x44>
+     280:      	ldp	x9, x8, [x19, #48]
+     284:      	str	x8, [x9, #8]
+     288:      	str	x9, [x8]
+     28c:      	mov	x8, #256
+     290:      	mov	w9, #34
+     294:      	movk	x8, #57005, lsl #48
+     298:      	adrp	x0, 0x0 <iommu_logger_unregister+0x50>
+		0000000000000298:  R_AARCH64_ADR_PREL_PG_HI21	.data
+     29c:      	orr	x9, x8, x9
+     2a0:      	add	x0, x0, #0
+		00000000000002a0:  R_AARCH64_ADD_ABS_LO12_NC	.data
+     2a4:      	stp	x8, x9, [x19, #48]
+     2a8:      	bl	0x2a8 <iommu_logger_unregister+0x60>
+		00000000000002a8:  R_AARCH64_CALL26	mutex_unlock
+     2ac:      	ldr	x0, [x19, #16]
+     2b0:      	bl	0x2b0 <iommu_logger_unregister+0x68>
+		00000000000002b0:  R_AARCH64_CALL26	kfree
+     2b4:      	mov	x0, x19
+     2b8:      	bl	0x2b8 <iommu_logger_unregister+0x70>
+		00000000000002b8:  R_AARCH64_CALL26	kfree
+     2bc:      	ldr	x19, [sp, #16]
+     2c0:      	ldp	x29, x30, [sp], #32
+     2c4:      	ldr	x30, [x18, #-8]!
+     2c8:      	hint	#29
+     2cc:      	ret
+
+00000000000002d0 <__cfi_check_fail>:
+     2d0:      	hint	#25
+     2d4:      	str	x30, [x18], #8
+     2d8:      	stp	x29, x30, [sp, #-16]!
+     2dc:      	mov	x29, sp
+     2e0:      	cbz	x0, 0x324 <__cfi_check_fail+0x54>
+     2e4:      	ldrb	w8, [x0]
+     2e8:      	cmp	w8, #4
+     2ec:      	b.ls	0x300 <__cfi_check_fail+0x30>
+     2f0:      	ldp	x29, x30, [sp], #16
+     2f4:      	ldr	x30, [x18, #-8]!
+     2f8:      	hint	#29
+     2fc:      	ret
+     300:      	adrp	x9, 0x0 <__cfi_check_fail+0x30>
+		0000000000000300:  R_AARCH64_ADR_PREL_PG_HI21	.rodata
+     304:      	add	x9, x9, #0
+		0000000000000304:  R_AARCH64_ADD_ABS_LO12_NC	.rodata
+     308:      	adr	x10, #16
+     30c:      	ldrb	w11, [x9, x8]
+     310:      	add	x10, x10, x11, lsl #2
+     314:      	br	x10
+     318:      	hint	#36
+     31c:      	mov	x2, xzr
+     320:      	bl	0x320 <__cfi_check_fail+0x50>
+		0000000000000320:  R_AARCH64_CALL26	__ubsan_handle_cfi_check_fail_abort
+     324:      	brk	#0x5502
+
+Disassembly of section .plt:
+
+0000000000000000 <.plt>:
+       0:      	<unknown>
+
+Disassembly of section .init.plt:
+
+0000000000000000 <.init.plt>:
+       0:      	<unknown>
+
+Disassembly of section .text.ftrace_trampoline:
+
+0000000000000000 <.text.ftrace_trampoline>:
+       0:      	<unknown>

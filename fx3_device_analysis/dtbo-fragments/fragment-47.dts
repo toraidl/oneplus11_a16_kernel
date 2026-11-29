@@ -1,0 +1,82 @@
+fragment@47 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+
+			qcom,camera-flash0 {
+				cell-index = <0x00>;
+				compatible = "qcom,camera-flash";
+				qcom,flash-name = "pmic";
+				flash-source = <0x33>;
+				torch-source = <0x34>;
+				switch-source = <0x35>;
+				status = "ok";
+				phandle = <0x3e>;
+			};
+
+			qcom,camera-flash1 {
+				cell-index = <0x01>;
+				compatible = "qcom,camera-flash";
+				flash-source = <0x33>;
+				torch-source = <0x34>;
+				switch-source = <0x35>;
+				status = "ok";
+				phandle = <0x42>;
+			};
+
+			qcom,camera-flash2 {
+				cell-index = <0x02>;
+				compatible = "qcom,camera-flash";
+				flash-source = <0x33>;
+				torch-source = <0x34>;
+				switch-source = <0x35>;
+				status = "ok";
+				phandle = <0x45>;
+			};
+
+			qcom,camera-flash3 {
+				cell-index = <0x03>;
+				compatible = "qcom,camera-flash";
+				flash-source = <0x36 0x37>;
+				torch-source = <0x38 0x39>;
+				switch-source = <0x3a>;
+				status = "ok";
+				phandle = <0x49>;
+			};
+
+			gpio-regulator@0 {
+				compatible = "regulator-fixed";
+				reg = <0x00 0x00>;
+				regulator-name = "camera_dvig0_ldo";
+				regulator-min-microvolt = <0x10c8e0>;
+				regulator-max-microvolt = <0x10c8e0>;
+				qcom,min-dropout-voltage = <0x2710>;
+				regulator-enable-ramp-delay = <0x87>;
+				enable-active-high;
+				gpio = <0xffffffff 0x90 0x00>;
+				pinctrl-names = "default";
+				pinctrl-0 = <0xffffffff>;
+				phandle = <0x3b>;
+			};
+
+			gpio-regulator@1 {
+				compatible = "regulator-fixed";
+				reg = <0x01 0x00>;
+				regulator-name = "camera_dvig1_ldo";
+				regulator-min-microvolt = <0x10c8e0>;
+				regulator-max-microvolt = <0x10c8e0>;
+				qcom,min-dropout-voltage = <0x2710>;
+				regulator-enable-ramp-delay = <0x87>;
+				enable-active-high;
+				gpio = <0xffffffff 0x91 0x00>;
+				pinctrl-names = "default";
+				pinctrl-0 = <0xffffffff>;
+				phandle = <0x3c>;
+			};
+
+			qcom,cam-res-mgr {
+				compatible = "qcom,cam-res-mgr";
+				status = "ok";
+			};
+		};
+	};

@@ -1,0 +1,825 @@
+
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/vmlinux:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+ffffffc00886f934 <gpiochip_line_is_valid>:
+ffffffc00886f934:      	hint	#25
+ffffffc00886f938:      	ldr	x8, [x0, #0x240]
+ffffffc00886f93c:      	cbnz	x8, 0xffffffc00886f94c <gpiochip_line_is_valid+0x18>
+ffffffc00886f940:      	mov	w0, #0x1
+ffffffc00886f944:      	hint	#29
+ffffffc00886f948:      	ret
+ffffffc00886f94c:      	lsr	w9, w1, #6
+ffffffc00886f950:      	ldr	x8, [x8, w9, uxtw #3]
+ffffffc00886f954:      	hint	#29
+ffffffc00886f958:      	lsr	x8, x8, x1
+ffffffc00886f95c:      	and	w0, w8, #0x1
+ffffffc00886f960:      	ret
+
+ffffffc00886f964 <gpiochip_add_data_with_key>:
+ffffffc00886f964:      	hint	#25
+ffffffc00886f968:      	sub	sp, sp, #0xa0
+ffffffc00886f96c:      	str	x30, [x18], #0x8
+ffffffc00886f970:      	stp	x29, x30, [sp, #0x40]
+ffffffc00886f974:      	add	x29, sp, #0x40
+ffffffc00886f978:      	stp	x28, x27, [sp, #0x50]
+ffffffc00886f97c:      	stp	x26, x25, [sp, #0x60]
+ffffffc00886f980:      	stp	x24, x23, [sp, #0x70]
+ffffffc00886f984:      	stp	x22, x21, [sp, #0x80]
+ffffffc00886f988:      	stp	x20, x19, [sp, #0x90]
+ffffffc00886f98c:      	mrs	x8, SP_EL0
+ffffffc00886f990:      	mov	x23, x3
+ffffffc00886f994:      	ldr	x8, [x8, #0x5e0]
+ffffffc00886f998:      	mov	x24, x2
+ffffffc00886f99c:      	mov	x19, x0
+ffffffc00886f9a0:      	mov	x22, x1
+ffffffc00886f9a4:      	stur	x8, [x29, #-0x8]
+ffffffc00886f9a8:      	ldr	x0, [x0, #0x10]
+ffffffc00886f9ac:      	cbz	x0, 0xffffffc00886f9bc <gpiochip_add_data_with_key+0x58>
+ffffffc00886f9b0:      	bl	0xffffffc0089e4038 <dev_fwnode>
+ffffffc00886f9b4:      	mov	x25, x0
+ffffffc00886f9b8:      	b	0xffffffc00886f9c0 <gpiochip_add_data_with_key+0x5c>
+ffffffc00886f9bc:      	mov	x25, xzr
+ffffffc00886f9c0:      	adrp	x8, 0xffffffc009eff000 <gpiod_to_irq+0xc4>
+ffffffc00886f9c4:      	mov	w1, #0xdc0
+ffffffc00886f9c8:      	mov	w2, #0x4c0
+ffffffc00886f9cc:      	stur	wzr, [x29, #-0xc]
+ffffffc00886f9d0:      	ldr	x0, [x8, #0xe8]
+ffffffc00886f9d4:      	bl	0xffffffc0084149b8 <kmem_cache_alloc_trace>
+ffffffc00886f9d8:      	cbz	x0, 0xffffffc00886fa68 <gpiochip_add_data_with_key+0x104>
+ffffffc00886f9dc:      	adrp	x8, 0xffffffc00a6ea000 <gpiochip_irq_enable.01408e0fbe861a7022649761b67472a7+0x5c>
+ffffffc00886f9e0:      	ldr	x9, [x19, #0x10]
+ffffffc00886f9e4:      	add	x8, x8, #0x820
+ffffffc00886f9e8:      	mov	x20, x0
+ffffffc00886f9ec:      	add	x21, x0, #0x8
+ffffffc00886f9f0:      	str	x19, [x0, #0x430]
+ffffffc00886f9f4:      	str	x9, [x0, #0x68]
+ffffffc00886f9f8:      	mov	x1, x20
+ffffffc00886f9fc:      	str	x8, [x0, #0x88]
+ffffffc00886fa00:      	str	x0, [x19, #0x8]
+ffffffc00886fa04:      	mov	x0, x19
+ffffffc00886fa08:      	bl	0xffffffc008879c40 <of_gpio_dev_init>
+ffffffc00886fa0c:      	mov	x0, x21
+ffffffc00886fa10:      	bl	0xffffffc0089e4038 <dev_fwnode>
+ffffffc00886fa14:      	cmp	x0, #0x0
+ffffffc00886fa18:      	mov	w1, wzr
+ffffffc00886fa1c:      	csel	x8, x25, x0, eq
+ffffffc00886fa20:      	adrp	x0, 0xffffffc00a6ea000 <$x.551+0x24>
+ffffffc00886fa24:      	add	x0, x0, #0x8f0
+ffffffc00886fa28:      	mov	w2, #-0x1
+ffffffc00886fa2c:      	mov	w3, #0xcc0
+ffffffc00886fa30:      	str	x8, [x20, #0x300]
+ffffffc00886fa34:      	bl	0xffffffc00883678c <ida_alloc_range>
+ffffffc00886fa38:      	mov	w25, w0
+ffffffc00886fa3c:      	str	w0, [x20]
+ffffffc00886fa40:      	tbnz	w0, #0x1f, 0xffffffc00886fa70 <gpiochip_add_data_with_key+0x10c>
+ffffffc00886fa44:      	adrp	x1, 0xffffffc009c23000 <$x.422+0x24>
+ffffffc00886fa48:      	mov	x0, x21
+ffffffc00886fa4c:      	add	x1, x1, #0xaac
+ffffffc00886fa50:      	mov	w2, w25
+ffffffc00886fa54:      	bl	0xffffffc0089d083c <dev_set_name>
+ffffffc00886fa58:      	cbz	w0, 0xffffffc00886fa78 <gpiochip_add_data_with_key+0x114>
+ffffffc00886fa5c:      	mov	w25, w0
+ffffffc00886fa60:      	mov	w23, wzr
+ffffffc00886fa64:      	b	0xffffffc008870220 <$x.145+0x1dc>
+ffffffc00886fa68:      	mov	w25, #-0xc
+ffffffc00886fa6c:      	b	0xffffffc008870240 <$x.145+0x1fc>
+ffffffc00886fa70:      	mov	w23, wzr
+ffffffc00886fa74:      	b	0xffffffc008870230 <$x.145+0x1ec>
+ffffffc00886fa78:      	mov	x0, x21
+ffffffc00886fa7c:      	bl	0xffffffc0089d216c <device_initialize>
+ffffffc00886fa80:      	ldr	x8, [x19, #0x10]
+ffffffc00886fa84:      	cbz	x8, 0xffffffc00886fa9c <gpiochip_add_data_with_key+0x138>
+ffffffc00886fa88:      	ldr	x8, [x8, #0x88]
+ffffffc00886fa8c:      	cbz	x8, 0xffffffc00886fa9c <gpiochip_add_data_with_key+0x138>
+ffffffc00886fa90:      	ldr	x8, [x8, #0x10]
+ffffffc00886fa94:      	str	x8, [x20, #0x428]
+ffffffc00886fa98:      	b	0xffffffc00886fab0 <gpiochip_add_data_with_key+0x14c>
+ffffffc00886fa9c:      	ldr	x8, [x19, #0x18]
+ffffffc00886faa0:      	cbz	x8, 0xffffffc00886faac <gpiochip_add_data_with_key+0x148>
+ffffffc00886faa4:      	str	x8, [x20, #0x428]
+ffffffc00886faa8:      	b	0xffffffc00886fab0 <gpiochip_add_data_with_key+0x14c>
+ffffffc00886faac:      	str	xzr, [x20, #0x428]
+ffffffc00886fab0:      	ldrh	w3, [x19, #0x94]
+ffffffc00886fab4:      	stur	w3, [x29, #-0xc]
+ffffffc00886fab8:      	cbnz	w3, 0xffffffc00886faf8 <gpiochip_add_data_with_key+0x194>
+ffffffc00886fabc:      	adrp	x1, 0xffffffc009c53000 <$x.424+0x128>
+ffffffc00886fac0:      	sub	x2, x29, #0xc
+ffffffc00886fac4:      	add	x1, x1, #0x1a4
+ffffffc00886fac8:      	mov	x0, x21
+ffffffc00886facc:      	mov	w3, #0x1
+ffffffc00886fad0:      	bl	0xffffffc0089e43bc <device_property_read_u32_array>
+ffffffc00886fad4:      	cbz	w0, 0xffffffc00886faec <gpiochip_add_data_with_key+0x188>
+ffffffc00886fad8:      	mov	w25, w0
+ffffffc00886fadc:      	cmn	w0, #0x3d
+ffffffc00886fae0:      	b.eq	0xffffffc00886ff34 <gpiochip_add_data_with_key+0x5d0>
+ffffffc00886fae4:      	mov	w23, wzr
+ffffffc00886fae8:      	b	0xffffffc008870210 <$x.145+0x1cc>
+ffffffc00886faec:      	ldurh	w3, [x29, #-0xc]
+ffffffc00886faf0:      	strh	w3, [x19, #0x94]
+ffffffc00886faf4:      	cbz	w3, 0xffffffc00886ff3c <gpiochip_add_data_with_key+0x5d8>
+ffffffc00886faf8:      	cmp	w3, #0x201
+ffffffc00886fafc:      	b.hs	0xffffffc00886fc94 <gpiochip_add_data_with_key+0x330>
+ffffffc00886fb00:      	mov	w8, #0x28
+ffffffc00886fb04:      	mov	w1, #0xdc0
+ffffffc00886fb08:      	umull	x0, w3, w8
+ffffffc00886fb0c:      	bl	0xffffffc008416cf8 <__kmalloc>
+ffffffc00886fb10:      	str	x0, [x20, #0x438]
+ffffffc00886fb14:      	cbz	x0, 0xffffffc00886fc20 <gpiochip_add_data_with_key+0x2bc>
+ffffffc00886fb18:      	ldr	x8, [x19]
+ffffffc00886fb1c:      	adrp	x9, 0xffffffc009c31000 <$x.424+0x100>
+ffffffc00886fb20:      	add	x9, x9, #0x42d
+ffffffc00886fb24:      	mov	w1, #0xcc0
+ffffffc00886fb28:      	cmp	x8, #0x0
+ffffffc00886fb2c:      	csel	x0, x9, x8, eq
+ffffffc00886fb30:      	bl	0xffffffc0083a434c <kstrdup_const>
+ffffffc00886fb34:      	str	x0, [x20, #0x448]
+ffffffc00886fb38:      	cbz	x0, 0xffffffc00886fc2c <gpiochip_add_data_with_key+0x2c8>
+ffffffc00886fb3c:      	adrp	x0, 0xffffffc00a861000 <gpiolib_seq_show.01408e0fbe861a7022649761b67472a7+0x19c>
+ffffffc00886fb40:      	ldrh	w8, [x19, #0x94]
+ffffffc00886fb44:      	add	x0, x0, #0x470
+ffffffc00886fb48:      	stur	x24, [x29, #-0x18]
+ffffffc00886fb4c:      	str	x23, [sp, #0x20]
+ffffffc00886fb50:      	strh	w8, [x20, #0x444]
+ffffffc00886fb54:      	str	x22, [x20, #0x450]
+ffffffc00886fb58:      	bl	0xffffffc0092500dc <_raw_spin_lock_irqsave>
+ffffffc00886fb5c:      	ldr	w23, [x19, #0x90]
+ffffffc00886fb60:      	mov	x26, x0
+ffffffc00886fb64:      	tbz	w23, #0x1f, 0xffffffc00886fb80 <gpiochip_add_data_with_key+0x21c>
+ffffffc00886fb68:      	ldrh	w0, [x19, #0x94]
+ffffffc00886fb6c:      	bl	0xffffffc008870314 <gpiochip_find_base>
+ffffffc00886fb70:      	mov	w25, w0
+ffffffc00886fb74:      	tbnz	w0, #0x1f, 0xffffffc00886fcb4 <gpiochip_add_data_with_key+0x350>
+ffffffc00886fb78:      	mov	w23, w25
+ffffffc00886fb7c:      	str	w25, [x19, #0x90]
+ffffffc00886fb80:      	adrp	x25, 0xffffffc00a6ea000 <$x.562+0x34>
+ffffffc00886fb84:      	str	w23, [x20, #0x440]
+ffffffc00886fb88:      	add	x25, x25, #0x7f0
+ffffffc00886fb8c:      	ldar	x8, [x25]
+ffffffc00886fb90:      	cmp	x8, x25
+ffffffc00886fb94:      	b.eq	0xffffffc00886fc38 <gpiochip_add_data_with_key+0x2d4>
+ffffffc00886fb98:      	adrp	x8, 0xffffffc00a6ea000 <$x.562+0x4c>
+ffffffc00886fb9c:      	ldrh	w9, [x20, #0x444]
+ffffffc00886fba0:      	ldr	x27, [x8, #0x7f0]
+ffffffc00886fba4:      	ldr	w8, [x20, #0x440]
+ffffffc00886fba8:      	ldur	w10, [x27, #-0x18]
+ffffffc00886fbac:      	add	w9, w8, w9
+ffffffc00886fbb0:      	cmp	w9, w10
+ffffffc00886fbb4:      	b.le	0xffffffc00886fc60 <gpiochip_add_data_with_key+0x2fc>
+ffffffc00886fbb8:      	adrp	x11, 0xffffffc00a6ea000 <gpiochip_irq_disable.01408e0fbe861a7022649761b67472a7+0x18>
+ffffffc00886fbbc:      	ldr	x28, [x11, #0x7f8]
+ffffffc00886fbc0:      	ldur	w11, [x28, #-0x18]
+ffffffc00886fbc4:      	ldurh	w12, [x28, #-0x14]
+ffffffc00886fbc8:      	add	w11, w11, w12
+ffffffc00886fbcc:      	cmp	w11, w8
+ffffffc00886fbd0:      	b.le	0xffffffc00886fcbc <gpiochip_add_data_with_key+0x358>
+ffffffc00886fbd4:      	cmp	x27, x25
+ffffffc00886fbd8:      	b.eq	0xffffffc00886ff5c <gpiochip_add_data_with_key+0x5f8>
+ffffffc00886fbdc:      	ldr	x11, [x27]
+ffffffc00886fbe0:      	cmp	x11, x25
+ffffffc00886fbe4:      	b.eq	0xffffffc00886ff5c <gpiochip_add_data_with_key+0x5f8>
+ffffffc00886fbe8:      	ldurh	w13, [x27, #-0x14]
+ffffffc00886fbec:      	mov	x12, x11
+ffffffc00886fbf0:      	add	w10, w10, w13
+ffffffc00886fbf4:      	cmp	w10, w8
+ffffffc00886fbf8:      	b.gt	0xffffffc00886fc08 <gpiochip_add_data_with_key+0x2a4>
+ffffffc00886fbfc:      	ldur	w10, [x12, #-0x18]
+ffffffc00886fc00:      	cmp	w9, w10
+ffffffc00886fc04:      	b.le	0xffffffc00886ff04 <gpiochip_add_data_with_key+0x5a0>
+ffffffc00886fc08:      	ldr	x11, [x12]
+ffffffc00886fc0c:      	cmp	x11, x25
+ffffffc00886fc10:      	b.eq	0xffffffc00886ff5c <gpiochip_add_data_with_key+0x5f8>
+ffffffc00886fc14:      	ldur	w10, [x12, #-0x18]
+ffffffc00886fc18:      	mov	x27, x12
+ffffffc00886fc1c:      	b	0xffffffc00886fbe8 <gpiochip_add_data_with_key+0x284>
+ffffffc00886fc20:      	mov	w23, wzr
+ffffffc00886fc24:      	mov	w25, #-0xc
+ffffffc00886fc28:      	b	0xffffffc008870210 <$x.145+0x1cc>
+ffffffc00886fc2c:      	mov	w23, wzr
+ffffffc00886fc30:      	mov	w25, #-0xc
+ffffffc00886fc34:      	b	0xffffffc008870208 <$x.145+0x1c4>
+ffffffc00886fc38:      	ldr	x28, [x25, #0x8]
+ffffffc00886fc3c:      	add	x27, x20, #0x458
+ffffffc00886fc40:      	mov	x0, x27
+ffffffc00886fc44:      	mov	x2, x25
+ffffffc00886fc48:      	mov	x1, x28
+ffffffc00886fc4c:      	bl	0xffffffc0087d5ec8 <__list_add_valid>
+ffffffc00886fc50:      	tbz	w0, #0x0, 0xffffffc00886fcec <gpiochip_add_data_with_key+0x388>
+ffffffc00886fc54:      	str	x27, [x25, #0x8]
+ffffffc00886fc58:      	str	x25, [x20, #0x458]
+ffffffc00886fc5c:      	b	0xffffffc00886fce4 <gpiochip_add_data_with_key+0x380>
+ffffffc00886fc60:      	adrp	x22, 0xffffffc00a6ea000 <$x.569+0x8>
+ffffffc00886fc64:      	add	x28, x20, #0x458
+ffffffc00886fc68:      	add	x22, x22, #0x7f0
+ffffffc00886fc6c:      	mov	x0, x28
+ffffffc00886fc70:      	mov	x1, x22
+ffffffc00886fc74:      	mov	x2, x27
+ffffffc00886fc78:      	bl	0xffffffc0087d5ec8 <__list_add_valid>
+ffffffc00886fc7c:      	tbz	w0, #0x0, 0xffffffc00886fcec <gpiochip_add_data_with_key+0x388>
+ffffffc00886fc80:      	str	x28, [x27, #0x8]
+ffffffc00886fc84:      	str	x27, [x20, #0x458]
+ffffffc00886fc88:      	str	x22, [x20, #0x460]
+ffffffc00886fc8c:      	str	x28, [x22]
+ffffffc00886fc90:      	b	0xffffffc00886fcec <gpiochip_add_data_with_key+0x388>
+ffffffc00886fc94:      	ldp	x2, x8, [x19]
+ffffffc00886fc98:      	adrp	x1, 0xffffffc009c3a000 <$x.443+0x8>
+ffffffc00886fc9c:      	mov	w4, #0x200
+ffffffc00886fca0:      	add	x1, x1, #0x79b
+ffffffc00886fca4:      	add	x0, x8, #0x8
+ffffffc00886fca8:      	bl	0xffffffc0089d5390 <_dev_warn>
+ffffffc00886fcac:      	ldrh	w3, [x19, #0x94]
+ffffffc00886fcb0:      	b	0xffffffc00886fb00 <gpiochip_add_data_with_key+0x19c>
+ffffffc00886fcb4:      	mov	w23, wzr
+ffffffc00886fcb8:      	b	0xffffffc0088701f0 <$x.145+0x1ac>
+ffffffc00886fcbc:      	adrp	x22, 0xffffffc00a6ea000 <gpiochip_irq_unmask.01408e0fbe861a7022649761b67472a7+0x10>
+ffffffc00886fcc0:      	add	x27, x20, #0x458
+ffffffc00886fcc4:      	add	x22, x22, #0x7f0
+ffffffc00886fcc8:      	mov	x0, x27
+ffffffc00886fccc:      	mov	x1, x28
+ffffffc00886fcd0:      	mov	x2, x22
+ffffffc00886fcd4:      	bl	0xffffffc0087d5ec8 <__list_add_valid>
+ffffffc00886fcd8:      	tbz	w0, #0x0, 0xffffffc00886fcec <gpiochip_add_data_with_key+0x388>
+ffffffc00886fcdc:      	str	x27, [x22, #0x8]
+ffffffc00886fce0:      	str	x22, [x20, #0x458]
+ffffffc00886fce4:      	str	x28, [x20, #0x460]
+ffffffc00886fce8:      	str	x27, [x28]
+ffffffc00886fcec:      	ldrh	w8, [x19, #0x94]
+ffffffc00886fcf0:      	cbz	w8, 0xffffffc00886fd18 <gpiochip_add_data_with_key+0x3b4>
+ffffffc00886fcf4:      	mov	x8, xzr
+ffffffc00886fcf8:      	mov	x9, xzr
+ffffffc00886fcfc:      	ldr	x10, [x20, #0x438]
+ffffffc00886fd00:      	add	x9, x9, #0x1
+ffffffc00886fd04:      	str	x20, [x10, x8]
+ffffffc00886fd08:      	add	x8, x8, #0x28
+ffffffc00886fd0c:      	ldrh	w10, [x19, #0x94]
+ffffffc00886fd10:      	cmp	x9, x10
+ffffffc00886fd14:      	b.lo	0xffffffc00886fcfc <gpiochip_add_data_with_key+0x398>
+ffffffc00886fd18:      	adrp	x0, 0xffffffc00a861000 <devm_gpiod_get_index+0x58>
+ffffffc00886fd1c:      	mov	x1, x26
+ffffffc00886fd20:      	add	x0, x0, #0x470
+ffffffc00886fd24:      	bl	0xffffffc009250330 <_raw_spin_unlock_irqrestore>
+ffffffc00886fd28:      	adrp	x1, 0xffffffc009ca3000 <gpiod_set_raw_value+0x80>
+ffffffc00886fd2c:      	adrp	x2, 0xffffffc00a861000 <devm_gpiod_get_index+0x6c>
+ffffffc00886fd30:      	add	x0, x20, #0x468
+ffffffc00886fd34:      	add	x1, x1, #0x145
+ffffffc00886fd38:      	add	x2, x2, #0x468
+ffffffc00886fd3c:      	bl	0xffffffc0081cc5f8 <__init_rwsem>
+ffffffc00886fd40:      	add	x8, x20, #0x4b0
+ffffffc00886fd44:      	str	xzr, [x20, #0x4a8]
+ffffffc00886fd48:      	str	x8, [x20, #0x4b0]
+ffffffc00886fd4c:      	str	x8, [x20, #0x4b8]
+ffffffc00886fd50:      	ldr	x8, [x19, #0x98]
+ffffffc00886fd54:      	cbz	x8, 0xffffffc00886fe64 <gpiochip_add_data_with_key+0x500>
+ffffffc00886fd58:      	ldrh	w9, [x19, #0x94]
+ffffffc00886fd5c:      	cbz	w9, 0xffffffc00886fe74 <gpiochip_add_data_with_key+0x510>
+ffffffc00886fd60:      	adrp	x26, 0xffffffc00a861000 <devm_gpiod_get_index+0xa0>
+ffffffc00886fd64:      	mov	w9, wzr
+ffffffc00886fd68:      	ldr	x10, [x19, #0x8]
+ffffffc00886fd6c:      	add	x26, x26, #0x470
+ffffffc00886fd70:      	str	w23, [sp, #0xc]
+ffffffc00886fd74:      	stp	x21, x10, [sp, #0x10]
+ffffffc00886fd78:      	ldr	x28, [x8, w9, sxtw #3]
+ffffffc00886fd7c:      	sxtw	x23, w9
+ffffffc00886fd80:      	cbz	x28, 0xffffffc00886fe10 <gpiochip_add_data_with_key+0x4ac>
+ffffffc00886fd84:      	mov	x0, x26
+ffffffc00886fd88:      	bl	0xffffffc0092500dc <_raw_spin_lock_irqsave>
+ffffffc00886fd8c:      	ldr	x24, [x25]
+ffffffc00886fd90:      	mov	x27, x0
+ffffffc00886fd94:      	b	0xffffffc00886fd9c <gpiochip_add_data_with_key+0x438>
+ffffffc00886fd98:      	ldr	x24, [x24]
+ffffffc00886fd9c:      	cmp	x24, x25
+ffffffc00886fda0:      	b.eq	0xffffffc00886fe04 <gpiochip_add_data_with_key+0x4a0>
+ffffffc00886fda4:      	ldurh	w22, [x24, #-0x14]
+ffffffc00886fda8:      	cbz	x22, 0xffffffc00886fd98 <gpiochip_add_data_with_key+0x434>
+ffffffc00886fdac:      	ldur	x21, [x24, #-0x20]
+ffffffc00886fdb0:      	b	0xffffffc00886fdc0 <gpiochip_add_data_with_key+0x45c>
+ffffffc00886fdb4:      	add	x21, x21, #0x28
+ffffffc00886fdb8:      	subs	x22, x22, #0x1
+ffffffc00886fdbc:      	b.eq	0xffffffc00886fd98 <gpiochip_add_data_with_key+0x434>
+ffffffc00886fdc0:      	ldr	x0, [x21, #0x18]
+ffffffc00886fdc4:      	cbz	x0, 0xffffffc00886fdb4 <gpiochip_add_data_with_key+0x450>
+ffffffc00886fdc8:      	mov	x1, x28
+ffffffc00886fdcc:      	bl	0xffffffc008840f5c <strcmp>
+ffffffc00886fdd0:      	cbnz	w0, 0xffffffc00886fdb4 <gpiochip_add_data_with_key+0x450>
+ffffffc00886fdd4:      	mov	x0, x26
+ffffffc00886fdd8:      	mov	x1, x27
+ffffffc00886fddc:      	bl	0xffffffc009250330 <_raw_spin_unlock_irqrestore>
+ffffffc00886fde0:      	cbz	x21, 0xffffffc00886fe10 <gpiochip_add_data_with_key+0x4ac>
+ffffffc00886fde4:      	ldr	x8, [x19, #0x98]
+ffffffc00886fde8:      	adrp	x1, 0xffffffc009cb3000 <$x.461+0x6c>
+ffffffc00886fdec:      	add	x1, x1, #0x7d7
+ffffffc00886fdf0:      	ldr	x2, [x8, x23, lsl #3]
+ffffffc00886fdf4:      	ldr	x8, [sp, #0x18]
+ffffffc00886fdf8:      	add	x0, x8, #0x8
+ffffffc00886fdfc:      	bl	0xffffffc0089d5390 <_dev_warn>
+ffffffc00886fe00:      	b	0xffffffc00886fe10 <gpiochip_add_data_with_key+0x4ac>
+ffffffc00886fe04:      	mov	x0, x26
+ffffffc00886fe08:      	mov	x1, x27
+ffffffc00886fe0c:      	bl	0xffffffc009250330 <_raw_spin_unlock_irqrestore>
+ffffffc00886fe10:      	ldrh	w8, [x19, #0x94]
+ffffffc00886fe14:      	add	w9, w23, #0x1
+ffffffc00886fe18:      	cmp	w9, w8
+ffffffc00886fe1c:      	b.eq	0xffffffc00886fe28 <gpiochip_add_data_with_key+0x4c4>
+ffffffc00886fe20:      	ldr	x8, [x19, #0x98]
+ffffffc00886fe24:      	b	0xffffffc00886fd78 <gpiochip_add_data_with_key+0x414>
+ffffffc00886fe28:      	ldp	x21, x12, [sp, #0x10]
+ffffffc00886fe2c:      	ldr	w23, [sp, #0xc]
+ffffffc00886fe30:      	cbz	w8, 0xffffffc00886fe74 <gpiochip_add_data_with_key+0x510>
+ffffffc00886fe34:      	mov	w8, wzr
+ffffffc00886fe38:      	mov	w9, #0x28
+ffffffc00886fe3c:      	ldr	x10, [x12, #0x438]
+ffffffc00886fe40:      	ldr	x11, [x19, #0x98]
+ffffffc00886fe44:      	ldr	x11, [x11, w8, sxtw #3]
+ffffffc00886fe48:      	smaddl	x10, w8, w9, x10
+ffffffc00886fe4c:      	add	w8, w8, #0x1
+ffffffc00886fe50:      	str	x11, [x10, #0x18]
+ffffffc00886fe54:      	ldrh	w10, [x19, #0x94]
+ffffffc00886fe58:      	cmp	w8, w10
+ffffffc00886fe5c:      	b.ne	0xffffffc00886fe3c <gpiochip_add_data_with_key+0x4d8>
+ffffffc00886fe60:      	b	0xffffffc00886fe74 <gpiochip_add_data_with_key+0x510>
+ffffffc00886fe64:      	mov	x0, x19
+ffffffc00886fe68:      	bl	0xffffffc00887039c <devprop_gpiochip_set_names>
+ffffffc00886fe6c:      	mov	w25, w0
+ffffffc00886fe70:      	cbnz	w0, 0xffffffc0088701ac <$x.145+0x168>
+ffffffc00886fe74:      	mov	x0, x19
+ffffffc00886fe78:      	bl	0xffffffc008878a74 <of_gpio_need_valid_mask>
+ffffffc00886fe7c:      	tbnz	w0, #0x0, 0xffffffc00886fe88 <gpiochip_add_data_with_key+0x524>
+ffffffc00886fe80:      	ldr	x8, [x19, #0x80]
+ffffffc00886fe84:      	cbz	x8, 0xffffffc00886feb8 <gpiochip_add_data_with_key+0x554>
+ffffffc00886fe88:      	ldrh	w0, [x19, #0x94]
+ffffffc00886fe8c:      	mov	w1, #0xcc0
+ffffffc00886fe90:      	bl	0xffffffc0087b5024 <bitmap_alloc>
+ffffffc00886fe94:      	cbz	x0, 0xffffffc00886fef8 <gpiochip_add_data_with_key+0x594>
+ffffffc00886fe98:      	ldrh	w8, [x19, #0x94]
+ffffffc00886fe9c:      	mov	w1, #0xff
+ffffffc00886fea0:      	mov	x25, x0
+ffffffc00886fea4:      	add	w8, w8, #0x3f
+ffffffc00886fea8:      	lsr	w8, w8, #3
+ffffffc00886feac:      	and	x2, x8, #0x3ff8
+ffffffc00886feb0:      	bl	0xffffffc008021f80 <memset>
+ffffffc00886feb4:      	str	x25, [x19, #0x240]
+ffffffc00886feb8:      	mov	x0, x19
+ffffffc00886febc:      	bl	0xffffffc0088795c0 <of_gpiochip_add>
+ffffffc00886fec0:      	mov	w25, w0
+ffffffc00886fec4:      	cbnz	w0, 0xffffffc00887018c <$x.145+0x148>
+ffffffc00886fec8:      	mov	x0, x19
+ffffffc00886fecc:      	bl	0xffffffc008870508 <gpiochip_init_valid_mask>
+ffffffc00886fed0:      	mov	w25, w0
+ffffffc00886fed4:      	cbnz	w0, 0xffffffc00887018c <$x.145+0x148>
+ffffffc00886fed8:      	ldrh	w8, [x19, #0x94]
+ffffffc00886fedc:      	cbz	w8, 0xffffffc0088700cc <$x.145+0x88>
+ffffffc00886fee0:      	adrp	x26, 0xffffffc00921b000 <gpio_set_debounce_timeout+0x44>
+ffffffc00886fee4:      	mov	x25, xzr
+ffffffc00886fee8:      	mov	w28, #0x8
+ffffffc00886feec:      	mov	w24, #0x2
+ffffffc00886fef0:      	add	x26, x26, #0x188
+ffffffc00886fef4:      	b	0xffffffc00886ffa4 <gpiochip_add_data_with_key+0x640>
+ffffffc00886fef8:      	mov	w25, #-0xc
+ffffffc00886fefc:      	str	xzr, [x19, #0x240]
+ffffffc00886ff00:      	b	0xffffffc0088701ac <$x.145+0x168>
+ffffffc00886ff04:      	ldr	x28, [x27]
+ffffffc00886ff08:      	add	x22, x20, #0x458
+ffffffc00886ff0c:      	mov	x0, x22
+ffffffc00886ff10:      	mov	x1, x27
+ffffffc00886ff14:      	mov	x2, x28
+ffffffc00886ff18:      	bl	0xffffffc0087d5ec8 <__list_add_valid>
+ffffffc00886ff1c:      	tbz	w0, #0x0, 0xffffffc00886fcec <gpiochip_add_data_with_key+0x388>
+ffffffc00886ff20:      	str	x22, [x28, #0x8]
+ffffffc00886ff24:      	str	x28, [x20, #0x458]
+ffffffc00886ff28:      	str	x27, [x20, #0x460]
+ffffffc00886ff2c:      	str	x22, [x27]
+ffffffc00886ff30:      	b	0xffffffc00886fcec <gpiochip_add_data_with_key+0x388>
+ffffffc00886ff34:      	stur	wzr, [x29, #-0xc]
+ffffffc00886ff38:      	strh	wzr, [x19, #0x94]
+ffffffc00886ff3c:      	ldp	x2, x8, [x19]
+ffffffc00886ff40:      	adrp	x1, 0xffffffc009beb000 <$x.443+0x174>
+ffffffc00886ff44:      	add	x1, x1, #0x808
+ffffffc00886ff48:      	add	x0, x8, #0x8
+ffffffc00886ff4c:      	bl	0xffffffc0089d5300 <_dev_err>
+ffffffc00886ff50:      	mov	w23, wzr
+ffffffc00886ff54:      	mov	w25, #-0x16
+ffffffc00886ff58:      	b	0xffffffc008870210 <$x.145+0x1cc>
+ffffffc00886ff5c:      	adrp	x1, 0xffffffc009c13000 <gpiod_set_raw_value+0x74>
+ffffffc00886ff60:      	mov	x0, x21
+ffffffc00886ff64:      	add	x1, x1, #0xb13
+ffffffc00886ff68:      	bl	0xffffffc0089d5300 <_dev_err>
+ffffffc00886ff6c:      	mov	w25, #-0x10
+ffffffc00886ff70:      	b	0xffffffc0088701f0 <$x.145+0x1ac>
+ffffffc00886ff74:      	hint	#0x24
+ffffffc00886ff78:      	add	x8, x22, x28
+ffffffc00886ff7c:      	prfm	pstl1strm, [x8]
+ffffffc00886ff80:      	ldxr	x9, [x8]
+ffffffc00886ff84:      	bic	x9, x9, x24
+ffffffc00886ff88:      	stxr	w10, x9, [x8]
+ffffffc00886ff8c:      	cbnz	w10, 0xffffffc00886ff80 <gpiochip_add_data_with_key+0x61c>
+ffffffc00886ff90:      	ldrh	w8, [x19, #0x94]
+ffffffc00886ff94:      	add	x25, x25, #0x1
+ffffffc00886ff98:      	add	x28, x28, #0x28
+ffffffc00886ff9c:      	cmp	x25, x8
+ffffffc00886ffa0:      	b.hs	0xffffffc0088700cc <$x.145+0x88>
+ffffffc00886ffa4:      	ldr	x27, [x19, #0x30]
+ffffffc00886ffa8:      	ldr	x22, [x20, #0x438]
+ffffffc00886ffac:      	cbz	x27, 0xffffffc00887001c <$x.137+0x20>
+ffffffc00886ffb0:      	ldr	x8, [x19, #0x240]
+ffffffc00886ffb4:      	cbnz	x8, 0xffffffc00887000c <$x.137+0x10>
+ffffffc00886ffb8:      	sub	x8, x27, x26
+ffffffc00886ffbc:      	ror	x8, x8, #0x3
+ffffffc00886ffc0:      	cmp	x8, #0xf
+ffffffc00886ffc4:      	b.hs	0xffffffc008870050 <$x.145+0xc>
+ffffffc00886ffc8:      	mov	x0, x19
+ffffffc00886ffcc:      	mov	w1, w25
+ffffffc00886ffd0:      	blr	x27
+ffffffc00886ffd4:      	add	x8, x22, x28
+ffffffc00886ffd8:      	cbz	w0, 0xffffffc00886fff4 <$x.133+0x10>
+ffffffc00886ffdc:      	b	0xffffffc00886ff74 <gpiochip_add_data_with_key+0x610>
+
+ffffffc00886ffe0 <$x.131>:
+ffffffc00886ffe0:      	b	0xffffffc00886ff74 <gpiochip_add_data_with_key+0x610>
+
+ffffffc00886ffe4 <$x.133>:
+ffffffc00886ffe4:      	mov	w10, #0x2
+ffffffc00886ffe8:      	add	x9, x22, x28
+ffffffc00886ffec:      	<unknown>
+ffffffc00886fff0:      	b	0xffffffc00886ff90 <gpiochip_add_data_with_key+0x62c>
+ffffffc00886fff4:      	b	0xffffffc008870074 <$x.145+0x30>
+
+ffffffc00886fff8 <$x.135>:
+ffffffc00886fff8:      	b	0xffffffc008870074 <$x.145+0x30>
+
+ffffffc00886fffc <$x.137>:
+ffffffc00886fffc:      	mov	w10, #0x2
+ffffffc008870000:      	add	x9, x22, x28
+ffffffc008870004:      	<unknown>
+ffffffc008870008:      	b	0xffffffc00886ff90 <gpiochip_add_data_with_key+0x62c>
+ffffffc00887000c:      	ubfx	x9, x25, #6, #26
+ffffffc008870010:      	ldr	x8, [x8, x9, lsl #3]
+ffffffc008870014:      	lsr	x8, x8, x25
+ffffffc008870018:      	tbnz	w8, #0x0, 0xffffffc00886ffb8 <gpiochip_add_data_with_key+0x654>
+ffffffc00887001c:      	ldr	x9, [x19, #0x38]
+ffffffc008870020:      	add	x8, x22, x28
+ffffffc008870024:      	cbz	x9, 0xffffffc00887003c <$x.141+0xc>
+ffffffc008870028:      	b	0xffffffc008870094 <$x.145+0x50>
+
+ffffffc00887002c <$x.139>:
+ffffffc00887002c:      	b	0xffffffc008870094 <$x.145+0x50>
+
+ffffffc008870030 <$x.141>:
+ffffffc008870030:      	mov	w9, #0x2
+ffffffc008870034:      	<unknown>
+ffffffc008870038:      	b	0xffffffc00886ff90 <gpiochip_add_data_with_key+0x62c>
+ffffffc00887003c:      	b	0xffffffc0088700b0 <$x.145+0x6c>
+
+ffffffc008870040 <$x.143>:
+ffffffc008870040:      	b	0xffffffc0088700b0 <$x.145+0x6c>
+
+ffffffc008870044 <$x.145>:
+ffffffc008870044:      	mov	w9, #0x2
+ffffffc008870048:      	<unknown>
+ffffffc00887004c:      	b	0xffffffc00886ff90 <gpiochip_add_data_with_key+0x62c>
+ffffffc008870050:      	mov	x0, #0x546b
+ffffffc008870054:      	adrp	x2, 0xffffffc00a6ea000 <gpiolib_seq_show.01408e0fbe861a7022649761b67472a7+0xd4>
+ffffffc008870058:      	movk	x0, #0xe6c3, lsl #16
+ffffffc00887005c:      	mov	x1, x27
+ffffffc008870060:      	movk	x0, #0x14f7, lsl #32
+ffffffc008870064:      	add	x2, x2, #0x900
+ffffffc008870068:      	movk	x0, #0x3b3, lsl #48
+ffffffc00887006c:      	bl	0xffffffc00834053c <__cfi_slowpath_diag>
+ffffffc008870070:      	b	0xffffffc00886ffc8 <gpiochip_add_data_with_key+0x664>
+ffffffc008870074:      	hint	#0x24
+ffffffc008870078:      	add	x8, x22, x28
+ffffffc00887007c:      	prfm	pstl1strm, [x8]
+ffffffc008870080:      	ldxr	x9, [x8]
+ffffffc008870084:      	orr	x9, x9, #0x2
+ffffffc008870088:      	stxr	w10, x9, [x8]
+ffffffc00887008c:      	cbnz	w10, 0xffffffc008870080 <$x.145+0x3c>
+ffffffc008870090:      	b	0xffffffc00886ff90 <gpiochip_add_data_with_key+0x62c>
+ffffffc008870094:      	hint	#0x24
+ffffffc008870098:      	prfm	pstl1strm, [x8]
+ffffffc00887009c:      	ldxr	x9, [x8]
+ffffffc0088700a0:      	bic	x9, x9, x24
+ffffffc0088700a4:      	stxr	w10, x9, [x8]
+ffffffc0088700a8:      	cbnz	w10, 0xffffffc00887009c <$x.145+0x58>
+ffffffc0088700ac:      	b	0xffffffc00886ff90 <gpiochip_add_data_with_key+0x62c>
+ffffffc0088700b0:      	hint	#0x24
+ffffffc0088700b4:      	prfm	pstl1strm, [x8]
+ffffffc0088700b8:      	ldxr	x9, [x8]
+ffffffc0088700bc:      	orr	x9, x9, #0x2
+ffffffc0088700c0:      	stxr	w10, x9, [x8]
+ffffffc0088700c4:      	cbnz	w10, 0xffffffc0088700b8 <$x.145+0x74>
+ffffffc0088700c8:      	b	0xffffffc00886ff90 <gpiochip_add_data_with_key+0x62c>
+ffffffc0088700cc:      	ldr	x25, [x19, #0x88]
+ffffffc0088700d0:      	ldur	x22, [x29, #-0x18]
+ffffffc0088700d4:      	cbz	x25, 0xffffffc008870108 <$x.145+0xc4>
+ffffffc0088700d8:      	mov	x0, #0xfd66
+ffffffc0088700dc:      	adrp	x2, 0xffffffc00a6ea000 <gpiolib_seq_show.01408e0fbe861a7022649761b67472a7+0x15c>
+ffffffc0088700e0:      	movk	x0, #0xce8f, lsl #16
+ffffffc0088700e4:      	add	x2, x2, #0xa40
+ffffffc0088700e8:      	movk	x0, #0x89b7, lsl #32
+ffffffc0088700ec:      	mov	x1, x25
+ffffffc0088700f0:      	movk	x0, #0x7412, lsl #48
+ffffffc0088700f4:      	bl	0xffffffc00834053c <__cfi_slowpath_diag>
+ffffffc0088700f8:      	mov	x0, x19
+ffffffc0088700fc:      	blr	x25
+ffffffc008870100:      	mov	w25, w0
+ffffffc008870104:      	cbnz	w0, 0xffffffc00887018c <$x.145+0x148>
+ffffffc008870108:      	mov	x0, x19
+ffffffc00887010c:      	bl	0xffffffc008870574 <machine_gpiochip_add>
+ffffffc008870110:      	mov	x0, x19
+ffffffc008870114:      	bl	0xffffffc0088705fc <gpiochip_irqchip_init_valid_mask>
+ffffffc008870118:      	mov	w25, w0
+ffffffc00887011c:      	cbnz	w0, 0xffffffc00887017c <$x.145+0x138>
+ffffffc008870120:      	ldr	x25, [x19, #0x1e8]
+ffffffc008870124:      	cbz	x25, 0xffffffc008870158 <$x.145+0x114>
+ffffffc008870128:      	mov	x0, #0xfd66
+ffffffc00887012c:      	adrp	x2, 0xffffffc00a6ea000 <gpiolib_seq_show.01408e0fbe861a7022649761b67472a7+0x1ac>
+ffffffc008870130:      	movk	x0, #0xce8f, lsl #16
+ffffffc008870134:      	add	x2, x2, #0xa60
+ffffffc008870138:      	movk	x0, #0x89b7, lsl #32
+ffffffc00887013c:      	mov	x1, x25
+ffffffc008870140:      	movk	x0, #0x7412, lsl #48
+ffffffc008870144:      	bl	0xffffffc00834053c <__cfi_slowpath_diag>
+ffffffc008870148:      	mov	x0, x19
+ffffffc00887014c:      	blr	x25
+ffffffc008870150:      	mov	w25, w0
+ffffffc008870154:      	cbnz	w0, 0xffffffc008870170 <$x.145+0x12c>
+ffffffc008870158:      	mov	x0, x19
+ffffffc00887015c:      	mov	x1, x22
+ffffffc008870160:      	ldr	x2, [sp, #0x20]
+ffffffc008870164:      	bl	0xffffffc0088706ac <gpiochip_add_irqchip>
+ffffffc008870168:      	mov	w25, w0
+ffffffc00887016c:      	cbz	w0, 0xffffffc0088702c0 <$x.145+0x27c>
+ffffffc008870170:      	ldr	x0, [x19, #0x200]
+ffffffc008870174:      	bl	0xffffffc008417534 <kfree>
+ffffffc008870178:      	str	xzr, [x19, #0x200]
+ffffffc00887017c:      	mov	x0, x19
+ffffffc008870180:      	bl	0xffffffc008870d40 <gpiochip_free_hogs>
+ffffffc008870184:      	mov	x0, x19
+ffffffc008870188:      	bl	0xffffffc008870dc0 <gpiochip_remove_pin_ranges>
+ffffffc00887018c:      	ldr	x0, [x19, #0x240]
+ffffffc008870190:      	bl	0xffffffc008417534 <kfree>
+ffffffc008870194:      	ldr	x8, [x20, #0x338]
+ffffffc008870198:      	str	xzr, [x19, #0x240]
+ffffffc00887019c:      	cbz	x8, 0xffffffc0088701ac <$x.145+0x168>
+ffffffc0088701a0:      	mov	x0, x21
+ffffffc0088701a4:      	bl	0xffffffc0089d08f4 <put_device>
+ffffffc0088701a8:      	b	0xffffffc008870238 <$x.145+0x1f4>
+ffffffc0088701ac:      	adrp	x0, 0xffffffc00a861000 <devm_gpiod_put+0x30>
+ffffffc0088701b0:      	add	x0, x0, #0x470
+ffffffc0088701b4:      	bl	0xffffffc0092500dc <_raw_spin_lock_irqsave>
+ffffffc0088701b8:      	mov	x26, x0
+ffffffc0088701bc:      	add	x0, x20, #0x458
+ffffffc0088701c0:      	bl	0xffffffc0087d5f88 <__list_del_entry_valid>
+ffffffc0088701c4:      	tbz	w0, #0x0, 0xffffffc0088701d8 <$x.145+0x194>
+ffffffc0088701c8:      	ldr	x8, [x20, #0x460]
+ffffffc0088701cc:      	ldr	x9, [x20, #0x458]
+ffffffc0088701d0:      	str	x8, [x9, #0x8]
+ffffffc0088701d4:      	str	x9, [x8]
+ffffffc0088701d8:      	mov	x8, #0x100
+ffffffc0088701dc:      	mov	w9, #0x22
+ffffffc0088701e0:      	movk	x8, #0xdead, lsl #48
+ffffffc0088701e4:      	orr	x9, x8, x9
+ffffffc0088701e8:      	str	x8, [x20, #0x458]
+ffffffc0088701ec:      	str	x9, [x20, #0x460]
+ffffffc0088701f0:      	adrp	x0, 0xffffffc00a861000 <devm_gpiod_unhinge>
+ffffffc0088701f4:      	mov	x1, x26
+ffffffc0088701f8:      	add	x0, x0, #0x470
+ffffffc0088701fc:      	bl	0xffffffc009250330 <_raw_spin_unlock_irqrestore>
+ffffffc008870200:      	ldr	x0, [x20, #0x448]
+ffffffc008870204:      	bl	0xffffffc0083a4258 <kfree_const>
+ffffffc008870208:      	ldr	x0, [x20, #0x438]
+ffffffc00887020c:      	bl	0xffffffc008417534 <kfree>
+ffffffc008870210:      	ldr	x0, [x20, #0x78]
+ffffffc008870214:      	cbnz	x0, 0xffffffc00887021c <$x.145+0x1d8>
+ffffffc008870218:      	ldr	x0, [x21]
+ffffffc00887021c:      	bl	0xffffffc008417534 <kfree>
+ffffffc008870220:      	adrp	x0, 0xffffffc00a6ea000 <gpiolib_seq_show.01408e0fbe861a7022649761b67472a7+0x2a0>
+ffffffc008870224:      	ldr	w1, [x20]
+ffffffc008870228:      	add	x0, x0, #0x8f0
+ffffffc00887022c:      	bl	0xffffffc008836b4c <ida_free>
+ffffffc008870230:      	mov	x0, x20
+ffffffc008870234:      	bl	0xffffffc008417534 <kfree>
+ffffffc008870238:      	cmn	w25, #0x205
+ffffffc00887023c:      	b.ne	0xffffffc008870280 <$x.145+0x23c>
+ffffffc008870240:      	mrs	x8, SP_EL0
+ffffffc008870244:      	ldr	x8, [x8, #0x5e0]
+ffffffc008870248:      	ldur	x9, [x29, #-0x8]
+ffffffc00887024c:      	cmp	x8, x9
+ffffffc008870250:      	b.ne	0xffffffc00887030c <$x.145+0x2c8>
+ffffffc008870254:      	mov	w0, w25
+ffffffc008870258:      	ldp	x20, x19, [sp, #0x90]
+ffffffc00887025c:      	ldp	x22, x21, [sp, #0x80]
+ffffffc008870260:      	ldp	x24, x23, [sp, #0x70]
+ffffffc008870264:      	ldp	x26, x25, [sp, #0x60]
+ffffffc008870268:      	ldp	x28, x27, [sp, #0x50]
+ffffffc00887026c:      	ldp	x29, x30, [sp, #0x40]
+ffffffc008870270:      	ldr	x30, [x18, #-0x8]!
+ffffffc008870274:      	add	sp, sp, #0xa0
+ffffffc008870278:      	hint	#29
+ffffffc00887027c:      	ret
+ffffffc008870280:      	ldur	w8, [x29, #-0xc]
+ffffffc008870284:      	adrp	x10, 0xffffffc009c42000 <gpiod_cansleep+0x1c>
+ffffffc008870288:      	ldr	x9, [x19]
+ffffffc00887028c:      	add	x10, x10, #0x6b7
+ffffffc008870290:      	adrp	x0, 0xffffffc009c03000 <$x.476+0x10>
+ffffffc008870294:      	adrp	x1, 0xffffffc009bfb000 <gpiod_set_value+0xc0>
+ffffffc008870298:      	add	w8, w23, w8
+ffffffc00887029c:      	add	x0, x0, #0xd20
+ffffffc0088702a0:      	cmp	x9, #0x0
+ffffffc0088702a4:      	sub	w3, w8, #0x1
+ffffffc0088702a8:      	csel	x4, x10, x9, eq
+ffffffc0088702ac:      	add	x1, x1, #0x362
+ffffffc0088702b0:      	mov	w2, w23
+ffffffc0088702b4:      	mov	w5, w25
+ffffffc0088702b8:      	bl	0xffffffc0081dfe34 <_printk>
+ffffffc0088702bc:      	b	0xffffffc008870240 <$x.145+0x1fc>
+ffffffc0088702c0:      	adrp	x8, 0xffffffc00a861000 <devm_gpiod_put_array+0x48>
+ffffffc0088702c4:      	ldrb	w8, [x8, #0x468]
+ffffffc0088702c8:      	cmp	w8, #0x1
+ffffffc0088702cc:      	b.ne	0xffffffc0088702f4 <$x.145+0x2b0>
+ffffffc0088702d0:      	adrp	x8, 0xffffffc00a861000 <devm_gpiod_put_array+0x58>
+ffffffc0088702d4:      	mov	x0, x20
+ffffffc0088702d8:      	ldr	w1, [x8, #0x46c]
+ffffffc0088702dc:      	bl	0xffffffc008879d20 <gpiolib_cdev_register>
+ffffffc0088702e0:      	mov	w25, w0
+ffffffc0088702e4:      	cbz	w0, 0xffffffc0088702fc <$x.145+0x2b8>
+ffffffc0088702e8:      	mov	x0, x19
+ffffffc0088702ec:      	bl	0xffffffc008870bb8 <gpiochip_irqchip_remove>
+ffffffc0088702f0:      	b	0xffffffc008870170 <$x.145+0x12c>
+ffffffc0088702f4:      	mov	w25, wzr
+ffffffc0088702f8:      	b	0xffffffc008870240 <$x.145+0x1fc>
+ffffffc0088702fc:      	adrp	x8, 0xffffffc009230000 <$x.286+0xd4>
+ffffffc008870300:      	add	x8, x8, #0xb38
+ffffffc008870304:      	str	x8, [x20, #0x338]
+ffffffc008870308:      	b	0xffffffc008870240 <$x.145+0x1fc>
+ffffffc00887030c:      	bl	0xffffffc0091fd464 <__stack_chk_fail>
+
+ffffffc008870310 <$x.129>:
+ffffffc008870310:      	<unknown>
+
+ffffffc008870314 <gpiochip_find_base>:
+ffffffc008870314:      	hint	#25
+ffffffc008870318:      	str	x30, [x18], #0x8
+ffffffc00887031c:      	stp	x29, x30, [sp, #-0x10]!
+ffffffc008870320:      	mov	x29, sp
+ffffffc008870324:      	adrp	x9, 0xffffffc00a6ea000 <devm_gpiod_get_index+0x84>
+ffffffc008870328:      	mov	w11, #0x200
+ffffffc00887032c:      	add	x9, x9, #0x7f0
+ffffffc008870330:      	mov	w8, w0
+ffffffc008870334:      	sub	w0, w11, w0
+ffffffc008870338:      	ldr	x10, [x9, #0x8]
+ffffffc00887033c:      	cmp	x10, x9
+ffffffc008870340:      	b.eq	0xffffffc008870368 <gpiochip_find_base+0x54>
+ffffffc008870344:      	ldur	w11, [x10, #-0x18]
+ffffffc008870348:      	ldurh	w12, [x10, #-0x14]
+ffffffc00887034c:      	add	w12, w11, w12
+ffffffc008870350:      	cmp	w12, w0
+ffffffc008870354:      	b.le	0xffffffc008870368 <gpiochip_find_base+0x54>
+ffffffc008870358:      	ldr	x10, [x10, #0x8]
+ffffffc00887035c:      	sub	w0, w11, w8
+ffffffc008870360:      	cmp	x10, x9
+ffffffc008870364:      	b.ne	0xffffffc008870344 <gpiochip_find_base+0x30>
+ffffffc008870368:      	cmp	w0, #0x200
+ffffffc00887036c:      	b.hs	0xffffffc008870380 <gpiochip_find_base+0x6c>
+ffffffc008870370:      	ldp	x29, x30, [sp], #0x10
+ffffffc008870374:      	ldr	x30, [x18, #-0x8]!
+ffffffc008870378:      	hint	#29
+ffffffc00887037c:      	ret
+ffffffc008870380:      	adrp	x0, 0xffffffc009caa000 <gpiochip_disable_irq+0x38>
+ffffffc008870384:      	adrp	x1, 0xffffffc009be3000 <gpiod_set_raw_array_value+0x38>
+ffffffc008870388:      	add	x0, x0, #0xe82
+ffffffc00887038c:      	add	x1, x1, #0xb61
+ffffffc008870390:      	bl	0xffffffc0081dfe34 <_printk>
+ffffffc008870394:      	mov	w0, #-0x1c
+ffffffc008870398:      	b	0xffffffc008870370 <gpiochip_find_base+0x5c>
+
+ffffffc00887039c <devprop_gpiochip_set_names>:
+ffffffc00887039c:      	hint	#25
+ffffffc0088703a0:      	str	x30, [x18], #0x8
+ffffffc0088703a4:      	stp	x29, x30, [sp, #-0x50]!
+ffffffc0088703a8:      	str	x25, [sp, #0x10]
+ffffffc0088703ac:      	mov	x29, sp
+ffffffc0088703b0:      	stp	x24, x23, [sp, #0x20]
+ffffffc0088703b4:      	stp	x22, x21, [sp, #0x30]
+ffffffc0088703b8:      	stp	x20, x19, [sp, #0x40]
+ffffffc0088703bc:      	ldr	x25, [x0, #0x8]
+ffffffc0088703c0:      	mov	x19, x0
+ffffffc0088703c4:      	add	x21, x25, #0x8
+ffffffc0088703c8:      	mov	x0, x21
+ffffffc0088703cc:      	bl	0xffffffc0089e4038 <dev_fwnode>
+ffffffc0088703d0:      	adrp	x1, 0xffffffc009cb3000 <gpiochip_enable_irq+0x10>
+ffffffc0088703d4:      	mov	x2, xzr
+ffffffc0088703d8:      	add	x1, x1, #0x803
+ffffffc0088703dc:      	mov	x3, xzr
+ffffffc0088703e0:      	mov	x23, x0
+ffffffc0088703e4:      	bl	0xffffffc0089e44dc <fwnode_property_read_string_array>
+ffffffc0088703e8:      	tbnz	w0, #0x1f, 0xffffffc0088704a0 <devprop_gpiochip_set_names+0x104>
+ffffffc0088703ec:      	ldrh	w3, [x19, #0x96]
+ffffffc0088703f0:      	mov	w22, w0
+ffffffc0088703f4:      	cmp	w0, w3
+ffffffc0088703f8:      	b.ls	0xffffffc0088704d0 <devprop_gpiochip_set_names+0x134>
+ffffffc0088703fc:      	mov	w24, w22
+ffffffc008870400:      	mov	w1, #0xdc0
+ffffffc008870404:      	lsl	x0, x24, #3
+ffffffc008870408:      	bl	0xffffffc008416cf8 <__kmalloc>
+ffffffc00887040c:      	cbz	x0, 0xffffffc0088704a8 <devprop_gpiochip_set_names+0x10c>
+ffffffc008870410:      	mov	x20, x0
+ffffffc008870414:      	adrp	x1, 0xffffffc009cb3000 <gpiochip_enable_irq+0x54>
+ffffffc008870418:      	add	x1, x1, #0x803
+ffffffc00887041c:      	mov	x0, x23
+ffffffc008870420:      	mov	x2, x20
+ffffffc008870424:      	mov	x3, x24
+ffffffc008870428:      	bl	0xffffffc0089e44dc <fwnode_property_read_string_array>
+ffffffc00887042c:      	tbnz	w0, #0x1f, 0xffffffc0088704e8 <devprop_gpiochip_set_names+0x14c>
+ffffffc008870430:      	ldrh	w9, [x19, #0x96]
+ffffffc008870434:      	ldrh	w8, [x19, #0x94]
+ffffffc008870438:      	cmp	w22, w9
+ffffffc00887043c:      	csel	w10, w9, wzr, hi
+ffffffc008870440:      	sub	w10, w22, w10
+ffffffc008870444:      	cmp	w10, w8
+ffffffc008870448:      	csel	w8, w8, w10, gt
+ffffffc00887044c:      	cmp	w8, #0x1
+ffffffc008870450:      	b.lt	0xffffffc008870498 <devprop_gpiochip_set_names+0xfc>
+ffffffc008870454:      	ldr	x9, [x20, x9, lsl #3]
+ffffffc008870458:      	cmp	w8, #0x1
+ffffffc00887045c:      	ldr	x10, [x25, #0x438]
+ffffffc008870460:      	str	x9, [x10, #0x18]
+ffffffc008870464:      	b.eq	0xffffffc008870498 <devprop_gpiochip_set_names+0xfc>
+ffffffc008870468:      	mov	w9, #0x1
+ffffffc00887046c:      	mov	w10, #0x40
+ffffffc008870470:      	ldrh	w11, [x19, #0x96]
+ffffffc008870474:      	ldr	x12, [x25, #0x438]
+ffffffc008870478:      	add	w11, w9, w11
+ffffffc00887047c:      	add	x9, x9, #0x1
+ffffffc008870480:      	sbfiz	x11, x11, #3, #32
+ffffffc008870484:      	cmp	x8, x9
+ffffffc008870488:      	ldr	x11, [x20, x11]
+ffffffc00887048c:      	str	x11, [x12, x10]
+ffffffc008870490:      	add	x10, x10, #0x28
+ffffffc008870494:      	b.ne	0xffffffc008870470 <devprop_gpiochip_set_names+0xd4>
+ffffffc008870498:      	mov	x0, x20
+ffffffc00887049c:      	bl	0xffffffc008417534 <kfree>
+ffffffc0088704a0:      	mov	w23, wzr
+ffffffc0088704a4:      	b	0xffffffc0088704ac <devprop_gpiochip_set_names+0x110>
+ffffffc0088704a8:      	mov	w23, #-0xc
+ffffffc0088704ac:      	mov	w0, w23
+ffffffc0088704b0:      	ldr	x25, [sp, #0x10]
+ffffffc0088704b4:      	ldp	x20, x19, [sp, #0x40]
+ffffffc0088704b8:      	ldp	x22, x21, [sp, #0x30]
+ffffffc0088704bc:      	ldp	x24, x23, [sp, #0x20]
+ffffffc0088704c0:      	ldp	x29, x30, [sp], #0x50
+ffffffc0088704c4:      	ldr	x30, [x18, #-0x8]!
+ffffffc0088704c8:      	hint	#29
+ffffffc0088704cc:      	ret
+ffffffc0088704d0:      	adrp	x1, 0xffffffc009be3000 <gpiod_set_consumer_name+0x38>
+ffffffc0088704d4:      	mov	x0, x21
+ffffffc0088704d8:      	add	x1, x1, #0xb74
+ffffffc0088704dc:      	mov	w2, w22
+ffffffc0088704e0:      	bl	0xffffffc0089d5390 <_dev_warn>
+ffffffc0088704e4:      	b	0xffffffc0088704a0 <devprop_gpiochip_set_names+0x104>
+ffffffc0088704e8:      	adrp	x1, 0xffffffc009c03000 <gpiod_set_consumer_name+0xd0>
+ffffffc0088704ec:      	mov	w23, w0
+ffffffc0088704f0:      	add	x1, x1, #0xd50
+ffffffc0088704f4:      	mov	x0, x21
+ffffffc0088704f8:      	bl	0xffffffc0089d5390 <_dev_warn>
+ffffffc0088704fc:      	mov	x0, x20
+ffffffc008870500:      	bl	0xffffffc008417534 <kfree>
+ffffffc008870504:      	b	0xffffffc0088704ac <devprop_gpiochip_set_names+0x110>
+
+ffffffc008870508 <gpiochip_init_valid_mask>:
+ffffffc008870508:      	hint	#25
+ffffffc00887050c:      	str	x30, [x18], #0x8
+ffffffc008870510:      	stp	x29, x30, [sp, #-0x20]!
+ffffffc008870514:      	stp	x20, x19, [sp, #0x10]
+ffffffc008870518:      	mov	x29, sp
+ffffffc00887051c:      	ldr	x19, [x0, #0x80]
+ffffffc008870520:      	cbz	x19, 0xffffffc00887055c <gpiochip_init_valid_mask+0x54>
+ffffffc008870524:      	mov	x20, x0
+ffffffc008870528:      	mov	x0, #0x3b05
+ffffffc00887052c:      	movk	x0, #0xa603, lsl #16
+ffffffc008870530:      	adrp	x2, 0xffffffc00a6ea000 <devm_fwnode_gpiod_get_index+0x20>
+ffffffc008870534:      	movk	x0, #0x73fc, lsl #32
+ffffffc008870538:      	add	x2, x2, #0xa20
+ffffffc00887053c:      	movk	x0, #0xcb3b, lsl #48
+ffffffc008870540:      	mov	x1, x19
+ffffffc008870544:      	bl	0xffffffc00834053c <__cfi_slowpath_diag>
+ffffffc008870548:      	ldr	x1, [x20, #0x240]
+ffffffc00887054c:      	mov	x0, x20
+ffffffc008870550:      	ldrh	w2, [x20, #0x94]
+ffffffc008870554:      	blr	x19
+ffffffc008870558:      	b	0xffffffc008870560 <gpiochip_init_valid_mask+0x58>
+ffffffc00887055c:      	mov	w0, wzr
+ffffffc008870560:      	ldp	x20, x19, [sp, #0x10]
+ffffffc008870564:      	ldp	x29, x30, [sp], #0x20
+ffffffc008870568:      	ldr	x30, [x18, #-0x8]!
+ffffffc00887056c:      	hint	#29
+ffffffc008870570:      	ret
+
+ffffffc008870574 <machine_gpiochip_add>:
+ffffffc008870574:      	hint	#25
+ffffffc008870578:      	str	x30, [x18], #0x8
+ffffffc00887057c:      	stp	x29, x30, [sp, #-0x30]!
+ffffffc008870580:      	str	x21, [sp, #0x10]
+ffffffc008870584:      	mov	x29, sp
+ffffffc008870588:      	stp	x20, x19, [sp, #0x20]
+ffffffc00887058c:      	mov	x19, x0

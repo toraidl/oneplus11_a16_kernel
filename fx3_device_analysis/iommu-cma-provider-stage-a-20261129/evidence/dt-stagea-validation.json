@@ -1,0 +1,69 @@
+{
+  "base_diff_entries": 13,
+  "classified_overlay_plus1_entries": 398,
+  "effective_diff_entries": 411,
+  "logical_contract": {
+    "cma_alignment_mib": 4,
+    "cma_size_mib": 32,
+    "dma_dev": "qcom,iommu-dma",
+    "effective_smb5_phandle": "0x7ad",
+    "iio_channels": 14,
+    "no_dma_coherent": true,
+    "pcie_clock_gcc_index": 4,
+    "secondary_ssphy_disabled": true,
+    "ssphy_init_pairs": 144,
+    "ssphy_reg_entries": 13,
+    "tbu_widths": 10
+  },
+  "negative_fixtures": [
+    {
+      "errors": [
+        "pcie clock not gcc4"
+      ],
+      "expected_failure": "pcie clock",
+      "fixture": "negative-old-clock3",
+      "rejected": true
+    },
+    {
+      "errors": [
+        "memory-region target not linux,cma"
+      ],
+      "expected_failure": "memory-region",
+      "fixture": "negative-wrong-memory-region",
+      "rejected": true
+    },
+    {
+      "errors": [
+        "dma coherent or new reg"
+      ],
+      "expected_failure": "dma coherent",
+      "fixture": "negative-dma-coherent",
+      "rejected": true
+    },
+    {
+      "errors": [
+        "cma shape"
+      ],
+      "expected_failure": "cma shape",
+      "fixture": "negative-missing-cma-default",
+      "rejected": true
+    },
+    {
+      "errors": [
+        "iio provider fixedpoint"
+      ],
+      "expected_failure": "iio provider fixedpoint",
+      "fixture": "negative-old-iio-phandle",
+      "rejected": true
+    }
+  ],
+  "pins": {
+    "after-base.dtb": "712f5f1e832b36b7c69c485deec35020d06d704e89106230b2f7935ac12420e0",
+    "after-effective.dtb": "6fa540c7c0e2109ae1de99e70b4bd472b6c73a1188efe2f8ca178595a4942f23",
+    "before-base.dtb": "2800295f7065db99cca0e1f5daa044bdaab60b0fc126105b3987c6040111381f",
+    "stock-dtbo-entry-0": "568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6"
+  },
+  "remerged_effective_sha256": "6fa540c7c0e2109ae1de99e70b4bd472b6c73a1188efe2f8ca178595a4942f23",
+  "result": "PASS",
+  "unexpected_effective_entries": []
+}

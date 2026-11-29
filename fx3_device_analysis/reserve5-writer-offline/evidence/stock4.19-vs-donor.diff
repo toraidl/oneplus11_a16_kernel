@@ -1,0 +1,381 @@
+--- stock4.19-oplus_kmsg_wb.c
++++ donor5.15-oplus_kmsg_wb.c
+@@ -20,10 +20,14 @@
+ #include <linux/kmsg_dump.h>
+ #include <linux/mount.h>
+ #include <linux/kdev_t.h>
+-#include <linux/uio.h>
++#include <linux/version.h>
++#if LINUX_VERSION_CODE > KERNEL_VERSION(6, 1, 0)
+ #include <soc/oplus/system/boot_mode.h>
+ #include <soc/oplus/system/oplus_project.h>
+-#include <linux/version.h>
++#else
++#include <soc/oplus/boot/boot_mode.h>
++#include <soc/oplus/boot/oplus_project.h>
++#endif
+ 
+ #define oprkl_info_print(fmt,arg...) \
+ pr_err("[op_kernel_log] "fmt, ##arg)
+@@ -51,18 +55,28 @@
+ #define NORAML_BOOT_WAIT_SS_TIME   50  // wait system server start time again, 50s+180s < 240s
+ #define ABNORAML_BOOT_WAIT_SS_TIME 120 // wait system server start time again for abnormal boot
+ 
++
++#if LINUX_VERSION_CODE > KERNEL_VERSION(5, 15, 0)
++static int blkdev_fsync(struct file *filp, loff_t start, loff_t end, int datasync);
++#endif
++
+ static struct task_struct *tsk;
+-const char LOG_THREAD_MAGIC[] = "PHOENIX2.0";
++const char* LOG_THREAD_MAGIC       = "PHOENIX2.0";
+ const char phoenix2_feedback_magic = 'x';
+ const char phoenix2_monitor_magic  = 'y';
+-const struct file_operations f_op = {.fsync = blkdev_fsync};
+-
++const struct file_operations f_op  = {.fsync = blkdev_fsync};
++
++#if LINUX_VERSION_CODE > KERNEL_VERSION(5, 15, 0)
++static struct kmsg_dump_iter wb_kmsg_dumper;
++#else
++static struct kmsg_dumper    wb_kmsg_dumper;
++#endif
+ static signed long long wb_start_offset = KERNEL_HEAD_OFFSET;
+ static int write_block_cnt   = 0;
+ static int line_count        = 0;
+ static int total_write_times = 0;
+ static int wait_system_server_start_time = NORAML_BOOT_WAIT_SS_TIME;
+-
++static int is_timeout = 0;
+ 
+ struct kernel_log_thread_header
+ {
+@@ -84,12 +98,37 @@
+ 	char is_monitoring;   // ==1,is normal mode need monitor
+ 	char is_needfeedback; // ==1, need upload to DCS
+ 	uint64_t no_bootcount;
++        uint64_t retry_bootcount;
+ };
+ 
++#if LINUX_VERSION_CODE > KERNEL_VERSION(5, 15, 0)
++static int blkdev_fsync(struct file *filp, loff_t start, loff_t end,
++		int datasync)
++{
++	struct inode *bd_inode = filp->f_mapping->host;
++	struct block_device *bdev = I_BDEV(bd_inode);
++	int error;
++
++	error = file_write_and_wait_range(filp, start, end);
++	if (error)
++		return error;
++
++	/*
++	 * There is no need to serialise calls to blkdev_issue_flush with
++	 * i_mutex and doing so causes performance issues with concurrent
++	 * O_SYNC writers to a block device.
++	 */
++	error = blkdev_issue_flush(bdev);
++	if (error == -EOPNOTSUPP)
++		error = 0;
++
++	return error;
++}
++#endif
++
+ int wb_kernel_log(struct block_device *bdev, char *buf, char *line_buf)
+ {
+ 	struct file dev_map_file;
+-	struct kmsg_dumper kmsg_dumper;
+ 	struct kvec iov;
+ 	struct iov_iter iter;
+ 	struct kiocb kiocb;
+@@ -102,7 +141,7 @@
+ 	size_t len = 0;
+ 	int ret = 0;
+ 	int old_block_cnt = 0;
+-	int boot_res = 1;       // 0: init success 1: fail
++	int boot_res = 0;       // 0: init success 1: fail
+ 
+ 	memset(&dev_map_file, 0, sizeof(struct file));
+ 	dev_map_file.f_mapping = bdev->bd_inode->i_mapping;
+@@ -112,14 +151,16 @@
+ 	init_sync_kiocb(&kiocb, &dev_map_file);
+ 	kiocb.ki_pos = wb_start_offset; //start wb offset
+ 
+-	memset(&kmsg_dumper, 0, sizeof(struct kmsg_dumper));
+-	kmsg_dumper.active = true;
++	#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 15, 0)
++	wb_kmsg_dumper.active = true;
++	#endif
+ 	memset(buf, 0, WB_BLOCK_SIZE);
+ 	oprkl_info_print("Start write back log\n");
+ 
+ 	while (loop_cnt < MAX_STOP_CNT)  // 180S timeout
+ 	{
+-		while (kmsg_dump_get_line(&kmsg_dumper, true, line_buf, BUF_SIZE_OF_LINE, &len))
++		is_timeout = 0;
++		while (kmsg_dump_get_line(&wb_kmsg_dumper, true, line_buf, BUF_SIZE_OF_LINE, &len))
+ 		{
+ 			if(((temp_size + len) >= WB_BLOCK_SIZE)) {
+ 				isfull = true;
+@@ -128,14 +169,15 @@
+ 				total_write_times++; // count real write back times
+ 				iov.iov_base = (void *)buf;
+ 				iov.iov_len = temp_size;
+-				#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0))
+-				iov_iter_kvec(&iter, WRITE | ITER_KVEC, &iov, 0, temp_size);
+-				#else
+ 				iov_iter_kvec(&iter, WRITE, &iov, 0, temp_size);
+-				#endif
++
+ 				ret = generic_write_checks(&kiocb, &iter);
+ 				if (likely(ret > 0))
++                                        #if LINUX_VERSION_CODE > KERNEL_VERSION(6, 1, 0)
++					ret = generic_perform_write(&kiocb, &iter);
++                                        #else
+ 					ret = generic_perform_write(&dev_map_file, &iter, kiocb.ki_pos);
++                                        #endif
+ 				else {
+ 					oprkl_err_print("generic_write_checks failed\n");
+ 					return 1;
+@@ -166,7 +208,7 @@
+ 				if (phx_is_system_server_init_start()) {
+ 					oprkl_info_print("system_server init ready, stop record\n");
+ 					//it mean kernel ~ native boot complete
+-					boot_res = 0;
++					boot_res = 1;
+ 					goto FINISH;
+ 				}
+ 			}
+@@ -184,6 +226,7 @@
+ 		msleep_interruptible(PER_LOOP_MSEC); // update once per 0.5 sec
+ 		isforcewb = true;
+ 	}
++	is_timeout = 1;
+ 	oprkl_info_print("system_server init not ready before timeout\n");
+ 
+ FINISH:
+@@ -197,7 +240,7 @@
+ 
+ 	while (loop_cnt < MAX_FINISH_CNT)
+ 	{
+-		while (kmsg_dump_get_line(&kmsg_dumper, true, line_buf, BUF_SIZE_OF_LINE, &len))
++		while (kmsg_dump_get_line(&wb_kmsg_dumper, true, line_buf, BUF_SIZE_OF_LINE, &len))
+ 		{
+ 			if(((temp_size + len) >= WB_BLOCK_SIZE)) {
+ 				isfull = true;
+@@ -207,11 +250,7 @@
+ 				total_write_times++;
+ 				iov.iov_base = (void *)buf;
+ 				iov.iov_len = temp_size;
+-				#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0))
+-				iov_iter_kvec(&iter, WRITE | ITER_KVEC, &iov, 0, temp_size);
+-				#else
+ 				iov_iter_kvec(&iter, WRITE, &iov, 0, temp_size);
+-				#endif
+ 
+ 				ret = generic_write_checks(&kiocb, &iter);
+ 				if (unlikely(ret <= 0)) {
+@@ -219,7 +258,11 @@
+ 					return 1;
+ 				}
+ 
++                                #if LINUX_VERSION_CODE > KERNEL_VERSION(6, 1, 0)
++				ret = generic_perform_write(&kiocb, &iter);
++                                #else
+ 				ret = generic_perform_write(&dev_map_file, &iter, kiocb.ki_pos);
++                                #endif
+ 				if (unlikely(ret <= 0)) {
+ 					oprkl_err_print("generic_perform_write failed\n");
+ 					return 1;
+@@ -269,9 +312,10 @@
+ 
+ EXIT:
+ 	oprkl_info_print("Finish! Stop record line_count: %d write_block_cnt: %d, total_write_times: %d\n", line_count, write_block_cnt, total_write_times);
+-	filp_close(&dev_map_file, NULL);
++//	filp_close(&dev_map_file, NULL);
+ 	return boot_res;
+ }
++
+ 
+ int read_header(struct block_device *bdev, void *head, int len, int pos) {
+ 	struct file dev_map_file;
+@@ -290,15 +334,11 @@
+ 	kiocb.ki_pos = pos; //start header offset
+ 	iov.iov_base = head;
+ 	iov.iov_len = len;
+-#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0))
+-	iov_iter_kvec(&iter, READ | ITER_KVEC, &iov, 1, len);
+-#else
+ 	iov_iter_kvec(&iter, READ, &iov, 1, len);
+-#endif
+ 
+ 	read_size = generic_file_read_iter(&kiocb, &iter);
+ 	oprkl_info_print("read_header read_size %d\n", read_size);
+-	filp_close(&dev_map_file, NULL);
++//	filp_close(&dev_map_file, NULL);
+ 
+ 	if (read_size <= 0) {
+ 		oprkl_err_print("read header failed\n");
+@@ -324,26 +364,26 @@
+ 	kiocb.ki_pos = pos; //start header offset
+ 	iov.iov_base = head;
+ 	iov.iov_len = len;
+-#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0))
+-	iov_iter_kvec(&iter, WRITE | ITER_KVEC, &iov, 1, len);
+-#else
+ 	iov_iter_kvec(&iter, WRITE, &iov, 1, len);
+-#endif
+ 
+ 	ret = generic_write_checks(&kiocb, &iter);
+ 	if (ret > 0)
++                #if LINUX_VERSION_CODE > KERNEL_VERSION(6, 1, 0)
++		ret = generic_perform_write(&kiocb, &iter);
++                #else
+ 		ret = generic_perform_write(&dev_map_file, &iter, kiocb.ki_pos);
++                #endif
+ 	if (ret > 0) {
+ 		dev_map_file.f_op = &f_op;
+ 		kiocb.ki_pos += ret;
+ 		ret = generic_write_sync(&kiocb, ret);
+ 		if (ret < 0) {
+-			filp_close(&dev_map_file, NULL);
++//			filp_close(&dev_map_file, NULL);
+ 			oprkl_err_print("Write sync failed\n");
+ 			return 1;
+ 		}
+ 	}
+-	filp_close(&dev_map_file, NULL);
++//	filp_close(&dev_map_file, NULL);
+ 	return 0;
+ }
+ 
+@@ -356,15 +396,12 @@
+ 	while(retry_wait_for_device--) {
+ 		dev = name_to_dev_t("PARTLABEL=oplusreserve5");
+ 		if(dev != 0) {
+-			bdev = blkdev_get_by_dev(dev, FMODE_READ | FMODE_WRITE, NULL);
+-			oprkl_err_print("success to get dev block\n");
+-			return bdev;
+-		}
+-		dev = name_to_dev_t("PARTLABEL=opporeserve5");
+-		if(dev != 0) {
+-			bdev = blkdev_get_by_dev(dev, FMODE_READ | FMODE_WRITE,NULL);
+-			oprkl_err_print("success to get dev block\n");
+-			return bdev;
++			bdev = blkdev_get_by_dev(dev, FMODE_READ | FMODE_WRITE | FMODE_EXCL, THIS_MODULE);
++            if (!IS_ERR(bdev))
++            {
++                oprkl_err_print("success to get dev block\n");
++                return bdev;
++            }
+ 		}
+ 		oprkl_info_print("Failed to get dev block, retry %d\n", retry_wait_for_device);
+ 		msleep_interruptible(WAITING_FOR_GET_DEVICE);
+@@ -388,7 +425,7 @@
+ 		return 0;
+ 	}
+ 
+-	return phx_get_normal_mode();
++	return phx_is_normal_mode();
+ }
+ 
+ int init_header(struct block_device *bdev, struct kernel_log_thread_header *head)
+@@ -407,10 +444,9 @@
+ 		if (head->is_monitoring == phoenix2_monitor_magic) {
+ 			oprkl_err_print("Last boot, not complete need feedback\n");
+ 			head->is_needfeedback = phoenix2_feedback_magic;
+-			head->nobootcount = head->last_bootcount;
+ 			head->is_monitoring = 0;
+-			head->last_bootcount = 0;
+-		}
++		}
++		head->nobootcount = head->last_bootcount;
+ 		head->bootcount++;
+ 	} else {
+ 		oprkl_info_print("No match ,The boot is first boot, need init\n");
+@@ -419,7 +455,7 @@
+ 	}
+ 	if (is_need_monitored()) {
+ 		oprkl_info_print("The boot is normal boot, need monitor\n");
+-		head->is_monitoring = phoenix2_monitor_magic;
++		head->is_monitoring = 0;
+ 		head->last_bootcount = head->bootcount;
+ 	}
+ 	ret = write_header(bdev, head, sizeof(struct kernel_log_thread_header), KERNEL_HEAD_OFFSET);
+@@ -427,7 +463,7 @@
+ 	return ret;
+ }
+ 
+-int clear_monitor_header_flag(struct block_device *bdev, struct kernel_log_thread_header *head)
++int set_monitor_header_flag(struct block_device *bdev, struct kernel_log_thread_header *head)
+ {
+ 	int ret = 0;
+ 
+@@ -437,14 +473,15 @@
+ 		oprkl_info_print("Record completed, But read header fail\n");
+ 		return ret;
+ 	}
+-	head->is_monitoring = 0;
+-	head->last_bootcount = 0;
++	head->is_monitoring = phoenix2_monitor_magic;
++	head->last_bootcount = head->bootcount;
++	oprkl_info_print("monitor flag: %d\n", head->is_monitoring );
+ 	ret = write_header(bdev, head, sizeof(struct kernel_log_thread_header), KERNEL_HEAD_OFFSET);
+ 	if (ret) {
+ 		oprkl_info_print("Record completed, But write header fail\n");
+ 		return ret;
+ 	}
+-	oprkl_info_print("Record completed, clear monitor flag\n");
++	oprkl_info_print("Record completed, set monitor flag\n");
+ 	return 0;
+ }
+ 
+@@ -484,31 +521,25 @@
+ 		oprkl_err_print("read uefi_log_thread_header failed\n");
+ 		goto EXIT;
+ 	}
+-	oprkl_info_print("Now kernel boot count %d and uefi boot count %d, is_monitoring %d, log number:[%d / 8]\n", kernel_head.bootcount, uefi_head.bootcount, kernel_head.is_monitoring, kernel_head.bootcount % MAX_LOG_NUM);
++	oprkl_info_print("Now kernel boot count %llu and uefi boot count %llu, is_monitoring %d, log number:[%llu / 8]\n", kernel_head.bootcount, uefi_head.bootcount, kernel_head.is_monitoring, kernel_head.bootcount % MAX_LOG_NUM);
+ 	wb_start_offset += (HEADER_BLOCK + (kernel_head.bootcount % MAX_LOG_NUM) * PER_LOG_BLOCKS) * WB_BLOCK_SIZE;
+ 	oprkl_info_print("Write back start offset %llu\n", wb_start_offset);
+ 
+ 	ret = wb_kernel_log(bdev, data_buf, line_buf);
+-	if (!ret && phx_is_system_server_init_start())
+-	{
+-		if (clear_monitor_header_flag(bdev, &kernel_head))
+-		{
+-			oprkl_err_print("clear_monitor_header_flag failed\n");
+-		}
+-	}
+-	else
++
++	if (!ret)
+ 	{
+ 		/* give abnormal boot another timeslice */
+-		if (phx_is_long_time()) {
++		if (!phx_is_boot_from_normal()) {
+ 			wait_system_server_start_time = ABNORAML_BOOT_WAIT_SS_TIME;
+ 		}
+ 		oprkl_info_print("wait again system server start time : %d\n", wait_system_server_start_time);
+ 		schedule_timeout_interruptible(wait_system_server_start_time * HZ);
+-		if (phx_is_system_server_init_start())
++		if ( (is_need_monitored()) && !phx_is_system_server_init_start() && is_timeout)
+ 		{
+-			if (clear_monitor_header_flag(bdev, &kernel_head))
++			if (set_monitor_header_flag(bdev, &kernel_head))
+ 			{
+-				oprkl_err_print("clear_monitor_header_flag failed\n");
++				oprkl_err_print("set_monitor_header_flag failed\n");
+ 			}
+ 		}
+ 	}
+@@ -527,7 +558,7 @@
+ 	}
+ 
+ 	if (bdev) {
+-		blkdev_put(bdev, FMODE_READ | FMODE_WRITE);
++		blkdev_put(bdev, FMODE_READ | FMODE_WRITE | FMODE_EXCL);
+ 		bdev = NULL;
+ 		oprkl_info_print("Put device\n");
+ 	}

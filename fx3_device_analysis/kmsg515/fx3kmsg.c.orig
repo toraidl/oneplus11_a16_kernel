@@ -1,0 +1,41 @@
+/* fx3kmsg - dump kernel log buffer to fixed DDR 0xB0800000 for kexec exfil.
+ * load right before kexec jump in stage1 initramfs. writes header+text. */
+#include <linux/module.h>
+#include <linux/kernel.h>
+#include <linux/io.h>
+#include <linux/kmsg_dump.h>
+#include <linux/slab.h>
+#define DUMP_PHYS 0xB0000000UL
+#define DUMP_SIZE (2*1024*1024)
+static int __init fx3kmsg_init(void){
+	void __iomem *base;
+	char *buf;
+	size_t len=0,total=0;
+	base=memremap(DUMP_PHYS,DUMP_SIZE,MEMREMAP_WB);
+	if(!base){printk(KERN_ERR "fx3kmsg: memremap fail\n");return -ENOMEM;}
+	buf=kmalloc(65536,GFP_KERNEL);
+	if(!buf){memunmap(base);return -ENOMEM;}
+	memcpy_toio(base,"FX3KMSG1\0",9);
+	{
+		struct kmsg_dump_iter iter;
+		kmsg_dump_rewind(&iter);
+		while(kmsg_dump_get_line(&iter,true,buf,65536,&len)&&total+len+16<DUMP_SIZE){
+			memcpy_toio(base+16+total,buf,len);
+			total+=len;
+			if(total>=DUMP_SIZE-70000)break;
+		}
+	}
+	/* write total length at offset 8 */
+	{
+		u32 t=(u32)total;
+		memcpy_toio(base+8,&t,4);
+	}
+	printk(KERN_INFO "fx3kmsg: dumped %zu bytes\n",total);
+	kfree(buf);
+	memunmap(base);
+	return 0;
+}
+static void __exit fx3kmsg_exit(void){}
+module_init(fx3kmsg_init);
+module_exit(fx3kmsg_exit);
+MODULE_LICENSE("GPL");

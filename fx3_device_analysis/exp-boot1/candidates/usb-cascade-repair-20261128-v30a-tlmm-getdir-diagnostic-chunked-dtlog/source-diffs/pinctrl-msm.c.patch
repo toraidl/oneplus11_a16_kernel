@@ -1,0 +1,230 @@
+--- original/pinctrl-msm.c
++++ diagnostic/pinctrl-msm.c
+@@ -92,9 +92,55 @@
+ 	struct msm_gpio_regs *gpio_regs;
+ 	struct msm_tile *msm_tile_regs;
+ 	bool hibernation;
++	bool fx3_diag_gpio_direction_scan;
+ };
+ 
+ static struct msm_pinctrl *msm_pinctrl_data;
++
++/* Diagnostic-only: -1 scans all lines, -2 skips all reads, >=0 skips one line. */
++static int fx3_diag_skip_direction = -1;
++module_param_named(fx3_diag_skip_direction, fx3_diag_skip_direction, int, 0444);
++MODULE_PARM_DESC(fx3_diag_skip_direction, "FX3 diagnostic GPIO direction read suppression");
++static bool fx3_diag_trace_direction;
++module_param_named(fx3_diag_trace_direction, fx3_diag_trace_direction, bool, 0444);
++MODULE_PARM_DESC(fx3_diag_trace_direction, "FX3 diagnostic GPIO direction trace");
++
++/* Keep each raw DT record well below printk's /dev/kmsg record limit. */
++static void fx3_diag_dump_runtime_property(struct device *dev, const char *name)
++{
++	static const char hex[] = "0123456789abcdef";
++	const u8 *data;
++	int len = 0, offset, shown, chunk, i;
++	char encoded[65];
++
++	data = of_get_property(dev->of_node, name, &len);
++	if (!data) {
++		dev_info(dev, "FX3TLMM: stage=runtime_dt_property name=%s state=absent\n", name);
++		return;
++	}
++	if (!len) {
++		dev_info(dev, "FX3TLMM: stage=runtime_dt_property name=%s state=empty\n", name);
++		return;
++	}
++
++	shown = len > 1024 ? 1024 : len;
++	offset = 0;
++	while (offset < shown) {
++		chunk = shown - offset;
++		if (chunk > 32)
++			chunk = 32;
++		for (i = 0; i < chunk; i++) {
++			encoded[i * 2] = hex[data[offset + i] >> 4];
++			encoded[i * 2 + 1] = hex[data[offset + i] & 0xf];
++		}
++		encoded[chunk * 2] = '\0';
++		dev_info(dev, "FX3TLMM: stage=runtime_dt_property name=%s total_len=%d offset=%d hex=%s%s\n",
++			 name, len, offset, encoded,
++			 offset + chunk == shown && shown < len ? " truncated=1" : "");
++		offset += chunk;
++	}
++}
++
+ 
+ #define EGPIO_PRESENT			11
+ #define EGPIO_ENABLE			12
+@@ -654,13 +700,36 @@
+ 	struct msm_pinctrl *pctrl = gpiochip_get_data(chip);
+ 	const struct msm_pingroup *g;
+ 	u32 val;
++	int direction;
+ 
+ 	g = &pctrl->soc->groups[offset];
+ 
++	if (pctrl->fx3_diag_gpio_direction_scan && fx3_diag_trace_direction)
++		dev_info(pctrl->dev,
++			 "FX3TLMM: stage=get_direction_before gpio=%u name=%s tile=%u ctl=0x%x phys=0x%x oe_bit=%u\n",
++			 offset, g->name, g->tile, g->ctl_reg,
++			 pctrl->phys_base[g->tile] + g->ctl_reg, g->oe_bit);
++
++	if (pctrl->fx3_diag_gpio_direction_scan &&
++	    (fx3_diag_skip_direction == -2 ||
++	     fx3_diag_skip_direction == (int)offset)) {
++		if (fx3_diag_trace_direction)
++			dev_info(pctrl->dev,
++				 "FX3TLMM: stage=get_direction_skipped gpio=%u name=%s assumed=in\n",
++				 offset, g->name);
++		return GPIO_LINE_DIRECTION_IN;
++	}
++
+ 	val = msm_readl_ctl(pctrl, g);
+-
+-	return val & BIT(g->oe_bit) ? GPIO_LINE_DIRECTION_OUT :
+-				      GPIO_LINE_DIRECTION_IN;
++	direction = val & BIT(g->oe_bit) ? GPIO_LINE_DIRECTION_OUT :
++						GPIO_LINE_DIRECTION_IN;
++	if (pctrl->fx3_diag_gpio_direction_scan && fx3_diag_trace_direction)
++		dev_info(pctrl->dev,
++			 "FX3TLMM: stage=get_direction_after gpio=%u name=%s ctl_value=0x%08x direction=%s\n",
++			 offset, g->name, val,
++			 direction == GPIO_LINE_DIRECTION_OUT ? "out" : "in");
++
++	return direction;
+ }
+ 
+ static int msm_gpio_get(struct gpio_chip *chip, unsigned offset)
+@@ -1600,6 +1669,15 @@
+ 	struct device_node *np;
+ 	bool skip;
+ 
++	dev_info(pctrl->dev,
++		 "FX3TLMM: stage=gpio_init_enter ngpio=%u ngroups=%u static_reserved=%u qcom_reserved_cells=%d gpio_reserved_range_cells=%d gpio_ranges=%u gpios_prop_count=%d skip_direction=%d\n",
++		 ngpio, pctrl->soc->ngroups, !!pctrl->soc->reserved_gpios,
++		 of_property_count_u32_elems(pctrl->dev->of_node, "qcom,gpios-reserved"),
++		 of_property_count_u32_elems(pctrl->dev->of_node, "gpio-reserved-ranges"),
++		 of_property_read_bool(pctrl->dev->of_node, "gpio-ranges"),
++		 device_property_count_u16(pctrl->dev, "gpios"),
++		 fx3_diag_skip_direction);
++
+ 	if (WARN_ON(ngpio > MAX_NR_GPIO))
+ 		return -EINVAL;
+ 
+@@ -1665,7 +1743,16 @@
+ 	girq->parents[0] = pctrl->irq;
+ 	girq->init_valid_mask = msm_gpio_irq_init_valid_mask;
+ 
++	dev_info(pctrl->dev,
++		 "FX3TLMM: stage=gpiochip_add_enter ngpio=%u has_valid_mask=%u skip_direction=%d\n",
++		 chip->ngpio, !!chip->valid_mask, fx3_diag_skip_direction);
++	pctrl->fx3_diag_gpio_direction_scan = true;
+ 	ret = gpiochip_add_data(&pctrl->chip, pctrl);
++	pctrl->fx3_diag_gpio_direction_scan = false;
++	dev_info(pctrl->dev,
++		 "FX3TLMM: stage=gpiochip_add_return rc=%d has_valid_mask=%u gpio180_valid=%u\n",
++		 ret, !!chip->valid_mask,
++		 chip->ngpio > 180 && (!chip->valid_mask || test_bit(180, chip->valid_mask)));
+ 	if (ret) {
+ 		dev_err(pctrl->dev, "Failed register gpiochip\n");
+ 		return ret;
+@@ -1682,15 +1769,20 @@
+ 	 * utilize ACPI the driver has to call gpiochip_add_pin_range().
+ 	 */
+ 	if (!of_property_read_bool(pctrl->dev->of_node, "gpio-ranges")) {
++		dev_info(pctrl->dev, "FX3TLMM: stage=manual_pin_range_enter ngpio=%u\n", chip->ngpio);
+ 		ret = gpiochip_add_pin_range(&pctrl->chip,
+ 			dev_name(pctrl->dev), 0, 0, chip->ngpio);
++		dev_info(pctrl->dev, "FX3TLMM: stage=manual_pin_range_return rc=%d\n", ret);
+ 		if (ret) {
+ 			dev_err(pctrl->dev, "Failed to add pin range\n");
+ 			gpiochip_remove(&pctrl->chip);
+ 			return ret;
+ 		}
+-	}
+-
++	} else {
++		dev_info(pctrl->dev, "FX3TLMM: stage=dt_gpio_ranges_present\n");
++	}
++
++	dev_info(pctrl->dev, "FX3TLMM: stage=gpio_init_return rc=0\n");
+ 	return 0;
+ }
+ 
+@@ -2082,6 +2174,17 @@
+ 	pctrl->intr_target_use_scm = of_device_is_compatible(
+ 					pctrl->dev->of_node,
+ 					"qcom,ipq8064-pinctrl");
++	dev_info(&pdev->dev,
++		 "FX3TLMM: stage=probe_enter ngpios=%u ngroups=%u skip_direction=%d trace=%u\n",
++		 soc_data->ngpios, soc_data->ngroups, fx3_diag_skip_direction,
++		 fx3_diag_trace_direction);
++	fx3_diag_dump_runtime_property(&pdev->dev, "ngpios");
++	fx3_diag_dump_runtime_property(&pdev->dev, "qcom,gpios-reserved");
++	fx3_diag_dump_runtime_property(&pdev->dev, "gpio-reserved-ranges");
++	fx3_diag_dump_runtime_property(&pdev->dev, "gpio-ranges");
++	fx3_diag_dump_runtime_property(&pdev->dev, "gpios");
++	fx3_diag_dump_runtime_property(&pdev->dev, "interrupts");
++	fx3_diag_dump_runtime_property(&pdev->dev, "wakeup-parent");
+ 
+ 	raw_spin_lock_init(&pctrl->lock);
+ 
+@@ -2105,9 +2208,12 @@
+ 		pctrl->phys_base[0] = res->start;
+ 	}
+ 
++	dev_info(&pdev->dev, "FX3TLMM: stage=pm_reset_setup_enter\n");
+ 	msm_pinctrl_setup_pm_reset(pctrl);
++	dev_info(&pdev->dev, "FX3TLMM: stage=pm_reset_setup_return\n");
+ 
+ 	pctrl->irq = platform_get_irq(pdev, 0);
++	dev_info(&pdev->dev, "FX3TLMM: stage=parent_irq_lookup irq=%d\n", pctrl->irq);
+ 	if (pctrl->irq < 0)
+ 		return pctrl->irq;
+ 
+@@ -2121,17 +2227,22 @@
+ 	pctrl->desc.num_custom_params = ARRAY_SIZE(msm_gpio_bindings);
+ 	pctrl->desc.custom_params = msm_gpio_bindings;
+ 
++	dev_info(&pdev->dev, "FX3TLMM: stage=pinctrl_register_enter npins=%u\n", pctrl->desc.npins);
+ 	pctrl->pctrl = devm_pinctrl_register(&pdev->dev, &pctrl->desc, pctrl);
+ 	if (IS_ERR(pctrl->pctrl)) {
+ 		dev_err(&pdev->dev, "Couldn't register pinctrl driver\n");
+ 		return PTR_ERR(pctrl->pctrl);
+ 	}
+-
++	dev_info(&pdev->dev, "FX3TLMM: stage=pinctrl_register_return ok=1\n");
++
++	dev_info(&pdev->dev, "FX3TLMM: stage=msm_gpio_init_call\n");
+ 	ret = msm_gpio_init(pctrl);
++	dev_info(&pdev->dev, "FX3TLMM: stage=msm_gpio_init_return rc=%d\n", ret);
+ 	if (ret)
+ 		return ret;
+ 
+ 	num_irq = platform_irq_count(pdev);
++	dev_info(&pdev->dev, "FX3TLMM: stage=platform_irq_count count=%d\n", num_irq);
+ 
+ 	for (i = 1; i < num_irq; i++) {
+ 		struct msm_dir_conn *dc = &soc_data->dir_conn[i];
+@@ -2143,15 +2254,20 @@
+ 		pctrl->n_dir_conns++;
+ 	}
+ 
++	dev_info(&pdev->dev, "FX3TLMM: stage=dir_conn_setup_enter n=%d\n", pctrl->n_dir_conns);
+ 	msm_gpio_setup_dir_connects(pctrl);
++	dev_info(&pdev->dev, "FX3TLMM: stage=dir_conn_setup_return\n");
+ 
+ 	platform_set_drvdata(pdev, pctrl);
+ 
+ 	register_syscore_ops(&msm_pinctrl_pm_ops);
++	dev_info(&pdev->dev, "FX3TLMM: stage=syscore_ops_registered\n");
+ 	ret = register_pm_notifier(&pinctrl_notif_block);
++	dev_info(&pdev->dev, "FX3TLMM: stage=pm_notifier_register rc=%d\n", ret);
+ 	if (ret)
+ 		return ret;
+ 
++	dev_info(&pdev->dev, "FX3TLMM: stage=probe_return rc=0\n");
+ 	dev_dbg(&pdev->dev, "Probed Qualcomm pinctrl driver\n");
+ 
+ 	return 0;

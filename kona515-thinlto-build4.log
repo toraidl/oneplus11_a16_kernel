@@ -1,0 +1,502 @@
+Add: bsp_inject_test.config not added, OPLUS_FEATURE_BSP_DRV_INJECT_TEST:
+========================================================
+ Setting up for build
++ cd common
++ make LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common -j4 gki_defconfig
+make[1]: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common'
+  GEN     Makefile
+#
+# configuration written to .config
+#
+make[1]: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common'
++ set +x
+========================================================
+ Running pre-make command(s):
++ eval check_defconfig
+++ check_defconfig
+++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common
+++ make LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common savedefconfig
+  GEN     Makefile
+++ '[' arm64 = x86_64 -o arm64 = i386 ']'
+++ RES=0
+++ [[ -f common/arch/arm64/configs/gki_defconfig ]]
+++ diff -u common/arch/arm64/configs/gki_defconfig /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common/defconfig
+++ '[' 0 -ne 0 ']'
+++ return 0
++ set +x
+========================================================
+ Modifying LTO mode to 'thin'
++ '[' thin = none ']'
++ '[' thin = thin ']'
++ common/scripts/config --file /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common/.config -e LTO_CLANG -d LTO_NONE -e LTO_CLANG_THIN -d LTO_CLANG_FULL -e THINLTO
++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common
++ make LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common -j4 olddefconfig
+  GEN     Makefile
+#
+# configuration written to .config
+#
++ set +x
++ PGO_MKFLAGS=()
++ '[' common = common ']'
++ '[' '' -eq 1 ']'
+./build/build.sh: line 774: [: : integer expected
++ '[' '' -eq 2 ']'
+./build/build.sh: line 781: [: : integer expected
++ echo ' kpgo disabled'
+ kpgo disabled
++ common/scripts/config --file /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common/.config -d ARCH_SUPPORTS_PGO_CLANG -d PGO_CLANG
++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common
++ make 'LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc' O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common -j4 olddefconfig
+  GEN     Makefile
+#
+# configuration written to .config
+#
++ echo 'pgo mkflags: '
+pgo mkflags: 
++ set +x
+========================================================
+ Copying abi definition to /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/abi.xml
+~/kernel_build/oneplus11_a16/kernel_platform/common ~/kernel_build/oneplus11_a16/kernel_platform
+~/kernel_build/oneplus11_a16/kernel_platform
+========================================================
+Generating ABI symbol list definition in /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/abi_symbollist
+Generating ABI symbol report /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist/abi_symbollist.report
+~/kernel_build/oneplus11_a16/kernel_platform/common ~/kernel_build/oneplus11_a16/kernel_platform
+  GEN     Makefile
+#
+# configuration written to .config
+#
+~/kernel_build/oneplus11_a16/kernel_platform
+========================================================
+ Building kernel
++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common
++ make O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc -j4 Image modules Image.lz4 Image.gz
+  SYNC    include/config/auto.conf.cmd
+  GEN     Makefile
+  GEN     Makefile
+  DESCEND bpf/resolve_btfids
+  CALL    /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/scripts/atomic/check-atomics.sh
+  CALL    /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/scripts/checksyscalls.sh
+  CHK     include/generated/compile.h
+  CHK     kernel/kheaders_data.tar.xz
+  CHK     include/generated/autoksyms.h
++ set +x
+========================================================
+ Checking the list of modules:
+========================================================
+ Comparing the KMI and the symbol lists:
++ gki_modules_list=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/android/gki_system_dlkm_modules
+++ sed 's/\.ko$//' /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/android/gki_system_dlkm_modules
+++ tr '\n' ' '
++ KMI_STRICT_MODE_OBJECTS='vmlinux drivers/block/zram/zram mm/zsmalloc '
++ /home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/abi/compare_to_symbol_list /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common/Module.symvers /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/common/abi_symbollist.raw
++ set +x
+========================================================
+ Installing kernel modules into staging directory
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/staging/lib/modules/5.15.197-android13-8-o-g5f6c469e916c/kernel/drivers/block/zram/zram.ko
+  INSTALL /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/staging/lib/modules/5.15.197-android13-8-o-g5f6c469e916c/kernel/mm/zsmalloc.ko
+  SIGN    /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/staging/lib/modules/5.15.197-android13-8-o-g5f6c469e916c/kernel/drivers/block/zram/zram.ko
+  SIGN    /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/staging/lib/modules/5.15.197-android13-8-o-g5f6c469e916c/kernel/mm/zsmalloc.ko
+  DEPMOD  /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/staging/lib/modules/5.15.197-android13-8-o-g5f6c469e916c
+========================================================
+ Generating gki_certification_tools.tar.gz
+========================================================
+ Generating test_mappings.zip
+========================================================
+ Copying files
+  arch/arm64/boot/Image
+  vmlinux
+  System.map
+  vmlinux.symvers
+  modules.builtin
+  modules.builtin.modinfo
+  arch/arm64/boot/Image.lz4
+  arch/arm64/boot/Image.gz
+========================================================
+ Copying modules files
+========================================================
+ Creating system_dlkm image
+========================================================
+ Files copied to /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist
+Creating boot-img.tar.gz for gki-info.txt boot.img boot-gz.img boot-lz4.img
+========================================================
+ Setting up for build
+========================================================
+ Running pre-defconfig command(s):
++ eval compile_external_dtc '&&' merge_defconfig_fragments
+++ compile_external_dtc
+++ OUT_DIR=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/external/dtc
+++ '[' 1 '!=' 1 ']'
+++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/external/dtc
+++ DTC_MAKE_ARGS=("CC=${HOSTCC}" "AR=${AR}")
+++ DTC_MAKE_ARGS+=("LDFLAGS=${HOSTLDFLAGS} -fuse-ld=${LD##*.} --rtlib=compiler-rt")
+++ DTC_MAKE_ARGS+=("EXTRA_CFLAGS=${HOSTCFLAGS}")
+++ DTC_MAKE_ARGS+=("PKG_CONFIG=false")
+++ make all install CC=clang AR=llvm-ar 'LDFLAGS=--sysroot=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/sysroot  -Wl,-rpath,/home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/kernel-build-tools/linux-x86/lib64 -L /home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/kernel-build-tools/linux-x86/lib64 -fuse-ld=lld --rtlib=compiler-rt -fuse-ld=lld --rtlib=compiler-rt' 'EXTRA_CFLAGS=--sysroot=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/sysroot  -I/home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/kernel-build-tools/linux-x86/include ' PKG_CONFIG=false NO_PYTHON=1 PREFIX=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/host
+	 INSTALL-BIN
+	 INSTALL-LIB
+	 INSTALL-INC
+++ merge_defconfig_fragments
+++ '[' -z 'msm-kernel/arch/arm64/configs/gki_defconfig msm-kernel/arch/arm64/configs/vendor/kona_GKI.config' ']'
+++ '[' 'msm-kernel/arch/arm64/configs/gki_defconfig msm-kernel/arch/arm64/configs/vendor/kona_GKI.config' = vendor/kona-gki_defconfig ']'
++++ mktemp
+++ local output=/tmp/tmp.XXXXtDhCsp
+++ tee /tmp/tmp.XXXXtDhCsp
+++ KCONFIG_CONFIG=msm-kernel/arch/arm64/configs/vendor/kona-gki_defconfig
+++ msm-kernel/scripts/kconfig/merge_config.sh -m -r -y msm-kernel/arch/arm64/configs/gki_defconfig msm-kernel/arch/arm64/configs/vendor/kona_GKI.config
+Using msm-kernel/arch/arm64/configs/gki_defconfig as base
+Merging msm-kernel/arch/arm64/configs/vendor/kona_GKI.config
+Value of CONFIG_ARCH_QCOM is redundant by fragment msm-kernel/arch/arm64/configs/vendor/kona_GKI.config:
+Value of CONFIG_SPMI_MSM_PMIC_ARB is redefined by fragment msm-kernel/arch/arm64/configs/vendor/kona_GKI.config:
+Previous value: # CONFIG_SPMI_MSM_PMIC_ARB is not set
+New value: CONFIG_SPMI_MSM_PMIC_ARB=m
+
+#
+# merged configuration written to msm-kernel/arch/arm64/configs/vendor/kona-gki_defconfig (needs make)
+#
+++ set +x
+make[1]: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel'
+  GEN     Makefile
+#
+# configuration written to /tmp/tmp.XXXXARj60f
+#
+make[1]: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel'
++ set +x
++ cd msm-kernel
++ make LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel -j4 KBUILD_MIXED_TREE=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist vendor/kona-gki_defconfig
+make[1]: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel'
+  GEN     Makefile
+#
+# configuration written to .config
+#
+make[1]: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel'
++ set +x
+========================================================
+ Running pre-make command(s):
++ eval check_merged_defconfig '&&' sanity_check_abi
+++ check_merged_defconfig
+++ '[' -z 'msm-kernel/arch/arm64/configs/gki_defconfig msm-kernel/arch/arm64/configs/vendor/kona_GKI.config' ']'
+++ '[' 'msm-kernel/arch/arm64/configs/gki_defconfig msm-kernel/arch/arm64/configs/vendor/kona_GKI.config' = vendor/kona-gki_defconfig ']'
++++ mktemp
+++ local output=/tmp/tmp.XXXXZmV302
+++ msm-kernel/scripts/diffconfig msm-kernel/arch/arm64/configs/vendor/kona-gki_defconfig /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel/.config
+++ set +x
+++ sanity_check_abi
+++ '[' -z common/build.config.gki.aarch64 -a -z '' ']'
++ set +x
+========================================================
+ Modifying LTO mode to 'thin'
++ '[' thin = none ']'
++ '[' thin = thin ']'
++ msm-kernel/scripts/config --file /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel/.config -e LTO_CLANG -d LTO_NONE -e LTO_CLANG_THIN -d LTO_CLANG_FULL -e THINLTO
++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel
++ make LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel -j4 KBUILD_MIXED_TREE=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist olddefconfig
+  GEN     Makefile
+#
+# configuration written to .config
+#
++ set +x
++ PGO_MKFLAGS=()
++ '[' msm-kernel = common ']'
++ set +x
+========================================================
+ Copying abi definition to /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/abi.xml
+~/kernel_build/oneplus11_a16/kernel_platform/msm-kernel ~/kernel_build/oneplus11_a16/kernel_platform
+~/kernel_build/oneplus11_a16/kernel_platform
+========================================================
+Generating ABI symbol list definition in /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/abi_symbollist
+Generating ABI symbol report /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/abi_symbollist.report
+~/kernel_build/oneplus11_a16/kernel_platform/msm-kernel ~/kernel_build/oneplus11_a16/kernel_platform
+~/kernel_build/oneplus11_a16/kernel_platform
+========================================================
+ Building kernel
++ cd /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel
++ make O=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel LLVM=1 DEPMOD=depmod DTC=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/build/kernel/build-tools/path/linux-x86/dtc -j4 KBUILD_MIXED_TREE=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/gki_kernel/dist modules dtbs
+  SYNC    include/config/auto.conf.cmd
+  GEN     Makefile
+  GEN     Makefile
+  DESCEND bpf/resolve_btfids
+  CALL    /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/atomic/check-atomics.sh
+  CALL    /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/checksyscalls.sh
+  CC [M]  drivers/spi/spi-msm-geni.o
+  CC [M]  drivers/spmi/spmi-pmic-arb.o
+  CC [M]  drivers/soc/qcom/minidump_log.o
+  CC [M]  drivers/spmi/spmi-pmic-arb-debug.o
+  LTO [M] drivers/spi/spi-msm-geni.lto.o
+  LTO [M] drivers/spmi/spmi-pmic-arb.lto.o
+  LTO [M] drivers/spmi/spmi-pmic-arb-debug.lto.o
+  CC [M]  drivers/soc/qcom/qcom_va_minidump.o
+  CC [M]  drivers/soc/qcom/sensors_ssc.o
+  CC [M]  drivers/uio/msm_sharedmem/msm_sharedmem.o
+  LTO [M] drivers/uio/msm_sharedmem/msm_sharedmem.lto.o
+  CC [M]  drivers/usb/phy/phy-generic.o
+  LTO [M] drivers/soc/qcom/qcom_aoss.lto.o
+  CC [M]  drivers/input/misc/qpnp-power-on.o
+  LTO [M] drivers/soc/qcom/cmd-db.lto.o
+  LTO [M] drivers/soc/qcom/mdt_loader.lto.o
+  CC [M]  drivers/usb/phy/phy-msm-ssusb-qmp.o
+  LTO [M] drivers/soc/qcom/pdr_interface.lto.o
+  AR [M]  drivers/soc/qcom/qmi_helpers.o
+  AR [M]  drivers/soc/qcom/qcom_rpmh.o
+  LTO [M] drivers/soc/qcom/smem.lto.o
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:262:17: error: incomplete definition of type 'struct qpnp_pon'
+        mutex_lock(&pon->restore_lock);
+                    ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:263:22: error: incomplete definition of type 'struct qpnp_pon'
+        rc = regmap_read(pon->regmap, addr, &val);
+                         ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:265:15: error: incomplete definition of type 'struct qpnp_pon'
+                dev_info(pon->dev, "Register read failed, addr=0x%04X, rc=%d\n",
+                         ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/dev_printk.h:160:46: note: expanded from macro 'dev_info'
+        dev_printk_index_wrap(_dev_info, KERN_INFO, dev, dev_fmt(fmt), ##__VA_ARGS__)
+                                                    ^~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/dev_printk.h:110:11: note: expanded from macro 'dev_printk_index_wrap'
+                _p_func(dev, fmt, ##__VA_ARGS__);                       \
+                        ^~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:268:32: error: incomplete definition of type 'struct qpnp_pon'
+                list_for_each_entry(pos, &pon->restore_regs, list) {
+                                          ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/list.h:646:30: note: expanded from macro 'list_for_each_entry'
+        for (pos = list_first_entry(head, typeof(*pos), member);        \
+                                    ^~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/list.h:529:14: note: expanded from macro 'list_first_entry'
+        list_entry((ptr)->next, type, member)
+                    ^~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/list.h:518:15: note: expanded from macro 'list_entry'
+        container_of(ptr, type, member)
+                     ^~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/kernel.h:493:26: note: expanded from macro 'container_of'
+        void *__mptr = (void *)(ptr);                                   \
+                                ^~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:268:32: error: incomplete definition of type 'struct qpnp_pon'
+                list_for_each_entry(pos, &pon->restore_regs, list) {
+                                          ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/list.h:646:30: note: expanded from macro 'list_for_each_entry'
+        for (pos = list_first_entry(head, typeof(*pos), member);        \
+                                    ^~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/list.h:529:14: note: expanded from macro 'list_first_entry'
+        list_entry((ptr)->next, type, member)
+                    ^~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/list.h:518:15: note: expanded from macro 'list_entry'
+        container_of(ptr, type, member)
+                     ^~~
+note: (skipping 3 expansions in backtrace; use -fmacro-backtrace-limit=0 to see all)
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/compiler_types.h:333:22: note: expanded from macro 'compiletime_assert'
+        _compiletime_assert(condition, msg, __compiletime_assert_, __COUNTER__)
+                            ^~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/compiler_types.h:321:23: note: expanded from macro '_compiletime_assert'
+        __compiletime_assert(condition, msg, prefix, suffix)
+                             ^~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/compiler_types.h:313:9: note: expanded from macro '__compiletime_assert'
+                if (!(condition))                                       \
+                      ^~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;  LTO [M] drivers/soc/qcom/smp2p.lto.o
+
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:268:32: error: incomplete definition of type 'struct qpnp_pon'
+                list_for_each_entry(pos, &pon->restore_regs, list) {
+                                          ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/list.h:646:30: note: expanded from macro 'list_for_each_entry'
+        for (pos = list_first_entry(head, typeof(*pos), member);        \
+                                    ^~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/list.h:529:14: note: expanded from macro 'list_first_entry'
+        list_entry((ptr)->next, type, member)
+                    ^~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/list.h:518:15: note: expanded from macro 'list_entry'
+        container_of(ptr, type, member)
+                     ^~~
+note: (skipping 3 expansions in backtrace; use -fmacro-backtrace-limit=0 to see all)
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/compiler_types.h:333:22: note: expanded from macro 'compiletime_assert'
+        _compiletime_assert(condition, msg, __compiletime_assert_, __COUNTER__)
+                            ^~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/compiler_types.h:321:23: note: expanded from macro '_compiletime_assert'
+        __compiletime_assert(condition, msg, prefix, suffix)
+                             ^~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/compiler_types.h:313:9: note: expanded from macro '__compiletime_assert'
+                if (!(condition))                                       \
+                      ^~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:268:32: error: incomplete definition of type 'struct qpnp_pon'
+                list_for_each_entry(pos, &pon->restore_regs, list) {
+                                          ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/list.h:647:32: note: expanded from macro 'list_for_each_entry'
+             !list_entry_is_head(pos, head, member);                    \
+                                      ^~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/list.h:637:20: note: expanded from macro 'list_entry_is_head'
+        (&pos->member == (head))
+                          ^~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:275:25: error: incomplete definition of type 'struct qpnp_pon'
+                reg = devm_kzalloc(pon->dev, sizeof(*reg), GFP_KERNEL);
+                                   ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:284:33: error: incomplete definition of type 'struct qpnp_pon'
+                list_add_tail(&reg->list, &pon->restore_regs);
+                                           ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:288:19: error: incomplete definition of type 'struct qpnp_pon'
+        mutex_unlock(&pon->restore_lock);
+                      ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:297:29: error: incomplete definition of type 'struct qpnp_pon'
+        rc = regmap_update_bits(pon->regmap, addr, mask, val);
+                                ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:299:14: error: incomplete definition of type 'struct qpnp_pon'
+                dev_err(pon->dev, "Register write failed, addr=0x%04X, rc=%d\n",
+                        ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/dev_printk.h:154:44: note: expanded from macro 'dev_err'
+        dev_printk_index_wrap(_dev_err, KERN_ERR, dev, dev_fmt(fmt), ##__VA_ARGS__)
+                                                  ^~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/dev_printk.h:110:11: note: expanded from macro 'dev_printk_index_wrap'
+                _p_func(dev, fmt, ##__VA_ARGS__);                       \
+                        ^~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:308:23: error: incomplete definition of type 'struct qpnp_pon'
+        rc = regmap_write(pon->regmap, addr, val);
+                          ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:310:14: error: incomplete definition of type 'struct qpnp_pon'
+                dev_err(pon->dev, "Register write failed, addr=0x%04X, rc=%d\n",
+                        ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/dev_printk.h:154:44: note: expanded from macro 'dev_err'
+        dev_printk_index_wrap(_dev_err, KERN_ERR, dev, dev_fmt(fmt), ##__VA_ARGS__)
+                                                  ^~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/dev_printk.h:110:11: note: expanded from macro 'dev_printk_index_wrap'
+                _p_func(dev, fmt, ##__VA_ARGS__);                       \
+                        ^~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:331:22: error: incomplete definition of type 'struct qpnp_pon'
+        rc = regmap_read(pon->regmap, addr, val);
+                         ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:333:14: error: incomplete definition of type 'struct qpnp_pon'
+                dev_err(pon->dev, "Register read failed, addr=0x%04X, rc=%d\n",
+                        ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/dev_printk.h:154:44: note: expanded from macro 'dev_err'
+        dev_printk_index_wrap(_dev_err, KERN_ERR, dev, dev_fmt(fmt), ##__VA_ARGS__)
+                                                  ^~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/dev_printk.h:110:11: note: expanded from macro 'dev_printk_index_wrap'
+                _p_func(dev, fmt, ##__VA_ARGS__);                       \
+                        ^~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:340:12: error: incomplete definition of type 'struct qpnp_pon'
+        return pon->subtype == PON_PRIMARY || pon->subtype == PON_SECONDARY;
+               ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:340:43: error: incomplete definition of type 'struct qpnp_pon'
+        return pon->subtype == PON_PRIMARY || pon->subtype == PON_SECONDARY;
+                                              ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:345:12: error: incomplete definition of type 'struct qpnp_pon'
+        return pon->subtype == PON_GEN2_PRIMARY ||
+               ~~~^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c:184:8: note: forward declaration of 'struct qpnp_pon'
+struct qpnp_pon *sys_reset_dev;
+       ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: drivers/input/misc/qpnp-power-on.o] Error 1
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: drivers/input/misc] Error 2
+make[1]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: drivers/input] Error 2
+make[1]: *** Waiting for unfinished jobs....
+  LTO [M] drivers/soc/qcom/smp2p_sleepstate.lto.o
+  CC [M]  drivers/usb/phy/phy-msm-snps-hs.o
+  LTO [M] drivers/soc/qcom/glink_probe.lto.o
+  LTO [M] drivers/soc/qcom/glink_pkt.lto.o
+  CC [M]  drivers/usb/pd/policy_engine.o
+  LTO [M] drivers/soc/qcom/secure_buffer.lto.o
+  LTO [M] drivers/soc/qcom/socinfo.lto.o
+  LTO [M] drivers/soc/qcom/soc_sleep_stats.lto.o
+  CC [M]  drivers/usb/pd/qpnp-pdphy.o
+  LTO [M] drivers/soc/qcom/cdsprm.lto.o
+  LTO [M] drivers/usb/phy/phy-generic.lto.o
+  LTO [M] drivers/soc/qcom/sysmon_subsystem_stats.lto.o
+  LTO [M] drivers/usb/phy/phy-msm-ssusb-qmp.lto.o
+  LTO [M] drivers/soc/qcom/qcom_wdt_core.lto.o
+  LTO [M] drivers/usb/phy/phy-msm-snps-hs.lto.o
+  LTO [M] drivers/soc/qcom/qcom_soc_wdt.lto.o
+  LTO [M] drivers/soc/qcom/subsystem_sleep_stats.lto.o
+  LTO [M] drivers/soc/qcom/qcom_ipcc.lto.o
+  LTO [M] drivers/soc/qcom/eud.lto.o
+  CC [M]  drivers/usb/dwc3/dwc3-msm-core.o
+  LTO [M] drivers/soc/qcom/llcc-qcom.lto.o
+  CC [M]  drivers/usb/dwc3/debug_ipc.o
+  LTO [M] drivers/soc/qcom/memory_dump_v2.lto.o
+  LTO [M] drivers/usb/pd/qpnp-pdphy.lto.o
+  LTO [M] drivers/soc/qcom/dcc_v2.lto.o
+  AR [M]  drivers/usb/pd/usbpd.o
+  LTO [M] drivers/usb/pd/usbpd.lto.o
+  LTO [M] drivers/soc/qcom/llcc_perfmon.lto.o
+  CC [M]  drivers/usb/dwc3/dwc3-msm-ops.o
+  LTO [M] drivers/soc/qcom/qpnp-pbs.lto.o
+  LTO [M] drivers/soc/qcom/boot_stats.lto.o
+  LTO [M] drivers/soc/qcom/rq_stats.lto.o
+  LTO [M] drivers/soc/qcom/core_hang_detect.lto.o
+  LTO [M] drivers/soc/qcom/usb_bam.lto.o
+  LTO [M] drivers/soc/qcom/qcom_ramdump.lto.o
+  LTO [M] drivers/soc/qcom/qdss_bridge.lto.o
+  LTO [M] drivers/soc/qcom/qcom_cpu_vendor_hooks.lto.o
+  AR [M]  drivers/usb/dwc3/dwc3-msm.o
+  LTO [M] drivers/soc/qcom/mem-offline.lto.o
+  LTO [M] drivers/usb/dwc3/dwc3-msm.lto.o
+  LTO [M] drivers/soc/qcom/fsa4480-i2c.lto.o
+  LTO [M] drivers/soc/qcom/crypto-qti-common.lto.o
+  LTO [M] drivers/soc/qcom/crypto-qti-tz.lto.o
+  CC [M]  drivers/usb/gadget/function/f_diag.o
+  LTO [M] drivers/soc/qcom/spss_utils.lto.o
+  CC [M]  drivers/usb/redriver/redriver.o
+  LTO [M] drivers/soc/qcom/spcom.lto.o
+  CC [M]  drivers/usb/redriver/nb7vpq904m.o
+  LTO [M] drivers/soc/qcom/msm_performance.lto.o
+  AR [M]  drivers/usb/gadget/function/usb_f_diag.o
+  LTO [M] drivers/usb/gadget/function/usb_f_diag.lto.o
+  AR [M]  drivers/soc/qcom/minidump.o
+  LTO [M] drivers/soc/qcom/qcom_va_minidump.lto.o
+  LTO [M] drivers/usb/redriver/redriver.lto.o
+  LTO [M] drivers/soc/qcom/sensors_ssc.lto.o
+  LTO [M] drivers/soc/qcom/qmi_helpers.lto.o
+  LTO [M] drivers/soc/qcom/qcom_rpmh.lto.o
+  LTO [M] drivers/soc/qcom/minidump.lto.o
+  LTO [M] drivers/usb/redriver/nb7vpq904m.lto.o
+make: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/Makefile:2022: drivers] Error 2

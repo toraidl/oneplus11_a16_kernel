@@ -1,0 +1,151 @@
+# stock 4.19 comparison — qcom_scm shutdown vs msm-poweroff (read-only)
+
+Tree: /home/bruce/android_kernel_oneplus_sm8250 (closest available 4.19.157 for
+some files; the device is 4.19.325-perf+ #155). Confirm exact-line semantics
+against the exact stock source if a later stage depends on a single instruction.
+
+## 1. stock SCM: active library has no device shutdown; platform driver has no halt
+
+The stock 4.19 SCM call API used by msm-poweroff is the old library
+drivers/soc/qcom/scm.c (early_initcall(scm_mem_protection_init); exports
+scm_call2_atomic, scm_is_call_available, scm_io_read/write). That file has no
+platform device and no .shutdown callback.
+
+The stock tree also carries drivers/firmware/qcom_scm.c. Its platform driver
+would only be bound if a qcom,scm node exists. The stock/effective DT has no
+such node (existing audit: qcom,scm occurrences = 0), so it is not bound in the
+stock boot under test. If it were bound, its shutdown is:
+
+586 static void qcom_scm_shutdown(struct platform_device *pdev)
+587 {
+588 	/* Clean shutdown, disable download mode to allow normal restart */
+589 	qcom_scm_set_download_mode(false);
+590 }
+
+=> neither stock SCM path calls disable_sdi or halt_spmi_pmic_arbiter from a
+   device shutdown. The halt belongs to msm-poweroff (next section).
+
+stock probe:
+513 static int qcom_scm_probe(struct platform_device *pdev)
+...
+523 	ret = qcom_scm_find_dload_address(&pdev->dev, &scm->dload_mode_addr);
+...
+570 	__scm = scm;
+571 	__scm->dev = &pdev->dev;
+572
+573 	__qcom_scm_init();
+...
+580 	if (download_mode)
+581 		qcom_scm_set_download_mode(true);
+
+=> stock 4.19 does not have the vendor 5.15 is_dload_enabled()/call-availability
+   pre-query block. It also does not register a restart handler in this file.
+
+## 2. stock msm-poweroff: the real disable_sdi/halt owner
+
+drivers/power/reset/msm-poweroff.c
+
+492 static void scm_disable_sdi(void)
+493 {
+494 	int ret;
+495 	struct scm_desc desc = {
+496 		.args[0] = 1,
+497 		.args[1] = 0,
+498 		.arginfo = SCM_ARGS(2),
+499 	};
+500
+501 	/* Needed to bypass debug image on some chips */
+502 	ret = scm_call2_atomic(SCM_SIP_FNID(SCM_SVC_BOOT,
+503 			  SCM_WDOG_DEBUG_BOOT_PART), &desc);
+504 	if (ret)
+505 		pr_err("Failed to disable secure wdog debug: %d\n", ret);
+506 }
+
+520 static void halt_spmi_pmic_arbiter(void)
+521 {
+522 	struct scm_desc desc = {
+523 		.args[0] = 0,
+524 		.arginfo = SCM_ARGS(1),
+525 	};
+526
+527 	if (scm_pmic_arbiter_disable_supported) {
+528 		pr_crit("Calling SCM to disable SPMI PMIC arbiter\n");
+529 		scm_call2_atomic(SCM_SIP_FNID(SCM_SVC_PWR,
+530 				SCM_IO_DISABLE_PMIC_ARBITER), &desc);
+531 	}
+532 }
+
+534 static void msm_restart_prepare(const char *cmd)
+...
+579 	/* Hard reset the PMIC unless memory contents must be maintained. */
+580 	if (force_warm_reboot || need_warm_reset)
+581 		qpnp_pon_system_pwr_off(PON_POWER_OFF_WARM_RESET);
+582 	else
+583 		qpnp_pon_system_pwr_off(PON_POWER_OFF_HARD_RESET);
+
+727 static void do_msm_restart(enum reboot_mode reboot_mode, const char *cmd)
+728 {
+729 	pr_notice("Going down for restart now\n");
+730
+731 	msm_restart_prepare(cmd);
+...
+740 	scm_disable_sdi();
+741 	halt_spmi_pmic_arbiter();
+742 	deassert_ps_hold();
+743
+744 	msleep(10000);
+745 }
+
+747 static void do_msm_poweroff(void)
+748 {
+...
+751 	set_dload_mode(0);
+752 	scm_disable_sdi();
+753 	qpnp_pon_system_pwr_off(PON_POWER_OFF_SHUTDOWN);
+754
+755 	halt_spmi_pmic_arbiter();
+756 	deassert_ps_hold();
+...
+760 }
+
+804 	if (scm_is_call_available(SCM_SVC_PWR, SCM_IO_DISABLE_PMIC_ARBITER) > 0)
+805 		scm_pmic_arbiter_disable_supported = true;
+...
+810 	set_dload_mode(download_mode);
+811 	if (!download_mode)
+812 		scm_disable_sdi();
+
+## 3. Semantic difference
+
+stock:
+- disable_sdi: called at probe when !download_mode, and at restart/poweroff.
+- halt: only if the firmware reports the command available, and only at
+  restart/poweroff, right before PON reset + deassert_ps_hold.
+- A full PMIC/SoC reset follows immediately.
+
+vendor 5.15 qcom_scm_shutdown:
+- disable_sdi and halt are unconditional on every bound-device shutdown.
+- kexec calls device_shutdown, but does NOT reset the SoC and does NOT lower
+  PS_HOLD. The reader continues on the same SoC.
+- Therefore halt is invoked in a continuation context, not a reset-finalization
+  context. Whether the reader's SPMI survives is [U], not asserted.
+
+## 4. stock runtime logs (existing verified capture)
+
+File: exp-boot1/device-logs/usbfix-usbpd-pdphy-iio-live-reviewed-20261129/proc-boot_dmesg-pre.raw
+
+1018 <3>[    0.006741] scm_call failed: func id 0x42001907, ret: -1, syscall returns: 0x0, 0x0, 0x0
+1019 <3>[    0.006748] scm_mem_protection_init_do_qrks: SCM call failed
+1020 <3>[    0.006869] scm_mem_protection_init: SCM call failed
+1130 <6>[    0.257947] spmi spmi-0: PMIC arbiter version v5 (0x50010000)
+1255 <6>[    0.381799] qcom,qpnp-power-on ... Power-off reason: Triggered from PS_HOLD (PS_HOLD/MSM Controlled Shutdown)
+2356 <3>[    1.463539] scm_call failed: func id 0x7200010b, ret: -1 ...
+2357 <3>[    1.463547] scm_call QUERY_ENCR_LOG_FEATURE failed ret -95
+
+Interpretation:
+- The SMC conduit works on this device; specific calls can fail gracefully.
+- SPMI PMIC arbiter v5 is initialized on stock.
+- The clean stock reboot into this boot was via PS_HOLD.
+- The logs do NOT show the specific BOOT/SET_DLOAD_MODE availability result,
+  nor whether halt is supported; absence of "Failed to disable secure wdog
+  debug" is consistent with success but is not a positive observation.

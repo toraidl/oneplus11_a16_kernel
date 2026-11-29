@@ -1,0 +1,145 @@
+{
+  "task": "EUD-only minimal enable on the tested HS PHY baseline without releasing DWC3 or causing resource conflicts",
+  "date": "2026-11-29",
+  "device_operation_performed": false,
+  "build_performed": false,
+  "shared_source_modified": false,
+  "inputs": {
+    "effective_dts": {
+      "path": "fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/candidate-effective-base-plus-stock-dtbo.dts",
+      "sha256": "c03dc79fcb2356b460109006bef8e9154e8d6fba355ee875f1d15b081fcb5ce7"
+    },
+    "effective_dtb": {
+      "path": "fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/candidate-effective-base-plus-stock-dtbo.dtb",
+      "sha256": "f94f171a86a3b68c6e53cadc8179097d4795a6e2303dc786b0db4e0a78676a48"
+    },
+    "packed_base_dtb": {
+      "path": "fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/dtb-v3e.dtb",
+      "sha256": "0839955a245bb45e3210814833c818c230b1c372bea2daf37c0fccdd075b40db"
+    },
+    "runtime_capture": {
+      "path": "fx3_device_analysis/exp-boot1/device-logs/usbfix-hsphy-smb5-reviewed-20261129/ffs-capture.bin",
+      "sha256": "242a1590950f1b4d361cc32769fa48bc865601dc13d7708a09c9e090229a93bc"
+    },
+    "consumer_image_sha256": "cbc34c9402d48676eeaf933ce65290caf3d6c9599c533b8b605d1a60c3042451",
+    "kernel_image_sha256": "0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d"
+  },
+  "effective_dt_eud_node": {
+    "node": "/soc/qcom,msm-eud@ff0000",
+    "lines": "7570-7583",
+    "compatible": "qcom,msm-eud",
+    "status": "ok",
+    "reg": [
+      {"name": "eud_base", "start": "0x88e0000", "size": "0x2000"},
+      {"name": "eud_mode_mgr2", "start": "0x88e2000", "size": "0x1000"}
+    ],
+    "secure_eud_en": true,
+    "clock_vote_req": true,
+    "clock_phandle": "0x16",
+    "clock_cell": 42,
+    "clock_name": "eud_ahb2phy_clk",
+    "irq_parent_phandle": "0x75",
+    "irq_parent": "/soc/interrupt-controller@b220000 (qcom,kona-pdc)",
+    "interrupts": "<11 4> (PDC hwirq 11, level-high)",
+    "eud_clkref_clk": "absent (optional)",
+    "eud_tcsr_check_enable": "absent (optional)",
+    "phandle": "0x3a2"
+  },
+  "supplier_status": {
+    "gcc_sm8250": {"state": "BOUND", "evidence": "runtime 'gcc BOUND' + 'Registered GCC clocks'", "level": "R"},
+    "qcom_pdc": {"state": "BOUND", "evidence": "runtime 'pdc-BOUND'", "level": "R"},
+    "qcom_scm": {"state": "MODULE_LOADED_NOT_BOUND", "evidence": "qcom-scm.ko load rc=0; no qcom,scm node in effective DT/DTB; __scm NULL", "level": "R+S"},
+    "extcon_core": {"state": "BUILTIN", "config": "CONFIG_EXTCON=y", "level": "S"},
+    "serial_core": {"state": "BUILTIN", "config": "CONFIG_SERIAL_CORE=y", "level": "S"},
+    "power_supply": {"state": "BUILTIN", "config": "CONFIG_POWER_SUPPLY=y", "level": "S"},
+    "smb5_usb_psy": {"state": "BOUND_IN_ARM_B", "evidence": "QPNP SMB5 probed successfully", "level": "R"}
+  },
+  "resource_conflict": {
+    "conclusion": "NO_LINUX_RESOURCE_CONFLICT_NO_EBUSY",
+    "hsphy_eud_enable_reg": {"start": "0x88e2000", "size": "0x4", "api": "devm_ioremap_resource", "exclusive": true, "source": "phy-msm-snps-hs.c:894-902"},
+    "eud_base": {"start": "0x88e0000", "size": "0x2000", "api": "devm_ioremap_resource", "exclusive": true, "source": "eud.c:668-678"},
+    "eud_mode_mgr2": {"start": "0x88e2000", "size": "0x1000", "api": "phys_addr_t res->start only; SCM IO", "exclusive": false, "source": "eud.c:681-694"},
+    "shared_hardware_register": {"address": "0x88e2000+0x0", "name": "EUD_REG_EUD_EN2", "hlos_reader": "hs phy probe/init/suspend readl_relaxed", "secure_rw": "eud check_eud_mode_mgr2 / msm_eud_hw_is_enabled / enable_eud / disable_eud via qcom_scm_io_readl/writel"},
+    "contract": "Do not request/iomap eud_mode_mgr2 while HS PHY is bound; do not delete or shrink the HS PHY eud_enable_reg resource; do not raw-MMIO write 0x88e2000."
+  },
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "fatal",
+      "title": "SCM provider absent",
+      "mechanism": "eud probe with qcom,secure-eud-en calls check_eud_mode_mgr2 -> qcom_scm_io_readl -> qcom_scm_call_atomic(__scm->dev,...) with __scm==NULL",
+      "source": ["eud.c:765", "eud.c:149-155", "qcom_scm.c:864-883 (deref line 877)", "qcom_scm.c:3147-3148", "qcom_scm.c:3197-3224"],
+      "dt_evidence": "effective dts/dtb/base dtb/stock boot dtb all contain 0 occurrences of 'scm'",
+      "expected_failure": "kernel oops/panic in PID 1 during finit_module (probe runs synchronously in platform_driver_register); not a returnable probe errno",
+      "minimal_fix": "add firmware/qcom_scm { compatible = 'qcom,scm'; } to the packed base DTB (patches/firmware-qcom-scm.dtsi); no driver source change"
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "F1",
+      "title": "EUD eud_ahb2phy_clk cell resolves to an unregistered 5.15 clock slot",
+      "detail": "gcc-sm8250.h:55 GCC_NPU_CFG_AHB_CLK=42; gcc_sm8250_clocks[42] is empty; qcom_cc_clk_hw_get() returns NULL for cc->rclks[42]==NULL (common.c:283-298); clk_get returns NULL, devm_clk_get returns NULL, clk_prepare_enable(NULL)=0; probe continues without a clock vote",
+      "stock_4_19_note": "4.19.157 gcc-kona.h:54 GCC_NPU_BWMON_CFG_AHB_CLK=42 and registered; the cell never named the AHB2PHY BCR as a clock; reset id 42 is GCC_USB_PHY_CFG_AHB2PHY_BCR in both bindings",
+      "decision": "record only; do not change in this stage"
+    },
+    {
+      "id": "F2",
+      "title": "check_eud_mode_mgr2 ignores the SCM return",
+      "detail": "uninitialized val on SCM failure can set the module-parameter mirror enable=1; no hardware write follows from that mirror",
+      "source": ["eud.c:149-155"],
+      "decision": "record only; do not patch without observed failure"
+    }
+  ],
+  "isolation": {
+    "eud_extcon_consumers_in_effective_dt": ["/soc/ssusb@a600000"],
+    "consumer_driver": "msm-dwc3",
+    "consumer_driver_state": "NOT registered in tested baseline",
+    "automatic_probe_retry": "none (no driver -> no probe); dwc3 core builtin has no child platform device without the glue",
+    "pdphy_relation": "co-supplier to the same ssusb consumer; not an EUD consumer/supplier",
+    "must_remain_unloaded": ["dwc3-msm.ko", "phy-msm-ssusb-qmp.ko", "phy-generic.ko", "usbpd.ko", "qpnp-pdphy.ko", "redriver.ko"]
+  },
+  "next_candidate": {
+    "name": "eud-only-hs-smb5-scmoj-20261129",
+    "base": "accepted HS PHY + SMB5 arm B (29 modules), image 0ff4cfba...48de0d",
+    "dtb_delta": "add /firmware/qcom_scm { compatible='qcom,scm'; } to the packed base DTB",
+    "modules": {"count": 30, "added": ["eud.ko e886fd4469113547b4b55bd7fbe966c3282d6eeefd46a0b9c7bb335d6d65915a"]},
+    "load_order": ["existing baseline", "qcom-scm (existing position)", "gate firmware:qcom_scm bound", "eud.ko last"],
+    "gates": {
+      "pre": [
+        "/sys/firmware/devicetree/base/firmware/qcom_scm/compatible == qcom,scm",
+        "/sys/bus/platform/devices/firmware:qcom_scm/driver exists",
+        "/sys/bus/platform/drivers/msm-dwc3 absent",
+        "/sys/bus/platform/devices/88e3000.hsphy/driver exists"
+      ],
+      "post": [
+        "/sys/bus/platform/devices/88e0000.qcom,msm-eud/driver exists (msm-eud)",
+        "of_node/compatible == qcom,msm-eud",
+        "uevent contains DRIVER=msm-eud",
+        "some /sys/class/extcon/*/name == 88e0000.qcom,msm-eud (dynamic extconN, do not hardcode)",
+        "/sys/class/tty/ttyEUD0 exists",
+        "kmsg contains 'is a EUD UART'",
+        "/sys/module/eud/parameters/enable readable (0 or 1), read-only",
+        "devices_deferred does not contain 88e0000.qcom,msm-eud or a600000.ssusb",
+        "/sys/class/udc absent; a600000.ssusb/driver absent; msm-dwc3 plugin absent",
+        "no 'probe of 88e0000.qcom,msm-eud failed with error', 'request failed for eud irq', 'can't request region', 'failed to add uart port', 'qcom_scm_io_readl failed with rc'"
+      ],
+      "baseline": ["TLMM 173 offsets/mask", "PDC", "SPMI 10/10", "PMIC GPIO x3", "RTC/alarmtimer", "ADC5 IIO 5 attrs", "SMB5 probed", "HS PHY/DPDM object"]
+    }
+  },
+  "unknowns": [
+    "actual SCM convention and SYS_IO_READ result for 0x88e2000 on this firmware",
+    "bootloader EUD state (EUD_EN2 bit0)",
+    "whether HLOS direct read and SCM read of 0x88e2000 agree in secure mode",
+    "runtime IRQ mapping/request for PDC pin 11",
+    "whether EUD CSR works without the (mis-referenced) clock vote",
+    "whether the stock bootloader preserves an added /firmware/qcom_scm node through DTBO application",
+    "whether the qcom_scm restart handler changes the temporary boot reboot path (expected no effect without warm/custom reboot)"
+  ],
+  "out_of_scope": [
+    "DWC3 dr_mode=drd / core / UDC",
+    "SS PHY", "PDPHY", "SMB5 supply chain",
+    "TLMM pin permissions", "GPIO180 negative shift",
+    "CRC/vermagic/source-binding re-review"
+  ],
+  "adjacent_note": "4.19 vs 5.15 GCC clock numeric spaces differ by one for most names; any stock-4.19 <&gcc N> clock cell may resolve to a different 5.15 clock. EUD id 42 is the first exercised case; DWC3 clock cells must be audited separately."
+}

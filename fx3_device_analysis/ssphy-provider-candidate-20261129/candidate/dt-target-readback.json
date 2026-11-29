@@ -1,0 +1,542 @@
+{
+  "effective_tree_dts_sha256": "32eeb2ce81ea687bb6503126e257d2b7357cd854851c068af5d7e27a6a4ffef9",
+  "effective_tree_merge_roundtrip": "PASS",
+  "iio_gate_readback_sha256": "920df2bccabd1a5eec8db73013892a873faf38f952ae16935f6c7fa2ad21c3d4",
+  "packaged_dtb_sha256": "fbbc3359587697fd572097014290f5f5a0efc0f30e8c3fd0902de136cc332aca",
+  "pdphy": {
+    "compatible": [
+      "qcom,qpnp-pdphy"
+    ],
+    "of_fullpath": "/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700",
+    "phandle": 1802,
+    "reg_cells": [
+      5888,
+      256
+    ],
+    "status": "absent; enabled by OF default"
+  },
+  "resolved_supply_and_extcon_nodes": {
+    "ssphy_core": {
+      "node": "regulator-pm8150-l9",
+      "phandle": [
+        124
+      ],
+      "qcom,init-mode": [
+        4
+      ],
+      "qcom,init-voltage": [
+        1200000
+      ],
+      "qcom,proxy-consumer-current": [
+        100000
+      ],
+      "qcom,proxy-consumer-enable": true,
+      "qcom,set": [
+        3
+      ],
+      "regulator-max-microvolt": [
+        1200000
+      ],
+      "regulator-min-microvolt": [
+        1200000
+      ],
+      "regulator-name": [
+        "pm8150_l9"
+      ]
+    },
+    "ssphy_extcon": {
+      "compatible": [
+        "qcom,qpnp-pdphy"
+      ],
+      "interrupt-names": [
+        "sig-tx",
+        "sig-rx",
+        "msg-tx",
+        "msg-rx",
+        "msg-tx-failed",
+        "msg-tx-discarded",
+        "msg-rx-discarded",
+        "fr-swap"
+      ],
+      "interrupts": [
+        2,
+        23,
+        0,
+        1,
+        2,
+        23,
+        1,
+        1,
+        2,
+        23,
+        2,
+        1,
+        2,
+        23,
+        3,
+        1,
+        2,
+        23,
+        4,
+        1,
+        2,
+        23,
+        5,
+        1,
+        2,
+        23,
+        6,
+        1,
+        2,
+        23,
+        7,
+        1
+      ],
+      "io-channel-names": [
+        "pd_active",
+        "typec_cc_orientation",
+        "connector_type",
+        "typec_power_role",
+        "pd_usb_suspend_supported",
+        "typec_src_rp",
+        "pd_in_hard_reset",
+        "pr_current_max",
+        "pr_swap",
+        "pd_voltage_min",
+        "pd_voltage_max",
+        "real_type",
+        "typec_mode",
+        "pe_start"
+      ],
+      "io-channels": [
+        1963,
+        4,
+        1963,
+        3,
+        1963,
+        13,
+        1963,
+        2,
+        1963,
+        31,
+        1963,
+        29,
+        1963,
+        30,
+        1963,
+        0,
+        1963,
+        32,
+        1963,
+        12,
+        1963,
+        11,
+        1963,
+        10,
+        1963,
+        1,
+        1963,
+        7
+      ],
+      "node": "qcom,usb-pdphy@1700",
+      "phandle": [
+        1802
+      ],
+      "qcom,default-sink-caps": [
+        5000,
+        3000,
+        9000,
+        3000,
+        12000,
+        2250
+      ],
+      "reg": [
+        5888,
+        256
+      ],
+      "vbus-supply": [
+        1816
+      ],
+      "vconn-supply": [
+        1817
+      ],
+      "vdd-pdphy-supply": [
+        389
+      ]
+    },
+    "ssphy_vdd": {
+      "node": "regulator-pm8150-l18",
+      "phandle": [
+        390
+      ],
+      "qcom,init-mode": [
+        2
+      ],
+      "qcom,init-voltage": [
+        "",
+        "\\f5"
+      ],
+      "qcom,set": [
+        3
+      ],
+      "regulator-max-microvolt": [
+        920000
+      ],
+      "regulator-min-microvolt": [
+        "",
+        "\\f5"
+      ],
+      "regulator-name": [
+        "pm8150_l18"
+      ]
+    }
+  },
+  "ssphy": {
+    "clock_names": [
+      "aux_clk",
+      "pipe_clk",
+      "pipe_clk_mux",
+      "pipe_clk_ext_src",
+      "ref_clk_src",
+      "com_aux_clk"
+    ],
+    "clocks": [
+      {
+        "name": "aux_clk",
+        "phandle": 22,
+        "provider": {
+          "clock-names": [
+            "bi_tcxo",
+            "bi_tcxo_ao",
+            "sleep_clk"
+          ],
+          "clocks": [
+            21,
+            0,
+            21,
+            1,
+            883
+          ],
+          "compatible": [
+            "qcom,gcc-sm8250",
+            "syscon"
+          ],
+          "node": "qcom,gcc@100000",
+          "phandle": [
+            22
+          ],
+          "reg": [
+            1048576,
+            2031616
+          ],
+          "reg-names": [
+            "cc_base"
+          ],
+          "vdd_cx-supply": [
+            102
+          ],
+          "vdd_cx_ao-supply": [
+            103
+          ],
+          "vdd_mm-supply": [
+            104
+          ]
+        }
+      },
+      {
+        "name": "pipe_clk",
+        "phandle": 22,
+        "provider": {
+          "clock-names": [
+            "bi_tcxo",
+            "bi_tcxo_ao",
+            "sleep_clk"
+          ],
+          "clocks": [
+            21,
+            0,
+            21,
+            1,
+            883
+          ],
+          "compatible": [
+            "qcom,gcc-sm8250",
+            "syscon"
+          ],
+          "node": "qcom,gcc@100000",
+          "phandle": [
+            22
+          ],
+          "reg": [
+            1048576,
+            2031616
+          ],
+          "reg-names": [
+            "cc_base"
+          ],
+          "vdd_cx-supply": [
+            102
+          ],
+          "vdd_cx_ao-supply": [
+            103
+          ],
+          "vdd_mm-supply": [
+            104
+          ]
+        }
+      },
+      {
+        "name": "pipe_clk_mux",
+        "phandle": 22,
+        "provider": {
+          "clock-names": [
+            "bi_tcxo",
+            "bi_tcxo_ao",
+            "sleep_clk"
+          ],
+          "clocks": [
+            21,
+            0,
+            21,
+            1,
+            883
+          ],
+          "compatible": [
+            "qcom,gcc-sm8250",
+            "syscon"
+          ],
+          "node": "qcom,gcc@100000",
+          "phandle": [
+            22
+          ],
+          "reg": [
+            1048576,
+            2031616
+          ],
+          "reg-names": [
+            "cc_base"
+          ],
+          "vdd_cx-supply": [
+            102
+          ],
+          "vdd_cx_ao-supply": [
+            103
+          ],
+          "vdd_mm-supply": [
+            104
+          ]
+        }
+      },
+      {
+        "name": "pipe_clk_ext_src",
+        "phandle": 22,
+        "provider": {
+          "clock-names": [
+            "bi_tcxo",
+            "bi_tcxo_ao",
+            "sleep_clk"
+          ],
+          "clocks": [
+            21,
+            0,
+            21,
+            1,
+            883
+          ],
+          "compatible": [
+            "qcom,gcc-sm8250",
+            "syscon"
+          ],
+          "node": "qcom,gcc@100000",
+          "phandle": [
+            22
+          ],
+          "reg": [
+            1048576,
+            2031616
+          ],
+          "reg-names": [
+            "cc_base"
+          ],
+          "vdd_cx-supply": [
+            102
+          ],
+          "vdd_cx_ao-supply": [
+            103
+          ],
+          "vdd_mm-supply": [
+            104
+          ]
+        }
+      },
+      {
+        "name": "ref_clk_src",
+        "phandle": 21,
+        "provider": {
+          "compatible": [
+            "qcom,sm8250-rpmh-clk"
+          ],
+          "node": "clock-controller",
+          "phandle": [
+            21
+          ]
+        }
+      },
+      {
+        "name": "com_aux_clk",
+        "phandle": 22,
+        "provider": {
+          "clock-names": [
+            "bi_tcxo",
+            "bi_tcxo_ao",
+            "sleep_clk"
+          ],
+          "clocks": [
+            21,
+            0,
+            21,
+            1,
+            883
+          ],
+          "compatible": [
+            "qcom,gcc-sm8250",
+            "syscon"
+          ],
+          "node": "qcom,gcc@100000",
+          "phandle": [
+            22
+          ],
+          "reg": [
+            1048576,
+            2031616
+          ],
+          "reg-names": [
+            "cc_base"
+          ],
+          "vdd_cx-supply": [
+            102
+          ],
+          "vdd_cx_ao-supply": [
+            103
+          ],
+          "vdd_mm-supply": [
+            104
+          ]
+        }
+      }
+    ],
+    "compatible": [
+      "qcom,usb-ssphy-qmp-dp-combo"
+    ],
+    "core_supply": [
+      124
+    ],
+    "extcon": [
+      1802
+    ],
+    "of_fullpath": "/soc/ssphy@88e8000",
+    "phandle": 387,
+    "reg_cells": [
+      143556608,
+      12288
+    ],
+    "reset_names": [
+      "global_phy_reset",
+      "phy_reset"
+    ],
+    "resets": [
+      {
+        "name": "global_phy_reset",
+        "phandle": 22,
+        "provider": {
+          "clock-names": [
+            "bi_tcxo",
+            "bi_tcxo_ao",
+            "sleep_clk"
+          ],
+          "clocks": [
+            21,
+            0,
+            21,
+            1,
+            883
+          ],
+          "compatible": [
+            "qcom,gcc-sm8250",
+            "syscon"
+          ],
+          "node": "qcom,gcc@100000",
+          "phandle": [
+            22
+          ],
+          "reg": [
+            1048576,
+            2031616
+          ],
+          "reg-names": [
+            "cc_base"
+          ],
+          "vdd_cx-supply": [
+            102
+          ],
+          "vdd_cx_ao-supply": [
+            103
+          ],
+          "vdd_mm-supply": [
+            104
+          ]
+        }
+      },
+      {
+        "name": "phy_reset",
+        "phandle": 22,
+        "provider": {
+          "clock-names": [
+            "bi_tcxo",
+            "bi_tcxo_ao",
+            "sleep_clk"
+          ],
+          "clocks": [
+            21,
+            0,
+            21,
+            1,
+            883
+          ],
+          "compatible": [
+            "qcom,gcc-sm8250",
+            "syscon"
+          ],
+          "node": "qcom,gcc@100000",
+          "phandle": [
+            22
+          ],
+          "reg": [
+            1048576,
+            2031616
+          ],
+          "reg-names": [
+            "cc_base"
+          ],
+          "vdd_cx-supply": [
+            102
+          ],
+          "vdd_cx_ao-supply": [
+            103
+          ],
+          "vdd_mm-supply": [
+            104
+          ]
+        }
+      }
+    ],
+    "status": "absent; enabled by OF default",
+    "vdd_supply": [
+      390
+    ]
+  },
+  "stock_dtbo_entry0_sha256": "568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6",
+  "stock_dtbo_entry_count": 1,
+  "stock_dtbo_image_sha256": "6bee2bd77ef98ac154fa26c6415605985270b804f3a8803e5b1a58ed29169f99",
+  "stock_dtbo_modified": false
+}

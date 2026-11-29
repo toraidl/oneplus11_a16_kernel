@@ -1,0 +1,98 @@
+/*
+ * PRIVATE DRAFT ONLY - NOT APPLIED.
+ *
+ * USB0 clock/reset contract repair for the stock-derived Kona base DTB that
+ * was re-labelled to 5.15 provider compatibles (qcom,gcc-sm8250 /
+ * qcom,sm8250-rpmh-clk).
+ *
+ * Why this is needed
+ * ------------------
+ * The packed base DTB still carries the 4.19 gcc-kona numeric clock ids
+ * (182/15/8/184/187/199 for USB0).  The 5.15 gcc-sm8250 module maps those
+ * numbers to *different* clock objects (verified from the shipped .ko:
+ * 182 -> gcc_usb30_sec_mock_utmi_clk_src, 199 -> unregistered hole, ...).
+ * Resets were NOT renumbered and are already correct.
+ *
+ * The two pipe_clk_ext_src cells are a provider-shape change: in 4.19 they
+ * were dummy clocks owned by GCC (ids 1 and 2); in 5.15 they are DT
+ * fixed-clock nodes referenced from both the PHY and the GCC pipe mux.
+ *
+ * This file is written against the current decompiled numeric-phandle DTS.
+ * dtc accepts a label reference mixed with numeric phandles; the label below
+ * gets a fresh phandle automatically.  If your pipeline regenerates the DTS
+ * from the stock DTB, apply the same node/property edits there.
+ */
+
+/ {
+    /* /soc/clocks already contains xo-board and sleep-clk. */
+    soc {
+        clocks {
+            usb3_phy_wrapper_gcc_usb30_pipe_clk: usb3-phy-wrapper-gcc-usb30-pipe-clk {
+                compatible = "fixed-clock";
+                clock-frequency = <1000>;
+                clock-output-names = "usb3_phy_wrapper_gcc_usb30_pipe_clk";
+                #clock-cells = <0>;
+            };
+
+            usb3_uni_phy_sec_gcc_usb30_pipe_clk: usb3-uni-phy-sec-gcc-usb30-pipe-clk {
+                compatible = "fixed-clock";
+                clock-frequency = <1000>;
+                clock-output-names = "usb3_uni_phy_sec_gcc_usb30_pipe_clk";
+                #clock-cells = <0>;
+            };
+        };
+    };
+};
+
+/* gcc: add the two USB pipe-clock inputs expected by gcc-sm8250.c
+ * (gcc_parent_data_6/7 fw_name lookups).  The existing sleep-clk entry was
+ * missing its argument cell although sleep-clk advertises #clock-cells = <1>;
+ * the 0x00 below makes the whole property well formed. */
+&{/soc/qcom,gcc@100000} {
+    clocks = <0x15 0x00>, <0x15 0x01>, <0x373 0x00>,
+             <&usb3_phy_wrapper_gcc_usb30_pipe_clk>,
+             <&usb3_uni_phy_sec_gcc_usb30_pipe_clk>;
+    clock-names = "bi_tcxo", "bi_tcxo_ao", "sleep_clk",
+                  "usb3_phy_wrapper_gcc_usb30_pipe_clk",
+                  "usb3_uni_phy_sec_gcc_usb30_pipe_clk";
+};
+
+/* USB0 controller: 182/15/8/184/187/199 -> 173/14/7/175/178/190
+ * (PRIM master, PRIM cfg-noc, PRIM aggre, PRIM mock-utmi, PRIM sleep,
+ *  USB3_SEC_CLKREF_EN).  Reset 34 is already correct. */
+&{/soc/ssusb@a600000} {
+    clocks = <0x16 0xad>, <0x16 0x0e>, <0x16 0x07>,
+             <0x16 0xaf>, <0x16 0xb2>, <0x16 0xbe>;
+};
+
+/* USB0 SS PHY (88e8000): 194/197/198/196 -> 185/188/189/187, and the
+ * external pipe clock becomes a phandle instead of <&gcc 1>.
+ * Resets 36/38 are already correct. */
+&{/soc/ssphy@88e8000} {
+    clocks = <0x16 0xb9>, <0x16 0xbc>, <0x16 0xbd>,
+             <&usb3_phy_wrapper_gcc_usb30_pipe_clk>,
+             <0x15 0x00>, <0x16 0xbb>;
+};
+
+/* Secondary QMP PHY (88eb000) is present and enabled even though its
+ * controller ssusb@a800000 is disabled.  The same driver will bind it, so
+ * either fix its ids or disable it for USB0-only bring-up. */
+&{/soc/ssphy@88eb000} {
+    /* Option A: fix the ids (recommended if USB1 is ever wanted). */
+    clocks = <0x16 0xbf>, <0x16 0xc2>, <0x16 0xc3>,
+             <&usb3_uni_phy_sec_gcc_usb30_pipe_clk>,
+             <0x15 0x00>, <0x16 0xbe>, <0x16 0xc1>;
+    /* Option B: for USB0-only work, alternatively use:
+     *   status = "disabled";
+     * and leave the clocks alone.  Do not do both silently.
+     */
+};
+
+/*
+ * EUD clock id 42 has no 5.15 replacement: gcc-sm8250.c does not register
+ * GCC_NPU_CFG_AHB_CLK (id 42 is a NULL provider slot), and no GCC clock
+ * named eud_ahb2phy exists in either generation.  This draft deliberately
+ * does NOT invent an id.  Options: (a) leave it - eud.ko gets NULL from
+ * devm_clk_get() and clk_prepare_enable(NULL) is a no-op, so it does not
+ * fail probe; (b) make that clock optional/drop it in a reviewed EUD patch.
+ */

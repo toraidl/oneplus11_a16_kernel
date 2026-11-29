@@ -1,0 +1,120 @@
+{
+  "arms": [
+    {
+      "added": [
+        "modules/modules.dep",
+        "modules/qcom-spmi-adc5.ko",
+        "modules/qcom-vadc-common.ko",
+        "modules/qpnp-smb5-main.ko",
+        "modules/rtc-pm8xxx.ko"
+      ],
+      "bootv2": {
+        "cmdline_bytes": 344,
+        "component_readback": "PASS",
+        "dtb_bytes": 571477,
+        "header_version": 2,
+        "kernel_bytes": 41875968,
+        "page_size": 4096,
+        "ramdisk_bytes": 32405753
+      },
+      "changed": [
+        "init"
+      ],
+      "cpio_sha256": "bab1ba247db53d4420039f94a5c02cb24b58f003e76d5cfb01413e5473ae02d5",
+      "gzip_sha256": "1500ab22492cd03055daa8c302013cfb351b3220699513b83ef2b3ed40c12940",
+      "image_sha256": "5276a71649942c6aac78fc2ee65b82d76554b74d9ff3b9217d49fe215e5dd625",
+      "imports": 1261,
+      "module_count": 28,
+      "name": "arm-a-smb5-consumer"
+    },
+    {
+      "added": [
+        "modules/modules.dep",
+        "modules/qcom-spmi-adc5.ko",
+        "modules/qcom-vadc-common.ko",
+        "modules/qpnp-smb5-main.ko",
+        "modules/rtc-pm8xxx.ko"
+      ],
+      "bootv2": {
+        "cmdline_bytes": 344,
+        "component_readback": "PASS",
+        "dtb_bytes": 571477,
+        "header_version": 2,
+        "kernel_bytes": 41875968,
+        "page_size": 4096,
+        "ramdisk_bytes": 32405730
+      },
+      "changed": [
+        "init"
+      ],
+      "cpio_sha256": "07881a5268caba546d8269222c09c3bd27a67461966e72ee59e5c506b5404e47",
+      "gzip_sha256": "57b614588be273acaee46ada204b148da4828b26628582a34ec9cde9f401b4bc",
+      "image_sha256": "e446366daa4ab49ed1bcf6bd3a42340a7dc9264b0f68e55fedf5d3d99a4300dc",
+      "imports": 1261,
+      "module_count": 28,
+      "name": "arm-b-provider-only"
+    }
+  ],
+  "baselines": {
+    "cmdline_sha256": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
+    "kernel_sha256": "0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d",
+    "mask_dtb_sha256": "0839955a245bb45e3210814833c818c230b1c372bea2daf37c0fccdd075b40db",
+    "previous_v3_provider_only_image_sha256": "cf2841e74cfd976c5295bd8d028e5da8e146145422edb9e6740522f66f2e8149",
+    "previous_v3_smb5_image_sha256": "42272cc9c6f24b1894229badf4992cc55cb7eec31dd9ca558e764bf8e0caa9a8",
+    "tested_standard_mask_image_sha256": "1252592f80763139669056d49983f2a8fd28df03b27fcd96743b5baeac76af74"
+  },
+  "notes": [
+    "The mask base DTB was re-read from the packed boot-v2 image and verified by SHA.",
+    "Stock DTBO entry 0 merge evidence is frozen and reports gpio-reserved-ranges cells [28,4,40,4] retained.",
+    "The live TLMM reserved-range log reads the property from sysfs; it does not print the static list as runtime evidence.",
+    "No device command was executed."
+  ],
+  "stock_dtbo_merge_readback": {
+    "base_dtb_before_sha256": "7a91c9a188d7b48650a00ca44aa5a1b51b41ad0728053a9ccd57de15e391ed55",
+    "base_dtb_candidate_sha256": "0839955a245bb45e3210814833c818c230b1c372bea2daf37c0fccdd075b40db",
+    "base_effective_before_sha256": "8044182779608b466930e4bdd0c5270b93deef69779dec114a9e0d441c355e38",
+    "dtbo_entry_matches_recorded_dtbo0": true,
+    "dtbo_entry_sha256": "568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6",
+    "dtbo_img_sha256": "6bee2bd77ef98ac154fa26c6415605985270b804f3a8803e5b1a58ed29169f99",
+    "dtbo_table": {
+      "entries_offset": 32,
+      "entry0": {
+        "custom": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "dt_offset": 64,
+        "dt_size": 657822,
+        "id": 0,
+        "rev": 0
+      },
+      "entry_count": 1,
+      "entry_size": 32,
+      "header_size": 32,
+      "magic": "0xd7b7ab1e",
+      "page_size": 4096,
+      "total_size": 657886,
+      "version": 0
+    },
+    "effective_candidate_after_stock_overlay_sha256": "f94f171a86a3b68c6e53cadc8179097d4795a6e2303dc786b0db4e0a78676a48",
+    "gpio_reserve_cells_before": null,
+    "gpio_reserve_cells_candidate_after_overlay": [
+      28,
+      4,
+      40,
+      4
+    ],
+    "gpio_reserve_cells_candidate_base": [
+      28,
+      4,
+      40,
+      4
+    ],
+    "overlay_preserved_candidate_mask": true,
+    "selection": "stock dtbo.img entry 0; androidboot.dtbo_idx=0 in frozen cmdline",
+    "tlmm_node": "/soc/pinctrl@f000000",
+    "tlmm_phandle": "<0x65>"
+  }
+}

@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/iommu-cma-provider-stage-a-r1-20261129/modules/qcom_iommu_util.usyms := llvm-nm /home/bruce/kernel_build/fx3_device_analysis/iommu-cma-provider-stage-a-r1-20261129/modules/qcom_iommu_util.lto.o | sed -n 's/^  *U //p' > /home/bruce/kernel_build/fx3_device_analysis/iommu-cma-provider-stage-a-r1-20261129/modules/qcom_iommu_util.usyms

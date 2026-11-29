@@ -1,0 +1,96 @@
+{
+  "effective_dts": "fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/candidate-effective-base-plus-stock-dtbo.dts",
+  "apps_smmu_15000000": {
+    "compatible": "qcom,qsmmu-v500",
+    "reg": [
+      "base 0x15000000/0x100000",
+      "tcu-base 0x15182000/0x20"
+    ],
+    "hash_iommu_cells": 2,
+    "phandle": "0x47",
+    "properties_present": [
+      "qcom,skip-init",
+      "qcom,use-3-lvl-tables",
+      "qcom,actlr (10 entries)",
+      "qcom,msm-bus,name/num-cases/active-only/num-paths/vectors-KBps",
+      "76 interrupts"
+    ],
+    "properties_absent_critical": [
+      "qcom,iova-width (count 0 in ENTIRE effective DTS)",
+      "qcom,handoff-smrs",
+      "qcom,tz-device-id",
+      "qcom,enable-static-cb",
+      "clocks",
+      "clock-names",
+      "qcom,regulator-names",
+      "vdd-supply",
+      "interconnects"
+    ],
+    "tbu_children": [
+      {
+        "node": "anoc_1_tbu@15185000",
+        "stream_id_range": [
+          0,
+          1024
+        ],
+        "covers_usb_sid0": true,
+        "phandle": "0x3ea",
+        "power_props": "only qcom,msm-bus,* legacy props - NOT consumed by arm-smmu-qcom-pm.c which requires standard interconnects/qcom,regulator-names"
+      },
+      {
+        "node": "anoc_2_tbu@15189000",
+        "stream_id_range": [
+          1024,
+          1024
+        ],
+        "phandle": "0x3eb"
+      },
+      {
+        "node": "mnoc/compute/adsp/pcie TBUs",
+        "stream_id_ranges": "0x800..0x27ff in 0x400 steps",
+        "note": "none besides anoc_1 covers SID 0"
+      }
+    ]
+  },
+  "usb0_ssusb": {
+    "node": "ssusb@a600000",
+    "compatible": "qcom,dwc-usb3-msm",
+    "line": 17824,
+    "iommus": "<0x47 0x00 0x00> -> apps-smmu phandle 0x47, SID 0, mask/flags 0",
+    "qcom_iommu_dma": "atomic -> qsmmuv500_def_domain_type maps to IOMMU_DOMAIN_DMA",
+    "qcom_iommu_dma_addr_pool": [
+      2415919104,
+      1610612736
+    ],
+    "sid0_tbu": "anoc_1_tbu (0x0-0x3ff)"
+  },
+  "hard_dt_gaps": [
+    {
+      "id": "GAP-DT-1",
+      "severity": "FATAL for SMMU probe",
+      "fact": "qcom,iova-width absent from every TBU node (grep count 0)",
+      "codepath": "qsmmuv500_tbu_probe arm-smmu-qcom.c:1658-1660 returns error -> TBU children never bind -> qsmmuv500_tbu_register hard-fails on driverless child (arm-smmu-qcom.c:2664+) -> qsmmuv500_create fails -> arm_smmu probe fails",
+      "reference": "vendor msm-arm-smmu-kona.dtsi:313/327 etc carry qcom,iova-width=<32>; the frozen boot DT is stock base+stock dtbo WITHOUT the vendor smmu dtsi overlay content"
+    },
+    {
+      "id": "GAP-DT-2",
+      "severity": "FATAL for SMMU probe",
+      "fact": "no platform node with compatible qcom,iommu-dma anywhere in effective DTS",
+      "codepath": "qcom_dma_iommu platform driver (registered by qcom_iommu_util init) never probes -> probe_finished stays false -> qcom_dma_iommu_is_ready() false -> arm_smmu_device_probe returns -EPROBE_DEFER forever at arm-smmu.c:3874-3875",
+      "reference": "vendor msm-arm-smmu-kona.dtsi:331-334 dma_dev{compatible=qcom,iommu-dma;memory-region=<&system_cma>} missing; linux,cma node exists at line 40020 with linux,cma-default but nothing references it as memory-region for a dma_dev"
+    },
+    {
+      "id": "GAP-DT-3",
+      "severity": "means reset is unconditional",
+      "fact": "qcom,skip-init present but NO 5.15 vendor code reads it (no string in source or arm_smmu.ko); qcom,handoff-smrs absent",
+      "consequence": "even if GAP-DT-1/2 fixed, arm_smmu_device_reset writes all SMR/S2CR registers and reinitializes context banks: bootloader stream mappings are NOT preserved; skip-init in 4.19 stock driver semantics does not transfer to 5.15 vendor driver"
+    },
+    {
+      "id": "GAP-DT-4",
+      "severity": "power/clock unprovable",
+      "fact": "apps-smmu parent has no clocks/regulator-names/interconnects; TBUs only legacy qcom,msm-bus,* props which arm-smmu-qcom-pm.c does not parse",
+      "consequence": "power resources count as zero - no explicit enable; whether SMMU/TBU logic is already clocked/powered at handoff is runtime-only knowledge. GDSC supply phandle 0x17b exists only on gpu-smmu, not apps-smmu"
+    }
+  ],
+  "scm_requirement": "qcom,qsmmu-v500 path selects qsmmuv500_impl_init (arm-smmu-impl.c:218-219), NOT qcom_smmu_create - the qcom_scm_is_available() check at arm-smmu-qcom.c:2965 does not gate qsmmuv500. SCM calls in this path: secure pagetable ops (io-pgtable-msm-secure) for secure VMID domains and arm_smmu_restore_sec_cfg only when qcom,enable-static-cb set (absent). apps-smmu has no qcom,tz-device-id (msm_dev_to_device_id would fail harmlessly since CONFIG_MSM_TZ_SMMU is off). Initial non-secure USB DMA domain attach therefore does not require firmware SCM readiness in code, but qcom-scm is a hard module dependency and io-pgtable-msm-secure registration runs at module init (register_iommu_sec_ptbl arm-smmu.c:4313) - its failure does not block driver registration ordering but must be checked in probe logs."
+}

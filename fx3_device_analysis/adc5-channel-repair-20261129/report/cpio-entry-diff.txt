@@ -1,0 +1,38 @@
+Baseline -> SMB5 arm; pair -> provider-only arm
+{
+  "changed_entries": [
+    {
+      "entry": "init",
+      "status": "CHANGED",
+      "a_sha256": "c9cf77586df4ebd75df012c261f98fb050a6ac89b0841fc6a95c8b97a633af1a",
+      "b_sha256": "a0401a896554d7b7bfb435553b72de5af65a826caf03828ed4b50b7e0afd89f3"
+    }
+  ],
+  "added_entries": [
+    "modules/modules.dep",
+    "modules/qcom-spmi-adc5.ko",
+    "modules/qcom-vadc-common.ko",
+    "modules/qpnp-smb5-main.ko",
+    "modules/rtc-pm8xxx.ko"
+  ],
+  "all_other_baseline_entries": "byte-identical",
+  "qcom-spmi-adc5": "only rebuilt module payload differs from baseline",
+  "qcom-vadc-common": "byte-identical to original",
+  "qcom-pdc_tlmm_reader": "byte-identical to v30h baseline"
+}
+
+Paired CPIO changes: init
+
+--- SMB5-arm-init.c
++++ provider-only-init.c
+@@ -354,7 +354,7 @@
+ 	loadrep("/modules/pinctrl-kona.ko");
+ 	/* Wait at most 12 seconds for RTC/alarmtimer and ADC5 deferred providers. */
+ 	{int retry;char ap[512];for(retry=0;retry<12;retry++){if(rtc_alarmtimer_selected(ap,sizeof(ap))&&adc5_find(ap,sizeof(ap)))break;nsleep(1);}}
+-	loadrep("/modules/qpnp-smb5-main.ko");
++	klog("FX3DIAG: PROVIDER_ONLY smb5_load=0\n");
+ 	klog("FX3ISO: downstream_loads=0 tlmm_load=2 usbpd_pdphy_phy_redriver_eud_dwc3_load=0\n");
+ 
+ 	/* wait for deferred probe retries + all error output to hit console */
+
+Per-entry baseline->SMB5 hashes are in candidate-pair-audit.json.

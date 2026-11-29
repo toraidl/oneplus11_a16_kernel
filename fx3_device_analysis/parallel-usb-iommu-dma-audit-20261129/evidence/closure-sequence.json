@@ -1,0 +1,64 @@
+{
+  "module_load_closure_order": [
+    {
+      "stage": 0,
+      "module": "qcom-scm.ko + secure_buffer.ko",
+      "why": "arm_smmu depends qcom-scm; qcom_iommu_util needs hyp_assign_phys from secure_buffer",
+      "note": "already loaded in 31-module baseline; firmware readiness NOT proven by load success"
+    },
+    {
+      "stage": 1,
+      "module": "iommu-logger.ko",
+      "why": "arm_smmu dependency; kernel-first imports"
+    },
+    {
+      "stage": 2,
+      "module": "qcom_iommu_util.ko",
+      "why": "registers qcom_dma_iommu platform driver + dma_mapping_fast + pgtable allocators (qcom-iommu-util.c:511-517). WITHOUT qcom,iommu-dma DT node probe_finished never sets - stage gate cannot pass"
+    },
+    {
+      "stage": 3,
+      "module": "arm_smmu.ko",
+      "why": "init registers qsmmuv500-tbu driver THEN arm_smmu driver THEN register_iommu_sec_ptbl (arm-smmu.c:4303-4313). Probe gate: qcom_dma_iommu_is_ready at :3874; TBU binding requires qcom,iova-width"
+    },
+    {
+      "stage": 4,
+      "gate": "apps-smmu@15000000 bound + bus_set_iommu(platform_bus_type) executed",
+      "evidence": "sysfs driver symlink + /sys/kernel/iommu_groups presence + consumer iommu_group link once consumers probe"
+    },
+    {
+      "stage": 5,
+      "consumer": "ssusb/dwc3-msm glue probe -> platform_dma_configure -> of_iommu_configure -> arm_smmu_of_xlate -> iommu_probe_device -> default IOMMU_DOMAIN_DMA attach -> probe_finalize",
+      "critical": "MUST happen only after stage 4. dwc3 core child probe then calls dwc3_alloc_event_buffers -> dma_alloc_coherent(sysdev) and dwc3_event_buffers_setup writes GEVNTADR/GEVNTSIZ - this is the first point buffer addresses are committed to hardware (potential DMA), BEFORE any UDC registration or USB transfer"
+    }
+  ],
+  "late_load_semantics_proof": {
+    "question": "if ssusb already probed direct-mapped after -ETIMEDOUT, does later arm_smmu load re-attach it?",
+    "answer": "NO - proven by code, three independent layers:",
+    "layers": [
+      {
+        "layer": "consumer dma_configure is one-shot",
+        "code": "really_probe dd.c:576-580 calls dev->bus->dma_configure exactly once per probe attempt; nothing re-invokes platform_dma_configure for an already-bound device"
+      },
+      {
+        "layer": "timeout path leaves no usable fwspec",
+        "code": "of_iommu_xlate (of_iommu.c:42-43) with no ops returns driver_deferred_probe_check_state -> -ETIMEDOUT after initcalls with default timeout 0; of_iommu_configure:171-177 swallows all errors except -EPROBE_DEFER -> ops=NULL -> arch_setup_dma_ops(dev,...,NULL) arm64 dma-mapping.c:52-56 leaves dev->dma_ops at platform default (direct/swiotlb). The fwspec created with ops=NULL is never populated with IDs because arm_smmu_of_xlate never ran"
+      },
+      {
+        "layer": "bus_set_iommu replay cannot match the consumer",
+        "code": "bus_set_iommu iommu.c:1908-1927 -> iommu_bus_init -> bus_iommu_probe iterates existing devices (iommu.c:1829) -> arm_smmu_probe_device arm-smmu.c:2695-2709 requires fwspec && fwspec->ops == &arm_smmu_ops.iommu_ops else -ENODEV; probe_iommu_group converts -ENODEV to 0 and continues. Timed-out consumer's fwspec->ops is NULL => silently skipped forever. No group, no default domain, no probe_finalize, dma_ops never revisited"
+      }
+    ],
+    "consequence": "there is NO in-place recovery once ssusb/dwc3 probes without the IOMMU. The only correct ordering is provider-before-consumer. Unbind/rebind recovery is prohibited by task constraints and is not proposed."
+  },
+  "correct_minimal_sequence": [
+    "S0 baseline boot WITHOUT any USB consumer modules (dwc3-msm/ssusb glue must not probe)",
+    "S1 load closure modules in order qcom-scm/secure_buffer(already)->iommu-logger->qcom_iommu_util",
+    "S2 gate: qcom,iommu-dma platform device probe success - IMPOSSIBLE with current frozen DT (GAP-DT-2); requires DT providing dma_dev node + TBU qcom,iova-width (GAP-DT-1) before arm_smmu can ever bind",
+    "S3 load arm_smmu.ko; verify apps-smmu bound (not merely module loaded)",
+    "S4 only then allow ssusb/dwc3 consumer probe; dma_configure attaches DMA domain; dma_ops=&iommu_dma_ops before dwc3_alloc_event_buffers",
+    "S5 verify domain/dma_ops/SID metadata read-only (see observation design) BEFORE enabling UDC",
+    "S6 note GEVNTADR/GEVNTSIZ commit at dwc3 core event buffer setup is already potential-DMA; USB bulk transfer is NOT the DMA start point"
+  ],
+  "udc_correction": "per main-thread review of GLM report: dma_alloc_coherent(sysdev parent) occurs in dwc3 core child probe (dwc3_alloc_event_buffers) and GEVNTADR/GEVNTSIZ are written in dwc3_event_buffers_setup; therefore 'L1 already DMA' is too strong - correct statement: L1 configures hardware-writable buffers / potential DMA; actual bus transactions still need evidence, but IOMMU policy MUST be correct before this point, not before UDC"
+}

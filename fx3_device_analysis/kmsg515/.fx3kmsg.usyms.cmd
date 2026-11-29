@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/kmsg515/fx3kmsg.usyms := nm /home/bruce/kernel_build/fx3_device_analysis/kmsg515/fx3kmsg.o | sed -n 's/^  *U //p' > /home/bruce/kernel_build/fx3_device_analysis/kmsg515/fx3kmsg.usyms

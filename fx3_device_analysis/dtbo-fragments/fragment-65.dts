@@ -1,0 +1,276 @@
+fragment@65 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+
+			nfc_chipset {
+				compatible = "oplus-nfc-chipset";
+				chipset-20061 = "SN100T";
+				chipset-20062 = "SN100T";
+			};
+
+			gpio_keys {
+				compatible = "gpio-keys";
+				label = "gpio-keys";
+				pinctrl-names = "default";
+				pinctrl-0 = <0x87 0x88>;
+
+				vol_up {
+					label = "volume_up";
+					gpios = <0x09 0x06 0x01>;
+					linux,input-type = <0x01>;
+					linux,code = <0x73>;
+					gpio-key,wakeup;
+					debounce-interval = <0x0f>;
+					linux,can-disable;
+				};
+
+				vol_down {
+					label = "volume_down";
+					gpios = <0x09 0x07 0x01>;
+					linux,input-type = <0x01>;
+					linux,code = <0x72>;
+					gpio-key,wakeup;
+					debounce-interval = <0x0f>;
+					linux,can-disable;
+				};
+			};
+
+			qcom,qbt_handler {
+				compatible = "qcom,qbt-handler";
+			};
+
+			oplus_fp_common {
+				compatible = "oplus,fp_common";
+				oplus,fp_gpio_num = <0x01>;
+				oplus,fp_gpio_0 = <0xffffffff 0x09 0x00>;
+				pinctrl-names = "default";
+				pinctrl-0 = <0xffffffff>;
+
+				goodix_optical_G3S {
+					oplus,fp-id = <0x01>;
+					vendor-chip = <0x0b>;
+					eng-menu = "-1,-1";
+					chip-name = "G_OPTICAL_G3S";
+				};
+
+				goodix_optical_backup {
+					oplus,fp-id = <0x00>;
+					vendor-chip = <0x0b>;
+					eng-menu = "-1,-1";
+					chip-name = "G_OPTICAL_G3S";
+				};
+			};
+
+			goodix_fp {
+				status = "ok";
+				compatible = "goodix,goodix_fp";
+				interrupt-parent = <0xffffffff>;
+				interrupts = <0x17 0x00>;
+				power-mode = <0x01>;
+				ldo-supply = <0xffffffff>;
+				ldo-config = <0x325aa0 0x325aa0 0x249f0>;
+				goodix,gpio_irq = <0xffffffff 0x17 0x01>;
+				goodix,gpio_reset = <0xffffffff 0x44 0x00>;
+				pinctrl-names = "default";
+				pinctrl-0 = <0xffffffff>;
+				notify_tpinfo_flag = <0x01>;
+				power-num = <0x01>;
+
+				power_source_1 {
+					power-mode = <0x01>;
+					power-name = "ldo";
+					power-config = "ldo-config";
+					delay-time = <0x00>;
+				};
+			};
+
+			oplus_secure_common {
+				compatible = "oplus,secure_common";
+				oplus,sec_reg_num = <0x7805e8>;
+				oplus,sec_en_anti_reg = <0x7801f4>;
+				oplus,sec_override1_reg = <0x7860c0>;
+				oplus,override1_en_value = <0x01>;
+			};
+
+			sensor_fb {
+				compatible = "oplus,sensor-feedback";
+				master-id = <0x03>;
+				smem-id = <0x260>;
+				phandle = <0x149>;
+			};
+
+			oplus_sensor {
+				compatible = "oplus,sensor-devinfo";
+				als-row-coe = <0x6e>;
+
+				gsensor@0 {
+					sensor-name = <0x10>;
+					sensor-direction = <0x07>;
+					sensor-index = <0x00>;
+					sensor-type = <0x00>;
+				};
+
+				gsensor@1 {
+					sensor-name = <0x20>;
+					sensor-direction = <0x07>;
+					sensor-index = <0x01>;
+					sensor-type = <0x00>;
+					use-sois = <0x01>;
+				};
+
+				msensor@0 {
+					sensor-name = <0x01>;
+					sensor-direction = <0x02>;
+					sensor-index = <0x00>;
+					sensor-type = <0x02>;
+					parameter-number = <0x12>;
+					soft-mag-parameter = <0x2710 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x2710 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x2710 0x00>;
+				};
+
+				msensor@1 {
+					sensor-name = <0x02>;
+					sensor-direction = <0x01>;
+					sensor-index = <0x01>;
+					sensor-type = <0x02>;
+					parameter-number = <0x12>;
+					soft-mag-parameter = <0x26b8 0x00 0x51a 0x00 0xae 0x00 0x392 0x00 0x2661 0x00 0x1bc 0x01 0x150 0x00 0x1e2 0x01 0x2e7b 0x00>;
+				};
+
+				lsensor@0 {
+					sensor-name = <0x00>;
+					sensor-index = <0x00>;
+					sensor-type = <0x03>;
+					als-type = <0x01>;
+					is-unit-device = <0x00>;
+					is-als-dri = <0x00>;
+					als-factor = <0x6e>;
+					is_als_initialed = <0x00>;
+					als_buffer_length = <0x0a>;
+				};
+
+				psensor@0 {
+					sensor-name = <0x01>;
+					sensor-index = <0x00>;
+					sensor-type = <0x04>;
+					bus-number = <0x05>;
+					irq-number = <0x81>;
+					ps-type = <0x01>;
+					parameter-number = <0x04>;
+					sensor-reg = <0x01 0x31 0xdb 0x00>;
+				};
+
+				cctsensor@0 {
+					decoupled-driver = <0x01>;
+					sensor-name = <0x01>;
+					sensor-index = <0x00>;
+					sensor-type = <0x06>;
+					bus-number = <0x05>;
+					publish-sensors = <0x07>;
+					is-ch-dri = <0x00>;
+					timer-size = <0x19>;
+					fac-cali-sensor = <0x02>;
+				};
+
+				cctrsensor@0 {
+					decoupled-driver = <0x01>;
+					sensor-name = <0x01>;
+					sensor-index = <0x00>;
+					sensor-type = <0x07>;
+					bus-number = <0x04>;
+					publish-sensors = <0x07>;
+					is-ch-dri = <0x00>;
+					timer-size = <0x19>;
+					fac-cali-sensor = <0x02>;
+					first-again = <0x20>;
+				};
+
+				pickup_detect {
+					sensor-type = <0x00>;
+					is-virtual-sensor;
+					is-need-prox = <0x01>;
+					prox-type = <0x00>;
+				};
+
+				lux_aod {
+					sensor-type = <0x01>;
+					is-virtual-sensor;
+					thrd-low = <0x0c>;
+					thrd-high = <0x32>;
+					als-type = <0x00>;
+				};
+
+				fp_display {
+					sensor-type = <0x03>;
+					is-virtual-sensor;
+					prox-type = <0x00>;
+				};
+
+				free_fall {
+					sensor-type = <0x04>;
+					is-virtual-sensor;
+				};
+			};
+
+			devinfo {
+				compatible = "oplus-devinfo";
+				pinctrl-names = "active\0sleep";
+				pinctrl-0 = <0x89>;
+				pinctrl-1 = <0x8a>;
+				io-channels = <0x21 0x12>;
+				io-channel-names = "vph_pwr_voltage_sub";
+
+				main-sub {
+					compatible = "hw-match, main-sub";
+					use_pmic_adc;
+					adc_ranges = <0x00 0x50 0x51 0xb4 0xb5 0x12c 0x12d 0x1a4 0x1a5 0x226 0x227 0x28a 0x28b 0x2f8 0x2f9 0x352 0x353 0x3b6 0x3b7 0x41a 0x41b 0x47e 0x47f 0x514>;
+					aboard-patterns = <0x01 0x01 0x01 0x01 0x01 0x01 0x01 0x01 0x01 0x01 0x01 0x01 0x01 0x01 0x01 0x01>;
+					match-projects = <0x4e5d 0x4e5e 0x4e5d 0x4e5e 0x4e5d 0x4e5e 0x4e5d 0x4e5e 0x4e5d 0x4e5e 0x4e5d 0x4e5e 0x4e5d 0x4e5e 0x4e5d 0x4e5e>;
+					rf_match_support;
+					rf-patterns = <0x00 0x00 0x01 0x01 0x02 0x02 0x03 0x03 0x04 0x04 0x05 0x05 0x06 0x06 0x07 0x07>;
+				};
+
+				device_0 {
+					compatible = "hw, devices";
+					label = "distribution";
+					hw-id0 = <0x09 0x01 0x00>;
+					hw-combs = <0x01 0x00>;
+					hw-names = "Standard\0Pro";
+				};
+			};
+
+			oplus_rf_cable {
+				compatible = "oplus,rf_cable";
+				interrupt-parent = <0xffffffff>;
+				rf_cable_support_num = <0x01>;
+				rf,cable0-gpio = <0xffffffff 0x54 0x00>;
+				rf,cable-support-timer = <0x00>;
+				pinctrl-names = "rf_cable_active";
+				pinctrl-0 = <0xffffffff>;
+			};
+
+			oplus_sim_detect {
+				compatible = "oplus, sim_detect";
+				Hw,sim_det = "modem_det";
+			};
+
+			extcon_usb1 {
+				status = "disabled";
+			};
+
+			oplus-gpio {
+				compatible = "oplus,oplus-gpio";
+				pinctrl-names = "default\0sim2_det_no_pull\0sim2_det_pull_high\0sim2_det_pull_low";
+				pinctrl-0 = <0x8b>;
+				pinctrl-1 = <0x8b>;
+				pinctrl-2 = <0x8c>;
+				pinctrl-3 = <0x8d>;
+				oplus,oplus-sim2-det = <0x09 0x0a 0x00>;
+				oplus,uim-reset-pin = "modem_solution";
+			};
+
+			feedback_fb {
+				compatible = "oplus,haptic-feedback";
+			};
+		};
+	};

@@ -1,0 +1,15 @@
+# Main-thread review commands only; no command below was executed on a device.
+
+Read-only preflight/snapshot review:
+
+```sh
+python3 /home/bruce/kernel_build/fx3_device_analysis/ssphy-provider-candidate-20261129/builder/reviewed_run.py ssphy-provider
+```
+
+The separately reviewed one-time candidate execution command is:
+
+```sh
+python3 /home/bruce/kernel_build/fx3_device_analysis/ssphy-provider-candidate-20261129/builder/reviewed_run.py ssphy-provider --boot
+```
+
+The wrapper pins image SHA-256 `9073883bb9c3e85afdf39b3fb905c70da4113f952c113947790e456ff249f947` and a new tag `usbfix-ssphy-provider-candidate-reviewed-20261129`; it retains sole-USB-device, PEDM00/OP4E5D/kona, stock boot-complete, battery, STOP marker, disk-space, prior-run, pre/post snapshot, and safe stock-recovery checks from the reviewed baseline wrapper. Do not run the `--boot` form until the main thread has reviewed this candidate and the probe-time `aux_clk` rate change documented in `SOURCE_MODULE_AUDIT.md`.

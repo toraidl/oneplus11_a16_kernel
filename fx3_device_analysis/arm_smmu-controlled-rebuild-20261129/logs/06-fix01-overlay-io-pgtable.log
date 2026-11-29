@@ -1,0 +1,46 @@
+== minimal fix 1: overlay vendor io-pgtable.h 2026-11-29T19:47:10+08:00 ==
+failure: arm-smmu.h:450 field has incomplete type 'enum tz_smmu_device_id'
+reason: vendor arm-smmu.h expects vendor io-pgtable.h to include soc/qcom/msm_tz_smmu.h; CONFIG_MSM_TZ_SMMU remains undefined, so io_pgtable_cfg layout does not change
+--- /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/evidence/io-pgtable.h.controlled.before	2026-11-27 13:51:15.000000000 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/kernel/include/linux/io-pgtable.h	2026-11-29 19:47:10.927487265 +0800
+@@ -4,7 +4,7 @@
+ 
+ #include <linux/bitops.h>
+ #include <linux/iommu.h>
+-
++#include <soc/qcom/msm_tz_smmu.h>
+ /*
+  * Public API for use by IOMMU drivers
+  */
+@@ -17,6 +17,9 @@
+ 	ARM_MALI_LPAE,
+ 	AMD_IOMMU_V1,
+ 	APPLE_DART,
++#ifdef CONFIG_MSM_TZ_SMMU
++	ARM_MSM_SECURE,
++#endif
+ 	IO_PGTABLE_NUM_FMTS,
+ };
+ 
+@@ -142,6 +145,12 @@
+ 			u64 ttbr[4];
+ 			u32 n_ttbrs;
+ 		} apple_dart_cfg;
++#ifdef CONFIG_MSM_TZ_SMMU
++		struct {
++			enum tz_smmu_device_id sec_id;
++			int cbndx;
++		} arm_msm_secure_cfg;
++#endif
+ 	};
+ };
+ 
+@@ -267,5 +276,8 @@
+ extern struct io_pgtable_init_fns io_pgtable_arm_mali_lpae_init_fns;
+ extern struct io_pgtable_init_fns io_pgtable_amd_iommu_v1_init_fns;
+ extern struct io_pgtable_init_fns io_pgtable_apple_dart_init_fns;
++#ifdef CONFIG_MSM_TZ_SMMU
++extern struct io_pgtable_init_fns io_pgtable_arm_msm_secure_init_fns;
++#endif
+ 
+ #endif /* __IO_PGTABLE_H */

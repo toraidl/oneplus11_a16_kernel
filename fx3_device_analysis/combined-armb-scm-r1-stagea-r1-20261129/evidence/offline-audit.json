@@ -1,0 +1,180 @@
+{
+  "boot_image": {
+    "cmdline": "console=ttyMSM0,115200n8 earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.console=ttyMSM0 androidboot.memcg=1 lpm_levels.sleep_disabled=1 service_locator.enable=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 cgroup.memory=nokmem,nosocket reboot=panic_warm kpti=off buildvariant=user ignore_loglevel",
+    "cmdline_sha256": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
+    "dtb_addr": "0x1f00000",
+    "dtb_matches_file": true,
+    "dtb_size": 572341,
+    "header_size": 1660,
+    "header_version": 2,
+    "kernel_addr": "0x8000",
+    "kernel_matches_file": true,
+    "kernel_size": 41875968,
+    "os_version": "12.0.0",
+    "page_size": 4096,
+    "ramdisk_addr": "0x1000000",
+    "ramdisk_matches_file": true,
+    "ramdisk_size": 33676890,
+    "total_size": 76132352
+  },
+  "closure": {
+    "active_load_order": [
+      "/modules/iommu-logger.ko",
+      "/modules/qcom_iommu_util.ko",
+      "/modules/qcom_ipc_logging.ko",
+      "/modules/regmap-spmi.ko",
+      "/modules/spmi-pmic-arb.ko",
+      "/modules/qti-regmap-debugfs.ko",
+      "/modules/qcom-spmi-pmic.ko",
+      "/modules/rtc-pm8xxx.ko",
+      "/modules/qcom-vadc-common.ko",
+      "/modules/qcom-spmi-adc5.ko",
+      "/modules/pinctrl-spmi-gpio.ko",
+      "/modules/qcom_hwspinlock.ko",
+      "/modules/smem.ko",
+      "/modules/cmd-db.ko",
+      "/modules/qcom_rpmh.ko",
+      "/modules/clk-rpmh.ko",
+      "/modules/gdsc-regulator.ko",
+      "/modules/rpmh-regulator.ko",
+      "/modules/clk-qcom.ko",
+      "/modules/gcc-sm8250.ko",
+      "/modules/qcom-scm.ko",
+      "/modules/secure_buffer.ko",
+      "/modules/socinfo.ko",
+      "/modules/icc-debug.ko",
+      "/modules/icc-bcm-voter.ko",
+      "/modules/icc-rpmh.ko",
+      "/modules/pinctrl-msm.ko",
+      "/modules/pinctrl-kona.ko",
+      "/modules/phy-msm-snps-hs.ko",
+      "/modules/qpnp-smb5-main.ko",
+      "/modules/usbpd.ko",
+      "/modules/qpnp-pdphy.ko",
+      "/modules/phy-msm-ssusb-qmp.ko",
+      "/modules/fx3kmsg.ko"
+    ],
+    "arm_smmu_active_load": false,
+    "forbidden_active": [
+      "/modules/arm_smmu.ko"
+    ],
+    "module_count": 34,
+    "order_errors": [],
+    "peer_dependencies": {
+      "modules/clk-qcom.ko": [
+        "modules/gdsc-regulator.ko"
+      ],
+      "modules/clk-rpmh.ko": [
+        "modules/cmd-db.ko",
+        "modules/qcom_rpmh.ko"
+      ],
+      "modules/gcc-sm8250.ko": [
+        "modules/clk-qcom.ko"
+      ],
+      "modules/icc-bcm-voter.ko": [
+        "modules/qcom_rpmh.ko"
+      ],
+      "modules/icc-rpmh.ko": [
+        "modules/cmd-db.ko",
+        "modules/icc-bcm-voter.ko",
+        "modules/icc-debug.ko",
+        "modules/socinfo.ko"
+      ],
+      "modules/phy-msm-snps-hs.ko": [
+        "modules/qcom-scm.ko"
+      ],
+      "modules/pinctrl-kona.ko": [
+        "modules/pinctrl-msm.ko"
+      ],
+      "modules/pinctrl-msm.ko": [
+        "modules/qcom-scm.ko"
+      ],
+      "modules/qcom-pdc.ko": [
+        "modules/qcom-scm.ko",
+        "modules/qcom_ipc_logging.ko"
+      ],
+      "modules/qcom-spmi-adc5.ko": [
+        "modules/qcom-vadc-common.ko"
+      ],
+      "modules/qcom-spmi-pmic.ko": [
+        "modules/qti-regmap-debugfs.ko",
+        "modules/regmap-spmi.ko"
+      ],
+      "modules/qcom_iommu_util.ko": [
+        "modules/secure_buffer.ko"
+      ],
+      "modules/qcom_rpmh.ko": [
+        "modules/cmd-db.ko",
+        "modules/qcom_ipc_logging.ko"
+      ],
+      "modules/qpnp-pdphy.ko": [
+        "modules/usbpd.ko"
+      ],
+      "modules/rpmh-regulator.ko": [
+        "modules/cmd-db.ko",
+        "modules/qcom_ipc_logging.ko",
+        "modules/qcom_rpmh.ko"
+      ],
+      "modules/secure_buffer.ko": [
+        "modules/qcom-scm.ko"
+      ],
+      "modules/socinfo.ko": [
+        "modules/smem.ko"
+      ],
+      "modules/usbpd.ko": [
+        "modules/qcom_ipc_logging.ko"
+      ]
+    },
+    "problems": [],
+    "required_active": [
+      "/modules/qcom-scm.ko",
+      "/modules/secure_buffer.ko",
+      "/modules/iommu-logger.ko",
+      "/modules/qcom_iommu_util.ko",
+      "/modules/phy-msm-ssusb-qmp.ko"
+    ],
+    "result": "PASS",
+    "scm_module_parameters": [
+      "diag_skip_dload_query",
+      "diag_skip_kexec_poweroff_actions",
+      "download_mode",
+      "pas_shutdown_retry_interval",
+      "pas_shutdown_retry_max"
+    ],
+    "ssphy_active_load": true
+  },
+  "dt_contract": {
+    "checks": {
+      "dma_dev_compatible": true,
+      "dma_dev_memory_region": true,
+      "dma_dev_node": true,
+      "dma_dev_region_is_cma": true,
+      "dma_dev_region_target": "/reserved-memory/linux,cma",
+      "provider:/soc/clocks/sleep-clk": true,
+      "provider:/soc/clocks/usb3-phy-wrapper-gcc-usb30-pipe-clk": true,
+      "provider:/soc/qcom,gcc@100000": true,
+      "provider:/soc/rsc@18200000/drv@2/clock-controller": true,
+      "scm_compatible": true,
+      "scm_no_clocks": true,
+      "scm_no_dload": true,
+      "scm_no_irq": true,
+      "scm_no_reg": true,
+      "scm_node": true,
+      "ssphy_compatible": "qcom,usb-ssphy-qmp-dp-combo",
+      "ssphy_has_clocks": true,
+      "ssphy_has_core": true,
+      "ssphy_has_resets": true,
+      "ssphy_has_vdd": true,
+      "ssphy_no_gdsc_supply": true,
+      "ssphy_no_power_domains": true,
+      "ssphy_node": true,
+      "tbu_count": 12,
+      "tbu_iova_width_count": 10
+    },
+    "problems": [],
+    "result": "PASS"
+  },
+  "dtb_sha256": "b03de3872c189e12dae27f74a657168f662780ec0d7c422826a93d87fc646937",
+  "kernel_sha256": "5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4",
+  "result": "PASS"
+}

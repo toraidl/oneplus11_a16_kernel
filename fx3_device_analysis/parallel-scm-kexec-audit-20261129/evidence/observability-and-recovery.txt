@@ -1,0 +1,143 @@
+# Observability and recovery boundaries (read-only)
+
+## 1. Ordering inside the 5.15 candidate init
+
+The 5.15 init:
+1. loads the 29-module baseline (qcom-scm at ~position 13, then pdc, ...),
+2. waits for providers,
+3. writes diagnostics to /dev/kmsg,
+4. loads fx3kmsg.ko / calls diag() to dump kmsg to DDR 0xB0800000,
+5. kexec_file_load(stock 4.19 reader + reader initrd + reader cmdline),
+6. SYS_reboot(LINUX_REBOOT_CMD_KEXEC).
+
+qcom_scm_shutdown() runs inside step 6, after the DDR dump. Therefore:
+- shutdown's disable_sdi/halt return messages are NOT in the 4 MiB capture;
+- any probe messages (convention, errors) ARE in the capture (before step 4).
+
+Reference:
+usbpd-pdphy-iio-live-gate-20261129/candidate/init_kexecfull.c:558-577
+  wait 15s; diag(); load fx3kmsg.ko; open /rkernel,/rinitrd;
+  kexec_file_load; SYS_reboot(KEXEC).
+
+## 2. Reader FDT isolation
+
+frozen Image common/drivers/of/kexec.c:281-313:
+  base_fdt = fx3_stock_fdt;  /* embedded stock boot FDT */
+
+=> The reader gets the embedded stock boot FDT. The added
+   /firmware/qcom_scm node is not inherited. The reader's stock 4.19
+   qcom_scm driver stays unbound and does not run the vendor shutdown/halt.
+
+Existing evidence:
+- effective DTS / effective DTB / packed base DTB / stock boot DTB all had
+  qcom,scm occurrences = 0 (parallel-opencode-deepseek-eud-20261129/evidence/
+  dt-eud-node.txt:58-62).
+- PROGRESS 3742: embedded stock runtime boot fdt pulled from /sys/firmware/fdt,
+  1,113,295 bytes, exp-boot1/out/stock-boot-fdt.dtb.
+- PROGRESS 3891: ramoops compatible patched to xamoops in the embedded FDT and
+  in the Image; the reader does not bind pstore.
+
+Caveat: the 1.11 MB embedded blob was not re-scanned in this offline pass due to
+binary tool limits. The no-scm conclusion is from the effective/stock DT audits.
+
+## 3. What is directly observable in S0
+
+| Signal | Meaning | Limit |
+|---|---|---|
+| SCM dynamic device driver symlink | probe returned 0 and bound | not proof any SCM call succeeded |
+| kmsg `convention:` | convention chosen | does not prove dload availability result |
+| kmsg error lines | probe/other driver errors | shutdown errors are after dump |
+| reader 22d9:2767 enumeration | 4.19 reader reached USB/FFS | does not prove reader SPMI healthy |
+| 4 MiB DBGC capture valid | 5.15 DDR dump served | content is pre-kexec |
+| stock restore + boot_completed=1 | system recovered | full SoC reset may have cleared halt |
+| post stock dmesg SPMI 10/10 | stock SPMI works after recovery | not reader-side SPMI |
+
+## 4. What is NOT directly observable
+
+- reader's own early dmesg / SPMI probe result;
+- disable_sdi and halt_spmi return values;
+- whether the SPMI arbiter is halted during the reader;
+- whether the reader's USB FFS would work with halted SPMI (it may use
+  bootloader-left regulator state).
+
+Optional existing channel: kernel_kexec() calls kmsg_dump(KMSG_DUMP_SHUTDOWN)
+after machine_shutdown(); the 5.15 pstore/ramoops SHUTDOWN record may contain
+the shutdown pr_err (e.g., disable_sdi failure) and can be read from the
+restored stock boot's /sys/fs/pstore. The reader FDT is patched to xamoops so
+the reader itself does not bind pstore. halt_spmi failure is pr_debug and is
+not visible this way. This is an optional read of an existing channel, not a
+new writer or a required extra log.
+
+Therefore a successful S0 proves "the recovery chain survived", not "reader SPMI
+is healthy".
+
+## 5. Recovery mechanisms
+
+### 5.1 oops/panic
+
+Exact Image: CONFIG_PANIC_ON_OOPS=y, CONFIG_PANIC_TIMEOUT=-1.
+5.15 cmdline: reboot=panic_warm.
+Current init (accepted candidate):
+  - qcom-scm.ko is loaded at init_kexecfull.c:509.
+  - /proc is mounted at :510 and /proc/sys/kernel/panic_on_oops is written "0"
+    at :511.
+  - pdc is loaded in a clone child at :514-522 (child oops isolation).
+
+Consequences:
+- qcom_scm probe (line 509) runs BEFORE panic_on_oops is cleared. A probe oops
+  is therefore still panic_on_oops=1, or, if panic_on_oops were already 0, a
+  PID1 fatal oops still triggers "Attempted to kill init" panic.
+- panic -> panic_timeout=-1 != 0 -> reboot_mode=panic_reboot_mode=WARM
+  -> emergency_restart() -> machine_restart() -> do_kernel_restart().
+- device_shutdown() is NOT called on this path, so no qcom_scm_shutdown/halt.
+- If SCM is bound, qcom_scm_do_restart (prio 130) calls OEM_POWER_REBOOT,
+  then PSCI (prio 129) resets.
+- If SCM is not yet bound (probe oops before register_restart_handler), only
+  PSCI resets.
+- After line 511, a non-PID1 child oops (e.g., pdc) does NOT panic; this is the
+  existing deliberate isolation, not a global reset.
+- A pure hang has no oops and is not covered by this path; use SysRq 'b'.
+
+### 5.2 pure probe hang
+
+- finit_module probe runs in PID 1 context and holds device_lock.
+- The accepted init already forks a 170 s wdchild at init_kexecfull.c:484;
+  it uses reboot(RESTART), which enters device_shutdown() and can block
+  forever at wait_for_device_probe()/device_lock on the hung probe.
+- qcom-scm.ko is loaded at :509, before the /proc mount at :510. The existing
+  wdchild therefore has no /proc at the time the probe could hang.
+- panic_on_oops does not help because there is no oops.
+- Design mitigation: move the /proc mount before :509; add a 45 s child that
+  uses /proc/sysrq-trigger 'b' (emergency_restart bypasses device_shutdown).
+  Exact Image has CONFIG_MAGIC_SYSRQ=y; the proc write calls
+  __handle_sysrq(c,false) and is not blocked by the enable mask.
+- If even SysRq/EL3 cannot reset, only a hardware watchdog or physical power
+  key remains. This is the one non-automatic corner.
+
+### 5.3 reader failure
+
+- The 4.19 reader has its own watchdog child that issues reboot(RESTART) after
+  its timeout (existing reader design). Its stock qcom_scm is unbound, so its
+  device_shutdown does not halt SPMI.
+- If the reader cannot reach FFS, the runner times out (300s) and stock may
+  return via the reader watchdog; capture_ok=0 and STOP is written.
+- No retry.
+
+## 6. S0 gate summary
+
+PASS:
+- pre-kexec recheck: dynamic SCM device bound to qcom_scm (the early bind
+  gate is not enough; a deferred probe can bind later and still trigger
+  qcom_scm_shutdown at kexec);
+- kmsg convention recorded, no unknown-convention/HAB error;
+- 5.15 capture valid;
+- reader FFS enumerated and 4 MiB read;
+- stock restored with boot_completed=1 and SPMI 10/10.
+
+FAIL/ABORT:
+- no live node -> record negative, do not load EUD;
+- bind timeout -> record negative, do not load EUD;
+- convention != SMC ARM64 -> stop before EUD;
+- reader no FFS / invalid capture / stock not restored -> STOP, no retry;
+  treat as first behavioral evidence of a halt/kexec incompatibility, then
+  design the guarded-halt module.

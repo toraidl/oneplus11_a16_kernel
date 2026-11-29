@@ -1,0 +1,30 @@
+--- v21/init_kexecfull.c
++++ scan-window-0-22/init_kexecfull.c
+@@ -138,14 +138,16 @@
+ 	num2str(total,nb);klog("FX3DIAG: SPMI devices total=");klog(nb);klog(" bound=");
+ 	num2str(bound,nb);klog(nb);klog("\n");
+ }
+-static void loadrep(const char*p){
++static void loadrep_params(const char*p,const char*params){
+ 	long fd=sc4(SYS_openat,AT_FDCWD,(long)p,O_RDONLY,0);
+ 	if(fd<0){klog("FX3DIAG: load ");klog(p);klog(" OPENFAIL\n");return;}
+-	long r=sc3(SYS_finit_module,fd,(long)"",0);
++	long r=sc3(SYS_finit_module,fd,(long)params,0);
+ 	sc3(SYS_close,fd,0,0);
+ 	char nb[24];num2str(r,nb);
+ 	klog("FX3DIAG: load ");klog(p);klog(" rc=");klog(nb);klog("\n");
+ }
++static void loadrep(const char*p){loadrep_params(p,"");}
++
+ static void diag(void){
+ 	klog("FX3DIAG: begin\n");
+ 	if(exists("/sys/bus/platform/devices/a600000.dwc3/driver"))klog("FX3DIAG: a600000.dwc3 BOUND\n");else klog("FX3DIAG: a600000.dwc3 not-bound\n");
+@@ -234,7 +236,7 @@
+ 	loadrep("/modules/icc-debug.ko");
+ 	loadrep("/modules/icc-bcm-voter.ko");
+ 	loadrep("/modules/icc-rpmh.ko");
+-	loadrep("/modules/pinctrl-msm.ko");
++	loadrep_params("/modules/pinctrl-msm.ko", "fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=22 fx3_diag_trace_direction=1");
+ 	loadrep("/modules/pinctrl-kona.ko");
+ 	klog("FX3ISO: downstream_loads=0 tlmm_load=2 usbpd_pdphy_phy_redriver_eud_dwc3_load=0\n");
+ 

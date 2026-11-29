@@ -1,0 +1,265 @@
+# reboot notifier path
+    77	void kernel_restart_prepare(char *cmd)
+    78	{
+    79		blocking_notifier_call_chain(&reboot_notifier_list, SYS_RESTART, cmd);
+    80		system_state = SYSTEM_RESTART;
+    81		usermodehelper_disable();
+    82		device_shutdown();
+    83	}
+    84	
+    85	/**
+    86	 *	register_reboot_notifier - Register function to be called at reboot time
+    87	 *	@nb: Info about notifier function to be called
+    88	 *
+    89	 *	Registers a function with the list of functions
+    90	 *	to be called at reboot time.
+    91	 *
+    92	 *	Currently always returns zero, as blocking_notifier_chain_register()
+    93	 *	always returns zero.
+    94	 */
+    95	int register_reboot_notifier(struct notifier_block *nb)
+    96	{
+    97		return blocking_notifier_chain_register(&reboot_notifier_list, nb);
+    98	}
+    99	EXPORT_SYMBOL(register_reboot_notifier);
+   100	
+   101	/**
+   102	 *	unregister_reboot_notifier - Unregister previously registered reboot notifier
+   103	 *	@nb: Hook to be unregistered
+   104	 *
+   105	 *	Unregisters a previously registered reboot
+   106	 *	notifier function.
+   107	 *
+   108	 *	Returns zero on success, or %-ENOENT on failure.
+   109	 */
+   110	int unregister_reboot_notifier(struct notifier_block *nb)
+   111	{
+   112		return blocking_notifier_chain_unregister(&reboot_notifier_list, nb);
+   113	}
+   114	EXPORT_SYMBOL(unregister_reboot_notifier);
+   247	 *	Shutdown everything and perform a clean reboot.
+   248	 *	This is not safe to call in interrupt context.
+   249	 */
+   250	void kernel_restart(char *cmd)
+   251	{
+   252		kernel_restart_prepare(cmd);
+   253		migrate_to_reboot_cpu();
+   254		syscore_shutdown();
+   255		if (!cmd)
+   256			pr_emerg("Restarting system\n");
+   257		else
+   258			pr_emerg("Restarting system with command '%s'\n", cmd);
+   259		kmsg_dump(KMSG_DUMP_SHUTDOWN);
+   260		machine_restart(cmd);
+   261	}
+   262	EXPORT_SYMBOL_GPL(kernel_restart);
+   263	
+   264	static void kernel_shutdown_prepare(enum system_states state)
+   265	{
+   266		blocking_notifier_call_chain(&reboot_notifier_list,
+   267			(state == SYSTEM_HALT) ? SYS_HALT : SYS_POWER_OFF, NULL);
+   268		system_state = state;
+   269		usermodehelper_disable();
+   270		device_shutdown();
+   271	}
+   272	/**
+   273	 *	kernel_halt - halt the system
+   274	 *
+   275	 *	Shutdown everything and perform a clean system halt.
+   276	 */
+   277	void kernel_halt(void)
+   278	{
+   279		kernel_shutdown_prepare(SYSTEM_HALT);
+   280		migrate_to_reboot_cpu();
+   281		syscore_shutdown();
+   282		pr_emerg("System halted\n");
+   283		kmsg_dump(KMSG_DUMP_SHUTDOWN);
+   284		machine_halt();
+   285	}
+   286	EXPORT_SYMBOL_GPL(kernel_halt);
+   287	
+   288	/**
+   289	 *	kernel_power_off - power_off the system
+   290	 *
+   291	 *	Shutdown everything and perform a clean system power_off.
+   292	 */
+   293	void kernel_power_off(void)
+   294	{
+   295		kernel_shutdown_prepare(SYSTEM_POWER_OFF);
+   296		if (pm_power_off_prepare)
+   297			pm_power_off_prepare();
+   298		migrate_to_reboot_cpu();
+   299		syscore_shutdown();
+   300		pr_emerg("Power down\n");
+   301		kmsg_dump(KMSG_DUMP_SHUTDOWN);
+   302		machine_power_off();
+   303	}
+   304	EXPORT_SYMBOL_GPL(kernel_power_off);
+   330				magic2 != LINUX_REBOOT_MAGIC2A &&
+   331				magic2 != LINUX_REBOOT_MAGIC2B &&
+   332				magic2 != LINUX_REBOOT_MAGIC2C))
+   333			return -EINVAL;
+   334	
+   335		/*
+   336		 * If pid namespaces are enabled and the current task is in a child
+   337		 * pid_namespace, the command is handled by reboot_pid_ns() which will
+   338		 * call do_exit().
+   339		 */
+   340		ret = reboot_pid_ns(pid_ns, cmd);
+   341		if (ret)
+   342			return ret;
+   343	
+   344		/* Instead of trying to make the power_off code look like
+   345		 * halt when pm_power_off is not set do it the easy way.
+   346		 */
+   347		if ((cmd == LINUX_REBOOT_CMD_POWER_OFF) && !pm_power_off)
+   348			cmd = LINUX_REBOOT_CMD_HALT;
+   349	
+   350		mutex_lock(&system_transition_mutex);
+   351		switch (cmd) {
+   352		case LINUX_REBOOT_CMD_RESTART:
+   353			kernel_restart(NULL);
+   354			break;
+   355	
+   356		case LINUX_REBOOT_CMD_CAD_ON:
+   357			C_A_D = 1;
+   358			break;
+   359	
+   360		case LINUX_REBOOT_CMD_CAD_OFF:
+   361			C_A_D = 0;
+   362			break;
+   363	
+   364		case LINUX_REBOOT_CMD_HALT:
+   365			kernel_halt();
+   366			do_exit(0);
+   367			panic("cannot halt");
+   368	
+   369		case LINUX_REBOOT_CMD_POWER_OFF:
+   370			kernel_power_off();
+   371			do_exit(0);
+   372			break;
+   373	
+   374		case LINUX_REBOOT_CMD_RESTART2:
+   375			ret = strncpy_from_user(&buffer[0], arg, sizeof(buffer) - 1);
+   376			if (ret < 0) {
+   377				ret = -EFAULT;
+   378				break;
+   379			}
+   380			buffer[sizeof(buffer) - 1] = '\0';
+   381	
+   382			kernel_restart(buffer);
+   383			break;
+   384	
+   385	#ifdef CONFIG_KEXEC_CORE
+   386		case LINUX_REBOOT_CMD_KEXEC:
+   387			ret = kernel_kexec();
+   388			break;
+   389	#endif
+   390	
+
+# kexec path
+  1128	int kernel_kexec(void)
+  1129	{
+  1130		int error = 0;
+  1131	
+  1132		if (!kexec_trylock())
+  1133			return -EBUSY;
+  1134		if (!kexec_image) {
+  1135			error = -EINVAL;
+  1136			goto Unlock;
+  1137		}
+  1138	
+  1139	#ifdef CONFIG_KEXEC_JUMP
+  1140		if (kexec_image->preserve_context) {
+  1141			pm_prepare_console();
+  1142			error = freeze_processes();
+  1143			if (error) {
+  1144				error = -EBUSY;
+  1145				goto Restore_console;
+  1146			}
+  1147			suspend_console();
+  1148			error = dpm_suspend_start(PMSG_FREEZE);
+  1149			if (error)
+  1150				goto Resume_console;
+  1151			/* At this point, dpm_suspend_start() has been called,
+  1152			 * but *not* dpm_suspend_end(). We *must* call
+  1153			 * dpm_suspend_end() now.  Otherwise, drivers for
+  1154			 * some devices (e.g. interrupt controllers) become
+  1155			 * desynchronized with the actual state of the
+  1156			 * hardware at resume time, and evil weirdness ensues.
+  1157			 */
+  1158			error = dpm_suspend_end(PMSG_FREEZE);
+  1159			if (error)
+  1160				goto Resume_devices;
+  1161			error = suspend_disable_secondary_cpus();
+  1162			if (error)
+  1163				goto Enable_cpus;
+  1164			local_irq_disable();
+  1165			error = syscore_suspend();
+  1166			if (error)
+  1167				goto Enable_irqs;
+  1168		} else
+  1169	#endif
+  1170		{
+  1171			kexec_in_progress = true;
+  1172			kernel_restart_prepare("kexec reboot");
+  1173			migrate_to_reboot_cpu();
+  1174	
+  1175			/*
+  1176			 * migrate_to_reboot_cpu() disables CPU hotplug assuming that
+  1177			 * no further code needs to use CPU hotplug (which is true in
+  1178			 * the reboot case). However, the kexec path depends on using
+  1179			 * CPU hotplug again; so re-enable it here.
+  1180			 */
+  1181			cpu_hotplug_enable();
+  1182			pr_notice("Starting new kernel\n");
+  1183			machine_shutdown();
+  1184		}
+  1185	
+  1186		kmsg_dump(KMSG_DUMP_SHUTDOWN);
+  1187		machine_kexec(kexec_image);
+  1188	
+  1189	#ifdef CONFIG_KEXEC_JUMP
+  1190		if (kexec_image->preserve_context) {
+
+# arm64 machine_kexec return behavior
+   171	void machine_kexec(struct kimage *kimage)
+   172	{
+   173		bool in_kexec_crash = (kimage == kexec_crash_image);
+   174		bool stuck_cpus = cpus_are_stuck_in_kernel();
+   175	
+   176		/*
+   177		 * New cpus may have become stuck_in_kernel after we loaded the image.
+   178		 */
+   179		BUG_ON(!in_kexec_crash && (stuck_cpus || (num_online_cpus() > 1)));
+   180		WARN(in_kexec_crash && (stuck_cpus || smp_crash_stop_failed()),
+   181			"Some CPUs may be stale, kdump will be unreliable.\n");
+   182	
+   183		/* Flush the kimage list and its buffers. */
+   184		kexec_list_flush(kimage);
+   185	
+   186		/* Flush the new image if already in place. */
+   187		if ((kimage != kexec_crash_image) && (kimage->head & IND_DONE))
+   188			kexec_segment_flush(kimage);
+   189	
+   190		pr_info("Bye!\n");
+   191	
+   192		local_daif_mask();
+   193	
+   194		/*
+   195		 * cpu_soft_restart will shutdown the MMU, disable data caches, then
+   196		 * transfer control to the kern_reloc which contains a copy of
+   197		 * the arm64_relocate_new_kernel routine.  arm64_relocate_new_kernel
+   198		 * uses physical addressing to relocate the new image to its final
+   199		 * position and transfers control to the image entry point when the
+   200		 * relocation is complete.
+   201		 * In kexec case, kimage->start points to purgatory assuming that
+   202		 * kernel entry and dtb address are embedded in purgatory by
+   203		 * userspace (kexec-tools).
+   204		 * In kexec_file case, the kernel starts directly without purgatory.
+   205		 */
+   206		cpu_soft_restart(kimage->arch.kern_reloc, kimage->head, kimage->start,
+   207				 kimage->arch.dtb_mem);
+   208	
+   209		BUG(); /* Should never get here. */
+   210	}

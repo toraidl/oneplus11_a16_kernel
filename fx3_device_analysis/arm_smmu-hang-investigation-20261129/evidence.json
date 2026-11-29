@@ -1,0 +1,90 @@
+{
+  "title": "arm_smmu probe hang static investigation",
+  "date": "2026-11-29",
+  "validation_scope": "static source and DTS review only; no device commands, builds, or runtime verification were performed in this investigation",
+  "provided_runtime_facts": {
+    "source": "Task-provided D1/D1s/D1-noarm bisection facts; not independently revalidated",
+    "facts": [
+      "D1 and D1s load arm_smmu.ko and fail to progress; D1-noarm succeeds.",
+      "Failure has no 5.15 reserve5 record and capture_ok=0.",
+      "D1-noarm has apps-smmu unbound, ssusb deferred, and relevant GDSC disabled with no consumer vote."
+    ]
+  },
+  "findings": [
+    {
+      "id": "first_mmio",
+      "classification": "static fact plus conditional inference",
+      "claim": "arm_smmu_device_cfg_probe reads GR0 ID0 before reset; given the apps-smmu node has no power resources recognized by this driver, this is the first plausible stalled MMIO.",
+      "interpretation": "Strongest current hang candidate. It is not proven that the ID0 access actually stalls or that a clock is gated.",
+      "sources": [
+        {"path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu.c", "lines": "3873-3904,3936-3949,3435-3453"},
+        {"path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu.h", "lines": "676-681,719-722"},
+        {"path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu-qcom-pm.c", "lines": "129-164,208-280,283-304"},
+        {"path": "fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts", "lines": "11469-11486"}
+      ]
+    },
+    {
+      "id": "reset_access_order",
+      "classification": "static fact",
+      "claim": "Before clearing CLIENTPD in the final sCR0 write, reset reads/writes sGFSR, writes SMR/S2CR entries, writes context-bank registers and CB_FSR, invalidates TLBIALLH/TLBIALLNSNH, reads sCR0, runs optional impl reset and global TLB sync, then writes sCR0.",
+      "sources": [
+        {"path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu.c", "lines": "3150-3231,484-535,1226-1237,1833-1838"}
+      ]
+    },
+    {
+      "id": "skip_init",
+      "classification": "static fact",
+      "claim": "qcom,skip-init is not in arm_smmu_options and is not read in the inspected arm-smmu.c/arm-smmu-qcom.c paths. A reset-only skip would still follow the earlier hardware cfg reads and QCOM sACR cfg probe.",
+      "sources": [
+        {"path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu.c", "lines": "94-103,3948,4012-4015,3435-3453,3631-3635"},
+        {"path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu-qcom.c", "lines": "2763-2778"},
+        {"path": "fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts", "lines": "11469-11486"}
+      ]
+    },
+    {
+      "id": "tbu_probe",
+      "classification": "static fact",
+      "claim": "Normal qsmmuv500 TBU probe obtains power resources, maps resources and parses DT without accessing TBU registers. GDSCs are enabled only by a later power_on call.",
+      "sources": [
+        {"path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu-qcom.c", "lines": "825-840,1000-1055,1612-1663,2664-2729"},
+        {"path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu-qcom-pm.c", "lines": "107-127,129-175,254-280"},
+        {"path": "fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts", "lines": "11517-11546,11607-11635,3237-3270"}
+      ]
+    },
+    {
+      "id": "gcc_smmu_clocks",
+      "classification": "static scope result",
+      "claim": "gcc-sm8250.c has PCIe TBU clock branches and four MMNOC TBU GDSCs, but no apps-SMMU or TCU clock branch. This file alone cannot establish who gates the apps-SMMU/TCU clocks.",
+      "sources": [
+        {"path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/gcc-sm8250.c", "lines": "1684-1694,1916-1926,4061-4095,4302-4318"},
+        {"path": "fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts", "lines": "11469-11486,11591-11603"}
+      ]
+    },
+    {
+      "id": "domain_type",
+      "classification": "static fact",
+      "claim": "qsmmuv500_def_domain_type chooses domain type from client qcom,iommu-dma policy and is not called as SMMU probe-time initialization.",
+      "sources": [
+        {"path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu-qcom.c", "lines": "2809-2832,2835-2843"}
+      ]
+    },
+    {
+      "id": "usb_iommu_candidate",
+      "classification": "static fact plus risk inference",
+      "claim": "The active ssusb@a600000 node references apps-smmu phandle 0x47. Removing that iommus edge cannot prevent a manually requested arm_smmu module from probing; with the provider absent it may remove this IOMMU defer but changes DMA isolation semantics.",
+      "sources": [
+        {"path": "fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts", "lines": "17166-17195"},
+        {"path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu.c", "lines": "3864-4015"}
+      ]
+    }
+  ],
+  "recommended_order": [
+    "Use the already successful no-arm_smmu init path as the immediate safe baseline.",
+    "For an actual SMMU repair, identify authoritative apps-SMMU/TCU parent clock and power dependencies before changing DT or driver PM; do not guess clock names or treat TBU GDSCs as the parent SMMU clock.",
+    "If dependency evidence remains inconclusive, add temporary probe breadcrumbs around ID0, QCOM sACR, and reset accesses to localize the next failure."
+  ],
+  "artifacts": [
+    "investigation.md",
+    "evidence.json"
+  ]
+}

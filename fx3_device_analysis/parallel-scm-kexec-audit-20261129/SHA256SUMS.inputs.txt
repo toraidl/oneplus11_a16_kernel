@@ -1,0 +1,43 @@
+# Verified input SHA-256 values reused by this audit.
+# New artifacts created in this directory are intentionally NOT listed here:
+# this offline session had no shell, so their digests were not computed and are
+# not fabricated. Run ./hash_new_artifacts.sh after review to produce them.
+
+# frozen 5.15 Image / vmlinux / symvers
+0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d  Image (frozen 5.15.197 candidate kernel)
+8d05d7468729dbc47466405bed77e94f088495c97ecfc6a5ef17e21c749dfe0  common/vmlinux (exact)
+b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f  common/Module.symvers (kernel-first)
+925ddca2c4bde9d8c9b1e902e74e3119194cc33036a1dfe2164204394b1512ae  out/kona-thinlto/msm-kernel/Module.symvers (peer)
+
+# modules
+7a6588626482ed11dd8475074febecec3fe304437d3cd26d0bc83f04494d34b1  qcom-scm.ko
+e886fd4469113547b4b55bd7fbe966c3282d6eeefd46a0b9c7bb335d6d65915a  eud.ko
+
+# effective DT inputs
+c03dc79fcb2356b460109006bef8e9154e8d6fba355ee875f1d15b081fcb5ce7  candidate-effective-base-plus-stock-dtbo.dts
+f94f171a86a3b68c6e53cadc8179097d4795a6e2303dc786b0db4e0a78676a48  candidate-effective-base-plus-stock-dtbo.dtb
+0839955a245bb45e3210814833c818c230b1c372bea2daf37c0fccdd075b40db  dtb-v3e.dtb (packed base)
+
+# captures / images
+242a1590950f1b4d361cc32769fa48bc865601dc13d7708a09c9e090229a93bc  SMB5 reviewed capture
+4bbfc4b2b333b6a0d81a9cee575565adb4c6bc0b0ea70acf04ab69c7ba71f094  USBPD/PDPHY IIO live capture
+49a2b1f4a5d7a650cfe7975209da6f6863aef2e33f7cd662c576c8b31199c5af  USBPD/PDPHY IIO live boot.img
+cbc34c9402d48676eeaf933ce65290caf3d6c9599c533b8b605d1a60c3042451  SMB5 consumer image
+
+# vendor source cited
+edcb2ae8375aed9ff954ac98fbf810990e9969bbf0101efa33e61e4c618f52f9  drivers/firmware/qcom_scm.c
+9d36ea232c1fd5b3e75c010a26226144f69fb021a95c1f5884a9692c9084e2da  drivers/firmware/qcom_scm-smc.c
+eab42d2bd56a435a67097fcaf051728d8ab90ed2442b87cb12beff219f87ab30  drivers/firmware/qcom_scm_hab.c
+bcdada57e91c9f2dbd4db3f79c55cb4f1d1fddde6d722106f60b7140e397153b  include/linux/qcom_scm_hab.h
+
+# closest available 4.19 source (4.19.157, not exact 4.19.325)
+624232b87b13f26674ae655cd6201c22f47a962fb14cfff71c6e32aa56202da8  drivers/soc/qcom/eud.c
+0ce66f9604f49efa01cd00e9cac236b9d9d9c71beae54c025964988bd3b2278f  drivers/soc/qcom/scm.c
+
+# Notes:
+# - The SHA values above are copied from already-verified manifests under
+#   fx3_device_analysis/parallel-opencode-deepseek-eud-20261129/ and
+#   fx3_device_analysis/parallel-opencode-glm-dwc3-20261129/.
+# - No value in this file was computed or invented by this audit.
+# - exp-boot1/out/stock-boot-fdt.dtb (the embedded kexec FDT) is cited by path;
+#   no SHA-256 for it exists in the reused manifests, so none is fabricated here.

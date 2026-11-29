@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/kmsg515/modules.order := {   echo /home/bruce/kernel_build/fx3_device_analysis/kmsg515/fx3kmsg.ko; :; } | awk '!x[$$0]++' - > /home/bruce/kernel_build/fx3_device_analysis/kmsg515/modules.order

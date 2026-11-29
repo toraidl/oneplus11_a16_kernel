@@ -1,0 +1,82 @@
+# Evidence 5: effective tree (base dtb-v3e + stock dtbo.0) USB0 parent and child nodes, verbatim
+# source: hsphy-dpdm-smb5-20261129/source/input/mask-baseline/candidate-effective-base-plus-stock-dtbo.dts (SHA-256 c03dc79fcb2356b460109006bef8e9154e8d6fba355ee875f1d15b081fcb5ce7)
+# base DTB SHA-256 0839955a245bb45e3210814833c818c230b1c372bea2daf37c0fccdd075b40db; current gate image dtb: candidate/dtb-v3e.dtb (fbbc3359587697fd572097014290f5f5a0efc0f30e8c3fd0902de136cc332aca)
+# stock DTBO fragments touching USB: dtbo.0.dts fragment@9 target=usb0 (parent extcon) and fragment@10 target=usb_qmp_dp_phy (ssphy extcon); no fragment targets the dwc3 child
+		ssusb@a600000 {
+			compatible = "qcom,dwc-usb3-msm";
+			reg = <0xa600000 0x100000>;
+			reg-names = "core_base";
+			iommus = <0x47 0x00 0x00>;
+			qcom,iommu-dma = "atomic";
+			qcom,iommu-dma-addr-pool = <0x90000000 0x60000000>;
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+			ranges;
+			interrupts-extended = <0x75 0x0e 0x03 0x01 0x00 0x82 0x04 0x75 0x11 0x04 0x75 0x0f 0x03>;
+			interrupt-names = "dp_hs_phy_irq\0pwr_event_irq\0ss_phy_irq\0dm_hs_phy_irq";
+			qcom,use-pdc-interrupts;
+			USB3_GDSC-supply = <0x181>;
+			dpdm-supply = <0x182>;
+			clocks = <0x16 0xb6 0x16 0x0f 0x16 0x08 0x16 0xb8 0x16 0xbb 0x16 0xc7>;
+			clock-names = "core_clk\0iface_clk\0bus_aggr_clk\0utmi_clk\0sleep_clk\0xo";
+			resets = <0x16 0x22>;
+			reset-names = "core_reset";
+			qcom,core-clk-rate = <0xbebc200>;
+			qcom,core-clk-rate-hs = <0x3f940ab>;
+			qcom,num-gsi-evt-buffs = <0x03>;
+			qcom,gsi-reg-offset = <0xfc 0x110 0x120 0x130 0x144 0x1a4>;
+			qcom,dwc-usb3-msm-tx-fifo-size = <0x6c30>;
+			qcom,pm-qos-latency = <0x3d>;
+			qcom,msm-bus,name = "usb0";
+			qcom,msm-bus,num-cases = <0x04>;
+			qcom,msm-bus,num-paths = <0x03>;
+			qcom,msm-bus,vectors-KBps = <0x3d 0x200 0x00 0x00 0x3d 0x2a4 0x00 0x00 0x01 0x247 0x00 0x00 0x3d 0x200 0xf4240 0x2625a0 0x3d 0x2a4 0x00 0x960 0x01 0x247 0x00 0x9c40 0x3d 0x200 0x3a980 0xaae60 0x3d 0x2a4 0x00 0x960 0x01 0x247 0x00 0x9c40 0x3d 0x200 0x01 0x01 0x3d 0x2a4 0x01 0x01 0x01 0x247 0x01 0x01>;
+			phandle = <0x4ec>;
+			extcon = <0x70a 0x3a2>;
+
+			dwc3@a600000 {
+				compatible = "snps,dwc3";
+				reg = <0xa600000 0xd93c>;
+				interrupts = <0x00 0x85 0x04>;
+				usb-phy = <0x182 0x183>;
+				linux,sysdev_is_parent;
+				snps,disable-clk-gating;
+				snps,has-lpm-erratum;
+				snps,hird-threshold = [10];
+				snps,usb3-u1u2-disable;
+				usb-core-id = <0x00>;
+				tx-fifo-resize;
+				maximum-speed = "super-speed";
+				dr_mode = "drd";
+				phandle = <0x4ed>;
+			};
+
+			qcom,usbbam@a704000 {
+
+## stock DTBO fragment@9/@10 verbatim (parent extcon + ssphy extcon only)
+	fragment@9 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			extcon = <0x08 0xffffffff>;
+		};
+	};
+
+	fragment@10 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			extcon = <0x08>;
+		};
+	};
+
+	fragment@11 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+
+## symbols for USB phys (phandle anchors)
+usb2_phy0	/soc/hsphy@88e3000
+usb_qmp_dp_phy	/soc/ssphy@88e8000
+usb2_phy1	/soc/hsphy@88e4000
+usb_qmp_phy	/soc/ssphy@88eb000

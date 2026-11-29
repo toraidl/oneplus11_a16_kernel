@@ -1,0 +1,11 @@
+Offline candidate image SHA-256: 4fb4d67b9aecc5a74bceae53252981402fd1676d256c8ec7a32e0d3c4acfa29e
+
+Review-only command for a separately authorized, single runtime task (not executed in this offline task):
+
+python3 /home/bruce/kernel_build/fx3_device_analysis/usbpd-pdphy-candidate-20261129/builder/reviewed_run.py pdphy --boot
+
+The wrapper invokes the unchanged strict runner with this exact one-shot command:
+
+timeout 330s bash /home/bruce/kernel_build/fx3_device_analysis/exp-boot1/run-safe-ffs-test.sh /home/bruce/kernel_build/fx3_device_analysis/usbpd-pdphy-candidate-20261129/candidate/usb-cascade-repair.img usbfix-usbpd-pdphy-reviewed-20261129 300
+
+That wrapper must run only against the already identified sole USB target and only after root reviews the captured fresh pre snapshots, live identity, image digest, STOP marker and exact strict-runner invocation. It uses tag usbfix-usbpd-pdphy-reviewed-20261129 and refuses to overwrite existing execution evidence.

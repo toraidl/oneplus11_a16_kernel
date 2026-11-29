@@ -1,0 +1,181 @@
+# Vendor 5.15 Kona DT source evidence
+## kona.dtsi USB GDSCs
+  1271		ufs_phy_gdsc: qcom,gdsc@177004 {
+  1272			compatible = "qcom,gdsc";
+  1273			reg = <0x177004 0x4>;
+  1274			regulator-name = "ufs_phy_gdsc";
+  1275			qcom,retain-regs;
+  1276		};
+  1277	
+  1278		usb30_prim_gdsc: qcom,gdsc@10f004 {
+  1279			compatible = "qcom,gdsc";
+  1280			reg = <0x10f004 0x4>;
+  1281			regulator-name = "usb30_prim_gdsc";
+  1282			qcom,retain-regs;
+  1283		};
+  1284	
+  1285		usb30_sec_gdsc: qcom,gdsc@110004 {
+  1286			compatible = "qcom,gdsc";
+  1287			reg = <0x110004 0x4>;
+  1288			regulator-name = "usb30_sec_gdsc";
+  1289			qcom,retain-regs;
+  1290		};
+  1291	
+## kona-usb.dtsi primary controller
+     4	&soc {
+     5		/* Primary USB port related controller */
+     6		usb0: ssusb@a600000 {
+     7			compatible = "qcom,dwc-usb3-msm";
+     8			reg = <0x0a600000 0x100000>;
+     9			reg-names = "core_base";
+    10	
+    11			#address-cells = <1>;
+    12			#size-cells = <1>;
+    13			ranges;
+    14	
+    15			interrupts-extended = <&pdc 14 IRQ_TYPE_EDGE_RISING>,
+    16				     <&intc GIC_SPI 130 IRQ_TYPE_LEVEL_HIGH>,
+    17				     <&pdc 17 IRQ_TYPE_LEVEL_HIGH>,
+    18				     <&pdc 15 IRQ_TYPE_EDGE_RISING>;
+    19			interrupt-names = "dp_hs_phy_irq", "pwr_event_irq",
+    20					"ss_phy_irq", "dm_hs_phy_irq";
+    21			qcom,use-pdc-interrupts;
+    22	
+    23			USB3_GDSC-supply = <&usb30_prim_gdsc>;
+    24			dpdm-supply = <&usb2_phy0>;
+    25			clocks = <&gcc GCC_USB30_PRIM_MASTER_CLK>,
+    26				<&gcc GCC_CFG_NOC_USB3_PRIM_AXI_CLK>,
+    27				<&gcc GCC_AGGRE_USB3_PRIM_AXI_CLK>,
+    28				<&gcc GCC_USB30_PRIM_MOCK_UTMI_CLK>,
+    29				<&gcc GCC_USB30_PRIM_SLEEP_CLK>,
+    30				/*
+    31				 * GCC_USB3_SEC_CLKREF_EN provides ref_clk for both
+    32				 * USB instances.
+    33				 */
+    34				 <&gcc GCC_USB3_SEC_CLKREF_EN>;
+    35			clock-names = "core_clk", "iface_clk", "bus_aggr_clk",
+    36						"utmi_clk", "sleep_clk", "xo";
+    37	
+    38			resets = <&gcc GCC_USB30_PRIM_BCR>;
+    39			reset-names = "core_reset";
+    40	
+## dwc3 child
+    65			dwc0: dwc3@a600000 {
+    66				compatible = "snps,dwc3";
+    67				reg = <0x0a600000 0xd93c>;
+    68				iommus = <&apps_smmu 0x0 0x0>;
+    69				qcom,iommu-dma = "atomic";
+    70				qcom,iommu-dma-addr-pool = <0x90000000 0x60000000>;
+    71	
+    72				interrupts = <GIC_SPI 133 IRQ_TYPE_LEVEL_HIGH>;
+    73				usb-phy = <&usb2_phy0>, <&usb_qmp_dp_phy>;
+    74				snps,has-lpm-erratum;
+    75				snps,hird-threshold = /bits/ 8 <0x10>;
+    76				snps,usb3_lpm_capable;
+    77				snps,dis-u1-entry-quirk;
+    78				snps,dis-u2-entry-quirk;
+    79				snps,dis_u2_susphy_quirk;
+    80				tx-fifo-resize;
+    81				maximum-speed = "super-speed-plus";
+    82				dr_mode = "otg";
+    83				usb-role-switch;
+    84			};
+## primary HS PHY and SS PHY head
+   116		/* Primary USB port related High Speed PHY */
+   117		usb2_phy0: hsphy@88e3000 {
+   118			compatible = "qcom,usb-hsphy-snps-femto";
+   119			reg = <0x88e3000 0x110>,
+   120				<0x088e2000 0x4>;
+   121			reg-names = "hsusb_phy_base",
+   122				"eud_enable_reg";
+   123	
+   124			vdd-supply = <&pm8150_l5>;
+   125			vdda18-supply = <&pm8150_l12>;
+   126			vdda33-supply = <&pm8150_l2>;
+   127			qcom,vdd-voltage-level = <0 880000 880000>;
+   128	
+   129			clocks = <&rpmhcc RPMH_CXO_CLK>;
+   130			clock-names = "ref_clk_src";
+   131	
+   132			resets = <&gcc GCC_QUSB2PHY_PRIM_BCR>;
+   133			reset-names = "phy_reset";
+   134			qcom,param-override-seq = <0x43 0x70>;
+   135		};
+   136	
+   137		/* Primary USB port related QMP USB DP Combo PHY */
+   138		usb_qmp_dp_phy: ssphy@88e8000 {
+   139			compatible = "qcom,usb-ssphy-qmp-dp-combo";
+   140			reg = <0x88e8000 0x3000>;
+   141			reg-names = "qmp_phy_base";
+   142	
+   143			vdd-supply = <&pm8150_l18>;
+   144			qcom,vdd-voltage-level = <0 912000 912000>;
+   145			qcom,vdd-max-load-uA = <47000>;
+   146			core-supply = <&pm8150_l9>;
+   147			qcom,qmp-phy-init-seq =
+## primary SS PHY clocks/resets tail
+   303				 USB3_DP_COM_SW_RESET
+   304				 USB3_DP_COM_RESET_OVRD_CTRL
+   305				 USB3_DP_COM_PHY_MODE_CTRL
+   306				 USB3_DP_COM_TYPEC_CTRL
+   307				 USB3_DP_PCS_CLAMP_ENABLE>;
+   308	
+   309			clocks = <&gcc GCC_USB3_PRIM_PHY_AUX_CLK>,
+   310				<&gcc GCC_USB3_PRIM_PHY_PIPE_CLK>,
+   311				<&gcc GCC_USB3_PRIM_PHY_PIPE_CLK_SRC>,
+   312				<&usb3_phy_wrapper_gcc_usb30_pipe_clk>,
+   313				<&rpmhcc RPMH_CXO_CLK>,
+   314				<&gcc GCC_USB3_PRIM_PHY_COM_AUX_CLK>;
+   315			clock-names = "aux_clk", "pipe_clk", "pipe_clk_mux",
+   316					"pipe_clk_ext_src", "ref_clk_src",
+   317					"com_aux_clk";
+   318	
+   319			resets = <&gcc GCC_USB3_DP_PHY_PRIM_BCR>,
+   320				<&gcc GCC_USB3_PHY_PRIM_BCR>;
+   321			reset-names = "global_phy_reset", "phy_reset";
+   322		};
+## secondary controller supply
+   340			reg-names = "core_base";
+   341	
+   342			#address-cells = <1>;
+   343			#size-cells = <1>;
+   344			ranges;
+   345	
+   346			interrupts-extended = <&pdc 12 IRQ_TYPE_EDGE_BOTH>,
+   347				     <&intc GIC_SPI 135 IRQ_TYPE_LEVEL_HIGH>,
+   348				     <&pdc 16 IRQ_TYPE_LEVEL_HIGH>,
+   349				     <&pdc 13 IRQ_TYPE_EDGE_BOTH>;
+   350			interrupt-names = "dp_hs_phy_irq", "pwr_event_irq",
+   351					"ss_phy_irq", "dm_hs_phy_irq";
+   352			qcom,use-pdc-interrupts;
+   353	
+   354			USB3_GDSC-supply = <&usb30_sec_gdsc>;
+   355			clocks = <&gcc GCC_USB30_SEC_MASTER_CLK>,
+   356			       <&gcc GCC_CFG_NOC_USB3_SEC_AXI_CLK>,
+   357			       <&gcc GCC_AGGRE_USB3_SEC_AXI_CLK>,
+   358			       <&gcc GCC_USB30_SEC_MOCK_UTMI_CLK>,
+   359			       <&gcc GCC_USB30_SEC_SLEEP_CLK>,
+   360			       <&gcc GCC_USB3_SEC_CLKREF_EN>;
+   361	
+   362			clock-names = "core_clk", "iface_clk", "bus_aggr_clk",
+   363					"utmi_clk", "sleep_clk", "xo";
+   364	
+   365			resets = <&gcc GCC_USB30_SEC_BCR>;
+## secondary SS PHY clocks/resets tail
+   548			clocks = <&gcc GCC_USB3_SEC_PHY_AUX_CLK>,
+   549				 <&gcc GCC_USB3_SEC_PHY_PIPE_CLK>,
+   550				 <&gcc GCC_USB3_SEC_PHY_PIPE_CLK_SRC>,
+   551				 <&usb3_uni_phy_sec_gcc_usb30_pipe_clk>,
+   552				 <&rpmhcc RPMH_CXO_CLK>,
+   553				 <&gcc GCC_USB3_SEC_CLKREF_EN>,
+   554				 <&gcc GCC_USB3_SEC_PHY_COM_AUX_CLK>;
+   555			clock-names = "aux_clk", "pipe_clk", "pipe_clk_mux",
+   556					"pipe_clk_ext_src", "ref_clk_src",
+   557					"ref_clk", "com_aux_clk";
+   558	
+   559			resets = <&gcc GCC_USB3_PHY_SEC_BCR>,
+   560				<&gcc GCC_USB3PHY_PHY_SEC_BCR>;
+   561			reset-names = "phy_reset", "phy_phy_reset";
+   562		};
+## no usb3_dp_phy_gdsc in kona USB DT (search result)
+NO MATCH

@@ -1,0 +1,160 @@
+{
+  "abi": {
+    "detail_report": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/evidence/abi-audit.json",
+    "dist": {
+      "all_import_crcs_match": true,
+      "crc_mismatch_count": 0,
+      "kernel_imports_checked": 130,
+      "module_layout_import_crc": "0x0222dd63",
+      "module_layout_matches_target": true,
+      "peer_imports_checked": 0,
+      "total_imports": 130,
+      "untracked_count": 0,
+      "vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_target_prefix": false
+    },
+    "module_layout_controlled_symvers": "0x0222dd63",
+    "module_layout_expected": "0x0222dd63",
+    "patched": {
+      "all_import_crcs_match": true,
+      "crc_mismatch_count": 0,
+      "kernel_imports_checked": 132,
+      "module_layout_import_crc": "0x0222dd63",
+      "module_layout_matches_target": true,
+      "module_parameters": [
+        "dcdc_kexec_quiesce_mask:DCDC interrupt bit mask used by shutdown quiesce (uint)",
+        "dcdc_kexec_quiesce:Quiesce pm8150b DCDC latched IRQs during shutdown (bool)"
+      ],
+      "peer_imports_checked": 0,
+      "total_imports": 132,
+      "untracked_count": 0,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_target_prefix": true
+    },
+    "patched_vs_dist_imports": {
+      "common_import_count": 130,
+      "crc_difference_count": 0,
+      "crc_differences": [],
+      "only_in_dist": [],
+      "only_in_dist_count": 0,
+      "only_in_patched": [
+        "param_ops_bool",
+        "param_ops_uint"
+      ],
+      "only_in_patched_count": 2,
+      "same_crc_count": 130
+    }
+  },
+  "build": {
+    "build_command": "make -C $OUT/kernel M=$OUT/modules/qpnp-smb5 ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- -j6 V=1 modules",
+    "clang": "Android (8508608, based on r450784e) clang version 14.0.7",
+    "diagnostic_hit_count": 0,
+    "diagnostic_hits": [],
+    "final_verify_rc": 0,
+    "first_launcher_note": "首次 tee/PIPESTATUS 包装在 POSIX shell 下以 rc=2 结束，但日志显示编译、链接、modpost 与 BTF 后处理命令均已执行且无诊断；随后用同一 make 命令重定向复验，rc=0。",
+    "kbuild_log": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/logs/kbuild.log",
+      "sha256": "a18a4d28ed16ddf34ae1d93b5754e1a7318fd4462c2b76928b54842af319b76f",
+      "size": 72615
+    },
+    "kbuild_verify_log": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/logs/kbuild-verify.log",
+      "sha256": "99eca02405c4e5a91dd1319a8da9a90e2ad467306a11e5b1e9ba9a80e89a8322",
+      "size": 446
+    },
+    "module_name": "qpnp-smb5-main.ko"
+  },
+  "controlled_tree": {
+    "baseline_source": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-private-build-20261129/builds/src-baseline",
+    "config": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/kernel/.config",
+      "sha256": "2fd02f997518680e6bb585bb2f04d22d438e38e14a8dda4abfac7b2225d01a1a",
+      "size": 189863
+    },
+    "copy": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/kernel",
+    "module_symvers": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/kernel/Module.symvers",
+      "sha256": "b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f",
+      "size": 525257
+    },
+    "peer_symvers": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/iommu-cma-provider-stage-a-20261129/source/kernel/peer-Module.symvers",
+      "sha256": "925ddca2c4bde9d8c9b1e902e74e3119194cc33036a1dfe2164204394b1512ae",
+      "size": 618075
+    },
+    "utsrelease": "#define UTS_RELEASE \"5.15.197-o-g5f6c469e916c-dirty\"",
+    "vmlinux": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/kernel/vmlinux",
+      "sha256": "8d05d7468729dbc47466405bed77e94f088495c974ecfc6a5ef17e21c749dfe0",
+      "size": 516084280
+    }
+  },
+  "created_utc": "2026-11-29T12:05:01Z",
+  "hash_manifests": {
+    "final_artifacts": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/evidence/final-artifacts.sha256",
+    "module_source": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/evidence/module-source.sha256"
+  },
+  "module_artifacts": {
+    "dist_reference": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/qpnp-smb5-main.ko",
+      "sha256": "3fa11abb11d65f17b7305a33d928c09d363e34eba0bcce1397947797b7cbf126",
+      "size": 3620216
+    },
+    "patched_build_output": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/modules/qpnp-smb5/qpnp-smb5-main.ko",
+      "sha256": "2927cf68747099259229f08ff3eb1ee6a9beba877f7630cd2d61543ab7b2f398",
+      "size": 3623632
+    },
+    "patched_root_copy": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/qpnp-smb5-main.ko",
+      "sha256": "2927cf68747099259229f08ff3eb1ee6a9beba877f7630cd2d61543ab7b2f398",
+      "size": 3623632
+    }
+  },
+  "required_markers": {
+    "default_mask": "0x30",
+    "log_string": "SMB5-DCDC-KEXEC-QUIESCE mask=0x%x latched_before=0x%x latched_after=0x%x rt=0x%x rc=%d",
+    "log_string_present": true,
+    "register_writes": {
+      "en_clr": "0x1116",
+      "latched_clr": "0x1114",
+      "latched_sts": "0x1118",
+      "rt_sts": "0x1110"
+    },
+    "retry_bound": "最多一次固定重清，无循环"
+  },
+  "schema": "apid31-quiesce-implementation-evidence-v1",
+  "scope": {
+    "device_operations_performed": false,
+    "notes": "仅静态源码修改、controlled 副本构建与离线 ABI 审计；未执行 adb/fastboot/su，未读写 /dev，未刷写或启动。",
+    "output_directory": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129",
+    "shared_source_trees_modified": false
+  },
+  "source_files": {
+    "module_build_copy": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/modules/qpnp-smb5/qpnp-smb5.c",
+      "sha256": "086c72632e2f9e38cffc87668f8aaf7e51c6febcc235eee8c77be11b6ac61712",
+      "size": 85547
+    },
+    "original_copy": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/source/qpnp-smb5.orig.c",
+      "sha256": "6667710977c4e74596f150f63ce66284e671aa857448f33b22cdd7fa78cb7e6d",
+      "size": 83956
+    },
+    "original_qpnp_smb5": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/qpnp-smb5.c",
+      "sha256": "6667710977c4e74596f150f63ce66284e671aa857448f33b22cdd7fa78cb7e6d"
+    },
+    "patch": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/patches/0001-smb5-dcdc-kexec-quiesce.patch",
+      "sha256": "f5ac273177567cd68b806c6b20994a37aeaf4bee5d72c1a6794df9c04bd293d4",
+      "size": 2065
+    },
+    "patch_dry_run_rc0": true,
+    "patched_copy": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/source/qpnp-smb5.patched.c",
+      "sha256": "086c72632e2f9e38cffc87668f8aaf7e51c6febcc235eee8c77be11b6ac61712",
+      "size": 85547
+    }
+  }
+}

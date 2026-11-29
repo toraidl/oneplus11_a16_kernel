@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "consumer": {
+    "module": "usbpd.ko",
+    "source_symbol": "usbpd_iio_channel_map",
+    "source": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/pd/policy_engine.c",
+    "consumer_device_node": "/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700",
+    "lookup": "devm_iio_channel_get(parent, name); iio_read_channel_processed for reads; iio_write_channel_raw for writes"
+  },
+  "provider": {
+    "module": "qpnp-smb5-main.ko",
+    "source_table": "smb5_chans_pmic",
+    "source": "oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/smb5-iio.h",
+    "of_xlate_source": "oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/qpnp-smb5.c:smb5_of_xlate",
+    "channel_id_header": "oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/iio/qti_power_supply_iio.h",
+    "argument_semantics": "provider iio_chan_spec.channel == PSY_IIO_* property ID; not an ADC5 physical channel number",
+    "type_semantics": "IIO channel type from SMB5_CHAN_*; every table entry has IIO_CHAN_INFO_PROCESSED; provider returns int directly",
+    "unit_semantics": "current channels use microamps; voltage channels use microvolts; index/activity channels are QTI property enum/status integers without a physical unit"
+  },
+  "channels": [
+    {"consumer_name":"pd_active","provider_name":"usb_pd_active","psy_iio":"PSY_IIO_PD_ACTIVE","channel_id":4,"iio_type":"IIO_INDEX","read":"smb5_iio_get_prop: chg->pd_active","write":"smb5_iio_set_prop: smblib_set_prop_pd_active","unit":"QTI PD active-state enum (0 inactive, 1 active, 2 PPS active)"},
+    {"consumer_name":"typec_cc_orientation","provider_name":"usb_typec_cc_orientation","psy_iio":"PSY_IIO_TYPEC_CC_ORIENTATION","channel_id":3,"iio_type":"IIO_INDEX","read":"smb5_iio_get_prop: CC attach/orientation status","write":"none (unsupported by smb5_iio_set_prop)","unit":"orientation/status enum; 0 unattached, 1/2 CC orientation"},
+    {"consumer_name":"connector_type","provider_name":"usb_connector_type","psy_iio":"PSY_IIO_CONNECTOR_TYPE","channel_id":13,"iio_type":"IIO_INDEX","read":"smb5_iio_get_prop: chg->connector_type","write":"none (unsupported by smb5_iio_set_prop)","unit":"QTI connector enum (0 Type-C, 1 Micro-USB)"},
+    {"consumer_name":"typec_power_role","provider_name":"usb_typec_power_role","psy_iio":"PSY_IIO_TYPEC_POWER_ROLE","channel_id":2,"iio_type":"IIO_INDEX","read":"smblib_get_prop_typec_power_role","write":"smblib_set_prop_typec_power_role","unit":"QTI Type-C role enum (0 none, 1 dual, 2 sink, 3 source)"},
+    {"consumer_name":"pd_usb_suspend_supported","provider_name":"usb_pd_usb_suspend_supported","psy_iio":"PSY_IIO_PD_USB_SUSPEND_SUPPORTED","channel_id":31,"iio_type":"IIO_INDEX","read":"chg->system_suspend_supported","write":"chg->system_suspend_supported = value","unit":"boolean status (0/1)"},
+    {"consumer_name":"typec_src_rp","provider_name":"usb_typec_src_rp","psy_iio":"PSY_IIO_TYPEC_SRC_RP","channel_id":29,"iio_type":"IIO_ACTIVITY","read":"smblib_get_prop_typec_select_rp","write":"smblib_set_prop_typec_select_rp","unit":"QTI Rp enum (0 default, 1 1.5 A, 2 3 A)"},
+    {"consumer_name":"pd_in_hard_reset","provider_name":"usb_pd_in_hard_reset","psy_iio":"PSY_IIO_PD_IN_HARD_RESET","channel_id":30,"iio_type":"IIO_ACTIVITY","read":"smblib_get_prop_pd_in_hard_reset","write":"smblib_set_prop_pd_in_hard_reset","unit":"boolean status (0/1)"},
+    {"consumer_name":"pr_current_max","provider_name":"usb_pd_current_max","psy_iio":"PSY_IIO_PD_CURRENT_MAX","channel_id":0,"iio_type":"IIO_CURRENT","read":"PD_VOTER USB ICL vote","write":"smblib_set_prop_pd_current_max","unit":"microamps (uA)"},
+    {"consumer_name":"pr_swap","provider_name":"usb_pr_swap","psy_iio":"PSY_IIO_PR_SWAP","channel_id":32,"iio_type":"IIO_ACTIVITY","read":"smblib_get_prop_pr_swap_in_progress","write":"smblib_set_prop_pr_swap_in_progress","unit":"boolean status (0/1)"},
+    {"consumer_name":"pd_voltage_min","provider_name":"usb_pd_voltage_min","psy_iio":"PSY_IIO_PD_VOLTAGE_MIN","channel_id":12,"iio_type":"IIO_VOLTAGE","read":"chg->voltage_min_uv","write":"smblib_set_prop_pd_voltage_min","unit":"microvolts (uV)"},
+    {"consumer_name":"pd_voltage_max","provider_name":"usb_pd_voltage_max","psy_iio":"PSY_IIO_PD_VOLTAGE_MAX","channel_id":11,"iio_type":"IIO_VOLTAGE","read":"chg->voltage_max_uv","write":"smblib_set_prop_pd_voltage_max","unit":"microvolts (uV)"},
+    {"consumer_name":"real_type","provider_name":"usb_real_type","psy_iio":"PSY_IIO_USB_REAL_TYPE","channel_id":10,"iio_type":"IIO_INDEX","read":"chg->real_charger_type","write":"none (unsupported by smb5_iio_set_prop)","unit":"power-supply/Qualcomm USB charger-type enum"},
+    {"consumer_name":"typec_mode","provider_name":"usb_typec_mode","psy_iio":"PSY_IIO_TYPEC_MODE","channel_id":1,"iio_type":"IIO_INDEX","read":"smblib_get_usb_prop_typec_mode","write":"none (unsupported by smb5_iio_set_prop)","unit":"QTI Type-C mode enum"},
+    {"consumer_name":"pe_start","provider_name":"usb_pe_start","psy_iio":"PSY_IIO_PE_START","channel_id":7,"iio_type":"IIO_ACTIVITY","read":"smblib_get_pe_start","write":"none (unsupported by smb5_iio_set_prop)","unit":"boolean/status (0/1)"}
+  ]
+}

@@ -1,0 +1,290 @@
+# qcom_scm probe firmware call path — source excerpts (read-only)
+
+Source tree: /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel
+File: drivers/firmware/qcom_scm.c
+SHA-256: edcb2ae8375aed9ff954ac98fbf810990e9969bbf0101efa33e61e4c618f52f9
+
+## 0. __scm assignment
+
+3145	platform_set_drvdata(pdev, scm);
+3147	__scm = scm;
+3148	__scm->dev = &pdev->dev;
+
+## 1. is_dload_enabled + probe dload block
+
+3055 static bool is_dload_enabled(void)
+3056 {
+3057 	return ((IS_ENABLED(CONFIG_POWER_RESET_QCOM_DOWNLOAD_MODE) ||
+3058 	    IS_ENABLED(CONFIG_POWER_RESET_MSM) ||
+3059 	    download_mode));
+3060 }
+
+3072 	/*
+3073 	 * For some target checking _qcom_scm_is_call_available on
+3074 	 * QCOM_SCM_BOOT_SET_DLOAD_MODE just hangs, so, to be on safer
+3075 	 * side, check only if the configs are enabled.
+3076 	 */
+3077 	if (is_dload_enabled()) {
+3078 		ret = qcom_scm_find_dload_address(&pdev->dev, &scm->dload_mode_addr);
+3079 		if (ret < 0)
+3080 			return ret;
+3081
+3082 		if (!scm->dload_mode_addr) {
+3083 			scm->legacy_dload_method = __qcom_scm_is_call_available(&pdev->dev,
+3084 					QCOM_SCM_SVC_BOOT, QCOM_SCM_BOOT_SET_DLOAD_MODE);
+3085 		}
+3086 	}
+
+## 2. find_dload_address: absent property -> 0, no firmware
+
+2848 static int qcom_scm_find_dload_address(struct device *dev, u64 *addr)
+2849 {
+2850 	struct device_node *tcsr;
+2851 	struct device_node *np = dev->of_node;
+...
+2856 	tcsr = of_parse_phandle(np, "qcom,dload-mode", 0);
+2857 	if (!tcsr)
+2858 		return 0;
+...
+2869 	*addr = res.start + offset;
+2871 	return 0;
+2872 }
+
+## 3. __qcom_scm_is_call_available
+
+285 static bool __qcom_scm_is_call_available(struct device *dev, u32 svc_id,
+286 					 u32 cmd_id)
+287 {
+288 	int ret;
+289 	struct qcom_scm_desc desc = {
+290 		.svc = QCOM_SCM_SVC_INFO,
+291 		.cmd = QCOM_SCM_INFO_IS_CALL_AVAIL,
+292 		.owner = ARM_SMCCC_OWNER_SIP,
+293 	};
+...
+297 	switch (__get_convention()) {
+298 	case SMC_CONVENTION_ARM_32:
+299 	case SMC_CONVENTION_ARM_64:
+300 		desc.args[0] = SCM_SMC_FNID(svc_id, cmd_id) |
+301 				(ARM_SMCCC_OWNER_SIP << ARM_SMCCC_OWNER_SHIFT);
+302 		break;
+303 	case SMC_CONVENTION_LEGACY:
+304 		desc.args[0] = SCM_LEGACY_FNID(svc_id, cmd_id);
+305 		break;
+306 	default:
+307 		pr_err("Unknown SMC convention being used\n");
+308 		return false;
+309 	}
+310
+311 	ret = qcom_scm_call(dev, &desc, &res);
+312
+313 	return ret ? false : !!res.result[0];
+314 }
+
+## 4. __get_convention
+
+139 static enum qcom_scm_convention __get_convention(void)
+...
+156 	if (likely(qcom_scm_convention != SMC_CONVENTION_UNKNOWN))
+157 		return qcom_scm_convention;
+...
+164 #if IS_ENABLED(CONFIG_ARM64)
+169 	probed_convention = SMC_CONVENTION_ARM_64;
+170 	ret = __scm_smc_call(NULL, &desc, probed_convention, &res, true);
+171 	if (!ret && res.result[0] == 1)
+172 		goto found;
+...
+181 	if (of_device_is_compatible(__scm ? __scm->dev->of_node : NULL, "qcom,scm-sc7180")) {
+...
+187 	probed_convention = SMC_CONVENTION_ARM_32;
+188 	ret = __scm_smc_call(NULL, &desc, probed_convention, &res, true);
+189 	if (!ret && res.result[0] == 1)
+190 		goto found;
+191
+192 	probed_convention = SMC_CONVENTION_LEGACY;
+193 found:
+...
+197 		pr_info("qcom_scm: convention: %s%s\n", ...);
+
+## 5. call / call_atomic
+
+216 static int qcom_scm_call(struct device *dev, const struct qcom_scm_desc *desc,
+217 			 struct qcom_scm_res *res)
+218 {
+219 	might_sleep();
+220 	switch (__get_convention()) {
+221 	case SMC_CONVENTION_ARM_32:
+222 	case SMC_CONVENTION_ARM_64:
+223 		return scm_smc_call(dev, desc, res, QCOM_SCM_CALL_NORMAL);
+224 	case SMC_CONVENTION_LEGACY:
+225 		return scm_legacy_call(dev, desc, res);
+226 	default:
+227 		pr_err("Unknown current SCM calling convention.\n");
+228 		return -EINVAL;
+229 	}
+230 }
+
+243 static int qcom_scm_call_atomic(struct device *dev,
+...
+247 	switch (__get_convention()) {
+248 	case SMC_CONVENTION_ARM_32:
+249 	case SMC_CONVENTION_ARM_64:
+250 		return scm_smc_call(dev, desc, res, QCOM_SCM_CALL_ATOMIC);
+251 	case SMC_CONVENTION_LEGACY:
+252 		return scm_legacy_call_atomic(dev, desc, res);
+253 	default:
+254 		pr_err("Unknown current SCM calling convention.\n");
+255 		return -EINVAL;
+256 	}
+257 }
+
+## 6. SMC implementation — WAITQ, EBUSY, INTERRUPTED
+
+File: drivers/firmware/qcom_scm-smc.c
+SHA-256: 9d36ea232c1fd5b3e75c010a26226144f69fb021a95c1f5884a9692c9084e2da
+
+21 static bool hab_calling_convention;
+25 #define QCOM_SCM_EBUSY_WAIT_MS 30
+26 #define QCOM_SCM_EBUSY_MAX_RETRY 20
+
+34 static void __scm_smc_do_quirk(...)
+...
+44 	if (hab_calling_convention) {
+45 		scm_call_qcpe(smc, res, atomic);
+46 	} else {
+47 		do {
+48 			arm_smccc_smc_quirk(a0, ...);
+52 			if (res->a0 == QCOM_SCM_INTERRUPTED)
+53 				a0 = res->a0;
+54 		} while (res->a0 == QCOM_SCM_INTERRUPTED);
+55 	}
+
+118 static int scm_smc_do_quirk(struct device *dev, struct arm_smccc_args *smc,
+...
+126 	do {
+127 		__scm_smc_do_quirk(smc, res);
+129 		if (IS_WAITQ_SLEEP_OR_WAKE(res)) {
+...
+134 			if (!dev)
+135 				return -EPROBE_DEFER;
+136
+137 			qscm = dev_get_drvdata(dev);
+138 			wq = qcom_scm_lookup_wq(qscm, wq_ctx);
+...
+145 			if (res->a0 == QCOM_SCM_WAITQ_SLEEP) {
+146 				wait_for_completion(wq);
+...
+168 	} while (IS_WAITQ_SLEEP_OR_WAKE(res));
+
+173 static int __scm_smc_do(struct device *dev, struct arm_smccc_args *smc,
+...
+179 	if (call_type == QCOM_SCM_CALL_ATOMIC) {
+180 		__scm_smc_do_quirk(smc, res);
+181 		return 0;
+182 	}
+183
+184 	do {
+185 		mutex_lock(&qcom_scm_lock);
+186 		ret = scm_smc_do_quirk(dev, smc, res);
+187 		mutex_unlock(&qcom_scm_lock);
+...
+191 		if (res->a0 == QCOM_SCM_V2_EBUSY) {
+192 			if (retry_count++ > QCOM_SCM_EBUSY_MAX_RETRY ||
+193 				(call_type == QCOM_SCM_CALL_NORETRY))
+194 				break;
+195 			msleep(QCOM_SCM_EBUSY_WAIT_MS);
+196 		}
+197 	}  while (res->a0 == QCOM_SCM_V2_EBUSY);
+
+298 void __qcom_scm_init(void)
+299 {
+300 	int ret;
+...
+306 	ret = scm_qcpe_hab_open();
+307 	if (ret != -EOPNOTSUPP) {
+308 		hab_calling_convention = true;
+...
+310 	}
+311 }
+
+## 7. Legacy non-atomic unbounded completion wait
+
+File: drivers/firmware/qcom_scm-legacy.c
+174 	do {
+175 		dma_sync_single_for_cpu(dev, cmd_phys + sizeof(*cmd) + cmd_len,
+176 					sizeof(*rsp), DMA_FROM_DEVICE);
+177 	} while (!rsp->is_complete);
+
+## 8. Service / command constants
+
+File: drivers/firmware/qcom_scm.h
+86 #define SCM_SMC_FNID(s, c)	((((s) & 0xFF) << 8) | ((c) & 0xFF))
+94 #define SCM_LEGACY_FNID(s, c)	(((s) << 10) | ((c) & 0x3ff))
+101 #define QCOM_SCM_SVC_BOOT		0x01
+107 #define QCOM_SCM_BOOT_WDOG_DEBUG_PART		0x09
+110 #define QCOM_SCM_BOOT_SWITCH_MODE		0x0f
+111 #define QCOM_SCM_BOOT_SET_DLOAD_MODE	0x10
+134 #define QCOM_SCM_SVC_INFO		0x06
+135 #define QCOM_SCM_INFO_IS_CALL_AVAIL	0x01
+138 #define QCOM_SCM_SVC_PWR			0x09
+139 #define QCOM_SCM_PWR_IO_DISABLE_PMIC_ARBITER	0x01
+225 #define QCOM_SCM_SVC_OEM_POWER			0x09
+226 #define QCOM_SCM_OEM_POWER_REBOOT		0x22
+227 #define QCOM_SCM_OEM_POWER_CUSTOM_REBOOT	0x23
+
+## 9. Shutdown
+
+3187 static void qcom_scm_shutdown(struct platform_device *pdev)
+3188 {
+3189 	idr_destroy(&__scm->waitq.idr);
+3190 	qcom_scm_disable_sdi();
+3191 	qcom_scm_halt_spmi_pmic_arbiter();
+3192 	/* Clean shutdown, disable download mode to allow normal restart */
+3193 	if (download_mode)
+3194 		qcom_scm_set_download_mode(QCOM_DOWNLOAD_NODUMP, 0);
+3195 }
+
+467 void qcom_scm_disable_sdi(void)
+...
+479 	ret = qcom_scm_call_atomic(__scm ? __scm->dev : NULL, &desc, NULL);
+480 	if (ret)
+481 		pr_err("Failed to disable secure wdog debug: %d\n", ret);
+
+965 void qcom_scm_halt_spmi_pmic_arbiter(void)
+...
+976 	ret = qcom_scm_call_atomic(__scm->dev, &desc, NULL);
+977 	if (ret)
+978 		pr_debug("Failed to halt_spmi_pmic_arbiter=0x%x\n", ret);
+
+3221 	{ .compatible = "qcom,scm" },
+3231 		.suppress_bind_attrs = true,
+3234 	.shutdown = qcom_scm_shutdown,
+
+## 10. Restart handler
+
+2889 static int qcom_scm_do_restart(struct notifier_block *this, unsigned long event,
+2890 			      void *ptr)
+2891 {
+2892 	struct qcom_scm *scm = container_of(this, struct qcom_scm, restart_nb);
+2893
+2894 	if (reboot_mode == REBOOT_WARM &&
+2895 		qcom_scm_custom_reset_type == QCOM_SCM_RST_NONE)
+2896 		qcom_scm_reboot(scm->dev);
+2897
+2898 	if (qcom_scm_custom_reset_type > QCOM_SCM_RST_NONE &&
+2899 			qcom_scm_custom_reset_type < QCOM_SCM_RST_MAX)
+2900 		qcom_scm_custom_reboot(scm->dev, qcom_scm_custom_reset_type);
+2901
+2902 	return NOTIFY_OK;
+2903 }
+
+2505 static int qcom_scm_reboot(struct device *dev)
+2506 {
+2507 	struct qcom_scm_desc desc = {
+2508 		.svc = QCOM_SCM_SVC_OEM_POWER,
+2509 		.cmd = QCOM_SCM_OEM_POWER_REBOOT,
+2510 		.owner = ARM_SMCCC_OWNER_OEM,
+2511 	};
+2512
+2513 	return qcom_scm_call_atomic(dev, &desc, NULL);
+2514 }

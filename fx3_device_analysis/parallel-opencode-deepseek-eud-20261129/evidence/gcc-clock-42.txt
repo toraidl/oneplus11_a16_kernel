@@ -1,0 +1,30 @@
+# <&gcc 42> resolution in the 5.15 gcc-sm8250 provider vs the closest 4.19 kona provider
+# generated read-only by check_gcc_clock_42.py
+
+## 5.15.197 gcc-sm8250 (the provider bound at runtime per the SMB5 capture)
+header: /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/clock/qcom,gcc-sm8250.h
+driver: /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/gcc-sm8250.c (table `gcc_sm8250_clocks` starts line 4097)
+
+clock id 40  name=GCC_NPU_BWMON_AXI_CLK            registered=True reset_id_name=GCC_USB3PHY_PHY_PRIM_BCR
+clock id 41  name=GCC_NPU_BWMON_CFG_AHB_CLK        registered=True reset_id_name=GCC_USB3PHY_PHY_SEC_BCR
+clock id 42  name=GCC_NPU_CFG_AHB_CLK              registered=False reset_id_name=GCC_USB_PHY_CFG_AHB2PHY_BCR
+clock id 43  name=GCC_NPU_DMA_CLK                  registered=True reset_id_name=GCC_VIDEO_AXI0_CLK_ARES
+
+## 4.19.157 gcc-kona (closest available tree; NOT the exact 4.19.325 stock source)
+header: /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/include/dt-bindings/clock/qcom,gcc-kona.h
+driver: /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/drivers/clk/qcom/gcc-kona.c (table `gcc_kona_clocks` starts line 4043)
+
+clock id 41  name=GCC_NPU_BWMON_AXI_CLK            registered=True reset_id_name=GCC_USB3PHY_PHY_SEC_BCR
+clock id 42  name=GCC_NPU_BWMON_CFG_AHB_CLK        registered=True reset_id_name=GCC_USB_PHY_CFG_AHB2PHY_BCR
+clock id 43  name=GCC_NPU_CFG_AHB_CLK              registered=True reset_id_name=GCC_VIDEO_AXI0_CLK_ARES
+
+Conclusion (static): the stock DT cell 42 does not name an AHB2PHY clock in either binding. In 5.15 it resolves to GCC_NPU_CFG_AHB_CLK, which has no entry in gcc_sm8250_clocks[], so the provider returns NULL:
+  gcc-sm8250 provider: qcom_cc_really_probe() -> devm_of_clk_add_hw_provider(qcom_cc_clk_hw_get) (drivers/clk/qcom/common.c:283-298,393)
+  qcom_cc_clk_hw_get(): cc->rclks[42] is NULL -> returns NULL (common.c:283-298)
+  of_clk_get_hw_from_clkspec(): NULL breaks the provider loop and returns NULL (clk.c:5052-5075)
+  clk_get(): !IS_ERR(NULL) -> clk_hw_create_clk(dev,NULL,...) -> NULL (clkdev.c:100-109; clk.c:3898-3906)
+  devm_clk_get(): NULL is not IS_ERR -> returns NULL (clk-devres.c:22-62)
+  clk_prepare_enable(NULL): clk_prepare(NULL)=0, clk_enable(NULL)=0 (clk.c:1057-1064,1279-1286)
+  eud.c:699-708 checks ONLY IS_ERR -> probe continues without a vote.
+It is not a probe blocker.
+

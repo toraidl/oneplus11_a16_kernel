@@ -1,0 +1,497 @@
+== start usbfix-scm-readiness-s0r1-reviewed-20261129 Sun Nov 29 04:47:50 PM CST 2026 img=/home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/candidate/usb-cascade-repair.img timeout=300s ==
+require_usb_suppliers_bound=0
+isolation_acceptance_mode=base-chain
+-- devices
+List of devices attached
+7f95dee9               device usb:5-1 product:PEDM00 model:PEDM00 device:OP4E5D transport_id:329
+
+state=device
+uname=4.19.325-perf+
+boot_completed=1
+battery=100
+charge=plug=2 status=5 
+preflight ok
+fastboot_rc=0
+< waiting for 7f95dee9>
+Sending 'boot.img' (73764 KB)                      OKAY [  2.012s]
+Booting                                            OKAY [  0.128s]
+Finished. Total time: 2.184s
+t=0s mode=fastboot
+t=2s mode=fastboot
+t=4s mode=none
+t=6s mode=none
+t=8s mode=none
+t=10s mode=none
+t=12s mode=none
+t=14s mode=none
+t=16s mode=none
+t=18s mode=none
+t=20s mode=none
+t=22s mode=none
+t=24s mode=none
+t=26s mode=none
+t=28s mode=none
+t=30s mode=none
+t=32s mode=none
+t=34s mode=none
+t=36s mode=none
+t=38s mode=none
+t=40s mode=none
+t=42s mode=ffs_reader
+-- FunctionFS reader 22d9:2767 detected at 2026-11-29 16:48:52+0800; starting bounded PyUSB capture/retry loop
+-- capture attempt 1/3 begin at 2026-11-29 16:48:53+0800 timeout=35s device=Bus 005 Device 107: ID 22d9:2767 OPPO Electronics Corp. Oppo Find 5 (X909) sysfs=/sys/bus/usb/devices/5-1 busnum=5 devnum=107 bcdDevice=0419 idVendor=22d9 idProduct=2767 
+capture_attempt=1 pyusb_rc=0
+ep 0x81
+read bytes 4194304
+capture_attempt=1 validator_rc=0
+{
+  "accepted_sizes": {
+    "fx3cap03": 4194320,
+    "ramoops_dbgc_raw": 4194304
+  },
+  "bound_and_deferred_diagnostics": [
+    "FX3DIAG: pdc-BOUND",
+    "FX3DIAG: HSPHY-WAIT result=BOUND wait_limit_s=12",
+    "FX3DIAG: SMB5-WAIT result=BOUND wait_limit_s=12",
+    "FX3DIAG: PDPHY-WAIT result=BOUND wait_limit_s=12",
+    "FX3DIAG: PDPHY-DEVICE-LIVE device=c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 compatible=qcom,qpnp-pdphy modalias=of:Nqcom,usb-pdphyT(null)Cqcom,qpnp-pdphy uevent=DRIVER=qpnp-pdphy OF_NAME=qcom,usb-pdphy OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700 OF_COMPATIBLE_0=qcom,qpnp-pdphy OF_COMPATIBLE_N=1 MODALIAS=of:Nqcom,usb-pdphyT(null)Cqcom,qpnp-pdphy driver_bound=1 driver_registered=1",
+    "FX3DIAG: a600000.dwc3 not-bound",
+    "FX3DIAG: a600000.ssusb not-bound",
+    "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+    "FX3DIAG: gcc BOUND",
+    "FX3DIAG: c440000.qcom,spmi arbiter BOUND",
+    "FX3DIAG: ADC5-NODE name=pm8150@0 compatible=qcom,spmi-adc5 status=<unavailable> reg_hex=0000310000000100 parent_compatible=qcom,spmi-pmic parent_reg_hex=0000000000000000 driver_bound=1 driver_uevent=DRIVER=qcom-spmi-adc5 OF_NAME=vadc OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150@0/vadc@3100 OF_COMPATIBLE_0=qcom,spmi-adc5 OF_COMPATIBLE_N=1 MODALIAS=of:NvadcT(null)Cqcom,spmi-adc5",
+    "FX3DIAG: ADC5-NODE name=pm8150b@2 compatible=qcom,spmi-adc5 status=<unavailable> reg_hex=00003100000001000000370000000100 parent_compatible=qcom,spmi-pmic parent_reg_hex=0000000200000000 driver_bound=1 driver_uevent=DRIVER=qcom-spmi-adc5 OF_NAME=vadc OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150b@2/vadc@3100 OF_COMPATIBLE_0=qcom,spmi-adc5 OF_COMPATIBLE_N=1 MODALIAS=of:NvadcT(null)Cqcom,spmi-adc5",
+    "FX3DIAG: ADC5-NODE name=pm8150l@4 compatible=qcom,spmi-adc5 status=<unavailable> reg_hex=0000310000000100 parent_compatible=qcom,spmi-pmic parent_reg_hex=0000000400000000 driver_bound=1 driver_uevent=DRIVER=qcom-spmi-adc5 OF_NAME=vadc OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150l@4/vadc@3100 OF_COMPATIBLE_0=qcom,spmi-adc5 OF_COMPATIBLE_N=1 MODALIAS=of:NvadcT(null)Cqcom,spmi-adc5",
+    "FX3DIAG: RTC-LIVE rtc0_present=1 name=rtc-pm8xxx c440000.qcom,spmi:qcom,pm8150@0:qcom,pm8150_rtc compatible=qcom,pm8941-rtc driver_bound=1 modalias=of:Nqcom,pm8150_rtcT(null)Cqcom,pm8941-rtc wakeup=enabled alarmtimer_driver_bound=1 alarmtimer_selected_device=/sys/bus/platform/devices/alarmtimer.0.auto",
+    "FX3DIAG: ADC5-LIVE provider_iio_bound=1 smb5_io_channel_names=mid_voltage|usb_in_current|sbux_res|vph_voltage|chg_temp|usb_temp_adc|usb_supplementary_temp_adc required_channels_reference=mid_voltage,usb_in_current,sbux_res,vph_voltage,chg_temp iio_name=c440000.qcom,spmi:qcom,pm8150b@2:vadc@3100 provider_device=/sys/bus/iio/devices/iio:device2 provider_compatible=qcom,spmi-adc5 provider_driver_bound=1 adc_attributes=in_temp_usb_temp_adc_input|in_voltage_board_id_vdata_input|in_temp_conn_therm_input|in_voltage_ref_gnd_input|in_voltage_vref_1p25_input|in_voltage_usb_in_i_uv_input|in_voltage_vph_pwr_input|in_temp_usb_supplementary_temp_adc_input|in_temp_pm8150b_therm1_input|in_voltage_usb_in_v_div_16_input|in_temp_die_temp_input|in_temp_chg_temp_input|in_temp_smb1390_therm_input|in_temp_pm8150b_therm2_input|in_temp_bat_id_input|in_temp_smb1355_therm_input|in_voltage_chg_sbux_input|in_voltage_chg_mid_input",
+    "FX3DIAG: PMIC-GPIO-LIVE name=pm8150@0 compatible=qcom,spmi-gpio reg_hex=0000c00000000a00 driver=bound modalias=of:NpinctrlT(null)Cqcom,spmi-gpio",
+    "FX3DIAG: PMIC-GPIO-LIVE name=pm8150b@2 compatible=qcom,spmi-gpio reg_hex=0000c00000000c00 driver=bound modalias=of:NpinctrlT(null)Cqcom,spmi-gpio",
+    "FX3DIAG: PMIC-GPIO-LIVE name=pm8150l@4 compatible=qcom,spmi-gpio reg_hex=0000c00000000c00 driver=bound modalias=of:NpinctrlT(null)Cqcom,spmi-gpio",
+    "FX3DIAG: PMIC-GPIO-LIVE name=pm8009@a compatible=qcom,spmi-gpio reg_hex=0000c00000000400 driver=unbound modalias=of:NpinctrlT(null)Cqcom,spmi-gpio",
+    "FX3DIAG: TLMM-LIVE dt_compatible=qcom,kona-pinctrl dt_status=<unavailable> dt_reg_hex=0f00000001000000 wakeup_parent_hex=00000075 modalias=of:NpinctrlT(null)Cqcom,kona-pinctrl driver_override=(null) device_driver=bound driver_registered=1 uevent=DRIVER=kona-pinctrl OF_NAME=pinctrl OF_FULLNAME=/soc/pinctrl@f000000 OF_COMPATIBLE_0=qcom,kona-pinctrl OF_COMPATIBLE_N=1 MODALIAS=of:NpinctrlT(null)Cqcom,kona-pinctrl",
+    "FX3DIAG: SMB5 BOUND",
+    "FX3DIAG: SMB5-LIVE dt_compatible=qcom,qpnp-smb5 dt_status=ok dt_reg_hex=<unavailable> parent_compatible=qcom,spmi-pmic modalias=of:Nqcom,qpnp-smb5T(null)Cqcom,qpnp-smb5 driver_override=(null) device_driver=bound driver_registered=1 uevent=DRIVER=qcom,qpnp-smb5 OF_NAME=qcom,qpnp-smb5 OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,qpnp-smb5 OF_COMPATIBLE_0=qcom,qpnp-smb5 OF_COMPATIBLE_N=1 MODALIAS=of:Nqcom,qpnp-smb5T(null)Cqcom,qpnp-smb5",
+    "FX3DIAG: PDPHY BOUND",
+    "FX3DIAG: UDC absent",
+    "FX3DIAG: deferred-list status=DATA",
+    "FX3DIAG: ssusb unbound",
+    "FX3DIAG: HSPHY-DPDM-REG class_scan=OK object=regulator.78 name=hsphy@88e3000 name_read=OK of_node=../../../../../../firmware/devicetree/base/soc/hsphy@88e3000 of_node_read=OK parent_device=../../../88e3000.hsphy parent_read=OK parent_driver_bound=1",
+    "FX3DIAG: PDPHY-DEVICE-LIVE device=c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 compatible=qcom,qpnp-pdphy modalias=of:Nqcom,usb-pdphyT(null)Cqcom,qpnp-pdphy uevent=DRIVER=qpnp-pdphy OF_NAME=qcom,usb-pdphy OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700 OF_COMPATIBLE_0=qcom,qpnp-pdphy OF_COMPATIBLE_N=1 MODALIAS=of:Nqcom,usb-pdphyT(null)Cqcom,qpnp-pdphy driver_bound=1 driver_registered=1"
+  ],
+  "bytes": 4194304,
+  "capture_format": "ramoops_dbgc_raw",
+  "capture_valid": true,
+  "deferred_devices": [],
+  "diagnostic_chain_verified": true,
+  "expected_size": 4194320,
+  "file": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-scm-readiness-s0r1-reviewed-20261129/ffs-capture-attempt-1.bin",
+  "fx3cap_header_ok": false,
+  "fx3diag_lines": [
+    "FX3DIAG: init-alive",
+    "FX3DIAG: DIAGNOSTIC_ONLY standard-mask baseline; read-only TLMM direction trace; no GPIO direction writes",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load /modules/qcom-pdc.ko rc=0",
+    "FX3DIAG: pdc-BOUND",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: load ",
+    "FX3DIAG: HSPHY-WAIT result=BOUND wait_limit_s=12",
+    "FX3DIAG: load ",
+    "FX3DIAG: SMB5-WAIT result=BOUND wait_limit_s=12",
+    "FX3DIAG: PDPHY-IIO-LIVE refs_hex=000007ac00000004000007ac00000003000007ac0000000d000007ac00000002000007ac0000001f000007ac0000001d000007ac0000001e000007ac00000000000007ac00000020000007ac0000000c000007ac0000000b000007ac0000000a000007ac00000001000007ac00000007 names=pd_active|typec_cc_orientation|connector_type|typec_power_role|pd_usb_suspend_supported|typec_src_rp|pd_in_hard_reset|pr_current_max|pr_swap|pd_voltage_min|pd_voltage_max|real_type|typec_mode|pe_start",
+    "FX3DIAG: SMB5-IIO-PROVIDER-LIVE phandle_hex=000007ac cells_hex=00000001",
+    "FX3DIAG: PDPHY-IIO-GATE result=PASS code=0 expected_channels=14",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=pd_active provider_phandle=1964 channel_id=4 verified=1",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=typec_cc_orientation provider_phandle=1964 channel_id=3 verified=1",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=connector_type provider_phandle=1964 channel_id=13 verified=1",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=typec_power_role provider_phandle=1964 channel_id=2 verified=1",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=pd_usb_suspend_supported provider_phandle=1964 channel_id=31 verified=1",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=typec_src_rp provider_phandle=1964 channel_id=29 verified=1",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=pd_in_hard_reset provider_phandle=1964 channel_id=30 verified=1",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=pr_current_max provider_phandle=1964 channel_id=0 verified=1",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=pr_swap provider_phandle=1964 channel_id=32 verified=1",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=pd_voltage_min provider_phandle=1964 channel_id=12 verified=1",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=pd_voltage_max provider_phandle=1964 channel_id=11 verified=1",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=real_type provider_phandle=1964 channel_id=10 verified=1",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=typec_mode provider_phandle=1964 channel_id=1 verified=1",
+    "FX3DIAG: PDPHY-IIO-CHANNEL name=pe_start provider_phandle=1964 channel_id=7 verified=1",
+    "FX3DIAG: load ",
+    "FX3DIAG: USBPD-CLASS-CORE result=REGISTERED wait_limit_s=4",
+    "FX3DIAG: load ",
+    "FX3DIAG: PDPHY-WAIT result=BOUND wait_limit_s=12",
+    "FX3DIAG: PDPHY-DT-LIVE path=/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700 compatible=qcom,qpnp-pdphy status=<unavailable> reg_hex=0000170000000100 vdd_pdphy_ref_hex=00000185 vbus_ref_hex=00000719 vconn_ref_hex=0000071a irq_names=sig-tx|sig-rx|msg-tx|msg-rx|msg-tx-failed|msg-tx-discarded|msg-rx-discarded|fr-swap",
+    "FX3DIAG: PDPHY-DEVICE-LIVE device=c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 compatible=qcom,qpnp-pdphy modalias=of:Nqcom,usb-pdphyT(null)Cqcom,qpnp-pdphy uevent=DRIVER=qpnp-pdphy OF_NAME=qcom,usb-pdphy OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700 OF_COMPATIBLE_0=qcom,qpnp-pdphy OF_COMPATIBLE_N=1 MODALIAS=of:Nqcom,usb-pdphyT(null)Cqcom,qpnp-pdphy driver_bound=1 driver_registered=1",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: SSPHY-LOAD skipped=1 reason=scm_s0_provider_only_excluded packaged_not_loaded=1",
+    "FX3DIAG: begin",
+    "FX3DIAG: a600000.dwc3 not-bound",
+    "FX3DIAG: a600000.ssusb not-bound",
+    "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+    "FX3DIAG: gcc BOUND",
+    "FX3DIAG: spmi-device ",
+    "FX3DIAG: spmi-device ",
+    "FX3DIAG: spmi-device ",
+    "FX3DIAG: spmi-device ",
+    "FX3DIAG: spmi-device ",
+    "FX3DIAG: spmi-device ",
+    "FX3DIAG: spmi-device ",
+    "FX3DIAG: spmi-device ",
+    "FX3DIAG: spmi-device ",
+    "FX3DIAG: spmi-device ",
+    "FX3DIAG: spmi-device ",
+    "FX3DIAG: c440000.qcom,spmi arbiter BOUND",
+    "FX3DIAG: SPMI devices total=",
+    "FX3DIAG: TLMM-RESERVED-RANGES-LIVE source=sysfs gpio-reserved-ranges_hex=0000001c000000040000002800000004",
+    "FX3DIAG: ADC5-NODE name=pm8150@0 compatible=qcom,spmi-adc5 status=<unavailable> reg_hex=0000310000000100 parent_compatible=qcom,spmi-pmic parent_reg_hex=0000000000000000 driver_bound=1 driver_uevent=DRIVER=qcom-spmi-adc5 OF_NAME=vadc OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150@0/vadc@3100 OF_COMPATIBLE_0=qcom,spmi-adc5 OF_COMPATIBLE_N=1 MODALIAS=of:NvadcT(null)Cqcom,spmi-adc5",
+    "FX3DIAG: ADC5-CHANNEL-REFERENCE-STATIC name=pm8150@0 reg_label_ratio_flags=00:ref_gnd:1/1;01:vref_1p25:1/1;06:die_temp:1/1;83:vph_pwr:1/3;85:vcoin:1/3;4c:xo_therm:1/1,R,200;4d:skin_therm:1/1,R,200;4e:pa_therm1:1/1,R,200",
+    "FX3DIAG: ADC5-NODE name=pm8150b@2 compatible=qcom,spmi-adc5 status=<unavailable> reg_hex=00003100000001000000370000000100 parent_compatible=qcom,spmi-pmic parent_reg_hex=0000000200000000 driver_bound=1 driver_uevent=DRIVER=qcom-spmi-adc5 OF_NAME=vadc OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150b@2/vadc@3100 OF_COMPATIBLE_0=qcom,spmi-adc5 OF_COMPATIBLE_N=1 MODALIAS=of:NvadcT(null)Cqcom,spmi-adc5",
+    "FX3DIAG: ADC5-CHANNEL-REFERENCE-STATIC name=pm8150b@2 reg_label_ratio_flags=00:ref_gnd:1/1;01:vref_1p25:1/1;06:die_temp:1/1;09:chg_temp:1/1;4b:bat_id:1/1,R,200;0e:smb1390_therm:1/1,200;4e:smb1355_therm:1/1,R,200;50:usb_temp_adc:1/1,R,200;12:board_id_vdata:1/1,R;53:pm8150b_therm1:1/1,R,200;54:pm8150b_therm2:1/1,R,200;83:vph_pwr:1/3;4f:conn_therm:1/1,R,200;99:chg_sbux:1/3;1e:chg_mid:1/6;07:usb_in_i_uv:1/1;08:usb_in_v_div_16:1/16;55:usb_supplementary_temp_adc:1/1,R",
+    "FX3DIAG: ADC5-NODE name=pm8150l@4 compatible=qcom,spmi-adc5 status=<unavailable> reg_hex=0000310000000100 parent_compatible=qcom,spmi-pmic parent_reg_hex=0000000400000000 driver_bound=1 driver_uevent=DRIVER=qcom-spmi-adc5 OF_NAME=vadc OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150l@4/vadc@3100 OF_COMPATIBLE_0=qcom,spmi-adc5 OF_COMPATIBLE_N=1 MODALIAS=of:NvadcT(null)Cqcom,spmi-adc5",
+    "FX3DIAG: ADC5-CHANNEL-REFERENCE-STATIC name=pm8150l@4 reg_label_ratio_flags=00:ref_gnd:1/1;01:vref_1p25:1/1;06:die_temp:1/1;12:board_id_vdata:1/1,R;54:pm8150l_therm1:1/1,R,200;83:vph_pwr:1/3;4d:camera_flash_therm:1/1,R,200;4e:skin_msm_therm:1/1,R,200;4f:pa_therm2:1/1,R,200",
+    "FX3DIAG: RTC-LIVE rtc0_present=1 name=rtc-pm8xxx c440000.qcom,spmi:qcom,pm8150@0:qcom,pm8150_rtc compatible=qcom,pm8941-rtc driver_bound=1 modalias=of:Nqcom,pm8150_rtcT(null)Cqcom,pm8941-rtc wakeup=enabled alarmtimer_driver_bound=1 alarmtimer_selected_device=/sys/bus/platform/devices/alarmtimer.0.auto",
+    "FX3DIAG: ADC5-LIVE provider_iio_bound=1 smb5_io_channel_names=mid_voltage|usb_in_current|sbux_res|vph_voltage|chg_temp|usb_temp_adc|usb_supplementary_temp_adc required_channels_reference=mid_voltage,usb_in_current,sbux_res,vph_voltage,chg_temp iio_name=c440000.qcom,spmi:qcom,pm8150b@2:vadc@3100 provider_device=/sys/bus/iio/devices/iio:device2 provider_compatible=qcom,spmi-adc5 provider_driver_bound=1 adc_attributes=in_temp_usb_temp_adc_input|in_voltage_board_id_vdata_input|in_temp_conn_therm_input|in_voltage_ref_gnd_input|in_voltage_vref_1p25_input|in_voltage_usb_in_i_uv_input|in_voltage_vph_pwr_input|in_temp_usb_supplementary_temp_adc_input|in_temp_pm8150b_therm1_input|in_voltage_usb_in_v_div_16_input|in_temp_die_temp_input|in_temp_chg_temp_input|in_temp_smb1390_therm_input|in_temp_pm8150b_therm2_input|in_temp_bat_id_input|in_temp_smb1355_therm_input|in_voltage_chg_sbux_input|in_voltage_chg_mid_input",
+    "FX3DIAG: PMIC-GPIO-LIVE name=pm8150@0 compatible=qcom,spmi-gpio reg_hex=0000c00000000a00 driver=bound modalias=of:NpinctrlT(null)Cqcom,spmi-gpio",
+    "FX3DIAG: PMIC-GPIO-LIVE name=pm8150b@2 compatible=qcom,spmi-gpio reg_hex=0000c00000000c00 driver=bound modalias=of:NpinctrlT(null)Cqcom,spmi-gpio",
+    "FX3DIAG: PMIC-GPIO-LIVE name=pm8150l@4 compatible=qcom,spmi-gpio reg_hex=0000c00000000c00 driver=bound modalias=of:NpinctrlT(null)Cqcom,spmi-gpio",
+    "FX3DIAG: PMIC-GPIO-LIVE name=pm8009@a compatible=qcom,spmi-gpio reg_hex=0000c00000000400 driver=unbound modalias=of:NpinctrlT(null)Cqcom,spmi-gpio",
+    "FX3DIAG: TLMM-LIVE dt_compatible=qcom,kona-pinctrl dt_status=<unavailable> dt_reg_hex=0f00000001000000 wakeup_parent_hex=00000075 modalias=of:NpinctrlT(null)Cqcom,kona-pinctrl driver_override=(null) device_driver=bound driver_registered=1 uevent=DRIVER=kona-pinctrl OF_NAME=pinctrl OF_FULLNAME=/soc/pinctrl@f000000 OF_COMPATIBLE_0=qcom,kona-pinctrl OF_COMPATIBLE_N=1 MODALIAS=of:NpinctrlT(null)Cqcom,kona-pinctrl",
+    "FX3DIAG: SMB5 BOUND",
+    "FX3DIAG: SMB5-LIVE dt_compatible=qcom,qpnp-smb5 dt_status=ok dt_reg_hex=<unavailable> parent_compatible=qcom,spmi-pmic modalias=of:Nqcom,qpnp-smb5T(null)Cqcom,qpnp-smb5 driver_override=(null) device_driver=bound driver_registered=1 uevent=DRIVER=qcom,qpnp-smb5 OF_NAME=qcom,qpnp-smb5 OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,qpnp-smb5 OF_COMPATIBLE_0=qcom,qpnp-smb5 OF_COMPATIBLE_N=1 MODALIAS=of:Nqcom,qpnp-smb5T(null)Cqcom,qpnp-smb5",
+    "FX3DIAG: PDPHY BOUND",
+    "FX3DIAG: UDC absent",
+    "FX3DIAG: deferred-list status=DATA",
+    "FX3DIAG: ssusb modalias-exists",
+    "FX3DIAG: ssusb unbound",
+    "FX3DIAG: driver msm-dwc3 NOT-registered",
+    "FX3DIAG: driver dwc3 registered",
+    "FX3DIAG: HSPHY-DT-LIVE node=/soc/hsphy@88e3000 compatible=qcom,usb-hsphy-snps-femto status=<unavailable> reg_hex=088e300000000110088e200000000004 clock_names=ref_clk_src clocks_hex=0000001500000000 reset_names=phy_reset resets_hex=000000160000001b vdd_supply_phandle_hex=0000007b vdda18_supply_phandle_hex=00000184 vdda33_supply_phandle_hex=00000185",
+    "FX3DIAG: HSPHY-DPDM-REG class_scan=OK object=regulator.78 name=hsphy@88e3000 name_read=OK of_node=../../../../../../firmware/devicetree/base/soc/hsphy@88e3000 of_node_read=OK parent_device=../../../88e3000.hsphy parent_read=OK parent_driver_bound=1",
+    "FX3DIAG: PDPHY-DT-LIVE path=/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700 compatible=qcom,qpnp-pdphy status=<unavailable> reg_hex=0000170000000100 vdd_pdphy_ref_hex=00000185 vbus_ref_hex=00000719 vconn_ref_hex=0000071a irq_names=sig-tx|sig-rx|msg-tx|msg-rx|msg-tx-failed|msg-tx-discarded|msg-rx-discarded|fr-swap",
+    "FX3DIAG: PDPHY-DEVICE-LIVE device=c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 compatible=qcom,qpnp-pdphy modalias=of:Nqcom,usb-pdphyT(null)Cqcom,qpnp-pdphy uevent=DRIVER=qpnp-pdphy OF_NAME=qcom,usb-pdphy OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700 OF_COMPATIBLE_0=qcom,qpnp-pdphy OF_COMPATIBLE_N=1 MODALIAS=of:Nqcom,usb-pdphyT(null)Cqcom,qpnp-pdphy driver_bound=1 driver_registered=1",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-ACTION ",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: PDPHY-IRQ-COUNT action=",
+    "FX3DIAG: USBPD-CORE module_loaded=1 class_registered=",
+    "FX3DIAG: USBPD-CLASS-DEVICE name=usbpd0 parent=../../../c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 parent_read=OK",
+    "FX3DIAG: PDPHY-EXTCON name=extcon0 parent=../../../c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5 parent_read=OK",
+    "FX3DIAG: PDPHY-EXTCON name=extcon1 parent=../../../c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 parent_read=OK",
+    "FX3DIAG: PDPHY-REGULATOR object=regulato parent=../../../c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5 parent_read=OK",
+    "FX3DIAG: PDPHY-REGULATOR object=regulato parent=../../../18200000.rsc:drv@2:rpmh-regulator-ldoa2 parent_read=OK",
+    "FX3DIAG: PDPHY-REGULATOR object=regulato parent=../../../c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5 parent_read=OK",
+    "FX3DIAG: PDPHY-IRQ-INTERPRETATION bind_is_not_irq_success; require seven exact action tokens and no Unable_to_get/request errors",
+    "FX3DIAG: end",
+    "FX3DIAG: fx3kmsg omitted (no compatible rebuilt module)"
+  ],
+  "header_ok": true,
+  "isolation_markers": {
+    "kexec_file_load_rc": "0",
+    "pdc_after bound": "1",
+    "pdc_before load_rc": "-999",
+    "pdc_load_before rc": "-999"
+  },
+  "kernel_5_15_197_banner": true,
+  "module_load_rc": {
+    "clk-qcom.ko": "0",
+    "clk-rpmh.ko": "0",
+    "cmd-db.ko": "0",
+    "gcc-sm8250.ko": "0",
+    "gdsc-regulator.ko": "0",
+    "icc-bcm-voter.ko": "0",
+    "icc-debug.ko": "0",
+    "icc-rpmh.ko": "0",
+    "phy-msm-snps-hs.ko": "0",
+    "pinctrl-kona.ko": "0",
+    "pinctrl-msm.ko": "0",
+    "pinctrl-spmi-gpio.ko": "0",
+    "qcom-pdc.ko": "0",
+    "qcom-spmi-adc5.ko": "0",
+    "qcom-spmi-pmic.ko": "0",
+    "qcom-vadc-common.ko": "0",
+    "qcom_hwspinlock.ko": "0",
+    "qcom_ipc_logging.ko": "0",
+    "qcom_rpmh.ko": "0",
+    "qpnp-pdphy.ko": "0",
+    "qpnp-smb5-main.ko": "0",
+    "qti-regmap-debugfs.ko": "0",
+    "regmap-spmi.ko": "0",
+    "rpmh-regulator.ko": "0",
+    "rtc-pm8xxx.ko": "0",
+    "secure_buffer.ko": "0",
+    "smem.ko": "0",
+    "socinfo.ko": "0",
+    "spmi-pmic-arb.ko": "0",
+    "usbpd.ko": "0"
+  },
+  "payload_bytes": 4194304,
+  "payload_nonzero_bytes": 1075271,
+  "pdc_bound": true,
+  "pdphy_bound": true,
+  "pmic_gpio_auxiliary_devices": {
+    "pm8009@a": {
+      "compatible": "qcom,spmi-gpio",
+      "driver": "unbound",
+      "reg_hex": "0000c00000000400",
+      "reg_size": 1024
+    }
+  },
+  "pmic_gpio_auxiliary_expected_windows": {
+    "pm8009@a": 1024
+  },
+  "pmic_gpio_core_expected_windows": {
+    "pm8150@0": 2560,
+    "pm8150b@2": 3072,
+    "pm8150l@4": 3072
+  },
+  "pmic_gpio_devices": {
+    "pm8009@a": {
+      "compatible": "qcom,spmi-gpio",
+      "driver": "unbound",
+      "reg_hex": "0000c00000000400",
+      "reg_size": 1024
+    },
+    "pm8150@0": {
+      "compatible": "qcom,spmi-gpio",
+      "driver": "bound",
+      "reg_hex": "0000c00000000a00",
+      "reg_size": 2560
+    },
+    "pm8150b@2": {
+      "compatible": "qcom,spmi-gpio",
+      "driver": "bound",
+      "reg_hex": "0000c00000000c00",
+      "reg_size": 3072
+    },
+    "pm8150l@4": {
+      "compatible": "qcom,spmi-gpio",
+      "driver": "bound",
+      "reg_hex": "0000c00000000c00",
+      "reg_size": 3072
+    }
+  },
+  "pmic_gpio_dt_mapping_verified": true,
+  "pmic_gpio_expected_windows": {
+    "pm8009@a": 1024,
+    "pm8150@0": 2560,
+    "pm8150b@2": 3072,
+    "pm8150l@4": 3072
+  },
+  "pmic_gpio_mapping_logs_verified": true,
+  "pmic_gpio_provider_verified": true,
+  "pmic_gpio_runtime_mappings": [
+    {
+      "ngpios": 12,
+      "reg_size": 3072
+    },
+    {
+      "ngpios": 4,
+      "reg_size": 1024
+    },
+    {
+      "ngpios": 10,
+      "reg_size": 2560
+    },
+    {
+      "ngpios": 12,
+      "reg_size": 3072
+    }
+  ],
+  "pmic_pdc_chain_verified": true,
+  "pmic_stack_verified": true,
+  "raw_dbgc_header_ok": true,
+  "required_module_rc": {
+    "pinctrl-spmi-gpio.ko": "0",
+    "qcom-pdc.ko": "0",
+    "qcom-spmi-pmic.ko": "0",
+    "qpnp-pdphy.ko": "0",
+    "qpnp-smb5-main.ko": "0",
+    "qti-regmap-debugfs.ko": "0",
+    "spmi-pmic-arb.ko": "0",
+    "usbpd.ko": "0"
+  },
+  "sha256": "b483c8597d5ad3c18985808abc5b1a744979e0da1a262d46ac0aed4a71b78a93",
+  "size_ok": true,
+  "smb5_bound": true,
+  "spmi_device_bound": 10,
+  "spmi_device_details": [
+    {
+      "name": "spmi-0",
+      "state": "not-bound"
+    },
+    {
+      "name": "0-03",
+      "state": "BOUND"
+    },
+    {
+      "name": "0-0a",
+      "state": "BOUND"
+    },
+    {
+      "name": "0-01",
+      "state": "BOUND"
+    },
+    {
+      "name": "0-08",
+      "state": "BOUND"
+    },
+    {
+      "name": "0-04",
+      "state": "BOUND"
+    },
+    {
+      "name": "0-0b",
+      "state": "BOUND"
+    },
+    {
+      "name": "0-02",
+      "state": "BOUND"
+    },
+    {
+      "name": "0-00",
+      "state": "BOUND"
+    },
+    {
+      "name": "0-09",
+      "state": "BOUND"
+    },
+    {
+      "name": "0-05",
+      "state": "BOUND"
+    }
+  ],
+  "spmi_device_total": 11,
+  "spmi_peripheral_bound": 10,
+  "spmi_peripheral_total": 10,
+  "tlmm_bound": true,
+  "tlmm_device": {
+    "compatible": "qcom,kona-pinctrl",
+    "driver": "bound",
+    "driver_override": "(null)",
+    "driver_registered": true,
+    "modalias": "of:NpinctrlT(null)Cqcom,kona-pinctrl",
+    "reg_hex": "0f00000001000000",
+    "status": "<unavailable>",
+    "uevent": "DRIVER=kona-pinctrl OF_NAME=pinctrl OF_FULLNAME=/soc/pinctrl@f000000 OF_COMPATIBLE_0=qcom,kona-pinctrl OF_COMPATIBLE_N=1 MODALIAS=of:NpinctrlT(null)Cqcom,kona-pinctrl",
+    "wakeup_parent_hex": "00000075"
+  },
+  "tlmm_driver_module_rc": {
+    "pinctrl-kona.ko": "0",
+    "pinctrl-msm.ko": "0"
+  },
+  "usb_supplier_chain_verified": true,
+  "wire_header": "DBGC\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000!\u0011\u0015\u0000"
+}
+FFS capture structurally valid diagnostic_chain_ok=1 require_usb_suppliers_bound=0; continuing until stock ADB recovery
+t=71s mode=ffs_reader
+t=73s mode=ffs_reader
+t=75s mode=ffs_reader
+t=77s mode=ffs_reader
+t=79s mode=ffs_reader
+t=81s mode=ffs_reader
+t=83s mode=ffs_reader
+t=85s mode=ffs_reader
+t=87s mode=ffs_reader
+t=90s mode=ffs_reader
+t=92s mode=ffs_reader
+t=94s mode=ffs_reader
+t=96s mode=ffs_reader
+t=98s mode=ffs_reader
+t=100s mode=ffs_reader
+t=102s mode=ffs_reader
+t=104s mode=ffs_reader
+t=106s mode=ffs_reader
+t=108s mode=ffs_reader
+t=110s mode=ffs_reader
+t=112s mode=ffs_reader
+t=114s mode=ffs_reader
+t=116s mode=ffs_reader
+t=118s mode=ffs_reader
+t=120s mode=ffs_reader
+t=122s mode=ffs_reader
+t=124s mode=ffs_reader
+t=126s mode=ffs_reader
+t=128s mode=ffs_reader
+t=130s mode=ffs_reader
+t=132s mode=ffs_reader
+t=134s mode=ffs_reader
+t=137s mode=ffs_reader
+t=139s mode=ffs_reader
+t=141s mode=ffs_reader
+t=143s mode=ffs_reader
+t=145s mode=ffs_reader
+t=147s mode=ffs_reader
+t=149s mode=ffs_reader
+t=151s mode=ffs_reader
+t=153s mode=ffs_reader
+t=155s mode=none
+t=157s mode=none
+t=159s mode=none
+t=161s mode=none
+t=163s mode=none
+t=165s mode=none
+t=167s mode=none
+t=169s mode=adb_normal
+ADB normal is back but stock boot_completed=''; waiting for completed boot
+t=171s mode=adb_normal
+ADB normal is back but stock boot_completed=''; waiting for completed boot
+t=173s mode=adb_normal
+ADB normal is back but stock boot_completed=''; waiting for completed boot
+t=175s mode=adb_normal
+ADB normal is back but stock boot_completed=''; waiting for completed boot
+t=177s mode=adb_normal
+ADB normal is back but stock boot_completed=''; waiting for completed boot
+t=180s mode=adb_normal
+ADB normal is back but stock boot_completed=''; waiting for completed boot
+t=182s mode=adb_normal
+final=normal capture_ok=1 diagnostic_chain_ok=1
+---uname
+Linux localhost 4.19.325-perf+ #155 SMP PREEMPT Tue Nov 10 11:31:45 CST 2026 aarch64 Toybox
+---bc
+1
+== done usbfix-scm-readiness-s0r1-reviewed-20261129 stock-restored FFS-and-module-chain-verified ==

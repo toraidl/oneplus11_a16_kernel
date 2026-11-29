@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: GPL-2.0-only
+//
+// DRAFT ONLY — not applied, not built, not booted.
+//
+// S0 SCM-readiness-only prerequisite.
+//
+// Apply to the BASE DTB packed into the temporary boot image
+// (dtb-v3e.dtb), before the stock DTBO is applied by the bootloader.
+// Do not apply only to the post-overlay effective DTB.
+//
+// This node is necessary for __scm to become non-NULL, but it is not
+// side-effect-free:
+//   - probe runs one pre-__scm BOOT/SET_DLOAD_MODE availability query
+//     because POWER_RESET_MSM=m and qcom,dload-mode is absent;
+//   - kexec calls qcom_scm_shutdown(), which unconditionally calls
+//     qcom_scm_disable_sdi() and qcom_scm_halt_spmi_pmic_arbiter().
+// See ../report.md sections 1-3 before using this.
+//
+// Do NOT add reg/clocks/resets/qcom,dload-mode/qcom,scm-v1.1.
+//
+// The device name is dynamic (no reg -> "<parent-basename>:<node-name>");
+// gate by of_node/compatible == "qcom,scm", not by a hardcoded path.
+
+/ {
+	firmware {
+		qcom_scm {
+			compatible = "qcom,scm";
+		};
+	};
+};

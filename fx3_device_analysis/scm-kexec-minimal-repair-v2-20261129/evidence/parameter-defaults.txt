@@ -1,0 +1,17 @@
+# module parameter evidence
+## modinfo parameters
+parm:           pas_shutdown_retry_max:uint
+parm:           pas_shutdown_retry_interval:uint
+parm:           diag_skip_kexec_poweroff_actions:Diagnostic: skip SDI and SPMI halt only for kexec shutdown (bool)
+parm:           diag_skip_dload_query:Diagnostic: skip the pre-probe dload availability SCM query (bool)
+parm:           download_mode:bool
+
+## source defaults and gates
+37:static bool download_mode = IS_ENABLED(CONFIG_QCOM_SCM_DOWNLOAD_MODE_DEFAULT);
+38:module_param(download_mode, bool, 0);
+40:static bool diag_skip_dload_query;
+41:module_param(diag_skip_dload_query, bool, 0444);
+45:static bool diag_skip_kexec_poweroff_actions;
+46:module_param(diag_skip_kexec_poweroff_actions, bool, 0444);
+3303:			"diag_skip_dload_query conflicts with download_mode\n");
+3311:			"diagnostic parameters require exact generic qcom,scm node\n");

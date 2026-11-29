@@ -1,0 +1,73 @@
+{
+  "arms": {
+    "scan-window-0-22": {
+      "abi_imports": 1057,
+      "abi_mismatches": 0,
+      "abi_untracked": 0,
+      "boot_image_sha256": "2aa161f5400d76804e91b905817b09a901d0b3819bdf0b4bb4f43262e329780f",
+      "cpio_gzip_sha256": "115b3e04efa24c28956f5ffee78c04ad103c6a7fca74d449c71cabae512f1eb4",
+      "cpio_sha256": "eaddf18524d950698e937f18118491da72b974317f379c30e181dcc427a293f8",
+      "init_binary_sha256": "e2046a0dc8a2e7357473ab2b77051a106773603568a7a2ef31efd018ffe81b87",
+      "init_source_sha256": "f19ce9f9f3059426400471c69c853b0e7a72f9158395d6632a30c3f2629f849b",
+      "real_direction_first": 0,
+      "real_direction_last": 22,
+      "skip_direction": -1
+    },
+    "scan-window-23-45": {
+      "abi_imports": 1057,
+      "abi_mismatches": 0,
+      "abi_untracked": 0,
+      "boot_image_sha256": "1d2c162121f7de28cff946c6298bbc3a825f7b3a426b3dd87beca6f798f1c64b",
+      "cpio_gzip_sha256": "075034b5c01b47a9eb410b4000c22e852e66ac97f9e3181c7541b2a28b685229",
+      "cpio_sha256": "857ee4a0266989105e52ffab6a44e9328dec181da8e2274425d01fbdb661ad34",
+      "init_binary_sha256": "5dabd6a7eb0afc4542bc29d9f826e43f43b65377420d10cbb78a74095d243a53",
+      "init_source_sha256": "a66df062de6dfd05cc52dff83a4cfb8ca1421eb16ce2ae1d3a0183b6fdd5b58f",
+      "real_direction_first": 23,
+      "real_direction_last": 45,
+      "skip_direction": -1
+    }
+  },
+  "base_candidate": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/candidates/usb-cascade-repair-20261128-v21-tlmm-only-helper",
+  "base_hashes": {
+    "base_image": "7811f51da022e43d924776832c14a1a5e09cb232f1dd865a172897277bb0ad2c",
+    "cmdline": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
+    "cpio": "b7d13ca67b2c725b23d439168aaf1338740235db9faef4dcd8bcd5fc54f7e3f2",
+    "dtb": "7a91c9a188d7b48650a00ca44aa5a1b51b41ad0728053a9ccd57de15e391ed55",
+    "kernel": "0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d",
+    "pdc": "a0db04dbdb3a1d894b721f1a156489e08c209908abe971ba648f073ad4e12159",
+    "pinctrl_kona": "5905a72c1736cf5ff067a315b9d326660269582e1b78b3fa6919da024cb86845",
+    "pinctrl_kona_source": "1bb7fd324fbadb6cfb8c30338b9fcb6138dcb3b885fa71e0a696cfa37c56d04a",
+    "pinctrl_msm": "03a279349fa7ec90fe81bb2010b5d63c7663b7cfef0807d58320ba8ad5afaad3",
+    "pinctrl_msm_source": "a7ed37807de6b732536b862f9093df341b43cf67b4174f7cb4e11d38096e5c21"
+  },
+  "classification": "offline diagnostic candidate; no device boot performed",
+  "diagnostic_module_hashes": {
+    "modules/pinctrl-kona.ko": "3ce469e4e60d30ced4c07fb9b429ed92c5942f8119e3d448ba4b77070b15b103",
+    "modules/pinctrl-msm.ko": "f4bf3663688c1f87db6aceb1430489fccb24a792070a4861df2115bc28484367"
+  },
+  "diagnostic_semantics": {
+    "scan-window-0-22": "real MMIO get_direction reads for offsets 0 through 22; all other offsets return assumed input while gpiochip_add_data runs",
+    "scan-window-23-45": "real MMIO get_direction reads for offsets 23 through 45; all other offsets return assumed input while gpiochip_add_data runs"
+  },
+  "notes": [
+    "All variants retain the helper-original qcom-pdc.ko and matched Kona DT compatible.",
+    "Every variant changes only init plus the same two diagnostic pinctrl modules from v21.",
+    "Between variants, only the real-direction read window module parameters differ.",
+    "The module dumps relevant root-node properties and available gpio-hog children before gpiochip_add_data; OF GPIO hog setup can run before the core direction scan.",
+    "Offsets outside the selected range return assumed input during gpiochip_add_data; GPIO hog direction writes are unchanged.",
+    "No runner command is generated; execute one range arm at a time with the strict stock-recovery runner.",
+    "Synthetic -EPROBE_DEFER is omitted: the existing probe registers a restart handler/poweroff hook before the GPIO stage and does not fully unwind those globals on probe failure."
+  ],
+  "patched_source_hashes": {
+    "pinctrl-kona.c": "4d9593ef1421e4a3251210d0af13183cd42ebdbe10a830f4cf9dcbf2b861a892",
+    "pinctrl-msm.c": "789b63c5295b728e753f69ed837cbf7a352dfdd63fc0169a24e7d6f80b8e9d56"
+  },
+  "source_hashes": {
+    "core.h": "a2ee39ca696d7db7b84220dd26ba390c5a9a66ada956eaff4a9768162125de16",
+    "pinconf.h": "06185d10063d8361577f23933ec7fc751e1961f1d295be9a48fa23c808b48216",
+    "pinctrl-kona.c": "1bb7fd324fbadb6cfb8c30338b9fcb6138dcb3b885fa71e0a696cfa37c56d04a",
+    "pinctrl-msm.c": "a7ed37807de6b732536b862f9093df341b43cf67b4174f7cb4e11d38096e5c21",
+    "pinctrl-msm.h": "51a404303b263d2e7368a76bcc81b0584c2b83a9e1ff1cc8b9e6c4621acd1bc3",
+    "pinctrl-utils.h": "e9cbae65512c44477a356ac37cd47e72d26b018a6a85fbda2c7f2541eb403a2f"
+  }
+}

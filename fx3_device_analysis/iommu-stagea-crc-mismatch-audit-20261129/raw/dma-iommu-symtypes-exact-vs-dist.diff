@@ -1,0 +1,181 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/iommu-stagea-crc-mismatch-audit-20261129/genksyms/exact-controlled/dma-iommu.symtypes	2026-11-29 17:06:31.416256862 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/iommu-stagea-crc-mismatch-audit-20261129/genksyms/dist-no-kexec/dma-iommu.symtypes	2026-11-29 17:06:31.593256023 +0800
+@@ -47,73 +47,8 @@
+ t#loff_t typedef t#__kernel_loff_t loff_t 
+ s#fs_context struct fs_context { UNKNOWN } 
+ s#fs_parameter_spec struct fs_parameter_spec { UNKNOWN } 
+-e#module_state enum module_state { MODULE_STATE_LIVE , MODULE_STATE_COMING , MODULE_STATE_GOING , MODULE_STATE_UNFORMED , } 
+-s#module_param_attrs struct module_param_attrs { UNKNOWN } 
+-t#raw_spinlock_t typedef s#raw_spinlock raw_spinlock_t 
+-s#swait_queue_head struct swait_queue_head { t#raw_spinlock_t lock ; s#list_head task_list ; } 
+-s#completion struct completion { unsigned int done ; s#swait_queue_head wait ; } 
+-s#module_kobject struct module_kobject { s#kobject kobj ; s#module * mod ; s#kobject * drivers_dir ; s#module_param_attrs * mp ; s#completion * kobj_completion ; } 
+-s#module_attribute struct module_attribute { s#attribute attr ; t#ssize_t ( * show ) ( s#module_attribute * , s#module_kobject * , char * ) ; t#ssize_t ( * store ) ( s#module_attribute * , s#module_kobject * , const char * , t#size_t ) ; void ( * setup ) ( s#module * , const char * ) ; int ( * test ) ( s#module * ) ; void ( * free ) ( s#module * ) ; } 
+-s#kernel_symbol struct kernel_symbol { int value_offset ; int name_offset ; int namespace_offset ; } 
+-t#__s32 typedef __signed__ int __s32 
+-t#s32 typedef t#__s32 s32 
+-t#uint64_t typedef t#u64 uint64_t 
+-t#cfi_check_fn typedef void ( * cfi_check_fn ) ( t#uint64_t , void * , void * ) 
+-t#__s64 __extension__ typedef __signed__ long long __s64 
+-t#s64 typedef t#__s64 s64 
+-t#atomic64_t typedef struct { t#s64 counter ; } atomic64_t 
+-t#atomic_long_t typedef t#atomic64_t atomic_long_t 
+-s#optimistic_spin_queue struct optimistic_spin_queue { t#atomic_t tail ; } 
+-s#mutex struct mutex { t#atomic_long_t owner ; t#raw_spinlock_t wait_lock ; s#optimistic_spin_queue osq ; s#list_head wait_list ; t#u64 android_oem_data1 [ 2 ] ; } 
+-s#kernel_param_ops struct kernel_param_ops { unsigned int flags ; int ( * set ) ( const char * , const s#kernel_param * ) ; int ( * get ) ( char * , const s#kernel_param * ) ; void ( * free ) ( void * ) ; } 
+-t#__s8 typedef __signed__ char __s8 
+-t#s8 typedef t#__s8 s8 
+-s#kparam_string struct kparam_string { unsigned int maxlen ; char * string ; } 
+-s#kparam_array struct kparam_array { unsigned int max ; unsigned int elemsize ; unsigned int * num ; const s#kernel_param_ops * ops ; void * elem ; } 
+-s#kernel_param struct kernel_param { const char * name ; s#module * mod ; const s#kernel_param_ops * ops ; const t#u16 perm ; t#s8 level ; t#u8 flags ; union { void * arg ; const s#kparam_string * str ; const s#kparam_array * arr ; } ; } 
+-s#exception_table_entry struct exception_table_entry { int insn , fixup ; } 
+-s#rb_node struct rb_node { unsigned long __rb_parent_color ; s#rb_node * rb_right ; s#rb_node * rb_left ; } 
+-s#latch_tree_node struct latch_tree_node { s#rb_node node [ 2 ] ; } 
+-s#mod_tree_node struct mod_tree_node { s#module * mod ; s#latch_tree_node node ; } 
+-s#module_layout struct module_layout { void * base ; unsigned int size ; unsigned int text_size ; unsigned int ro_size ; unsigned int ro_after_init_size ; s#mod_tree_node mtn ; } 
+-s#mod_plt_sec struct mod_plt_sec { int plt_shndx ; int plt_num_entries ; int plt_max_entries ; } 
+-t#__le32 typedef t#__u32 __le32 
+-s#plt_entry struct plt_entry { t#__le32 adrp ; t#__le32 add ; t#__le32 br ; } 
+-s#mod_arch_specific struct mod_arch_specific { s#mod_plt_sec core ; s#mod_plt_sec init ; s#plt_entry * ftrace_trampolines ; } 
+-s#bug_entry struct bug_entry { signed int bug_addr_disp ; signed int file_disp ; unsigned short line ; unsigned short flags ; } 
+-t#Elf64_Word typedef t#__u32 Elf64_Word 
+-t#Elf64_Half typedef t#__u16 Elf64_Half 
+-t#Elf64_Addr typedef t#__u64 Elf64_Addr 
+-t#Elf64_Xword typedef t#__u64 Elf64_Xword 
+-s#elf64_sym struct elf64_sym { t#Elf64_Word st_name ; unsigned char st_info ; unsigned char st_other ; t#Elf64_Half st_shndx ; t#Elf64_Addr st_value ; t#Elf64_Xword st_size ; } 
+-t#Elf64_Sym typedef s#elf64_sym Elf64_Sym 
+-s#mod_kallsyms struct mod_kallsyms { t#Elf64_Sym * symtab ; unsigned int num_symtab ; char * strtab ; char * typetab ; } 
+-s#module_sect_attrs struct module_sect_attrs { UNKNOWN } 
+-s#module_notes_attrs struct module_notes_attrs { UNKNOWN } 
+-t#tracepoint_ptr_t typedef const int tracepoint_ptr_t 
+-s#srcu_node struct srcu_node { t#spinlock_t lock ; unsigned long srcu_have_cbs [ 4 ] ; unsigned long srcu_data_have_cbs [ 4 ] ; unsigned long srcu_gp_seq_needed_exp ; s#srcu_node * srcu_parent ; int grplo ; int grphi ; } 
+-s#callback_head struct callback_head { s#callback_head * next ; void ( * func ) ( s#callback_head * ) ; } 
+-s#rcu_segcblist struct rcu_segcblist { s#callback_head * head ; s#callback_head * * tails [ 4 ] ; unsigned long gp_seq [ 4 ] ; t#atomic_long_t len ; long seglen [ 4 ] ; t#u8 flags ; } 
++s#module struct module { UNKNOWN } 
+ s#hlist_node struct hlist_node { s#hlist_node * next , * * pprev ; } 
+-s#timer_list struct timer_list { s#hlist_node entry ; unsigned long expires ; void ( * function ) ( s#timer_list * ) ; t#u32 flags ; t#u64 android_kabi_reserved1 ; t#u64 android_kabi_reserved2 ; } 
+-t#work_func_t typedef void ( * work_func_t ) ( s#work_struct * ) 
+-s#work_struct struct work_struct { t#atomic_long_t data ; s#list_head entry ; t#work_func_t func ; t#u64 android_kabi_reserved1 ; t#u64 android_kabi_reserved2 ; } 
+-s#srcu_data struct srcu_data { unsigned long srcu_lock_count [ 2 ] ; unsigned long srcu_unlock_count [ 2 ] ; t#spinlock_t lock __attribute__ ( ( __aligned__ ( 1 << ( ( 6 ) ) ) ) ) ; s#rcu_segcblist srcu_cblist ; unsigned long srcu_gp_seq_needed ; unsigned long srcu_gp_seq_needed_exp ; t#bool srcu_cblist_invoking ; s#timer_list delay_work ; s#work_struct work ; s#callback_head srcu_barrier_head ; s#srcu_node * mynode ; unsigned long grpmask ; int cpu ; s#srcu_struct * ssp ; } 
+-s#workqueue_struct struct workqueue_struct { UNKNOWN } 
+-s#delayed_work struct delayed_work { s#work_struct work ; s#timer_list timer ; s#workqueue_struct * wq ; int cpu ; t#u64 android_kabi_reserved1 ; t#u64 android_kabi_reserved2 ; } 
+-s#lockdep_map struct lockdep_map { } 
+-s#srcu_struct struct srcu_struct { s#srcu_node node [ ( 1 + ( ( ( 32 ) + ( ( 16 ) ) - 1 ) / ( ( 16 ) ) ) ) ] ; s#srcu_node * level [ 2 + 1 ] ; s#mutex srcu_cb_mutex ; t#spinlock_t lock ; s#mutex srcu_gp_mutex ; unsigned int srcu_idx ; unsigned long srcu_gp_seq ; unsigned long srcu_gp_seq_needed ; unsigned long srcu_gp_seq_needed_exp ; unsigned long srcu_last_gp_end ; s#srcu_data * sda ; unsigned long srcu_barrier_seq ; s#mutex srcu_barrier_mutex ; s#completion srcu_barrier_completion ; t#atomic_t srcu_barrier_cpu_cnt ; s#delayed_work work ; s#lockdep_map dep_map ; } 
+-s#jump_entry struct jump_entry { t#s32 code ; t#s32 target ; long key ; } 
+-s#static_key_mod struct static_key_mod { UNKNOWN } 
+-s#static_key struct static_key { t#atomic_t enabled ; union { unsigned long type ; s#jump_entry * entries ; s#static_key_mod * next ; } ; } 
+-s#static_call_key struct static_call_key { void * func ; } 
+-s#tracepoint_func struct tracepoint_func { void * func ; void * data ; int prio ; } 
+-s#tracepoint struct tracepoint { const char * name ; s#static_key key ; s#static_call_key * static_call_key ; void * static_call_tramp ; void * iterator ; int ( * regfunc ) ( void ) ; void ( * unregfunc ) ( void ) ; s#tracepoint_func * funcs ; } 
+-s#bpf_raw_event_map struct bpf_raw_event_map { s#tracepoint * tp ; void * bpf_func ; t#u32 num_args ; t#u32 writable_size ; } 
+-s#trace_event_call struct trace_event_call { UNKNOWN } 
+-s#trace_eval_map struct trace_eval_map { const char * system ; const char * eval_string ; unsigned long eval_value ; } 
+-s#error_injection_entry struct error_injection_entry { unsigned long addr ; int etype ; } 
+-s#module struct module { e#module_state state ; s#list_head list ; char name [ ( 64 - sizeof ( unsigned long ) ) ] ; s#module_kobject mkobj ; s#module_attribute * modinfo_attrs ; const char * version ; const char * srcversion ; const char * scmversion ; s#kobject * holders_dir ; const s#kernel_symbol * syms ; const t#s32 * crcs ; unsigned int num_syms ; t#cfi_check_fn cfi_check ; s#mutex param_lock ; s#kernel_param * kp ; unsigned int num_kp ; unsigned int num_gpl_syms ; const s#kernel_symbol * gpl_syms ; const t#s32 * gpl_crcs ; t#bool using_gplonly_symbols ; t#bool sig_ok ; t#bool async_probe_requested ; unsigned int num_exentries ; s#exception_table_entry * extable ; int ( * init ) ( void ) ; s#module_layout core_layout __attribute__ ( ( __aligned__ ( ( 1 << ( 6 ) ) ) ) ) ; s#module_layout init_layout ; s#mod_arch_specific arch ; unsigned long taints ; unsigned num_bugs ; s#list_head bug_list ; s#bug_entry * bug_table ; s#mod_kallsyms * kallsyms ; s#mod_kallsyms core_kallsyms ; s#module_sect_attrs * sect_attrs ; s#module_notes_attrs * notes_attrs ; char * args ; void * percpu ; unsigned int percpu_size ; void * noinstr_text_start ; unsigned int noinstr_text_size ; unsigned int num_tracepoints ; t#tracepoint_ptr_t * tracepoints_ptrs ; unsigned int num_srcu_structs ; s#srcu_struct * * srcu_struct_ptrs ; unsigned int num_bpf_raw_events ; s#bpf_raw_event_map * bpf_raw_events ; unsigned int btf_data_size ; void * btf_data ; s#jump_entry * jump_entries ; unsigned int num_jump_entries ; unsigned int num_trace_bprintk_fmt ; const char * * trace_bprintk_fmt_start ; s#trace_event_call * * trace_events ; unsigned int num_trace_events ; s#trace_eval_map * * trace_evals ; unsigned int num_trace_evals ; void * kprobes_text_start ; unsigned int kprobes_text_size ; unsigned long * kprobe_blacklist ; unsigned int num_kprobe_blacklist ; s#list_head source_list ; s#list_head target_list ; void ( * exit ) ( void ) ; t#atomic_t refcnt ; s#error_injection_entry * ei_funcs ; unsigned int num_ei_funcs ; t#u64 android_kabi_reserved1 ; t#u64 android_kabi_reserved2 ; t#u64 android_kabi_reserved3 ; t#u64 android_kabi_reserved4 ; } 
+ s#hlist_head struct hlist_head { s#hlist_node * first ; } 
+ s#lock_class_key struct lock_class_key { } 
+ E#SB_FREEZE_COMPLETE 4 
+@@ -121,6 +56,13 @@
+ s#writeback_control struct writeback_control { UNKNOWN } 
+ s#kstatfs struct kstatfs { UNKNOWN } 
+ s#seq_file struct seq_file { UNKNOWN } 
++t#__s64 __extension__ typedef __signed__ long long __s64 
++t#s64 typedef t#__s64 s64 
++t#atomic64_t typedef struct { t#s64 counter ; } atomic64_t 
++t#atomic_long_t typedef t#atomic64_t atomic_long_t 
++t#raw_spinlock_t typedef s#raw_spinlock raw_spinlock_t 
++s#optimistic_spin_queue struct optimistic_spin_queue { t#atomic_t tail ; } 
++s#mutex struct mutex { t#atomic_long_t owner ; t#raw_spinlock_t wait_lock ; s#optimistic_spin_queue osq ; s#list_head wait_list ; t#u64 android_oem_data1 [ 2 ] ; } 
+ t#projid_t typedef t#__kernel_uid32_t projid_t 
+ t#kprojid_t typedef struct { t#projid_t val ; } kprojid_t 
+ e#quota_type enum quota_type { USRQUOTA = 0 , GRPQUOTA = 1 , PRJQUOTA = 2 , } 
+@@ -147,12 +89,16 @@
+ s#fscrypt_operations struct fscrypt_operations { UNKNOWN } 
+ s#refcount_struct struct refcount_struct { t#atomic_t refs ; } 
+ t#refcount_t typedef s#refcount_struct refcount_t 
++t#__s32 typedef __signed__ int __s32 
++t#s32 typedef t#__s32 s32 
+ t#int32_t typedef t#s32 int32_t 
+ t#key_serial_t typedef t#int32_t key_serial_t 
++s#rb_node struct rb_node { unsigned long __rb_parent_color ; s#rb_node * rb_right ; s#rb_node * rb_left ; } 
+ s#key_user struct key_user { UNKNOWN } 
+ t#uint32_t typedef t#u32 uint32_t 
+ t#key_perm_t typedef t#uint32_t key_perm_t 
+ s#key_type struct key_type { UNKNOWN } 
++s#callback_head struct callback_head { s#callback_head * next ; void ( * func ) ( s#callback_head * ) ; } 
+ s#key_tag struct key_tag { s#callback_head rcu ; t#refcount_t usage ; t#bool removed ; } 
+ s#keyring_index_key struct keyring_index_key { unsigned long hash ; union { struct { t#u16 desc_len ; char desc [ sizeof ( long ) - 2 ] ; } ; unsigned long x ; } ; s#key_type * type ; s#key_tag * domain_tag ; const char * description ; } 
+ u#key_payload union key_payload { void * rcu_data0 ; void * data [ 4 ] ; } 
+@@ -230,6 +176,8 @@
+ t#percpu_ref_func_t typedef void ( percpu_ref_func_t ) ( s#percpu_ref * ) 
+ s#percpu_ref_data struct percpu_ref_data { t#atomic_long_t count ; t#percpu_ref_func_t * release ; t#percpu_ref_func_t * confirm_switch ; t#bool force_atomic : 1 ; t#bool allow_reinit : 1 ; s#callback_head rcu ; s#percpu_ref * ref ; } 
+ s#percpu_ref struct percpu_ref { unsigned long percpu_count_ptr ; s#percpu_ref_data * data ; } 
++s#swait_queue_head struct swait_queue_head { t#raw_spinlock_t lock ; s#list_head task_list ; } 
++s#completion struct completion { unsigned int done ; s#swait_queue_head wait ; } 
+ e#memory_type enum memory_type { MEMORY_DEVICE_PRIVATE = 1 , MEMORY_DEVICE_FS_DAX , MEMORY_DEVICE_GENERIC , MEMORY_DEVICE_PCI_P2PDMA , } 
+ s#dev_pagemap_ops struct dev_pagemap_ops { void ( * page_free ) ( s#page * ) ; void ( * kill ) ( s#dev_pagemap * ) ; void ( * cleanup ) ( s#dev_pagemap * ) ; t#vm_fault_t ( * migrate_to_ram ) ( s#vm_fault * ) ; } 
+ s#range struct range { t#u64 start ; t#u64 end ; } 
+@@ -240,12 +188,7 @@
+ s#vm_operations_struct struct vm_operations_struct { void ( * open ) ( s#vm_area_struct * ) ; void ( * close ) ( s#vm_area_struct * ) ; int ( * may_split ) ( s#vm_area_struct * , unsigned long ) ; int ( * mremap ) ( s#vm_area_struct * ) ; int ( * mprotect ) ( s#vm_area_struct * , unsigned long , unsigned long , unsigned long ) ; t#vm_fault_t ( * fault ) ( s#vm_fault * ) ; t#vm_fault_t ( * huge_fault ) ( s#vm_fault * , e#page_entry_size ) ; t#vm_fault_t ( * map_pages ) ( s#vm_fault * , unsigned long , unsigned long ) ; unsigned long ( * pagesize ) ( s#vm_area_struct * ) ; t#vm_fault_t ( * page_mkwrite ) ( s#vm_fault * ) ; t#vm_fault_t ( * pfn_mkwrite ) ( s#vm_fault * ) ; int ( * access ) ( s#vm_area_struct * , unsigned long , void * , int , int ) ; const char * ( * name ) ( s#vm_area_struct * ) ; s#page * ( * find_special_page ) ( s#vm_area_struct * , unsigned long ) ; t#bool speculative ; t#u64 android_kabi_reserved1 ; t#u64 android_kabi_reserved2 ; t#u64 android_kabi_reserved3 ; t#u64 android_kabi_reserved4 ; } 
+ s#wait_page_queue struct wait_page_queue { UNKNOWN } 
+ s#kiocb struct kiocb { s#file * ki_filp ; t#loff_t ki_pos ; void ( * ki_complete ) ( s#kiocb * , long , long ) ; void * private ; int ki_flags ; t#u16 ki_hint ; t#u16 ki_ioprio ; union { unsigned int ki_cookie ; s#wait_page_queue * ki_waitq ; } ; } 
+-s#iovec struct iovec { void * iov_base ; t#__kernel_size_t iov_len ; } 
+-s#kvec struct kvec { void * iov_base ; t#size_t iov_len ; } 
+-s#bio_vec struct bio_vec { UNKNOWN } 
+-s#xarray struct xarray { t#spinlock_t xa_lock ; t#gfp_t xa_flags ; void * xa_head ; } 
+-s#pipe_inode_info struct pipe_inode_info { UNKNOWN } 
+-s#iov_iter struct iov_iter { t#u8 iter_type ; t#bool nofault ; t#bool data_source ; t#size_t iov_offset ; t#size_t count ; union { const s#iovec * iov ; const s#kvec * kvec ; const s#bio_vec * bvec ; s#xarray * xarray ; s#pipe_inode_info * pipe ; } ; union { unsigned long nr_segs ; struct { unsigned int head ; unsigned int start_head ; } ; t#loff_t xarray_start ; } ; } 
++s#iov_iter struct iov_iter { UNKNOWN } 
+ t#filldir_t typedef int ( * filldir_t ) ( s#dir_context * , const char * , int , t#loff_t , t#u64 , unsigned ) 
+ s#dir_context struct dir_context { t#filldir_t actor ; t#loff_t pos ; } 
+ t#__poll_t typedef unsigned __poll_t 
+@@ -262,10 +205,12 @@
+ s#nfs4_lock_state struct nfs4_lock_state { UNKNOWN } 
+ s#nfs4_lock_info struct nfs4_lock_info { s#nfs4_lock_state * owner ; } 
+ s#file_lock struct file_lock { s#file_lock * fl_blocker ; s#list_head fl_list ; s#hlist_node fl_link ; s#list_head fl_blocked_requests ; s#list_head fl_blocked_member ; t#fl_owner_t fl_owner ; unsigned int fl_flags ; unsigned char fl_type ; unsigned int fl_pid ; int fl_link_cpu ; t#wait_queue_head_t fl_wait ; s#file * fl_file ; t#loff_t fl_start ; t#loff_t fl_end ; s#fasync_struct * fl_fasync ; unsigned long fl_break_time ; unsigned long fl_downgrade_time ; const s#file_lock_operations * fl_ops ; const s#lock_manager_operations * fl_lmops ; union { s#nfs_lock_info nfs_fl ; s#nfs4_lock_info nfs4_fl ; struct { s#list_head link ; int state ; unsigned int debug_id ; } afs ; } fl_u ; s#list_head android_reserved1 ; t#u64 android_kabi_reserved1 ; t#u64 android_kabi_reserved2 ; } 
++s#pipe_inode_info struct pipe_inode_info { UNKNOWN } 
+ s#file_operations struct file_operations { s#module * owner ; t#loff_t ( * llseek ) ( s#file * , t#loff_t , int ) ; t#ssize_t ( * read ) ( s#file * , char * , t#size_t , t#loff_t * ) ; t#ssize_t ( * write ) ( s#file * , const char * , t#size_t , t#loff_t * ) ; t#ssize_t ( * read_iter ) ( s#kiocb * , s#iov_iter * ) ; t#ssize_t ( * write_iter ) ( s#kiocb * , s#iov_iter * ) ; int ( * iopoll ) ( s#kiocb * , t#bool ) ; int ( * iterate ) ( s#file * , s#dir_context * ) ; int ( * iterate_shared ) ( s#file * , s#dir_context * ) ; t#__poll_t ( * poll ) ( s#file * , s#poll_table_struct * ) ; long ( * unlocked_ioctl ) ( s#file * , unsigned int , unsigned long ) ; long ( * compat_ioctl ) ( s#file * , unsigned int , unsigned long ) ; int ( * mmap ) ( s#file * , s#vm_area_struct * ) ; unsigned long mmap_supported_flags ; int ( * open ) ( s#inode * , s#file * ) ; int ( * flush ) ( s#file * , t#fl_owner_t ) ; int ( * release ) ( s#inode * , s#file * ) ; int ( * fsync ) ( s#file * , t#loff_t , t#loff_t , int ) ; int ( * fasync ) ( int , s#file * , int ) ; int ( * lock ) ( s#file * , int , s#file_lock * ) ; t#ssize_t ( * sendpage ) ( s#file * , s#page * , int , t#size_t , t#loff_t * , int ) ; unsigned long ( * get_unmapped_area ) ( s#file * , unsigned long , unsigned long , unsigned long , unsigned long ) ; int ( * check_flags ) ( int ) ; int ( * flock ) ( s#file * , int , s#file_lock * ) ; t#ssize_t ( * splice_write ) ( s#pipe_inode_info * , s#file * , t#loff_t * , t#size_t , unsigned int ) ; t#ssize_t ( * splice_read ) ( s#file * , t#loff_t * , s#pipe_inode_info * , t#size_t , unsigned int ) ; int ( * setlease ) ( s#file * , long , s#file_lock * * , void * * ) ; long ( * fallocate ) ( s#file * , int , t#loff_t , t#loff_t ) ; void ( * show_fdinfo ) ( s#seq_file * , s#file * ) ; t#ssize_t ( * copy_file_range ) ( s#file * , t#loff_t , s#file * , t#loff_t , t#size_t , unsigned int ) ; t#loff_t ( * remap_file_range ) ( s#file * , t#loff_t , s#file * , t#loff_t , t#loff_t , unsigned int ) ; int ( * fadvise ) ( s#file * , t#loff_t , t#loff_t , int ) ; t#u64 android_kabi_reserved1 ; t#u64 android_kabi_reserved2 ; t#u64 android_kabi_reserved3 ; t#u64 android_kabi_reserved4 ; } 
+ e#rw_hint enum rw_hint { WRITE_LIFE_NOT_SET = 0 , WRITE_LIFE_NONE = 1 , WRITE_LIFE_SHORT = 2 , WRITE_LIFE_MEDIUM = 3 , WRITE_LIFE_LONG = 4 , WRITE_LIFE_EXTREME = 5 , } 
+ t#fmode_t typedef unsigned int fmode_t 
+ E#PIDTYPE_MAX 4 
++s#xarray struct xarray { t#spinlock_t xa_lock ; t#gfp_t xa_flags ; void * xa_head ; } 
+ s#idr struct idr { s#xarray idr_rt ; unsigned int idr_base ; unsigned int idr_next ; } 
+ s#user_namespace struct user_namespace { UNKNOWN } 
+ s#ucounts struct ucounts { UNKNOWN } 
+@@ -299,6 +244,8 @@
+ s#mmu_notifier_subscriptions struct mmu_notifier_subscriptions { UNKNOWN } 
+ s#xol_area struct xol_area { UNKNOWN } 
+ s#uprobes_state struct uprobes_state { s#xol_area * xol_area ; } 
++t#work_func_t typedef void ( * work_func_t ) ( s#work_struct * ) 
++s#work_struct struct work_struct { t#atomic_long_t data ; s#list_head entry ; t#work_func_t func ; t#u64 android_kabi_reserved1 ; t#u64 android_kabi_reserved2 ; } 
+ t#nodemask_t typedef struct { unsigned long bits [ ( ( ( ( 1 << 0 ) ) + ( ( sizeof ( long ) * 8 ) ) - 1 ) / ( ( sizeof ( long ) * 8 ) ) ) ] ; } nodemask_t 
+ s#mm_struct struct mm_struct { struct { s#vm_area_struct * mmap ; s#rb_root mm_rb ; t#u64 vmacache_seqnum ; unsigned long ( * get_unmapped_area ) ( s#file * , unsigned long , unsigned long , unsigned long , unsigned long ) ; unsigned long mmap_base ; unsigned long mmap_legacy_base ; unsigned long task_size ; unsigned long highest_vm_end ; t#pgd_t * pgd ; t#atomic_t membarrier_state ; t#atomic_t mm_users ; t#atomic_t mm_count ; t#atomic_long_t pgtables_bytes ; int map_count ; t#spinlock_t page_table_lock ; s#rw_semaphore mmap_lock ; unsigned long mmap_seq ; s#list_head mmlist ; unsigned long hiwater_rss ; unsigned long hiwater_vm ; unsigned long total_vm ; unsigned long locked_vm ; t#atomic64_t pinned_vm ; unsigned long data_vm ; unsigned long exec_vm ; unsigned long stack_vm ; unsigned long def_flags ; t#seqcount_t write_protect_seq ; t#spinlock_t arg_lock ; unsigned long start_code , end_code , start_data , end_data ; unsigned long start_brk , brk , start_stack ; unsigned long arg_start , arg_end , env_start , env_end ; unsigned long saved_auxv [ ( 2 * ( 2 + 20 + 1 ) ) ] ; s#mm_rss_stat rss_stat ; s#linux_binfmt * binfmt ; t#mm_context_t context ; unsigned long flags ; s#core_state * core_state ; t#spinlock_t ioctx_lock ; s#kioctx_table * ioctx_table ; s#task_struct * owner ; s#user_namespace * user_ns ; s#file * exe_file ; s#mmu_notifier_subscriptions * notifier_subscriptions ; s#percpu_rw_semaphore * mmu_notifier_lock ; t#atomic_t tlb_flush_pending ; s#uprobes_state uprobes_state ; s#work_struct async_put_work ; t#u32 pasid ; struct { s#list_head list ; s#mem_cgroup * memcg ; t#nodemask_t nodes ; } lru_gen ; t#u64 android_kabi_reserved1 ; } ; unsigned long cpu_bitmap [ ] ; } 
+ s#vmacache struct vmacache { t#u64 seqnum ; s#vm_area_struct * vmas [ ( 1U << 2 ) ] ; } 
+@@ -367,10 +314,7 @@
+ t#kernel_siginfo_t typedef s#kernel_siginfo kernel_siginfo_t 
+ s#css_set struct css_set { UNKNOWN } 
+ s#robust_list_head struct robust_list_head { UNKNOWN } 
+-t#compat_uptr_t typedef t#u32 compat_uptr_t 
+-s#compat_robust_list struct compat_robust_list { t#compat_uptr_t next ; } 
+-t#compat_long_t typedef t#s32 compat_long_t 
+-s#compat_robust_list_head struct compat_robust_list_head { s#compat_robust_list list ; t#compat_long_t futex_offset ; t#compat_uptr_t list_op_pending ; } 
++s#compat_robust_list_head struct compat_robust_list_head { UNKNOWN } 
+ s#futex_pi_state struct futex_pi_state { UNKNOWN } 
+ s#perf_event_context struct perf_event_context { UNKNOWN } 
+ E#perf_nr_task_contexts ( 0 ) + 2 
+@@ -383,6 +327,7 @@
+ s#return_instance struct return_instance { s#uprobe * uprobe ; unsigned long func ; unsigned long stack ; unsigned long orig_ret_vaddr ; t#bool chained ; s#return_instance * next ; } 
+ s#uprobe_task struct uprobe_task { e#uprobe_task_state state ; union { struct { s#arch_uprobe_task autask ; unsigned long vaddr ; } ; struct { s#callback_head dup_xol_work ; unsigned long dup_xol_addr ; } ; } ; s#uprobe * active_uprobe ; unsigned long xol_vaddr ; s#return_instance * return_instances ; unsigned int depth ; } 
+ s#kmap_ctrl struct kmap_ctrl { } 
++s#timer_list struct timer_list { s#hlist_node entry ; unsigned long expires ; void ( * function ) ( s#timer_list * ) ; t#u32 flags ; t#u64 android_kabi_reserved1 ; t#u64 android_kabi_reserved2 ; } 
+ t#phys_addr_t typedef t#u64 phys_addr_t 
+ s#vm_struct struct vm_struct { s#vm_struct * next ; void * addr ; unsigned long size ; unsigned long flags ; s#page * * pages ; unsigned int nr_pages ; t#phys_addr_t phys_addr ; const void * caller ; } 
+ s#bpf_local_storage struct bpf_local_storage { UNKNOWN } 
+@@ -403,6 +348,7 @@
+ s#fsnotify_mark_connector struct fsnotify_mark_connector { UNKNOWN } 
+ t#uuid_t typedef struct { t#__u8 b [ 16 ] ; } uuid_t 
+ s#shrinker struct shrinker { unsigned long ( * count_objects ) ( s#shrinker * , s#shrink_control * ) ; unsigned long ( * scan_objects ) ( s#shrinker * , s#shrink_control * ) ; long batch ; int seeks ; unsigned flags ; s#list_head list ; int id ; t#atomic_long_t * nr_deferred ; } 
++s#workqueue_struct struct workqueue_struct { UNKNOWN } 
+ s#list_lru_one struct list_lru_one { s#list_head list ; long nr_items ; } 
+ s#list_lru_memcg struct list_lru_memcg { s#callback_head rcu ; s#list_lru_one * lru [ ] ; } 
+ s#list_lru_node struct list_lru_node { t#spinlock_t lock ; s#list_lru_one lru ; s#list_lru_memcg * memcg_lrus ; long nr_items ; } 

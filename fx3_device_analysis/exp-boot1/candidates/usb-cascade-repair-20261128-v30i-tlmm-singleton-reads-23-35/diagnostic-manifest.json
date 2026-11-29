@@ -1,0 +1,113 @@
+{
+  "arms": {
+    "read-only-gpio23": {
+      "abi_imports": 1057,
+      "abi_mismatches": 0,
+      "abi_untracked": 0,
+      "cached_directions": "actual for offsets 0..22; input for offsets 23..180",
+      "cpio_gzip_sha256": "62ed373305e229de094a29d862ff69882536a70ba18e626762095b33edd4e6f1",
+      "cpio_sha256": "dc448971e16f4c1e45a990b23508be24ae45ba331b0064c4ff5b03e165357e35",
+      "image_sha256": "b62c140f67ea4f1398b7aea9d8904ee7773add71e8900c2b8f438c73e2b3eeb2",
+      "init_sha256": "25daa44d282afb6c1d691c43bbeaf06a7a3f6304cfa3b5ca97c0a0a4d1e8be8c",
+      "module_parameters": {
+        "force_input_first": 23,
+        "force_input_last": 45,
+        "real_direction_first": 0,
+        "real_direction_last": 23,
+        "skip_direction": -1,
+        "skip_range_first": 0,
+        "skip_range_last": -1
+      },
+      "real_read_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    "read-only-gpio35": {
+      "abi_imports": 1057,
+      "abi_mismatches": 0,
+      "abi_untracked": 0,
+      "cached_directions": "actual for offsets 0..22; input for offsets 23..180",
+      "cpio_gzip_sha256": "0df7f38f3206806537e3b04f6e845aff56580be86833b801768927c9235d7974",
+      "cpio_sha256": "a40c7566fa04f71ee1a4f9ec523cdaa57a7103fece228e28814a43f567d4e371",
+      "image_sha256": "8a377484d29df30b25e0d8d00dda5b480f70c9c8b2e69159dc3931b20f4612d1",
+      "init_sha256": "3e06cae0f08d9b86f961f0a4f5830027864ff8dd26edbb81a60c1c4bbc49a9d8",
+      "module_parameters": {
+        "force_input_first": 23,
+        "force_input_last": 45,
+        "real_direction_first": 0,
+        "real_direction_last": 35,
+        "skip_direction": -1,
+        "skip_range_first": 23,
+        "skip_range_last": 34
+      },
+      "real_read_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        35
+      ]
+    }
+  },
+  "base_control": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/candidates/usb-cascade-repair-20261128-v30h-tlmm-read-path-split-23-45/arm-a-read-0-22/usb-cascade-repair.img",
+  "base_control_image_sha256": "c2694cb5f1eb1fabe7c75f927726866cfe464200f53160b216911ae2f98ff146",
+  "base_cpio_sha256": "7c2d8d11ff93e2c6fb1f2d4fabfaad61871e82a37024faed661fe9f6026328f5",
+  "classification": "offline singleton-read diagnostic; no device boot in this builder",
+  "cmdline_sha256": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
+  "dtb_sha256": "7a91c9a188d7b48650a00ca44aa5a1b51b41ad0728053a9ccd57de15e391ed55",
+  "helper_original_pdc_sha256": "a0db04dbdb3a1d894b721f1a156489e08c209908abe971ba648f073ad4e12159",
+  "kernel_sha256": "0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d",
+  "notes": [
+    "Both arms reuse the exact v30h pinctrl modules and common CPIO payloads; only init changes from the v30h A control.",
+    "GPIO23 arm adds one read at offset 23; GPIO35 arm skips 23..34 and adds one read at offset 35.",
+    "Both singleton reads are logged and force the gpiolib registration-time callback return to input; no direction-setting API is called.",
+    "The cache remains actual for offsets 0..22 and input for offsets 23..180, matching the successful v30h A control.",
+    "A successful 4.19 FFS capture proves only transport and captured 5.15 probe reachability, not 5.15 UDC/gadget success."
+  ],
+  "reused_diagnostic_modules": {
+    "modules/pinctrl-kona.ko": "a81e5720654e1f664cc5fcf6f99b06168d991822cdb9237ef150f5055106f9e1",
+    "modules/pinctrl-msm.ko": "a0b157d5ca1a56ce7ecabffd1b46eb836d146e562c635d17d53c336167fe7f20"
+  }
+}

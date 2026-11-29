@@ -1,0 +1,187 @@
+{
+  "consumer_machine_summary": {
+    "active": "none proven offline: active would require runtime provider/consumer bind evidence",
+    "disabled": "the only effective-DT power-domains consumer, qcom,mdss_rotator@aea8800, is status=disabled and targets qcom,mdss_mdp@ae00000 with #power-domain-cells=0, not any of the four GCC TBU GDSCs",
+    "genpd_gcc_tbu_consumers": "none in effective DT",
+    "possible": "four independent qcom,gdsc regulator nodes are enabled-by-absence and referenced by four enabled TBU vdd-supply properties; modules gdsc-regulator.ko and gcc-sm8250.ko are loaded by measured baseline init, but arm_smmu.ko/TBU consumer is not in the 32-module baseline"
+  },
+  "consumer_rows": [
+    {
+      "consumer_class": "possible-declared-not-active-bound",
+      "dt_properties": [
+        "compatible",
+        "phandle",
+        "qcom,gds-timeout",
+        "qcom,no-status-check-on-disable",
+        "reg",
+        "regulator-name"
+      ],
+      "gcc_genpd_index": 7,
+      "gcc_object_name": "hlos1_vote_mmnoc_mmu_tbu_hf0_gdsc",
+      "register": "0x17d050",
+      "regulator_name": "hlos1_vote_mmnoc_mmu_tbu_hf0_gdsc",
+      "regulator_node": "/soc/qcom,gdsc@17d050",
+      "regulator_phandle": "0x17c",
+      "regulator_status": "enabled-by-absence",
+      "supply_link_exact": true,
+      "tbu_node": "/soc/apps-smmu@15000000/mnoc_hf_0_tbu@1518d000",
+      "tbu_power_domains_present": false,
+      "tbu_status": "enabled-by-absence",
+      "tbu_vdd_supply": "0x17c",
+      "why_not_active": "DT node is enabled and gdsc-regulator.ko is loaded in the measured baseline, but offline evidence must not equate module enablement with a bound driver or an enabled regulator; arm_smmu.ko is not in the 32-module baseline and no runtime bind result exists"
+    },
+    {
+      "consumer_class": "possible-declared-not-active-bound",
+      "dt_properties": [
+        "compatible",
+        "phandle",
+        "qcom,gds-timeout",
+        "qcom,no-status-check-on-disable",
+        "reg",
+        "regulator-name"
+      ],
+      "gcc_genpd_index": 8,
+      "gcc_object_name": "hlos1_vote_mmnoc_mmu_tbu_hf1_gdsc",
+      "register": "0x17d058",
+      "regulator_name": "hlos1_vote_mmnoc_mmu_tbu_hf1_gdsc",
+      "regulator_node": "/soc/qcom,gdsc@17d058",
+      "regulator_phandle": "0x17d",
+      "regulator_status": "enabled-by-absence",
+      "supply_link_exact": true,
+      "tbu_node": "/soc/apps-smmu@15000000/mnoc_hf_1_tbu@15191000",
+      "tbu_power_domains_present": false,
+      "tbu_status": "enabled-by-absence",
+      "tbu_vdd_supply": "0x17d",
+      "why_not_active": "DT node is enabled and gdsc-regulator.ko is loaded in the measured baseline, but offline evidence must not equate module enablement with a bound driver or an enabled regulator; arm_smmu.ko is not in the 32-module baseline and no runtime bind result exists"
+    },
+    {
+      "consumer_class": "possible-declared-not-active-bound",
+      "dt_properties": [
+        "compatible",
+        "phandle",
+        "qcom,gds-timeout",
+        "qcom,no-status-check-on-disable",
+        "reg",
+        "regulator-name"
+      ],
+      "gcc_genpd_index": 9,
+      "gcc_object_name": "hlos1_vote_mmnoc_mmu_tbu_sf0_gdsc",
+      "register": "0x17d054",
+      "regulator_name": "hlos1_vote_mmnoc_mmu_tbu_sf0_gdsc",
+      "regulator_node": "/soc/qcom,gdsc@17d054",
+      "regulator_phandle": "0x17e",
+      "regulator_status": "enabled-by-absence",
+      "supply_link_exact": true,
+      "tbu_node": "/soc/apps-smmu@15000000/mnoc_sf_0_tbu@151a5000",
+      "tbu_power_domains_present": false,
+      "tbu_status": "enabled-by-absence",
+      "tbu_vdd_supply": "0x17e",
+      "why_not_active": "DT node is enabled and gdsc-regulator.ko is loaded in the measured baseline, but offline evidence must not equate module enablement with a bound driver or an enabled regulator; arm_smmu.ko is not in the 32-module baseline and no runtime bind result exists"
+    },
+    {
+      "consumer_class": "possible-declared-not-active-bound",
+      "dt_properties": [
+        "compatible",
+        "phandle",
+        "qcom,gds-timeout",
+        "qcom,no-status-check-on-disable",
+        "reg",
+        "regulator-name"
+      ],
+      "gcc_genpd_index": 10,
+      "gcc_object_name": "hlos1_vote_mmnoc_mmu_tbu_sf1_gdsc",
+      "register": "0x17d06c",
+      "regulator_name": "hlos1_vote_mmnoc_mmu_tbu_sf1_gdsc",
+      "regulator_node": "/soc/qcom,gdsc@17d06c",
+      "regulator_phandle": "0x17f",
+      "regulator_status": "enabled-by-absence",
+      "supply_link_exact": true,
+      "tbu_node": "/soc/apps-smmu@15000000/mnoc_sf_1_tbu@151a9000",
+      "tbu_power_domains_present": false,
+      "tbu_status": "enabled-by-absence",
+      "tbu_vdd_supply": "0x17f",
+      "why_not_active": "DT node is enabled and gdsc-regulator.ko is loaded in the measured baseline, but offline evidence must not equate module enablement with a bound driver or an enabled regulator; arm_smmu.ko is not in the 32-module baseline and no runtime bind result exists"
+    }
+  ],
+  "gcc_provider": {
+    "#clock-cells": 1,
+    "#power-domain-cells": "absent",
+    "#reset-cells": 1,
+    "baseline_load": "loaded after gdsc-regulator.ko by measured initramfs /init; both are in the 32-module baseline",
+    "module": "gcc-sm8250.ko",
+    "module_sha256": "fd5e24de433c4b9b22098928c626fdf08751696d9ad27d5311277aa23e9603b2",
+    "node": "/soc/qcom,gcc@100000"
+  },
+  "independent_regulator": {
+    "baseline_load_order": "before gcc-sm8250.ko",
+    "module": "gdsc-regulator.ko",
+    "module_sha256": "ac214c13c1710c7735a93f14b36b7ca6b096f7f6aceed19fb44cc37a490076de",
+    "proxy_consumer": "no qcom,proxy-consumer-enable/voltage/current properties on these four nodes, so no proxy keepalive vote"
+  },
+  "input_effective_dtb": "/home/bruce/kernel_build/fx3_device_analysis/iommu-provider-contract-fix-20261129/out/after-effective.dtb",
+  "input_effective_dtb_sha256": "6fa540c7c0e2109ae1de99e70b4bd472b6c73a1188efe2f8ca178595a4942f23",
+  "power_domain_specifiers": [
+    {
+      "consumer": "/soc/qcom,mdss_rotator@aea8800",
+      "consumer_status": "disabled",
+      "maps_to_four_gcc_tbu_gdscs": false,
+      "phandle": "0x24b",
+      "provider": "/soc/qcom,mdss_mdp@ae00000",
+      "provider_cells": 0,
+      "raw_u32": [
+        587
+      ]
+    }
+  ],
+  "schema": "gdsc-writepath-consumer-machine-v1",
+  "simultaneous_consumer_verdict": {
+    "current_static_verdict": "no current simultaneous genpd consumer; yes there are two software interfaces targeting the same hardware register, and yes the regulator interface has a declared TBU consumer shape, but no actual concurrent consumer pair is proven",
+    "locking_verdict": "no shared cross-interface lock or common vote/keepalive exists; regulator locks do not cover GCC genpd and GCC regmap locks do not cover independent gdsc regmaps",
+    "policy_recommendation": "do not delete either interface and do not add power-domain consumers in the DT transform; before any future genpd consumer design, require runtime ownership gate proving one exclusive writer or a hardware voting model for bit0 plus explicit ordering/locking",
+    "write_collision_verdict": "conditional yes for register-field conflict if a future genpd consumer is added/attached while regulator consumers use vdd; currently static no for an actual simultaneous runtime write pair"
+  },
+  "static_write_paths": [
+    {
+      "evidence": "gdsc-regulator.c:1039-1119",
+      "granularity": "whole-register read+write, not regmap_update_bits; per-regulator/proxy locking only, no lock shared with GCC genpd",
+      "path": "gdsc-regulator probe",
+      "verdict": "yes-unconditional-if-probe",
+      "writes": "read GDSCR then write whole GDSCR with HW_CONTROL(bit1)=0 and SW_OVERRIDE(bit2)=0; qcom,clk-dis-wait-val absent so no wait-field change; no SW_COLLAPSE write in probe for these toggle_logic nodes"
+    },
+    {
+      "evidence": "gdsc-regulator.c:261-430",
+      "granularity": "whole-register RMW in software; regulator ww_mutex serializes regulator consumers only, not GCC genpd",
+      "path": "gdsc-regulator enable",
+      "verdict": "conditional-consumer-enable",
+      "writes": "read GDSCR; refuse if HW_CONTROL set; otherwise write whole GDSCR with SW_COLLAPSE(bit0)=0 and poll PWR_ON(bit31)"
+    },
+    {
+      "evidence": "gdsc-regulator.c:432-544",
+      "granularity": "whole-register RMW; no shared lock/vote coordination with GCC",
+      "path": "gdsc-regulator disable",
+      "verdict": "conditional-consumer-disable-or-cleanup",
+      "writes": "write whole GDSCR with SW_COLLAPSE(bit0)=1; qcom,no-status-check-on-disable suppresses status polling and uses a fixed delay; no collapse-vote property, so direct bit0"
+    },
+    {
+      "evidence": "gdsc.c:337-427; common.c:339-355; gcc-sm8250.c:4061-4095,4302-4318; regmap.c:3075-3102",
+      "granularity": "GCC regmap update_bits locking is internal to GCC regmap and is not shared with independent gdsc regmap",
+      "path": "GCC gdsc_init during qcom_cc_really_probe",
+      "verdict": "yes-unconditional-if-GCC-probe",
+      "writes": "for each of the four objects regmap_update_bits locked RMW on mask HW_CONTROL/SW_OVERRIDE/EN_REST_WAIT/EN_FEW_WAIT/CLK_DIS_WAIT; actual MMIO write only if current masked bits differ from wait values 2/8/2 with hw-control/sw-override clear; read PWR_ON; if already ON and VOTABLE, target SW_COLLAPSE bit0=0 as HLOS vote with write suppression if already matching; if OFF no bit0 write in init"
+    },
+    {
+      "evidence": "drivers/base/power/domain.c:596-688,1027-1047,1961-2033",
+      "path": "genpd late-unused poweroff",
+      "runtime_gate_missing": "only a different future built-in/early-registration design could make this path live; current cmdline has no pd_ignore_unused but that does not matter after late_initcall has passed",
+      "verdict": "no-in-actual-32-module-baseline",
+      "writes": "would call gdsc_disable() -> target SW_COLLAPSE bit0=1 with write suppression if already matching only for domains registered before late_initcall_sync(genpd_power_off_unused), initially ON, non-always-on, and with no unsuspended devices; in this baseline gcc-sm8250.ko is a userspace-loaded module, so its domains cannot exist when the built-in late initcall runs"
+    },
+    {
+      "conditional_future": "if someone adds #power-domain-cells and a TBU/MDSS consumer or driver manually attaches by name/index, this becomes a real concurrent writer and requires an ownership policy review first",
+      "evidence": "domain.c:2648-2745; effective DT scan",
+      "path": "genpd attach/runtime resume/runtime suspend",
+      "verdict": "no-current-consumer-static",
+      "writes": "attach power_on would target bit0=0; runtime/late poweroff would target bit0=1 through write-suppressing RMW; however effective DT has no power-domains reference to GCC and GCC lacks #power-domain-cells, so no current consumer can even parse such a specifier"
+    }
+  ]
+}

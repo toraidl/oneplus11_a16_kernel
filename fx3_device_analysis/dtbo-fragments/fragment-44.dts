@@ -1,0 +1,215 @@
+fragment@44 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+
+			qcom,msm-ext-disp {
+				compatible = "qcom,msm-ext-disp";
+				phandle = <0x2f>;
+
+				qcom,msm-ext-disp-audio-codec-rx {
+					compatible = "qcom,msm-ext-disp-audio-codec-rx";
+					phandle = <0x5e>;
+				};
+			};
+
+			dsi_panel_pwr_supply {
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+				phandle = <0x2b>;
+
+				qcom,panel-supply-entry@0 {
+					reg = <0x00>;
+					qcom,supply-name = "vddio";
+					qcom,supply-min-voltage = <0x1b7740>;
+					qcom,supply-max-voltage = <0x1b7740>;
+					qcom,supply-enable-load = <0xf230>;
+					qcom,supply-disable-load = <0x50>;
+					qcom,supply-post-on-sleep = <0x00>;
+				};
+
+				qcom,panel-supply-entry@1 {
+					reg = <0x01>;
+					qcom,supply-name = "vout";
+					qcom,supply-min-voltage = <0x138800>;
+					qcom,supply-max-voltage = <0x138800>;
+					qcom,supply-enable-load = <0xf230>;
+					qcom,supply-disable-load = <0x50>;
+					qcom,supply-post-on-sleep = <0x00>;
+				};
+
+				qcom,panel-supply-entry@2 {
+					reg = <0x02>;
+					qcom,supply-name = "vdd";
+					qcom,supply-min-voltage = <0x2dc6c0>;
+					qcom,supply-max-voltage = <0x2dc6c0>;
+					qcom,supply-enable-load = <0xd13a8>;
+					qcom,supply-disable-load = <0x00>;
+					qcom,supply-post-on-sleep = <0x00>;
+				};
+			};
+
+			dsi_panel_oplus_pwr_supply {
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+				phandle = <0x2c>;
+
+				qcom,panel-supply-entry@0 {
+					reg = <0x00>;
+					qcom,supply-name = "vddio";
+					qcom,supply-min-voltage = <0x1b7740>;
+					qcom,supply-max-voltage = <0x1b7740>;
+					qcom,supply-enable-load = <0xf230>;
+					qcom,supply-disable-load = <0x50>;
+					qcom,supply-post-on-sleep = <0x00>;
+				};
+
+				qcom,panel-supply-entry@1 {
+					reg = <0x01>;
+					qcom,supply-name = "vout";
+					qcom,supply-min-voltage = <0x138800>;
+					qcom,supply-max-voltage = <0x138800>;
+					qcom,supply-enable-load = <0xf230>;
+					qcom,supply-disable-load = <0x50>;
+					qcom,supply-post-on-sleep = <0x00>;
+				};
+
+				qcom,panel-supply-entry@2 {
+					reg = <0x02>;
+					qcom,supply-name = "vdd";
+					qcom,supply-min-voltage = <0x30d400>;
+					qcom,supply-max-voltage = <0x30d400>;
+					qcom,supply-enable-load = <0xd13a8>;
+					qcom,supply-disable-load = <0x00>;
+					qcom,supply-post-on-sleep = <0x00>;
+				};
+			};
+
+			dsi_panel_pwr_supply_lab_ibb {
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+				phandle = <0xeb>;
+
+				qcom,panel-supply-entry@0 {
+					reg = <0x00>;
+					qcom,supply-name = "vddio";
+					qcom,supply-min-voltage = <0x1b7740>;
+					qcom,supply-max-voltage = <0x1b7740>;
+					qcom,supply-enable-load = <0xf230>;
+					qcom,supply-disable-load = <0x50>;
+					qcom,supply-post-on-sleep = <0x14>;
+				};
+
+				qcom,panel-supply-entry@1 {
+					reg = <0x01>;
+					qcom,supply-name = "lab";
+					qcom,supply-min-voltage = <0x4630c0>;
+					qcom,supply-max-voltage = <0x5b8d80>;
+					qcom,supply-enable-load = <0x186a0>;
+					qcom,supply-disable-load = <0x64>;
+				};
+
+				qcom,panel-supply-entry@2 {
+					reg = <0x02>;
+					qcom,supply-name = "ibb";
+					qcom,supply-min-voltage = <0x4630c0>;
+					qcom,supply-max-voltage = <0x5b8d80>;
+					qcom,supply-enable-load = <0x186a0>;
+					qcom,supply-disable-load = <0x64>;
+					qcom,supply-post-on-sleep = <0x14>;
+				};
+			};
+
+			dsi_panel_pwr_supply_avdd {
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+				phandle = <0xec>;
+
+				qcom,panel-supply-entry@0 {
+					reg = <0x00>;
+					qcom,supply-name = "vddio";
+					qcom,supply-min-voltage = <0x1b7740>;
+					qcom,supply-max-voltage = <0x1b7740>;
+					qcom,supply-enable-load = <0xf230>;
+					qcom,supply-disable-load = <0x50>;
+					qcom,supply-post-on-sleep = <0x14>;
+				};
+
+				qcom,panel-supply-entry@1 {
+					reg = <0x01>;
+					qcom,supply-name = "avdd";
+					qcom,supply-min-voltage = <0x4630c0>;
+					qcom,supply-max-voltage = <0x5b8d80>;
+					qcom,supply-enable-load = <0x186a0>;
+					qcom,supply-disable-load = <0x64>;
+				};
+			};
+
+			display_gpio_regulator@1 {
+				compatible = "regulator-fixed";
+				regulator-name = "display_panel_avdd";
+				regulator-min-microvolt = <0x53ec60>;
+				regulator-max-microvolt = <0x53ec60>;
+				regulator-enable-ramp-delay = <0xe9>;
+				enable-active-high;
+				regulator-boot-on;
+				phandle = <0x2d>;
+			};
+
+			qcom,dsi-display-primary {
+				compatible = "qcom,dsi-display";
+				label = "primary";
+				qcom,dsi-ctrl = <0xffffffff 0xffffffff>;
+				qcom,dsi-phy = <0xffffffff 0xffffffff>;
+				clocks = <0xffffffff 0x06 0xffffffff 0x09 0xffffffff 0x03 0xffffffff 0x08 0xffffffff 0x12 0xffffffff 0x15 0xffffffff 0x0d 0xffffffff 0x11 0xffffffff 0x16 0xffffffff 0x19 0xffffffff 0x20 0xffffffff 0x23 0xffffffff 0x1d 0xffffffff 0x22 0xffffffff 0x2c 0xffffffff 0x2f 0xffffffff 0x27 0xffffffff 0x2b 0xffffffff 0x30 0xffffffff 0x33 0xffffffff 0x04>;
+				clock-names = "mux_byte_clk0\0mux_pixel_clk0\0src_byte_clk0\0src_pixel_clk0\0cphy_byte_clk0\0cphy_pixel_clk0\0shadow_byte_clk0\0shadow_pixel_clk0\0shadow_cphybyte_clk0\0shadow_cphypixel_clk0\0mux_byte_clk1\0mux_pixel_clk1\0src_byte_clk1\0src_pixel_clk1\0cphy_byte_clk1\0cphy_pixel_clk1\0shadow_byte_clk1\0shadow_pixel_clk1\0shadow_cphybyte_clk1\0shadow_cphypixel_clk1\0pw_bb_clk2";
+				pinctrl-names = "panel_active\0panel_suspend";
+				pinctrl-0 = <0xffffffff 0xffffffff 0xffffffff 0xffffffff>;
+				pinctrl-1 = <0xffffffff 0xffffffff 0xffffffff 0xffffffff>;
+				qcom,platform-te-gpio = <0xffffffff 0x42 0x00>;
+				qcom,panel-te-source = <0x00>;
+				vddio-supply = <0xffffffff>;
+				vdd-supply = <0xffffffff>;
+				vout-supply = <0xffffffff>;
+				avdd-supply = <0x2d>;
+				qcom,mdp = <0xffffffff>;
+				qcom,dsi-default-panel = <0x2e>;
+				pxlw,soft-iris-enable;
+				phandle = <0x31>;
+			};
+
+			qcom,dsi-display-secondary {
+				compatible = "qcom,dsi-display";
+				label = "secondary";
+				qcom,dsi-ctrl = <0xffffffff 0xffffffff>;
+				qcom,dsi-phy = <0xffffffff 0xffffffff>;
+				clocks = <0xffffffff 0x06 0xffffffff 0x09 0xffffffff 0x12 0xffffffff 0x15 0xffffffff 0x20 0xffffffff 0x23 0xffffffff 0x2c 0xffffffff 0x2f>;
+				clock-names = "mux_byte_clk0\0mux_pixel_clk0\0cphy_byte_clk0\0cphy_pixel_clk0\0mux_byte_clk1\0mux_pixel_clk1\0cphy_byte_clk1\0cphy_pixel_clk1";
+				pinctrl-names = "panel_active\0panel_suspend";
+				pinctrl-0 = <0xffffffff 0xffffffff>;
+				pinctrl-1 = <0xffffffff 0xffffffff>;
+				qcom,platform-te-gpio = <0xffffffff 0x43 0x00>;
+				qcom,panel-te-source = <0x01>;
+				vddio-supply = <0xffffffff>;
+				vdd-supply = <0xffffffff>;
+				vout-supply = <0xffffffff>;
+				avdd-supply = <0x2d>;
+				qcom,dsi-default-panel = <0x2e>;
+				qcom,mdp = <0xffffffff>;
+				phandle = <0x32>;
+			};
+
+			qcom,wb-display@0 {
+				compatible = "qcom,wb-display";
+				cell-index = <0x00>;
+				label = "wb_display";
+				phandle = <0x30>;
+			};
+
+			qcom,msm_notifier@0 {
+				compatible = "qcom,msm-notifier";
+				panel = <0x2e>;
+				phandle = <0xed>;
+			};
+		};
+	};

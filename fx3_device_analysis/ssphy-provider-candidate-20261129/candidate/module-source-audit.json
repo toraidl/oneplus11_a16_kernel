@@ -1,0 +1,23 @@
+{
+  "driver_name": "msm-usb-ssphy-qmp",
+  "kbuild_compile_command_sha256": "d655be0ae43deda0d2c27a281fe4519cc86e47ae1ab194f13414e18ba8c001b5",
+  "kbuild_link_command_sha256": "95765f0102be6c27001e678a11f33efd9d7e10ae7ed504c65c96073521264ec4",
+  "module_sha256": "a7c0f5db289182e1af1a77619aafe0b9708571c52b240029497bdddd597ded0d",
+  "of_match": "qcom,usb-ssphy-qmp-dp-combo",
+  "phy_init_calls_hardware_paths": true,
+  "probe_calls": [
+    "msm_ssphy_qmp_get_clks",
+    "devm_reset_control_get",
+    "platform_get_resource_byname",
+    "devm_ioremap / devm_ioremap_resource",
+    "devm_regulator_get",
+    "usb_add_phy_dev"
+  ],
+  "probe_clock_side_effect": true,
+  "probe_clock_side_effect_note": "msm_ssphy_qmp_get_clks sets aux_clk to clk_round_rate(aux_clk, ULONG_MAX); this is an existing probe-time rate change, but it does not prepare/enable clocks or call PHY init.",
+  "probe_does_not_call_phy_init": true,
+  "probe_enable_or_reset_calls": false,
+  "probe_registers_phy_init_callback_only": true,
+  "resource_map_is_not_register_init": true,
+  "source_sha256": "c1ee77d20b11b06528bb44d7838c45569a4291be07f77562041ee3023d4ab5b8"
+}

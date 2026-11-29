@@ -1,0 +1,44 @@
+fragment@6 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			#address-cells = <0x02>;
+			#size-cells = <0x00>;
+			interrupt-controller;
+			#interrupt-cells = <0x04>;
+
+			qcom,pm8009@a {
+				compatible = "qcom,spmi-pmic";
+				reg = <0x0a 0x00>;
+				#address-cells = <0x02>;
+				#size-cells = <0x00>;
+
+				qcom,revid@100 {
+					compatible = "qcom,qpnp-revid";
+					reg = <0x100 0x100>;
+				};
+
+				qcom,power-on@800 {
+					compatible = "qcom,qpnp-power-on";
+					reg = <0x800 0x100>;
+				};
+
+				pinctrl@c000 {
+					compatible = "qcom,spmi-gpio";
+					reg = <0xc000 0x400>;
+					interrupts = <0x0a 0xc0 0x00 0x00 0x0a 0xc1 0x00 0x00 0x0a 0xc2 0x00 0x00 0x0a 0xc3 0x00 0x00>;
+					interrupt-names = "pm8009_gpio1\0pm8009_gpio2\0pm8009_gpio3\0pm8009_gpio4";
+					gpio-controller;
+					#gpio-cells = <0x02>;
+					phandle = <0x28>;
+				};
+			};
+
+			qcom,pm8009@b {
+				compatible = "qcom,spmi-pmic";
+				reg = <0x0b 0x00>;
+				#address-cells = <0x02>;
+				#size-cells = <0x00>;
+			};
+		};
+	};

@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/fx3_memmarker/modules.order := {   echo /home/bruce/kernel_build/fx3_device_analysis/fx3_memmarker/fx3_memmarker.ko; :; } | awk '!x[$$0]++' - > /home/bruce/kernel_build/fx3_device_analysis/fx3_memmarker/modules.order

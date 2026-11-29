@@ -1,0 +1,7 @@
+Working directory: /home/bruce/kernel_build
+Builder: fx3_device_analysis/tlmm-reserved-ranges-20261129/build_tlmm_reserved_ranges.py
+Command: python3 fx3_device_analysis/tlmm-reserved-ranges-20261129/build_tlmm_reserved_ranges.py
+
+The builder consumes only the pinned snapshots under source/input and source/tools, except for the pinned AArch64 clang executable at the absolute path in the builder. It refuses to overwrite a non-empty candidate output directory. It invokes no adb, fastboot, device API, network service, or full-kernel build.
+
+A clean reproduction uses a fresh copy of this task directory (or removes only candidate/arm-a-tlmm-reserved-ranges inside this task directory), then runs the command above. Python version, clang version/hash, dtc/ufdt/libfdt/libc++ hashes and input hashes are recorded in source/.

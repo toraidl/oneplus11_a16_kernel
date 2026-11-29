@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/fx3_memmarker/Module.symvers := sed 's/\.ko$$/.lto\.o/' /home/bruce/kernel_build/fx3_device_analysis/fx3_memmarker/modules.order | scripts/mod/modpost -m  -E -o /home/bruce/kernel_build/fx3_device_analysis/fx3_memmarker/Module.symvers -e -i Module.symvers   -T -

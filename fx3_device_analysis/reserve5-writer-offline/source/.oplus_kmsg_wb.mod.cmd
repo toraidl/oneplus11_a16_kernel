@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/reserve5-writer-offline/source/oplus_kmsg_wb.mod := printf '%s\n'   oplus_kmsg_wb.o | awk '!x[$$0]++ { print("/home/bruce/kernel_build/fx3_device_analysis/reserve5-writer-offline/source/"$$0) }' > /home/bruce/kernel_build/fx3_device_analysis/reserve5-writer-offline/source/oplus_kmsg_wb.mod

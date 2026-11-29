@@ -1,0 +1,355 @@
+# GCC and GDSC implementation evidence
+## vendor msm gcc-sm8250 GDSC definitions
+  4045	static struct gdsc usb30_prim_gdsc = {
+  4046		.gdscr = 0xf004,
+  4047		.pd = {
+  4048			.name = "usb30_prim_gdsc",
+  4049		},
+  4050		.pwrsts = PWRSTS_RET_ON,
+  4051	};
+  4052	
+  4053	static struct gdsc usb30_sec_gdsc = {
+  4054		.gdscr = 0x10004,
+  4055		.pd = {
+  4056			.name = "usb30_sec_gdsc",
+  4057		},
+  4058		.pwrsts = PWRSTS_RET_ON,
+  4059	};
+## vendor msm gcc-sm8250 GDSC array
+  4302	static struct gdsc *gcc_sm8250_gdscs[] = {
+  4303		[PCIE_0_GDSC] = &pcie_0_gdsc,
+  4304		[PCIE_1_GDSC] = &pcie_1_gdsc,
+  4305		[PCIE_2_GDSC] = &pcie_2_gdsc,
+  4306		[UFS_CARD_GDSC] = &ufs_card_gdsc,
+  4307		[UFS_PHY_GDSC] = &ufs_phy_gdsc,
+  4308		[USB30_PRIM_GDSC] = &usb30_prim_gdsc,
+  4309		[USB30_SEC_GDSC] = &usb30_sec_gdsc,
+  4310		[HLOS1_VOTE_MMNOC_MMU_TBU_HF0_GDSC] =
+## vendor msm gcc-sm8250 descriptor
+  4399	static const struct qcom_cc_desc gcc_sm8250_desc = {
+  4400		.config = &gcc_sm8250_regmap_config,
+  4401		.clks = gcc_sm8250_clocks,
+  4402		.num_clks = ARRAY_SIZE(gcc_sm8250_clocks),
+  4403		.resets = gcc_sm8250_resets,
+  4404		.num_resets = ARRAY_SIZE(gcc_sm8250_resets),
+  4405		.gdscs = gcc_sm8250_gdscs,
+  4406		.num_gdscs = ARRAY_SIZE(gcc_sm8250_gdscs),
+  4407		.clk_regulators = gcc_sm8250_regulators,
+  4408		.num_clk_regulators = ARRAY_SIZE(gcc_sm8250_regulators),
+## common gcc-sm8250 GDSC definitions
+  3266	static struct gdsc usb30_prim_gdsc = {
+  3267		.gdscr = 0xf004,
+  3268		.pd = {
+  3269			.name = "usb30_prim_gdsc",
+  3270		},
+  3271		.pwrsts = PWRSTS_RET_ON,
+  3272	};
+  3273	
+  3274	static struct gdsc usb30_sec_gdsc = {
+  3275		.gdscr = 0x10004,
+  3276		.pd = {
+  3277			.name = "usb30_sec_gdsc",
+  3278		},
+  3279		.pwrsts = PWRSTS_RET_ON,
+  3280	};
+## common gcc-sm8250 GDSC array/descriptor
+  3519	static struct gdsc *gcc_sm8250_gdscs[] = {
+  3520		[PCIE_0_GDSC] = &pcie_0_gdsc,
+  3521		[PCIE_1_GDSC] = &pcie_1_gdsc,
+  3522		[PCIE_2_GDSC] = &pcie_2_gdsc,
+  3523		[UFS_CARD_GDSC] = &ufs_card_gdsc,
+  3524		[UFS_PHY_GDSC] = &ufs_phy_gdsc,
+  3525		[USB30_PRIM_GDSC] = &usb30_prim_gdsc,
+  3526		[USB30_SEC_GDSC] = &usb30_sec_gdsc,
+  3527		[HLOS1_VOTE_MMNOC_MMU_TBU_HF0_GDSC] =
+  3616	static const struct qcom_cc_desc gcc_sm8250_desc = {
+  3617		.config = &gcc_sm8250_regmap_config,
+  3618		.clks = gcc_sm8250_clocks,
+  3619		.num_clks = ARRAY_SIZE(gcc_sm8250_clocks),
+  3620		.resets = gcc_sm8250_resets,
+  3621		.num_resets = ARRAY_SIZE(gcc_sm8250_resets),
+  3622		.gdscs = gcc_sm8250_gdscs,
+  3623		.num_gdscs = ARRAY_SIZE(gcc_sm8250_gdscs),
+  3624	};
+## gdsc-regulator initial state and ops
+   179	static int gdsc_init_is_enabled(struct gdsc *sc)
+   180	{
+   181		struct regmap *regmap;
+   182		uint32_t regval, mask;
+   183		int ret, i;
+   184	
+   185		if (!sc->toggle_logic) {
+   186			sc->is_gdsc_enabled = !sc->resets_asserted;
+   187			return 0;
+   188		}
+   189	
+   190		regmap = sc->regmap;
+   191		mask = SW_COLLAPSE_MASK;
+   192	
+   193		if (sc->collapse_count) {
+   194			for (i = 0; i < sc->collapse_count; i++)
+   195				regmap = sc->collapse_vote.regmap[i];
+   196			mask = BIT(sc->collapse_vote.vote_bit);
+   197		}
+   198	
+   199		ret = regmap_read(regmap, REG_OFFSET, &regval);
+   200		if (ret < 0)
+   201			return ret;
+   202	
+   203		sc->is_gdsc_enabled = !(regval & mask);
+   204	
+   205		if (sc->is_gdsc_enabled && sc->retain_ff_enable)
+   206			regmap_update_bits(sc->regmap, REG_OFFSET,
+   207				RETAIN_FF_ENABLE_MASK, RETAIN_FF_ENABLE_MASK);
+   208	
+   209		return 0;
+   210	}
+   211	
+   212	static int gdsc_is_enabled(struct regulator_dev *rdev)
+   213	{
+   214		struct gdsc *sc = rdev_get_drvdata(rdev);
+   215	
+   216		/*
+   217		 * Return the logical GDSC enable state given that it will only be
+   218		 * physically disabled by AOP during system sleep.
+   219		 */
+   220		if (sc->skip_disable)
+   221			return sc->is_gdsc_enabled;
+   222	
+   223		if (!sc->toggle_logic)
+   224			return !sc->resets_asserted;
+   225	
+   226		if (sc->skip_disable_before_enable)
+   227			return false;
+   228	
+   229		return sc->is_gdsc_enabled;
+   682	static const struct regulator_ops gdsc_ops = {
+   683		.is_enabled = gdsc_is_enabled,
+   684		.enable = gdsc_enable,
+   685		.disable = gdsc_disable,
+   686		.set_mode = gdsc_set_mode,
+   687		.get_mode = gdsc_get_mode,
+   688	};
+## gdsc-regulator probe/register
+  1039	static int gdsc_probe(struct platform_device *pdev)
+  1040	{
+  1041		static atomic_t gdsc_count = ATOMIC_INIT(-1);
+  1042		struct regulator_config reg_config = {};
+  1043		struct regulator_init_data *init_data = NULL;
+  1044		struct device *dev = &pdev->dev;
+  1045		struct gdsc *sc;
+  1046		uint32_t regval, clk_dis_wait_val = 0;
+  1047		int ret;
+  1048	
+  1049		sc = devm_kzalloc(dev, sizeof(*sc), GFP_KERNEL);
+  1050		if (sc == NULL)
+  1051			return -ENOMEM;
+  1052	
+  1053		ret = gdsc_parse_dt_data(sc, dev, &init_data);
+  1054		if (ret)
+  1055			return ret;
+  1056	
+  1057		ret = gdsc_get_resources(sc, pdev);
+  1058		if (ret)
+  1059			return ret;
+  1060	
+  1061		/*
+  1062		 * Disable HW trigger: collapse/restore occur based on registers writes.
+  1063		 * Disable SW override: Use hardware state-machine for sequencing.
+  1064		 */
+  1065		regmap_read(sc->regmap, REG_OFFSET, &regval);
+  1066		regval &= ~(HW_CONTROL_MASK | SW_OVERRIDE_MASK);
+  1067	
+  1068		if (of_find_property(pdev->dev.of_node, "mboxes", NULL)) {
+  1069			sc->mbox_client.dev = &pdev->dev;
+  1070			sc->mbox_client.tx_block = true;
+  1071			sc->mbox_client.tx_tout = MBOX_TOUT_MS;
+  1072			sc->mbox_client.knows_txdone = false;
+  1073	
+  1074			sc->mbox = mbox_request_channel(&sc->mbox_client, 0);
+  1075			if (IS_ERR(sc->mbox)) {
+  1076				ret = PTR_ERR(sc->mbox);
+  1077				dev_err(&pdev->dev, "mailbox channel request failed, ret=%d\n",
+  1078						ret);
+  1079				if (ret == -EAGAIN)
+  1080					ret = -EPROBE_DEFER;
+  1081				sc->mbox = NULL;
+  1082				goto err;
+  1083			}
+  1084		}
+  1085	
+  1086		if (!of_property_read_u32(pdev->dev.of_node, "qcom,clk-dis-wait-val",
+  1087					  &clk_dis_wait_val)) {
+  1088			clk_dis_wait_val = clk_dis_wait_val << CLK_DIS_WAIT_SHIFT;
+  1089			sc->clk_dis_wait_val = clk_dis_wait_val;
+  1090	
+  1091			/* Configure wait time between states. */
+  1092			regval &= ~(CLK_DIS_WAIT_MASK);
+  1093			regval |= clk_dis_wait_val;
+  1094			sc->pm_ops = true;
+  1095		}
+  1096	
+  1097		regmap_write(sc->regmap, REG_OFFSET, regval);
+  1098	
+  1099		if (!sc->toggle_logic) {
+  1100			regval &= ~SW_COLLAPSE_MASK;
+  1101			regmap_write(sc->regmap, REG_OFFSET, regval);
+  1102	
+  1103			ret = poll_gdsc_status(sc, ENABLED);
+  1104			if (ret) {
+  1105				dev_err(dev, "%s enable timed out: 0x%x\n",
+  1106					sc->rdesc.name, regval);
+  1107				goto err;
+  1108			}
+  1109		}
+  1110	
+  1111		ret = gdsc_init_is_enabled(sc);
+  1112		if (ret) {
+  1113			dev_err(dev, "%s failed to get initial enable state, ret=%d\n",
+  1114				sc->rdesc.name, ret);
+  1115			goto err;
+  1116		}
+  1117	
+  1118		ret = gdsc_init_hw_ctrl_mode(sc);
+  1119		if (ret) {
+  1120			dev_err(dev, "%s failed to get initial hw_ctrl state, ret=%d\n",
+  1121				sc->rdesc.name, ret);
+  1122			goto err;
+  1123		}
+  1124	
+  1125		if (sc->pm_ops)
+  1126			pdev->dev.driver->pm = &gdsc_pm_ops;
+  1127	
+  1128		sc->rdesc.id = atomic_inc_return(&gdsc_count);
+  1129		sc->rdesc.ops = &gdsc_ops;
+  1130		sc->rdesc.type = REGULATOR_VOLTAGE;
+  1131		sc->rdesc.owner = THIS_MODULE;
+  1132	
+  1133		reg_config.dev = dev;
+  1134		reg_config.init_data = init_data;
+  1135		reg_config.driver_data = sc;
+  1136		reg_config.of_node = dev->of_node;
+  1137		reg_config.regmap = sc->regmap;
+  1138	
+  1139		sc->rdev = devm_regulator_register(dev, &sc->rdesc, &reg_config);
+  1140		if (IS_ERR(sc->rdev)) {
+  1141			ret = PTR_ERR(sc->rdev);
+  1142			dev_err(dev, "regulator_register(\"%s\") failed, ret=%d\n",
+  1143				sc->rdesc.name, ret);
+  1144			goto err;
+  1145		}
+## regulator core late-unused cleanup
+  6139	static int regulator_late_cleanup(struct device *dev, void *data)
+  6140	{
+  6141		struct regulator_dev *rdev = dev_to_rdev(dev);
+  6142		struct regulation_constraints *c = rdev->constraints;
+  6143		int ret;
+  6144	
+  6145		if (c && c->always_on)
+  6146			return 0;
+  6147	
+  6148		if (!regulator_ops_is_valid(rdev, REGULATOR_CHANGE_STATUS))
+  6149			return 0;
+  6150	
+  6151		regulator_lock(rdev);
+  6152	
+  6153		if (rdev->use_count)
+  6154			goto unlock;
+  6155	
+  6156		/* If reading the status failed, assume that it's off. */
+  6157		if (_regulator_is_enabled(rdev) <= 0)
+  6158			goto unlock;
+  6159	
+  6160		if (have_full_constraints()) {
+  6161			/* We log since this may kill the system if it goes
+  6162			 * wrong.
+  6163			 */
+  6164			rdev_info(rdev, "disabling\n");
+  6165			ret = _regulator_do_disable(rdev);
+  6166			if (ret != 0)
+  6167				rdev_err(rdev, "couldn't disable: %pe\n", ERR_PTR(ret));
+  6168		} else {
+  6169			/* The intention is that in future we will
+  6170			 * assume that full constraints are provided
+  6171			 * so warn even if we aren't going to do
+  6172			 * anything here.
+  6173			 */
+  6174			rdev_warn(rdev, "incomplete constraints, leaving on\n");
+  6175		}
+  6176	
+  6177	unlock:
+  6178		regulator_unlock(rdev);
+  6179	
+  6180		return 0;
+  6181	}
+  6182	
+  6183	static void regulator_init_complete_work_function(struct work_struct *work)
+  6184	{
+  6185		/*
+  6186		 * Regulators may had failed to resolve their input supplies
+  6187		 * when were registered, either because the input supply was
+  6188		 * not registered yet or because its parent device was not
+  6189		 * bound yet. So attempt to resolve the input supplies for
+  6190		 * pending regulators before trying to disable unused ones.
+  6191		 */
+  6192		class_for_each_device(&regulator_class, NULL, NULL,
+  6193				      regulator_register_resolve_supply);
+  6194	
+  6195		/* If we have a full configuration then disable any regulators
+  6196		 * we have permission to change the status for and which are
+  6197		 * not in use or always_on.  This is effectively the default
+  6198		 * for DT and ACPI as they have full constraints.
+  6199		 */
+  6200		class_for_each_device(&regulator_class, NULL, NULL,
+  6201				      regulator_late_cleanup);
+  6202	}
+  6203	
+  6204	static DECLARE_DELAYED_WORK(regulator_init_complete_work,
+  6205				    regulator_init_complete_work_function);
+  6206	
+  6207	static int __init regulator_init_complete(void)
+  6208	{
+  6209		/*
+  6210		 * Since DT doesn't provide an idiomatic mechanism for
+  6211		 * enabling full constraints and since it's much more natural
+  6212		 * with DT to provide them just assume that a DT enabled
+  6213		 * system has full constraints.
+  6214		 */
+  6215		if (of_have_populated_dt())
+  6216			has_full_constraints = true;
+  6217	
+  6218		/*
+  6219		 * We punt completion for an arbitrary amount of time since
+  6220		 * systems like distros will load many drivers from userspace
+  6221		 * so consumers might not always be ready yet, this is
+  6222		 * particularly an issue with laptops where this might bounce
+  6223		 * the display off then on.  Ideally we'd get a notification
+  6224		 * from userspace when this happens but we don't so just wait
+  6225		 * a bit and hope we waited long enough.  It'd be better if
+  6226		 * we'd only do this on systems that need it, and a kernel
+  6227		 * command line option might be useful.
+  6228		 */
+  6229		schedule_delayed_work(&regulator_init_complete_work,
+  6230				      msecs_to_jiffies(30000));
+  6231	
+  6232		return 0;
+  6233	}
+  6234	late_initcall_sync(regulator_init_complete);
+## dwc3 msm USB3_GDSC consumer handling
+  3008	{
+  3009		int ret;
+  3010	
+  3011		if (IS_ERR_OR_NULL(mdwc->dwc3_gdsc))
+  3012			return -EPERM;
+  3013	
+  3014		if (on) {
+  3015			ret = regulator_enable(mdwc->dwc3_gdsc);
+  3016			if (ret) {
+  3017				dev_err(mdwc->dev, "unable to enable usb3 gdsc\n");
+  3018				return ret;
+  3019			}
+  3020	
+  3021			qcom_clk_set_flags(mdwc->core_clk, CLKFLAG_RETAIN_MEM);
+  3022		} else {
+  3023			qcom_clk_set_flags(mdwc->core_clk, CLKFLAG_NORETAIN_MEM);
+  3024			ret = regulator_disable(mdwc->dwc3_gdsc);

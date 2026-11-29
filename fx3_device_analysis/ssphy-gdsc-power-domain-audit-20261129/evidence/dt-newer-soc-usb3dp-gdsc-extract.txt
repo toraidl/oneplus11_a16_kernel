@@ -1,0 +1,88 @@
+# Newer SoC DT examples that do use usb3_dp_phy_gdsc
+## kalama SS PHY supply
+   138		/* USB port related QMP USB DP Combo PHY */
+   139		usb_qmp_dp_phy: ssphy@88e8000 {
+   140			compatible = "qcom,usb-ssphy-qmp-dp-combo";
+   141			reg = <0x88e8000 0x3000>;
+   142			reg-names = "qmp_phy_base";
+   143	
+   144			vdd-supply = <&pm_v8_l3>;
+   145			qcom,vdd-voltage-level = <0 912000 912000>;
+   146			qcom,vdd-max-load-uA = <47000>;
+   147			core-supply = <&pm_v6e_l3>;
+   148	
+   149			usb3_dp_phy_gdsc-supply = <&gcc_usb3_phy_gdsc>;
+   150			clocks = <&gcc GCC_USB3_PRIM_PHY_AUX_CLK>,
+   151				<&gcc GCC_USB3_PRIM_PHY_PIPE_CLK>,
+   152				<&gcc GCC_USB3_PRIM_PHY_PIPE_CLK_SRC>,
+   153				<&usb3_phy_wrapper_gcc_usb30_pipe_clk>,
+   154				<&rpmhcc RPMH_CXO_PAD_CLK>,
+   155				<&tcsrcc TCSR_USB3_CLKREF_EN>,
+   156				<&gcc GCC_USB3_PRIM_PHY_COM_AUX_CLK>;
+   157			clock-names = "aux_clk", "pipe_clk", "pipe_clk_mux",
+   158				"pipe_clk_ext_src", "ref_clk_src",
+   159				"ref_clk", "com_aux_clk";
+   160	
+## kalama gcc_usb3_phy_gdsc node
+   223		gcc_usb3_phy_gdsc: qcom,gdsc@150018 {
+   224			compatible = "qcom,gdsc";
+   225			reg = <0x150018 0x4>;
+   226			regulator-name = "gcc_usb3_phy_gdsc";
+   227			proxy-supply = <&gcc_usb3_phy_gdsc>;
+   228			qcom,gds-timeout = <1500>;
+   229			qcom,proxy-consumer-enable;
+   230			qcom,retain-regs;
+   231			qcom,support-cfg-gdscr;
+   232			status = "disabled";
+   233		};
+## kalama enable/parent
+  3818	&gcc_usb30_prim_gdsc {
+  3819		clocks = <&gcc 0>;
+  3820		status = "ok";
+  3821	};
+  3822	
+  3823	&gcc_usb3_phy_gdsc {
+  3824		clocks = <&gcc 0>;
+  3825		parent-supply = <&VDD_MXA_LEVEL>;
+  3826		status = "ok";
+  3827	};
+## crow SS PHY supply
+   120		/* USB port related QMP USB DP Combo PHY */
+   121		usb_qmp_dp_phy: ssphy@88e8000 {
+   122			compatible = "qcom,usb-ssphy-qmp-dp-combo";
+   123			reg = <0x88e8000 0x3000>;
+   124			reg-names = "qmp_phy_base";
+   125	
+   126			vdd-supply = <&L3B>;
+   127			qcom,vdd-voltage-level = <0 912000 912000>;
+   128			qcom,vdd-max-load-uA = <47000>;
+   129			core-supply = <&L4B>;
+   130	
+   131			usb3_dp_phy_gdsc-supply = <&gcc_usb3_phy_gdsc>;
+   132			clocks = <&gcc GCC_USB3_PRIM_PHY_AUX_CLK>,
+   133				<&gcc GCC_USB3_PRIM_PHY_PIPE_CLK>,
+   134				<&gcc GCC_USB3_PRIM_PHY_PIPE_CLK_SRC>,
+   135				<&usb3_phy_wrapper_gcc_usb30_pipe_clk>,
+   136				<&rpmhcc RPMH_CXO_CLK>,
+   137				<&tcsrcc TCSR_USB3_CLKREF_EN>,
+   138				<&gcc GCC_USB3_PRIM_PHY_COM_AUX_CLK>;
+   139			clock-names = "aux_clk", "pipe_clk", "pipe_clk_mux",
+   140				"pipe_clk_ext_src", "ref_clk_src",
+   141				"ref_clk", "com_aux_clk";
+   142	
+   143			resets = <&gcc GCC_USB3_DP_PHY_PRIM_BCR>,
+   144				<&gcc GCC_USB3_PHY_PRIM_BCR>;
+   145			reset-names = "global_phy_reset", "phy_reset";
+## crow enable/parent
+  3278	&gcc_usb30_prim_gdsc {
+  3279		parent-supply = <&VDD_CX_LEVEL>;
+  3280		status = "ok";
+  3281	};
+  3282	
+  3283	&gcc_usb3_phy_gdsc {
+  3284		parent-supply = <&VDD_MXA_LEVEL>;
+  3285		status = "ok";
+  3286	};
+## workspace usb3_dp_phy_gdsc DTS matches
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/qcom/proprietary/devicetree/qcom/kalama-usb.dtsi:149:		usb3_dp_phy_gdsc-supply = <&gcc_usb3_phy_gdsc>;
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/qcom/proprietary/devicetree/qcom/crow-usb.dtsi:131:		usb3_dp_phy_gdsc-supply = <&gcc_usb3_phy_gdsc>;

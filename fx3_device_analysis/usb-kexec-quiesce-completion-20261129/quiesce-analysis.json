@@ -1,0 +1,293 @@
+{
+  "schema": "usb-kexec-quiesce-completion/1",
+  "generated": "2026-11-29",
+  "status": "final_offline_static_review",
+  "scope": {
+    "write_scope": "/home/bruce/kernel_build/fx3_device_analysis/usb-kexec-quiesce-completion-20261129/",
+    "offline_static_only": true,
+    "device_operations_performed": false,
+    "adb_fastboot_artemis_used": false,
+    "builds_performed": false,
+    "source_or_dt_changes_made": false,
+    "raw_mmio_or_manual_clock_reset_regulator_recommended": false
+  },
+  "evidence_classes": {
+    "S": "static proof from frozen source/config/binary",
+    "I": "conditional inference from static facts; runtime conditions named",
+    "D": "requires future bounded device validation"
+  },
+  "frozen_inputs": {
+    "image": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/usbpd-pdphy-iio-live-gate-20261129/candidate/kernel.Image",
+      "sha256": "0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d"
+    },
+    "vmlinux": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/vmlinux",
+      "sha256": "8d05d7468729dbc47466405bed77e94f088495c974ecfc6a5ef17e21c749dfe0"
+    },
+    "exact_vmlinux_ikconfig": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/parallel-opencode-glm-dwc3-20261129/evidence/exact-vmlinux-ikconfig.txt",
+      "sha256": "2fd02f997518680e6bb585bb2f04d22d438e38e14a8dda4abfac7b2225d01a1a",
+      "lines": 6998,
+      "independent_reextract": "byte-identical"
+    },
+    "dwc3_msm_ko": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/dwc3-msm.ko",
+      "sha256": "2ebc53cc55123d5d5915080453bf7d6e5218e1b2435716b7c0c74e20032fe6af",
+      "note": "inherited evidence abbreviated this as /out/kona-thinlto/dist/dwc3-msm.ko"
+    }
+  },
+  "callpaths": {
+    "kexec_no_dwc3_shutdown": {
+      "class": "S",
+      "path": [
+        "reboot(LINUX_REBOOT_CMD_KEXEC)",
+        "kernel_kexec",
+        "kernel_restart_prepare",
+        "device_shutdown",
+        "platform_shutdown only if platform_driver.shutdown exists",
+        "dwc3 core and msm glue have no .shutdown",
+        "machine_shutdown only stops nonboot CPUs",
+        "machine_kexec"
+      ],
+      "conclusion": "kexec itself performs no DWC3 core/glue quiesce",
+      "boundary": "does not alone prove DMA persists; pre-jump teardown determines residual hardware state"
+    },
+    "configfs_udc_unbind": {
+      "class": "S",
+      "path": [
+        "$G/UDC empty-or-none write",
+        "unregister_gadget",
+        "usb_gadget_unregister_driver",
+        "usb_gadget_remove_driver",
+        "usb_gadget_disconnect/pullup(0)",
+        "dwc3_gadget_soft_disconnect",
+        "dwc3_stop_active_transfers",
+        "clear RUN_STOP and poll DEVCTRLHLT",
+        "__dwc3_gadget_stop disables device events and EP0 endpoints",
+        "configfs_composite_unbind",
+        "dwc3_gadget_stop frees IRQ",
+        "UDC state becomes not attached"
+      ],
+      "does_stop": ["gadget pullup", "active endpoint transfers through ENDXFER path", "EP0/device-event enable bits", "gadget driver binding"],
+      "does_not_stop_or_prove": ["controller power/clock/reset shutdown", "event-buffer allocation free", "GEVNT address zeroing", "strict DMA drain/completion"],
+      "important_gap": "RUN_STOP timeout returns -ETIMEDOUT inside the pullup path but usb_gadget_remove_driver ignores the disconnect return; configfs write success is not halt proof"
+    },
+    "parent_mode_none_to_core_exit": {
+      "class": "S for path existence; I/D for actual execution",
+      "path": [
+        "/sys/bus/platform/devices/a600000.ssusb/mode write none",
+        "dwc3_msm_set_role(USB_ROLE_NONE)",
+        "vbus_active=false and id_state=DWC3_ID_FLOAT if dp_state==DP_NONE",
+        "dwc3_ext_event_notify",
+        "B_SESS_VLD clear and ID set",
+        "sm_work PERIPHERAL/PERIPHERAL_SUSPEND stop branch",
+        "dwc3_otg_start_peripheral(mdwc,0)",
+        "pm_runtime_put_sync(child a600000.dwc3)",
+        "dwc3_runtime_suspend if connected=false and usage counts allow",
+        "DEVICE branch of dwc3_suspend_common",
+        "dwc3_gadget_suspend (normally idempotent after configfs unbind)",
+        "dwc3_core_exit",
+        "dwc3_event_buffers_cleanup gated by DEVCTRLHLT",
+        "PHY off, clocks off, reset assert",
+        "parent glue runtime suspend/LPM",
+        "DWC3 in low power mode"
+      ],
+      "required_runtime_conditions": [
+        "target child DT is dr_mode=otg plus usb-role-switch, with DEVICE selected",
+        "glue state machine is/was PERIPHERAL rather than host",
+        "dp_state==DP_NONE",
+        "dwc->connected is false, normally from prior configfs unbind",
+        "runtime PM usage/child counts reach zero",
+        "no extcon/workqueue rearm occurs before kexec"
+      ],
+      "silent_noop_cases": [
+        "DP active: set_role(NONE) returns success without changing role",
+        "already NONE: early return, no new teardown evidence",
+        "child runtime suspend error is not propagated to mode write success"
+      ]
+    },
+    "child_role_switch_none": {
+      "class": "S",
+      "conclusion": "not a stop operation; NONE selects the default role, normally DEVICE",
+      "userspace_control": "child role switch is not the intended userspace stop API"
+    },
+    "dynamic_disable": {
+      "class": "S for existence/behavior; I for race reduction",
+      "path": "write 1 -> flush sm_work -> force inputs ID set/BSV clear -> queue+flush sm_work -> wait WAIT_FOR_LPM -> dynamic_disable=true; later dwc3_ext_event_notify rejects active VBUS/ID events",
+      "limitations": [
+        "vendor-specific write-only sysfs; no direct readback",
+        "kernel WAIT_FOR_LPM loop has no timeout",
+        "flag is set only after teardown wait, so not atomic",
+        "a racing extcon event can still mutate vbus_active before being blocked"
+      ],
+      "role": "best available normal-sysfs rearm blocker, used only after runtime/LPM criteria already pass"
+    }
+  },
+  "visible_criteria": [
+    {
+      "id": "udc_unbound",
+      "paths": [
+        "/sys/kernel/config/usb_gadget/g515acc/UDC",
+        "/sys/class/udc/a600000.dwc3/function",
+        "/sys/class/udc/a600000.dwc3/state"
+      ],
+      "expected": ["UDC empty", "function empty", "state exactly 'not attached'"],
+      "class": "S semantics, D runtime readback",
+      "proves": "configfs gadget unbind completed in UDC core",
+      "does_not_prove": "controller shutdown or DMA completion"
+    },
+    {
+      "id": "parent_mode_none",
+      "path": "/sys/bus/platform/devices/a600000.ssusb/mode",
+      "expected": "none",
+      "class": "S semantics, D runtime readback",
+      "proves": "current glue role variables report none",
+      "does_not_prove": "state machine completed or cannot be rearmed"
+    },
+    {
+      "id": "child_runtime_suspended",
+      "path": "/sys/bus/platform/devices/a600000.dwc3/power/runtime_status",
+      "expected": "suspended",
+      "class": "D",
+      "proves": "runtime PM child suspend completed",
+      "does_not_prove": "DEVCTRLHLT/GEVNT cleanup details or in-flight DMA completion"
+    },
+    {
+      "id": "parent_runtime_suspended",
+      "path": "/sys/bus/platform/devices/a600000.ssusb/power/runtime_status",
+      "expected": "suspended",
+      "class": "D",
+      "proves": "glue runtime suspend completed",
+      "does_not_prove": "strict hardware DMA drain"
+    },
+    {
+      "id": "lpm_marker_ordered",
+      "kmsg": "role request with new_role:none followed by DWC3 in low power mode",
+      "class": "D",
+      "proves": "expected glue teardown path ran",
+      "does_not_prove": "role line alone is insufficient because it precedes DP-active early return"
+    },
+    {
+      "id": "host_ordering",
+      "expected": "5.15 ACM identity disappearance before 4.19 reader 22d9:2767 appearance",
+      "class": "D",
+      "proves": "host-visible disconnect ordering",
+      "does_not_prove": "internal DMA quiescence"
+    }
+  ],
+  "negative_or_abnormal_markers": [
+    "wait for SETUP phase timed out",
+    "Trying to go in LPM",
+    "LPM is not performed.",
+    "Event not allowed before intentional dynamic_disable",
+    "dwc is NULL.",
+    "failed to start",
+    "couldn't find an available UDC"
+  ],
+  "non_gates": [
+    "gadget: configfs-gadget ready",
+    "child usb_role_switch NONE",
+    "DWC3_GSI_EVT_BUF_CLEAR as address-zeroing proof",
+    "configfs unbind write rc as RUN_STOP halt proof"
+  ],
+  "recommended_normal_api_sequence": [
+    {
+      "step": 1,
+      "action": "finish ACM acceptance and stop host/device data traffic; preferably pre-stage reader with kexec_file_load without jumping",
+      "budget_seconds": 0
+    },
+    {
+      "step": 2,
+      "action": "write none to configfs gadget UDC",
+      "success": "UDC empty, function empty, state not attached",
+      "budget_seconds": 5
+    },
+    {
+      "step": 3,
+      "action": "write none to parent glue mode",
+      "success": "mode reads none",
+      "budget_seconds": 1
+    },
+    {
+      "step": 4,
+      "action": "bounded poll child/parent runtime_status and kmsg LPM ordering",
+      "success": "both suspended and DWC3 in low power mode after role-none request",
+      "budget_seconds": 5
+    },
+    {
+      "step": 5,
+      "action": "write 1 to parent dynamic_disable only after step 4 passes",
+      "success": "write returns; final readbacks remain quiesced",
+      "budget_seconds": 1,
+      "note": "do not write it before LPM because its in-kernel wait is unbounded"
+    },
+    {
+      "step": 6,
+      "action": "final immediate recheck then reboot LINUX_REBOOT_CMD_KEXEC",
+      "success": "all criteria still pass and host ACM absent before reader appears",
+      "budget_seconds": 4
+    }
+  ],
+  "failure_policy": {
+    "enumeration_failure": "acceptance fails but capture kexec may still be considered after quiesce passes",
+    "quiesce_failure": "must not invoke LINUX_REBOOT_CMD_KEXEC; log and use existing non-kexec RESTART/watchdog fallback",
+    "rearm_after_check": "treat as quiesce failure because ordinary APIs provide no atomic final state"
+  },
+  "time_budget": {
+    "constraints": {
+      "wdchild_seconds": 170,
+      "reader_lifetime_seconds": 150,
+      "runner_default_seconds": 300,
+      "wrapper_seconds": 330
+    },
+    "recommended_latest": {
+      "controller_udc_ready": "T+55s",
+      "enumeration_acceptance_end": "T+75s",
+      "optional_data_loop_end": "T+83s",
+      "traffic_stopped": "T+85s",
+      "usb_teardown_verified": "T+95s",
+      "kexec_jump_hard_deadline": "T+100s"
+    },
+    "rationale": "leaves 70s before wdchild and about 50s inside the 300s runner after a full 150s reader lifetime for stock restore, with another 30s wrapper margin"
+  },
+  "gaps": [
+    {
+      "id": "no_strict_dma_completion_api",
+      "class": "D",
+      "detail": "no ordinary readback exposes DEVCTRLHLT, GEVNTCOUNT, GSI write-control state, in-flight DMA, or memory-write completion fence"
+    },
+    {
+      "id": "runstop_timeout_hidden",
+      "class": "S",
+      "detail": "clearing RUN_STOP may time out without configfs write failure or dedicated printk"
+    },
+    {
+      "id": "event_cleanup_conditional_and_unreadback",
+      "class": "S/I",
+      "detail": "event buffer cleanup zeroes registers only if DEVCTRLHLT is read as halted; no userspace evidence shows which branch executed"
+    },
+    {
+      "id": "extcon_rearm_race",
+      "class": "S/I",
+      "detail": "mode none does not atomically block later extcon/workqueue re-entry; dynamic_disable reduces but does not eliminate the race"
+    },
+    {
+      "id": "dynamic_disable_unbounded",
+      "class": "S",
+      "detail": "write-only vendor API has no timeout while WAIT_FOR_LPM is pending and no flag readback"
+    },
+    {
+      "id": "scm_spmi_independent",
+      "class": "S/I",
+      "detail": "if qcom_scm is bound, kexec shutdown unconditionally performs disable_sdi and halt_spmi_pmic_arbiter per SCM audit; USB quiesce does not close this condition"
+    }
+  ],
+  "rejected_methods": [
+    "parent glue unbind/unload because extcon notifiers are not unregistered in remove",
+    "child unbind as routine teardown because glue/child drvdata coupling is fragile",
+    "raw MMIO",
+    "manual clock/reset/regulator control",
+    "treating child role-switch NONE as stop"
+  ]
+}

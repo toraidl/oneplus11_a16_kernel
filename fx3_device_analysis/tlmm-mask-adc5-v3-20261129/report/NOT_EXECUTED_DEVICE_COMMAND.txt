@@ -1,0 +1,11 @@
+DEVICE TEST COMMANDS — NOT EXECUTED
+
+Do not run until the main thread has reviewed the complete candidate and separately authorized device testing. Preserve the normal device identity/preflight/STOP marker gates and the one-shot reader rules.
+
+Provider-only first:
+timeout 330s bash /home/bruce/kernel_build/fx3_device_analysis/exp-boot1/run-safe-ffs-test.sh /home/bruce/kernel_build/fx3_device_analysis/tlmm-mask-adc5-v3-20261129/candidates/arm-b-provider-only/usb-cascade-repair.img usbfix-tlmm-mask-adc5-provider-only-20261129 300
+
+SMB5 consumer only after provider-only succeeds and is reviewed:
+timeout 330s bash /home/bruce/kernel_build/fx3_device_analysis/exp-boot1/run-safe-ffs-test.sh /home/bruce/kernel_build/fx3_device_analysis/tlmm-mask-adc5-v3-20261129/candidates/arm-a-smb5-consumer/usb-cascade-repair.img usbfix-tlmm-mask-adc5-smb5-consumer-20261129 300
+
+Neither command was run. No ADB, fastboot, ARTEMIS, or physical-device operation occurred in this task.

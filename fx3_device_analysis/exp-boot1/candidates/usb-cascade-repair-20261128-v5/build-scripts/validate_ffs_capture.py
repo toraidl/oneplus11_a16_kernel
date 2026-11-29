@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Validate the FunctionFS capture wire format and extract 5.15 diagnostics."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+
+HEADER = b"FX3CAP03" + bytes(8)
+PAYLOAD_SIZE = 4 * 1024 * 1024
+EXPECTED_SIZE = len(HEADER) + PAYLOAD_SIZE
+KMSG_PREFIX = re.compile(r"^\s*\[[^\]]+\]\s*\[[^\]]+\]\s*")
+MODULE_PATH = re.compile(r"/modules/([A-Za-z0-9_.+-]+\.ko)")
+
+
+def parse_load_rc(lines: list[str]) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for i, line in enumerate(lines):
+        if "FX3DIAG: load" not in line:
+            continue
+        block = lines[i:i + 8]
+        path = next((m.group(1) for item in block if (m := MODULE_PATH.search(item))), None)
+        if not path:
+            continue
+        rc: str | None = None
+        for j, item in enumerate(block):
+            if "OPENFAIL" in item:
+                rc = "OPENFAIL"
+                break
+            marker = item.find("rc=")
+            if marker < 0:
+                continue
+            tail = item[marker + 3:].strip()
+            m = re.search(r"-?\d+", tail)
+            if m:
+                rc = m.group(0)
+            else:
+                for next_line in block[j + 1:]:
+                    m = re.fullmatch(r"\s*(-?\d+)\s*", next_line)
+                    if m:
+                        rc = m.group(1)
+                        break
+            if rc is not None:
+                break
+        result[path] = rc if rc is not None else "MISSING_RC"
+    return result
+
+
+def validate(path: Path) -> dict[str, object]:
+    data = path.read_bytes()
+    header_ok = len(data) >= len(HEADER) and data[:len(HEADER)] == HEADER
+    size_ok = len(data) == EXPECTED_SIZE
+    payload = data[len(HEADER):] if header_ok else data
+    nonzero = sum(byte != 0 for byte in payload)
+    text = payload.decode("utf-8", errors="replace")
+    lines = [KMSG_PREFIX.sub("", line) for line in text.splitlines()]
+    banner = bool(re.search(r"Linux version 5\.15\.197(?:[-\s]|$)", text))
+    module_rc = parse_load_rc(lines)
+    bound = [line for line in lines if "FX3DIAG:" in line and
+             ("BOUND" in line or "bound" in line or "deferred" in line or "UDC" in line)]
+    spmi_total = spmi_bound = None
+    for i, line in enumerate(lines):
+        if "FX3DIAG: SPMI devices total=" not in line:
+            continue
+        tail = line.split("total=", 1)[1].strip()
+        mt = re.search(r"\d+", tail)
+        if not mt:
+            mt = next((re.search(r"\d+", lines[j]) for j in range(i + 1, min(i + 4, len(lines)))
+                       if re.search(r"\d+", lines[j])), None)
+        if mt:
+            spmi_total = int(mt.group(0))
+        for j in range(i + 1, min(i + 8, len(lines))):
+            if "bound=" not in lines[j]:
+                continue
+            mb = re.search(r"bound=\s*(-?\d+)", lines[j])
+            if not mb:
+                mb = next((re.fullmatch(r"\s*(\d+)\s*", lines[k]) for k in range(j + 1, min(j + 4, len(lines)))
+                           if re.fullmatch(r"\s*(\d+)\s*", lines[k])), None)
+            if mb:
+                spmi_bound = int(mb.group(1))
+            break
+        break
+    required = {
+        "qti-regmap-debugfs.ko": module_rc.get("qti-regmap-debugfs.ko", "MISSING"),
+        "spmi-pmic-arb.ko": module_rc.get("spmi-pmic-arb.ko", "MISSING"),
+        "qcom-spmi-pmic.ko": module_rc.get("qcom-spmi-pmic.ko", "MISSING"),
+        "qcom-pdc.ko": module_rc.get("qcom-pdc.ko", "MISSING"),
+    }
+    pmic_stack_ok = (required["qti-regmap-debugfs.ko"] == "0"
+                     and required["spmi-pmic-arb.ko"] == "0"
+                     and required["qcom-spmi-pmic.ko"] == "0"
+                     and spmi_bound is not None and spmi_bound > 0)
+    pdc_bound = any("pdc-BOUND" in line for line in lines)
+    module_chain_verified = pmic_stack_ok and required["qcom-pdc.ko"] == "0" and pdc_bound
+    valid = header_ok and size_ok and nonzero > 0 and banner
+    return {
+        "file": str(path),
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "bytes": len(data),
+        "wire_header": data[:len(HEADER)].decode("ascii", errors="replace") if data else "",
+        "header_ok": header_ok,
+        "expected_size": EXPECTED_SIZE,
+        "size_ok": size_ok,
+        "payload_bytes": len(payload),
+        "payload_nonzero_bytes": nonzero,
+        "kernel_5_15_197_banner": banner,
+        "capture_valid": valid,
+        "module_load_rc": module_rc,
+        "required_module_rc": required,
+        "spmi_device_total": spmi_total,
+        "spmi_device_bound": spmi_bound,
+        "pmic_stack_verified": pmic_stack_ok,
+        "pdc_bound": pdc_bound,
+        "diagnostic_chain_verified": module_chain_verified,
+        "bound_and_deferred_diagnostics": bound,
+        "fx3diag_lines": [line for line in lines if "FX3DIAG:" in line],
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("capture", type=Path)
+    ap.add_argument("--report", type=Path)
+    args = ap.parse_args()
+    result = validate(args.capture)
+    rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(rendered)
+    print(rendered, end="")
+    return 0 if result["capture_valid"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,87 @@
+{
+  "title": "D3 UDC / FunctionFS gadget bind boundary design",
+  "date": "2026-11-29",
+  "scope": "static source and artifact analysis only; no device operations, no build, no kernel code changes",
+  "status": {
+    "latest_runtime_stage": "D0",
+    "d0_result": "msm-dwc3 driver registered; a600000.ssusb deferred because supplier 15000000.apps-smmu is not ready; no UDC",
+    "d1_d2_d3_runtime_verified": false
+  },
+  "claims": [
+    {
+      "id": "udc-registration",
+      "finding": "UDC registration requires the child DWC3 path to initialize a gadget in peripheral mode or OTG device role; gadget_init calls usb_add_gadget and UDC core exposes a class device.",
+      "evidence": ["dwc3_msm_probe_and_state_machine", "dwc3_core_modes", "gadget_init_registration", "udc_class_registration"]
+    },
+    {
+      "id": "drd-parser-risk",
+      "finding": "Effective DT uses dr_mode=drd, which is not among this tree's host/peripheral/otg strings. MSM glue parses it as UNKNOWN; DWC3 core defaults unknown to OTG and may force peripheral on supported revisions without usb-role-switch. Glue's no-extcon/no-role-switch default sets vbus_active true.",
+      "evidence": ["effective_usb_dt", "usb_mode_parsers", "dwc3_mode_defaulting", "msm_glue_mode_defaulting", "drd_role_state_machine"]
+    },
+    {
+      "id": "provider-gates",
+      "finding": "D1 apps-SMMU readiness and D2 PHY/power readiness remain mandatory. DT also names GDSC/clocks/reset; glue requires redriver resolution and mandatory IRQ resources. Current target ssusb has no extcon or usb-role-switch property.",
+      "evidence": ["d0_runtime", "effective_usb_dt", "msm_glue_probe_requirements", "msm_glue_phy_core_init", "prior_provider_matrix"]
+    },
+    {
+      "id": "functionfs-config",
+      "finding": "Exact 5.15 image config enables DWC3 dual role, USB gadget, libcomposite, FunctionFS, configfs FFS function, ConfigFS filesystem and EXTCON. Minimal FunctionFS preparation needs descriptors and strings before binding its active function to configfs UDC.",
+      "evidence": ["exact_kernel_config", "dwc3_kconfig_mode", "functionfs_activation", "configfs_bind", "udc_bind"]
+    },
+    {
+      "id": "dma-domain",
+      "finding": "DWC3 uses the parent ssusb device as sysdev. Parent DT says qcom,iommu-dma=atomic; Qualcomm SMMU code selects IOMMU_DOMAIN_DMA, which sysfs ABI defines as translated DMA. D0 did not bind apps-SMMU, so this is a static expectation only.",
+      "evidence": ["effective_usb_dt", "dwc3_parent_sysdev", "qcom_smmu_domain_selection", "iommu_group_sysfs_abi", "d0_runtime"]
+    },
+    {
+      "id": "d3-gate",
+      "finding": "Gate UDC registration via /sys/class/udc/a600000.dwc3 and bind via configfs UDC plus UDC function attribute; do not enumerate or transfer endpoint data. Existing D0 diagnostic emits FX3DIAG: UDC registered when that path exists.",
+      "evidence": ["udc_sysfs_attributes", "configfs_bind", "d0_candidate_marker", "functionfs_logs"]
+    },
+    {
+      "id": "risks",
+      "finding": "Main risks are SMMU fault/domain mismatch, PHY init without safe power and clock state, ID/VBUS role misclassification, automatic configfs binding and host enumeration, and kexec without UDC shutdown/unregister.",
+      "evidence": ["d0_runtime", "msm_glue_phy_core_init", "drd_role_state_machine", "configfs_bind", "udc_bind", "gadget_exit", "drivers_without_shutdown"]
+    }
+  ],
+  "sources": [
+    {"id":"msm_glue_probe_and_state_machine","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c","lines":"5552-5597,5900-5937,6924-7008"},
+    {"id":"msm_glue_phy_core_init","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c","lines":"5552-5573,5696-5710"},
+    {"id":"msm_glue_mode_defaulting","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c","lines":"348-353,5689-5693,6096-6143,6145-6178"},
+    {"id":"msm_glue_probe_requirements","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c","lines":"4532-4611,5924-5977,7353-7355"},
+    {"id":"drd_role_state_machine","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c","lines":"4760-4820,6952-7008,7012-7025"},
+    {"id":"effective_usb_dt","path":"fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts","lines":"17166-17185,17197-17212"},
+    {"id":"usb_mode_parsers","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/common/common.c","lines":"175-200"},
+    {"id":"dwc3_mode_defaulting","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/core.c","lines":"48-103,1296-1337"},
+    {"id":"dwc3_core_modes","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/core.c","lines":"1296-1337"},
+    {"id":"dwc3_otg_role_switch","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/drd.c","lines":"328-409,565-617"},
+    {"id":"gadget_init_registration","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/gadget.c","lines":"4502-4600,4624-4637"},
+    {"id":"udc_class_registration","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/udc/core.c","lines":"1292-1344,1676-1744"},
+    {"id":"udc_sysfs_attributes","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/udc/core.c","lines":"1676-1744"},
+    {"id":"udc_bind","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/udc/core.c","lines":"1499-1524"},
+    {"id":"configfs_bind","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/configfs.c","lines":"292-328,1877-1885"},
+    {"id":"functionfs_activation","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/function/f_fs.c","lines":"350-395,1571-1605,1864-1897"},
+    {"id":"functionfs_logs","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/function/f_fs.c","lines":"366-389"},
+    {"id":"exact_kernel_config","path":"fx3_device_analysis/iommu-cma-provider-stage-a-20261129/source/kernel/exact-image.config","lines":"4602-4605,4662,4692,4702,4709-4723,5407,6178"},
+    {"id":"exact_vmlinux_ikconfig","path":"fx3_device_analysis/parallel-opencode-glm-dwc3-20261129/evidence/exact-vmlinux-ikconfig.txt","lines":"4602-4605,4662,4692,4702,4709,4721,5407,6178"},
+    {"id":"dwc3_kconfig_mode","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/Kconfig","lines":"24-50"},
+    {"id":"dwc3_parent_sysdev","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/core.c","lines":"1392-1403,401-421"},
+    {"id":"qcom_smmu_domain_selection","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu-qcom.c","lines":"2809-2830"},
+    {"id":"iommu_group_sysfs_abi","path":"oneplus11_a16/kernel_platform/msm-kernel/Documentation/ABI/testing/sysfs-kernel-iommu_groups","lines":"33-59"},
+    {"id":"iommu_group_type_implementation","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/iommu.c","lines":"587-624"},
+    {"id":"d0_runtime","path":"fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d0-20261129/d0-runtime-20261129.md","lines":"8-17,21-27,42-46"},
+    {"id":"d0_candidate_marker","path":"fx3_device_analysis/msm-dwc3-consumer-stage-d0-20261129/candidate/init_kexecfull.c","lines":"1405"},
+    {"id":"prior_provider_matrix","path":"fx3_device_analysis/msm-dwc3-consumer-stage-design-20261129/design.md","lines":"65-77,81-97,152-170"},
+    {"id":"gadget_exit","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/gadget.c","lines":"4624-4637"},
+    {"id":"drivers_without_shutdown","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c","lines":"7342-7350"},
+    {"id":"dwc3_core_driver_without_shutdown","path":"oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/core.c","lines":"2150-2159"},
+    {"id":"progress_d0_status","path":"fx3_device_analysis/PROGRESS.md","lines":"5168-5170"}
+  ],
+  "d3_non_goals": [
+    "No forced peripheral role or synthetic ID/VBUS/extcon/role-switch event.",
+    "No PHY/GDSC/clock/reset/IOMMU/UDC soft_connect writes or MMIO dump.",
+    "No IOMMU bypass or identity domain.",
+    "No host enumeration and no USB endpoint/control data transfer.",
+    "No assumption that kexec has unregistered the UDC."
+  ]
+}

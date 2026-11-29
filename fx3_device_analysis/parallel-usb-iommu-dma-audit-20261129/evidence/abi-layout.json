@@ -1,0 +1,115 @@
+{
+  "scope": "structural ABI comparison, exact frozen common/vmlinux (sha256 8d05d746...) vs out/kona-thinlto/dist vendor modules; method: pahole/DWARF extraction (evidence/pahole-raw-sample.txt), all offsets bytes",
+  "status": "PARTIAL-PASS: function-pointer tables and core IOMMU structs byte-identical; full struct device / dev_archdata / of_phandle_args / iommu_group extraction incomplete (pahole multi-pass timed out at 493MB vmlinux; custom BTF parser failed on this toolchain's BTF variant). CRC/vermagic/import closure reused from module-import-audit.json but not treated as structural proof.",
+  "kernel_config": {
+    "core_vmlinux_ikconfig": {
+      "CONFIG_OF_IOMMU": "y",
+      "CONFIG_IOMMU_DMA": "y",
+      "CONFIG_IOMMU_IO_PGTABLE": "y",
+      "CONFIG_IOMMU_IO_PGTABLE_LPAE": "y",
+      "CONFIG_IOMMU_IO_PGTABLE_ARMV7S": "y",
+      "CONFIG_ARM_SMMU": "not set",
+      "CONFIG_ARM_SMMU_V3": "not set",
+      "CONFIG_DYNAMIC_DEBUG": "not set",
+      "CONFIG_DYNAMIC_DEBUG_CORE": "y",
+      "note": "no CONFIG_IOMMU_IO_PGTABLE_FAST in core; FAST pgtable lives inside qcom_iommu_util module itself so no core split issue"
+    },
+    "vendor_module_config": {
+      "CONFIG_ARM_SMMU": "m",
+      "CONFIG_ARM_SMMU_QCOM": "m",
+      "CONFIG_ARM_SMMU_DISABLE_BYPASS_BY_DEFAULT": "y",
+      "CONFIG_ARM_SMMU_SELFTEST": "not set",
+      "CONFIG_ARM_SMMU_TESTBUS": "not set",
+      "CONFIG_ARM_SMMU_CAPTUREBUS_DEBUGFS": "not set",
+      "CONFIG_QTI_IOMMU_SUPPORT": "m",
+      "CONFIG_QCOM_IOMMU_UTIL": "m",
+      "CONFIG_QCOM_IOMMU_DEBUG": "m",
+      "CONFIG_QCOM_LAZY_MAPPING": "m",
+      "CONFIG_IOMMU_IO_PGTABLE_FAST": "y",
+      "CONFIG_DYNAMIC_DEBUG": "not set"
+    }
+  },
+  "layout_evidence": {
+    "iommu_ops": {
+      "size": "not captured in truncated sample; offsets identical through def_domain_type",
+      "members": {
+        "probe_device": 112,
+        "release_device": 120,
+        "probe_finalize": 128,
+        "of_xlate": 184,
+        "def_domain_type": 312
+      },
+      "match": true
+    },
+    "iommu_domain": {
+      "size": 72,
+      "members": {
+        "type": 0,
+        "ops": 8,
+        "pgsize_bitmap": 16,
+        "iova_cookie": 64
+      },
+      "match": true
+    },
+    "iommu_fwspec": {
+      "size": 24,
+      "members": {
+        "ops": 0,
+        "iommu_fwnode": 8,
+        "flags": 16,
+        "num_ids": 20,
+        "ids": 24
+      },
+      "match": true
+    },
+    "iommu_device": {
+      "size": 40,
+      "members": {
+        "list": 0,
+        "ops": 16,
+        "fwnode": 24,
+        "dev": 32
+      },
+      "match": true
+    },
+    "dma_map_ops": {
+      "size": 216,
+      "members": {
+        "alloc": 0,
+        "map_page": 64,
+        "map_sg": 80,
+        "get_merge_boundary": 176,
+        "android_kabi_reserved1": 184,
+        "android_kabi_reserved4": 208
+      },
+      "match": true,
+      "note": "Android KABI padding present in both - vendor module and GKI core agree"
+    },
+    "device_partial": {
+      "members": {
+        "dma_ops": 664
+      },
+      "match": true,
+      "status": "extraction truncated before end of struct; archdata/of_node offsets not captured"
+    }
+  },
+  "import_closure_reused": "arm_smmu.ko 162 imports satisfied by kernel-first symvers + qcom_iommu_util + iommu-logger + qcom-scm; qcom_iommu_util needs hyp_assign_phys from secure_buffer; iommu-logger kernel-first (parallel-opencode-glm-dwc3-20261129/evidence/module-import-audit.json)",
+  "modinfo": {
+    "arm_smmu.ko": {
+      "depends": "qcom-scm,qcom_iommu_util,iommu-logger",
+      "vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64"
+    },
+    "qcom_iommu_util.ko": {
+      "depends": "secure_buffer"
+    },
+    "iommu-logger.ko": {
+      "depends": ""
+    }
+  },
+  "exact_gaps": [
+    "struct device full tail (of_node/fwnode/archdata offsets) not extracted - LOW risk because module accesses these only through core inline accessors compiled per-module, but formally unverified",
+    "dev_archdata / of_phandle_args / iommu_group / io_pgtable_cfg layouts not compared",
+    "iommu_ops tail past def_domain_type (owner/pgsize_bitmap) truncated from sample - but def_domain_type at 312 is the last callback vendor arm_smmu_ops sets before pgsize_bitmap/owner in both copies compiled from same headers",
+    "CONFIG_MSM_TZ_SMMU absent from both configs: msm_dev_to_device_id resolves to inline stub returning -EINVAL; secure-vmid/restore-sec-config SCM paths only activate for qcom,enable-static-cb domains (absent in DT) so this is dormant, not a blocker"
+  ]
+}

@@ -1,0 +1,426 @@
+{
+  "meta": {
+    "date": "2026-11-29",
+    "scope": "offline static audit of vendor qcom_scm.ko probe and shutdown on the frozen 5.15.197 Image; no device/build/load",
+    "kernel": {
+      "image_sha256": "0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d",
+      "vmlinux_sha256": "8d05d7468729dbc47466405bed77e94f088495c97ecfc6a5ef17e21c749dfe0",
+      "module_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64"
+    },
+    "evidence_levels": {
+      "R": "existing device capture / accepted runtime evidence",
+      "S": "static source/config/binary/build artifact",
+      "I": "conditional inference from S",
+      "U": "unobserved; must be answered by the next bounded experiment"
+    },
+    "never_claim": "no new device result is claimed in this file"
+  },
+
+  "critical_findings": [
+    {
+      "id": "CF1",
+      "level": "S/I",
+      "text": "The generic /firmware/qcom_scm node binds the vendor driver, but probe performs at least one pre-__scm firmware query (BOOT/SET_DLOAD_MODE availability) because POWER_RESET_MSM=m makes is_dload_enabled() true and the node has no qcom,dload-mode. This is a sleeping call path with EBUSY retries, WAITQ wait, and a legacy is_complete unbounded loop."
+    },
+    {
+      "id": "CF2",
+      "level": "S",
+      "text": "kernel_kexec() calls kernel_restart_prepare() which calls device_shutdown(); platform_shutdown() then calls the bound qcom_scm driver .shutdown. CONFIG_KEXEC_JUMP is not set, so the preserve_context branch cannot skip it. If the SCM device binds, qcom_scm_shutdown() executes on the current kexec path; if the node is dropped or probe fails, it does not."
+    },
+    {
+      "id": "CF3",
+      "level": "S",
+      "text": "qcom_scm_shutdown() unconditionally calls qcom_scm_disable_sdi() and qcom_scm_halt_spmi_pmic_arbiter(); the dload write is skipped because download_mode=0. Stock 4.19 only calls halt at real restart/poweroff, gated by call availability, immediately before PS_HOLD is lowered. kexec does not lower PS_HOLD or reset the SoC."
+    },
+    {
+      "id": "CF4",
+      "level": "S",
+      "text": "The frozen 5.15 Image uses an embedded stock boot FDT for of_kexec (drivers/of/kexec.c:281-313). The reader does not inherit the added /firmware/qcom_scm node; its stock qcom_scm stays unbound."
+    },
+    {
+      "id": "CF5",
+      "level": "S",
+      "text": "The exact Image has PANIC_ON_OOPS=y and PANIC_TIMEOUT=-1; the 5.15 cmdline has reboot=panic_warm. The current init writes /proc/sys/kernel/panic_on_oops=0 at init_kexecfull.c:511, after qcom-scm.ko load at :509. The qcom_scm probe is therefore covered by panic_on_oops=1; after :511 only PID1-fatal oops or explicit panic still panics, while the pdc clone-child oops is isolated. A panic immediately emergency_restarts with REBOOT_WARM; if SCM is bound, qcom_scm_do_restart (prio 130) calls OEM_POWER_REBOOT before PSCI (prio 129). The panic path does not run device_shutdown, so it does not call the shutdown halt."
+    },
+    {
+      "id": "CF6",
+      "level": "S/I",
+      "text": "A pure probe hang is not auto-recovered by panic_on_oops. PID 1 holds device_lock; a normal reboot() can block in device_shutdown at wait_for_device_probe()/device_lock. A hang watchdog should use /proc/sysrq-trigger 'b' (emergency_restart bypasses device_shutdown)."
+    }
+  ],
+
+  "probe": {
+    "source": "msm-kernel/drivers/firmware/qcom_scm.c (sha256 edcb2ae8375aed9ff954ac98fbf810990e9969bbf0101efa33e61e4c618f52f9)",
+    "scm_assignment": {
+      "line": 3147,
+      "text": "__scm = scm; __scm->dev = &pdev->dev;"
+    },
+    "before_scm_assignment": [
+      {
+        "order": 1,
+        "call": "__get_convention() ARM64 probe (triggered by dload availability query)",
+        "condition": "qcom_scm_convention == SMC_CONVENTION_UNKNOWN",
+        "svc": "QCOM_SCM_SVC_INFO=0x06",
+        "cmd": "QCOM_SCM_INFO_IS_CALL_AVAIL=0x01",
+        "fnid_smc": "0x0601",
+        "fnid_legacy": null,
+        "owner": "ARM_SMCCC_OWNER_SIP=2",
+        "call_type": "atomic (QCOM_SCM_CALL_ATOMIC=1 -> FAST SMC64)",
+        "timeout_retry": "arm_smccc_smc_quirk; do/while res->a0 == QCOM_SCM_INTERRUPTED(1) is unbounded; no Linux timeout",
+        "return_handling": "ARM64 only if !ret && res.result[0]==1; else try ARM32; else LEGACY",
+        "source": "qcom_scm.c:139-204; qcom_scm-smc.c:34-57,202-296"
+      },
+      {
+        "order": 2,
+        "call": "__get_convention() ARM32 probe",
+        "condition": "ARM64 probe did not return result[0]==1",
+        "svc": "QCOM_SCM_SVC_INFO=0x06",
+        "cmd": "QCOM_SCM_INFO_IS_CALL_AVAIL=0x01",
+        "fnid_smc": "0x0601",
+        "fnid_legacy": null,
+        "owner": "SIP=2",
+        "call_type": "atomic FAST SMC32",
+        "timeout_retry": "same INTERRUPTED unbounded loop",
+        "return_handling": "ARM32 only if result[0]==1; else LEGACY",
+        "source": "qcom_scm.c:187-193"
+      },
+      {
+        "order": 3,
+        "call": "__qcom_scm_is_call_available(QCOM_SCM_SVC_BOOT, QCOM_SCM_BOOT_SET_DLOAD_MODE)",
+        "condition": "is_dload_enabled() true AND find_dload_address() returns 0 AND dload_mode_addr==0",
+        "is_dload_enabled": "IS_ENABLED(CONFIG_POWER_RESET_QCOM_DOWNLOAD_MODE) || IS_ENABLED(CONFIG_POWER_RESET_MSM) || download_mode; POWER_RESET_MSM=m makes this true",
+        "svc": "QCOM_SCM_SVC_BOOT=0x01",
+        "cmd": "QCOM_SCM_BOOT_SET_DLOAD_MODE=0x10",
+        "fnid_smc": "0x0110",
+        "fnid_legacy": "0x410",
+        "owner": "SIP=2",
+        "call_type": "NORMAL (sleepable) for SMC conventions; LEGACY uses scm_legacy_call",
+        "timeout_retry": {
+          "smc": "mutex qcom_scm_lock; QCOM_SCM_V2_EBUSY(-12) retried QCOM_SCM_EBUSY_MAX_RETRY=20 x msleep(30) (~600ms cap); QCOM_SCM_WAITQ_SLEEP(2) waits for completion; INTERRUPTED loop unbounded",
+          "legacy": "scm_legacy_call: do { dma_sync_single_for_cpu(...); } while (!rsp->is_complete); unbounded",
+          "firmware": "no Linux timeout around the SMC instruction itself"
+        },
+        "return_handling": "returns bool: ret ? false : !!res.result[0]; only stored in scm->legacy_dload_method; failure does not fail probe",
+        "null_risk": "dev_get_drvdata(&pdev->dev) is NULL here because platform_set_drvdata() is at line 3145 (after this call); if firmware returns QCOM_SCM_WAITQ_SLEEP/WAKE, qcom_scm_lookup_wq(NULL,...) dereferences scm->waitq -> NULL/oops",
+        "source": "qcom_scm.c:285-314,3055-3086; qcom_scm-smc.c:118-171,173-200; qcom_scm-legacy.c:121-192"
+      }
+    ],
+    "after_scm_assignment": [
+      {
+        "call": "__qcom_scm_init() -> scm_qcpe_hab_open()",
+        "firmware_call": false,
+        "reason": "CONFIG_QCOM_SCM_HAB not set in the vendor build; inline stub returns -EOPNOTSUPP; hab_calling_convention stays false; no habmm imports in qcom-scm.ko",
+        "source": "qcom_scm.c:3169; qcom_scm-smc.c:298-312; qcom_scm_hab.h:15-30"
+      },
+      {
+        "call": "__get_convention()",
+        "firmware_call": false,
+        "reason": "convention was already set by the pre-__scm dload query; function returns cached value",
+        "source": "qcom_scm.c:156-157,3170"
+      },
+      {
+        "call": "register_restart_handler(&scm->restart_nb)",
+        "firmware_call": false,
+        "note": "priority 130; only acts on REBOOT_WARM or custom reset type",
+        "source": "qcom_scm.c:3172-3174; 2889-2903"
+      },
+      {
+        "call": "qcom_scm_set_download_mode(QCOM_DOWNLOAD_FULLDUMP,0)",
+        "firmware_call": false,
+        "condition": "download_mode true",
+        "actual": "download_mode=0 in this build, skipped",
+        "source": "qcom_scm.c:3181-3182"
+      }
+    ],
+    "readiness_conditions": [
+      "probe reaches line 3147 and returns 0",
+      "qcom,dload-mode absent and dload availability query returns (or is skipped only if is_dload_enabled false, which is not this config)",
+      "devm_clk_get core/iface/bus returns -ENOENT and is converted to NULL because match data is 0",
+      "devm_reset_controller_register succeeds",
+      "clk_set_rate(NULL, INT_MAX) returns 0",
+      "dma_set_mask_and_coherent(64) succeeds (direct DMA dma_supported returns 1 for mask >= 32-bit)",
+      "driver bind gate: /sys/bus/platform/devices/<dynamic>/driver points to qcom_scm",
+      "module load rc=0 is NOT a readiness gate"
+    ],
+    "conditional_failure_points": [
+      "probe hang in dload availability SMC (EL3 never returns) -> no __scm; normal reboot may deadlock on device_lock",
+      "WAITQ during the pre-__scm dload query with drvdata NULL -> NULL/oops",
+      "LEGACY convention -> scm_legacy_call is_complete unbounded spin",
+      "dma_set_mask_and_coherent failure -> probe -EIO, no dev_err, __scm stays NULL",
+      "reset controller registration failure -> probe error, no dev_err, __scm stays NULL"
+    ]
+  },
+
+  "shutdown": {
+    "source": "msm-kernel/drivers/firmware/qcom_scm.c:3187-3195,3234",
+    "calls": [
+      {
+        "call": "idr_destroy(&__scm->waitq.idr)",
+        "firmware": false,
+        "note": "__scm is non-NULL because the device is bound"
+      },
+      {
+        "call": "qcom_scm_disable_sdi()",
+        "firmware": true,
+        "condition": "unconditional on bound qcom_scm",
+        "svc": "QCOM_SCM_SVC_BOOT=0x01",
+        "cmd": "QCOM_SCM_BOOT_WDOG_DEBUG_PART=0x09",
+        "fnid_smc": "0x0109",
+        "fnid_legacy": "0x409",
+        "owner": "SIP=2",
+        "call_type": "atomic",
+        "timeout_retry": "SMC conventions: single SMC except INTERRUPTED unbounded loop, no EBUSY retry in atomic path; LEGACY: single scm_legacy_call_atomic SMC, no loop",
+        "return_handling": "pr_err('Failed to disable secure wdog debug') on ret; silent success",
+        "source": "qcom_scm.c:467-483"
+      },
+      {
+        "call": "qcom_scm_halt_spmi_pmic_arbiter()",
+        "firmware": true,
+        "condition": "unconditional on bound qcom_scm",
+        "svc": "QCOM_SCM_SVC_PWR=0x09",
+        "cmd": "QCOM_SCM_PWR_IO_DISABLE_PMIC_ARBITER=0x01",
+        "fnid_smc": "0x0901",
+        "fnid_legacy": "0x2401",
+        "owner": "SIP=2",
+        "call_type": "atomic",
+        "timeout_retry": "SMC conventions: single SMC except INTERRUPTED unbounded loop; LEGACY: single scm_legacy_call_atomic SMC, no loop",
+        "return_handling": "pr_debug on ret (effectively invisible); silent success",
+        "source": "qcom_scm.c:965-980"
+      },
+      {
+        "call": "qcom_scm_set_download_mode(QCOM_DOWNLOAD_NODUMP,0)",
+        "firmware": true,
+        "condition": "download_mode true; false in this build -> skipped",
+        "svc": "QCOM_SCM_SVC_BOOT/SET_DLOAD_MODE=0x10 or qcom_scm_io_writel(dload_addr)",
+        "return_handling": "dev_err on ret",
+        "source": "qcom_scm.c:533-550,3193-3194"
+      }
+    ]
+  },
+
+  "branch_paths": {
+    "kexec": {
+      "entry": "sys_reboot(LINUX_REBOOT_CMD_KEXEC)",
+      "path": [
+        "kernel/reboot.c:385-387 -> kernel_kexec()",
+        "kernel/kexec_core.c:1171-1172: kexec_in_progress=true; kernel_restart_prepare(\"kexec reboot\")",
+        "kernel/reboot.c:77-83: kernel_restart_prepare -> device_shutdown()",
+        "drivers/base/core.c:4523-4578: device_shutdown walks devices in reverse and calls bus->shutdown",
+        "drivers/base/platform.c:1419-1430,1461: platform_shutdown -> platform_driver->shutdown",
+        "qcom_scm.c:3187-3195: qcom_scm_shutdown -> disable_sdi + halt_spmi"
+      ],
+      "calls_device_shutdown": true,
+      "requires_scm_bind": true,
+      "calls_qcom_scm_shutdown": true,
+      "calls_qcom_scm_do_restart": false,
+      "soc_reset": false,
+      "ps_hold_lowered": false,
+      "source_notes": "CONFIG_KEXEC_JUMP is not set in the exact IKCONFIG; kexec_file_load has no preserve_context flag"
+    },
+    "normal_restart": {
+      "entry": "sys_reboot(LINUX_REBOOT_CMD_RESTART)",
+      "path": [
+        "kernel/reboot.c:250-261 -> kernel_restart -> kernel_restart_prepare -> device_shutdown",
+        "kernel/reboot.c:260 -> machine_restart",
+        "arch/arm64/kernel/process.c:128-142 -> do_kernel_restart",
+        "kernel/reboot.c:219-222: atomic_notifier_call_chain(restart_handler_list, reboot_mode=REBOOT_COLD=0)",
+        "qcom_scm.c:2889-2903: qcom_scm_do_restart no-op for COLD and QCOM_SCM_RST_NONE",
+        "drivers/firmware/psci/psci.c:311-332: psci_sys_reset (prio 129) -> SYSTEM_RESET"
+      ],
+      "calls_device_shutdown": true,
+      "requires_scm_bind": true,
+      "calls_qcom_scm_shutdown": true,
+      "calls_qcom_scm_do_restart": true,
+      "do_restart_effective": false,
+      "soc_reset": true,
+      "ps_hold_lowered": "via PSCI/PMIC reset path, not by msm-poweroff in the minimal init"
+    },
+    "panic_oops": {
+      "entry": "panic() after oops or explicit panic",
+      "path": [
+        "kernel/panic.c:402-410: panic_timeout=-1 != 0; panic_reboot_mode=WARM overrides reboot_mode; emergency_restart()",
+        "kernel/reboot.c:69-74 -> machine_emergency_restart",
+        "include/asm-generic/emergency-restart.h:5-8 -> machine_restart(NULL)",
+        "arch/arm64/kernel/process.c:128-142 -> do_kernel_restart",
+        "qcom_scm.c:2889-2903: if SCM bound and reboot_mode==WARM -> qcom_scm_reboot (OEM_POWER_REBOOT)",
+        "psci_sys_reset (prio 129) -> SYSTEM_RESET2 warm if supported"
+      ],
+      "calls_device_shutdown": false,
+      "calls_qcom_scm_shutdown": false,
+      "calls_qcom_scm_do_restart": true,
+      "condition": "explicit panic or PID1-fatal oops (not a post-:511 non-init child oops); SCM bound and reboot_mode==REBOOT_WARM (from reboot=panic_warm and panic_timeout=-1)",
+      "soc_reset": true
+    }
+  },
+
+  "conditional_callers": [
+    {
+      "driver": "qcom-pdc",
+      "scm_calls": ["qcom_scm_io_readl", "qcom_scm_io_writel"],
+      "condition": "DT property qcom,scm-spi-cfg present (spi_cfg->scm_io)",
+      "effective_dt": "absent",
+      "conclusion": "does not take SCM path",
+      "source": "msm-kernel/drivers/irqchip/qcom-pdc.c:114-138,584-602; effective dts PDC node lines 3674-3682"
+    },
+    {
+      "driver": "pinctrl-msm",
+      "scm_calls": ["qcom_scm_io_readl", "qcom_scm_io_writel"],
+      "condition": "pctrl->intr_target_use_scm == of_device_is_compatible(...,'qcom,ipq8064-pinctrl')",
+      "effective_dt": "kona TLMM compatible qcom,kona-pinctrl",
+      "conclusion": "does not take SCM path",
+      "source": "msm-kernel/drivers/pinctrl/qcom/pinctrl-msm.c:1291-1307,2082-2084"
+    },
+    {
+      "driver": "phy-msm-snps-hs",
+      "scm_calls": ["qcom_scm_io_writel"],
+      "condition": "usb_phy_init host mode and EUD_EN2 set; or suspend re_enable_eud",
+      "effective_dt": "HS PHY bound; no DWC3/UDC in SCM-only stage; probe only reads eud_enable_reg",
+      "conclusion": "no new SCM call in SCM-only stage",
+      "source": "msm-kernel/drivers/usb/phy/phy-msm-snps-hs.c:442-469,600-626,1019-1020"
+    },
+    {
+      "driver": "secure_buffer",
+      "scm_calls": ["qcom_scm_assign_mem_regions"],
+      "condition": "consumer calls secure_buffer APIs",
+      "effective_dt": "baseline has no consumer active",
+      "conclusion": "no new SCM call in SCM-only stage",
+      "source": "msm-kernel/drivers/soc/qcom/secure_buffer.c"
+    }
+  ],
+
+  "reader_fdt": {
+    "mechanism": "frozen 5.15 Image patches of_kexec_alloc_and_setup_fdt() to use an embedded stock boot FDT unconditionally",
+    "source": "common/drivers/of/kexec.c:281-313",
+    "base_fdt": "fx3_stock_fdt (embedded /home/bruce/kernel_build/fx3_device_analysis/exp-boot1/out/stock-boot-fdt.dtb)",
+    "scm_node_inherited": false,
+    "stock_reader_qcom_scm_bound": false,
+    "stock_old_scm_library": "may still initialize as on stock; it has no device .shutdown and is not the vendor qcom_scm platform driver",
+    "evidence": "existing audit counted qcom,scm occurrences = 0 in effective/stock boot DTBs; the embedded FDT is the stock live FDT per PROGRESS 3742/3891",
+    "caveat": "the 1.11 MB embedded blob itself was not re-scanned in this offline pass due to binary tool limits"
+  },
+
+  "config_evidence": {
+    "exact_vmlinux_ikconfig": {
+      "source": "parallel-opencode-glm-dwc3-20261129/evidence/exact-vmlinux-ikconfig.txt",
+      "KEXEC": "y",
+      "KEXEC_FILE": "y",
+      "KEXEC_JUMP": "not set",
+      "PANIC_ON_OOPS": "y",
+      "PANIC_TIMEOUT": "-1",
+      "MAGIC_SYSRQ": "y",
+      "PSTORE_RAM": "y",
+      "POWER_RESET_MSM": "not set in GKI core config (vendor module config is separate)",
+      "QCOM_SCM": "absent in GKI core config (vendor module)"
+    },
+    "vendor_auto_conf": {
+      "source": "reserve5-writer-offline/build/msm-kernel-output/include/config/auto.conf",
+      "POWER_RESET_MSM": "m",
+      "QCOM_SCM": "m",
+      "QCOM_SCM_HAB": "absent",
+      "QCOM_SCM_DOWNLOAD_MODE_DEFAULT": "absent",
+      "note": "saved vendor build config from the same 5.15.197 tree/build family; dist-kernel.config is a GKI-side config that lacks KEXEC/QCOM_SCM and must not be used for the final Image"
+    },
+    "module_elf": {
+      "qcom-scm.ko": {
+        "sha256": "7a6588626482ed11dd8475074febecec3fe304437d3cd26d0bc83f04494d34b1",
+        "imports": 81,
+        "kernel_imports": 81,
+        "peer_imports": 0,
+        "habmm_imports": "none observed in the existing import audit; CONFIG_QCOM_SCM_HAB absent",
+        "peer_symvers_exports": {
+          "qcom_scm_disable_sdi": "0x34a9f581",
+          "qcom_scm_halt_spmi_pmic_arbiter": "0x117f115a",
+          "qcom_scm_io_readl": "0x4e2e74c1",
+          "qcom_scm_io_writel": "0x1de67f9b",
+          "provider": "drivers/firmware/qcom-scm (exact dist out/kona-thinlto/msm-kernel/Module.symvers)"
+        },
+        "note": "direct readelf/objdump was not available in this offline session; the import/CRC audit plus the exact peer Module.symvers exports are the build-artifact evidence. The exports prove the dist qcom-scm.ko is the vendor variant with disable_sdi/halt."
+      },
+      "msm-poweroff.ko": {
+        "exists_in_dist": true,
+        "implication": "CONFIG_POWER_RESET_MSM=m is the actual module build; is_dload_enabled() is compile-time true in qcom_scm.c"
+      }
+    }
+  },
+
+  "stock_4_19": {
+    "kernel_release": "4.19.325-perf+ #155",
+    "source_tree": "android_kernel_oneplus_sm8250 (closest available 4.19.157 for some files)",
+    "active_scm_provider": "drivers/soc/qcom/scm.c old library (early_initcall; no platform device/.shutdown); stock/effective DT has no qcom,scm node",
+    "qcom_scm_shutdown": "platform-driver variant would only qcom_scm_set_download_mode(false); no disable_sdi/halt (qcom_scm.c:586-590); it is not bound in the stock boot under test",
+    "msm_poweroff": {
+      "scm_disable_sdi": "same BOOT/WDOG_DEBUG_PART, atomic; called at probe when !download_mode and at restart/poweroff",
+      "halt_spmi": "same PWR/IO_DISABLE_PMIC_ARBITER; only if scm_pmic_arbiter_disable_supported; only in do_msm_restart/do_msm_poweroff before deassert_ps_hold",
+      "source": "msm-poweroff.c:492-532,534-583,727-760,804-812"
+    },
+    "runtime_logs": {
+      "scm_conduit_works": [
+        "scm_call failed: func id 0x42001907, ret: -1 (mem protection single-point failure)",
+        "scm_call failed: func id 0x7200010b, ret: -1 (QUERY_ENCR_LOG_FEATURE -95)"
+      ],
+      "spmi": "spmi spmi-0: PMIC arbiter version v5 (0x50010000)",
+      "power_on": "Power-off reason: Triggered from PS_HOLD (PS_HOLD/MSM Controlled Shutdown)",
+      "source": "exp-boot1/device-logs/usbfix-usbpd-pdphy-iio-live-reviewed-20261129/proc-boot_dmesg-pre.raw:1018-1020,1130,1255"
+    },
+    "limits": "stock logs prove the SMC conduit and SPMI work, not the specific (BOOT,SET_DLOAD_MODE) query result or that halt survives kexec; stock only calls halt immediately before a real reset"
+  },
+
+  "observability": {
+    "dump_timing": "5.15 kmsg/ramoops dump is written by init before reboot(); qcom_scm_shutdown runs inside reboot after the dump",
+    "shutdown_logs_captured": false,
+    "reader_logs_in_capture": false,
+    "available_signals": [
+      "SCM bind symlink and probe kmsg (before dump)",
+      "reader 22d9:2767 enumeration",
+      "4 MiB DBGC capture validity",
+      "stock restore boot_completed=1 and post stock dmesg SPMI 10/10"
+    ],
+    "not_directly_observable": [
+      "reader's own SPMI/PMIC state",
+      "disable_sdi/halt return values",
+      "whether halt persists in the reader"
+    ]
+  },
+
+  "unknowns": [
+    "live DT retains /firmware/qcom_scm after DTBO/fixup",
+    "actual bind and dynamic device name",
+    "actual convention (expected SMC ARM64, unobserved)",
+    "dload availability query return/support (not logged)",
+    "disable_sdi/halt return values (logs after dump)",
+    "halt persistence across kexec and effect on reader SPMI/PMIC/USB",
+    "reader early dmesg",
+    "bootloader-appended panic= (affects panic path)",
+    "post-init panic_on_oops=0 oops ownership (PID1 vs clone child) and device_lock residue",
+    "late deferred probe bind after the early bind gate (pre-kexec recheck required)"
+  ],
+
+  "next_experiment": {
+    "stage": "S0 SCM-readiness-only",
+    "delta": "base DTB adds /firmware/qcom_scm { compatible='qcom,scm'; }; init adds SCM gates/markers + SysRq-b hang watchdog; modules stay 29; no eud.ko",
+    "why": "one run answers both readiness and whether the unmodified vendor shutdown (halt) is compatible with the 5.15 kexec -> 4.19 reader -> stock restore chain",
+    "pass": [
+      "pre-kexec recheck: dynamic SCM device bound to qcom_scm (early NOT_BOUND is not sufficient if a deferred probe bound later)",
+      "5.15 capture valid",
+      "reader 22d9:2767 enumerates and capture reads",
+      "stock restored with boot_completed=1 and SPMI 10/10"
+    ],
+    "on_fail": "write STOP, no retry; treat reader/FFS failure as the first behavioral evidence of a halt/kexec incompatibility; only then design the guarded-halt module",
+    "eud_followup": "E1 EUD-only only after S0 pass; keep same SCM node; do not write enable; do not add TCSR property; do not load dwc3/ssphy/pdphy",
+    "guarded_variant": {
+      "stage": "S0b (optional, not the first choice)",
+      "requires_rebuild": true,
+      "module_params": ["skip_dload_query=1", "skip_spmi_halt=1"],
+      "effect": "removes the pre-__scm NORMAL dload availability query and the kexec halt; keeps disable_sdi; convention probe runs after __scm as atomic SMC",
+      "tradeoff": "no longer tests the unmodified vendor shutdown; requires private module build + ABI/CRC audit"
+    }
+  },
+
+  "blockers_if_no_safe_minimal": [
+    "pre-__scm dload availability query cannot be disabled by DT without fabricating a qcom,dload-mode TCSR address (forbidden)",
+    "shutdown halt cannot be disabled by DT; suppress_bind_attrs prevents sysfs unbind; module refs prevent rmmod; kexec_in_progress is not exported",
+    "pure probe hang is not caught by panic_on_oops; normal reboot may deadlock in device_shutdown at wait_for_device_probe()/device_lock; SysRq-b is the design mitigation but depends on EL3/SysRq availability",
+    "reader SPMI state is not directly observable; shutdown logs are lost after the pre-kexec dump",
+    "if the reader hangs before its init/watchdog, automatic stock recovery is not guaranteed; a manual reset may be required"
+  ]
+}

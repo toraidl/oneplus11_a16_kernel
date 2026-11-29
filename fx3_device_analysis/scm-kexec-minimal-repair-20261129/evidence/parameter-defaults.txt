@@ -1,0 +1,106 @@
+# diagnostic parameter defaults and conflict enforcement
+    32	
+    33	#include "qcom_scm.h"
+    34	#include "qtee_shmbridge_internal.h"
+    35	
+    36	static bool download_mode = IS_ENABLED(CONFIG_QCOM_SCM_DOWNLOAD_MODE_DEFAULT);
+    37	module_param(download_mode, bool, 0);
+    38	
+    39	static bool diag_skip_dload_query;
+    40	module_param(diag_skip_dload_query, bool, 0444);
+    41	MODULE_PARM_DESC(diag_skip_dload_query,
+    42			 "Diagnostic: skip the pre-probe dload availability SCM query");
+    43	
+    44	static bool diag_skip_kexec_poweroff_actions;
+    45	module_param(diag_skip_kexec_poweroff_actions, bool, 0444);
+    46	MODULE_PARM_DESC(diag_skip_kexec_poweroff_actions,
+    47			 "Diagnostic: skip SDI and SPMI halt only for kexec shutdown");
+    48	
+    49	static unsigned int pas_shutdown_retry_interval = 100;
+    50	module_param(pas_shutdown_retry_interval, uint, 0644);
+    51	static unsigned int pas_shutdown_retry_max = 50;
+    52	module_param(pas_shutdown_retry_max, uint, 0644);
+    53	
+    54	#define SCM_HAS_CORE_CLK	BIT(0)
+    55	#define SCM_HAS_IFACE_CLK	BIT(1)
+
+  3110		unsigned long clks;
+  3111		int irq, ret;
+  3112	
+  3113		scm = devm_kzalloc(&pdev->dev, sizeof(*scm), GFP_KERNEL);
+  3114		if (!scm)
+  3115			return -ENOMEM;
+  3116	
+  3117		scm->dev = &pdev->dev;
+  3118		spin_lock_init(&scm->waitq.idr_lock);
+  3119		idr_init(&scm->waitq.idr);
+  3120		INIT_WORK(&scm->waitq.scm_irq_work, scm_irq_work);
+  3121		platform_set_drvdata(pdev, scm);
+  3122	
+  3123		if (diag_skip_dload_query && download_mode) {
+  3124			dev_err(&pdev->dev,
+  3125				"diag_skip_dload_query conflicts with download_mode\n");
+  3126			ret = -EINVAL;
+  3127			goto err_clear_drvdata;
+  3128		}
+  3129	
+  3130		/*
+  3131		 * For some target checking _qcom_scm_is_call_available on
+  3132		 * QCOM_SCM_BOOT_SET_DLOAD_MODE just hangs, so, to be on safer
+  3133		 * side, check only if the configs are enabled.
+  3134		 */
+  3135		if (is_dload_enabled()) {
+  3136			ret = qcom_scm_find_dload_address(&pdev->dev, &scm->dload_mode_addr);
+  3137			if (ret < 0)
+  3138				goto err_clear_drvdata;
+  3139	
+  3140			if (!scm->dload_mode_addr && !diag_skip_dload_query) {
+  3141				scm->legacy_dload_method = __qcom_scm_is_call_available(&pdev->dev,
+  3142						QCOM_SCM_SVC_BOOT, QCOM_SCM_BOOT_SET_DLOAD_MODE);
+  3143			}
+  3144		}
+  3145	
+  3146		clks = (unsigned long)of_device_get_match_data(&pdev->dev);
+  3147	
+  3148		scm->core_clk = devm_clk_get(&pdev->dev, "core");
+  3149		if (IS_ERR(scm->core_clk)) {
+  3150			ret = PTR_ERR(scm->core_clk);
+  3151			if (ret == -EPROBE_DEFER)
+  3152				goto err_clear_drvdata;
+  3153	
+  3154			if (clks & SCM_HAS_CORE_CLK) {
+  3155				dev_err(&pdev->dev, "failed to acquire core clk\n");
+  3156				goto err_clear_drvdata;
+  3157			}
+  3158	
+  3159			scm->core_clk = NULL;
+  3160		}
+
+  3345		ret = platform_driver_register(&qcom_scm_driver);
+  3346		if (ret)
+  3347			return ret;
+  3348	
+  3349		ret = qtee_shmbridge_driver_init();
+  3350		if (ret)
+  3351			platform_driver_unregister(&qcom_scm_driver);
+  3352	
+  3353		return ret;
+  3354	}
+  3355	#ifdef CONFIG_QCOM_SCM_HAB
+  3356	subsys_initcall(qcom_scm_init);
+  3357	#else
+  3358	core_initcall(qcom_scm_init);
+  3359	#endif
+  3360	
+  3361	#if IS_MODULE(CONFIG_QCOM_SCM)
+  3362	static void __exit qcom_scm_exit(void)
+  3363	{
+  3364		qtee_shmbridge_driver_exit();
+  3365		platform_driver_unregister(&qcom_scm_driver);
+  3366		__qcom_scm_qcpe_exit();
+  3367	}
+  3368	module_exit(qcom_scm_exit);
+  3369	#endif
+  3370	
+  3371	MODULE_DESCRIPTION("Qualcomm Technologies, Inc. SCM driver");
+  3372	MODULE_LICENSE("GPL v2");

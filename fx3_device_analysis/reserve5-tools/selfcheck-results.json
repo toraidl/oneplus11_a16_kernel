@@ -1,0 +1,25 @@
+{
+  "result": "PASS",
+  "checks": [
+    "stock snapshot bootcounts 1472..1479 and same-boot slot7 writer extent 142 blocks with one possible partial-block interval",
+    "stock slot7 timeout marker outside the writer upper bound is surfaced as stale-tail candidate",
+    "v30i pre/post exact byte comparison changes only slots 0,1; slots 2..7 are byte-identical",
+    "v30i post Finish! sidecar writer extent 138 blocks binds to bootcount 1481/slot1 with the expected partial-block interval",
+    "Stop record without Finish! is lower-bound-only; stale-tail attribution stays unknown through writer finalization",
+    "truncated image, reported /7 slot count, and physical/log-number mismatch fail closed with clear CLI errors"
+  ],
+  "negative_cases": [
+    {
+      "case": "truncated image",
+      "stderr": "reserve5_analyze: error: /tmp/reserve5-selfcheck-qe1z6tdp/truncated.raw: geometry rejected: file size is 1048576 bytes; target evidence expects 67108864 bytes (64 MiB)"
+    },
+    {
+      "case": "reported slot count mismatch",
+      "stderr": "reserve5_analyze: error: /tmp/reserve5-selfcheck-qe1z6tdp/wrong-slot-count.raw: target geometry/header validation failed; refusing to force slot layout:\n  - slot 0: header reports 7 slots; expected 8"
+    },
+    {
+      "case": "physical/log-number mismatch",
+      "stderr": "reserve5_analyze: error: /tmp/reserve5-selfcheck-qe1z6tdp/wrong-slot-number.raw: target geometry/header validation failed; refusing to force slot layout:\n  - slot 0: embedded log number is 1, not physical slot 0"
+    }
+  ]
+}

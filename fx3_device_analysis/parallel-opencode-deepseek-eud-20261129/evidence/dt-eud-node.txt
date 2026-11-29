@@ -1,0 +1,81 @@
+# EUD node and provider lines in the frozen effective tree
+# dts sha256: c03dc79fcb2356b460109006bef8e9154e8d6fba355ee875f1d15b081fcb5ce7
+# effective dtb sha256: f94f171a86a3b68c6e53cadc8179097d4795a6e2303dc786b0db4e0a78676a48
+# packed base dtb sha256: 0839955a245bb45e3210814833c818c230b1c372bea2daf37c0fccdd075b40db
+
+## /soc/qcom,msm-eud@ff0000  (lines 7570-7583)
+ 7570 		qcom,msm-eud@ff0000 {
+ 7571 			compatible = "qcom,msm-eud";
+ 7572 			interrupt-names = "eud_irq";
+ 7573 			interrupt-parent = <0x75>;
+ 7574 			interrupts = <0x0b 0x04>;
+ 7575 			reg = <0x88e0000 0x2000 0x88e2000 0x1000>;
+ 7576 			reg-names = "eud_base\0eud_mode_mgr2";
+ 7577 			qcom,secure-eud-en;
+ 7578 			qcom,eud-clock-vote-req;
+ 7579 			clocks = <0x16 0x2a>;
+ 7580 			clock-names = "eud_ahb2phy_clk";
+ 7581 			status = "ok";
+ 7582 			phandle = <0x3a2>;
+ 7583 		};
+
+## PDC interrupt provider  (lines 3674-3682)
+ 3674 		interrupt-controller@b220000 {
+ 3675 			compatible = "qcom,kona-pdc\0qcom,pdc";
+ 3676 			reg = <0xb220000 0x30000 0x17c000f0 0x60>;
+ 3677 			qcom,pdc-ranges = <0x00 0x1e0 0x5e 0x5e 0x261 0x1f 0x7d 0x3f 0x01 0x7e 0x2cc 0x0c>;
+ 3678 			#interrupt-cells = <0x02>;
+ 3679 			interrupt-parent = <0x01>;
+ 3680 			interrupt-controller;
+ 3681 			phandle = <0x75>;
+ 3682 		};
+
+## GCC clock/reset provider  (lines 3711-3723)
+ 3711 		qcom,gcc@100000 {
+ 3712 			clocks = <0x15 0x00 0x15 0x01 0x373>;
+ 3713 			clock-names = "bi_tcxo\0bi_tcxo_ao\0sleep_clk";
+ 3714 			compatible = "qcom,gcc-sm8250\0syscon";
+ 3715 			reg = <0x100000 0x1f0000>;
+ 3716 			reg-names = "cc_base";
+ 3717 			vdd_cx-supply = <0x66>;
+ 3718 			vdd_cx_ao-supply = <0x67>;
+ 3719 			vdd_mm-supply = <0x68>;
+ 3720 			#clock-cells = <0x01>;
+ 3721 			#reset-cells = <0x01>;
+ 3722 			phandle = <0x16>;
+ 3723 		};
+
+## ssusb@a600000 extcon consumer  (lines 17853-17854)
+17853 			phandle = <0x4ec>;
+17854 			extcon = <0x70a 0x3a2>;
+
+## hsphy@88e3000  (lines 17902-17905)
+17902 		hsphy@88e3000 {
+17903 			compatible = "qcom,usb-hsphy-snps-femto";
+17904 			reg = <0x88e3000 0x110 0x88e2000 0x04>;
+17905 			reg-names = "hsusb_phy_base\0eud_enable_reg";
+
+## "scm" string count in the frozen inputs
+/home/bruce/kernel_build/fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/candidate-effective-base-plus-stock-dtbo.dts bytes=2068660   scm_occurrences=0
+/home/bruce/kernel_build/fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/candidate-effective-base-plus-stock-dtbo.dtb bytes=1229299   scm_occurrences=0
+/home/bruce/kernel_build/fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/dtb-v3e.dtb bytes=571477    scm_occurrences=0
+/home/bruce/kernel_build/fx3_device_analysis/boot-unpack/dtb                                    bytes=1594993   scm_occurrences=0
+
+## /firmware child list in the effective dts
+	firmware {
+		phandle = <0x62f>;
+
+		android {
+			compatible = "android,firmware";
+
+			vbmeta {
+				compatible = "android,vbmeta";
+				parts = "vbmeta,boot,system,vendor,dtbo,recovery";
+			};
+
+			fstab {
+				compatible = "android,fstab";
+
+				vendor {
+					comp
+

@@ -1,0 +1,264 @@
+{
+  "scope": "host static/abstract ordering validation only; not device or kernel execution proof",
+  "source": "/home/bruce/kernel_build/fx3_device_analysis/scm-kexec-minimal-repair-v2-20261129/source/qcom-scm/qcom_scm.c",
+  "smc_source": "/home/bruce/kernel_build/fx3_device_analysis/scm-kexec-minimal-repair-v2-20261129/source/qcom-scm/qcom_scm-smc.c",
+  "checks": {
+    "teardown_order": [
+      {
+        "token": "__scm = NULL",
+        "offset": 21,
+        "after_previous": true
+      },
+      {
+        "token": "qcom_scm_lifecycle_close();",
+        "offset": 37,
+        "after_previous": true
+      },
+      {
+        "token": "qcom_scm_unregister_notifiers(scm);",
+        "offset": 66,
+        "after_previous": true
+      },
+      {
+        "token": "reset_controller_unregister(&scm->reset);",
+        "offset": 135,
+        "after_previous": true
+      },
+      {
+        "token": "qcom_scm_waitq_teardown(scm);",
+        "offset": 215,
+        "after_previous": true
+      },
+      {
+        "token": "down_write(&scm->reset_lock);",
+        "offset": 247,
+        "after_previous": true
+      },
+      {
+        "token": "qcom_scm_lifecycle_drain();",
+        "offset": 336,
+        "after_previous": true
+      },
+      {
+        "token": "qcom_scm_stop_irq_work(pdev, scm);",
+        "offset": 365,
+        "after_previous": true
+      },
+      {
+        "token": "platform_set_drvdata(pdev, NULL);",
+        "offset": 402,
+        "after_previous": true
+      },
+      {
+        "token": "idr_destroy(&scm->waitq.idr);",
+        "offset": 437,
+        "after_previous": true
+      }
+    ],
+    "irq_before_work_cancel": [
+      {
+        "token": "devm_free_irq(&pdev->dev, scm->irq, scm);",
+        "offset": 29,
+        "after_previous": true
+      },
+      {
+        "token": "cancel_work_sync(&scm->waitq.scm_irq_work);",
+        "offset": 123,
+        "after_previous": true
+      }
+    ],
+    "waitq_spinlock_released_before_wake": [
+      {
+        "token": "spin_unlock_irqrestore(&scm->waitq.idr_lock, flags);",
+        "offset": 135,
+        "after_previous": true
+      },
+      {
+        "token": "idr_for_each_entry",
+        "offset": 266,
+        "after_previous": true
+      },
+      {
+        "token": "complete_all(wq);",
+        "offset": 312,
+        "after_previous": true
+      }
+    ],
+    "lookup_teardown_guard": [
+      {
+        "token": "spin_lock_irqsave(&scm->waitq.idr_lock, flags);",
+        "offset": 130,
+        "after_previous": true
+      },
+      {
+        "token": "if (scm->waitq.teardown)",
+        "offset": 179,
+        "after_previous": true
+      },
+      {
+        "token": "wq = ERR_PTR(-ENODEV);",
+        "offset": 208,
+        "after_previous": true
+      }
+    ],
+    "smc_waitq_guards": [
+      {
+        "token": "qscm = dev_get_drvdata(dev);",
+        "present": true
+      },
+      {
+        "token": "wait_for_completion(wq);",
+        "present": true
+      }
+    ],
+    "irq_before_first_normal_query": [
+      {
+        "token": "devm_request_threaded_irq",
+        "offset": 1115,
+        "after_previous": true
+      },
+      {
+        "token": "scm->irq_requested = true;",
+        "offset": 1340,
+        "after_previous": true
+      },
+      {
+        "token": "__qcom_scm_is_call_available",
+        "offset": 1777,
+        "after_previous": true
+      }
+    ],
+    "reset_publication_is_late": [
+      {
+        "token": "register_restart_handler",
+        "offset": 3208,
+        "after_previous": true
+      },
+      {
+        "token": "register_reboot_notifier",
+        "offset": 3434,
+        "after_previous": true
+      },
+      {
+        "token": "reset_controller_register",
+        "offset": 3802,
+        "after_previous": true
+      },
+      {
+        "token": "__scm = scm;",
+        "offset": 3940,
+        "after_previous": true
+      }
+    ],
+    "abstract_scenarios": [
+      {
+        "scenario": "probe failure after IRQ request",
+        "pass": true,
+        "final_state": {
+          "irq_source": false,
+          "work_queued": false,
+          "reset_active": false,
+          "normal_active": false,
+          "waitq_open": false,
+          "drvdata_visible": false,
+          "idr_valid": false,
+          "may_schedule": false,
+          "may_access_waitq": false
+        },
+        "trace": [
+          "close_normal_gate",
+          "unregister_callback_sources",
+          "irq_stopped_before_cancel",
+          "work_cancelled_before_drvdata_idr_release"
+        ]
+      },
+      {
+        "scenario": "normal remove with queued IRQ work",
+        "pass": true,
+        "final_state": {
+          "irq_source": false,
+          "work_queued": false,
+          "reset_active": false,
+          "normal_active": false,
+          "waitq_open": false,
+          "drvdata_visible": false,
+          "idr_valid": false,
+          "may_schedule": false,
+          "may_access_waitq": false
+        },
+        "trace": [
+          "close_normal_gate",
+          "unregister_callback_sources",
+          "irq_stopped_before_cancel",
+          "work_cancelled_before_drvdata_idr_release"
+        ]
+      },
+      {
+        "scenario": "remove while reset callback sleeps in WAITQ",
+        "pass": true,
+        "final_state": {
+          "irq_source": false,
+          "work_queued": false,
+          "reset_active": false,
+          "normal_active": false,
+          "waitq_open": false,
+          "drvdata_visible": false,
+          "idr_valid": false,
+          "may_schedule": false,
+          "may_access_waitq": false
+        },
+        "trace": [
+          "close_normal_gate",
+          "unregister_callback_sources",
+          "wake_waitq_sleepers_before_drain",
+          "irq_stopped_before_cancel",
+          "work_cancelled_before_drvdata_idr_release"
+        ]
+      },
+      {
+        "scenario": "remove while unrelated normal call sleeps in WAITQ",
+        "pass": true,
+        "final_state": {
+          "irq_source": false,
+          "work_queued": false,
+          "reset_active": false,
+          "normal_active": false,
+          "waitq_open": false,
+          "drvdata_visible": false,
+          "idr_valid": false,
+          "may_schedule": false,
+          "may_access_waitq": false
+        },
+        "trace": [
+          "close_normal_gate",
+          "unregister_callback_sources",
+          "wake_waitq_sleepers_before_drain",
+          "irq_stopped_before_cancel",
+          "work_cancelled_before_drvdata_idr_release"
+        ]
+      },
+      {
+        "scenario": "generic-node remove without IRQ",
+        "pass": true,
+        "final_state": {
+          "irq_source": false,
+          "work_queued": false,
+          "reset_active": false,
+          "normal_active": false,
+          "waitq_open": false,
+          "drvdata_visible": false,
+          "idr_valid": false,
+          "may_schedule": false,
+          "may_access_waitq": false
+        },
+        "trace": [
+          "close_normal_gate",
+          "unregister_callback_sources",
+          "irq_stopped_before_cancel",
+          "work_cancelled_before_drvdata_idr_release"
+        ]
+      }
+    ]
+  },
+  "pass": true
+}

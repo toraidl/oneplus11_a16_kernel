@@ -1,0 +1,15 @@
+c94603ad007a9cc639e5841bf73f592148763133bede45bc11a62830935b47b5  /tmp/draft-test.dts
+dfa84c7b3eb76d163ac768de8ba5fcbfc73eb724d8f467c31d0ed6851bb258f0  /tmp/draft-test.dtb
+# Private draft validation (syntax + semantic mapping only; NOT applied, NOT booted)
+# base DTS: tlmm-reserved-ranges-20261129/candidate/arm-a-tlmm-reserved-ranges/v30h-base.dts
+# + draft/usb0-clock-reset-fix.dtsi, compiled in /tmp with the workspace dtc
+c94603ad007a9cc639e5841bf73f592148763133bede45bc11a62830935b47b5  combined test dts
+dfa84c7b3eb76d163ac768de8ba5fcbfc73eb724d8f467c31d0ed6851bb258f0  /tmp/draft-test.dtb
+
+Decoded result (sequential #clock-cells aware):
+/soc/ssusb@a600000 -> ['gcc_usb30_prim_master_clk', 'gcc_cfg_noc_usb3_prim_axi_clk', 'gcc_aggre_usb3_prim_axi_clk', 'gcc_usb30_prim_mock_utmi_clk', 'gcc_usb30_prim_sleep_clk', 'gcc_usb3_sec_clkref_en']
+   resets -> [22, 34]
+/soc/ssphy@88e8000 -> ['gcc_usb3_prim_phy_aux_clk', 'gcc_usb3_prim_phy_pipe_clk', 'gcc_usb3_prim_phy_pipe_clk_src', 'fixed-clock:usb3_phy_wrapper_gcc_usb30_pipe_clk', 'rpmh:RPMH_CXO_CLK', 'gcc_usb3_prim_phy_com_aux_clk']
+   resets -> [22, 36, 22, 38]
+/soc/ssphy@88eb000 -> ['gcc_usb3_sec_phy_aux_clk', 'gcc_usb3_sec_phy_pipe_clk', 'gcc_usb3_sec_phy_pipe_clk_src', 'fixed-clock:usb3_uni_phy_sec_gcc_usb30_pipe_clk', 'rpmh:RPMH_CXO_CLK', 'gcc_usb3_sec_clkref_en', 'gcc_usb3_sec_phy_com_aux_clk']
+   resets -> [22, 39, 22, 41]

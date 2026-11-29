@@ -1,0 +1,100 @@
+## qcom_iommu_util mismatched symbol call sites (stage source copy)
+   923	static void fast_smmu_reserve_msi_iova(struct device *dev, struct dma_fast_smmu_mapping *fast)
+   924	{
+   925		dma_addr_t msi_iova_base;
+   926		u32 msi_size;
+   927		int ret;
+   928		unsigned long flags;
+   929	
+   930		mutex_lock(&fast->msi_cookie_init_lock);
+   931		spin_lock_irqsave(&fast->lock, flags);
+   932	
+   933		/* MSI cookie has already been setup. */
+   934		if (fast->domain->iova_cookie)
+   935			goto out;
+   936	
+   937		if (qcom_iommu_get_msi_size(dev, &msi_size) < 0)
+   938			goto out;
+   939	
+   940		msi_iova_base = __fast_smmu_alloc_iova(fast, 0, msi_size);
+   941		if (msi_iova_base == DMA_MAPPING_ERROR) {
+   942			dev_err(dev, "iova allocator failed to reserve MSI range of size: 0x%x\n",
+   943				msi_size);
+   944			goto out;
+   945		}
+   946		dev_dbg(dev, "iova allocator reserved 0x%lx-0x%lx for MSI\n", msi_iova_base,
+   947			msi_iova_base + msi_size);
+   948		spin_unlock_irqrestore(&fast->lock, flags);
+   949	
+   950		ret = iommu_get_msi_cookie(fast->domain, msi_iova_base);
+   951		spin_lock_irqsave(&fast->lock, flags);
+   952		if (ret < 0) {
+   953			dev_err(dev, "failed to obtain MSI iova cookie rc: %d\n", ret);
+   954			__fast_smmu_free_iova(fast, msi_iova_base, msi_size);
+   955		}
+   956	
+   957	out:
+   958		spin_unlock_irqrestore(&fast->lock, flags);
+   959		mutex_unlock(&fast->msi_cookie_init_lock);
+   960	}
+   961	
+   962	static void fast_smmu_reserve_iommu_regions(struct device *dev,
+   963			struct dma_fast_smmu_mapping *fast)
+   964	{
+   965		struct iommu_resv_region *region;
+   966		unsigned long flags;
+   967		struct dma_fast_smmu_mapping *mapping = dev_get_mapping(dev);
+   968		LIST_HEAD(resv_regions);
+   969	
+   970		if (dev_is_pci(dev))
+   971			fast_smmu_reserve_pci_windows(dev, fast);
+   972	
+   973		qcom_iommu_get_resv_regions(dev, &resv_regions);
+   974		spin_lock_irqsave(&mapping->lock, flags);
+   975		list_for_each_entry(region, &resv_regions, list) {
+   976			unsigned long lo, hi;
+   977	
+   978			lo = max(fast->base, region->start);
+   979			hi = min(fast->base + fast->size - 1,
+   980				 region->start + region->length - 1);
+   981	
+   982			lo = (lo - fast->base) >> FAST_PAGE_SHIFT;
+   983			hi = (hi - fast->base) >> FAST_PAGE_SHIFT;
+   984			bitmap_set(fast->bitmap, lo, hi - lo + 1);
+   985			bitmap_set(fast->clean_bitmap, lo, hi - lo + 1);
+   986		}
+   987		spin_unlock_irqrestore(&mapping->lock, flags);
+   988		qcom_iommu_put_resv_regions(dev, &resv_regions);
+   989	
+   990		fast_smmu_reserve_msi_iova(dev, fast);
+   991	}
+   992	
+   993	void fast_smmu_put_dma_cookie(struct iommu_domain *domain)
+   994	{
+   995		struct dma_fast_smmu_mapping *fast = fast_smmu_remove_mapping(domain);
+   996	
+   997		if (!fast)
+   998			return;
+   999	
+  1000		iommu_put_dma_cookie(domain);
+  1001	
+  1002		if (fast->iovad) {
+  1003			put_iova_domain(fast->iovad);
+  1004			kfree(fast->iovad);
+  1005		}
+  1006	
+  1007		if (fast->bitmap)
+  1008			kvfree(fast->bitmap);
+  1009	
+  1010		if (fast->clean_bitmap)
+  1011			kvfree(fast->clean_bitmap);
+  1012	
+  1013		kfree(fast);
+  1014	}
+  1015	EXPORT_SYMBOL(fast_smmu_put_dma_cookie);
+## source hashes versus msm-kernel source
+835126305e524a20622961686deeb1a82f19c233fdf70b80704af5d6b90d50f4  /home/bruce/kernel_build/fx3_device_analysis/iommu-cma-provider-stage-a-20261129/source/module-src/dma-mapping-fast.c
+835126305e524a20622961686deeb1a82f19c233fdf70b80704af5d6b90d50f4  /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/dma-mapping-fast.c
+dma-mapping-fast.c identical
+## composite object command
+cmd_drivers/iommu/qcom_iommu_util.o := rm -f drivers/iommu/qcom_iommu_util.o.symversions     ; cat drivers/iommu/qcom-iommu-util.o.symversions >> drivers/iommu/qcom_iommu_util.o.symversions   ; cat drivers/iommu/qcom-dma-iommu-generic.o.symversions >> drivers/iommu/qcom_iommu_util.o.symversions     ; cat drivers/iommu/dma-mapping-fast.o.symversions >> drivers/iommu/qcom_iommu_util.o.symversions     ; cat drivers/iommu/qcom-io-pgtable-alloc.o.symversions >> drivers/iommu/qcom_iommu_util.o.symversions; rm -f drivers/iommu/qcom_iommu_util.o; llvm-ar cDPrsT drivers/iommu/qcom_iommu_util.o @drivers/iommu/qcom_iommu_util.mod

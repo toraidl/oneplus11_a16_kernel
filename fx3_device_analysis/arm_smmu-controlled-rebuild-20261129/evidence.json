@@ -1,0 +1,260 @@
+{
+  "build": {
+    "compiler": "Android clang r450784e / clang version 14.0.7",
+    "frozen_release_restored": "prepare 因无 .git 将 release 重算为 5.15.197；构建前已从 frozen critical artifacts 恢复 5.15.197-o-g5f6c469e916c-dirty。",
+    "log": "logs/07-build-arm_smmu-retry1.log",
+    "make_command": "make -C kernel M=kernel/drivers/iommu/arm/arm-smmu ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- KBUILD_EXTRA_SYMBOLS=evidence/peer-modules-only.symvers -j6 V=1 modules",
+    "prior_failure": "第一次 olddefconfig 因 rsync --safe-links 跳过 controlled 树内绝对 symlink 而缺 kernel/oplus_cpu/sched/Kconfig；已把该 controlled symlink 目标实体化到任务副本。第一次编译因 vendor io-pgtable.h 缺失导致 enum tz_smmu_device_id incomplete；已用最小 header overlay 修复。"
+  },
+  "comparison": {
+    "import_count_dist": 162,
+    "import_count_new": 162,
+    "import_crc_differences_new_vs_dist": [
+      {
+        "dist_crc": "0xdb7faf5b",
+        "new_crc": "0xec17a67f",
+        "symbol": "iommu_dma_get_resv_regions"
+      }
+    ],
+    "import_symbol_sets_equal": true,
+    "interpretation": ".text 与 .data 逐字节相同；__versions 同长且只有 4 个字节不同，正对应 iommu_dma_get_resv_regions CRC 从 dist 的 0xdb7faf5b 更新为 controlled 的 0xec17a67f。.rodata 差异是嵌入源码路径字符串；.modinfo 差异是 vermagic/scmversion/intree 元数据；BTF/DWARF 差异来自不同构建树和 BTF base。驱动源码与对象组成未重写。",
+    "sections": {
+      "common_section_count": 64,
+      "different_size_section_count": 10,
+      "dist_only_sections": [],
+      "dist_section_count": 64,
+      "key_sections": {
+        ".BTF": {
+          "bytes_equal": false,
+          "dist_sha256": "3dd2f88137934e3cba643a5738ad82dd06bf622dee697f1de7888fc92565b21c",
+          "dist_size": 24891,
+          "new_sha256": "3161b7e5046e9cc120feb1373a81466f9e7f34a69e1fcb0d945ad9a1178ed8ae",
+          "new_size": 18019,
+          "size_delta": -6872
+        },
+        ".comment": {
+          "bytes_equal": true,
+          "differing_byte_count": 0,
+          "dist_sha256": "3a2221eabe08bc4c0d9367f6dd599e343a17946641f79aa7a50cf8518526019d",
+          "dist_size": 158,
+          "new_sha256": "3a2221eabe08bc4c0d9367f6dd599e343a17946641f79aa7a50cf8518526019d",
+          "new_size": 158,
+          "size_delta": 0
+        },
+        ".data": {
+          "bytes_equal": true,
+          "differing_byte_count": 0,
+          "dist_sha256": "1f2dde3543848da8e6d5c67989e2972bae2f1e321e43cc2bab470ff81b455525",
+          "dist_size": 5728,
+          "new_sha256": "1f2dde3543848da8e6d5c67989e2972bae2f1e321e43cc2bab470ff81b455525",
+          "new_size": 5728,
+          "size_delta": 0
+        },
+        ".modinfo": {
+          "bytes_equal": false,
+          "dist_sha256": "a0174540c7a56cb982e545f3cd5dcadd8dca130ad95faa925add0488e3df49c4",
+          "dist_size": 1416,
+          "new_sha256": "e48533ec7713d4afaa2a252f5a37da07ad92778d3ba0c176d31edc31f5fc0a78",
+          "new_size": 1378,
+          "size_delta": -38
+        },
+        ".rodata": {
+          "bytes_equal": false,
+          "dist_sha256": "5f7c1067670a15fc242177609a155f257b9c63789982618365a76ae7f142ea35",
+          "dist_size": 18568,
+          "new_sha256": "e39fa95d6d238d75d98faccafa8dadd8b99197e2458da5dda3268663dbeae14c",
+          "new_size": 18472,
+          "size_delta": -96
+        },
+        ".strtab": {
+          "bytes_equal": false,
+          "dist_sha256": "03571b49827c0cf13615bc8d1412024fa00369ff586bfdb81d154729eccd61f3",
+          "dist_size": 34496,
+          "new_sha256": "3fb33e691f42c655b5092a8d7be80062e39735e3af30fcc0795369b65d04d568",
+          "new_size": 34446,
+          "size_delta": -50
+        },
+        ".symtab": {
+          "bytes_equal": false,
+          "dist_sha256": "d7dd6fbf15e8abf4bcd304387697d99abbd960d15ffc8399e96509d179ea7f75",
+          "dist_size": 44040,
+          "new_sha256": "755c27e339add23c3092efd4de3e94d1883142f93226b20fcfe3d50d826df39a",
+          "new_size": 43992,
+          "size_delta": -48
+        },
+        ".text": {
+          "bytes_equal": true,
+          "differing_byte_count": 0,
+          "dist_sha256": "5b4f5731b0ccfc2a1cd848ea6a60180b4c7ee4bb45ad77c8e8099d1ec1e46a7e",
+          "dist_size": 73908,
+          "new_sha256": "5b4f5731b0ccfc2a1cd848ea6a60180b4c7ee4bb45ad77c8e8099d1ec1e46a7e",
+          "new_size": 73908,
+          "size_delta": 0
+        },
+        "__versions": {
+          "bytes_equal": false,
+          "differing_byte_count": 4,
+          "differing_byte_offsets": [
+            4160,
+            4161,
+            4162,
+            4163
+          ],
+          "dist_sha256": "83c9c7b623c88a0e977c8fb5ab238f49a82d5ab3cb75d4d6be8d806ff31ff520",
+          "dist_size": 10368,
+          "new_sha256": "35cc1bd3b1fee2f3751621d7d9a06d2fb4717a3ddc3836e66c49ccb5a3b75838",
+          "new_size": 10368,
+          "size_delta": 0
+        }
+      },
+      "new_only_sections": [],
+      "new_section_count": 64,
+      "same_size_section_count": 54
+    },
+    "symbols": {
+      "common_defined_symbol_names": 690,
+      "common_symbols_with_same_type_and_size": 672,
+      "dist_defined_symbols": 696,
+      "dist_only": [
+        "__UNIQUE_ID_alias324",
+        "__UNIQUE_ID_depends306",
+        "__UNIQUE_ID_intree305",
+        "__UNIQUE_ID_scmversion325",
+        "readq_relaxed.llvm.17175223376287305838",
+        "writeq_relaxed.llvm.17175223376287305838"
+      ],
+      "dist_only_count": 6,
+      "new_defined_symbols": 694,
+      "new_only": [
+        "__UNIQUE_ID_alias306",
+        "__UNIQUE_ID_depends305",
+        "readq_relaxed.llvm.2672812557708626627",
+        "writeq_relaxed.llvm.2672812557708626627"
+      ],
+      "new_only_count": 4,
+      "non_noise_dist_only": [],
+      "non_noise_new_only": [],
+      "note": "剩余的 new-only/dist-only 名称均为编译器临时标签、modinfo 唯一标签或 LLVM 哈希后缀；.rodata 内符号地址随字符串布局移动，类型/尺寸保持一致。"
+    },
+    "version_section_byte_diff": {
+      "comparable": true,
+      "differing_byte_count": 4,
+      "differing_byte_offsets": [
+        4160,
+        4161,
+        4162,
+        4163
+      ]
+    }
+  },
+  "configuration": {
+    "diff_file": "evidence/config.diff",
+    "diff_text": "--- /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/evidence/config.controlled.before\t2026-11-29 16:02:21.157516866 +0800\n+++ /home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/evidence/config.final\t2026-11-29 19:44:19.180305488 +0800\n@@ -1812,6 +1812,8 @@\n # CONFIG_ARM_SDE_INTERFACE is not set\n # CONFIG_FIRMWARE_MEMMAP is not set\n # CONFIG_FW_CFG_SYSFS is not set\n+CONFIG_QCOM_SCM=m\n+# CONFIG_QCOM_SCM_DOWNLOAD_MODE_DEFAULT is not set\n CONFIG_SYSFB=y\n # CONFIG_SYSFB_SIMPLEFB is not set\n # CONFIG_ARM_FFA_TRANSPORT is not set\n@@ -5287,6 +5289,7 @@\n CONFIG_IOMMU_IO_PGTABLE=y\n CONFIG_IOMMU_IO_PGTABLE_LPAE=y\n # CONFIG_IOMMU_IO_PGTABLE_LPAE_SELFTEST is not set\n+CONFIG_IOMMU_IO_PGTABLE_FAST=y\n CONFIG_IOMMU_IO_PGTABLE_ARMV7S=y\n # CONFIG_IOMMU_IO_PGTABLE_ARMV7S_SELFTEST is not set\n # end of Generic IOMMU Pagetable Support\n@@ -5298,7 +5301,10 @@\n CONFIG_OF_IOMMU=y\n CONFIG_IOMMU_DMA=y\n # CONFIG_SUN50I_IOMMU is not set\n-# CONFIG_ARM_SMMU is not set\n+CONFIG_QTI_IOMMU_SUPPORT=m\n+CONFIG_ARM_SMMU=m\n+CONFIG_ARM_SMMU_DISABLE_BYPASS_BY_DEFAULT=y\n+CONFIG_ARM_SMMU_QCOM=m\n # CONFIG_ARM_SMMU_V3 is not set\n # CONFIG_QCOM_IOMMU is not set\n # CONFIG_VIRTIO_IOMMU is not set\n",
+    "manual_config_changes": [
+      "CONFIG_ARM_SMMU=m",
+      "CONFIG_IOMMU_IO_PGTABLE_FAST=y",
+      "CONFIG_QTI_IOMMU_SUPPORT=m"
+    ],
+    "olddefconfig_derived_changes": [
+      "CONFIG_ARM_SMMU_DISABLE_BYPASS_BY_DEFAULT=y",
+      "CONFIG_ARM_SMMU_QCOM=m",
+      "CONFIG_QCOM_SCM=m"
+    ],
+    "why_extra_vendor_configs": "不带 QTI_IOMMU_SUPPORT 时 iommu_logger_register/unregister 会退化为 static inline，不带 IOMMU_IO_PGTABLE_FAST 时 qcom_dma_iommu_is_ready 会退化为 static inline；两者都是复现 dist 模块 162-import 表面的最小必需项，不是整包导入 msm defconfig。"
+  },
+  "created_utc_note": "host timestamps are CST (+0800); build/audit performed offline on 2026-11-29",
+  "device_operations": "none; no adb/fastboot/su/device-node access",
+  "dist_module": {
+    "depends": "qcom-scm,qcom_iommu_util,iommu-logger",
+    "import_audit": {
+      "kernel_imports": 147,
+      "mismatch_count": 1,
+      "mismatches": [
+        {
+          "module_crc": "0xdb7faf5b",
+          "owner": "vmlinux",
+          "source": "kernel",
+          "symbol": "iommu_dma_get_resv_regions",
+          "target_crc": "0xec17a67f"
+        }
+      ],
+      "module": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/arm_smmu.ko",
+      "module_layout_crc": "0x0222dd63",
+      "module_layout_crc_matches_controlled": true,
+      "module_layout_present": true,
+      "peer_imports": 15,
+      "total_imports": 162,
+      "untracked": [],
+      "untracked_count": 0
+    },
+    "intree": "Y",
+    "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/arm_smmu.ko",
+    "scmversion": "g8b939bbf6d30-dirty",
+    "sha256": "a61f1a041151ad05dffff6bc6c98c4826de280d60b19a6f7973ba2ce43113b32",
+    "size": 2218784,
+    "vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64"
+  },
+  "inputs": {
+    "controlled_symvers_path": "/home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/kernel/Module.symvers",
+    "controlled_uts_release": "5.15.197-o-g5f6c469e916c-dirty",
+    "controlled_utsrelease_h": "#define UTS_RELEASE \"5.15.197-o-g5f6c469e916c-dirty\"",
+    "expected_hashes_match": {
+      "controlled_kernel_module_symvers": true,
+      "peer_module_symvers_full": true
+    },
+    "hashes": {
+      "config_final": "e06e62fb8721f23e60822d3d1b0a5c5ae9854066ef4bd43fa9ead04b8a027b2c",
+      "controlled_config_before": "2fd02f997518680e6bb585bb2f04d22d438e38e14a8dda4abfac7b2225d01a1a",
+      "controlled_kernel_module_symvers": "b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f",
+      "controlled_kernel_vmlinux": "8d05d7468729dbc47466405bed77e94f088495c974ecfc6a5ef17e21c749dfe0",
+      "controlled_kernel_vmlinux_symvers": "88cb4810380895c5a796989f415fb3b92b47ffbbcd042e1326de07ea73d351c3",
+      "peer_module_symvers_filtered_used_for_modpost": "e44e857e5ab4f6969929b347e9b32d3bd4fc1a2323a645387b7e20c6fcdb098c",
+      "peer_module_symvers_full": "925ddca2c4bde9d8c9b1e902e74e3119194cc33036a1dfe2164204394b1512ae"
+    },
+    "peer_symvers_filtering": "modpost input used only non-vmlinux rows from peer Module.symvers, because the full peer file contains stale conflicting vmlinux CRCs; all 1,179 non-vmlinux rows were retained and no non-vmlinux peer row overlaps a controlled kernel symbol.",
+    "peer_symvers_path": "/home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/evidence/peer-Module.symvers"
+  },
+  "new_module": {
+    "depends": "qcom-scm,qcom_iommu_util,iommu-logger",
+    "import_audit": {
+      "kernel_imports": 147,
+      "mismatch_count": 0,
+      "mismatches": [],
+      "module": "/home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/arm_smmu.ko",
+      "module_layout_crc": "0x0222dd63",
+      "module_layout_crc_matches_controlled": true,
+      "module_layout_present": true,
+      "peer_imports": 15,
+      "total_imports": 162,
+      "untracked": [],
+      "untracked_count": 0
+    },
+    "intree": null,
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/arm_smmu-controlled-rebuild-20261129/arm_smmu.ko",
+    "scmversion": null,
+    "sha256": "722aadb679b63cffa2c72b26758153aeb139127c25aa78d4b1763b67236e3ece",
+    "size": 2212456,
+    "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64"
+  },
+  "result": {
+    "module_layout": "0x0222dd63",
+    "no_untracked_imports": true,
+    "required_162_imports_all_match": true,
+    "success": true
+  },
+  "source_overlay": {
+    "arm_smmu_objects": [
+      "arm-smmu.o",
+      "arm-smmu-impl.o",
+      "arm-smmu-nvidia.o",
+      "arm-smmu-qcom.o",
+      "arm-smmu-qcom-pm.o",
+      "arm-smmu-debug.o"
+    ],
+    "kconfig_overlay_diff": "evidence/kconfig-overlay.diff",
+    "manifest": "evidence/overlay-files.tsv",
+    "minimal_compile_fix": "overlay vendor include/linux/io-pgtable.h; CONFIG_MSM_TZ_SMMU 未启用，因此其条件成员不参与布局，修复仅提供 enum tz_smmu_device_id 定义。",
+    "overlay_file_count": 23
+  },
+  "task": "arm_smmu controlled-tree rebuild for frozen ABI"
+}

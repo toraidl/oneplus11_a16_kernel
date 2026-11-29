@@ -1,0 +1,40 @@
+INDEPENDENT BOOT-V2/NEWC READBACK COMPARISON
+r1_image_sha256 960802ec7f8dae67bac0deef09b93cf2f58e01bf84437d751b710baae6a6eb16
+r1_cpio_sha256 374f7b942658ace38552f3616d02afb084cc856f47e0c7a673f225207bbffef4
+r1_init_payload_sha256 ed46a10d36bbe68975f9641f9fccb4d6353f374ac0de8ced9beac457c9b660cf
+result PASS
+
+[r1 vs old S0]
+payload_changed_paths ['init']
+kernel_byte_identical True
+cmdline_byte_identical True
+dtb_byte_identical True sha256 2544c3edd70d34b3e461eea624eddddf3cf5fcb37e5055b4d588a10099cc9611
+all_32_module_payloads_byte_identical True
+qcom_scm_sha256 8eefb6e0332de34f04f2bd20c831e03646d9460e9e9bdec137a061675cbae445 identical True
+modules.dep rkernel rinitrd identical (True, True, True)
+cpio entries including/excluding TRAILER ({'r1': 45, 'other': 45}, {'r1': 44, 'other': 44}) order_equal True
+header_differing_byte_offsets [16, 17]
+
+[r1 vs tested 7216 baseline]
+payload_changed_paths ['init', 'modules/qcom-scm.ko']
+kernel_byte_identical True
+cmdline_byte_identical True
+dtb r1 2544c3edd70d34b3e461eea624eddddf3cf5fcb37e5055b4d588a10099cc9611 baseline 2800295f7065db99cca0e1f5daa044bdaab60b0fc126105b3987c6040111381f
+all_32_module_payloads_byte_identical False
+qcom_scm_sha256 8eefb6e0332de34f04f2bd20c831e03646d9460e9e9bdec137a061675cbae445
+modules.dep rkernel rinitrd identical (True, True, True)
+cpio entries including/excluding TRAILER ({'r1': 45, 'other': 45}, {'r1': 44, 'other': 44}) order_equal True
+header_differing_byte_offsets [16, 17, 1648]
+
+[checks]
+entry_order_and_names_equal_both True
+padding_zero True
+r1_dtb_expected True
+r1_vs_7216_dep_rkernel_rinitrd_identical True
+r1_vs_7216_kernel_cmdline_identical True
+r1_vs_7216_only_init_and_qcom_scm_payload_changed True
+r1_vs_old_all_32_modules_identical True
+r1_vs_old_dep_rkernel_rinitrd_identical True
+r1_vs_old_kernel_cmdline_dtb_identical True
+r1_vs_old_only_init_payload_changed True
+r1_vs_old_qcom_scm_expected_and_identical True

@@ -1,0 +1,58 @@
+--- v21/init_kexecfull.c
++++ full-scan/init_kexecfull.c
+@@ -33,7 +33,7 @@
+ static int exists(const char*p){long fd=sc4(SYS_openat,AT_FDCWD,(long)p,O_RDONLY,0);if(fd<0)return 0;sc3(SYS_close,fd,0,0);return 1;}
+ static int addstr(char*out,int p,int cap,const char*s){int i=0;while(s[i]&&p<cap-1)out[p++]=s[i++];out[p]=0;return p;}
+ static int addfile(char*out,int p,int cap,const char*label,const char*path,int mode){
+-	char buf[256];int i;p=addstr(out,p,cap,label);
++	char buf[1024];int i;p=addstr(out,p,cap,label);
+ 	long fd=sc4(SYS_openat,AT_FDCWD,(long)path,O_RDONLY,0);
+ 	if(fd<0)return addstr(out,p,cap,"<unavailable>");
+ 	long n=sc3(SYS_read,fd,(long)buf,sizeof(buf));sc3(SYS_close,fd,0,0);
+@@ -63,11 +63,17 @@
+ 	if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);
+ }
+ static void diag_tlmm_live(void){
+-	char line[1200];int p=0;
++	char line[2400];int p=0;
+ 	line[0]=0;p=addstr(line,p,sizeof(line),"FX3DIAG: TLMM-LIVE dt_compatible=");p=addfile(line,p,sizeof(line),"", "/sys/firmware/devicetree/base/soc/pinctrl@f000000/compatible",1);
+ 	p=addfile(line,p,sizeof(line)," dt_status=", "/sys/firmware/devicetree/base/soc/pinctrl@f000000/status",0);
+ 	p=addfile(line,p,sizeof(line)," dt_reg_hex=", "/sys/firmware/devicetree/base/soc/pinctrl@f000000/reg",2);
+ 	p=addfile(line,p,sizeof(line)," wakeup_parent_hex=", "/sys/firmware/devicetree/base/soc/pinctrl@f000000/wakeup-parent",2);
++	p=addfile(line,p,sizeof(line)," ngpios_hex=", "/sys/firmware/devicetree/base/soc/pinctrl@f000000/ngpios",2);
++	p=addfile(line,p,sizeof(line)," qcom_reserved_hex=", "/sys/firmware/devicetree/base/soc/pinctrl@f000000/qcom,gpios-reserved",2);
++	p=addfile(line,p,sizeof(line)," gpio_reserved_ranges_hex=", "/sys/firmware/devicetree/base/soc/pinctrl@f000000/gpio-reserved-ranges",2);
++	p=addfile(line,p,sizeof(line)," gpio_ranges_hex=", "/sys/firmware/devicetree/base/soc/pinctrl@f000000/gpio-ranges",2);
++	p=addfile(line,p,sizeof(line)," gpios_hex=", "/sys/firmware/devicetree/base/soc/pinctrl@f000000/gpios",2);
++	p=addfile(line,p,sizeof(line)," interrupts_hex=", "/sys/firmware/devicetree/base/soc/pinctrl@f000000/interrupts",2);
+ 	p=addfile(line,p,sizeof(line)," modalias=", "/sys/bus/platform/devices/f000000.pinctrl/modalias",0);
+ 	p=addfile(line,p,sizeof(line)," driver_override=", "/sys/bus/platform/devices/f000000.pinctrl/driver_override",0);
+ 	p=addstr(line,p,sizeof(line)," device_driver=");p=addstr(line,p,sizeof(line),exists("/sys/bus/platform/devices/f000000.pinctrl/driver")?"bound":"unbound");
+@@ -138,14 +144,16 @@
+ 	num2str(total,nb);klog("FX3DIAG: SPMI devices total=");klog(nb);klog(" bound=");
+ 	num2str(bound,nb);klog(nb);klog("\n");
+ }
+-static void loadrep(const char*p){
++static void loadrep_params(const char*p,const char*params){
+ 	long fd=sc4(SYS_openat,AT_FDCWD,(long)p,O_RDONLY,0);
+ 	if(fd<0){klog("FX3DIAG: load ");klog(p);klog(" OPENFAIL\n");return;}
+-	long r=sc3(SYS_finit_module,fd,(long)"",0);
++	long r=sc3(SYS_finit_module,fd,(long)params,0);
+ 	sc3(SYS_close,fd,0,0);
+ 	char nb[24];num2str(r,nb);
+ 	klog("FX3DIAG: load ");klog(p);klog(" rc=");klog(nb);klog("\n");
+ }
++static void loadrep(const char*p){loadrep_params(p,"");}
++
+ static void diag(void){
+ 	klog("FX3DIAG: begin\n");
+ 	if(exists("/sys/bus/platform/devices/a600000.dwc3/driver"))klog("FX3DIAG: a600000.dwc3 BOUND\n");else klog("FX3DIAG: a600000.dwc3 not-bound\n");
+@@ -234,7 +242,7 @@
+ 	loadrep("/modules/icc-debug.ko");
+ 	loadrep("/modules/icc-bcm-voter.ko");
+ 	loadrep("/modules/icc-rpmh.ko");
+-	loadrep("/modules/pinctrl-msm.ko");
++	loadrep_params("/modules/pinctrl-msm.ko", "fx3_diag_skip_direction=-1 fx3_diag_trace_direction=1");
+ 	loadrep("/modules/pinctrl-kona.ko");
+ 	klog("FX3ISO: downstream_loads=0 tlmm_load=2 usbpd_pdphy_phy_redriver_eud_dwc3_load=0\n");
+ 

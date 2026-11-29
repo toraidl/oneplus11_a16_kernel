@@ -1,0 +1,65 @@
+{
+  "arms": {
+    "arm-a-smb5-consumer": {
+      "bootv2_readback": {
+        "cmdline_bytes": 344,
+        "component_readback": "PASS",
+        "dtb_bytes": 571477,
+        "header_version": 2,
+        "kernel_bytes": 41875968,
+        "page_size": 4096,
+        "ramdisk_bytes": 32405724
+      },
+      "cpio_sha256": "320e6c980c4bc980d2ed07b739a0bef45da6eaddf5006967b80cdb52562c92a8",
+      "image_sha256": "f264b05edaba63914b4d486db8956fb977bbd8c100f9c9d37ef745dbefd86204",
+      "import_count": 1261,
+      "kernel_imports": 1203,
+      "module_count": 28,
+      "peer_imports": 58,
+      "ramdisk_gzip_sha256": "e64c43d58242ce7a259d0c44468730faf455837c28f9595d42bc9657d797ff4b"
+    },
+    "arm-b-provider-only": {
+      "bootv2_readback": {
+        "cmdline_bytes": 344,
+        "component_readback": "PASS",
+        "dtb_bytes": 571477,
+        "header_version": 2,
+        "kernel_bytes": 41875968,
+        "page_size": 4096,
+        "ramdisk_bytes": 32405731
+      },
+      "cpio_sha256": "960851888e8da454a5b5ccb1b529b312b6311da508434903a08f63be07b1d5e7",
+      "image_sha256": "957109797d47287f0cb692e11c9e14310ca8618b28540fe2404d2649d67b5817",
+      "import_count": 1261,
+      "kernel_imports": 1203,
+      "module_count": 28,
+      "peer_imports": 58,
+      "ramdisk_gzip_sha256": "4f3c211ca987dbf43957228469d4717fb55e12c8688dccd475c868a5143c35ed"
+    }
+  },
+  "baseline": {
+    "cmdline_sha256": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
+    "cpio_sha256": "408ba6dd863303be0d91d0f70b139ff1717c463faf0fbf16e3764229072ed31c",
+    "dtb_sha256": "0839955a245bb45e3210814833c818c230b1c372bea2daf37c0fccdd075b40db",
+    "historical_v3_provider_only_pair_image_sha256": "50c6c77de584512de89bd7d194ce3fd7df77a69f41952db63b6e5fe93c4c9069",
+    "historical_v3_smb5_pair_image_sha256": "a822f94f7badbc7264fbed1b64d2c2110e05cb28febb40b806508d5272b87556",
+    "kernel_sha256": "0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d",
+    "tested_mask_image_sha256": "1252592f80763139669056d49983f2a8fd28df03b27fcd96743b5baeac76af74"
+  },
+  "checks": {
+    "abi": "PASS; 28 modules, 1261 imports (1203 kernel, 58 peer), 0 mismatch, 0 untracked",
+    "adc_sample_reads": "NONE in diagnostic logic",
+    "bootv2_component_readback": "PASS both arms",
+    "cpio_baseline_delta": "PASS; init + four modules + modules/modules.dep only",
+    "cpio_pair_delta": "PASS; only init payload differs",
+    "device_operations": "NONE",
+    "exact_sid2_adc_gate": "PASS static source conditions",
+    "runtime_reserved_ranges": "PASS source reads sysfs property; no hardcoded runtime value",
+    "smb5_required_io_channel_names": "PASS logged regardless of provider result",
+    "stock_dtbo_mask_merge_readback": "PASS; [28,4,40,4] preserved",
+    "tlmm_parameters": "PASS exact mask baseline parameters, no old direction window"
+  },
+  "patched_smb5_module_sha256": "82113123b0b606f98ad512602ddc11322c2175262a89ac4a06b707e0fc8c081f",
+  "result": "PASS: offline static package audit complete; no device operation performed",
+  "reused_adc5_module_sha256": "40b2ca9b51dd13c1783bef32e772292061af4965979bab2bf1d3cbf74c6d8710"
+}

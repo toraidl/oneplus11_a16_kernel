@@ -1,0 +1,203 @@
+## msm-kernel spmi-pmic-arb.c key excerpts
+### hwirq encoding lines 113-122
+   113	#define spec_to_hwirq(slave_id, periph_id, irq_id, apid) \
+   114		((((slave_id) & 0xF)   << 28) | \
+   115		(((periph_id) & 0xFF)  << 20) | \
+   116		(((irq_id)    & 0x7)   << 16) | \
+   117		(((apid)      & 0x3FF) << 0))
+   118	
+   119	#define hwirq_to_sid(hwirq)  (((hwirq) >> 28) & 0xF)
+   120	#define hwirq_to_per(hwirq)  (((hwirq) >> 20) & 0xFF)
+   121	#define hwirq_to_irq(hwirq)  (((hwirq) >> 16) & 0x7)
+   122	#define hwirq_to_apid(hwirq) (((hwirq) >> 0)  & 0x3FF)
+### chained IRQ lines 558-599
+   558	static void pmic_arb_chained_irq(struct irq_desc *desc)
+   559	{
+   560		struct spmi_pmic_arb *pmic_arb = irq_desc_get_handler_data(desc);
+   561		const struct pmic_arb_ver_ops *ver_ops = pmic_arb->ver_ops;
+   562		struct irq_chip *chip = irq_desc_get_chip(desc);
+   563		int first = pmic_arb->min_apid >> 5;
+   564		int last = pmic_arb->max_apid >> 5;
+   565		/*
+   566		 * acc_offset will be non-zero for the secondary SPMI bus instance on
+   567		 * v7 controllers.
+   568		 */
+   569		int acc_offset = pmic_arb->base_apid >> 5;
+   570		u8 ee = pmic_arb->ee;
+   571		u32 status, enable;
+   572		int i, id, apid;
+   573		/* status based dispatch */
+   574		bool acc_valid = false;
+   575		u32 irq_status = 0;
+   576	
+   577		chained_irq_enter(chip, desc);
+   578	
+   579		for (i = first; i <= last; ++i) {
+   580			status = readl_relaxed(ver_ops->owner_acc_status(pmic_arb, ee,
+   581								       i - acc_offset));
+   582			if (status)
+   583				acc_valid = true;
+   584	
+   585			while (status) {
+   586				id = ffs(status) - 1;
+   587				status &= ~BIT(id);
+   588				apid = id + i * 32;
+   589				if (apid < pmic_arb->min_apid
+   590				    || apid > pmic_arb->max_apid) {
+   591					WARN_ONCE(true, "spurious spmi irq received for apid=%d\n",
+   592						apid);
+   593					continue;
+   594				}
+   595				enable = readl_relaxed(
+   596						ver_ops->acc_enable(pmic_arb, apid));
+   597				if (enable & SPMI_PIC_ACC_ENABLE_BIT)
+   598					periph_interrupt(pmic_arb, apid);
+   599			}
+### irq translate lines 787-823
+   787	static int qpnpint_irq_domain_translate(struct irq_domain *d,
+   788						struct irq_fwspec *fwspec,
+   789						unsigned long *out_hwirq,
+   790						unsigned int *out_type)
+   791	{
+   792		struct spmi_pmic_arb *pmic_arb = d->host_data;
+   793		u32 *intspec = fwspec->param;
+   794		u16 apid, ppid;
+   795		int rc;
+   796	
+   797		dev_dbg(&pmic_arb->spmic->dev, "intspec[0] 0x%1x intspec[1] 0x%02x intspec[2] 0x%02x\n",
+   798			intspec[0], intspec[1], intspec[2]);
+   799	
+   800		if (irq_domain_get_of_node(d) != pmic_arb->spmic->dev.of_node)
+   801			return -EINVAL;
+   802		if (fwspec->param_count != 4)
+   803			return -EINVAL;
+   804		if (intspec[0] > 0xF || intspec[1] > 0xFF || intspec[2] > 0x7)
+   805			return -EINVAL;
+   806	
+   807		ppid = intspec[0] << 8 | intspec[1];
+   808		rc = pmic_arb->ver_ops->ppid_to_apid(pmic_arb, ppid);
+   809		if (rc < 0) {
+   810			dev_err(&pmic_arb->spmic->dev, "failed to xlate sid = %#x, periph = %#x, irq = %u rc = %d\n",
+   811			intspec[0], intspec[1], intspec[2], rc);
+   812			return rc;
+   813		}
+   814	
+   815		apid = rc;
+   816		/* Keep track of {max,min}_apid for bounding search during interrupt */
+   817		if (apid > pmic_arb->max_apid)
+   818			pmic_arb->max_apid = apid;
+   819		if (apid < pmic_arb->min_apid)
+   820			pmic_arb->min_apid = apid;
+   821	
+   822		*out_hwirq = spec_to_hwirq(intspec[0], intspec[1], intspec[2], apid);
+   823		*out_type  = intspec[3] & IRQ_TYPE_SENSE_MASK;
+### v5 APID mapping lines 989-1072
+   989	static int pmic_arb_read_apid_map_v5(struct spmi_pmic_arb *pmic_arb)
+   990	{
+   991		struct apid_data *apidd;
+   992		struct apid_data *prev_apidd;
+   993		u16 i, apid, ppid, apid_max;
+   994		bool valid, is_irq_ee;
+   995		u32 regval, offset;
+   996	
+   997		/*
+   998		 * In order to allow multiple EEs to write to a single PPID in arbiter
+   999		 * version 5 and 7, there is more than one APID mapped to each PPID.
+  1000		 * The owner field for each of these mappings specifies the EE which is
+  1001		 * allowed to write to the APID.  The owner of the last (highest) APID
+  1002		 * which has the IRQ owner bit set for a given PPID will receive
+  1003		 * interrupts from the PPID.
+  1004		 *
+  1005		 * In arbiter version 7, the APID numbering space is divided between
+  1006		 * the primary bus (0) and secondary bus (1) such that:
+  1007		 * APID = 0 to N-1 are assigned to the primary bus
+  1008		 * APID = N to N+M-1 are assigned to the secondary bus
+  1009		 * where N = number of APIDs supported by the primary bus and
+  1010		 *       M = number of APIDs supported by the secondary bus
+  1011		 */
+  1012		apidd = &pmic_arb->apid_data[pmic_arb->base_apid];
+  1013		apid_max = pmic_arb->base_apid + pmic_arb->apid_count;
+  1014		for (i = pmic_arb->base_apid; i < apid_max; i++, apidd++) {
+  1015			offset = pmic_arb->ver_ops->apid_map_offset(i);
+  1016			if (offset >= pmic_arb->core_size)
+  1017				break;
+  1018	
+  1019			regval = readl_relaxed(pmic_arb->core + offset);
+  1020			if (!regval)
+  1021				continue;
+  1022			ppid = (regval >> 8) & PMIC_ARB_PPID_MASK;
+  1023			is_irq_ee = PMIC_ARB_CHAN_IS_IRQ_OWNER(regval);
+  1024	
+  1025			regval = readl_relaxed(pmic_arb->ver_ops->apid_owner(pmic_arb,
+  1026									     i));
+  1027			apidd->write_ee = SPMI_OWNERSHIP_PERIPH2OWNER(regval);
+  1028	
+  1029			apidd->irq_ee = is_irq_ee ? apidd->write_ee : INVALID_EE;
+  1030	
+  1031			valid = pmic_arb->ppid_to_apid[ppid] & PMIC_ARB_APID_VALID;
+  1032			apid = pmic_arb->ppid_to_apid[ppid] & ~PMIC_ARB_APID_VALID;
+  1033			prev_apidd = &pmic_arb->apid_data[apid];
+  1034	
+  1035			if (!valid || apidd->write_ee == pmic_arb->ee) {
+  1036				/* First PPID mapping or one for this EE */
+  1037				pmic_arb->ppid_to_apid[ppid] = i | PMIC_ARB_APID_VALID;
+  1038			} else if (valid && is_irq_ee &&
+  1039				   prev_apidd->write_ee == pmic_arb->ee) {
+  1040				/*
+  1041				 * Duplicate PPID mapping after the one for this EE;
+  1042				 * override the irq owner
+  1043				 */
+  1044				prev_apidd->irq_ee = apidd->irq_ee;
+  1045			}
+  1046	
+  1047			apidd->ppid = ppid;
+  1048			pmic_arb->last_apid = i;
+  1049		}
+  1050	
+  1051		/* Dump the mapping table for debug purposes. */
+  1052		dev_dbg(&pmic_arb->spmic->dev, "PPID APID Write-EE IRQ-EE\n");
+  1053		for (ppid = 0; ppid < PMIC_ARB_MAX_PPID; ppid++) {
+  1054			apid = pmic_arb->ppid_to_apid[ppid];
+  1055			if (apid & PMIC_ARB_APID_VALID) {
+  1056				apid &= ~PMIC_ARB_APID_VALID;
+  1057				apidd = &pmic_arb->apid_data[apid];
+  1058				dev_dbg(&pmic_arb->spmic->dev, "%#03X %3u %2u %2u\n",
+  1059				      ppid, apid, apidd->write_ee, apidd->irq_ee);
+  1060			}
+  1061		}
+  1062	
+  1063		return 0;
+  1064	}
+  1065	
+  1066	static int pmic_arb_ppid_to_apid_v5(struct spmi_pmic_arb *pmic_arb, u16 ppid)
+  1067	{
+  1068		if (!(pmic_arb->ppid_to_apid[ppid] & PMIC_ARB_APID_VALID))
+  1069			return -ENODEV;
+  1070	
+  1071		return pmic_arb->ppid_to_apid[ppid] & ~PMIC_ARB_APID_VALID;
+  1072	}
+### remove/no-shutdown lines 1895-1918
+  1895	static int spmi_pmic_arb_remove(struct platform_device *pdev)
+  1896	{
+  1897		struct spmi_controller *ctrl = platform_get_drvdata(pdev);
+  1898		struct spmi_pmic_arb *pmic_arb = spmi_controller_get_drvdata(ctrl);
+  1899		debugfs_remove_recursive(pmic_arb->debugfs);
+  1900		spmi_controller_remove(ctrl);
+  1901		if (pmic_arb->irq > 0) {
+  1902			irq_set_chained_handler_and_data(pmic_arb->irq, NULL, NULL);
+  1903			irq_domain_remove(pmic_arb->domain);
+  1904		}
+  1905		spmi_controller_put(ctrl);
+  1906		return 0;
+  1907	}
+  1908	
+  1909	static const struct of_device_id spmi_pmic_arb_match_table[] = {
+  1910		{ .compatible = "qcom,spmi-pmic-arb", },
+  1911		{},
+  1912	};
+  1913	MODULE_DEVICE_TABLE(of, spmi_pmic_arb_match_table);
+  1914	
+  1915	static struct platform_driver spmi_pmic_arb_driver = {
+  1916		.probe		= spmi_pmic_arb_probe,
+  1917		.remove		= spmi_pmic_arb_remove,
+  1918		.driver		= {

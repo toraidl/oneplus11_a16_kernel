@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Build an isolated, hash-manifested PEDM00 5.15 USB diagnostic image."""
+from __future__ import annotations
+
+import argparse
+import gzip
+import hashlib
+import shlex
+import shutil
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+TOOLCHAIN = ROOT / "oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin/clang"
+PACK_KCAP = HERE / "pack_kcap.py"
+PACK_BOOT = HERE / "pack_boot.py"
+PATCH_PDC = HERE / "patch_qcom_pdc_bus_token.py"
+INIT_SOURCE = HERE / "init_kexecfull.c"
+READER_SOURCE = HERE / "init_ffsexfil.c"
+FFS_VALIDATOR = ROOT / "fx3_device_analysis/validate_ffs_capture.py"
+DIST = ROOT / "oneplus11_a16/kernel_platform/out/kona-thinlto/dist"
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def extract_newc(data: bytes) -> dict[str, bytes]:
+    files: dict[str, bytes] = {}
+    off = 0
+    while off + 110 <= len(data):
+        hdr = data[off:off + 110]
+        if hdr[:6] != b"070701":
+            raise ValueError(f"invalid newc magic at offset {off}")
+        fields = [int(hdr[6 + i * 8:14 + i * 8], 16) for i in range(13)]
+        size, namesize = fields[6], fields[11]
+        name_off = off + 110
+        name = data[name_off:name_off + namesize - 1].decode()
+        file_off = (name_off + namesize + 3) & ~3
+        end = file_off + size
+        if end > len(data):
+            raise ValueError(f"truncated cpio entry {name}")
+        if name == "TRAILER!!!":
+            return files
+        files[name] = data[file_off:end]
+        off = (end + 3) & ~3
+    raise ValueError("newc archive lacks TRAILER!!!")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--base-image", type=Path, required=True,
+                    help="known v2 kusbcasc image; its 5.15 kernel, dtb, and cmdline are reused")
+    ap.add_argument("--pdc-source", type=Path, required=True,
+                    help="unpatched AArch64 qcom-pdc.ko built for this kernel family")
+    ap.add_argument("--modules-dir", type=Path, default=DIST)
+    ap.add_argument("--output-dir", type=Path, required=True,
+                    help="must be a new or empty experiment directory")
+    args = ap.parse_args()
+
+    out = args.output_dir.resolve()
+    if out.exists() and any(out.iterdir()):
+        raise SystemExit(f"output directory is not empty: {out}")
+    out.mkdir(parents=True, exist_ok=True)
+    base_data = args.base_image.read_bytes()
+    if base_data[:8] != b"ANDROID!":
+        raise SystemExit("base image has invalid ANDROID! magic")
+    ks, _ka, rs, _ra = struct.unpack_from("<IIII", base_data, 8)
+    page = struct.unpack_from("<I", base_data, 36)[0]
+    hv = struct.unpack_from("<I", base_data, 40)[0]
+    dtb_size = struct.unpack_from("<I", base_data, 1648)[0]
+    if hv != 2 or page != 4096:
+        raise SystemExit(f"expected boot header v2/page 4096, got v{hv}/page {page}")
+    kernel_off = page
+    ramdisk_off = kernel_off + ((ks + page - 1) // page) * page
+    dtb_off = ramdisk_off + ((rs + page - 1) // page) * page
+    kernel = base_data[kernel_off:kernel_off + ks]
+    dtb = base_data[dtb_off:dtb_off + dtb_size]
+    cmdline = (base_data[64:576].split(b"\0", 1)[0]
+               + base_data[608:1632].split(b"\0", 1)[0])
+    if len(kernel) != ks or len(dtb) != dtb_size:
+        raise SystemExit("base image component bounds are invalid")
+
+    shutil.copy2(args.base_image, out / "base-kusbcasc.img")
+    (out / "kernel.Image").write_bytes(kernel)
+    (out / "dtb-v3e.dtb").write_bytes(dtb)
+    (out / "cmdline.txt").write_bytes(cmdline)
+    init_source_copy = out / "init_kexecfull.c"
+    init_source_copy.write_bytes(INIT_SOURCE.read_bytes())
+    init_bin = out / "init_kexecfull"
+    compile_prefix = [
+        str(TOOLCHAIN), "--target=aarch64-linux-gnu", "-fuse-ld=lld",
+        "-nostdlib", "-static", "-fno-pie", "-Wl,-e,_start",
+        "-Wl,--build-id=none", "-O2",
+    ]
+    subprocess.run([*compile_prefix, "-o", str(init_bin), str(init_source_copy)], check=True)
+    reader_source_copy = out / "init_ffsexfil.c"
+    reader_source_copy.write_bytes(READER_SOURCE.read_bytes())
+    reader_init = out / "init_ffsexfil"
+    subprocess.run([*compile_prefix, "-o", str(reader_init), str(reader_source_copy)], check=True)
+    if b"FX3CAP03" not in reader_init.read_bytes():
+        raise SystemExit("compiled reader init does not contain FX3CAP03 wire marker")
+
+    pdc_out = out / "qcom-pdc-nop.ko"
+    subprocess.run([sys.executable, str(PATCH_PDC), str(args.pdc_source), str(pdc_out)], check=True)
+    cpio_dir = out / "ramdisk"
+    subprocess.run([
+        sys.executable, str(PACK_KCAP), "--output-dir", str(cpio_dir),
+        "--init", str(init_bin), "--modules-dir", str(args.modules_dir),
+        "--pdc-module", str(pdc_out), "--reader-init", str(reader_init),
+    ], check=True)
+
+    archive = gzip.decompress((cpio_dir / "initramfs-kcap.cpio.gz").read_bytes())
+    files = extract_newc(archive)
+    required = {
+        "modules/qcom-pdc.ko", "modules/qti-regmap-debugfs.ko",
+        "modules/qcom-spmi-pmic.ko", "modules/dwc3-msm.ko", "rkernel", "rinitrd",
+    }
+    missing = sorted(required - files.keys())
+    if missing:
+        raise SystemExit(f"initramfs missing required entries: {missing}")
+    if sha(files["modules/qcom-pdc.ko"]) != sha(pdc_out.read_bytes()):
+        raise SystemExit("packed PDC hash differs from patched input")
+    reader_files = extract_newc(gzip.decompress(files["rinitrd"]))
+    if "init" not in reader_files or b"FX3CAP03" not in reader_files["init"]:
+        raise SystemExit("packed reader init does not contain the FX3CAP03 protocol header")
+    if any(name in files for name in ("modules/arm_smmu.ko", "modules/qcom_iommu_util.ko", "modules/iommu-logger.ko")):
+        raise SystemExit("known unstable IOMMU group unexpectedly present")
+
+    boot = out / "usb-cascade-repair.img"
+    subprocess.run([
+        sys.executable, str(PACK_BOOT), str(boot), str(out / "kernel.Image"),
+        str(cpio_dir / "initramfs-kcap.cpio.gz"), str(out / "dtb-v3e.dtb"),
+        cmdline.decode("ascii"),
+    ], check=True)
+    packed = boot.read_bytes()
+    if packed[:8] != b"ANDROID!" or struct.unpack_from("<I", packed, 40)[0] != 2:
+        raise SystemExit("output image is not boot header v2")
+    if packed[576:608] != bytes(32):
+        raise SystemExit("boot v2 ID/reserved field was overwritten by cmdline")
+    out_ks, = struct.unpack_from("<I", packed, 8)
+    out_rs, = struct.unpack_from("<I", packed, 16)
+    out_ds, = struct.unpack_from("<I", packed, 1648)
+    if out_ks != len(kernel) or out_rs != (cpio_dir / "initramfs-kcap.cpio.gz").stat().st_size or out_ds != len(dtb):
+        raise SystemExit("output image component sizes do not match packed inputs")
+    out_cmdline = packed[64:576].split(b"\0", 1)[0] + packed[608:1632].split(b"\0", 1)[0]
+    if out_cmdline != cmdline:
+        raise SystemExit("boot v2 cmdline round trip failed")
+
+    # Preserve the exact init source and scripts alongside each candidate so
+    # a later source edit cannot silently change the recipe being reviewed.
+    script_sources = [PACK_KCAP, PACK_BOOT, PATCH_PDC, HERE / "build_usb_candidate.py",
+                      FFS_VALIDATOR, ROOT / "fx3_device_analysis/pyusb_read.py",
+                      HERE / "run-safe-ffs-test.sh"]
+    script_snapshot = out / "build-scripts"
+    script_snapshot.mkdir(exist_ok=True)
+    script_manifest = []
+    for source in script_sources:
+        dest = script_snapshot / source.name
+        shutil.copy2(source, dest)
+        script_manifest.append((f"script_{source.stem}", dest, sha(dest.read_bytes())))
+    repro_out = out.parent / (out.name + "-repro")
+    repro_command = [
+        "python3", str(HERE / "build_usb_candidate.py"),
+        "--base-image", str(args.base_image.resolve()),
+        "--pdc-source", str(args.pdc_source.resolve()),
+        "--modules-dir", str(args.modules_dir.resolve()),
+        "--output-dir", str(repro_out),
+    ]
+    (out / "build-command.txt").write_text(shlex.join(repro_command) + "\n")
+    test_tag = out.name.replace("usb-cascade-repair-", "usbfix-qti-")
+    test_command = ["bash", str(HERE / "run-safe-ffs-test.sh"), str(boot), test_tag, "300"]
+    (out / "device-test-command.txt").write_text(shlex.join(test_command) + "\n")
+
+    manifest_items = [
+        ("base_image", args.base_image, sha(base_data)),
+        ("pdc_source", args.pdc_source, sha(args.pdc_source.read_bytes())),
+        ("init_source_copy", init_source_copy, sha(init_source_copy.read_bytes())),
+        ("reader_source_copy", reader_source_copy, sha(reader_source_copy.read_bytes())),
+        ("reader_init", reader_init, sha(reader_init.read_bytes())),
+        ("kernel", out / "kernel.Image", sha(kernel)),
+        ("dtb", out / "dtb-v3e.dtb", sha(dtb)),
+        ("cmdline", out / "cmdline.txt", sha(cmdline)),
+        ("pdc_nop", pdc_out, sha(pdc_out.read_bytes())),
+        ("ramdisk_gz", cpio_dir / "initramfs-kcap.cpio.gz", sha((cpio_dir / "initramfs-kcap.cpio.gz").read_bytes())),
+        ("boot_image", boot, sha(packed)),
+        ("device_test_command", out / "device-test-command.txt", sha((out / "device-test-command.txt").read_bytes())),
+        *script_manifest,
+    ]
+    (out / "SHA256SUMS.txt").write_text("".join(f"{label} {path} sha256={value}\n" for label, path, value in manifest_items))
+    print(f"validated candidate: {boot}")
+    print(f"sha256={sha(packed)}")
+    print(f"cpio_entries={len(files)} qti-regmap-debugfs=present PDC={sha(files['modules/qcom-pdc.ko'])}")
+
+
+if __name__ == "__main__":
+    main()

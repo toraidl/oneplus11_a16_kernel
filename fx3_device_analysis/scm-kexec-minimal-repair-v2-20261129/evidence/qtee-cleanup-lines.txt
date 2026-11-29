@@ -1,0 +1,142 @@
+# qtee ordering and cleanup evidence
+## qcom-scm module init/exit order in v2 private source
+  3527	{
+  3528		int ret;
+  3529	
+  3530		if (diag_skip_dload_query && download_mode)
+  3531			return -EINVAL;
+  3532	
+  3533		ret = platform_driver_register(&qcom_scm_driver);
+  3534		if (ret)
+  3535			return ret;
+  3536	
+  3537		ret = qtee_shmbridge_driver_init();
+  3538		if (ret)
+  3539			platform_driver_unregister(&qcom_scm_driver);
+  3540	
+  3541		return ret;
+  3542	}
+  3543	#ifdef CONFIG_QCOM_SCM_HAB
+  3544	subsys_initcall(qcom_scm_init);
+  3545	#else
+  3546	core_initcall(qcom_scm_init);
+  3547	#endif
+  3548	
+  3549	#if IS_MODULE(CONFIG_QCOM_SCM)
+  3550	static void __exit qcom_scm_exit(void)
+  3551	{
+  3552		qtee_shmbridge_driver_exit();
+  3553		platform_driver_unregister(&qcom_scm_driver);
+  3554		__qcom_scm_qcpe_exit();
+  3555	}
+  3556	module_exit(qcom_scm_exit);
+  3557	#endif
+  3558	
+  3559	MODULE_DESCRIPTION("Qualcomm Technologies, Inc. SCM driver");
+  3560	MODULE_LICENSE("GPL v2");
+## qtee hard-failure cleanup paths in unchanged private copy
+   500		default_bridge.genpool = gen_pool_create(
+   501						default_bridge.min_alloc_order, -1);
+   502		if (!default_bridge.genpool) {
+   503			pr_err("gen_pool_add_virt() failed\n");
+   504			ret = -ENOMEM;
+   505			goto exit_unmap;
+   506		}
+   507	
+   508		gen_pool_set_algo(default_bridge.genpool, gen_pool_best_fit, NULL);
+   509		ret = gen_pool_add_virt(default_bridge.genpool,
+   510				(uintptr_t)default_bridge.vaddr,
+   511					default_bridge.paddr, default_bridge.size, -1);
+   512		if (ret) {
+   513			pr_err("gen_pool_add_virt() failed, ret = %d\n", ret);
+   514			goto exit_destroy_pool;
+   515		}
+   516	
+   517		mutex_init(&bridge_list_head.lock);
+   518		INIT_LIST_HEAD(&bridge_list_head.head);
+   519	
+   520		/* temporarily disable shm bridge mechanism */
+   521		ret = qtee_shmbridge_enable(true);
+   522		if (ret) {
+   523			/* keep the mem pool and return if failed to enable bridge */
+   524			ret = 0;
+   525			goto exit;
+   526		}
+   527	
+   528		/*register default bridge*/
+   529		if (support_hyp)
+   530			ret = qtee_shmbridge_register(default_bridge.paddr,
+   531				default_bridge.size, ns_vm_ids,
+   532				ns_vm_perms, 0, VM_PERM_R|VM_PERM_W,
+   533				&default_bridge.handle);
+   534		else
+   535			ret = qtee_shmbridge_register(default_bridge.paddr,
+   536				default_bridge.size, ns_vm_ids,
+   537				ns_vm_perms, 1, VM_PERM_R|VM_PERM_W,
+   538				&default_bridge.handle);
+   539	
+   540		if (ret) {
+   541			pr_err("Failed to register default bridge, size %zu\n",
+   542				default_bridge.size);
+   543			goto exit_deregister_default_bridge;
+   544		}
+   545	
+   546		pr_debug("qtee shmbridge registered default bridge with size %d bytes\n",
+   547				default_bridge.size);
+   548	
+   549		mem_protection_enabled = scm_mem_protection_init_do();
+   550		pr_err("MEM protection %s, %d\n",
+   551				(!mem_protection_enabled ? "Enabled" : "Not enabled"),
+   552				mem_protection_enabled);
+   553		return 0;
+   554	
+   555	exit_deregister_default_bridge:
+   556		qtee_shmbridge_deregister(default_bridge.handle);
+   557		qtee_shmbridge_enable(false);
+   558	exit_destroy_pool:
+   559		gen_pool_destroy(default_bridge.genpool);
+   560	exit_unmap:
+   561		dma_unmap_single(&pdev->dev, default_bridge.paddr, default_bridge.size,
+   562				DMA_TO_DEVICE);
+   563	exit_freebuf:
+   564		free_pages((long)default_bridge.vaddr, get_order(default_bridge.size));
+   565		default_bridge.vaddr = NULL;
+   566	exit:
+   567		return ret;
+   568	}
+   569	
+   570	static int qtee_shmbridge_probe(struct platform_device *pdev)
+   571	{
+   572	#ifdef CONFIG_ARM64
+   573		dma_set_mask(&pdev->dev, DMA_BIT_MASK(64));
+   574	#endif
+   575		return qtee_shmbridge_init(pdev);
+   576	}
+   577	
+   578	static int qtee_shmbridge_remove(struct platform_device *pdev)
+   579	{
+   580		qtee_shmbridge_deregister(default_bridge.handle);
+   581		gen_pool_destroy(default_bridge.genpool);
+   582		dma_unmap_single(&pdev->dev, default_bridge.paddr, default_bridge.size,
+   583				DMA_TO_DEVICE);
+   584		free_pages((long)default_bridge.vaddr, get_order(default_bridge.size));
+   585		return 0;
+## qtee driver registration wrappers
+   594	static struct platform_driver qtee_shmbridge_driver = {
+   595		.probe = qtee_shmbridge_probe,
+   596		.remove = qtee_shmbridge_remove,
+   597		.driver = {
+   598			.name = "shared_memory_bridge",
+   599			.of_match_table = qtee_shmbridge_of_match,
+   600		},
+   601	};
+   602	
+   603	int __init qtee_shmbridge_driver_init(void)
+   604	{
+   605		return platform_driver_register(&qtee_shmbridge_driver);
+   606	}
+   607	
+   608	void __exit qtee_shmbridge_driver_exit(void)
+   609	{
+   610		platform_driver_unregister(&qtee_shmbridge_driver);
+   611	}

@@ -1,0 +1,53 @@
+{
+  "scope": "actual C discovery function on host filesystem fixtures; no hardware or ADC values",
+  "fixture_models": "bus IIO child with own of_node, parent platform driver/uevent, no class-style device link",
+  "extracted_c_sha256": {
+    "before": "a99a93a4a418aeb740b12c2fbbec90fc48c14b814a5119dd99f9f71c926b8293",
+    "after": "b37dcb543ac7bb912c8078c91ac15600487357eca5a6e28f229829cd5baaf5fd"
+  },
+  "cases": [
+    {
+      "case": "old helper rejects valid bus layout",
+      "version": "before",
+      "expected": 0,
+      "result": "0"
+    },
+    {
+      "case": "new helper selects SID2 among three bound ADC devices",
+      "version": "after",
+      "expected": 1,
+      "result": "1 /sys/bus/iio/devices/iio:device1"
+    },
+    {
+      "case": "wrong target SID rejected",
+      "version": "after",
+      "expected": 0,
+      "result": "0"
+    },
+    {
+      "case": "unbound target rejected",
+      "version": "after",
+      "expected": 0,
+      "result": "0"
+    },
+    {
+      "case": "wrong full node path rejected",
+      "version": "after",
+      "expected": 0,
+      "result": "0"
+    },
+    {
+      "case": "wrong ADC register base rejected",
+      "version": "after",
+      "expected": 0,
+      "result": "0"
+    },
+    {
+      "case": "restored valid target accepted",
+      "version": "after",
+      "expected": 1,
+      "result": "1 /sys/bus/iio/devices/iio:device1"
+    }
+  ],
+  "passed": true
+}

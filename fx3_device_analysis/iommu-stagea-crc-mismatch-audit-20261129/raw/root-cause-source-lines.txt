@@ -1,0 +1,335 @@
+## declaration and export sites
+===== /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/include/linux/dma-iommu.h lines 1-100
+     1	/* SPDX-License-Identifier: GPL-2.0-only */
+     2	/*
+     3	 * Copyright (C) 2014-2015 ARM Ltd.
+     4	 */
+     5	#ifndef __DMA_IOMMU_H
+     6	#define __DMA_IOMMU_H
+     7	
+     8	#include <linux/errno.h>
+     9	#include <linux/types.h>
+    10	
+    11	#ifdef CONFIG_IOMMU_DMA
+    12	#include <linux/dma-mapping.h>
+    13	#include <linux/iommu.h>
+    14	#include <linux/msi.h>
+    15	
+    16	/* Domain management interface for IOMMU drivers */
+    17	int iommu_get_dma_cookie(struct iommu_domain *domain);
+    18	int iommu_get_msi_cookie(struct iommu_domain *domain, dma_addr_t base);
+    19	void iommu_put_dma_cookie(struct iommu_domain *domain);
+    20	
+    21	/* Setup call for arch DMA mapping code */
+    22	void iommu_setup_dma_ops(struct device *dev, u64 dma_base, u64 dma_limit);
+    23	int iommu_dma_init_fq(struct iommu_domain *domain);
+    24	
+    25	/* The DMA API isn't _quite_ the whole story, though... */
+    26	/*
+    27	 * iommu_dma_prepare_msi() - Map the MSI page in the IOMMU device
+    28	 *
+    29	 * The MSI page will be stored in @desc.
+    30	 *
+    31	 * Return: 0 on success otherwise an error describing the failure.
+    32	 */
+    33	int iommu_dma_prepare_msi(struct msi_desc *desc, phys_addr_t msi_addr);
+    34	
+    35	/* Update the MSI message if required. */
+    36	void iommu_dma_compose_msi_msg(struct msi_desc *desc,
+    37				       struct msi_msg *msg);
+    38	
+    39	void iommu_dma_get_resv_regions(struct device *dev, struct list_head *list);
+    40	
+    41	void iommu_dma_free_cpu_cached_iovas(unsigned int cpu,
+    42			struct iommu_domain *domain);
+    43	
+    44	extern bool iommu_dma_forcedac;
+    45	
+    46	int iommu_dma_enable_best_fit_algo(struct device *dev);
+    47	
+    48	#else /* CONFIG_IOMMU_DMA */
+    49	
+    50	struct iommu_domain;
+    51	struct msi_desc;
+    52	struct msi_msg;
+    53	struct device;
+    54	
+    55	static inline void iommu_setup_dma_ops(struct device *dev, u64 dma_base,
+    56					       u64 dma_limit)
+    57	{
+    58	}
+    59	
+    60	static inline int iommu_dma_init_fq(struct iommu_domain *domain)
+    61	{
+    62		return -EINVAL;
+    63	}
+    64	
+    65	static inline int iommu_get_dma_cookie(struct iommu_domain *domain)
+    66	{
+    67		return -ENODEV;
+    68	}
+    69	
+    70	static inline int iommu_get_msi_cookie(struct iommu_domain *domain, dma_addr_t base)
+    71	{
+    72		return -ENODEV;
+    73	}
+    74	
+    75	static inline void iommu_put_dma_cookie(struct iommu_domain *domain)
+    76	{
+    77	}
+    78	
+    79	static inline int iommu_dma_prepare_msi(struct msi_desc *desc,
+    80						phys_addr_t msi_addr)
+    81	{
+    82		return 0;
+    83	}
+    84	
+    85	static inline void iommu_dma_compose_msi_msg(struct msi_desc *desc,
+    86						     struct msi_msg *msg)
+    87	{
+    88	}
+    89	
+    90	static inline void iommu_dma_get_resv_regions(struct device *dev, struct list_head *list)
+    91	{
+    92	}
+    93	
+    94	static inline int iommu_dma_enable_best_fit_algo(struct device *dev)
+    95	{
+    96		return -ENODEV;
+    97	}
+    98	
+    99	#endif	/* CONFIG_IOMMU_DMA */
+   100	#endif	/* __DMA_IOMMU_H */
+===== /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/drivers/iommu/dma-iommu.c lines 11-30
+    11	#include <linux/acpi_iort.h>
+    12	#include <linux/device.h>
+    13	#include <linux/dma-map-ops.h>
+    14	#include <linux/dma-iommu.h>
+    15	#include <linux/gfp.h>
+    16	#include <linux/huge_mm.h>
+    17	#include <linux/iommu.h>
+    18	#include <linux/iova.h>
+    19	#include <linux/irq.h>
+    20	#include <linux/mm.h>
+    21	#include <linux/mutex.h>
+    22	#include <linux/pci.h>
+    23	#include <linux/swiotlb.h>
+    24	#include <linux/scatterlist.h>
+    25	#include <linux/vmalloc.h>
+    26	#include <linux/crash_dump.h>
+    27	#include <linux/dma-direct.h>
+    28	#include <trace/events/swiotlb.h>
+    29	#include <trace/hooks/iommu.h>
+    30	
+===== /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/drivers/iommu/dma-iommu.c lines 126-184
+   126	/**
+   127	 * iommu_get_msi_cookie - Acquire just MSI remapping resources
+   128	 * @domain: IOMMU domain to prepare
+   129	 * @base: Start address of IOVA region for MSI mappings
+   130	 *
+   131	 * Users who manage their own IOVA allocation and do not want DMA API support,
+   132	 * but would still like to take advantage of automatic MSI remapping, can use
+   133	 * this to initialise their own domain appropriately. Users should reserve a
+   134	 * contiguous IOVA region, starting at @base, large enough to accommodate the
+   135	 * number of PAGE_SIZE mappings necessary to cover every MSI doorbell address
+   136	 * used by the devices attached to @domain.
+   137	 */
+   138	int iommu_get_msi_cookie(struct iommu_domain *domain, dma_addr_t base)
+   139	{
+   140		struct iommu_dma_cookie *cookie;
+   141	
+   142		if (domain->type != IOMMU_DOMAIN_UNMANAGED)
+   143			return -EINVAL;
+   144	
+   145		if (domain->iova_cookie)
+   146			return -EEXIST;
+   147	
+   148		cookie = cookie_alloc(IOMMU_DMA_MSI_COOKIE);
+   149		if (!cookie)
+   150			return -ENOMEM;
+   151	
+   152		cookie->msi_iova = base;
+   153		domain->iova_cookie = cookie;
+   154		return 0;
+   155	}
+   156	EXPORT_SYMBOL(iommu_get_msi_cookie);
+   157	
+   158	/**
+   159	 * iommu_put_dma_cookie - Release a domain's DMA mapping resources
+   160	 * @domain: IOMMU domain previously prepared by iommu_get_dma_cookie() or
+   161	 *          iommu_get_msi_cookie()
+   162	 *
+   163	 * IOMMU drivers should normally call this from their domain_free callback.
+   164	 */
+   165	void iommu_put_dma_cookie(struct iommu_domain *domain)
+   166	{
+   167		struct iommu_dma_cookie *cookie = domain->iova_cookie;
+   168		struct iommu_dma_msi_page *msi, *tmp;
+   169	
+   170		if (!cookie)
+   171			return;
+   172	
+   173		if (cookie->type == IOMMU_DMA_IOVA_COOKIE && cookie->iovad.granule)
+   174			put_iova_domain(&cookie->iovad);
+   175	
+   176		list_for_each_entry_safe(msi, tmp, &cookie->msi_page_list, list) {
+   177			list_del(&msi->list);
+   178			kfree(msi);
+   179		}
+   180		kfree(cookie);
+   181		domain->iova_cookie = NULL;
+   182	}
+   183	EXPORT_SYMBOL(iommu_put_dma_cookie);
+   184	
+===== /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/include/linux/crash_dump.h lines 1-12
+     1	/* SPDX-License-Identifier: GPL-2.0 */
+     2	#ifndef LINUX_CRASH_DUMP_H
+     3	#define LINUX_CRASH_DUMP_H
+     4	
+     5	#include <linux/kexec.h>
+     6	#include <linux/proc_fs.h>
+     7	#include <linux/elf.h>
+     8	#include <linux/pgtable.h>
+     9	#include <uapi/linux/vmcore.h>
+    10	
+    11	#include <linux/pgtable.h> /* for pgprot_t */
+    12	
+===== /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/include/linux/kexec.h lines 16-30
+    16	#if !defined(__ASSEMBLY__)
+    17	
+    18	#include <linux/crash_core.h>
+    19	#include <asm/io.h>
+    20	
+    21	#include <uapi/linux/kexec.h>
+    22	
+    23	#ifdef CONFIG_KEXEC_CORE
+    24	#include <linux/list.h>
+    25	#include <linux/compat.h>
+    26	#include <linux/ioport.h>
+    27	#include <linux/module.h>
+    28	#include <asm/kexec.h>
+    29	
+    30	/* Verify architecture specific macros are defined */
+===== /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/include/linux/kexec.h lines 445-455
+   445	#else /* !CONFIG_KEXEC_CORE */
+   446	struct pt_regs;
+   447	struct task_struct;
+   448	static inline void __crash_kexec(struct pt_regs *regs) { }
+   449	static inline void crash_kexec(struct pt_regs *regs) { }
+   450	static inline int kexec_should_crash(struct task_struct *p) { return 0; }
+   451	static inline int kexec_crash_loaded(void) { return 0; }
+   452	#define kexec_in_progress false
+   453	#endif /* CONFIG_KEXEC_CORE */
+   454	
+   455	#ifdef CONFIG_KEXEC_SIG
+===== /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/include/linux/module.h lines 365-430
+   365	struct module {
+   366		enum module_state state;
+   367	
+   368		/* Member of list of modules */
+   369		struct list_head list;
+   370	
+   371		/* Unique handle for this module */
+   372		char name[MODULE_NAME_LEN];
+   373	
+   374	#ifdef CONFIG_STACKTRACE_BUILD_ID
+   375		/* Module build ID */
+   376		unsigned char build_id[BUILD_ID_SIZE_MAX];
+   377	#endif
+   378	
+   379		/* Sysfs stuff. */
+   380		struct module_kobject mkobj;
+   381		struct module_attribute *modinfo_attrs;
+   382		const char *version;
+   383		const char *srcversion;
+   384		const char *scmversion;
+   385		struct kobject *holders_dir;
+   386	
+   387		/* Exported symbols */
+   388		const struct kernel_symbol *syms;
+   389		const s32 *crcs;
+   390		unsigned int num_syms;
+   391	
+   392	#ifdef CONFIG_CFI_CLANG
+   393		cfi_check_fn cfi_check;
+   394	#endif
+   395	
+   396		/* Kernel parameters. */
+   397	#ifdef CONFIG_SYSFS
+   398		struct mutex param_lock;
+   399	#endif
+   400		struct kernel_param *kp;
+   401		unsigned int num_kp;
+   402	
+   403		/* GPL-only exported symbols. */
+   404		unsigned int num_gpl_syms;
+   405		const struct kernel_symbol *gpl_syms;
+   406		const s32 *gpl_crcs;
+   407		bool using_gplonly_symbols;
+   408	
+   409		/*
+   410		 * Signature was verified. Unconditionally compiled in Android to
+   411		 * preserve ABI compatibility between kernels without module
+   412		 * signing enabled and signed modules.
+   413		 */
+   414		bool sig_ok;
+   415	
+   416		bool async_probe_requested;
+   417	
+   418		/* Exception table */
+   419		unsigned int num_exentries;
+   420		struct exception_table_entry *extable;
+   421	
+   422		/* Startup function. */
+   423		int (*init)(void);
+   424	
+   425		/* Core layout: rbtree is accessed frequently, so keep together. */
+   426		struct module_layout core_layout __module_layout_align;
+   427		struct module_layout init_layout;
+   428	
+   429		/* Arch-specific module values */
+   430		struct mod_arch_specific arch;
+===== /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/include/linux/device/driver.h lines 95-126
+    95	struct device_driver {
+    96		const char		*name;
+    97		struct bus_type		*bus;
+    98	
+    99		struct module		*owner;
+   100		const char		*mod_name;	/* used for built-in modules */
+   101	
+   102		bool suppress_bind_attrs;	/* disables bind/unbind via sysfs */
+   103		enum probe_type probe_type;
+   104	
+   105		const struct of_device_id	*of_match_table;
+   106		const struct acpi_device_id	*acpi_match_table;
+   107	
+   108		int (*probe) (struct device *dev);
+   109		void (*sync_state)(struct device *dev);
+   110		int (*remove) (struct device *dev);
+   111		void (*shutdown) (struct device *dev);
+   112		int (*suspend) (struct device *dev, pm_message_t state);
+   113		int (*resume) (struct device *dev);
+   114		const struct attribute_group **groups;
+   115		const struct attribute_group **dev_groups;
+   116	
+   117		const struct dev_pm_ops *pm;
+   118		void (*coredump) (struct device *dev);
+   119	
+   120		struct driver_private *p;
+   121	
+   122		ANDROID_KABI_RESERVE(1);
+   123		ANDROID_KABI_RESERVE(2);
+   124		ANDROID_KABI_RESERVE(3);
+   125		ANDROID_KABI_RESERVE(4);
+   126	};
+===== /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/include/linux/iommu.h lines 101-110
+   101	struct iommu_domain {
+   102		unsigned type;
+   103		const struct iommu_ops *ops;
+   104		unsigned long pgsize_bitmap;	/* Bitmap of page sizes in use */
+   105		iommu_fault_handler_t handler;
+   106		void *handler_token;
+   107		struct iommu_domain_geometry geometry;
+   108		struct iommu_dma_cookie *iova_cookie;
+   109	};
+   110	

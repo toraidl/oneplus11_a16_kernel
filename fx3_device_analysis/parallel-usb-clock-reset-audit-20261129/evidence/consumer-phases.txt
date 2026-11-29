@@ -1,0 +1,244 @@
+# Consumer driver get/enable phases for the audited resources
+
+## dwc3-msm-core.c (glue)
+3046:		ret = reset_control_assert(mdwc->core_reset);
+3051:		ret = reset_control_deassert(mdwc->core_reset);
+3055:		clk_prepare_enable(mdwc->iface_clk);
+3056:		clk_prepare_enable(mdwc->core_clk);
+3057:		clk_prepare_enable(mdwc->sleep_clk);
+3058:		clk_prepare_enable(mdwc->utmi_clk);
+3806:static int dwc3_clk_enable_disable(struct dwc3_msm *mdwc, bool enable, bool toggle_sleep)
+3815:		ret = clk_prepare_enable(mdwc->sleep_clk);
+3827:	ret = clk_prepare_enable(mdwc->iface_clk);
+3847:	ret = clk_prepare_enable(mdwc->core_clk);
+3852:	ret = clk_prepare_enable(mdwc->utmi_clk);
+3857:	ret = clk_prepare_enable(mdwc->bus_aggr_clk);
+4122:		ret = reset_control_assert(mdwc->core_reset);
+4128:		ret = reset_control_deassert(mdwc->core_reset);
+4543:	mdwc->iface_clk = devm_clk_get(mdwc->dev, "iface_clk");
+4555:	mdwc->core_clk = devm_clk_get(mdwc->dev, "core_clk");
+4562:	mdwc->core_reset = devm_reset_control_get(mdwc->dev, "core_reset");
+4595:	mdwc->sleep_clk = devm_clk_get(mdwc->dev, "sleep_clk");
+4604:	mdwc->utmi_clk = devm_clk_get(mdwc->dev, "utmi_clk");
+4612:	mdwc->bus_aggr_clk = devm_clk_get(mdwc->dev, "bus_aggr_clk");
+4616:	mdwc->noc_aggr_clk = devm_clk_get(mdwc->dev, "noc_aggr_clk");
+5552:static int dwc3_msm_core_init(struct dwc3_msm *mdwc)
+6218:		clk_prepare_enable(mdwc->utmi_clk);
+6219:		clk_prepare_enable(mdwc->core_clk);
+6220:		clk_prepare_enable(mdwc->iface_clk);
+6221:		clk_prepare_enable(mdwc->sleep_clk);
+6222:		clk_prepare_enable(mdwc->bus_aggr_clk);
+
+## phy-msm-ssusb-qmp.c
+503:static int msm_ssphy_qmp_init(struct usb_phy *uphy)
+525:	msm_ssphy_qmp_enable_clks(phy, true);
+576:	msm_ssphy_qmp_enable_clks(phy, false);
+754:		msm_ssphy_qmp_enable_clks(phy, false);
+765:		msm_ssphy_qmp_enable_clks(phy, true);
+820:	phy->aux_clk = devm_clk_get(dev, "aux_clk");
+832:		phy->cfg_ahb_clk = devm_clk_get(dev, "cfg_ahb_clk");
+842:	phy->pipe_clk = devm_clk_get(dev, "pipe_clk");
+851:	phy->pipe_clk_mux = devm_clk_get(dev, "pipe_clk_mux");
+855:	phy->pipe_clk_ext_src = devm_clk_get(dev, "pipe_clk_ext_src");
+859:	phy->ref_clk_src = devm_clk_get(dev, "ref_clk_src");
+863:	phy->ref_clk = devm_clk_get(dev, "ref_clk");
+869:		phy->com_aux_clk = devm_clk_get(dev, "com_aux_clk");
+890:			clk_prepare_enable(phy->ref_clk_src);
+893:			clk_prepare_enable(phy->ref_clk);
+896:			clk_prepare_enable(phy->com_aux_clk);
+898:		clk_prepare_enable(phy->aux_clk);
+900:			clk_prepare_enable(phy->cfg_ahb_clk);
+903:		clk_set_parent(phy->pipe_clk_mux, phy->pipe_clk_ext_src);
+904:		clk_prepare_enable(phy->pipe_clk);
+912:		clk_set_parent(phy->pipe_clk_mux, phy->ref_clk_src);
+931:static int msm_ssphy_qmp_probe(struct platform_device *pdev)
+955:	phy->phy_reset = devm_reset_control_get(dev, "phy_reset");
+963:		phy->global_phy_reset = devm_reset_control_get(dev,
+971:		phy->phy_phy_reset = devm_reset_control_get(dev,
+1169:	msm_ssphy_qmp_enable_clks(phy, false);
+
+## phy-msm-snps-hs.c
+153:		clk_prepare_enable(phy->ref_clk_src);
+156:			clk_prepare_enable(phy->ref_clk);
+159:			clk_prepare_enable(phy->cfg_ahb_clk);
+435:static int msm_hsphy_init(struct usb_phy *uphy)
+476:	msm_hsphy_enable_clocks(phy, true);
+646:		msm_hsphy_enable_clocks(phy, true);
+734:		msm_hsphy_enable_clocks(phy, true);
+844:static int msm_hsphy_probe(struct platform_device *pdev)
+906:	phy->ref_clk_src = devm_clk_get(dev, "ref_clk_src");
+912:	phy->ref_clk = devm_clk_get_optional(dev, "ref_clk");
+920:		phy->cfg_ahb_clk = devm_clk_get(dev, "cfg_ahb_clk");
+930:	phy->phy_reset = devm_reset_control_get(dev, "phy_reset");
+
+## eud.c
+106:		ret = clk_prepare_enable(chip->eud_clkref_clk);
+629:		ret = clk_prepare_enable(chip->eud_ahb2phy_clk);
+699:		chip->eud_ahb2phy_clk = devm_clk_get(&pdev->dev,
+706:		ret = clk_prepare_enable(chip->eud_ahb2phy_clk);
+711:	chip->eud_clkref_clk = devm_clk_get(&pdev->dev, "eud_clkref_clk");
+
+## qcom clk provider NULL-slot semantics
+283:static struct clk_hw *qcom_cc_clk_hw_get(struct of_phandle_args *clkspec,
+284-					 void *data)
+285-{
+286-	struct qcom_cc *cc = data;
+287-	unsigned int idx = clkspec->args[0];
+288-
+289-	if (idx < cc->num_clk_hws && cc->clk_hws[idx])
+290-		return cc->clk_hws[idx];
+291-
+292-	if (idx >= cc->num_rclks) {
+293-		pr_err("%s: invalid index %u\n", __func__, idx);
+294-		return ERR_PTR(-EINVAL);
+295-	}
+296-
+297-	return cc->rclks[idx] ? &cc->rclks[idx]->hw : NULL;
+298-}
+299-
+300-int qcom_cc_really_probe(struct platform_device *pdev,
+301-			 const struct qcom_cc_desc *desc, struct regmap *regmap)
+
+## clk_get / clk_hw_create_clk NULL propagation
+100:struct clk *clk_get(struct device *dev, const char *con_id)
+101-{
+102-	const char *dev_id = dev ? dev_name(dev) : NULL;
+103-	struct clk_hw *hw;
+104-
+105-	if (dev && dev->of_node) {
+106-		hw = of_clk_get_hw(dev->of_node, 0, con_id);
+107-		if (!IS_ERR(hw) || PTR_ERR(hw) == -EPROBE_DEFER)
+108-			return clk_hw_create_clk(dev, hw, dev_id, con_id);
+109-	}
+110-
+111-	return __clk_get_sys(dev, dev_id, con_id);
+112-}
+113-EXPORT_SYMBOL(clk_get);
+114-
+115-void clk_put(struct clk *clk)
+116-{
+3903-
+3904-	/* This is to allow this function to be chained to others */
+3905:	if (IS_ERR_OR_NULL(hw))
+3906-		return ERR_CAST(hw);
+3907-
+3908-	core = hw->core;
+
+## NULL-safe consumer calls
+630-
+631-bool __clk_is_enabled(struct clk *clk)
+632-{
+633:	if (!clk)
+634-		return false;
+635-
+636-	return clk_core_is_enabled(clk->core);
+--
+844- */
+845-void clk_rate_exclusive_put(struct clk *clk)
+846-{
+847:	if (!clk)
+848-		return;
+849-
+850-	clk_prepare_lock();
+--
+910- */
+911-int clk_rate_exclusive_get(struct clk *clk)
+912-{
+913:	if (!clk)
+914-		return 0;
+915-
+916-	clk_prepare_lock();
+--
+1056- */
+1057-int clk_prepare(struct clk *clk)
+1058-{
+1059:	if (!clk)
+1060-		return 0;
+1061-
+
+## clk_hw_create_clk propagates NULL (hole) unchanged
+struct clk *clk_hw_create_clk(struct device *dev, struct clk_hw *hw,
+			      const char *dev_id, const char *con_id)
+{
+	struct clk *clk;
+	struct clk_core *core;
+
+	/* This is to allow this function to be chained to others */
+	if (IS_ERR_OR_NULL(hw))
+		return ERR_CAST(hw);
+
+	core = hw->core;
+	clk = alloc_clk(core, dev_id, con_id);
+	if (IS_ERR(clk))
+		return clk;
+	clk->dev = dev;
+
+## clk_prepare / clk_enable / clk_round_rate / clk_set_rate handle NULL
+int clk_prepare(struct clk *clk)
+{
+	if (!clk)
+		return 0;
+
+	return clk_core_prepare_lock(clk->core);
+}
+1123:static int clk_core_enable(struct clk_core *core)
+1124-{
+1125-	int ret = 0;
+1126-
+1127-	lockdep_assert_held(&enable_lock);
+1128-
+1129-	if (!core)
+1130-		return 0;
+1131-
+1132-	if (WARN(core->prepare_count == 0,
+1133-	    "Enabling unprepared %s\n", core->name))
+long clk_round_rate(struct clk *clk, unsigned long rate)
+{
+	struct clk_rate_request req;
+	int ret;
+
+	if (!clk)
+		return 0;
+
+int clk_set_rate(struct clk *clk, unsigned long rate)
+{
+	int ret;
+
+	if (!clk)
+		return 0;
+
+
+## eud.c devm_clk_get name (lines 695-715)
+
+	chip->need_phy_clk_vote = of_property_read_bool(pdev->dev.of_node,
+			      "qcom,eud-clock-vote-req");
+	if (chip->need_phy_clk_vote) {
+		chip->eud_ahb2phy_clk = devm_clk_get(&pdev->dev,
+						     "eud_ahb2phy_clk");
+		if (IS_ERR(chip->eud_ahb2phy_clk)) {
+			ret = PTR_ERR(chip->eud_ahb2phy_clk);
+			return ret;
+		}
+
+		ret = clk_prepare_enable(chip->eud_ahb2phy_clk);
+		if (ret)
+			return ret;
+	}
+
+	chip->eud_clkref_clk = devm_clk_get(&pdev->dev, "eud_clkref_clk");
+	if (IS_ERR(chip->eud_clkref_clk))
+		chip->eud_clkref_clk = NULL;
+
+	ret = devm_request_irq(&pdev->dev, chip->eud_irq, handle_eud_irq,
+
+## clk_hw_create_clk: ERR_CAST(NULL) == NULL
+3899-			      const char *dev_id, const char *con_id)
+3900-{
+3901-	struct clk *clk;
+3902-	struct clk_core *core;
+3903-
+3904-	/* This is to allow this function to be chained to others */
+3905:	if (IS_ERR_OR_NULL(hw))
+3906-		return ERR_CAST(hw);
+3907-
+3908-	core = hw->core;

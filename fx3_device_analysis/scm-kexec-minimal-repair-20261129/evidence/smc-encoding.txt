@@ -1,0 +1,223 @@
+# SMC encoding macros
+    19	#define ARM_SMCCC_STD_CALL	        _AC(0,U)
+    20	#define ARM_SMCCC_FAST_CALL	        _AC(1,U)
+    21	#define ARM_SMCCC_TYPE_SHIFT		31
+    22	
+    23	#define ARM_SMCCC_SMC_32		0
+    24	#define ARM_SMCCC_SMC_64		1
+    25	#define ARM_SMCCC_CALL_CONV_SHIFT	30
+    26	
+    27	#define ARM_SMCCC_OWNER_MASK		0x3F
+    28	#define ARM_SMCCC_OWNER_SHIFT		24
+    29	
+    30	#define ARM_SMCCC_FUNC_MASK		0xFFFF
+    31	
+    32	#define ARM_SMCCC_IS_FAST_CALL(smc_val)	\
+    33		((smc_val) & (ARM_SMCCC_FAST_CALL << ARM_SMCCC_TYPE_SHIFT))
+    34	#define ARM_SMCCC_IS_64(smc_val) \
+    35		((smc_val) & (ARM_SMCCC_SMC_64 << ARM_SMCCC_CALL_CONV_SHIFT))
+    36	#define ARM_SMCCC_FUNC_NUM(smc_val)	((smc_val) & ARM_SMCCC_FUNC_MASK)
+    37	#define ARM_SMCCC_OWNER_NUM(smc_val) \
+    38		(((smc_val) >> ARM_SMCCC_OWNER_SHIFT) & ARM_SMCCC_OWNER_MASK)
+    39	
+    40	#define ARM_SMCCC_CALL_VAL(type, calling_convention, owner, func_num) \
+    41		(((type) << ARM_SMCCC_TYPE_SHIFT) | \
+    42		((calling_convention) << ARM_SMCCC_CALL_CONV_SHIFT) | \
+    43		(((owner) & ARM_SMCCC_OWNER_MASK) << ARM_SMCCC_OWNER_SHIFT) | \
+    44		((func_num) & ARM_SMCCC_FUNC_MASK))
+    45	
+    46	#define ARM_SMCCC_OWNER_ARCH		0
+    47	#define ARM_SMCCC_OWNER_CPU		1
+    48	#define ARM_SMCCC_OWNER_SIP		2
+    49	#define ARM_SMCCC_OWNER_OEM		3
+    50	#define ARM_SMCCC_OWNER_STANDARD	4
+    51	#define ARM_SMCCC_OWNER_STANDARD_HYP	5
+    52	#define ARM_SMCCC_OWNER_VENDOR_HYP	6
+    53	#define ARM_SMCCC_OWNER_TRUSTED_APP	48
+    54	#define ARM_SMCCC_OWNER_TRUSTED_APP_END	49
+    55	#define ARM_SMCCC_OWNER_TRUSTED_OS	50
+
+# SCM SMC call encoding and waitq handling
+    28	#define SCM_SMC_N_REG_ARGS	4
+    29	#define SCM_SMC_FIRST_EXT_IDX	(SCM_SMC_N_REG_ARGS - 1)
+    30	#define SCM_SMC_N_EXT_ARGS	(MAX_QCOM_SCM_ARGS - SCM_SMC_N_REG_ARGS + 1)
+    31	#define SCM_SMC_FIRST_REG_IDX	2
+    32	#define SCM_SMC_LAST_REG_IDX	(SCM_SMC_FIRST_REG_IDX + SCM_SMC_N_REG_ARGS - 1)
+    33	
+    34	static void __scm_smc_do_quirk(const struct arm_smccc_args *smc,
+    35				       struct arm_smccc_res *res)
+    36	{
+    37	
+    38		unsigned long a0 = smc->args[0];
+    39		struct arm_smccc_quirk quirk = { .id = ARM_SMCCC_QUIRK_QCOM_A6 };
+    40		bool atomic = ARM_SMCCC_IS_FAST_CALL(smc->args[0]) ? true : false;
+    41	
+    42		quirk.state.a6 = 0;
+    43	
+    44		if (hab_calling_convention) {
+    45			scm_call_qcpe(smc, res, atomic);
+    46		} else {
+    47			do {
+    48				arm_smccc_smc_quirk(a0, smc->args[1], smc->args[2],
+    49						smc->args[3], smc->args[4],
+    50						smc->args[5], quirk.state.a6,
+    51						smc->args[7], res, &quirk);
+    52				if (res->a0 == QCOM_SCM_INTERRUPTED)
+    53					a0 = res->a0;
+    54			} while (res->a0 == QCOM_SCM_INTERRUPTED);
+    55		}
+    56	
+    57	}
+    58	
+    59	#define IS_WAITQ_SLEEP_OR_WAKE(res) \
+    60		(res->a0 == QCOM_SCM_WAITQ_SLEEP || res->a0 == QCOM_SCM_WAITQ_WAKE)
+    61	
+    62	static void fill_wq_resume_args(struct arm_smccc_args *resume, u32 smc_call_ctx)
+    63	{
+    64		memset(resume->args, 0, ARRAY_SIZE(resume->args));
+    65	
+    66		resume->args[0] = ARM_SMCCC_CALL_VAL(ARM_SMCCC_STD_CALL,
+    67				 ARM_SMCCC_SMC_64, ARM_SMCCC_OWNER_SIP,
+    68				 SCM_SMC_FNID(QCOM_SCM_SVC_WAITQ, QCOM_SCM_WAITQ_RESUME));
+    69	
+    70		resume->args[1] = QCOM_SCM_ARGS(1);
+    71	
+    72		resume->args[2] = smc_call_ctx;
+    73	}
+    74	
+    75	static void fill_wq_wake_ack_args(struct arm_smccc_args *wake_ack, u32 smc_call_ctx)
+    76	{
+    77		memset(wake_ack->args, 0, ARRAY_SIZE(wake_ack->args));
+    78	
+    79		wake_ack->args[0] = ARM_SMCCC_CALL_VAL(ARM_SMCCC_STD_CALL,
+    80				 ARM_SMCCC_SMC_64, ARM_SMCCC_OWNER_SIP,
+    81				 SCM_SMC_FNID(QCOM_SCM_SVC_WAITQ, QCOM_SCM_WAITQ_ACK));
+    82	
+    83		wake_ack->args[1] = QCOM_SCM_ARGS(1);
+    84	
+    85		wake_ack->args[2] = smc_call_ctx;
+    86	}
+    87	
+    88	static void fill_get_wq_ctx_args(struct arm_smccc_args *get_wq_ctx)
+    89	{
+    90		memset(get_wq_ctx->args, 0, ARRAY_SIZE(get_wq_ctx->args));
+    91	
+    92		get_wq_ctx->args[0] = ARM_SMCCC_CALL_VAL(ARM_SMCCC_STD_CALL,
+    93				 ARM_SMCCC_SMC_64, ARM_SMCCC_OWNER_SIP,
+    94				 SCM_SMC_FNID(QCOM_SCM_SVC_WAITQ, QCOM_SCM_WAITQ_GET_WQ_CTX));
+    95	}
+    96	
+    97	int scm_get_wq_ctx(u32 *wq_ctx, u32 *flags, u32 *more_pending)
+    98	{
+    99		int ret;
+   100		struct arm_smccc_args get_wq_ctx = {0};
+   101		struct arm_smccc_res get_wq_res;
+   102	
+   103		fill_get_wq_ctx_args(&get_wq_ctx);
+   104	
+   105		__scm_smc_do_quirk(&get_wq_ctx, &get_wq_res);
+   106		/* Guaranteed to return only success or error, no WAITQ_* */
+   107		ret = get_wq_res.a0;
+   108		if (ret)
+   109			return ret;
+   110	
+   111		*wq_ctx = get_wq_res.a1;
+   112		*flags  = get_wq_res.a2;
+   113		*more_pending = get_wq_res.a3;
+   114	
+   115		return 0;
+   116	}
+   117	
+   118	static int scm_smc_do_quirk(struct device *dev, struct arm_smccc_args *smc,
+   119				    struct arm_smccc_res *res)
+   120	{
+   121		struct completion *wq = NULL;
+   122		struct qcom_scm *qscm;
+   123		struct arm_smccc_args original = *smc;
+   124		u32 wq_ctx, smc_call_ctx, flags;
+   125	
+   126		do {
+   127			__scm_smc_do_quirk(smc, res);
+   128	
+   129			if (IS_WAITQ_SLEEP_OR_WAKE(res)) {
+   130				wq_ctx = res->a1;
+   131				smc_call_ctx = res->a2;
+   132				flags = res->a3;
+   133	
+   134				if (!dev)
+   135					return -EPROBE_DEFER;
+   136	
+   137				qscm = dev_get_drvdata(dev);
+   138				wq = qcom_scm_lookup_wq(qscm, wq_ctx);
+   139				if (IS_ERR_OR_NULL(wq)) {
+   140					pr_err("No waitqueue found for wq_ctx %d: %d\n",
+   141							wq_ctx, PTR_ERR(wq));
+   142					return PTR_ERR(wq);
+   143				}
+   144	
+   145				if (res->a0 == QCOM_SCM_WAITQ_SLEEP) {
+   146					wait_for_completion(wq);
+   147					fill_wq_resume_args(smc, smc_call_ctx);
+   148					wq = NULL;
+   149					continue;
+   150				} else {
+   151					fill_wq_wake_ack_args(smc, smc_call_ctx);
+   152					continue;
+   153				}
+   154			} else if ((long)res->a0 < 0) {
+   155				/* Error, return to caller with original SMC call */
+   156				*smc = original;
+   157				break;
+   158			} else {
+   159				/*
+   160				 * Success.
+   161				 * wq will be set only if a prior WAKE happened.
+   162				 * Its value will be the one from the prior WAKE.
+   163				 */
+   164				if (wq)
+   165					scm_waitq_flag_handler(wq, flags);
+   205	{
+   206		int arglen = desc->arginfo & 0xf;
+   207		int i, ret;
+   208		struct qtee_shm shm = {0};
+   209		bool use_qtee_shmbridge;
+   210		size_t alloc_len;
+   211		const bool atomic = (call_type == QCOM_SCM_CALL_ATOMIC);
+   212		gfp_t flag = atomic ? GFP_ATOMIC : GFP_NOIO;
+   213		u32 smccc_call_type = atomic ? ARM_SMCCC_FAST_CALL : ARM_SMCCC_STD_CALL;
+   214		u32 qcom_smccc_convention = (qcom_convention == SMC_CONVENTION_ARM_32) ?
+   215					    ARM_SMCCC_SMC_32 : ARM_SMCCC_SMC_64;
+   216		struct arm_smccc_res smc_res;
+   217		struct arm_smccc_args smc = {0};
+   218	
+   219		smc.args[0] = ARM_SMCCC_CALL_VAL(
+   220			smccc_call_type,
+   221			qcom_smccc_convention,
+   222			desc->owner,
+   223			SCM_SMC_FNID(desc->svc, desc->cmd));
+   224		smc.args[1] = desc->arginfo;
+   225		for (i = 0; i < SCM_SMC_N_REG_ARGS; i++)
+   226			smc.args[i + SCM_SMC_FIRST_REG_IDX] = desc->args[i];
+   227	
+   228		if (unlikely(arglen > SCM_SMC_N_REG_ARGS)) {
+   229			if (!dev)
+   230				return -EPROBE_DEFER;
+   231	
+   232			alloc_len = SCM_SMC_N_EXT_ARGS * sizeof(u64);
+   233			use_qtee_shmbridge = qtee_shmbridge_is_enabled();
+   234			if (use_qtee_shmbridge) {
+   235				ret = qtee_shmbridge_allocate_shm(alloc_len, &shm);
+   236				if (ret)
+   237					return ret;
+   238			} else {
+   239				shm.vaddr = kzalloc(PAGE_ALIGN(alloc_len), flag);
+   240				if (!shm.vaddr)
+
+# computed encodings
+ARM64 atomic convention probe: FAST bit31 + SMC64 bit30 + SIP owner 2<<24 + fnid 0x0601 = 0xc2000601
+ARM32 atomic convention probe: FAST bit31 + SIP owner + fnid 0x0601 = 0x82000601
+ARM64 normal dload availability query: STD + SMC64 + SIP + fnid 0x0110 = 0x42000110
+ARM32 normal dload availability query: STD + SIP + fnid 0x0110 = 0x02000110
+ARM64 atomic SDI disable: FAST + SMC64 + SIP + fnid 0x0109 = 0xc2000109
+ARM64 atomic SPMI halt: FAST + SMC64 + SIP + fnid 0x0901 = 0xc2000901
+Legacy dload id 0x410 is SCM_LEGACY_FNID(1,0x10), not an SMCCC a0 value.

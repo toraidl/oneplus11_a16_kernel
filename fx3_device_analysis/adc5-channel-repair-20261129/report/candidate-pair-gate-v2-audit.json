@@ -1,0 +1,275 @@
+{
+  "pair_cpio_entry_count": 40,
+  "paired_difference_entries": [
+    "init"
+  ],
+  "paired_cpio_difference": "PASS: only init differs",
+  "baseline_to_repaired_smb5_arm": {
+    "changed_entries": [
+      {
+        "entry": "init",
+        "status": "CHANGED",
+        "a_sha256": "c9cf77586df4ebd75df012c261f98fb050a6ac89b0841fc6a95c8b97a633af1a",
+        "b_sha256": "9ff7edb85733873a0125f27ae84be6946b7920f1d743fbf13b0c5fd9c126bfe6"
+      }
+    ],
+    "added_entries": [
+      "modules/modules.dep",
+      "modules/qcom-spmi-adc5.ko",
+      "modules/qcom-vadc-common.ko",
+      "modules/qpnp-smb5-main.ko",
+      "modules/rtc-pm8xxx.ko"
+    ],
+    "all_other_baseline_entries": "byte-identical",
+    "qcom-spmi-adc5": "only rebuilt module payload differs from baseline",
+    "qcom-vadc-common": "byte-identical to original",
+    "qcom-pdc_tlmm_reader": "byte-identical to v30h baseline"
+  },
+  "smb5_arm_image_sha256": "fd77c7e54b6b020390efb9e26446ede8fe700f372466fa745930ee3647fefc5b",
+  "provider_only_image_sha256": "9d78a491f5c1da62e75cc25eeb34813ca4e27ee03e024b92f6eda518ae23e53d",
+  "init_source_diff": "--- SMB5-arm-init.c\n+++ provider-only-init.c\n@@ -354,7 +354,7 @@\n \tloadrep(\"/modules/pinctrl-kona.ko\");\n \t/* Wait at most 12 seconds for RTC/alarmtimer and ADC5 deferred providers. */\n \t{int retry;char ap[512];for(retry=0;retry<12;retry++){if(rtc_alarmtimer_selected(ap,sizeof(ap))&&adc5_find(ap,sizeof(ap)))break;nsleep(1);}}\n-\tloadrep(\"/modules/qpnp-smb5-main.ko\");\n+\tklog(\"FX3DIAG: PROVIDER_ONLY smb5_load=0\\n\");\n \tklog(\"FX3ISO: downstream_loads=0 tlmm_load=2 usbpd_pdphy_phy_redriver_eud_dwc3_load=0\\n\");\n \n \t/* wait for deferred probe retries + all error output to hit console */\n",
+  "entries": [
+    {
+      "entry": "TRAILER!!!",
+      "status": "UNCHANGED",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "entry": "dev",
+      "status": "UNCHANGED",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "entry": "dev/console",
+      "status": "UNCHANGED",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "entry": "dev/kmsg",
+      "status": "UNCHANGED",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "entry": "dev/null",
+      "status": "UNCHANGED",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "entry": "init",
+      "status": "CHANGED",
+      "baseline_sha256": "c9cf77586df4ebd75df012c261f98fb050a6ac89b0841fc6a95c8b97a633af1a",
+      "candidate_sha256": "9ff7edb85733873a0125f27ae84be6946b7920f1d743fbf13b0c5fd9c126bfe6"
+    },
+    {
+      "entry": "modules",
+      "status": "UNCHANGED",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "entry": "modules/clk-qcom.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "79baeb930d20de2217c0acf22e74c1352b7639700312599698a0849b44a99425",
+      "candidate_sha256": "79baeb930d20de2217c0acf22e74c1352b7639700312599698a0849b44a99425"
+    },
+    {
+      "entry": "modules/clk-rpmh.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "52f8e32eb2ac751d41d65bf78ee0f4f8c4b0886ce6fe2e5c62945df62416959d",
+      "candidate_sha256": "52f8e32eb2ac751d41d65bf78ee0f4f8c4b0886ce6fe2e5c62945df62416959d"
+    },
+    {
+      "entry": "modules/cmd-db.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "cfa3ba56fe97996aff09af083cfe39538806af368920aaa0b06f652f444e1e6c",
+      "candidate_sha256": "cfa3ba56fe97996aff09af083cfe39538806af368920aaa0b06f652f444e1e6c"
+    },
+    {
+      "entry": "modules/gcc-sm8250.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "fd5e24de433c4b9b22098928c626fdf08751696d9ad27d5311277aa23e9603b2",
+      "candidate_sha256": "fd5e24de433c4b9b22098928c626fdf08751696d9ad27d5311277aa23e9603b2"
+    },
+    {
+      "entry": "modules/gdsc-regulator.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "ac214c13c1710c7735a93f14b36b7ca6b096f7f6aceed19fb44cc37a490076de",
+      "candidate_sha256": "ac214c13c1710c7735a93f14b36b7ca6b096f7f6aceed19fb44cc37a490076de"
+    },
+    {
+      "entry": "modules/icc-bcm-voter.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "361e60a44e8e114a38643c85b395de77e4bd63d7c7dcd808bbd8363d73b7240c",
+      "candidate_sha256": "361e60a44e8e114a38643c85b395de77e4bd63d7c7dcd808bbd8363d73b7240c"
+    },
+    {
+      "entry": "modules/icc-debug.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "da0ac3b5d5d9bca418697a54a34bc52af60a732f627d828c10bc8a200484855c",
+      "candidate_sha256": "da0ac3b5d5d9bca418697a54a34bc52af60a732f627d828c10bc8a200484855c"
+    },
+    {
+      "entry": "modules/icc-rpmh.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "ebec87a744d6925deccc091907bb908e13c3440c599eee55ae420d22bb8756b4",
+      "candidate_sha256": "ebec87a744d6925deccc091907bb908e13c3440c599eee55ae420d22bb8756b4"
+    },
+    {
+      "entry": "modules/modules.dep",
+      "status": "ADDED",
+      "baseline_sha256": null,
+      "candidate_sha256": "671cf2af47e2e8d9b40041131aa41e537273dbf8040fd96af0df0eb94299d7c1"
+    },
+    {
+      "entry": "modules/pinctrl-kona.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "a81e5720654e1f664cc5fcf6f99b06168d991822cdb9237ef150f5055106f9e1",
+      "candidate_sha256": "a81e5720654e1f664cc5fcf6f99b06168d991822cdb9237ef150f5055106f9e1"
+    },
+    {
+      "entry": "modules/pinctrl-msm.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "a0b157d5ca1a56ce7ecabffd1b46eb836d146e562c635d17d53c336167fe7f20",
+      "candidate_sha256": "a0b157d5ca1a56ce7ecabffd1b46eb836d146e562c635d17d53c336167fe7f20"
+    },
+    {
+      "entry": "modules/pinctrl-spmi-gpio.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "01b02e984334308cfc3725c6f1b6fc98340b9b46bdda1367c1378d42abcd291f",
+      "candidate_sha256": "01b02e984334308cfc3725c6f1b6fc98340b9b46bdda1367c1378d42abcd291f"
+    },
+    {
+      "entry": "modules/qcom-pdc.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "a0db04dbdb3a1d894b721f1a156489e08c209908abe971ba648f073ad4e12159",
+      "candidate_sha256": "a0db04dbdb3a1d894b721f1a156489e08c209908abe971ba648f073ad4e12159"
+    },
+    {
+      "entry": "modules/qcom-scm.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "7a6588626482ed11dd8475074febecec3fe304437d3cd26d0bc83f04494d34b1",
+      "candidate_sha256": "7a6588626482ed11dd8475074febecec3fe304437d3cd26d0bc83f04494d34b1"
+    },
+    {
+      "entry": "modules/qcom-spmi-adc5.ko",
+      "status": "ADDED",
+      "baseline_sha256": null,
+      "candidate_sha256": "5aed3bd3ea14818e5ef3a14172c4ab6266a942ff846ee7c38bbc4d0535b977a2"
+    },
+    {
+      "entry": "modules/qcom-spmi-pmic.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "f6db15f8ac87b722bd90e17b503f1dbcaf4855fc5a52864f2083870c705d3cb7",
+      "candidate_sha256": "f6db15f8ac87b722bd90e17b503f1dbcaf4855fc5a52864f2083870c705d3cb7"
+    },
+    {
+      "entry": "modules/qcom-vadc-common.ko",
+      "status": "ADDED",
+      "baseline_sha256": null,
+      "candidate_sha256": "72093a37ba2d28724211fd9fb143c577b21b70c79a1984a44bb6e7dbbb775344"
+    },
+    {
+      "entry": "modules/qcom_hwspinlock.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "5f02569c261b1178a7c7d42bbe2c8cdb83814865f00dfed6cc2dd64717338854",
+      "candidate_sha256": "5f02569c261b1178a7c7d42bbe2c8cdb83814865f00dfed6cc2dd64717338854"
+    },
+    {
+      "entry": "modules/qcom_ipc_logging.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "44fcdff48f31fa8f9c6bcba8ea3389165fd736b79c31f1ba16a888d3c3fd9434",
+      "candidate_sha256": "44fcdff48f31fa8f9c6bcba8ea3389165fd736b79c31f1ba16a888d3c3fd9434"
+    },
+    {
+      "entry": "modules/qcom_rpmh.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "1f1f34210659baa77f2b454b67c529399e5e349cac184bf1ae760b4ae5b6e4ea",
+      "candidate_sha256": "1f1f34210659baa77f2b454b67c529399e5e349cac184bf1ae760b4ae5b6e4ea"
+    },
+    {
+      "entry": "modules/qpnp-smb5-main.ko",
+      "status": "ADDED",
+      "baseline_sha256": null,
+      "candidate_sha256": "82113123b0b606f98ad512602ddc11322c2175262a89ac4a06b707e0fc8c081f"
+    },
+    {
+      "entry": "modules/qti-regmap-debugfs.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "71c3d52a8a75e1de8c2138564d37e52168df5d99178a0c7077fb73c4014a28ac",
+      "candidate_sha256": "71c3d52a8a75e1de8c2138564d37e52168df5d99178a0c7077fb73c4014a28ac"
+    },
+    {
+      "entry": "modules/regmap-spmi.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "b8a599e8300401cc95f6d518f8d0442cb76365b2f67f17ce6d34cb438a813952",
+      "candidate_sha256": "b8a599e8300401cc95f6d518f8d0442cb76365b2f67f17ce6d34cb438a813952"
+    },
+    {
+      "entry": "modules/rpmh-regulator.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "9e77edb3148b627274dd95b8adbaf92a7b90e48027cb35105fc6a065eca9d6ce",
+      "candidate_sha256": "9e77edb3148b627274dd95b8adbaf92a7b90e48027cb35105fc6a065eca9d6ce"
+    },
+    {
+      "entry": "modules/rtc-pm8xxx.ko",
+      "status": "ADDED",
+      "baseline_sha256": null,
+      "candidate_sha256": "e66dbca9aa608a820d20cd4857bf3faa6eb18b050d0e4817232c055538b15b33"
+    },
+    {
+      "entry": "modules/secure_buffer.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "c3e2394ecfd6258ad6d69e18daa2367de816b9d76fbde8d13fcbd1c31b9e2608",
+      "candidate_sha256": "c3e2394ecfd6258ad6d69e18daa2367de816b9d76fbde8d13fcbd1c31b9e2608"
+    },
+    {
+      "entry": "modules/smem.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "c266ea08224eff9f31ef797e894c0d82d3f37b1a057e5784aa2db6b080cef1e8",
+      "candidate_sha256": "c266ea08224eff9f31ef797e894c0d82d3f37b1a057e5784aa2db6b080cef1e8"
+    },
+    {
+      "entry": "modules/socinfo.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "9aa8ff2bf32665fb90367c2b76961996f056f0215146c8e7d27ab3dcd50a8ee9",
+      "candidate_sha256": "9aa8ff2bf32665fb90367c2b76961996f056f0215146c8e7d27ab3dcd50a8ee9"
+    },
+    {
+      "entry": "modules/spmi-pmic-arb.ko",
+      "status": "UNCHANGED",
+      "baseline_sha256": "2e4b46ec939f51e20294e18cc2dd9523c1d4d717ae262a56209aae495a9d1cd4",
+      "candidate_sha256": "2e4b46ec939f51e20294e18cc2dd9523c1d4d717ae262a56209aae495a9d1cd4"
+    },
+    {
+      "entry": "proc",
+      "status": "UNCHANGED",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "entry": "rinitrd",
+      "status": "UNCHANGED",
+      "baseline_sha256": "a05465ade2737fd7ab4850400b80821f41a86f7eb126580d6cda23e22b7bf9bc",
+      "candidate_sha256": "a05465ade2737fd7ab4850400b80821f41a86f7eb126580d6cda23e22b7bf9bc"
+    },
+    {
+      "entry": "rkernel",
+      "status": "UNCHANGED",
+      "baseline_sha256": "f069eb0bdc19c5a74f0d87fbe01fa8d35746e7b08fc12101c2e1abf1b7d969dd",
+      "candidate_sha256": "f069eb0bdc19c5a74f0d87fbe01fa8d35746e7b08fc12101c2e1abf1b7d969dd"
+    },
+    {
+      "entry": "sys",
+      "status": "UNCHANGED",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "module_abi_audit": "PASS: each actual CPIO has 28 modules, 1261 imports, 1203 kernel-first imports and 58 peer-only imports, zero CRC mismatch, zero untracked",
+  "bootv2_readback": "PASS in both arms"
+}

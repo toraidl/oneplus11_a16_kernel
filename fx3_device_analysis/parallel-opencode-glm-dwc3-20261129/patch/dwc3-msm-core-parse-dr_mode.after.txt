@@ -1,0 +1,38 @@
+  5677	static int dwc3_msm_parse_core_params(struct dwc3_msm *mdwc, struct device_node *dwc3_node)
+  5678	{
+  5679		struct device_node *phy_node;
+  5680		int ret;
+  5681		const char *prop_string;
+  5682	
+  5683		ret = of_property_read_string(dwc3_node, "maximum-speed", &prop_string);
+  5684		if (!ret)
+  5685			ret = match_string(speed_names, ARRAY_SIZE(speed_names), prop_string);
+  5686		mdwc->max_hw_supp_speed = (ret < 0) ? USB_SPEED_UNKNOWN : ret;
+  5687		dwc3_msm_set_max_speed(mdwc, mdwc->max_hw_supp_speed);
+  5688	
+  5689		ret = of_property_read_string(dwc3_node, "dr_mode", &prop_string);
+  5690		if (!ret && !strcmp(prop_string, "drd")) {
+  5691			/*
+  5692			 * Legacy kona-family DTs use dr_mode="drd". The 4.19 stock
+  5693			 * parser mapped it to a dual-role-capable mode and the 4.19
+  5694			 * msm glue treated DRD exactly like OTG. The 5.15 enum has no
+  5695			 * DRD value, so normalize the string to "otg" before the
+  5696			 * match_string() lookup instead of letting it parse to
+  5697			 * USB_DR_MODE_UNKNOWN (which drops VBUS-event wakeups in
+  5698			 * dwc3_msm_vbus_notifier() and blocks dwc3_restart_usb_work()).
+  5699			 */
+  5700			dev_info(mdwc->dev, "legacy dr_mode \"drd\" normalized to otg\n");
+  5701			prop_string = "otg";
+  5702		}
+  5703		if (!ret)
+  5704			ret = match_string(usb_dr_modes, ARRAY_SIZE(usb_dr_modes), prop_string);
+  5705		mdwc->dr_mode = (ret < 0) ? USB_DR_MODE_UNKNOWN : ret;
+  5706	
+  5707		mdwc->core_irq = of_irq_get(dwc3_node, 0);
+  5708	
+  5709		phy_node = of_parse_phandle(dwc3_node, "usb-phy", 0);
+  5710		mdwc->hs_phy = devm_usb_get_phy_by_node(mdwc->dev, phy_node, NULL);
+  5711		if (IS_ERR(mdwc->hs_phy)) {
+  5712			dev_err(mdwc->dev, "unable to get hsphy device\n");
+  5713			ret = PTR_ERR(mdwc->hs_phy);
+  5714			return ret;

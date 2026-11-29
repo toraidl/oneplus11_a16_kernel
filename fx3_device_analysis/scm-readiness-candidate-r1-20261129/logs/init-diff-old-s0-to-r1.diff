@@ -1,0 +1,56 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-20261129/candidate/init_kexecfull.c	2026-11-29 16:20:40.446271302 +0800
++++ candidate/init_kexecfull.c	2026-11-29 16:40:39.514637548 +0800
+@@ -472,20 +472,29 @@
+ static int scm_bool_true(const char *s){return str_eq(s,"Y")||str_eq(s,"y")||str_eq(s,"1")||str_eq(s,"true");}
+ static int scm_bool_false(const char *s){return str_eq(s,"N")||str_eq(s,"n")||str_eq(s,"0")||str_eq(s,"false");}
+ static int scm_module_params_valid(int logline){
+-	char dm[32],dq[32],kp[32],line[900],nb[24];int r1,r2,r3,p,ok;
++	char dm[32],dq[32],kp[32],line[900],nb[24];int r1,r2,r3,p,ok,dm_absent,dm_ok;
+ 	r1=read_text_value("/sys/module/qcom_scm/parameters/download_mode",dm,sizeof(dm));
+ 	r2=read_text_value("/sys/module/qcom_scm/parameters/diag_skip_dload_query",dq,sizeof(dq));
+ 	r3=read_text_value("/sys/module/qcom_scm/parameters/diag_skip_kexec_poweroff_actions",kp,sizeof(kp));
+-	ok=(r1==1&&scm_bool_false(dm)&&r2==1&&scm_bool_true(dq)&&r3==1&&scm_bool_true(kp));
++	dm_absent=(r1==-1);
++	dm_ok=(dm_absent||(r1==1&&scm_bool_false(dm)));
++	ok=(dm_ok&&r2==1&&scm_bool_true(dq)&&r3==1&&scm_bool_true(kp));
+ 	if(logline){
+ 		line[0]=0;p=addstr(line,0,sizeof(line),"FX3SCM: SCM-MODULE-PARAMS result=");
+ 		p=addstr(line,p,sizeof(line),ok?"PASS":"FAIL");p=addstr(line,p,sizeof(line)," download_mode=");
+-		p=addstr(line,p,sizeof(line),r1==1?dm:"<unavailable>");p=addstr(line,p,sizeof(line)," diag_skip_dload_query=");
++		p=addstr(line,p,sizeof(line),r1==1?dm:(dm_absent?"<absent:perm0>":"<unavailable>"));p=addstr(line,p,sizeof(line)," diag_skip_dload_query=");
+ 		p=addstr(line,p,sizeof(line),r2==1?dq:"<unavailable>");p=addstr(line,p,sizeof(line)," diag_skip_kexec_poweroff_actions=");
+-		p=addstr(line,p,sizeof(line),r3==1?kp:"<unavailable>");p=addstr(line,p,sizeof(line)," accepted_bool_encoding=Y/N/1/0/true/false\n");klog(line);
++		p=addstr(line,p,sizeof(line),r3==1?kp:"<unavailable>");
++		if(dm_absent)p=addstr(line,p,sizeof(line)," download_mode_false_basis=probe_rejects_skip_query_with_download_mode");
++		p=addstr(line,p,sizeof(line)," accepted_bool_encoding=Y/N/1/0/true/false\n");klog(line);
+ 	}
+ 	num2str(ok,nb);return ok;
+ }
++
++static void scm_failure_prepare_capture(void){
++	sc5(SYS_mount,(long)"proc",(long)"/proc",(long)"proc",0,0);
++	{long pf=sc4(SYS_openat,AT_FDCWD,(long)"/proc/sys/kernel/panic_on_oops",1,0);if(pf>=0){sc3(SYS_write,pf,(long)"0",1);sc3(SYS_close,pf,0,0);}}
++}
+ static long loadrep_scm_once(const char *p,const char *params){
+ 	long fd=sc4(SYS_openat,AT_FDCWD,(long)p,O_RDONLY,0);
+ 	if(fd<0){klog("FX3SCM: SCM-MODULE-LOAD result=OPENFAIL path=/modules/qcom-scm.ko params=download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1\n");return -2;}
+@@ -1217,16 +1226,19 @@
+ 	loadrep("/modules/gcc-sm8250.ko");
+ 	if(!scm_runtime_dt_gate()){
+ 		klog("FX3SCM: SCM-EXPERIMENT result=SKIP_DEPENDENT_CHAIN reason=runtime_dt_gate_failed capture_preserved=1\n");
++		scm_failure_prepare_capture();
+ 		goto scm_capture_and_handoff;
+ 	}
+ 	{
+ 		long scm_rc=loadrep_scm_once("/modules/qcom-scm.ko","download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1");
+ 		if(scm_rc<0){
+ 			klog("FX3SCM: SCM-EXPERIMENT result=SKIP_DEPENDENT_CHAIN reason=module_load_negative capture_preserved=1\n");
++			scm_failure_prepare_capture();
+ 			goto scm_capture_and_handoff;
+ 		}
+ 		if(!scm_postload_gate()){
+ 			klog("FX3SCM: SCM-EXPERIMENT result=SKIP_DEPENDENT_CHAIN reason=postload_binding_or_params_failed capture_preserved=1\n");
++			scm_failure_prepare_capture();
+ 			goto scm_capture_and_handoff;
+ 		}
+ 		diag_scm_live("postload");

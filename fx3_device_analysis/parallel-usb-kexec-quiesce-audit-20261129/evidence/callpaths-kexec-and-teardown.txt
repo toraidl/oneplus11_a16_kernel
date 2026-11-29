@@ -1,0 +1,470 @@
+# Call-path evidence: kexec handoff vs gadget/controller teardown
+# Audit: parallel-usb-kexec-quiesce-audit-20261129 (offline static review, no device run)
+# Pinned artifacts (SHA256 re-verified in this audit):
+#   vmlinux   8d05d7468729dbc47466405bed77e94f088495c974ecfc6a5ef17e21c749dfe0  oneplus11_a16/kernel_platform/common/vmlinux
+#   Image     0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d  usbpd-pdphy-iio-live-gate-20261129/candidate/kernel.Image
+#   dwc3-msm.ko 2ebc53cc55123d5d5915080453bf7d6e5218e1b2435716b7c0c74e20032fe6af  out/kona-thinlto/dist/dwc3-msm.ko
+# Tree paths below: common/ = kernel_platform/common, msm/ = kernel_platform/msm-kernel.
+# All excerpt text is verbatim from the cited file:line as of 2026-11-29.
+
+===========================================================================
+PATH A  kexec entry: what the "kexec reboot" path actually executes
+===========================================================================
+
+A1  sys_reboot dispatch                       common/kernel/reboot.c:386-387
+      case LINUX_REBOOT_CMD_KEXEC:
+              ret = kernel_kexec();
+
+A2  kernel_kexec, non-jump branch             common/kernel/kexec_core.c:1128-1210
+    (CONFIG_KEXEC_JUMP absent from exact vmlinux IKCONFIG: extract-ikconfig
+     yields 6998 lines, zero KEXEC_JUMP lines; common/.config has
+     "# CONFIG_KEXEC_JUMP is not set". The #ifdef CONFIG_KEXEC_JUMP block at
+     kexec_core.c:1139-1167/1189-1205 is compiled OUT.)
+      1170  {
+      1171          kexec_in_progress = true;
+      1172          kernel_restart_prepare("kexec reboot");
+      1173          migrate_to_reboot_cpu();
+      ...
+      1181          cpu_hotplug_enable();
+      1182          pr_notice("Starting new kernel\n");
+      1183          machine_shutdown();
+      1184  }
+      1186          kmsg_dump(KMSG_DUMP_SHUTDOWN);
+      1187          machine_kexec(kexec_image);
+
+A3  kernel_restart_prepare                   common/kernel/reboot.c:77-83
+      void kernel_restart_prepare(char *cmd)
+      {
+              blocking_notifier_call_chain(&reboot_notifier_list, SYS_RESTART, cmd);
+              system_state = SYSTEM_RESTART;
+              usermodehelper_disable();
+              device_shutdown();
+      }
+
+A4  device_shutdown                          common/drivers/base/core.c:4523-4590
+    Per-device actions are ONLY (excerpt :4561-4578):
+              /* Don't allow any more runtime suspends */
+              pm_runtime_get_noresume(dev);
+              pm_runtime_barrier(dev);
+
+              if (dev->class && dev->class->shutdown_pre) {
+                      ...
+                      dev->class->shutdown_pre(dev);
+              }
+              if (dev->bus && dev->bus->shutdown) {
+                      ...
+                      dev->bus->shutdown(dev);
+              } else if (dev->driver && dev->driver->shutdown) {
+                      ...
+                      dev->driver->shutdown(dev);
+              }
+    NOTE: pm_runtime_get_noresume()+barrier() neither resumes nor suspends
+    any device; hardware state is untouched by these two calls.
+
+A5  platform bus shutdown dispatch           common/drivers/base/platform.c:1454-1464
+      struct bus_type platform_bus_type = {
+              .name           = "platform",
+              ...
+              .shutdown       = platform_shutdown,          (:1461)
+      };
+    platform_shutdown body (platform.c:~1417-1430):
+              if (!_dev->driver)
+                      return;
+              drv = to_platform_driver(_dev->driver);
+              if (drv->shutdown)
+                      drv->shutdown(dev);
+    => platform devices reach ONLY their platform_driver's .shutdown member.
+
+A6  dwc3 core platform driver has no .shutdown   common/drivers/usb/dwc3/core.c:2150-2159
+      static struct platform_driver dwc3_driver = {
+              .probe          = dwc3_probe,
+              .remove         = dwc3_remove,
+              .driver         = {
+                      .name   = "dwc3",
+                      ...
+              },
+      };
+
+A7  dwc3-msm glue platform driver has no .shutdown
+                                              msm/drivers/usb/dwc3/dwc3-msm-core.c:7342-7351
+      static struct platform_driver dwc3_msm_driver = {
+              .probe          = dwc3_msm_probe,
+              .remove         = dwc3_msm_remove,
+              .driver         = {
+                      .name   = "msm-dwc3",
+                      ...
+              },
+      };
+
+A8  machine_shutdown (arm64)                 common/arch/arm64/kernel/process.c:88-91
+      void machine_shutdown(void)
+      {
+              smp_shutdown_nonboot_cpus(reboot_cpu);
+      }
+    => CPU hotplug only; no device, no MMIO, no USB.
+
+A9  Hook-class enumeration over both trees (grep, 2026-11-29):
+    - register_reboot_notifier / register_restart_handler / register_syscore_ops
+      under common/drivers/usb and msm/drivers/usb: 0 matches
+      (callers found are kernel/time, irq, cpu_pm, perf, debug_core,
+       firmware_loader, torture -- none in USB code).
+    - shutdown_pre under common/drivers/usb: 0 matches (usb_udc class has none).
+    - ".shutdown =" present in msm/drivers/usb: xhci-plat.c:549
+      (usb_hcd_platform_shutdown), qpnp-pdphy.c:931, nb7vpq904m.c:1069,
+      dwc2/platform.c:778, dwc3-of-simple.c:187, plus host/serial/udc drivers
+      not bound in this flow. dwc3/core.c and dwc3-msm-core.c are NOT among them.
+      xhci's .shutdown matters only for the host-role branch (old report B2);
+      it is dormant in the gadget/peripheral flow.
+    - restart handlers execute only on the machine_restart path; the kexec
+      path calls machine_shutdown + machine_kexec and never machine_restart.
+
+A10 IMPLICATION (worded precisely):
+    Static fact: kernel_kexec -> device_shutdown performs NO USB/dwc3 quiesce
+    on this exact kernel; a600000.dwc3, a600000.ssusb, the udc class device
+    and the gadget device all take zero shutdown action.
+    This does NOT by itself mean "DMA continues after the jump". Whether
+    any event/TRB DMA occurs in the post-jump 4.19 window depends entirely on
+    the controller state left by the last pre-jump action (see PATH B/C/D and
+    review.md section 2 state table).
+
+===========================================================================
+PATH B  configfs gadget unbind (UDC "" write) -- the implicit teardown the
+        draft relied on does NOT happen at kexec; it happens HERE, if run
+===========================================================================
+
+B1  UDC empty write                          common/drivers/usb/gadget/configfs.c:292-333
+      static ssize_t gadget_dev_desc_UDC_store(...)
+      ...
+              if (!strlen(name) || strcmp(name, "none") == 0) {
+                      ret = unregister_gadget(gi);           (:310-311)
+      unregister_gadget (:277-290):
+              ret = usb_gadget_unregister_driver(&gi->composite.gadget_driver);  (:284)
+
+B2  usb_gadget_unregister_driver             common/drivers/usb/gadget/udc/core.c:1595-1628
+              if (udc->driver == driver) {
+                      usb_gadget_remove_driver(udc);                     (:1606)
+                      usb_gadget_set_state(udc->gadget, USB_STATE_NOTATTACHED); (:1607-1608)
+                      check_pending_gadget_drivers(udc);                 (:1611)
+
+B3  usb_gadget_remove_driver                 udc/core.c:1431-1447
+      static void usb_gadget_remove_driver(struct usb_udc *udc)
+      {
+              dev_dbg(&udc->dev, "unregistering UDC driver [%s]\n",
+                              udc->driver->function);
+              usb_gadget_disconnect(udc->gadget);          (:1436)  <-- pullup(0)!
+              usb_gadget_disable_async_callbacks(udc);      (:1437)  (dwc3: op not implemented -> no-op)
+              if (udc->gadget->irq)
+                      synchronize_irq(udc->gadget->irq);    (:1438-1439)
+              udc->driver->unbind(udc->gadget);             (:1440)
+              usb_gadget_udc_stop(udc);                     (:1441)
+              ...
+      }
+    dev_dbg line is compiled out (DYNAMIC_DEBUG=n, artifact-verified).
+
+B4  usb_gadget_disconnect -> pullup           udc/core.c:715-741
+              if (!gadget->connected)
+                      goto out;                             (:724-725)
+              ret = gadget->ops->pullup(gadget, 0);         (:736)
+              if (!ret) {
+                      gadget->connected = 0;
+                      gadget->udc->driver->disconnect(gadget);   (:739)
+
+B5  dwc3_gadget_pullup(g, 0)                  common/drivers/usb/dwc3/gadget.c:2666-2713
+      is_on = !!is_on;
+      dwc->softconnect = is_on;                             (:2672)
+      if (!is_on) {
+              pm_runtime_barrier(dwc->dev);                 (:2680)
+              if (pm_runtime_suspended(dwc->dev))
+                      return 0;                            (:2681-2682)  <-- already-halted bypass
+      }
+      ret = pm_runtime_get_sync(dwc->dev);                 (:2690)
+      ...
+      if (dwc->pullups_connected == is_on) {                (:2698)   <-- idempotent
+              pm_runtime_put(dwc->dev);
+              return 0;
+      }
+      synchronize_irq(dwc->irq_gadget);                     (:2703)
+      if (!is_on)
+              ret = dwc3_gadget_soft_disconnect(dwc);      (:2705-2706)
+
+B6  dwc3_gadget_soft_disconnect               gadget.c:2579-2649
+      if (!dwc->pullups_connected) { ... return 0; }       (:2585-2588)
+      dwc->connected = false;                               (:2590)
+      if (dwc->delayed_status)
+              dwc3_ep0_send_delayed_status(dwc);            (:2596-2597)
+      dwc3_stop_active_transfers(dwc);                     (:2606)   <-- ENDXFER per databook 3.30a 4.1.8
+      if (dwc->ep0state != EP0_SETUP_PHASE) {
+              reinit_completion(&dwc->ep0_in_setup);
+              ret = wait_for_completion_timeout(&dwc->ep0_in_setup,
+                              msecs_to_jiffies(DWC3_PULL_UP_TIMEOUT));   (:2619-2620) 500ms, core.h:40
+              if (ret == 0) {
+                      dev_warn(dwc->dev, "wait for SETUP phase timed out\n"); (:2622, always-on)
+                      dwc3_ep0_reset_state(dwc);            (:2624)
+              }
+      }
+      ret = dwc3_gadget_run_stop(dwc, false);              (:2636)
+      spin_lock_irqsave(&dwc->lock, flags);
+      __dwc3_gadget_stop(dwc);                              (:2644-2646)
+
+B7  dwc3_gadget_run_stop(dwc, false)         gadget.c:2500-2573
+      if (pm_runtime_suspended(dwc->dev))
+              return 0;                                     (:2506-2507)
+      ... (SUSPHY/ENBLSLPM save-clear) ...
+      reg &= ~DWC3_DCTL_RUN_STOP;                           (:2550)
+      dwc->pullups_connected = false;                       (:2552)
+      dwc3_gadget_dctl_write_safe(dwc, reg);                (:2555)
+      do {
+              usleep_range(1000, 2000);
+              reg = dwc3_readl(dwc->regs, DWC3_DSTS);
+              reg &= DWC3_DSTS_DEVCTRLHLT;
+      } while (--timeout && !(!is_on ^ !reg));             (:2557-2561)  timeout=2000 (:2503)
+      if (!timeout)
+              return -ETIMEDOUT;                            (:2569-2570)
+
+B8  __dwc3_gadget_stop                       gadget.c:2895-2900
+      dwc3_gadget_disable_irq(dwc);                        (:2897 -> :2738-2742, DEVTEN=0)
+      __dwc3_gadget_ep_disable(dwc->eps[0]);                (:2898)
+      __dwc3_gadget_ep_disable(dwc->eps[1]);               (:2899)
+
+B9  configfs_composite_unbind                configfs.c:1525-1550
+              gi->unbind = 1;  ...
+              purge_configs_funcs(gi);                      (:1541, function unbinds at :1301-1324)
+              composite_dev_cleanup(cdev);                  (:1542)
+              usb_ep_autoconfig_reset(cdev->gadget);        (:1543)
+
+B10 dwc3_gadget_stop (udc_stop op)           gadget.c:2902-2915
+              dwc->gadget_driver = NULL;
+              ...
+              free_irq(dwc->irq_gadget, dwc->ev_buf);       (:2912)
+    (irq was requested at bind time by dwc3_gadget_start, gadget.c:2871-2893,
+     :2880 request_threaded_irq(..., "dwc3", dwc->ev_buf).)
+
+===========================================================================
+PATH C  glue role-NONE / LPM path (sysfs mode "none") -- full core quiesce
+===========================================================================
+
+C1  mode_store                               msm/drivers/usb/dwc3/dwc3-msm-core.c:4989-5007
+      enum usb_role role = USB_ROLE_NONE;                   (:4993)
+      if (sysfs_streq(buf, "peripheral"))
+              role = USB_ROLE_DEVICE;
+      else if (sysfs_streq(buf, "host"))
+              role = USB_ROLE_HOST;                         <-- unmatched strings fall to NONE
+      ret = dwc3_msm_set_role(mdwc, role);
+
+C2  dwc3_msm_set_role(NONE)                  dwc3-msm-core.c:4870-4935
+      if (!dwc3_msm_role_allowed(mdwc, role)) return -EINVAL;   (:4874; NONE always allowed, :4831-4843)
+      ...
+      if (mdwc->drd_state != DRD_STATE_UNDEFINED && cur_role == role) {
+              ... return 0;                                (:4894-4898)  early-exit only if ALREADY none
+      case USB_ROLE_NONE:
+              if (mdwc->dp_state != DP_NONE) { ... return 0; }   (:4915-4922)
+              mdwc->vbus_active = false;                    (:4924)
+              mdwc->id_state = DWC3_ID_FLOAT;               (:4925)
+              mdwc->refcnt_dp_usb = 0;                      (:4926)
+      ...
+      dwc3_ext_event_notify(mdwc);                          (:4933)
+      (always-on OPLUS line "%s: cur_role:%s new_role:%s" dev_err at :4883-4887)
+
+C3  dwc3_ext_event_notify                    dwc3-msm-core.c:4249-4326
+      flush_work(&mdwc->sm_work);                           (:4252)
+      if (mdwc->dynamic_disable && (vbus_active || ID_GROUND)) { "Event not allowed" return; }  (:4254-4258)
+      id_state==FLOAT -> set_bit(ID)                        (:4262-4264)
+      vbus_active==false -> clear_bit(B_SESS_VLD)           (:4278-4280)
+      queue_work(mdwc->sm_usb_wq, &mdwc->sm_work);         (:4325)
+
+C4  sm_work PERIPHERAL branch                dwc3-msm-core.c:7012-7049
+      if (!test_bit(B_SESS_VLD, &mdwc->inputs) ||
+                      !test_bit(ID, &mdwc->inputs)) {
+              mdwc->drd_state = DRD_STATE_IDLE;             (:7016)
+              dwc3_otg_start_peripheral(mdwc, 0);          (:7017)
+              pm_runtime_put_sync_suspend(mdwc->dev);      (:7023)
+              work = true;
+      }
+    PERIPHERAL_SUSPEND branch has the same !BSV -> stop transition (:7051-7055).
+
+C5  dwc3_otg_start_peripheral(mdwc, 0)      dwc3-msm-core.c:6820-6870
+      msm_dwc3_perf_vote_enable(mdwc, false);
+      cpu_latency_qos_remove_request(...);
+      dwc3_override_vbus_status(mdwc, false);
+      mdwc->in_device_mode = false;
+      usb_phy_notify_disconnect(...);
+      dwc3_msm_notify_event(dwc, DWC3_GSI_EVT_BUF_CLEAR, 0);   (:6832)
+      ...
+      ret = pm_runtime_put_sync(&mdwc->dwc3->dev);          (:6844)  <-- child synchronous suspend
+      if (!pm_runtime_suspended(&mdwc->dwc3->dev)) {
+              while (--timeout && dwc->connected)
+                      msleep(20);                           (:6845-6847, timeout=100 -> <=2s)
+              pm_runtime_suspend(&mdwc->dwc3->dev);         (:6849)  <-- forced
+      }
+      if ((timeout == 0) && (dwc->connected)) {
+              usb_gadget_disconnect(dwc->gadget);          (:6861)  <-- force pulldown fallback
+              mdwc->force_disconnect = true;
+      }
+      set_bit(WAIT_FOR_LPM, &mdwc->inputs);                 (:6866)
+      ...
+      pm_runtime_put_sync(mdwc->dev);                      (:6872)
+
+C6  child runtime suspend                    common/drivers/usb/dwc3/core.c:1995-2010
+      if (dwc3_runtime_checks(dwc)) return -EBUSY;          (:2000-2001; connected check :1979-1993)
+      ret = dwc3_suspend_common(dwc, PMSG_AUTO_SUSPEND);    (:2003)
+    dwc3_suspend_common DEVICE branch                      core.c:1858-1872
+              ret = dwc3_gadget_suspend(dwc);               (:1867)
+              synchronize_irq(dwc->irq_gadget);            (:1870)
+              dwc3_core_exit(dwc);                           (:1871)
+    dwc3_gadget_suspend == dwc3_gadget_soft_disconnect (gadget.c:4640-4645):
+    idempotent here because pullups_connected already false after B6.
+
+C7  dwc3_core_exit                            core.c:758-774
+      dwc3_event_buffers_cleanup(dwc);                     (:760)
+      usb_phy_set_suspend(...); phy_power_off(...); phy_exit(...)  (:762-770)
+      clk_bulk_disable_unprepare(dwc->num_clks, dwc->clks);(:772)
+      reset_control_assert(dwc->reset);                    (:773)
+
+C8  dwc3_event_buffers_cleanup                core.c:495-522
+      reg = dwc3_readl(dwc->regs, DWC3_DSTS);
+      if (!(reg & DWC3_DSTS_DEVCTRLHLT))
+              return;                                       (:506-508)  <-- halt gate
+      dwc3_writel(dwc->regs, DWC3_GEVNTADRLO(0), 0);        (:514)
+      dwc3_writel(dwc->regs, DWC3_GEVNTADRHI(0), 0);        (:515)
+      dwc3_writel(dwc->regs, DWC3_GEVNTSIZ(0),
+                  DWC3_GEVNTSIZ_INTMASK | DWC3_GEVNTSIZ_SIZE(0));  (:516-517)
+      (stale GEVNTCOUNT clear :519-521)
+
+C9  glue LPM completion                       dwc3-msm-core.c:4072-4077
+      dev_info(mdwc->dev, "DWC3 in low power mode\n");     (always-on)
+      if (test_and_clear_bit(WAIT_FOR_LPM, &mdwc->inputs))
+              queue_work(mdwc->sm_usb_wq, &mdwc->sm_work);
+    LPM abort branches (visible pr_err, always-on):
+      - PERIPHERAL_SUSPEND && gadget state != CONFIGURED:
+        "Trying to go in LPM with state:%d" / "LPM is not performed."  (:3928-3930)
+      - vbus-off while drd_state==PERIPHERAL: silent -EBUSY race guard (:3936-3952).
+
+===========================================================================
+PATH D  reference endpoints (NOT usable as routine teardown; evidence)
+===========================================================================
+
+D1  dwc3_remove (child, only at unbind/remove of child driver)
+                                              core.c:1800-1829
+              pm_runtime_get_sync(&pdev->dev);
+              dwc3_core_exit_mode(dwc); ...
+              dwc3_core_exit(dwc); ...
+              /* HACK: Clear the driver data, which is currently accessed by
+               * parent glue drivers ... */               (:1815-1818)
+              platform_set_drvdata(pdev, NULL);            (:1819)
+              dwc3_free_event_buffers(dwc);                (:1822, dma_free_coherent)
+    Glue coupling: dwc3_msm_remove reads platform_get_drvdata(mdwc->dwc3)
+    at :6198; sm_work NULL-guards at :6915-6918; glue suspend/resume have
+    partial "if (dwc)" guards (:3897, :7311-7312). Child unbind leaves the
+    glue bound with mdwc->dwc3 pointing at an UNBOUND child (drvdata NULL):
+    no exhaustive audit of every glue path was made and none is needed to
+    reject child-unbind as a routine teardown (risk asymmetry).
+
+D2  dwc3_msm_remove (parent)                 dwc3-msm-core.c:6195-6276
+      usb_role_switch_unregister(mdwc->role_switch);       (:6201)
+      ... dpdm notifier unregistered (:6203-6206) ...
+      cancel_work_sync(&mdwc->sm_work);                    (:6226)
+      dwc3_msm_notify_event(dwc, DWC3_GSI_EVT_BUF_FREE, 0);(:6230)
+      platform_device_put(mdwc->dwc3);                      (:6231)
+      of_platform_depopulate(&pdev->dev);                  (:6232)  <-- child dwc3_remove runs here
+      ... clocks off (:6256-6260), gdsc off (:6262),
+          destroy_workqueue sm_usb_wq/dwc3_wq (:6264-6265) ...
+    EXTCON NOTIFIERS ARE NEVER UNREGISTERED:
+      registered at probe via dwc3_msm_extcon_register (:6115 call site),
+      extcon_register_notifier(edev, EXTCON_USB/.../EXTCON_DISP_DP, ...)
+      at :4799/:4805/:4811; grep for extcon_unregister_notifier in this
+      file: 0 matches. => parent sysfs unbind leaves live extcon callbacks
+      pointing into devm-freed mdwc: any later PDPHY/EUD extcon event is a
+      UAF. This is the static reason "unload everything" is rejected.
+
+D3  child role-switch NONE is NOT a stop      common/drivers/usb/dwc3/drd.c:483-506
+      static int dwc3_usb_role_switch_set(struct usb_role_switch *sw, enum usb_role role)
+      {
+              switch (role) {
+              case USB_ROLE_HOST:   mode = DWC3_GCTL_PRTCAP_HOST;   break;
+              case USB_ROLE_DEVICE: mode = DWC3_GCTL_PRTCAP_DEVICE; break;
+              default:
+                      if (dwc->role_switch_default_mode == USB_DR_MODE_HOST)
+                              mode = DWC3_GCTL_PRTCAP_HOST;
+                      else
+                              mode = DWC3_GCTL_PRTCAP_DEVICE;      (:496-501)
+                      break;
+              }
+              dwc3_set_mode(dwc, mode);                   (:504)
+      }
+    => USB_ROLE_NONE re-asserts PRTCAP_DEVICE (default PERIPHERAL after
+      drd.c:541-547). Additionally the child role switch never exposes a
+      userspace write (desc.allow_userspace_control unset), so it is doubly
+    out of scope. Verified the main-thread objection at code level.
+
+D4  soft_connect sysfs                        udc/core.c:1644-1674
+      if (!udc->driver) { dev_err(dev, "soft-connect without a gadget driver\n");
+              ret = -EOPNOTSUPP; }                         (:1651-1655)
+      "disconnect" write -> usb_gadget_disconnect + usb_gadget_udc_stop (:1660-1662)
+    => usable only WHILE a gadget driver is bound; the configfs unbind path
+      already performs the same disconnect internally (B3), so it adds
+      nothing post-unbind.
+
+===========================================================================
+PATH E  bind success markers (corrected; see review.md section 7)
+===========================================================================
+
+E1  configfs bind entry                      configfs.c:315-325
+              gi->composite.gadget_driver.udc_name = name;
+              ret = usb_gadget_probe_driver(&gi->composite.gadget_driver);
+
+E2  udc_bind_to_driver                        udc/core.c:1499-1542
+              udc->driver = driver;
+              udc->gadget->dev.driver = &driver->driver;
+              usb_gadget_udc_set_speed(udc, driver->max_speed);
+              ret = driver->bind(udc->gadget, driver);     (:1511 -> configfs_composite_bind)
+              ret = usb_gadget_udc_start(udc);             (:1514)
+              usb_gadget_enable_async_callbacks(udc);      (:1518)
+              ret = usb_udc_connect_control(udc);          (:1519 -> usb_gadget_connect -> pullup(1))
+              failure lines (always-on):
+                pr_info "couldn't find an available UDC - added [%s] to list of pending drivers" (:1579)
+                pr_warn "couldn't find an available UDC or it's busy: %d" (:1586)
+                dev_err  "failed to start %s: %d"          (:1537)
+
+E3  configfs .bind op is configfs_composite_bind  configfs.c:1326-1344
+              ret = composite_dev_prepare(composite, cdev);   (:1342)
+    and the driver_ops table pins .bind/.unbind (configfs.c:~1728).
+    The legacy composite_bind("%s ready") at common/drivers/usb/gadget/
+    composite.c:2409 (INFO(cdev, "%s ready\n", composite->name)) belongs to
+    the static-registration path and is NOT on the configfs bind path:
+    "gadget: configfs-gadget ready" will NOT appear for a configfs gadget.
+
+E4  UDC sysfs readbacks                       udc/core.c:1676-1696
+      state_show    -> usb_state_string() -> LOWERCASE names
+                       (common/drivers/usb/common/common.c:154-172:
+                        "not attached"/"powered"/"default"/"addressed"/"configured"/"suspended")
+      function_show -> udc->driver->function, which configfs sets to the
+                       GADGET DIRECTORY NAME (configfs.c:1879-1880
+                       gi->composite.gadget_driver.function = kstrdup(name)),
+                       i.e. "g515acc", never "acm.0"; empty after unbind
+                       (function_show returns 0 when drv NULL, :1692-1693).
+
+===========================================================================
+PATH F  current kexec capture session end (the flow the design integrates into)
+===========================================================================
+
+F1  wdchild                                  usbpd-pdphy-iio-live-gate-20261129/candidate/init_kexecfull.c:29
+      static void wdchild(void){struct timespec ts={170,0};sc3(SYS_nanosleep,(long)&ts,0,0);
+              sc4(SYS_reboot,...,LINUX_REBOOT_CMD_RESTART,0);for(;;){}}   <-- 170s watchdog child
+
+F2  session end sequence                     init_kexecfull.c:559-582
+      {int i;for(i=0;i<15;i++)nsleep(1);}                   (:559 15s settle)
+      diag();
+      if(exists("/modules/fx3kmsg.ko"))loadrep(...);       (:562 kmsg->DDR dump)
+      long kfd=openat("/rkernel"); long ifd=openat("/rinitrd");   (:565-566)
+      ... kexec_file_load(kfd, ifd, sizeof(cmdl), cmdl, 0)  (:573)
+      sc4(SYS_reboot, ..., LINUX_REBOOT_CMD_KEXEC, 0);     (:577)
+      out: sleep(extra); reboot(RESTART)                   (:578-581)
+    5.15 session cmdline (candidate/cmdline.txt) carries reboot=panic_warm.
+
+F3  runner/watch timeouts (current, unmodified):
+      run-safe-ffs-test.sh TIMEOUT=${3:-300}              (run-safe-ffs-test.sh:9)
+      observed invocation wrapper: `timeout 330s bash run-safe-ffs-test.sh ... 300`
+      4.19 reader init watchdog: 150s (project-established, see PROGRESS
+      lines 4458/4463/4474).
+      observed: reader 22d9:2767 at t=43s; stock boot_completed ~t=182-183s.
+EOF

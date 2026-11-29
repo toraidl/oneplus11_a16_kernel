@@ -1,0 +1,147 @@
+--- a/drivers/usb/dwc3/dwc3-msm-core.c
++++ b/drivers/usb/dwc3/dwc3-msm-core.c
+@@ -637,6 +637,11 @@
+ /* unfortunately, dwc3 core doesn't manage multiple dwc3 instances for trace */
+ void *dwc_trace_ipc_log_ctxt;
+ 
++static bool gdsc_only;
++module_param(gdsc_only, bool, 0444);
++MODULE_PARM_DESC(gdsc_only,
++		 "Hold USB3 GDSC and controller clocks without PHY init, core populate, gadget or UDC");
++
+ static void dwc3_pwr_event_handler(struct dwc3_msm *mdwc);
+ 
+ static inline void dwc3_msm_ep_writel(void __iomem *base, u32 offset, u32 value)
+@@ -3965,9 +3970,11 @@
+ 	/* disable power event irq, hs and ss phy irq is used as wake up src */
+ 	disable_irq_nosync(mdwc->wakeup_irq[PWR_EVNT_IRQ].irq);
+ 
+-	dwc3_set_phy_speed_flags(mdwc);
+-	/* Suspend HS PHY */
+-	usb_phy_set_suspend(mdwc->hs_phy, 1);
++	if (!gdsc_only) {
++		dwc3_set_phy_speed_flags(mdwc);
++		/* Suspend HS PHY */
++		usb_phy_set_suspend(mdwc->hs_phy, 1);
++	}
+ 
+ 	/*
+ 	 * Synopsys Superspeed PHY does not support ss_phy_irq, so to detect
+@@ -3982,7 +3989,7 @@
+ 	can_suspend_ssphy = dwc3_msm_get_max_speed(mdwc) >= USB_SPEED_SUPER &&
+ 		(!(mdwc->use_pwr_event_for_wakeup & PWR_EVENT_SS_WAKEUP) || no_active_ss);
+ 	/* Suspend SS PHY */
+-	if (can_suspend_ssphy) {
++	if (!gdsc_only && can_suspend_ssphy) {
+ 		if (mdwc->in_host_mode) {
+ 			u32 reg = dwc3_msm_read_reg(mdwc->base,
+ 					DWC3_GUSB3PIPECTL(0));
+@@ -4150,7 +4157,8 @@
+ 	}
+ 
+ 	/* Resume SS PHY */
+-	if (dwc3_msm_get_max_speed(mdwc) >= USB_SPEED_SUPER &&
++	if (!gdsc_only &&
++	    dwc3_msm_get_max_speed(mdwc) >= USB_SPEED_SUPER &&
+ 			mdwc->lpm_flags & MDWC3_SS_PHY_SUSPEND) {
+ 		dwc3_set_ssphy_orientation_flag(mdwc);
+ 		if (!mdwc->in_host_mode || mdwc->disable_host_ssphy_powerdown ||
+@@ -4170,9 +4178,11 @@
+ 		}
+ 	}
+ 
+-	mdwc->hs_phy->flags &= ~(PHY_HSFS_MODE | PHY_LS_MODE);
+-	/* Resume HS PHY */
+-	usb_phy_set_suspend(mdwc->hs_phy, 0);
++	if (!gdsc_only) {
++		mdwc->hs_phy->flags &= ~(PHY_HSFS_MODE | PHY_LS_MODE);
++		/* Resume HS PHY */
++		usb_phy_set_suspend(mdwc->hs_phy, 0);
++	}
+ 
+ 	/* Recover from controller power collapse */
+ 	if (mdwc->lpm_flags & MDWC3_POWER_COLLAPSE) {
+@@ -4312,7 +4322,7 @@
+ 		mdwc->check_eud_state, mdwc->eud_active, mdwc->hs_phy->flags);
+ 
+ 	/* handle case of USB cable disconnect after USB spoof disconnect */
+-	if (!mdwc->vbus_active &&
++	if (!gdsc_only && !mdwc->vbus_active &&
+ 			(mdwc->hs_phy->flags & EUD_SPOOF_DISCONNECT)) {
+ 		mdwc->hs_phy->flags &= ~EUD_SPOOF_DISCONNECT;
+ 		mdwc->hs_phy->flags |= PHY_SUS_OVERRIDE;
+@@ -5558,6 +5568,14 @@
+ 	if (mdwc->dwc3)
+ 		return 0;
+ 
++	if (gdsc_only) {
++		dev_info(mdwc->dev,
++			"DWC3-GDSC-ONLY active=1 gdsc=%d phy_init=0 core_populate=0 phy_runtime_ops=0 gadget=0 udc=0\n",
++			!IS_ERR_OR_NULL(mdwc->dwc3_gdsc) &&
++			regulator_is_enabled(mdwc->dwc3_gdsc) > 0);
++		return 0;
++	}
++
+ 	ret = usb_phy_init(mdwc->hs_phy);
+ 	if (ret) {
+ 		dev_err(mdwc->dev, "failed to init HS PHY\n");
+@@ -6005,7 +6023,7 @@
+ 
+ 	res = platform_get_resource_byname(pdev, IORESOURCE_MEM,
+ 							"ahb2phy_base");
+-	if (res) {
++	if (res && !gdsc_only) {
+ 		mdwc->ahb2phy_base = devm_ioremap(&pdev->dev,
+ 					res->start, resource_size(res));
+ 		if (IS_ERR_OR_NULL(mdwc->ahb2phy_base)) {
+@@ -6195,8 +6213,11 @@
+ static int dwc3_msm_remove(struct platform_device *pdev)
+ {
+ 	struct dwc3_msm	*mdwc = platform_get_drvdata(pdev);
+-	struct dwc3 *dwc = platform_get_drvdata(mdwc->dwc3);
++	struct dwc3 *dwc = NULL;
+ 	int i, ret_pm;
++
++	if (mdwc->dwc3)
++		dwc = platform_get_drvdata(mdwc->dwc3);
+ 
+ 	usb_role_switch_unregister(mdwc->role_switch);
+ 
+@@ -6227,9 +6248,12 @@
+ 
+ 	if (mdwc->hs_phy)
+ 		mdwc->hs_phy->flags &= ~PHY_HOST_MODE;
+-	dwc3_msm_notify_event(dwc, DWC3_GSI_EVT_BUF_FREE, 0);
+-	platform_device_put(mdwc->dwc3);
+-	of_platform_depopulate(&pdev->dev);
++	if (mdwc->dwc3) {
++		if (dwc)
++			dwc3_msm_notify_event(dwc, DWC3_GSI_EVT_BUF_FREE, 0);
++		platform_device_put(mdwc->dwc3);
++		of_platform_depopulate(&pdev->dev);
++	}
+ 
+ 	usb_put_redriver(mdwc->redriver);
+ 
+@@ -6946,6 +6970,11 @@
+ 			break;
+ 		}
+ 
++		if (gdsc_only) {
++			mdwc->drd_state = DRD_STATE_IDLE;
++			break;
++		}
++
+ 		mdwc->drd_state = DRD_STATE_IDLE;
+ 		dwc3_msm_iommu_get_domain(mdwc, dwc3_msm_domain);
+ 
+@@ -6971,6 +7000,9 @@
+ 		dbg_event(0xFF, "Exit UNDEF", 0);
+ 		fallthrough;
+ 	case DRD_STATE_IDLE:
++		if (gdsc_only)
++			break;
++
+ 		if (test_bit(WAIT_FOR_LPM, &mdwc->inputs)) {
+ 			dev_dbg(mdwc->dev, "still not in lpm, wait.\n");
+ 			dbg_event(0xFF, "WAIT_FOR_LPM", 0);

@@ -1,0 +1,4 @@
+#ifndef HT_USB_H
+#define HT_USB_H
+enum usb_device_speed { USB_SPEED_UNKNOWN, USB_SPEED_LOW, USB_SPEED_FULL, USB_SPEED_HIGH, USB_SPEED_SUPER, USB_SPEED_SUPER_PLUS };
+#endif

@@ -1,0 +1,81 @@
+{
+  "input_pins": {
+    "repaired-base.dts": "2c31033d063d3d26b03853e02d82b88cc99cc4e37a5a62d55096a09525c24bc8",
+    "dtb-v3e.dtb": "7c933af0301b44917d9aaf7fcd0249415e967a19c0901226008969a9857db3ee",
+    "stock-dtbo-entry-0": "568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6"
+  },
+  "reference": "qcom/proprietary/devicetree/qcom/msm-arm-smmu-kona.dtsi",
+  "tbus": [
+    {
+      "node": "anoc_1_tbu@15185000",
+      "sid_start": 0,
+      "sid_len": 1024,
+      "iova_width": 36,
+      "reg_cells": "0x15185000 0x1000 0x15182200 0x08"
+    },
+    {
+      "node": "anoc_2_tbu@15189000",
+      "sid_start": 1024,
+      "sid_len": 1024,
+      "iova_width": 36,
+      "reg_cells": "0x15189000 0x1000 0x15182208 0x08"
+    },
+    {
+      "node": "mnoc_hf_0_tbu@1518d000",
+      "sid_start": 2048,
+      "sid_len": 1024,
+      "iova_width": 32,
+      "reg_cells": "0x1518d000 0x1000 0x15182210 0x08"
+    },
+    {
+      "node": "mnoc_hf_1_tbu@15191000",
+      "sid_start": 3072,
+      "sid_len": 1024,
+      "iova_width": 32,
+      "reg_cells": "0x15191000 0x1000 0x15182218 0x08"
+    },
+    {
+      "node": "compute_dsp_1_tbu@15195000",
+      "sid_start": 4096,
+      "sid_len": 1024,
+      "iova_width": 32,
+      "reg_cells": "0x15195000 0x1000 0x15182220 0x08"
+    },
+    {
+      "node": "compute_dsp_0_tbu@15199000",
+      "sid_start": 5120,
+      "sid_len": 1024,
+      "iova_width": 32,
+      "reg_cells": "0x15199000 0x1000 0x15182228 0x08"
+    },
+    {
+      "node": "adsp_tbu@1519d000",
+      "sid_start": 6144,
+      "sid_len": 1024,
+      "iova_width": 32,
+      "reg_cells": "0x1519d000 0x1000 0x15182230 0x08"
+    },
+    {
+      "node": "anoc_1_pcie_tbu@151a1000",
+      "sid_start": 7168,
+      "sid_len": 1024,
+      "iova_width": 36,
+      "reg_cells": "0x151a1000 0x1000 0x15182238 0x08"
+    },
+    {
+      "node": "mnoc_sf_0_tbu@151a5000",
+      "sid_start": 8192,
+      "sid_len": 1024,
+      "iova_width": 32,
+      "reg_cells": "0x151a5000 0x1000 0x15182240 0x08"
+    },
+    {
+      "node": "mnoc_sf_1_tbu@151a9000",
+      "sid_start": 9216,
+      "sid_len": 1024,
+      "iova_width": 32,
+      "reg_cells": "0x151a9000 0x1000 0x15182248 0x08"
+    }
+  ],
+  "rationale": "anoc/PCIe TBUs use 36-bit IOVA in local 5.15 kona reference; mm/DSP TBUs use 32. No blanket 32."
+}

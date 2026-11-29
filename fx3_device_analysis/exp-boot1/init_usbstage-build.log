@@ -1,0 +1,4 @@
+init_usbstage.c:34:12: warning: unused function 'first_udc' [-Wunused-function]
+static int first_udc(char*out,int cap){char buf[1024];long fd=sc4(SYS_openat,AT_FDCWD,(long)"/sys/class/udc",O_RDONLY,0);long n;int i=0;if(fd<0)return fd;for(;;){n=sc3(SYS_getdents64,fd,(long)buf,sizeof(buf));if(n<=0)break;{long p=0;while(p<n&&i<cap-1){unsigned short len=*(unsigned short*)(buf+p+16);char*name=buf+p+19;if(name[0]!='.'&&name[0]){while(*name&&i<cap-1)out[i++]=*name++;out[i]=0;sc3(SYS_close,fd,0,0);return 1;}p+=len?len:1;}}}sc3(SYS_close,fd,0,0);return 0;}
+           ^
+1 warning generated.

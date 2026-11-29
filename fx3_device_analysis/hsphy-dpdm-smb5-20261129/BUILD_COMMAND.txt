@@ -1,0 +1,10 @@
+Run from /home/bruce/kernel_build:
+
+python3 fx3_device_analysis/hsphy-dpdm-smb5-20261129/builder/build_candidate_pair.py --force
+python3 fx3_device_analysis/hsphy-dpdm-smb5-20261129/builder/audit_candidate_pair.py
+python3 fx3_device_analysis/hsphy-dpdm-smb5-20261129/builder/create_manifest.py
+
+Both commands are host-only. The builder reproduces the two candidate images;
+the auditor checks the frozen input hashes, paired CPIO delta, prior-candidate
+delta, strict ABI report, module closure, exact PHY allowlist, and boot-v2
+component readback. Neither command invokes adb or fastboot.

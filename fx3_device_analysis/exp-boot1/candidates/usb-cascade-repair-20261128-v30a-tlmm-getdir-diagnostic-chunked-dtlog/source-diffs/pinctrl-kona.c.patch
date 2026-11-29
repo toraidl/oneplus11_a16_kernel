@@ -1,0 +1,17 @@
+--- original/pinctrl-kona.c
++++ diagnostic/pinctrl-kona.c
+@@ -1793,7 +1793,13 @@
+ 
+ static int kona_pinctrl_probe(struct platform_device *pdev)
+ {
+-	return msm_pinctrl_probe(pdev, &kona_pinctrl);
++	int ret;
++
++	dev_info(&pdev->dev, "FX3TLMM: stage=kona_probe_enter name=%s\n",
++		 dev_name(&pdev->dev));
++	ret = msm_pinctrl_probe(pdev, &kona_pinctrl);
++	dev_info(&pdev->dev, "FX3TLMM: stage=kona_probe_return rc=%d\n", ret);
++	return ret;
+ }
+ 
+ static const struct of_device_id kona_pinctrl_of_match[] = {

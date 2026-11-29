@@ -1,0 +1,451 @@
+# Vendor SSPHY QMP driver evidence
+## GDSC/regulator helpers
+   240	static int msm_ssusb_qmp_gdsc(struct msm_ssphy_qmp *phy, bool on)
+   241	{
+   242		int ret;
+   243	
+   244		if (IS_ERR_OR_NULL(phy->usb3_dp_phy_gdsc))
+   245			return 0;
+   246	
+   247		if (on)
+   248			ret = regulator_enable(phy->usb3_dp_phy_gdsc);
+   249		else
+   250			ret = regulator_disable(phy->usb3_dp_phy_gdsc);
+   251	
+   252		if (ret)
+   253			dev_err(phy->phy.dev, "err:%d fail to %s usb3_dp_phy_gdsc\n",
+   254					ret, on ? "enable" : "disable");
+   255		return ret;
+   256	}
+   257	
+   258	static int msm_ssusb_qmp_ldo_enable(struct msm_ssphy_qmp *phy, int on)
+   259	{
+   260		int min, rc = 0;
+   261	
+   262		dev_dbg(phy->phy.dev, "reg (%s)\n", on ? "HPM" : "LPM");
+   263	
+   264		if (phy->power_enabled == on) {
+   265			dev_dbg(phy->phy.dev, "PHYs' regulators status %d\n",
+   266				phy->power_enabled);
+   267			return 0;
+   268		}
+   269	
+   270		phy->power_enabled = on;
+   271	
+   272		min = on ? 1 : 0; /* low or none? */
+   273	
+   274		if (!on)
+   275			goto disable_regulators;
+   276	
+   277		rc = msm_ssusb_qmp_gdsc(phy, true);
+   278		if (rc < 0)
+   279			return rc;
+   280	
+   281		rc = regulator_set_load(phy->vdd, phy->vdd_max_uA);
+   282		if (rc < 0) {
+   283			dev_err(phy->phy.dev, "Unable to set HPM of %s\n", "vdd");
+   284			goto put_gdsc;
+   285		}
+   286	
+   287		rc = regulator_set_voltage(phy->vdd, phy->vdd_levels[min],
+   288					    phy->vdd_levels[2]);
+   289		if (rc) {
+   290			dev_err(phy->phy.dev, "Unable to set voltage for %s\n", "vdd");
+   291			goto put_vdd_lpm;
+   292		}
+   293	
+   294		dev_dbg(phy->phy.dev, "min_vol:%d max_vol:%d\n",
+   295			phy->vdd_levels[min], phy->vdd_levels[2]);
+   296	
+   297		rc = regulator_enable(phy->vdd);
+   298		if (rc) {
+   299			dev_err(phy->phy.dev, "Unable to enable %s\n", "vdd");
+   300			goto unconfig_vdd;
+   301		}
+   302	
+   303		rc = regulator_set_load(phy->core_ldo, phy->core_max_uA);
+   304		if (rc < 0) {
+   305			dev_err(phy->phy.dev, "Unable to set HPM of %s\n", "core_ldo");
+   306			goto disable_vdd;
+   307		}
+   308	
+   309		rc = regulator_set_voltage(phy->core_ldo,
+   310				phy->core_voltage_levels[CORE_LEVEL_MIN],
+   311				phy->core_voltage_levels[CORE_LEVEL_MAX]);
+   312		if (rc) {
+   313			dev_err(phy->phy.dev, "Unable to set voltage for %s\n",
+   314					"core_ldo");
+   315			goto put_core_ldo_lpm;
+   316		}
+   317	
+   318		rc = regulator_enable(phy->core_ldo);
+   319		if (rc) {
+   320			dev_err(phy->phy.dev, "Unable to enable %s\n", "core_ldo");
+   321			goto unset_core_ldo;
+   322		}
+   323	
+   324		return 0;
+   325	
+   326	disable_regulators:
+   327		rc = regulator_disable(phy->core_ldo);
+   328		if (rc)
+   329			dev_err(phy->phy.dev, "Unable to disable %s\n", "core_ldo");
+   330	
+   331	unset_core_ldo:
+   332		rc = regulator_set_voltage(phy->core_ldo,
+   333				phy->core_voltage_levels[CORE_LEVEL_NONE],
+   334				phy->core_voltage_levels[CORE_LEVEL_MAX]);
+   335		if (rc)
+   336			dev_err(phy->phy.dev, "Unable to set voltage for %s\n",
+   337					"core_ldo");
+   338	
+   339	put_core_ldo_lpm:
+   340		rc = regulator_set_load(phy->core_ldo, 0);
+   341		if (rc < 0)
+   342			dev_err(phy->phy.dev, "Unable to set LPM of %s\n", "core_ldo");
+   343	
+   344	disable_vdd:
+   345		rc = regulator_disable(phy->vdd);
+   346		if (rc)
+   347			dev_err(phy->phy.dev, "Unable to disable %s\n", "vdd");
+   348	
+   349	unconfig_vdd:
+   350		rc = regulator_set_voltage(phy->vdd, phy->vdd_levels[min],
+   351					    phy->vdd_levels[2]);
+   352		if (rc)
+   353			dev_err(phy->phy.dev, "Unable to set voltage for %s\n", "vdd");
+   354	
+   355	put_vdd_lpm:
+   356		rc = regulator_set_load(phy->vdd, 0);
+   357		if (rc < 0)
+   358			dev_err(phy->phy.dev, "Unable to set LPM of %s\n", "vdd");
+   359	
+   360	put_gdsc:
+   361		rc = msm_ssusb_qmp_gdsc(phy, false);
+   362		return rc < 0 ? rc : 0;
+   363	}
+## init sequence before MMIO
+   503	static int msm_ssphy_qmp_init(struct usb_phy *uphy)
+   504	{
+   505		struct msm_ssphy_qmp *phy = container_of(uphy, struct msm_ssphy_qmp,
+   506						phy);
+   507		int ret;
+   508		unsigned int init_timeout_usec = INIT_MAX_TIME_USEC;
+   509	
+   510		dev_dbg(uphy->dev, "Initializing QMP phy\n");
+   511	
+   512		if (uphy->flags & PHY_DP_MODE) {
+   513			dev_info(uphy->dev, "QMP PHY currently in DP mode\n");
+   514			return -EBUSY;
+   515		}
+   516	
+   517		ret = msm_ssusb_qmp_ldo_enable(phy, 1);
+   518		if (ret) {
+   519			dev_err(phy->phy.dev,
+   520			"msm_ssusb_qmp_ldo_enable(1) failed, ret=%d\n",
+   521			ret);
+   522			return ret;
+   523		}
+   524	
+   525		msm_ssphy_qmp_enable_clks(phy, true);
+   526	
+   527		if (phy->phy_type == USB3_AND_DP)
+   528			ret = msm_ssphy_qmp_dp_combo_reset(&phy->phy);
+   529		else
+   530			ret = msm_ssphy_qmp_reset(&phy->phy);
+   531	
+   532		/* select appropriate port select and PHY mode if applicable */
+   533		usb_qmp_update_portselect_phymode(phy);
+   534	
+   535		/* power up PHY */
+   536		usb_qmp_powerup_phy(phy);
+   537	
+   538		/* Main configuration */
+   539		ret = configure_phy_regs(phy);
+   540		if (ret) {
+   541			dev_err(uphy->dev, "Failed the main PHY configuration\n");
+   542			goto fail;
+   543		}
+   544	
+   545		/* perform software reset of PCS/Serdes */
+   546		writel_relaxed(0x00, phy->base + phy->phy_reg[USB3_PHY_SW_RESET]);
+   547		/* start PCS/Serdes to operation mode */
+   548		writel_relaxed(0x03, phy->base + phy->phy_reg[USB3_PHY_START]);
+   549	
+   550		/* Make sure above write completed to bring PHY out of reset */
+   551		mb();
+   552	
+   553		/* Wait for PHY initialization to be done */
+   554		do {
+   555			if (readl_relaxed(phy->base +
+   556				phy->phy_reg[USB3_PHY_PCS_STATUS]) & PHYSTATUS)
+   557				usleep_range(1, 2);
+   558			else
+   559				break;
+   560		} while (--init_timeout_usec);
+   561	
+   562		if (!init_timeout_usec) {
+   563			dev_err(uphy->dev, "QMP PHY initialization timeout\n");
+   564			dev_err(uphy->dev, "USB3_PHY_PCS_STATUS:%x\n",
+   565					readl_relaxed(phy->base +
+   566						phy->phy_reg[USB3_PHY_PCS_STATUS]));
+   567			ret = -EBUSY;
+   568			goto fail;
+   569		}
+   570	
+   571		return ret;
+   572	fail:
+   573		phy->in_suspend = true;
+   574		writel_relaxed(0x00,
+   575			phy->base + phy->phy_reg[USB3_PHY_POWER_DOWN_CONTROL]);
+   576		msm_ssphy_qmp_enable_clks(phy, false);
+   577		msm_ssusb_qmp_ldo_enable(phy, 0);
+   578	
+   579		return ret;
+   580	}
+## reset implementations
+   582	static int msm_ssphy_qmp_dp_combo_reset(struct usb_phy *uphy)
+   583	{
+   584		struct msm_ssphy_qmp *phy = container_of(uphy, struct msm_ssphy_qmp,
+   585						phy);
+   586		int ret = 0;
+   587	
+   588		if (phy->phy.flags & PHY_USB_DP_CONCURRENT_MODE) {
+   589			dev_dbg(uphy->dev, "Resetting USB part of QMP phy\n");
+   590	
+   591			/* Assert USB3 PHY CSR reset */
+   592			ret = reset_control_assert(phy->phy_reset);
+   593			if (ret) {
+   594				dev_err(uphy->dev, "phy_reset assert failed\n");
+   595				goto exit;
+   596			}
+   597	
+   598			/* Deassert USB3 PHY CSR reset */
+   599			ret = reset_control_deassert(phy->phy_reset);
+   600			if (ret) {
+   601				dev_err(uphy->dev, "phy_reset deassert failed\n");
+   602				goto exit;
+   603			}
+   604			return 0;
+   605		}
+   606	
+   607		dev_dbg(uphy->dev, "Global reset of QMP DP combo phy\n");
+   608		/* Assert global PHY reset */
+   609		ret = reset_control_assert(phy->global_phy_reset);
+   610		if (ret) {
+   611			dev_err(uphy->dev, "global_phy_reset assert failed\n");
+   612			goto exit;
+   613		}
+   614	
+   615		/* Assert QMP USB PHY reset */
+   616		ret = reset_control_assert(phy->phy_reset);
+   617		if (ret) {
+   618			dev_err(uphy->dev, "phy_reset assert failed\n");
+   619			goto exit;
+   620		}
+   621	
+   622		/* De-Assert QMP USB PHY reset */
+   623		ret = reset_control_deassert(phy->phy_reset);
+   624		if (ret)
+   625			dev_err(uphy->dev, "phy_reset deassert failed\n");
+   626	
+   627		/* De-Assert global PHY reset */
+   628		ret = reset_control_deassert(phy->global_phy_reset);
+   629		if (ret)
+   630			dev_err(uphy->dev, "global_phy_reset deassert failed\n");
+   631	
+   632	exit:
+   633		return ret;
+   634	}
+   635	
+   636	static int msm_ssphy_qmp_reset(struct usb_phy *uphy)
+   637	{
+   638		struct msm_ssphy_qmp *phy = container_of(uphy, struct msm_ssphy_qmp,
+   639						phy);
+   640		int ret;
+   641	
+   642		dev_dbg(uphy->dev, "Resetting QMP phy\n");
+   643	
+   644		/* Assert USB3 PHY reset */
+   645		ret = reset_control_assert(phy->phy_phy_reset);
+   646		if (ret) {
+   647			dev_err(uphy->dev, "phy_phy_reset assert failed\n");
+   648			goto exit;
+   649		}
+   650	
+   651		/* Assert USB3 PHY CSR reset */
+   652		ret = reset_control_assert(phy->phy_reset);
+   653		if (ret) {
+   654			dev_err(uphy->dev, "phy_reset assert failed\n");
+   655			goto deassert_phy_phy_reset;
+   656		}
+   657	
+   658		/* select usb3 phy mode */
+   659		if (phy->tcsr_usb3_dp_phymode)
+   660			writel_relaxed(0x0, phy->tcsr_usb3_dp_phymode);
+   661	
+   662		/* Deassert USB3 PHY CSR reset */
+   663		ret = reset_control_deassert(phy->phy_reset);
+   664		if (ret) {
+   665			dev_err(uphy->dev, "phy_reset deassert failed\n");
+   666			goto deassert_phy_phy_reset;
+   667		}
+   668	
+   669		/* Deassert USB3 PHY reset */
+   670		ret = reset_control_deassert(phy->phy_phy_reset);
+   671		if (ret) {
+   672			dev_err(uphy->dev, "phy_phy_reset deassert failed\n");
+   673			goto exit;
+   674		}
+   675	
+   676		return 0;
+   677	
+   678	deassert_phy_phy_reset:
+   679		ret = reset_control_deassert(phy->phy_phy_reset);
+   680		if (ret)
+   681			dev_err(uphy->dev, "phy_phy_reset deassert failed\n");
+   682	exit:
+   683		phy->in_suspend = false;
+   684	
+   685		return ret;
+   686	}
+## clock acquisition
+   816	static int msm_ssphy_qmp_get_clks(struct msm_ssphy_qmp *phy, struct device *dev)
+   817	{
+   818		int ret = 0;
+   819	
+   820		phy->aux_clk = devm_clk_get(dev, "aux_clk");
+   821		if (IS_ERR(phy->aux_clk)) {
+   822			ret = PTR_ERR(phy->aux_clk);
+   823			phy->aux_clk = NULL;
+   824			if (ret != -EPROBE_DEFER)
+   825				dev_err(dev, "failed to get aux_clk\n");
+   826			goto err;
+   827		}
+   828		clk_set_rate(phy->aux_clk, clk_round_rate(phy->aux_clk, ULONG_MAX));
+   829	
+   830		if (of_property_match_string(dev->of_node,
+   831				"clock-names", "cfg_ahb_clk") >= 0) {
+   832			phy->cfg_ahb_clk = devm_clk_get(dev, "cfg_ahb_clk");
+   833			if (IS_ERR(phy->cfg_ahb_clk)) {
+   834				ret = PTR_ERR(phy->cfg_ahb_clk);
+   835				if (ret != -EPROBE_DEFER)
+   836					dev_err(dev,
+   837					"failed to get cfg_ahb_clk ret %d\n", ret);
+   838				goto err;
+   839			}
+   840		}
+   841	
+   842		phy->pipe_clk = devm_clk_get(dev, "pipe_clk");
+   843		if (IS_ERR(phy->pipe_clk)) {
+   844			ret = PTR_ERR(phy->pipe_clk);
+   845			phy->pipe_clk = NULL;
+   846			if (ret != -EPROBE_DEFER)
+   847				dev_err(dev, "failed to get pipe_clk\n");
+   848			goto err;
+   849		}
+   850	
+   851		phy->pipe_clk_mux = devm_clk_get(dev, "pipe_clk_mux");
+   852		if (IS_ERR(phy->pipe_clk_mux))
+   853			phy->pipe_clk_mux = NULL;
+   854	
+   855		phy->pipe_clk_ext_src = devm_clk_get(dev, "pipe_clk_ext_src");
+   856		if (IS_ERR(phy->pipe_clk_ext_src))
+   857			phy->pipe_clk_ext_src = NULL;
+   858	
+   859		phy->ref_clk_src = devm_clk_get(dev, "ref_clk_src");
+   860		if (IS_ERR(phy->ref_clk_src))
+   861			phy->ref_clk_src = NULL;
+   862	
+   863		phy->ref_clk = devm_clk_get(dev, "ref_clk");
+   864		if (IS_ERR(phy->ref_clk))
+   865			phy->ref_clk = NULL;
+   866	
+   867		if (of_property_match_string(dev->of_node,
+   868				"clock-names", "com_aux_clk") >= 0) {
+   869			phy->com_aux_clk = devm_clk_get(dev, "com_aux_clk");
+   870			if (IS_ERR(phy->com_aux_clk)) {
+   871				ret = PTR_ERR(phy->com_aux_clk);
+   872				if (ret != -EPROBE_DEFER)
+   873					dev_err(dev,
+   874					"failed to get com_aux_clk ret %d\n", ret);
+   875				goto err;
+   876			}
+   877		}
+   878	
+   879	err:
+   880		return ret;
+   881	}
+   882	
+## clock enable ordering
+   883	static void msm_ssphy_qmp_enable_clks(struct msm_ssphy_qmp *phy, bool on)
+   884	{
+   885		dev_dbg(phy->phy.dev, "%s(): clk_enabled:%d on:%d\n", __func__,
+   886						phy->clk_enabled, on);
+   887	
+   888		if (!phy->clk_enabled && on) {
+   889			if (phy->ref_clk_src)
+   890				clk_prepare_enable(phy->ref_clk_src);
+   891	
+   892			if (phy->ref_clk)
+   893				clk_prepare_enable(phy->ref_clk);
+   894	
+   895			if (phy->com_aux_clk)
+   896				clk_prepare_enable(phy->com_aux_clk);
+   897	
+   898			clk_prepare_enable(phy->aux_clk);
+   899			if (phy->cfg_ahb_clk)
+   900				clk_prepare_enable(phy->cfg_ahb_clk);
+   901	
+   902			//select PHY pipe clock
+   903			clk_set_parent(phy->pipe_clk_mux, phy->pipe_clk_ext_src);
+   904			clk_prepare_enable(phy->pipe_clk);
+   905			phy->clk_enabled = true;
+   906		}
+   907	
+   908		if (phy->clk_enabled && !on) {
+   909			clk_disable_unprepare(phy->pipe_clk);
+   910	
+   911			//select XO instead of PHY pipe clock
+   912			clk_set_parent(phy->pipe_clk_mux, phy->ref_clk_src);
+   913	
+   914			if (phy->cfg_ahb_clk)
+   915				clk_disable_unprepare(phy->cfg_ahb_clk);
+   916	
+   917			clk_disable_unprepare(phy->aux_clk);
+   918			if (phy->com_aux_clk)
+   919				clk_disable_unprepare(phy->com_aux_clk);
+   920	
+   921			if (phy->ref_clk)
+   922				clk_disable_unprepare(phy->ref_clk);
+   923	
+   924			if (phy->ref_clk_src)
+   925				clk_disable_unprepare(phy->ref_clk_src);
+   926	
+   927			phy->clk_enabled = false;
+   928		}
+   929	}
+## probe regulator acquisition
+  1123		phy->vdd = devm_regulator_get(dev, "vdd");
+  1124		if (IS_ERR(phy->vdd)) {
+  1125			dev_err(dev, "unable to get vdd supply\n");
+  1126			ret = PTR_ERR(phy->vdd);
+  1127			goto err;
+  1128		}
+  1129	
+  1130		phy->core_ldo = devm_regulator_get(dev, "core");
+  1131		if (IS_ERR(phy->core_ldo)) {
+  1132			dev_err(dev, "unable to get core ldo supply\n");
+  1133			ret = PTR_ERR(phy->core_ldo);
+  1134			goto err;
+  1135		}
+  1136	
+  1137		phy->usb3_dp_phy_gdsc = devm_regulator_get(dev, "usb3_dp_phy_gdsc");
+  1138		if (IS_ERR(phy->usb3_dp_phy_gdsc)) {
+  1139			ret = PTR_ERR(phy->usb3_dp_phy_gdsc);
+  1140			if (ret != -ENODEV) {
+  1141				dev_err(dev, "fail to get usb3_dp_phy_gdsc(%d)\n", ret);
+  1142				return ret;
+  1143			}
+  1144			dev_err(dev, "usb3_dp_phy_gdsc optional regulator missing\n");
+  1145		}

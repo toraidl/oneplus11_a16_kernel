@@ -1,0 +1,77 @@
+{
+  "arms": {
+    "arm-a-skip-mmio-23-45": {
+      "abi_imports": 1057,
+      "abi_mismatches": 0,
+      "abi_untracked": 0,
+      "boot_image_sha256": "7f81de340a711ecd0d828f8b8b2a63ced7a7f05bfd21c2897e27b6be4e30c411",
+      "cpio_gzip_sha256": "2529e331376d677f50930c8911358441c869d2fcedd9274be146e2dbc7f412af",
+      "cpio_sha256": "5ba0cfbb3291f9f5dd02873f8d69da59b8b314aee38ebf132344c421a2d2e5e8",
+      "force_input_first": 23,
+      "force_input_last": 45,
+      "init_binary_sha256": "14c12ac7d0b24ac285fb5c04926775de8c9be280be3f2c180a17851c67d8f63c",
+      "init_source_sha256": "71405bf9d43556137e960dbecee81ff263b192a726b11b11b059ec702aca60ca",
+      "real_direction_first": 0,
+      "real_direction_last": 22,
+      "skip_direction": -1
+    },
+    "arm-b-readl-force-in-23-45": {
+      "abi_imports": 1057,
+      "abi_mismatches": 0,
+      "abi_untracked": 0,
+      "boot_image_sha256": "dbbfd364738ca33712b2c1073ca639cc6c2825e55b325fc511992ffcc5f9f6a9",
+      "cpio_gzip_sha256": "2b9c5c690c83c12a6702ade5275719284618ef82e43a5fcc9f6f482dba56e692",
+      "cpio_sha256": "fb4d67fb629bc2e99f5b8adab5b7114caf5384398a541725fbb8b40cf0064c4c",
+      "force_input_first": 23,
+      "force_input_last": 45,
+      "init_binary_sha256": "ef760a0b263b0eae1e9ec88336e8cde1a112ee8cabd3c1d1d6c28744b5693a40",
+      "init_source_sha256": "412058ee2c64e3f70f46a46158b51074e346bc16148006427bb6d4fcb37ada4a",
+      "real_direction_first": 0,
+      "real_direction_last": 45,
+      "skip_direction": -1
+    }
+  },
+  "base_candidate": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/candidates/usb-cascade-repair-20261128-v21-tlmm-only-helper",
+  "base_hashes": {
+    "base_image": "7811f51da022e43d924776832c14a1a5e09cb232f1dd865a172897277bb0ad2c",
+    "cmdline": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
+    "cpio": "b7d13ca67b2c725b23d439168aaf1338740235db9faef4dcd8bcd5fc54f7e3f2",
+    "dtb": "7a91c9a188d7b48650a00ca44aa5a1b51b41ad0728053a9ccd57de15e391ed55",
+    "kernel": "0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d",
+    "pdc": "a0db04dbdb3a1d894b721f1a156489e08c209908abe971ba648f073ad4e12159",
+    "pinctrl_kona": "5905a72c1736cf5ff067a315b9d326660269582e1b78b3fa6919da024cb86845",
+    "pinctrl_kona_source": "1bb7fd324fbadb6cfb8c30338b9fcb6138dcb3b885fa71e0a696cfa37c56d04a",
+    "pinctrl_msm": "03a279349fa7ec90fe81bb2010b5d63c7663b7cfef0807d58320ba8ad5afaad3",
+    "pinctrl_msm_source": "a7ed37807de6b732536b862f9093df341b43cf67b4174f7cb4e11d38096e5c21"
+  },
+  "classification": "offline diagnostic candidate; no device boot performed",
+  "diagnostic_module_hashes": {
+    "modules/pinctrl-kona.ko": "ce59bbcca018ce02b4ee95c06df524c937de7f89bb0ce38da4548ff9a00322da",
+    "modules/pinctrl-msm.ko": "0d6a466d2476c629f0edc294e65b3616bdf369f5f35decc0714cb82a749b14b1"
+  },
+  "diagnostic_semantics": {
+    "arm-a-skip-mmio-23-45": "real reads and actual directions for offsets 0 through 22; skip reads and return input for offsets 23 through 45 and all higher offsets",
+    "arm-b-readl-force-in-23-45": "real reads and actual directions for offsets 0 through 22; read and log offsets 23 through 45 but force the callback return to input; skip reads and return input above 45"
+  },
+  "notes": [
+    "All variants retain the helper-original qcom-pdc.ko and matched Kona DT compatible.",
+    "Every variant changes only init plus the same two diagnostic pinctrl modules from v21.",
+    "Between variants, only real_direction_last differs; both arms use the same force-input range 23..45 and identical diagnostic modules.",
+    "The module dumps relevant root-node properties and available gpio-hog children before gpiochip_add_data; OF GPIO hog setup can run before the core direction scan.",
+    "The forced-input range changes only gpiolib cached direction returns during registration; it performs no direction-setting writes. GPIO hog direction writes are unchanged.",
+    "No runner command is generated; execute one range arm at a time with the strict stock-recovery runner.",
+    "Synthetic -EPROBE_DEFER is omitted: the existing probe registers a restart handler/poweroff hook before the GPIO stage and does not fully unwind those globals on probe failure."
+  ],
+  "patched_source_hashes": {
+    "pinctrl-kona.c": "4d9593ef1421e4a3251210d0af13183cd42ebdbe10a830f4cf9dcbf2b861a892",
+    "pinctrl-msm.c": "e9ae8e1610fe3b9fd18d4eadbc5dc40abd71cd45938c764c10f4fbd61d5a8e84"
+  },
+  "source_hashes": {
+    "core.h": "a2ee39ca696d7db7b84220dd26ba390c5a9a66ada956eaff4a9768162125de16",
+    "pinconf.h": "06185d10063d8361577f23933ec7fc751e1961f1d295be9a48fa23c808b48216",
+    "pinctrl-kona.c": "1bb7fd324fbadb6cfb8c30338b9fcb6138dcb3b885fa71e0a696cfa37c56d04a",
+    "pinctrl-msm.c": "a7ed37807de6b732536b862f9093df341b43cf67b4174f7cb4e11d38096e5c21",
+    "pinctrl-msm.h": "51a404303b263d2e7368a76bcc81b0584c2b83a9e1ff1cc8b9e6c4621acd1bc3",
+    "pinctrl-utils.h": "e9cbae65512c44477a356ac37cd47e72d26b018a6a85fbda2c7f2541eb403a2f"
+  }
+}

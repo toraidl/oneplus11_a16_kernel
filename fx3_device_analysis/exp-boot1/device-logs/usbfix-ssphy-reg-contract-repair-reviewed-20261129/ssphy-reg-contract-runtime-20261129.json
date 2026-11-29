@@ -1,0 +1,4059 @@
+{
+  "authorized_command": "python3 /home/bruce/kernel_build/fx3_device_analysis/ssphy-reg-contract-repair-20261129/builder/reviewed_run.py ssphy-reg-repair --boot",
+  "baseline": {
+    "checks": {
+      "core_pmic_gpio": true,
+      "hs_dpdm": true,
+      "pdc": true,
+      "pdphy_bound_class_irq": true,
+      "pdphy_iio_14_channels": true,
+      "rtc_alarmtimer": true,
+      "sid2_adc5_five_attributes": true,
+      "smb5": true,
+      "spmi_10_of_10_peripherals": true,
+      "tlmm_173_real_reads_no_force": true
+    },
+    "hsphy_dpdm": {
+      "dt_line": "FX3DIAG: HSPHY-DT-LIVE node=/soc/hsphy@88e3000 compatible=qcom,usb-hsphy-snps-femto status=<unavailable> reg_hex=088e300000000110088e200000000004 clock_names=ref_clk_src clocks_hex=0000001500000000 reset_names=phy_reset resets_hex=000000160000001b vdd_supply_phandle_hex=0000007b vdda18_supply_phandle_hex=00000184 vdda33_supply_phandle_hex=00000185",
+      "regulator_line": "FX3DIAG: HSPHY-DPDM-REG class_scan=OK object=regulator.78 name=hsphy@88e3000 name_read=OK of_node=../../../../../../firmware/devicetree/base/soc/hsphy@88e3000 of_node_read=OK parent_device=../../../88e3000.hsphy parent_read=OK parent_driver_bound=1",
+      "wait_bound": true
+    },
+    "pdc": {
+      "bound": true,
+      "finit_module_rc": "0"
+    },
+    "pmic_gpio": {
+      "auxiliary_pm8009_unbound_probe_error": "qcom-spmi-gpio: probe of c440000.qcom,spmi:qcom,pm8009@a:pinctrl@c000 failed with error -5",
+      "devices": [
+        {
+          "compatible": "qcom,spmi-gpio",
+          "driver": "bound",
+          "modalias": "of:NpinctrlT(null)Cqcom,spmi-gpio",
+          "name": "pm8150@0",
+          "reg_hex": "0000c00000000a00"
+        },
+        {
+          "compatible": "qcom,spmi-gpio",
+          "driver": "bound",
+          "modalias": "of:NpinctrlT(null)Cqcom,spmi-gpio",
+          "name": "pm8150b@2",
+          "reg_hex": "0000c00000000c00"
+        },
+        {
+          "compatible": "qcom,spmi-gpio",
+          "driver": "bound",
+          "modalias": "of:NpinctrlT(null)Cqcom,spmi-gpio",
+          "name": "pm8150l@4",
+          "reg_hex": "0000c00000000c00"
+        },
+        {
+          "compatible": "qcom,spmi-gpio",
+          "driver": "unbound",
+          "modalias": "of:NpinctrlT(null)Cqcom,spmi-gpio",
+          "name": "pm8009@a",
+          "reg_hex": "0000c00000000400"
+        }
+      ],
+      "generic_mappings": [
+        {
+          "line": "qcom-spmi-gpio c440000.qcom,spmi:qcom,pm8009@a:pinctrl@c000: PMIC_GPIO_GENERIC reg_size=0x400 ngpios=4",
+          "ngpios": 4,
+          "reg_size": 1024
+        },
+        {
+          "line": "qcom-spmi-gpio c440000.qcom,spmi:qcom,pm8150@0:pinctrl@c000: PMIC_GPIO_GENERIC reg_size=0xa00 ngpios=10",
+          "ngpios": 10,
+          "reg_size": 2560
+        },
+        {
+          "line": "qcom-spmi-gpio c440000.qcom,spmi:qcom,pm8150b@2:pinctrl@c000: PMIC_GPIO_GENERIC reg_size=0xc00 ngpios=12",
+          "ngpios": 12,
+          "reg_size": 3072
+        },
+        {
+          "line": "qcom-spmi-gpio c440000.qcom,spmi:qcom,pm8150l@4:pinctrl@c000: PMIC_GPIO_GENERIC reg_size=0xc00 ngpios=12",
+          "ngpios": 12,
+          "reg_size": 3072
+        }
+      ]
+    },
+    "rtc_alarmtimer_line": "FX3DIAG: RTC-LIVE rtc0_present=1 name=rtc-pm8xxx c440000.qcom,spmi:qcom,pm8150@0:qcom,pm8150_rtc compatible=qcom,pm8941-rtc driver_bound=1 modalias=of:Nqcom,pm8150_rtcT(null)Cqcom,pm8941-rtc wakeup=enabled alarmtimer_driver_bound=1 alarmtimer_selected_device=/sys/bus/platform/devices/alarmtimer.0.auto",
+    "sid2_adc5": {
+      "all_attributes": [
+        "in_temp_usb_temp_adc_input",
+        "in_voltage_board_id_vdata_input",
+        "in_temp_conn_therm_input",
+        "in_voltage_ref_gnd_input",
+        "in_voltage_vref_1p25_input",
+        "in_voltage_usb_in_i_uv_input",
+        "in_voltage_vph_pwr_input",
+        "in_temp_usb_supplementary_temp_adc_input",
+        "in_temp_pm8150b_therm1_input",
+        "in_voltage_usb_in_v_div_16_input",
+        "in_temp_die_temp_input",
+        "in_temp_chg_temp_input",
+        "in_temp_smb1390_therm_input",
+        "in_temp_pm8150b_therm2_input",
+        "in_temp_bat_id_input",
+        "in_temp_smb1355_therm_input",
+        "in_voltage_chg_sbux_input",
+        "in_voltage_chg_mid_input"
+      ],
+      "five_required_attributes": {
+        "chg_temp": {
+          "attribute": "in_temp_chg_temp_input",
+          "present": true
+        },
+        "mid_voltage": {
+          "attribute": "in_voltage_chg_mid_input",
+          "present": true
+        },
+        "sbux_res": {
+          "attribute": "in_voltage_chg_sbux_input",
+          "present": true
+        },
+        "usb_in_current": {
+          "attribute": "in_voltage_usb_in_i_uv_input",
+          "present": true
+        },
+        "vph_voltage": {
+          "attribute": "in_voltage_vph_pwr_input",
+          "present": true
+        }
+      },
+      "iio_name": "c440000.qcom,spmi:qcom,pm8150b@2:vadc@3100",
+      "live_line": "FX3DIAG: ADC5-LIVE provider_iio_bound=1 smb5_io_channel_names=mid_voltage|usb_in_current|sbux_res|vph_voltage|chg_temp|usb_temp_adc|usb_supplementary_temp_adc required_channels_reference=mid_voltage,usb_in_current,sbux_res,vph_voltage,chg_temp iio_name=c440000.qcom,spmi:qcom,pm8150b@2:vadc@3100 provider_device=/sys/bus/iio/devices/iio:device1 provider_compatible=qcom,spmi-adc5 provider_driver_bound=1 adc_attributes=in_temp_usb_temp_adc_input|in_voltage_board_id_vdata_input|in_temp_conn_therm_input|in_voltage_ref_gnd_input|in_voltage_vref_1p25_input|in_voltage_usb_in_i_uv_input|in_voltage_vph_pwr_input|in_temp_usb_supplementary_temp_adc_input|in_temp_pm8150b_therm1_input|in_voltage_usb_in_v_div_16_input|in_temp_die_temp_input|in_temp_chg_temp_input|in_temp_smb1390_therm_input|in_temp_pm8150b_therm2_input|in_temp_bat_id_input|in_temp_smb1355_therm_input|in_voltage_chg_sbux_input|in_voltage_chg_mid_input",
+      "provider_device": "/sys/bus/iio/devices/iio:device1",
+      "provider_driver_bound": "1",
+      "provider_iio_bound": "1",
+      "target_node": "pm8150b@2 vadc@3100"
+    },
+    "smb5": {
+      "bound": true,
+      "live_line": "FX3DIAG: SMB5-LIVE dt_compatible=qcom,qpnp-smb5 dt_status=ok dt_reg_hex=<unavailable> parent_compatible=qcom,spmi-pmic modalias=of:Nqcom,qpnp-smb5T(null)Cqcom,qpnp-smb5 driver_override=(null) device_driver=bound driver_registered=1 uevent=DRIVER=qcom,qpnp-smb5 OF_NAME=qcom,qpnp-smb5 OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,qpnp-smb5 OF_COMPATIBLE_0=qcom,qpnp-smb5 OF_COMPATIBLE_N=1 MODALIAS=of:Nqcom,qpnp-smb5T(null)Cqcom,qpnp-smb5",
+      "probed_successfully": true
+    },
+    "spmi": {
+      "bound_devices_including_bus": 10,
+      "devices": [
+        {
+          "line_refs": [
+            2609,
+            2610,
+            2611
+          ],
+          "name": "spmi-0",
+          "state": "not-bound"
+        },
+        {
+          "line_refs": [
+            2612,
+            2613,
+            2614
+          ],
+          "name": "0-03",
+          "state": "BOUND"
+        },
+        {
+          "line_refs": [
+            2615,
+            2616,
+            2617
+          ],
+          "name": "0-0a",
+          "state": "BOUND"
+        },
+        {
+          "line_refs": [
+            2618,
+            2619,
+            2620
+          ],
+          "name": "0-01",
+          "state": "BOUND"
+        },
+        {
+          "line_refs": [
+            2621,
+            2622,
+            2623
+          ],
+          "name": "0-08",
+          "state": "BOUND"
+        },
+        {
+          "line_refs": [
+            2624,
+            2625,
+            2626
+          ],
+          "name": "0-04",
+          "state": "BOUND"
+        },
+        {
+          "line_refs": [
+            2627,
+            2628,
+            2629
+          ],
+          "name": "0-0b",
+          "state": "BOUND"
+        },
+        {
+          "line_refs": [
+            2630,
+            2631,
+            2632
+          ],
+          "name": "0-02",
+          "state": "BOUND"
+        },
+        {
+          "line_refs": [
+            2633,
+            2634,
+            2635
+          ],
+          "name": "0-00",
+          "state": "BOUND"
+        },
+        {
+          "line_refs": [
+            2636,
+            2637,
+            2638
+          ],
+          "name": "0-09",
+          "state": "BOUND"
+        },
+        {
+          "line_refs": [
+            2639,
+            2640,
+            2641
+          ],
+          "name": "0-05",
+          "state": "BOUND"
+        }
+      ],
+      "peripheral_bound": 10,
+      "peripheral_total": 10,
+      "total_devices_including_bus": 11
+    }
+  },
+  "capture": {
+    "bytes": 4194304,
+    "format": "ramoops_dbgc_raw",
+    "kernel_5_15_197_banner": "Linux version 5.15.197-o-g5f6c469e916c-dirty (bruce@bruce-GEM12) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #4 SMP PREEMPT Sat Nov 28 11:19:39 CST 2026",
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/ffs-capture.bin",
+    "pyusb_attempts": 1,
+    "pyusb_rc": 0,
+    "raw_dbgc_header": "DBGC",
+    "sha256": "3be04cb2f01bb6a2e42a773058945e2b040ab823f02131d5cb63371cff6965f4",
+    "sha256_validator": "3be04cb2f01bb6a2e42a773058945e2b040ab823f02131d5cb63371cff6965f4",
+    "size_valid": true,
+    "validator_capture_valid": true,
+    "validator_rc": 0
+  },
+  "errors": {
+    "deferred_list_entries": [
+      {
+        "line": 2667,
+        "text": "soc:regulator-dbb1\tplatform: supplier c440000.qcom,spmi:qcom,pm8009@a:pinctrl@c000 not ready"
+      }
+    ],
+    "deferred_list_note": "raw list contains the known auxiliary pm8009 GPIO supplier entry; it is not an SSPHY probe deferral",
+    "probe_error_lines": [
+      "rpmh: probe of af20000.rsc failed with error -22",
+      "qcom-spmi-gpio: probe of c440000.qcom,spmi:qcom,pm8009@a:pinctrl@c000 failed with error -5",
+      "msm-usb-ssphy-qmp: probe of 88e8000.ssphy failed with error -22"
+    ]
+  },
+  "execution": {
+    "fastboot_rc": 0,
+    "final_mode": "normal",
+    "runner_returncode": 0,
+    "single_execution_no_retry": true,
+    "stop_all_tests_after": "absent"
+  },
+  "generated_at": "2026-11-29T07:22:58.678275+00:00",
+  "image": {
+    "bytes": 75534336,
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/ssphy-reg-contract-repair-20261129/candidate/usb-cascade-repair.img",
+    "sha256": "7216c140777dc936578ae273212bfad5446f17611a01990081eeaf2134084db9"
+  },
+  "input_image_capture_snapshots": [
+    {
+      "bytes": 75534336,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/ssphy-reg-contract-repair-20261129/candidate/usb-cascade-repair.img",
+      "role": "candidate_input_image",
+      "sha256": "7216c140777dc936578ae273212bfad5446f17611a01990081eeaf2134084db9"
+    },
+    {
+      "bytes": 7981,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/ssphy-reg-contract-repair-20261129/builder/reviewed_run.py",
+      "role": "host_tool",
+      "sha256": "3501ba3398f8c91fb081c55cd9b43b527230e3cf83affabb15c705a40d92edfc"
+    },
+    {
+      "bytes": 21017,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/run-safe-ffs-test.sh",
+      "role": "host_tool",
+      "sha256": "dc9d06a136e00a525a3ae0608fbb96fce26de989d4d2806893f94b5832c06bef"
+    },
+    {
+      "bytes": 1027,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/pyusb_read.py",
+      "role": "host_tool",
+      "sha256": "42f7d9ef28f3d5679bba04bdc227c6f5aa34ef2577acdbd90321ae358ae0e41b"
+    },
+    {
+      "bytes": 14639,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/validate_ffs_capture.py",
+      "role": "host_tool",
+      "sha256": "9bd1acb47b53e8d260261db74736b91018574e4c4dee00f441da7c8d0397748f"
+    },
+    {
+      "bytes": 26390,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/reserve5-tools/reserve5_analyze.py",
+      "role": "host_tool",
+      "sha256": "12775a1a2a1320e3fbe90f26d70bfaf2ced52d5332ca59dfcc3176aa0d7584df"
+    },
+    {
+      "bytes": 475,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/execution-started.json",
+      "role": "runtime_evidence",
+      "sha256": "0021ab46dccbfaf861516bcd65fe50aa0fb8f66d142a9bba635d232320c144ba"
+    },
+    {
+      "bytes": 221,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/preflight.txt",
+      "role": "runtime_evidence",
+      "sha256": "6a365f766a8751d387159babc2d8b4ea232f39a13533534715237da1b063a52c"
+    },
+    {
+      "bytes": 187,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/fastboot.txt",
+      "role": "runtime_evidence",
+      "sha256": "bb1eaabc1e316ed1628313a857b5e8cd47a553e5e57dca22c34964c44edea875"
+    },
+    {
+      "bytes": 32985,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/test.log",
+      "role": "runtime_evidence",
+      "sha256": "d691ed82455b1ff3299abf59ad63c77fcfef22cf840adf94417d6899af7502b2"
+    },
+    {
+      "bytes": 170,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/ffs-usb-device.txt",
+      "role": "runtime_evidence",
+      "sha256": "aafba4290d4c8ed0ea135def40cdeef93e36f0f56b9550e1da40e6e2356be7aa"
+    },
+    {
+      "bytes": 27,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/ffs-read-attempt-1.log",
+      "role": "runtime_evidence",
+      "sha256": "b44f5a339ffd6797e6bea63fa6a119b749f2da0c498b2c9345e61a2b76e2a2e0"
+    },
+    {
+      "bytes": 4194304,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/ffs-capture-attempt-1.bin",
+      "role": "runtime_evidence",
+      "sha256": "3be04cb2f01bb6a2e42a773058945e2b040ab823f02131d5cb63371cff6965f4"
+    },
+    {
+      "bytes": 4194304,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/ffs-capture.bin",
+      "role": "runtime_evidence",
+      "sha256": "3be04cb2f01bb6a2e42a773058945e2b040ab823f02131d5cb63371cff6965f4"
+    },
+    {
+      "bytes": 29305,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/ffs-validation-attempt-1.json",
+      "role": "runtime_evidence",
+      "sha256": "dac627b081876bc3f48fd30da1d1baa78d332d57b22374ce7b137c7a503e5e77"
+    },
+    {
+      "bytes": 29305,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/ffs-validation.json",
+      "role": "runtime_evidence",
+      "sha256": "dac627b081876bc3f48fd30da1d1baa78d332d57b22374ce7b137c7a503e5e77"
+    },
+    {
+      "bytes": 7,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/final-mode.txt",
+      "role": "runtime_evidence",
+      "sha256": "83d7d4df18591f6a966c7999355338c625e5a2f7c9cb0c35f11d3ed9f725e022"
+    },
+    {
+      "bytes": 109,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/final-state.txt",
+      "role": "runtime_evidence",
+      "sha256": "65381f4335da793177e12f6994aee699a0eedcad7a4dfb9af904ccecf29da60a"
+    },
+    {
+      "bytes": 67108864,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/oplusreserve5-pre.raw",
+      "role": "runtime_evidence",
+      "sha256": "0ea49b1956fc730e32b74965f4c7691f7572a5514d5f8748c036747f618db713"
+    },
+    {
+      "bytes": 2091742,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/proc-boot_dmesg-pre.raw",
+      "role": "runtime_evidence",
+      "sha256": "7fec8c578898ad2265767e0fdd157b577ba5d447bf5e2536ed1969d28b17124c"
+    },
+    {
+      "bytes": 634,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/pre-identity.json",
+      "role": "runtime_evidence",
+      "sha256": "4a1c64beefc64c0aa6bc5a7b2221b844390e699e6b81ea67f400e2b36f651b05"
+    },
+    {
+      "bytes": 1362,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/pre-snapshot-manifest.json",
+      "role": "runtime_evidence",
+      "sha256": "89719c7ae79b7c425f2cd3e1f5419cb97323f6ab0d9c2e53b7eaf31101b24b75"
+    },
+    {
+      "bytes": 67108864,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/oplusreserve5-post.raw",
+      "role": "runtime_evidence",
+      "sha256": "4d81e87c463043928718f8c821c4e2fb27086728ca7263e089a530b3139e3261"
+    },
+    {
+      "bytes": 704366,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/proc-boot_dmesg-post.raw",
+      "role": "runtime_evidence",
+      "sha256": "693a486e91b1936f755d02dc96ef03efd36959ab7f31ce91361ce8b1c6b0e0c9"
+    },
+    {
+      "bytes": 634,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/post-identity.json",
+      "role": "runtime_evidence",
+      "sha256": "c58839addb1acffeb5939071b2841575e9828868642d4df59d57763f4b32f309"
+    },
+    {
+      "bytes": 1363,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/post-snapshot-manifest.json",
+      "role": "runtime_evidence",
+      "sha256": "ab0639097b9668d95c2b6d3f9c65a7ff4bcb8c89ad80fdadb8ce09f847240944"
+    },
+    {
+      "bytes": 4608,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/reserve5-analysis/report.md",
+      "role": "runtime_evidence",
+      "sha256": "7a58f5f0e63bff55bc9e01e4ff247dd1ddf802b10b62f25dddfbefc06c50851d"
+    },
+    {
+      "bytes": 45947,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/reserve5-analysis/report.json",
+      "role": "runtime_evidence",
+      "sha256": "afcc290e200e7259b949206e8fee275b336e2aaf23b2757dcd9437076d9955cd"
+    },
+    {
+      "bytes": 2943,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/reserve5-analysis/run-manifest.json",
+      "role": "runtime_evidence",
+      "sha256": "68be0dca476b12b3112caab62d543d033309f9fd0adca62d0c76385b36370fb5"
+    },
+    {
+      "bytes": 3891,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/pre-analysis/report.md",
+      "role": "runtime_evidence",
+      "sha256": "7af6d93fa054e615ff48a69e734866f1a5960cc068b18e1872ad638e091033e8"
+    },
+    {
+      "bytes": 21365,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/pre-analysis/report.json",
+      "role": "runtime_evidence",
+      "sha256": "ec2af6aeeb8790ecc2913484ecc6ed6d44404f1a5c1874ccc61eb9078bb97c24"
+    },
+    {
+      "bytes": 1998,
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/pre-analysis/run-manifest.json",
+      "role": "runtime_evidence",
+      "sha256": "2e9e6ddfe21ff027dbe7faee94c5f33b25d4437ae8d1329a9e033b4e10897c51"
+    }
+  ],
+  "module_loads": {
+    "all_zero": true,
+    "duplicate_module_names": [],
+    "occurrences": [
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1841,
+          1842,
+          1844
+        ],
+        "module": "qcom_ipc_logging.ko",
+        "path": "/modules/qcom_ipc_logging.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1847,
+          1848,
+          1850
+        ],
+        "module": "regmap-spmi.ko",
+        "path": "/modules/regmap-spmi.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1853,
+          1854,
+          1856
+        ],
+        "module": "spmi-pmic-arb.ko",
+        "path": "/modules/spmi-pmic-arb.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1859,
+          1860,
+          1862
+        ],
+        "module": "qti-regmap-debugfs.ko",
+        "path": "/modules/qti-regmap-debugfs.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1865,
+          1866,
+          1868
+        ],
+        "module": "qcom-spmi-pmic.ko",
+        "path": "/modules/qcom-spmi-pmic.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1871,
+          1872,
+          1874
+        ],
+        "module": "rtc-pm8xxx.ko",
+        "path": "/modules/rtc-pm8xxx.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1877,
+          1878,
+          1880
+        ],
+        "module": "qcom-vadc-common.ko",
+        "path": "/modules/qcom-vadc-common.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1883,
+          1884,
+          1886
+        ],
+        "module": "qcom-spmi-adc5.ko",
+        "path": "/modules/qcom-spmi-adc5.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1888,
+          1889,
+          1891
+        ],
+        "module": "pinctrl-spmi-gpio.ko",
+        "path": "/modules/pinctrl-spmi-gpio.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1895,
+          1896,
+          1898
+        ],
+        "module": "qcom_hwspinlock.ko",
+        "path": "/modules/qcom_hwspinlock.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1901,
+          1902,
+          1904
+        ],
+        "module": "smem.ko",
+        "path": "/modules/smem.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1907,
+          1908,
+          1910
+        ],
+        "module": "cmd-db.ko",
+        "path": "/modules/cmd-db.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1915,
+          1916,
+          1918
+        ],
+        "module": "qcom_rpmh.ko",
+        "path": "/modules/qcom_rpmh.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1921,
+          1922,
+          1924
+        ],
+        "module": "clk-rpmh.ko",
+        "path": "/modules/clk-rpmh.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1927,
+          1928,
+          1930
+        ],
+        "module": "gdsc-regulator.ko",
+        "path": "/modules/gdsc-regulator.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1949,
+          1950,
+          1952
+        ],
+        "module": "rpmh-regulator.ko",
+        "path": "/modules/rpmh-regulator.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1955,
+          1956,
+          1958
+        ],
+        "module": "clk-qcom.ko",
+        "path": "/modules/clk-qcom.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1964,
+          1965,
+          1967
+        ],
+        "module": "gcc-sm8250.ko",
+        "path": "/modules/gcc-sm8250.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1979,
+          1980,
+          1982
+        ],
+        "module": "qcom-scm.ko",
+        "path": "/modules/qcom-scm.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          1995,
+          1995,
+          1995
+        ],
+        "module": "qcom-pdc.ko",
+        "path": "/modules/qcom-pdc.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          2004,
+          2005,
+          2007
+        ],
+        "module": "secure_buffer.ko",
+        "path": "/modules/secure_buffer.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          2013,
+          2014,
+          2016
+        ],
+        "module": "socinfo.ko",
+        "path": "/modules/socinfo.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          2019,
+          2020,
+          2022
+        ],
+        "module": "icc-debug.ko",
+        "path": "/modules/icc-debug.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          2025,
+          2026,
+          2028
+        ],
+        "module": "icc-bcm-voter.ko",
+        "path": "/modules/icc-bcm-voter.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          2031,
+          2032,
+          2034
+        ],
+        "module": "icc-rpmh.ko",
+        "path": "/modules/icc-rpmh.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          2036,
+          2037,
+          2039
+        ],
+        "module": "pinctrl-msm.ko",
+        "path": "/modules/pinctrl-msm.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          2419,
+          2420,
+          2422
+        ],
+        "module": "pinctrl-kona.ko",
+        "path": "/modules/pinctrl-kona.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          2425,
+          2426,
+          2428
+        ],
+        "module": "phy-msm-snps-hs.ko",
+        "path": "/modules/phy-msm-snps-hs.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          2448,
+          2449,
+          2451
+        ],
+        "module": "qpnp-smb5-main.ko",
+        "path": "/modules/qpnp-smb5-main.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          2474,
+          2475,
+          2477
+        ],
+        "module": "usbpd.ko",
+        "path": "/modules/usbpd.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          2482,
+          2483,
+          2485
+        ],
+        "module": "qpnp-pdphy.ko",
+        "path": "/modules/qpnp-pdphy.ko"
+      },
+      {
+        "finit_module_rc": "0",
+        "line_refs": [
+          2564,
+          2565,
+          2567
+        ],
+        "module": "phy-msm-ssusb-qmp.ko",
+        "path": "/modules/phy-msm-ssusb-qmp.ko"
+      }
+    ],
+    "unique_count": 32,
+    "unique_finit_module_rc": {
+      "clk-qcom.ko": "0",
+      "clk-rpmh.ko": "0",
+      "cmd-db.ko": "0",
+      "gcc-sm8250.ko": "0",
+      "gdsc-regulator.ko": "0",
+      "icc-bcm-voter.ko": "0",
+      "icc-debug.ko": "0",
+      "icc-rpmh.ko": "0",
+      "phy-msm-snps-hs.ko": "0",
+      "phy-msm-ssusb-qmp.ko": "0",
+      "pinctrl-kona.ko": "0",
+      "pinctrl-msm.ko": "0",
+      "pinctrl-spmi-gpio.ko": "0",
+      "qcom-pdc.ko": "0",
+      "qcom-scm.ko": "0",
+      "qcom-spmi-adc5.ko": "0",
+      "qcom-spmi-pmic.ko": "0",
+      "qcom-vadc-common.ko": "0",
+      "qcom_hwspinlock.ko": "0",
+      "qcom_ipc_logging.ko": "0",
+      "qcom_rpmh.ko": "0",
+      "qpnp-pdphy.ko": "0",
+      "qpnp-smb5-main.ko": "0",
+      "qti-regmap-debugfs.ko": "0",
+      "regmap-spmi.ko": "0",
+      "rpmh-regulator.ko": "0",
+      "rtc-pm8xxx.ko": "0",
+      "secure_buffer.ko": "0",
+      "smem.ko": "0",
+      "socinfo.ko": "0",
+      "spmi-pmic-arb.ko": "0",
+      "usbpd.ko": "0"
+    }
+  },
+  "pdphy": {
+    "bound": true,
+    "class_device_line": "FX3DIAG: USBPD-CLASS-DEVICE name=usbpd0 parent=../../../c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 parent_read=OK",
+    "device_line": "FX3DIAG: PDPHY-DEVICE-LIVE device=c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 compatible=qcom,qpnp-pdphy modalias=of:Nqcom,usb-pdphyT(null)Cqcom,qpnp-pdphy uevent=DRIVER=qpnp-pdphy OF_NAME=qcom,usb-pdphy OF_FULLNAME=/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700 OF_COMPATIBLE_0=qcom,qpnp-pdphy OF_COMPATIBLE_N=1 MODALIAS=of:Nqcom,usb-pdphyT(null)Cqcom,qpnp-pdphy driver_bound=1 driver_registered=1",
+    "dt_line": "FX3DIAG: PDPHY-DT-LIVE path=/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700 compatible=qcom,qpnp-pdphy status=<unavailable> reg_hex=0000170000000100 vdd_pdphy_ref_hex=00000185 vbus_ref_hex=00000719 vconn_ref_hex=0000071a irq_names=sig-tx|sig-rx|msg-tx|msg-rx|msg-tx-failed|msg-tx-discarded|msg-rx-discarded|fr-swap",
+    "iio": {
+      "channels": [
+        {
+          "channel_id": 4,
+          "name": "pd_active",
+          "provider_phandle": 1964,
+          "verified": true
+        },
+        {
+          "channel_id": 3,
+          "name": "typec_cc_orientation",
+          "provider_phandle": 1964,
+          "verified": true
+        },
+        {
+          "channel_id": 13,
+          "name": "connector_type",
+          "provider_phandle": 1964,
+          "verified": true
+        },
+        {
+          "channel_id": 2,
+          "name": "typec_power_role",
+          "provider_phandle": 1964,
+          "verified": true
+        },
+        {
+          "channel_id": 31,
+          "name": "pd_usb_suspend_supported",
+          "provider_phandle": 1964,
+          "verified": true
+        },
+        {
+          "channel_id": 29,
+          "name": "typec_src_rp",
+          "provider_phandle": 1964,
+          "verified": true
+        },
+        {
+          "channel_id": 30,
+          "name": "pd_in_hard_reset",
+          "provider_phandle": 1964,
+          "verified": true
+        },
+        {
+          "channel_id": 0,
+          "name": "pr_current_max",
+          "provider_phandle": 1964,
+          "verified": true
+        },
+        {
+          "channel_id": 32,
+          "name": "pr_swap",
+          "provider_phandle": 1964,
+          "verified": true
+        },
+        {
+          "channel_id": 12,
+          "name": "pd_voltage_min",
+          "provider_phandle": 1964,
+          "verified": true
+        },
+        {
+          "channel_id": 11,
+          "name": "pd_voltage_max",
+          "provider_phandle": 1964,
+          "verified": true
+        },
+        {
+          "channel_id": 10,
+          "name": "real_type",
+          "provider_phandle": 1964,
+          "verified": true
+        },
+        {
+          "channel_id": 1,
+          "name": "typec_mode",
+          "provider_phandle": 1964,
+          "verified": true
+        },
+        {
+          "channel_id": 7,
+          "name": "pe_start",
+          "provider_phandle": 1964,
+          "verified": true
+        }
+      ],
+      "gate_line": "FX3DIAG: PDPHY-IIO-GATE result=PASS code=0 expected_channels=14",
+      "pass": true,
+      "provider_line": "FX3DIAG: SMB5-IIO-PROVIDER-LIVE phandle_hex=000007ac cells_hex=00000001",
+      "provider_phandle_decimal": 1964,
+      "provider_phandle_hex": "0x000007ac",
+      "refs": [
+        {
+          "channel_id": 4,
+          "name": "pd_active",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        },
+        {
+          "channel_id": 3,
+          "name": "typec_cc_orientation",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        },
+        {
+          "channel_id": 13,
+          "name": "connector_type",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        },
+        {
+          "channel_id": 2,
+          "name": "typec_power_role",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        },
+        {
+          "channel_id": 31,
+          "name": "pd_usb_suspend_supported",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        },
+        {
+          "channel_id": 29,
+          "name": "typec_src_rp",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        },
+        {
+          "channel_id": 30,
+          "name": "pd_in_hard_reset",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        },
+        {
+          "channel_id": 0,
+          "name": "pr_current_max",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        },
+        {
+          "channel_id": 32,
+          "name": "pr_swap",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        },
+        {
+          "channel_id": 12,
+          "name": "pd_voltage_min",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        },
+        {
+          "channel_id": 11,
+          "name": "pd_voltage_max",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        },
+        {
+          "channel_id": 10,
+          "name": "real_type",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        },
+        {
+          "channel_id": 1,
+          "name": "typec_mode",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        },
+        {
+          "channel_id": 7,
+          "name": "pe_start",
+          "phandle": 1964,
+          "phandle_hex": "0x000007ac"
+        }
+      ]
+    },
+    "irq": {
+      "expected_actions": [
+        "sig-tx",
+        "sig-rx",
+        "msg-tx",
+        "msg-rx",
+        "msg-tx-failed",
+        "msg-tx-discarded",
+        "msg-rx-discarded"
+      ],
+      "final_handler_counts": [
+        {
+          "action": "sig-tx",
+          "handler_count": 1,
+          "line_refs": [
+            2699,
+            2700,
+            2702
+          ]
+        },
+        {
+          "action": "sig-rx",
+          "handler_count": 1,
+          "line_refs": [
+            2704,
+            2705,
+            2707
+          ]
+        },
+        {
+          "action": "msg-tx",
+          "handler_count": 1,
+          "line_refs": [
+            2709,
+            2710,
+            2712
+          ]
+        },
+        {
+          "action": "msg-rx",
+          "handler_count": 1,
+          "line_refs": [
+            2714,
+            2715,
+            2717
+          ]
+        },
+        {
+          "action": "msg-tx-failed",
+          "handler_count": 1,
+          "line_refs": [
+            2719,
+            2720,
+            2722
+          ]
+        },
+        {
+          "action": "msg-tx-discarded",
+          "handler_count": 1,
+          "line_refs": [
+            2724,
+            2725,
+            2727
+          ]
+        },
+        {
+          "action": "msg-rx-discarded",
+          "handler_count": 1,
+          "line_refs": [
+            2729,
+            2730,
+            2732
+          ]
+        }
+      ],
+      "final_rows": [
+        {
+          "action": "sig-tx",
+          "controller": "pmic_arb",
+          "cpu_counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hwirq": 560988197,
+          "irq": 365,
+          "line_refs": [
+            2678,
+            2679
+          ],
+          "raw_row": "365:          1          0          0          0          0          0          0          0  pmic_arb 560988197 Edge      sig-tx",
+          "trigger": "Edge"
+        },
+        {
+          "action": "sig-rx",
+          "controller": "pmic_arb",
+          "cpu_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hwirq": 561053733,
+          "irq": 366,
+          "line_refs": [
+            2681,
+            2682
+          ],
+          "raw_row": "366:          0          0          0          0          0          0          0          0  pmic_arb 561053733 Edge      sig-rx",
+          "trigger": "Edge"
+        },
+        {
+          "action": "msg-tx",
+          "controller": "pmic_arb",
+          "cpu_counts": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hwirq": 561119269,
+          "irq": 367,
+          "line_refs": [
+            2684,
+            2685
+          ],
+          "raw_row": "367:          3          0          0          0          0          0          0          0  pmic_arb 561119269 Edge      msg-tx",
+          "trigger": "Edge"
+        },
+        {
+          "action": "msg-rx",
+          "controller": "pmic_arb",
+          "cpu_counts": [
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hwirq": 561184805,
+          "irq": 368,
+          "line_refs": [
+            2687,
+            2688
+          ],
+          "raw_row": "368:          5          0          0          0          0          0          0          0  pmic_arb 561184805 Edge      msg-rx",
+          "trigger": "Edge"
+        },
+        {
+          "action": "msg-tx-failed",
+          "controller": "pmic_arb",
+          "cpu_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hwirq": 561250341,
+          "irq": 369,
+          "line_refs": [
+            2690,
+            2691
+          ],
+          "raw_row": "369:          0          0          0          0          0          0          0          0  pmic_arb 561250341 Edge      msg-tx-failed",
+          "trigger": "Edge"
+        },
+        {
+          "action": "msg-tx-discarded",
+          "controller": "pmic_arb",
+          "cpu_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hwirq": 561315877,
+          "irq": 370,
+          "line_refs": [
+            2693,
+            2694
+          ],
+          "raw_row": "370:          0          0          0          0          0          0          0          0  pmic_arb 561315877 Edge      msg-tx-discarded",
+          "trigger": "Edge"
+        },
+        {
+          "action": "msg-rx-discarded",
+          "controller": "pmic_arb",
+          "cpu_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "hwirq": 561381413,
+          "irq": 371,
+          "line_refs": [
+            2696,
+            2697
+          ],
+          "raw_row": "371:          0          0          0          0          0          0          0          0  pmic_arb 561381413 Edge      msg-rx-discarded",
+          "trigger": "Edge"
+        }
+      ],
+      "no_unable_or_request_errors": true,
+      "pass": true,
+      "sets_reconstructed": 2,
+      "unable_or_request_error_lines": []
+    },
+    "platform_line": "FX3DIAG: PDPHY-PLATFORM match_result=1 device=c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 driver=../../../../../../../bus/platform/drivers/qpnp-pdphy bound=1",
+    "usbpd_class_core": "FX3DIAG: USBPD-CLASS-CORE result=REGISTERED wait_limit_s=4",
+    "usbpd_core_reconstructed": "FX3DIAG: USBPD-CORE module_loaded=1 class_registered=1"
+  },
+  "preflight": {
+    "identity": {
+      "adb_devices": "List of devices attached\n7f95dee9               device usb:5-1 product:PEDM00 model:PEDM00 device:OP4E5D transport_id:327\n\n",
+      "battery_level": 100,
+      "boot_completed": "1",
+      "boot_id": "d6414c2e-0cf7-457f-9cf8-4ce51541a462",
+      "build": "C.3601857-f47121-f4775e",
+      "capture_time": "2026-11-29T15:07:23.495971+08:00",
+      "device": "OP4E5D",
+      "kernel": "4.19.325-perf+",
+      "kernel_version": "#155 SMP PREEMPT Tue Nov 10 11:31:45 CST 2026",
+      "model": "PEDM00",
+      "serial": "7f95dee9",
+      "slot_suffix": "",
+      "soc": "kona",
+      "source": "ssphy register-contract-repair candidate wrapper; direct live identity"
+    },
+    "same_boot_verified": true,
+    "stop_before": "absent"
+  },
+  "reserve5": {
+    "analysis_report": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/reserve5-analysis/report.md",
+    "attribution": "post active record is stock 4.19.325-perf+ bootcount 1514; reserve5 chronology is not treated as a 5.15 writer",
+    "changed_slots": [
+      1,
+      2
+    ],
+    "post_active_bootcount": 1514,
+    "post_bound_physical_slot": 2,
+    "post_new_stock_bootcounts": [
+      1513,
+      1514
+    ],
+    "post_proc_boot_dmesg_sha256": "693a486e91b1936f755d02dc96ef03efd36959ab7f31ce91361ce8b1c6b0e0c9",
+    "post_record_class": "target_stock_4.19",
+    "post_sha256": "4d81e87c463043928718f8c821c4e2fb27086728ca7263e089a530b3139e3261",
+    "pre_bound_physical_slot": 0,
+    "pre_proc_boot_dmesg_sha256": "7fec8c578898ad2265767e0fdd157b577ba5d447bf5e2536ed1969d28b17124c",
+    "pre_sha256": "0ea49b1956fc730e32b74965f4c7691f7572a5514d5f8748c036747f618db713",
+    "run_manifest": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-ssphy-reg-contract-repair-reviewed-20261129/reserve5-analysis/run-manifest.json",
+    "unchanged_slots": [
+      0,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "schema_version": 1,
+  "ssphy": {
+    "checks": {
+      "clock_reset_dt_gate": true,
+      "finit_module_rc0_separate": true,
+      "no_probe_deferral_seen": true,
+      "not_bound_after_probe": true,
+      "probe_result_recorded": true,
+      "regcontract_exact_13_144_no_sentinel_no_override": true,
+      "unique_of_primary_match": true
+    },
+    "clock_lines": [
+      {
+        "arg0": 185,
+        "metadata_only": true,
+        "name": "aux_clk",
+        "nargs": 1,
+        "phandle": 22,
+        "provider_kind": 1
+      },
+      {
+        "arg0": 188,
+        "metadata_only": true,
+        "name": "pipe_clk",
+        "nargs": 1,
+        "phandle": 22,
+        "provider_kind": 1
+      },
+      {
+        "arg0": 189,
+        "metadata_only": true,
+        "name": "pipe_clk_mux",
+        "nargs": 1,
+        "phandle": 22,
+        "provider_kind": 1
+      },
+      {
+        "arg0": null,
+        "metadata_only": true,
+        "name": "pipe_clk_ext_src",
+        "nargs": 0,
+        "phandle": 1795,
+        "provider_kind": 3
+      },
+      {
+        "arg0": 0,
+        "metadata_only": true,
+        "name": "ref_clk_src",
+        "nargs": 1,
+        "phandle": 21,
+        "provider_kind": 2
+      },
+      {
+        "arg0": 187,
+        "metadata_only": true,
+        "name": "com_aux_clk",
+        "nargs": 1,
+        "phandle": 22,
+        "provider_kind": 1
+      }
+    ],
+    "dt_gate_line": "FX3DIAG: SSPHY-DT-LIVE path=/soc/ssphy@88e8000 compatible=qcom,usb-ssphy-qmp-dp-combo status=<unavailable> reg_hex=088e800000003000 extcon_hex=0000070b clock_names=aux_clk|pipe_clk|pipe_clk_mux|pipe_clk_ext_src|ref_clk_src|com_aux_clk clocks_hex=00000016000000b900000016000000bc00000016000000bd00000703000000150000000000000016000000bb reset_names=global_phy_reset|phy_reset resets_hex=00000016000000240000001600000026 validation_basic=0 provider_metadata=1 clock_code=0 reset_code=0 gcc_input_code=0 ssphy1_disabled=1 result=PASS",
+    "module": {
+      "finit_module_rc": "0",
+      "meaning": "finit_module syscall return captured by loadrep; separate from platform probe result",
+      "path": "/modules/phy-msm-ssusb-qmp.ko"
+    },
+    "platform_observations": {
+      "count": 14,
+      "lines": [
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>",
+        "FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>"
+      ],
+      "unique_devices": [
+        "88e8000.ssphy"
+      ]
+    },
+    "probe": {
+      "durable_bind": false,
+      "first_fatal_message": "register extcon USB SDP failed.",
+      "first_fatal_probe_error": -22,
+      "lines": [
+        "msm-usb-ssphy-qmp 88e8000.ssphy: supply usb3_dp_phy_gdsc not found, using dummy regulator",
+        "msm-usb-ssphy-qmp 88e8000.ssphy: No separate ID extcon device",
+        "msm-usb-ssphy-qmp 88e8000.ssphy: register extcon USB SDP failed.",
+        "msm-usb-ssphy-qmp: probe of 88e8000.ssphy failed with error -22"
+      ],
+      "nonclaims": [
+        "no PHY initialization success claim",
+        "no link training claim",
+        "no PD negotiation claim",
+        "no UDC/data-path claim"
+      ],
+      "probe_deferral_seen": false,
+      "wait_line": "FX3DIAG: SSPHY-WAIT result=NOT-BOUND wait_limit_s=12"
+    },
+    "regcontract": {
+      "decoded_reg_entries": [
+        {
+          "hex": "0x00001c14",
+          "index": 0,
+          "value": 7188
+        },
+        {
+          "hex": "0x00001f08",
+          "index": 1,
+          "value": 7944
+        },
+        {
+          "hex": "0x00001f14",
+          "index": 2,
+          "value": 7956
+        },
+        {
+          "hex": "0x00001c40",
+          "index": 3,
+          "value": 7232
+        },
+        {
+          "hex": "0x00001c00",
+          "index": 4,
+          "value": 7168
+        },
+        {
+          "hex": "0x00001c44",
+          "index": 5,
+          "value": 7236
+        },
+        {
+          "hex": "0x0000ffff",
+          "index": 6,
+          "value": 65535
+        },
+        {
+          "hex": "0x00000008",
+          "index": 7,
+          "value": 8
+        },
+        {
+          "hex": "0x00000004",
+          "index": 8,
+          "value": 4
+        },
+        {
+          "hex": "0x0000001c",
+          "index": 9,
+          "value": 28
+        },
+        {
+          "hex": "0x00000000",
+          "index": 10,
+          "value": 0
+        },
+        {
+          "hex": "0x00000010",
+          "index": 11,
+          "value": 16
+        },
+        {
+          "hex": "0x00001c8c",
+          "index": 12,
+          "value": 7308
+        }
+      ],
+      "exact_13_entries": true,
+      "expected_reg_entries_hex": [
+        "0x1c14",
+        "0x1f08",
+        "0x1f14",
+        "0x1c40",
+        "0x1c00",
+        "0x1c44",
+        "0xffff",
+        "0x8",
+        "0x4",
+        "0x1c",
+        "0x0",
+        "0x10",
+        "0x1c8c"
+      ],
+      "expected_table_match": true,
+      "host_expected_blob_crosscheck": {
+        "bytes": 1152,
+        "first32": "00001010000000010000101c00000031000010200000000100001024000000de",
+        "fnv32": 251507904,
+        "last32": "00001ddc0000004b00001dec0000001000001f18000000f800001f3800000007",
+        "parsed": true,
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/ssphy-reg-contract-repair-20261129/source/ssphy_qmp_init_expected.h",
+        "sha256": "bffa50c4ee7f9c74a0234fcbf65a805d6eefb90170af9e529588d2d1ef9564cd"
+      },
+      "init_raw_line": "FX3DIAG: SSPHY-INIT-RAW first32=00001010000000010000101c00000031000010200000000100001024000000de last32=00001ddc0000004b00001dec0000001000001f18000000f800001f3800000007 shape=offset_value_pairs_u32be sentinel_free_required=1 mmio_limit=0x3000",
+      "line": "FX3DIAG: SSPHY-REGCONTRACT path=/soc/ssphy@88e8000 reg_len=52 reg_code=0 reg_raw_hex=00001c1400001f0800001f1400001c4000001c0000001c440000ffff00000008000000040000001c000000000000001000001c8c init_len=1152 init_pairs=144 init_code=0 init_fnv32=251507904 init_firstdiff=-1 override_present=0 override_len=0 override_code=0 result=PASS",
+      "override_absent": true,
+      "sentinel_absent_runtime_code0": true,
+      "table_entry6_note": "0xffff at register-table index 6 is part of the exact positional 5.15 table placeholder; it is not an init-sequence sentinel. The init sequence has no all-ones sentinel pair."
+    },
+    "secondary": "ssphy1_disabled=1 in SSPHY-DT-LIVE"
+  },
+  "stock_recovery": {
+    "final_state_txt": "---uname\nLinux localhost 4.19.325-perf+ #155 SMP PREEMPT Tue Nov 10 11:31:45 CST 2026 aarch64 Toybox\n---bc\n1\n",
+    "pass": true,
+    "post_files": [
+      {
+        "bytes": 67108864,
+        "command": [
+          "adb",
+          "-s",
+          "7f95dee9",
+          "exec-out",
+          "su",
+          "-c",
+          "cat /dev/block/sdf17"
+        ],
+        "file": "oplusreserve5-post.raw",
+        "sha256": "4d81e87c463043928718f8c821c4e2fb27086728ca7263e089a530b3139e3261"
+      },
+      {
+        "bytes": 704366,
+        "command": [
+          "adb",
+          "-s",
+          "7f95dee9",
+          "exec-out",
+          "su",
+          "-c",
+          "cat /proc/boot_dmesg"
+        ],
+        "file": "proc-boot_dmesg-post.raw",
+        "sha256": "693a486e91b1936f755d02dc96ef03efd36959ab7f31ce91361ce8b1c6b0e0c9"
+      }
+    ],
+    "post_identity": {
+      "adb_devices": "List of devices attached\n7f95dee9               device usb:5-1 product:PEDM00 model:PEDM00 device:OP4E5D transport_id:329\n\n",
+      "battery_level": 100,
+      "boot_completed": "1",
+      "boot_id": "d0330d9d-ae81-470e-9dd4-7e9b343ba567",
+      "build": "C.3601857-f47121-f4775e",
+      "capture_time": "2026-11-29T15:11:04.286311+08:00",
+      "device": "OP4E5D",
+      "kernel": "4.19.325-perf+",
+      "kernel_version": "#155 SMP PREEMPT Tue Nov 10 11:31:45 CST 2026",
+      "model": "PEDM00",
+      "serial": "7f95dee9",
+      "slot_suffix": "",
+      "soc": "kona",
+      "source": "ssphy register-contract-repair candidate wrapper; direct live identity"
+    },
+    "same_boot_verified": true
+  },
+  "tag": "usbfix-ssphy-reg-contract-repair-reviewed-20261129",
+  "tlmm": {
+    "actual_returned_mismatch_count": 0,
+    "after_count": 173,
+    "before_count": 173,
+    "entries": [
+      {
+        "actual": "in",
+        "ctl": "0x500000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 0,
+        "line": 2062,
+        "name": "gpio0",
+        "oe_bit": 9,
+        "offset_hex": "0x18cd1d",
+        "phys": "0xf500000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x501000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 1,
+        "line": 2064,
+        "name": "gpio1",
+        "oe_bit": 9,
+        "offset_hex": "0x18ce57",
+        "phys": "0xf501000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x502000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 2,
+        "line": 2066,
+        "name": "gpio2",
+        "oe_bit": 9,
+        "offset_hex": "0x18cf91",
+        "phys": "0xf502000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x503000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 3,
+        "line": 2068,
+        "name": "gpio3",
+        "oe_bit": 9,
+        "offset_hex": "0x18d0cb",
+        "phys": "0xf503000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x904000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 4,
+        "line": 2070,
+        "name": "gpio4",
+        "oe_bit": 9,
+        "offset_hex": "0x18d205",
+        "phys": "0xf904000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x905000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 5,
+        "line": 2072,
+        "name": "gpio5",
+        "oe_bit": 9,
+        "offset_hex": "0x18d33f",
+        "phys": "0xf905000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x906000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 6,
+        "line": 2074,
+        "name": "gpio6",
+        "oe_bit": 9,
+        "offset_hex": "0x18d479",
+        "phys": "0xf906000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x907000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 7,
+        "line": 2076,
+        "name": "gpio7",
+        "oe_bit": 9,
+        "offset_hex": "0x18d5b3",
+        "phys": "0xf907000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "out",
+        "ctl": "0x908000",
+        "ctl_value": "0x000003c3",
+        "force_input": 0,
+        "gpio": 8,
+        "line": 2078,
+        "name": "gpio8",
+        "oe_bit": 9,
+        "offset_hex": "0x18d6ed",
+        "phys": "0xf908000",
+        "returned": "out",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x909000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 9,
+        "line": 2080,
+        "name": "gpio9",
+        "oe_bit": 9,
+        "offset_hex": "0x18d829",
+        "phys": "0xf909000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x90a000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 10,
+        "line": 2082,
+        "name": "gpio10",
+        "oe_bit": 9,
+        "offset_hex": "0x18d965",
+        "phys": "0xf90a000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x90b000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 11,
+        "line": 2084,
+        "name": "gpio11",
+        "oe_bit": 9,
+        "offset_hex": "0x18daa3",
+        "phys": "0xf90b000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x90c000",
+        "ctl_value": "0x00000007",
+        "force_input": 0,
+        "gpio": 12,
+        "line": 2086,
+        "name": "gpio12",
+        "oe_bit": 9,
+        "offset_hex": "0x18dbe1",
+        "phys": "0xf90c000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x90d000",
+        "ctl_value": "0x00000007",
+        "force_input": 0,
+        "gpio": 13,
+        "line": 2088,
+        "name": "gpio13",
+        "oe_bit": 9,
+        "offset_hex": "0x18dd1f",
+        "phys": "0xf90d000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x90e000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 14,
+        "line": 2090,
+        "name": "gpio14",
+        "oe_bit": 9,
+        "offset_hex": "0x18de5d",
+        "phys": "0xf90e000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x90f000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 15,
+        "line": 2092,
+        "name": "gpio15",
+        "oe_bit": 9,
+        "offset_hex": "0x18df9b",
+        "phys": "0xf90f000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x910000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 16,
+        "line": 2094,
+        "name": "gpio16",
+        "oe_bit": 9,
+        "offset_hex": "0x18e0d9",
+        "phys": "0xf910000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x911000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 17,
+        "line": 2096,
+        "name": "gpio17",
+        "oe_bit": 9,
+        "offset_hex": "0x18e217",
+        "phys": "0xf911000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x912000",
+        "ctl_value": "0x00000003",
+        "force_input": 0,
+        "gpio": 18,
+        "line": 2098,
+        "name": "gpio18",
+        "oe_bit": 9,
+        "offset_hex": "0x18e355",
+        "phys": "0xf912000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x913000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 19,
+        "line": 2100,
+        "name": "gpio19",
+        "oe_bit": 9,
+        "offset_hex": "0x18e493",
+        "phys": "0xf913000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x914000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 20,
+        "line": 2102,
+        "name": "gpio20",
+        "oe_bit": 9,
+        "offset_hex": "0x18e5d1",
+        "phys": "0xf914000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x915000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 21,
+        "line": 2104,
+        "name": "gpio21",
+        "oe_bit": 9,
+        "offset_hex": "0x18e70f",
+        "phys": "0xf915000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x916000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 22,
+        "line": 2106,
+        "name": "gpio22",
+        "oe_bit": 9,
+        "offset_hex": "0x18e84d",
+        "phys": "0xf916000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x917000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 23,
+        "line": 2108,
+        "name": "gpio23",
+        "oe_bit": 9,
+        "offset_hex": "0x18e98b",
+        "phys": "0xf917000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x518000",
+        "ctl_value": "0x00000003",
+        "force_input": 0,
+        "gpio": 24,
+        "line": 2110,
+        "name": "gpio24",
+        "oe_bit": 9,
+        "offset_hex": "0x18eac9",
+        "phys": "0xf518000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x519000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 25,
+        "line": 2112,
+        "name": "gpio25",
+        "oe_bit": 9,
+        "offset_hex": "0x18ec07",
+        "phys": "0xf519000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x51a000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 26,
+        "line": 2114,
+        "name": "gpio26",
+        "oe_bit": 9,
+        "offset_hex": "0x18ed45",
+        "phys": "0xf51a000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x51b000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 27,
+        "line": 2116,
+        "name": "gpio27",
+        "oe_bit": 9,
+        "offset_hex": "0x18ee83",
+        "phys": "0xf51b000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x520000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 32,
+        "line": 2118,
+        "name": "gpio32",
+        "oe_bit": 9,
+        "offset_hex": "0x18efc1",
+        "phys": "0xf520000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x521000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 33,
+        "line": 2120,
+        "name": "gpio33",
+        "oe_bit": 9,
+        "offset_hex": "0x18f0ff",
+        "phys": "0xf521000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x522000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 34,
+        "line": 2122,
+        "name": "gpio34",
+        "oe_bit": 9,
+        "offset_hex": "0x18f23d",
+        "phys": "0xf522000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x523000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 35,
+        "line": 2124,
+        "name": "gpio35",
+        "oe_bit": 9,
+        "offset_hex": "0x18f37b",
+        "phys": "0xf523000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x524000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 36,
+        "line": 2126,
+        "name": "gpio36",
+        "oe_bit": 9,
+        "offset_hex": "0x18f4b9",
+        "phys": "0xf524000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x525000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 37,
+        "line": 2128,
+        "name": "gpio37",
+        "oe_bit": 9,
+        "offset_hex": "0x18f5f7",
+        "phys": "0xf525000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x526000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 38,
+        "line": 2130,
+        "name": "gpio38",
+        "oe_bit": 9,
+        "offset_hex": "0x18f735",
+        "phys": "0xf526000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x527000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 39,
+        "line": 2132,
+        "name": "gpio39",
+        "oe_bit": 9,
+        "offset_hex": "0x18f873",
+        "phys": "0xf527000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x52c000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 44,
+        "line": 2134,
+        "name": "gpio44",
+        "oe_bit": 9,
+        "offset_hex": "0x18f9b1",
+        "phys": "0xf52c000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x52d000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 45,
+        "line": 2136,
+        "name": "gpio45",
+        "oe_bit": 9,
+        "offset_hex": "0x18faef",
+        "phys": "0xf52d000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "out",
+        "ctl": "0x52e000",
+        "ctl_value": "0x000003c3",
+        "force_input": 0,
+        "gpio": 46,
+        "line": 2138,
+        "name": "gpio46",
+        "oe_bit": 9,
+        "offset_hex": "0x18fc2d",
+        "phys": "0xf52e000",
+        "returned": "out",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x52f000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 47,
+        "line": 2140,
+        "name": "gpio47",
+        "oe_bit": 9,
+        "offset_hex": "0x18fd6d",
+        "phys": "0xf52f000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x530000",
+        "ctl_value": "0x00000007",
+        "force_input": 0,
+        "gpio": 48,
+        "line": 2142,
+        "name": "gpio48",
+        "oe_bit": 9,
+        "offset_hex": "0x18feab",
+        "phys": "0xf530000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x531000",
+        "ctl_value": "0x00000007",
+        "force_input": 0,
+        "gpio": 49,
+        "line": 2144,
+        "name": "gpio49",
+        "oe_bit": 9,
+        "offset_hex": "0x18ffe9",
+        "phys": "0xf531000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x532000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 50,
+        "line": 2146,
+        "name": "gpio50",
+        "oe_bit": 9,
+        "offset_hex": "0x190127",
+        "phys": "0xf532000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x533000",
+        "ctl_value": "0x00000000",
+        "force_input": 0,
+        "gpio": 51,
+        "line": 2148,
+        "name": "gpio51",
+        "oe_bit": 9,
+        "offset_hex": "0x190265",
+        "phys": "0xf533000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x534000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 52,
+        "line": 2150,
+        "name": "gpio52",
+        "oe_bit": 9,
+        "offset_hex": "0x1903a3",
+        "phys": "0xf534000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x535000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 53,
+        "line": 2152,
+        "name": "gpio53",
+        "oe_bit": 9,
+        "offset_hex": "0x1904e1",
+        "phys": "0xf535000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x536000",
+        "ctl_value": "0x00000000",
+        "force_input": 0,
+        "gpio": 54,
+        "line": 2154,
+        "name": "gpio54",
+        "oe_bit": 9,
+        "offset_hex": "0x19061f",
+        "phys": "0xf536000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x537000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 55,
+        "line": 2156,
+        "name": "gpio55",
+        "oe_bit": 9,
+        "offset_hex": "0x19075d",
+        "phys": "0xf537000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x538000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 56,
+        "line": 2158,
+        "name": "gpio56",
+        "oe_bit": 9,
+        "offset_hex": "0x19089b",
+        "phys": "0xf538000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x539000",
+        "ctl_value": "0x00000000",
+        "force_input": 0,
+        "gpio": 57,
+        "line": 2160,
+        "name": "gpio57",
+        "oe_bit": 9,
+        "offset_hex": "0x1909d9",
+        "phys": "0xf539000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x53a000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 58,
+        "line": 2162,
+        "name": "gpio58",
+        "oe_bit": 9,
+        "offset_hex": "0x190b17",
+        "phys": "0xf53a000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x53b000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 59,
+        "line": 2164,
+        "name": "gpio59",
+        "oe_bit": 9,
+        "offset_hex": "0x190c55",
+        "phys": "0xf53b000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "out",
+        "ctl": "0x53c000",
+        "ctl_value": "0x000003c3",
+        "force_input": 0,
+        "gpio": 60,
+        "line": 2166,
+        "name": "gpio60",
+        "oe_bit": 9,
+        "offset_hex": "0x190d93",
+        "phys": "0xf53c000",
+        "returned": "out",
+        "tile": 0
+      },
+      {
+        "actual": "out",
+        "ctl": "0x53d000",
+        "ctl_value": "0x000003c3",
+        "force_input": 0,
+        "gpio": 61,
+        "line": 2168,
+        "name": "gpio61",
+        "oe_bit": 9,
+        "offset_hex": "0x190ed3",
+        "phys": "0xf53d000",
+        "returned": "out",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x53e000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 62,
+        "line": 2170,
+        "name": "gpio62",
+        "oe_bit": 9,
+        "offset_hex": "0x191013",
+        "phys": "0xf53e000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "out",
+        "ctl": "0x53f000",
+        "ctl_value": "0x00000200",
+        "force_input": 0,
+        "gpio": 63,
+        "line": 2172,
+        "name": "gpio63",
+        "oe_bit": 9,
+        "offset_hex": "0x191151",
+        "phys": "0xf53f000",
+        "returned": "out",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x540000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 64,
+        "line": 2174,
+        "name": "gpio64",
+        "oe_bit": 9,
+        "offset_hex": "0x191291",
+        "phys": "0xf540000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x541000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 65,
+        "line": 2176,
+        "name": "gpio65",
+        "oe_bit": 9,
+        "offset_hex": "0x1913cf",
+        "phys": "0xf541000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x942000",
+        "ctl_value": "0x00000004",
+        "force_input": 0,
+        "gpio": 66,
+        "line": 2178,
+        "name": "gpio66",
+        "oe_bit": 9,
+        "offset_hex": "0x19150d",
+        "phys": "0xf942000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x943000",
+        "ctl_value": "0x00000004",
+        "force_input": 0,
+        "gpio": 67,
+        "line": 2180,
+        "name": "gpio67",
+        "oe_bit": 9,
+        "offset_hex": "0x19164b",
+        "phys": "0xf943000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x944000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 68,
+        "line": 2182,
+        "name": "gpio68",
+        "oe_bit": 9,
+        "offset_hex": "0x191789",
+        "phys": "0xf944000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x545000",
+        "ctl_value": "0x00000000",
+        "force_input": 0,
+        "gpio": 69,
+        "line": 2184,
+        "name": "gpio69",
+        "oe_bit": 9,
+        "offset_hex": "0x1918c7",
+        "phys": "0xf545000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x546000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 70,
+        "line": 2186,
+        "name": "gpio70",
+        "oe_bit": 9,
+        "offset_hex": "0x191a05",
+        "phys": "0xf546000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x547000",
+        "ctl_value": "0x00000003",
+        "force_input": 0,
+        "gpio": 71,
+        "line": 2188,
+        "name": "gpio71",
+        "oe_bit": 9,
+        "offset_hex": "0x191b43",
+        "phys": "0xf547000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "out",
+        "ctl": "0x548000",
+        "ctl_value": "0x00000200",
+        "force_input": 0,
+        "gpio": 72,
+        "line": 2190,
+        "name": "gpio72",
+        "oe_bit": 9,
+        "offset_hex": "0x191c81",
+        "phys": "0xf548000",
+        "returned": "out",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x549000",
+        "ctl_value": "0x00000003",
+        "force_input": 0,
+        "gpio": 73,
+        "line": 2192,
+        "name": "gpio73",
+        "oe_bit": 9,
+        "offset_hex": "0x191dc1",
+        "phys": "0xf549000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x54a000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 74,
+        "line": 2194,
+        "name": "gpio74",
+        "oe_bit": 9,
+        "offset_hex": "0x191eff",
+        "phys": "0xf54a000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "out",
+        "ctl": "0x54b000",
+        "ctl_value": "0x000002c3",
+        "force_input": 0,
+        "gpio": 75,
+        "line": 2196,
+        "name": "gpio75",
+        "oe_bit": 9,
+        "offset_hex": "0x19203d",
+        "phys": "0xf54b000",
+        "returned": "out",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x54c000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 76,
+        "line": 2198,
+        "name": "gpio76",
+        "oe_bit": 9,
+        "offset_hex": "0x19217d",
+        "phys": "0xf54c000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x94d000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 77,
+        "line": 2200,
+        "name": "gpio77",
+        "oe_bit": 9,
+        "offset_hex": "0x1922bb",
+        "phys": "0xf94d000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x94e000",
+        "ctl_value": "0x00000000",
+        "force_input": 0,
+        "gpio": 78,
+        "line": 2202,
+        "name": "gpio78",
+        "oe_bit": 9,
+        "offset_hex": "0x1923f9",
+        "phys": "0xf94e000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x94f000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 79,
+        "line": 2204,
+        "name": "gpio79",
+        "oe_bit": 9,
+        "offset_hex": "0x192537",
+        "phys": "0xf94f000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x950000",
+        "ctl_value": "0x00000003",
+        "force_input": 0,
+        "gpio": 80,
+        "line": 2206,
+        "name": "gpio80",
+        "oe_bit": 9,
+        "offset_hex": "0x192675",
+        "phys": "0xf950000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x951000",
+        "ctl_value": "0x00000000",
+        "force_input": 0,
+        "gpio": 81,
+        "line": 2208,
+        "name": "gpio81",
+        "oe_bit": 9,
+        "offset_hex": "0x1927b3",
+        "phys": "0xf951000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x952000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 82,
+        "line": 2210,
+        "name": "gpio82",
+        "oe_bit": 9,
+        "offset_hex": "0x1928f1",
+        "phys": "0xf952000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x953000",
+        "ctl_value": "0x00000003",
+        "force_input": 0,
+        "gpio": 83,
+        "line": 2212,
+        "name": "gpio83",
+        "oe_bit": 9,
+        "offset_hex": "0x192a2f",
+        "phys": "0xf953000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x954000",
+        "ctl_value": "0x00000000",
+        "force_input": 0,
+        "gpio": 84,
+        "line": 2214,
+        "name": "gpio84",
+        "oe_bit": 9,
+        "offset_hex": "0x192b6d",
+        "phys": "0xf954000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x555000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 85,
+        "line": 2216,
+        "name": "gpio85",
+        "oe_bit": 9,
+        "offset_hex": "0x192cab",
+        "phys": "0xf555000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x556000",
+        "ctl_value": "0x00000003",
+        "force_input": 0,
+        "gpio": 86,
+        "line": 2218,
+        "name": "gpio86",
+        "oe_bit": 9,
+        "offset_hex": "0x192de9",
+        "phys": "0xf556000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x557000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 87,
+        "line": 2220,
+        "name": "gpio87",
+        "oe_bit": 9,
+        "offset_hex": "0x192f27",
+        "phys": "0xf557000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x558000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 88,
+        "line": 2222,
+        "name": "gpio88",
+        "oe_bit": 9,
+        "offset_hex": "0x193065",
+        "phys": "0xf558000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x559000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 89,
+        "line": 2224,
+        "name": "gpio89",
+        "oe_bit": 9,
+        "offset_hex": "0x1931a3",
+        "phys": "0xf559000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x55a000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 90,
+        "line": 2226,
+        "name": "gpio90",
+        "oe_bit": 9,
+        "offset_hex": "0x1932e1",
+        "phys": "0xf55a000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x55b000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 91,
+        "line": 2228,
+        "name": "gpio91",
+        "oe_bit": 9,
+        "offset_hex": "0x19341f",
+        "phys": "0xf55b000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x95c000",
+        "ctl_value": "0x00000003",
+        "force_input": 0,
+        "gpio": 92,
+        "line": 2230,
+        "name": "gpio92",
+        "oe_bit": 9,
+        "offset_hex": "0x19355d",
+        "phys": "0xf95c000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x95d000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 93,
+        "line": 2232,
+        "name": "gpio93",
+        "oe_bit": 9,
+        "offset_hex": "0x19369b",
+        "phys": "0xf95d000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x95e000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 94,
+        "line": 2234,
+        "name": "gpio94",
+        "oe_bit": 9,
+        "offset_hex": "0x1937d9",
+        "phys": "0xf95e000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x95f000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 95,
+        "line": 2236,
+        "name": "gpio95",
+        "oe_bit": 9,
+        "offset_hex": "0x193917",
+        "phys": "0xf95f000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x960000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 96,
+        "line": 2238,
+        "name": "gpio96",
+        "oe_bit": 9,
+        "offset_hex": "0x193a55",
+        "phys": "0xf960000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x961000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 97,
+        "line": 2240,
+        "name": "gpio97",
+        "oe_bit": 9,
+        "offset_hex": "0x193b93",
+        "phys": "0xf961000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x962000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 98,
+        "line": 2242,
+        "name": "gpio98",
+        "oe_bit": 9,
+        "offset_hex": "0x193cd1",
+        "phys": "0xf962000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x963000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 99,
+        "line": 2244,
+        "name": "gpio99",
+        "oe_bit": 9,
+        "offset_hex": "0x193e0f",
+        "phys": "0xf963000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x964000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 100,
+        "line": 2246,
+        "name": "gpio100",
+        "oe_bit": 9,
+        "offset_hex": "0x193f4f",
+        "phys": "0xf964000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x965000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 101,
+        "line": 2248,
+        "name": "gpio101",
+        "oe_bit": 9,
+        "offset_hex": "0x194091",
+        "phys": "0xf965000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x966000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 102,
+        "line": 2250,
+        "name": "gpio102",
+        "oe_bit": 9,
+        "offset_hex": "0x1941d3",
+        "phys": "0xf966000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x967000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 103,
+        "line": 2252,
+        "name": "gpio103",
+        "oe_bit": 9,
+        "offset_hex": "0x194315",
+        "phys": "0xf967000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x968000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 104,
+        "line": 2254,
+        "name": "gpio104",
+        "oe_bit": 9,
+        "offset_hex": "0x194457",
+        "phys": "0xf968000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x969000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 105,
+        "line": 2256,
+        "name": "gpio105",
+        "oe_bit": 9,
+        "offset_hex": "0x194599",
+        "phys": "0xf969000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x96a000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 106,
+        "line": 2258,
+        "name": "gpio106",
+        "oe_bit": 9,
+        "offset_hex": "0x1946db",
+        "phys": "0xf96a000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x96b000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 107,
+        "line": 2260,
+        "name": "gpio107",
+        "oe_bit": 9,
+        "offset_hex": "0x19481d",
+        "phys": "0xf96b000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x96c000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 108,
+        "line": 2262,
+        "name": "gpio108",
+        "oe_bit": 9,
+        "offset_hex": "0x19495f",
+        "phys": "0xf96c000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x96d000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 109,
+        "line": 2264,
+        "name": "gpio109",
+        "oe_bit": 9,
+        "offset_hex": "0x194aa1",
+        "phys": "0xf96d000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x96e000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 110,
+        "line": 2266,
+        "name": "gpio110",
+        "oe_bit": 9,
+        "offset_hex": "0x194be3",
+        "phys": "0xf96e000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x96f000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 111,
+        "line": 2268,
+        "name": "gpio111",
+        "oe_bit": 9,
+        "offset_hex": "0x194d25",
+        "phys": "0xf96f000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x970000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 112,
+        "line": 2270,
+        "name": "gpio112",
+        "oe_bit": 9,
+        "offset_hex": "0x194e67",
+        "phys": "0xf970000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x971000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 113,
+        "line": 2272,
+        "name": "gpio113",
+        "oe_bit": 9,
+        "offset_hex": "0x194fa9",
+        "phys": "0xf971000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x972000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 114,
+        "line": 2274,
+        "name": "gpio114",
+        "oe_bit": 9,
+        "offset_hex": "0x1950eb",
+        "phys": "0xf972000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x973000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 115,
+        "line": 2276,
+        "name": "gpio115",
+        "oe_bit": 9,
+        "offset_hex": "0x19522d",
+        "phys": "0xf973000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x974000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 116,
+        "line": 2278,
+        "name": "gpio116",
+        "oe_bit": 9,
+        "offset_hex": "0x19536f",
+        "phys": "0xf974000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x975000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 117,
+        "line": 2280,
+        "name": "gpio117",
+        "oe_bit": 9,
+        "offset_hex": "0x1954b1",
+        "phys": "0xf975000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x976000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 118,
+        "line": 2282,
+        "name": "gpio118",
+        "oe_bit": 9,
+        "offset_hex": "0x1955f3",
+        "phys": "0xf976000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x977000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 119,
+        "line": 2284,
+        "name": "gpio119",
+        "oe_bit": 9,
+        "offset_hex": "0x195735",
+        "phys": "0xf977000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x978000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 120,
+        "line": 2286,
+        "name": "gpio120",
+        "oe_bit": 9,
+        "offset_hex": "0x195877",
+        "phys": "0xf978000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x979000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 121,
+        "line": 2288,
+        "name": "gpio121",
+        "oe_bit": 9,
+        "offset_hex": "0x1959b9",
+        "phys": "0xf979000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x97a000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 122,
+        "line": 2290,
+        "name": "gpio122",
+        "oe_bit": 9,
+        "offset_hex": "0x195afb",
+        "phys": "0xf97a000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x97b000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 123,
+        "line": 2292,
+        "name": "gpio123",
+        "oe_bit": 9,
+        "offset_hex": "0x195c3d",
+        "phys": "0xf97b000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x97c000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 124,
+        "line": 2294,
+        "name": "gpio124",
+        "oe_bit": 9,
+        "offset_hex": "0x195d7f",
+        "phys": "0xf97c000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x57d000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 125,
+        "line": 2296,
+        "name": "gpio125",
+        "oe_bit": 9,
+        "offset_hex": "0x195ec1",
+        "phys": "0xf57d000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x57e000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 126,
+        "line": 2298,
+        "name": "gpio126",
+        "oe_bit": 9,
+        "offset_hex": "0x196003",
+        "phys": "0xf57e000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x57f000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 127,
+        "line": 2300,
+        "name": "gpio127",
+        "oe_bit": 9,
+        "offset_hex": "0x196145",
+        "phys": "0xf57f000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x580000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 128,
+        "line": 2302,
+        "name": "gpio128",
+        "oe_bit": 9,
+        "offset_hex": "0x196287",
+        "phys": "0xf580000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x581000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 129,
+        "line": 2304,
+        "name": "gpio129",
+        "oe_bit": 9,
+        "offset_hex": "0x1963c9",
+        "phys": "0xf581000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x582000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 130,
+        "line": 2306,
+        "name": "gpio130",
+        "oe_bit": 9,
+        "offset_hex": "0x19650b",
+        "phys": "0xf582000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x583000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 131,
+        "line": 2308,
+        "name": "gpio131",
+        "oe_bit": 9,
+        "offset_hex": "0x19664d",
+        "phys": "0xf583000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x584000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 132,
+        "line": 2310,
+        "name": "gpio132",
+        "oe_bit": 9,
+        "offset_hex": "0x19678f",
+        "phys": "0xf584000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x185000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 133,
+        "line": 2312,
+        "name": "gpio133",
+        "oe_bit": 9,
+        "offset_hex": "0x1968d1",
+        "phys": "0xf185000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x186000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 134,
+        "line": 2314,
+        "name": "gpio134",
+        "oe_bit": 9,
+        "offset_hex": "0x196a13",
+        "phys": "0xf186000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x187000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 135,
+        "line": 2316,
+        "name": "gpio135",
+        "oe_bit": 9,
+        "offset_hex": "0x196b55",
+        "phys": "0xf187000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x188000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 136,
+        "line": 2318,
+        "name": "gpio136",
+        "oe_bit": 9,
+        "offset_hex": "0x196c97",
+        "phys": "0xf188000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x189000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 137,
+        "line": 2320,
+        "name": "gpio137",
+        "oe_bit": 9,
+        "offset_hex": "0x196dd9",
+        "phys": "0xf189000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x18a000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 138,
+        "line": 2322,
+        "name": "gpio138",
+        "oe_bit": 9,
+        "offset_hex": "0x196f1b",
+        "phys": "0xf18a000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "out",
+        "ctl": "0x18b000",
+        "ctl_value": "0x000003c3",
+        "force_input": 0,
+        "gpio": 139,
+        "line": 2324,
+        "name": "gpio139",
+        "oe_bit": 9,
+        "offset_hex": "0x19705d",
+        "phys": "0xf18b000",
+        "returned": "out",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x18c000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 140,
+        "line": 2326,
+        "name": "gpio140",
+        "oe_bit": 9,
+        "offset_hex": "0x1971a1",
+        "phys": "0xf18c000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x18d000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 141,
+        "line": 2328,
+        "name": "gpio141",
+        "oe_bit": 9,
+        "offset_hex": "0x1972e3",
+        "phys": "0xf18d000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x18e000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 142,
+        "line": 2330,
+        "name": "gpio142",
+        "oe_bit": 9,
+        "offset_hex": "0x197425",
+        "phys": "0xf18e000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x18f000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 143,
+        "line": 2332,
+        "name": "gpio143",
+        "oe_bit": 9,
+        "offset_hex": "0x197567",
+        "phys": "0xf18f000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x190000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 144,
+        "line": 2334,
+        "name": "gpio144",
+        "oe_bit": 9,
+        "offset_hex": "0x1976a9",
+        "phys": "0xf190000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x191000",
+        "ctl_value": "0x00000001",
+        "force_input": 0,
+        "gpio": 145,
+        "line": 2336,
+        "name": "gpio145",
+        "oe_bit": 9,
+        "offset_hex": "0x1977eb",
+        "phys": "0xf191000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x192000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 146,
+        "line": 2338,
+        "name": "gpio146",
+        "oe_bit": 9,
+        "offset_hex": "0x19792d",
+        "phys": "0xf192000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x193000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 147,
+        "line": 2340,
+        "name": "gpio147",
+        "oe_bit": 9,
+        "offset_hex": "0x197a6f",
+        "phys": "0xf193000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x194000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 148,
+        "line": 2342,
+        "name": "gpio148",
+        "oe_bit": 9,
+        "offset_hex": "0x197bb1",
+        "phys": "0xf194000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x195000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 149,
+        "line": 2344,
+        "name": "gpio149",
+        "oe_bit": 9,
+        "offset_hex": "0x197cf3",
+        "phys": "0xf195000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x196000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 150,
+        "line": 2346,
+        "name": "gpio150",
+        "oe_bit": 9,
+        "offset_hex": "0x197e35",
+        "phys": "0xf196000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x197000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 151,
+        "line": 2348,
+        "name": "gpio151",
+        "oe_bit": 9,
+        "offset_hex": "0x197f77",
+        "phys": "0xf197000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x198000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 152,
+        "line": 2350,
+        "name": "gpio152",
+        "oe_bit": 9,
+        "offset_hex": "0x1980b9",
+        "phys": "0xf198000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x199000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 153,
+        "line": 2352,
+        "name": "gpio153",
+        "oe_bit": 9,
+        "offset_hex": "0x1981fb",
+        "phys": "0xf199000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x19a000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 154,
+        "line": 2354,
+        "name": "gpio154",
+        "oe_bit": 9,
+        "offset_hex": "0x19833d",
+        "phys": "0xf19a000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x19b000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 155,
+        "line": 2356,
+        "name": "gpio155",
+        "oe_bit": 9,
+        "offset_hex": "0x19847f",
+        "phys": "0xf19b000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x19c000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 156,
+        "line": 2358,
+        "name": "gpio156",
+        "oe_bit": 9,
+        "offset_hex": "0x1985c1",
+        "phys": "0xf19c000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x19d000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 157,
+        "line": 2360,
+        "name": "gpio157",
+        "oe_bit": 9,
+        "offset_hex": "0x198703",
+        "phys": "0xf19d000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x19e000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 158,
+        "line": 2362,
+        "name": "gpio158",
+        "oe_bit": 9,
+        "offset_hex": "0x198845",
+        "phys": "0xf19e000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x19f000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 159,
+        "line": 2364,
+        "name": "gpio159",
+        "oe_bit": 9,
+        "offset_hex": "0x198987",
+        "phys": "0xf19f000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1a0000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 160,
+        "line": 2366,
+        "name": "gpio160",
+        "oe_bit": 9,
+        "offset_hex": "0x198ac9",
+        "phys": "0xf1a0000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1a1000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 161,
+        "line": 2368,
+        "name": "gpio161",
+        "oe_bit": 9,
+        "offset_hex": "0x198c0b",
+        "phys": "0xf1a1000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1a2000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 162,
+        "line": 2370,
+        "name": "gpio162",
+        "oe_bit": 9,
+        "offset_hex": "0x198d4d",
+        "phys": "0xf1a2000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1a3000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 163,
+        "line": 2372,
+        "name": "gpio163",
+        "oe_bit": 9,
+        "offset_hex": "0x198e8f",
+        "phys": "0xf1a3000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1a4000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 164,
+        "line": 2374,
+        "name": "gpio164",
+        "oe_bit": 9,
+        "offset_hex": "0x198fd1",
+        "phys": "0xf1a4000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1a5000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 165,
+        "line": 2376,
+        "name": "gpio165",
+        "oe_bit": 9,
+        "offset_hex": "0x199113",
+        "phys": "0xf1a5000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1a6000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 166,
+        "line": 2378,
+        "name": "gpio166",
+        "oe_bit": 9,
+        "offset_hex": "0x199255",
+        "phys": "0xf1a6000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1a7000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 167,
+        "line": 2380,
+        "name": "gpio167",
+        "oe_bit": 9,
+        "offset_hex": "0x199397",
+        "phys": "0xf1a7000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1a8000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 168,
+        "line": 2382,
+        "name": "gpio168",
+        "oe_bit": 9,
+        "offset_hex": "0x1994d9",
+        "phys": "0xf1a8000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1a9000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 169,
+        "line": 2384,
+        "name": "gpio169",
+        "oe_bit": 9,
+        "offset_hex": "0x19961b",
+        "phys": "0xf1a9000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1aa000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 170,
+        "line": 2386,
+        "name": "gpio170",
+        "oe_bit": 9,
+        "offset_hex": "0x19975d",
+        "phys": "0xf1aa000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1ab000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 171,
+        "line": 2388,
+        "name": "gpio171",
+        "oe_bit": 9,
+        "offset_hex": "0x19989f",
+        "phys": "0xf1ab000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1ac000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 172,
+        "line": 2390,
+        "name": "gpio172",
+        "oe_bit": 9,
+        "offset_hex": "0x1999e1",
+        "phys": "0xf1ac000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1ad000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 173,
+        "line": 2392,
+        "name": "gpio173",
+        "oe_bit": 9,
+        "offset_hex": "0x199b23",
+        "phys": "0xf1ad000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1ae000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 174,
+        "line": 2394,
+        "name": "gpio174",
+        "oe_bit": 9,
+        "offset_hex": "0x199c65",
+        "phys": "0xf1ae000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1af000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 175,
+        "line": 2396,
+        "name": "gpio175",
+        "oe_bit": 9,
+        "offset_hex": "0x199da7",
+        "phys": "0xf1af000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1b0000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 176,
+        "line": 2398,
+        "name": "gpio176",
+        "oe_bit": 9,
+        "offset_hex": "0x199ee9",
+        "phys": "0xf1b0000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1b1000",
+        "ctl_value": "0x00001800",
+        "force_input": 0,
+        "gpio": 177,
+        "line": 2400,
+        "name": "gpio177",
+        "oe_bit": 9,
+        "offset_hex": "0x19a02b",
+        "phys": "0xf1b1000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1b2000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 178,
+        "line": 2402,
+        "name": "gpio178",
+        "oe_bit": 9,
+        "offset_hex": "0x19a16d",
+        "phys": "0xf1b2000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x1b3000",
+        "ctl_value": "0x00000801",
+        "force_input": 0,
+        "gpio": 179,
+        "line": 2404,
+        "name": "gpio179",
+        "oe_bit": 9,
+        "offset_hex": "0x19a2af",
+        "phys": "0xf1b3000",
+        "returned": "in",
+        "tile": 0
+      },
+      {
+        "actual": "in",
+        "ctl": "0x5b8000",
+        "ctl_value": "0x0000000b",
+        "force_input": 0,
+        "gpio": 180,
+        "line": 2406,
+        "name": "ufs_reset",
+        "oe_bit": 31,
+        "offset_hex": "0x19a3f4",
+        "phys": "0xf5b8000",
+        "returned": "in",
+        "tile": 0
+      }
+    ],
+    "force_input1_count": 0,
+    "gpio173": {
+      "actual": "in",
+      "ctl": "0x1ad000",
+      "ctl_value": "0x00000801",
+      "force_input": 0,
+      "gpio": 173,
+      "line": 2392,
+      "name": "gpio173",
+      "oe_bit": 9,
+      "offset_hex": "0x199b23",
+      "phys": "0xf1ad000",
+      "returned": "in",
+      "tile": 0
+    },
+    "lifecycle_lines": [
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=kona_probe_enter name=f000000.pinctrl",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=probe_enter ngpios=181 ngroups=184 skip_direction=-1 real_range=0..1000000 trace=1",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=runtime_dt_property name=ngpios state=absent",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=runtime_dt_property name=qcom,gpios-reserved state=absent",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=runtime_dt_property name=gpio-reserved-ranges total_len=16 offset=0 hex=0000001c000000040000002800000004",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=runtime_dt_property name=gpio-ranges state=absent",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=runtime_dt_property name=gpio-ranges-group-names state=absent",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=runtime_dt_property name=#gpio-cells total_len=4 offset=0 hex=00000002",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=runtime_dt_property name=gpios state=absent",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=runtime_dt_property name=interrupts total_len=12 offset=0 hex=00000000000000d000000004",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=runtime_dt_property name=wakeup-parent total_len=4 offset=0 hex=00000075",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=gpio_init_enter ngpio=181 ngroups=184 static_reserved=0 qcom_reserved_cells=-22 gpio_reserved_range_cells=4 gpio_ranges=0 gpios_prop_count=-22 skip_direction=-1 real_range=0..1000000",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=gpiochip_add_enter ngpio=181 has_valid_mask=0 skip_direction=-1 real_range=0..1000000",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=gpiochip_add_return rc=0 has_valid_mask=1 gpio180_valid=1",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=gpio_init_return rc=0",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=msm_gpio_init_return rc=0",
+      "kona-pinctrl f000000.pinctrl: FX3TLMM: stage=kona_probe_return rc=0"
+    ],
+    "paired_count": 173,
+    "pass": true,
+    "reserved_or_absent_gpio": [
+      28,
+      29,
+      30,
+      31,
+      40,
+      41,
+      42,
+      43
+    ],
+    "unique_gpio_count": 173
+  },
+  "verdict": {
+    "capture_and_baseline": "PASS",
+    "overall_note": "PASS means the authorized experiment produced the required valid evidence and gates; it does not mean SSPHY probe bound. The probe did run and failed with -22.",
+    "overall_reviewed_execution": "PASS",
+    "ssphy_dt_and_regcontract_gates": "PASS",
+    "ssphy_probe": "PROBE_FAILED_ERROR_-22_NOT_BOUND",
+    "stock_recovery": "PASS"
+  }
+}

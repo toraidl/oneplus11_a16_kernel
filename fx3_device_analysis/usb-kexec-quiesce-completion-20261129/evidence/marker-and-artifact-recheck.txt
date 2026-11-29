@@ -1,0 +1,61 @@
+# Marker/artifact recheck for usb-kexec-quiesce-completion-20261129
+# Offline binary/config inspection only; no device operation.
+
+## Artifact identity
+Image SHA256   0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d  fx3_device_analysis/usbpd-pdphy-iio-live-gate-20261129/candidate/kernel.Image
+vmlinux SHA256 8d05d7468729dbc47466405bed77e94f088495c974ecfc6a5ef17e21c749dfe0  oneplus11_a16/kernel_platform/common/vmlinux
+IKCONFIG SHA256 2fd02f997518680e6bb585bb2f04d22d438e38e14a8dda4abfac7b2225d01a1a  extracted independently with common/scripts/extract-ikconfig; 6998 lines; byte-identical to prior exact-vmlinux-ikconfig.txt
+dwc3-msm.ko SHA256 2ebc53cc55123d5d5915080453bf7d6e5218e1b2435716b7c0c74e20032fe6af  oneplus11_a16/kernel_platform/out/kona-thinlto/dist/dwc3-msm.ko
+
+## Exact IKCONFIG lines used
+CONFIG_KEXEC=y                         line 442
+CONFIG_KEXEC_FILE=y                    line 443
+# CONFIG_KEXEC_SIG is not set          line 444
+CONFIG_KEXEC_CORE=y                    line 676
+(no CONFIG_KEXEC_JUMP line exists)
+CONFIG_PM=y                            line 559
+CONFIG_USB_DWC3=y                      line 4602
+CONFIG_USB_DWC3_DUAL_ROLE=y            line 4605
+CONFIG_USB_GADGET=y                    line 4662
+CONFIG_USB_LIBCOMPOSITE=y              line 4692
+CONFIG_USB_F_ACM=y                     line 4693
+CONFIG_USB_CONFIGFS=y                  line 4709
+CONFIG_USB_CONFIGFS_ACM=y              line 4712
+CONFIG_USB_ROLE_SWITCH=y               line 4779
+CONFIG_CONFIGFS_FS=y                   line 6178
+# CONFIG_DYNAMIC_DEBUG is not set      line 6721
+CONFIG_DYNAMIC_DEBUG_CORE=y            line 6722
+
+## Binary string recheck
+Present in exact dwc3-msm.ko:
+  DWC3 in low power mode
+  DWC3 exited from low power mode
+  cur_role:%s new_role:%s
+  Event not allowed
+  Trying to go in LPM
+  Dynamic USB disable
+  dynamic_disable
+Present in exact vmlinux:
+  wait for SETUP phase timed out
+  couldn't find an available UDC
+  failed to start
+Absent from exact vmlinux:
+  unregistering UDC driver           (dev_dbg compiled out)
+  configfs-gadget ready              (and, more importantly, configfs does not use the legacy composite_bind path)
+
+## Marker interpretation
+Useful positive markers:
+  /sys/class/udc/a600000.dwc3/state == "not attached" after unbind
+  /sys/class/udc/a600000.dwc3/function empty after unbind
+  /sys/bus/platform/devices/a600000.ssusb/mode == "none"
+  /sys/bus/platform/devices/a600000.dwc3/power/runtime_status == "suspended"
+  /sys/bus/platform/devices/a600000.ssusb/power/runtime_status == "suspended"
+  kmsg contains role request "new_role:none" followed by "DWC3 in low power mode"
+Abnormal markers:
+  wait for SETUP phase timed out
+  Trying to go in LPM / LPM is not performed
+  Event not allowed before dynamic_disable is intentionally enabled
+  dwc is NULL.
+Host ordering evidence:
+  5.15 ACM identity disappearance must precede 4.19 reader 22d9:2767 appearance.
+None of these exposes DEVCTRLHLT, GEVNTCOUNT, in-flight DMA, or a memory-write completion fence directly.

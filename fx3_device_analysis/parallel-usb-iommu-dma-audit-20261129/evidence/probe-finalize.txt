@@ -1,0 +1,43 @@
+  2788	static void arm_smmu_probe_finalize(struct device *dev)
+  2789	{
+  2790		struct arm_smmu_master_cfg *cfg;
+  2791		struct arm_smmu_device *smmu;
+  2792	
+  2793		cfg = dev_iommu_priv_get(dev);
+  2794		smmu = cfg->smmu;
+  2795	
+  2796		if (smmu->impl && smmu->impl->probe_finalize)
+  2797			smmu->impl->probe_finalize(smmu, dev);
+  2798	}
+  2799	
+  2800	static struct iommu_group *arm_smmu_device_group(struct device *dev)
+  2801	{
+  2802		struct arm_smmu_master_cfg *cfg = dev_iommu_priv_get(dev);
+  2803		struct iommu_fwspec *fwspec = dev_iommu_fwspec_get(dev);
+  2804		struct arm_smmu_device *smmu = cfg->smmu;
+  2805		struct iommu_group *group = NULL;
+  2806		int i, idx;
+  2807	
+  2808		mutex_lock(&smmu->stream_map_mutex);
+  2809		group = of_get_device_group(dev);
+  2810		if (group)
+  2811			goto finish;
+  2812	
+  2813		for_each_cfg_sme(cfg, fwspec, i, idx) {
+  2814			if (group && smmu->s2crs[idx].group &&
+  2815			    group != smmu->s2crs[idx].group) {
+  2816				dev_err(dev, "ID:%x IDX:%x is already in a group!\n",
+  2817					fwspec->ids[i], idx);
+  2818				mutex_unlock(&smmu->stream_map_mutex);
+  2819				return ERR_PTR(-EINVAL);
+  2820			}
+  2821	
+  2822			group = smmu->s2crs[idx].group;
+  2823		}
+  2824	
+  2825		if (group) {
+  2826			iommu_group_ref_get(group);
+  2827		} else {
+  2828			if (dev_is_pci(dev))
+  2829				group = pci_device_group(dev);
+  2830			else if (dev_is_fsl_mc(dev))

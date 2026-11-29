@@ -1,0 +1,674 @@
+{
+  "base_dtb_sha256": "fbbc3359587697fd572097014290f5f5a0efc0f30e8c3fd0902de136cc332aca",
+  "base_validation": {
+    "fixed_clock": {
+      "#clock-cells": 0,
+      "clock-frequency": [
+        1000
+      ],
+      "clock-output-names": [
+        "usb3_phy_wrapper_gcc_usb30_pipe_clk"
+      ],
+      "compatible": [
+        "fixed-clock"
+      ],
+      "phandle": 1795
+    },
+    "gcc_inputs": [
+      {
+        "args": [
+          0
+        ],
+        "index": 0,
+        "name": "bi_tcxo",
+        "phandle": 21,
+        "provider": "/soc/rsc@18200000/drv@2/clock-controller"
+      },
+      {
+        "args": [
+          1
+        ],
+        "index": 1,
+        "name": "bi_tcxo_ao",
+        "phandle": 21,
+        "provider": "/soc/rsc@18200000/drv@2/clock-controller"
+      },
+      {
+        "args": [
+          0
+        ],
+        "index": 2,
+        "name": "sleep_clk",
+        "phandle": 883,
+        "provider": "/soc/clocks/sleep-clk"
+      },
+      {
+        "args": [],
+        "index": 3,
+        "name": "usb3_phy_wrapper_gcc_usb30_pipe_clk",
+        "phandle": 1795,
+        "provider": "/soc/clocks/usb3-phy-wrapper-gcc-usb30-pipe-clk"
+      }
+    ],
+    "gpio_reserved_ranges": [
+      28,
+      4,
+      40,
+      4
+    ],
+    "iio_pairs": [
+      {
+        "channel_id": 4,
+        "name": "pd_active",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 3,
+        "name": "typec_cc_orientation",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 13,
+        "name": "connector_type",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 2,
+        "name": "typec_power_role",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 31,
+        "name": "pd_usb_suspend_supported",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 29,
+        "name": "typec_src_rp",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 30,
+        "name": "pd_in_hard_reset",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 0,
+        "name": "pr_current_max",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 32,
+        "name": "pr_swap",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 12,
+        "name": "pd_voltage_min",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 11,
+        "name": "pd_voltage_max",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 10,
+        "name": "real_type",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 1,
+        "name": "typec_mode",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 7,
+        "name": "pe_start",
+        "phandle": 1964
+      }
+    ],
+    "memory_region_references_resolve": true,
+    "phandles_unique": true,
+    "resolved_supplies": {
+      "/soc/qcom,gcc@100000": {
+        "vdd_cx-supply": {
+          "phandle": 102,
+          "provider": "/soc/rsc@18200000/drv@2/rpmh-regulator-cxlvl/regulator-pm8150-s3-level"
+        },
+        "vdd_cx_ao-supply": {
+          "phandle": 103,
+          "provider": "/soc/rsc@18200000/drv@2/rpmh-regulator-cxlvl/regulator-pm8150-s3-level-ao"
+        },
+        "vdd_mm-supply": {
+          "phandle": 104,
+          "provider": "/soc/rsc@18200000/drv@2/rpmh-regulator-mmcxlvl/regulator-pm8150a-s4-level"
+        }
+      },
+      "/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700": {
+        "vbus-supply": {
+          "phandle": 1617,
+          "provider": "/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,qpnp-smb5/qcom,smb5-vbus"
+        },
+        "vconn-supply": {
+          "phandle": 1618,
+          "provider": "/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,qpnp-smb5/qcom,smb5-vconn"
+        },
+        "vdd-pdphy-supply": {
+          "phandle": 389,
+          "provider": "/soc/rsc@18200000/drv@2/rpmh-regulator-ldoa2/regulator-pm8150-l2"
+        }
+      },
+      "/soc/ssphy@88e8000": {
+        "core-supply": {
+          "phandle": 124,
+          "provider": "/soc/rsc@18200000/drv@2/rpmh-regulator-ldoa9/regulator-pm8150-l9"
+        },
+        "vdd-supply": {
+          "phandle": 390,
+          "provider": "/soc/rsc@18200000/drv@2/rpmh-regulator-ldoa18/regulator-pm8150-l18"
+        }
+      }
+    },
+    "smb5_effective_phandle": 1764,
+    "ssphy0_clocks": [
+      {
+        "args": [
+          185
+        ],
+        "index": 0,
+        "name": "aux_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          188
+        ],
+        "index": 1,
+        "name": "pipe_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          189
+        ],
+        "index": 2,
+        "name": "pipe_clk_mux",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [],
+        "index": 3,
+        "name": "pipe_clk_ext_src",
+        "phandle": 1795,
+        "provider": "/soc/clocks/usb3-phy-wrapper-gcc-usb30-pipe-clk"
+      },
+      {
+        "args": [
+          0
+        ],
+        "index": 4,
+        "name": "ref_clk_src",
+        "phandle": 21,
+        "provider": "/soc/rsc@18200000/drv@2/clock-controller"
+      },
+      {
+        "args": [
+          187
+        ],
+        "index": 5,
+        "name": "com_aux_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      }
+    ],
+    "ssphy0_resets": [
+      {
+        "args": [
+          36
+        ],
+        "index": 0,
+        "name": "global_phy_reset",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          38
+        ],
+        "index": 1,
+        "name": "phy_reset",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      }
+    ],
+    "ssphy1_status": "disabled",
+    "ssusb0_clocks": [
+      {
+        "args": [
+          173
+        ],
+        "index": 0,
+        "name": "core_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          14
+        ],
+        "index": 1,
+        "name": "iface_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          7
+        ],
+        "index": 2,
+        "name": "bus_aggr_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          175
+        ],
+        "index": 3,
+        "name": "utmi_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          178
+        ],
+        "index": 4,
+        "name": "sleep_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          190
+        ],
+        "index": 5,
+        "name": "xo",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      }
+    ]
+  },
+  "bootloader_overlay_usb_reopen_check": "PASS: effective /soc/ssphy@88eb000 status is disabled; audit fragments only add extcon to usb0, usb_qmp_dp_phy, usb1 and do not write SSPHY clocks/resets/status",
+  "effective_validation": {
+    "fixed_clock": {
+      "#clock-cells": 0,
+      "clock-frequency": [
+        1000
+      ],
+      "clock-output-names": [
+        "usb3_phy_wrapper_gcc_usb30_pipe_clk"
+      ],
+      "compatible": [
+        "fixed-clock"
+      ],
+      "phandle": 1795
+    },
+    "gcc_inputs": [
+      {
+        "args": [
+          0
+        ],
+        "index": 0,
+        "name": "bi_tcxo",
+        "phandle": 21,
+        "provider": "/soc/rsc@18200000/drv@2/clock-controller"
+      },
+      {
+        "args": [
+          1
+        ],
+        "index": 1,
+        "name": "bi_tcxo_ao",
+        "phandle": 21,
+        "provider": "/soc/rsc@18200000/drv@2/clock-controller"
+      },
+      {
+        "args": [
+          0
+        ],
+        "index": 2,
+        "name": "sleep_clk",
+        "phandle": 883,
+        "provider": "/soc/clocks/sleep-clk"
+      },
+      {
+        "args": [],
+        "index": 3,
+        "name": "usb3_phy_wrapper_gcc_usb30_pipe_clk",
+        "phandle": 1795,
+        "provider": "/soc/clocks/usb3-phy-wrapper-gcc-usb30-pipe-clk"
+      }
+    ],
+    "gpio_reserved_ranges": [
+      28,
+      4,
+      40,
+      4
+    ],
+    "iio_pairs": [
+      {
+        "channel_id": 4,
+        "name": "pd_active",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 3,
+        "name": "typec_cc_orientation",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 13,
+        "name": "connector_type",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 2,
+        "name": "typec_power_role",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 31,
+        "name": "pd_usb_suspend_supported",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 29,
+        "name": "typec_src_rp",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 30,
+        "name": "pd_in_hard_reset",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 0,
+        "name": "pr_current_max",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 32,
+        "name": "pr_swap",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 12,
+        "name": "pd_voltage_min",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 11,
+        "name": "pd_voltage_max",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 10,
+        "name": "real_type",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 1,
+        "name": "typec_mode",
+        "phandle": 1964
+      },
+      {
+        "channel_id": 7,
+        "name": "pe_start",
+        "phandle": 1964
+      }
+    ],
+    "memory_region_references_resolve": true,
+    "phandles_unique": true,
+    "resolved_supplies": {
+      "/soc/qcom,gcc@100000": {
+        "vdd_cx-supply": {
+          "phandle": 102,
+          "provider": "/soc/rsc@18200000/drv@2/rpmh-regulator-cxlvl/regulator-pm8150-s3-level"
+        },
+        "vdd_cx_ao-supply": {
+          "phandle": 103,
+          "provider": "/soc/rsc@18200000/drv@2/rpmh-regulator-cxlvl/regulator-pm8150-s3-level-ao"
+        },
+        "vdd_mm-supply": {
+          "phandle": 104,
+          "provider": "/soc/rsc@18200000/drv@2/rpmh-regulator-mmcxlvl/regulator-pm8150a-s4-level"
+        }
+      },
+      "/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700": {
+        "vbus-supply": {
+          "phandle": 1817,
+          "provider": "/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,qpnp-smb5/qcom,smb5-vbus"
+        },
+        "vconn-supply": {
+          "phandle": 1818,
+          "provider": "/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,qpnp-smb5/qcom,smb5-vconn"
+        },
+        "vdd-pdphy-supply": {
+          "phandle": 389,
+          "provider": "/soc/rsc@18200000/drv@2/rpmh-regulator-ldoa2/regulator-pm8150-l2"
+        }
+      },
+      "/soc/ssphy@88e8000": {
+        "core-supply": {
+          "phandle": 124,
+          "provider": "/soc/rsc@18200000/drv@2/rpmh-regulator-ldoa9/regulator-pm8150-l9"
+        },
+        "vdd-supply": {
+          "phandle": 390,
+          "provider": "/soc/rsc@18200000/drv@2/rpmh-regulator-ldoa18/regulator-pm8150-l18"
+        }
+      }
+    },
+    "smb5_effective_phandle": 1964,
+    "ssphy0_clocks": [
+      {
+        "args": [
+          185
+        ],
+        "index": 0,
+        "name": "aux_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          188
+        ],
+        "index": 1,
+        "name": "pipe_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          189
+        ],
+        "index": 2,
+        "name": "pipe_clk_mux",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [],
+        "index": 3,
+        "name": "pipe_clk_ext_src",
+        "phandle": 1795,
+        "provider": "/soc/clocks/usb3-phy-wrapper-gcc-usb30-pipe-clk"
+      },
+      {
+        "args": [
+          0
+        ],
+        "index": 4,
+        "name": "ref_clk_src",
+        "phandle": 21,
+        "provider": "/soc/rsc@18200000/drv@2/clock-controller"
+      },
+      {
+        "args": [
+          187
+        ],
+        "index": 5,
+        "name": "com_aux_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      }
+    ],
+    "ssphy0_resets": [
+      {
+        "args": [
+          36
+        ],
+        "index": 0,
+        "name": "global_phy_reset",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          38
+        ],
+        "index": 1,
+        "name": "phy_reset",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      }
+    ],
+    "ssphy1_status": "disabled",
+    "ssusb0_clocks": [
+      {
+        "args": [
+          173
+        ],
+        "index": 0,
+        "name": "core_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          14
+        ],
+        "index": 1,
+        "name": "iface_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          7
+        ],
+        "index": 2,
+        "name": "bus_aggr_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          175
+        ],
+        "index": 3,
+        "name": "utmi_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          178
+        ],
+        "index": 4,
+        "name": "sleep_clk",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      },
+      {
+        "args": [
+          190
+        ],
+        "index": 5,
+        "name": "xo",
+        "phandle": 22,
+        "provider": "/soc/qcom,gcc@100000"
+      }
+    ]
+  },
+  "fixed_clock_frequency_meaning": "1000 Hz copied from local 5.15 kona.dtsi fixed-clock placeholder contract; not a claim about physical PIPE frequency",
+  "merged_effective_dtb_sha256": "50595baed562bf75931ed6fbc3cf4d92280d32fc64fd536813e7ab3307cf0bd7",
+  "phandle_rebasing": {
+    "base_max_phandle_after": 1795,
+    "base_max_phandle_before": 1794,
+    "final_effective_smb5_phandle": 1964,
+    "new_fixed_clock_phandle": 1795,
+    "phandle_changed_from_1963_assumption": true,
+    "previous_assumed_smb5_phandle": 1963,
+    "stage1_effective_smb5_phandle": 1964
+  },
+  "repaired_base_dtb_sha256": "7c933af0301b44917d9aaf7fcd0249415e967a19c0901226008969a9857db3ee",
+  "result": "PASS",
+  "semantic_diffs": [
+    {
+      "change": "node_added",
+      "path": "/soc/clocks/usb3-phy-wrapper-gcc-usb30-pipe-clk",
+      "properties": [
+        "#clock-cells",
+        "clock-frequency",
+        "clock-output-names",
+        "compatible",
+        "phandle"
+      ]
+    },
+    {
+      "change": "properties_changed",
+      "path": "/soc/qcom,gcc@100000",
+      "properties": [
+        "clock-names",
+        "clocks"
+      ]
+    },
+    {
+      "change": "properties_changed",
+      "path": "/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700",
+      "properties": [
+        "io-channels"
+      ]
+    },
+    {
+      "change": "properties_changed",
+      "path": "/soc/ssphy@88e8000",
+      "properties": [
+        "clocks"
+      ]
+    },
+    {
+      "change": "properties_changed",
+      "path": "/soc/ssphy@88eb000",
+      "properties": [
+        "status"
+      ]
+    },
+    {
+      "change": "properties_changed",
+      "path": "/soc/ssusb@a600000",
+      "properties": [
+        "clocks"
+      ]
+    }
+  ],
+  "stock_dtbo_entry0_sha256": "568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6",
+  "stock_dtbo_modified": false
+}

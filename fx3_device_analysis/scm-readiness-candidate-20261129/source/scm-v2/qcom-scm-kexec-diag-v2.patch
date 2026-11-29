@@ -1,0 +1,676 @@
+--- a/drivers/firmware/qcom_scm.c
++++ b/drivers/firmware/qcom_scm.c
+@@ -27,7 +27,9 @@
+ #include <linux/idr.h>
+ #include <linux/interrupt.h>
+ #include <linux/spinlock.h>
++#include <linux/rwsem.h>
+ #include <linux/ktime.h>
++#include <linux/string.h>
+ 
+ #include "qcom_scm.h"
+ #include "qtee_shmbridge_internal.h"
+@@ -35,6 +37,16 @@
+ static bool download_mode = IS_ENABLED(CONFIG_QCOM_SCM_DOWNLOAD_MODE_DEFAULT);
+ module_param(download_mode, bool, 0);
+ 
++static bool diag_skip_dload_query;
++module_param(diag_skip_dload_query, bool, 0444);
++MODULE_PARM_DESC(diag_skip_dload_query,
++		 "Diagnostic: skip the pre-probe dload availability SCM query");
++
++static bool diag_skip_kexec_poweroff_actions;
++module_param(diag_skip_kexec_poweroff_actions, bool, 0444);
++MODULE_PARM_DESC(diag_skip_kexec_poweroff_actions,
++		 "Diagnostic: skip SDI and SPMI halt only for kexec shutdown");
++
+ static unsigned int pas_shutdown_retry_interval = 100;
+ module_param(pas_shutdown_retry_interval, uint, 0644);
+ static unsigned int pas_shutdown_retry_max = 50;
+@@ -48,6 +60,7 @@
+ 	struct idr idr;
+ 	spinlock_t idr_lock;
+ 	struct work_struct scm_irq_work;
++	bool teardown;
+ };
+ 
+ struct qcom_scm {
+@@ -56,11 +69,20 @@
+ 	struct clk *iface_clk;
+ 	struct clk *bus_clk;
+ 	struct reset_controller_dev reset;
++	struct rw_semaphore reset_lock;
+ 	struct notifier_block restart_nb;
++	struct notifier_block reboot_nb;
+ 	struct qcom_scm_waitq waitq;
+ 
+ 	u64 dload_mode_addr;
++	int irq;
++	bool irq_requested;
++	bool reset_registered;
++	bool reset_active;
+ 	bool legacy_dload_method;
++	bool restart_nb_registered;
++	bool reboot_nb_registered;
++	bool skip_poweroff_actions_once;
+ };
+ 
+ enum qcom_scm_custom_reset_type qcom_scm_custom_reset_type;
+@@ -100,6 +122,45 @@
+ 
+ static struct qcom_scm *__scm;
+ 
++/*
++ * Normal SCM calls may sleep in WAITQ completion.  Keep a sleepable read/write
++ * lifecycle gate so teardown can first stop new calls, wake WAITQ sleepers,
++ * and only then release IRQ/work/IDR state.  Atomic calls cannot use a rwsem;
++ * their callback sources are synchronously unregistered before teardown.
++ */
++static DECLARE_RWSEM(qcom_scm_normal_call_lock);
++static bool qcom_scm_normal_calls_open = true;
++
++static void qcom_scm_lifecycle_open(void)
++{
++	WRITE_ONCE(qcom_scm_normal_calls_open, true);
++}
++
++static void qcom_scm_lifecycle_close(void)
++{
++	WRITE_ONCE(qcom_scm_normal_calls_open, false);
++}
++
++static bool qcom_scm_lifecycle_acquire(void)
++{
++	down_read(&qcom_scm_normal_call_lock);
++	if (READ_ONCE(qcom_scm_normal_calls_open))
++		return true;
++	up_read(&qcom_scm_normal_call_lock);
++	return false;
++}
++
++static void qcom_scm_lifecycle_release(void)
++{
++	up_read(&qcom_scm_normal_call_lock);
++}
++
++static void qcom_scm_lifecycle_drain(void)
++{
++	down_write(&qcom_scm_normal_call_lock);
++	up_write(&qcom_scm_normal_call_lock);
++}
++
+ static int qcom_scm_clk_enable(void)
+ {
+ 	int ret;
+@@ -216,17 +277,27 @@
+ static int qcom_scm_call(struct device *dev, const struct qcom_scm_desc *desc,
+ 			 struct qcom_scm_res *res)
+ {
++	int ret;
++
+ 	might_sleep();
++	if (!qcom_scm_lifecycle_acquire())
++		return -ENODEV;
++
+ 	switch (__get_convention()) {
+ 	case SMC_CONVENTION_ARM_32:
+ 	case SMC_CONVENTION_ARM_64:
+-		return scm_smc_call(dev, desc, res, QCOM_SCM_CALL_NORMAL);
++		ret = scm_smc_call(dev, desc, res, QCOM_SCM_CALL_NORMAL);
++		break;
+ 	case SMC_CONVENTION_LEGACY:
+-		return scm_legacy_call(dev, desc, res);
++		ret = scm_legacy_call(dev, desc, res);
++		break;
+ 	default:
+ 		pr_err("Unknown current SCM calling convention.\n");
+-		return -EINVAL;
++		ret = -EINVAL;
+ 	}
++
++	qcom_scm_lifecycle_release();
++	return ret;
+ }
+ 
+ /**
+@@ -244,6 +315,9 @@
+ 				const struct qcom_scm_desc *desc,
+ 				struct qcom_scm_res *res)
+ {
++	if (!READ_ONCE(qcom_scm_normal_calls_open))
++		return -ENODEV;
++
+ 	switch (__get_convention()) {
+ 	case SMC_CONVENTION_ARM_32:
+ 	case SMC_CONVENTION_ARM_64:
+@@ -270,16 +344,25 @@
+ 				const struct qcom_scm_desc *desc,
+ 				struct qcom_scm_res *res)
+ {
++	int ret;
++
++	if (!qcom_scm_lifecycle_acquire())
++		return -ENODEV;
++
+ 	switch (__get_convention()) {
+ 	case SMC_CONVENTION_ARM_32:
+ 	case SMC_CONVENTION_ARM_64:
+-		return scm_smc_call(dev, desc, res, QCOM_SCM_CALL_NORETRY);
++		ret = scm_smc_call(dev, desc, res, QCOM_SCM_CALL_NORETRY);
++		break;
+ 	case SMC_CONVENTION_LEGACY:
+ 		BUG_ON(1); /* No current implementation */
+ 	default:
+ 		pr_err("Unknown current SCM calling convention.\n");
+-		return -EINVAL;
++		ret = -EINVAL;
+ 	}
++
++	qcom_scm_lifecycle_release();
++	return ret;
+ }
+ 
+ static bool __qcom_scm_is_call_available(struct device *dev, u32 svc_id,
+@@ -776,7 +859,7 @@
+ 	struct qcom_scm_res res;
+ 	int ret;
+ 
+-	ret = qcom_scm_call(__scm->dev, &desc, &res);
++	ret = qcom_scm_call(dev, &desc, &res);
+ 
+ 	return ret ? : res.result[0];
+ }
+@@ -784,19 +867,39 @@
+ static int qcom_scm_pas_reset_assert(struct reset_controller_dev *rcdev,
+ 				     unsigned long idx)
+ {
++	struct qcom_scm *scm = container_of(rcdev, struct qcom_scm, reset);
++	int ret;
++
+ 	if (idx != 0)
+ 		return -EINVAL;
+ 
+-	return __qcom_scm_pas_mss_reset(__scm->dev, 1);
++	down_read(&scm->reset_lock);
++	if (scm->reset_active)
++		ret = __qcom_scm_pas_mss_reset(scm->dev, 1);
++	else
++		ret = -ENODEV;
++	up_read(&scm->reset_lock);
++
++	return ret;
+ }
+ 
+ static int qcom_scm_pas_reset_deassert(struct reset_controller_dev *rcdev,
+ 				       unsigned long idx)
+ {
++	struct qcom_scm *scm = container_of(rcdev, struct qcom_scm, reset);
++	int ret;
++
+ 	if (idx != 0)
+ 		return -EINVAL;
+ 
+-	return __qcom_scm_pas_mss_reset(__scm->dev, 0);
++	down_read(&scm->reset_lock);
++	if (scm->reset_active)
++		ret = __qcom_scm_pas_mss_reset(scm->dev, 0);
++	else
++		ret = -ENODEV;
++	up_read(&scm->reset_lock);
++
++	return ret;
+ }
+ 
+ static const struct reset_control_ops qcom_scm_pas_reset_ops = {
+@@ -2909,7 +3012,15 @@
+ 	unsigned long flags;
+ 	int err;
+ 
++	if (!scm)
++		return ERR_PTR(-ENODEV);
++
+ 	spin_lock_irqsave(&scm->waitq.idr_lock, flags);
++	if (scm->waitq.teardown) {
++		wq = ERR_PTR(-ENODEV);
++		goto out;
++	}
++
+ 	wq = idr_find(&scm->waitq.idr, wq_ctx);
+ 	if (wq)
+ 		goto out;
+@@ -2934,6 +3045,33 @@
+ 	return wq;
+ }
+ 
++bool qcom_scm_waitq_is_tearing_down(struct qcom_scm *scm)
++{
++	unsigned long flags;
++	bool teardown;
++
++	spin_lock_irqsave(&scm->waitq.idr_lock, flags);
++	teardown = scm->waitq.teardown;
++	spin_unlock_irqrestore(&scm->waitq.idr_lock, flags);
++
++	return teardown;
++}
++
++static void qcom_scm_waitq_teardown(struct qcom_scm *scm)
++{
++	struct completion *wq;
++	unsigned long flags;
++	int id;
++
++	spin_lock_irqsave(&scm->waitq.idr_lock, flags);
++	scm->waitq.teardown = true;
++	spin_unlock_irqrestore(&scm->waitq.idr_lock, flags);
++
++	/* New lookups are rejected above, so the IDR contents are stable here. */
++	idr_for_each_entry(&scm->waitq.idr, wq, id)
++		complete_all(wq);
++}
++
+ void scm_waitq_flag_handler(struct completion *wq, u32 flags)
+ {
+ 	switch (flags) {
+@@ -3059,6 +3197,88 @@
+ 	    download_mode));
+ }
+ 
++static int qcom_scm_kexec_reboot_notifier(struct notifier_block *nb,
++					 unsigned long code, void *data)
++{
++	struct qcom_scm *scm = container_of(nb, struct qcom_scm, reboot_nb);
++
++	if (code == SYS_RESTART && data && !strcmp(data, "kexec reboot"))
++		scm->skip_poweroff_actions_once = true;
++	else
++		scm->skip_poweroff_actions_once = false;
++
++	return NOTIFY_OK;
++}
++
++static void qcom_scm_unregister_notifiers(struct qcom_scm *scm)
++{
++	if (scm->reboot_nb_registered) {
++		unregister_reboot_notifier(&scm->reboot_nb);
++		scm->reboot_nb_registered = false;
++	}
++
++	if (scm->restart_nb_registered) {
++		unregister_restart_handler(&scm->restart_nb);
++		scm->restart_nb_registered = false;
++	}
++}
++
++static bool qcom_scm_controlled_generic_diag(struct device *dev)
++{
++	struct device_node *np = dev->of_node;
++
++	return np && of_property_count_strings(np, "compatible") == 1 &&
++		of_device_is_compatible(np, "qcom,scm");
++}
++
++static void qcom_scm_stop_irq_work(struct platform_device *pdev,
++				   struct qcom_scm *scm)
++{
++	if (scm->irq_requested) {
++		devm_free_irq(&pdev->dev, scm->irq, scm);
++		scm->irq_requested = false;
++		scm->irq = -1;
++	}
++
++	cancel_work_sync(&scm->waitq.scm_irq_work);
++}
++
++/*
++ * Teardown ordering is intentional:
++ *   1. revoke global readiness and close the normal-SMC lifecycle gate;
++ *   2. unregister notifier/reset callback sources;
++ *   3. reject new WAITQ lookups and wake existing sleepers;
++ *   4. drain reset callbacks and then all normal SCM calls;
++ *   5. stop the interrupt source before cancelling its work;
++ *   6. only then hide drvdata and destroy the IDR.
++ * No spinlock is held while waiting for callbacks, work, or normal SMC calls.
++ */
++static void qcom_scm_teardown(struct platform_device *pdev, struct qcom_scm *scm)
++{
++	if (__scm == scm)
++		__scm = NULL;
++
++	qcom_scm_lifecycle_close();
++	qcom_scm_unregister_notifiers(scm);
++
++	if (scm->reset_registered) {
++		reset_controller_unregister(&scm->reset);
++		scm->reset_registered = false;
++	}
++
++	qcom_scm_waitq_teardown(scm);
++
++	down_write(&scm->reset_lock);
++	scm->reset_active = false;
++	up_write(&scm->reset_lock);
++
++	qcom_scm_lifecycle_drain();
++	qcom_scm_stop_irq_work(pdev, scm);
++
++	platform_set_drvdata(pdev, NULL);
++	idr_destroy(&scm->waitq.idr);
++}
++
+ static int qcom_scm_probe(struct platform_device *pdev)
+ {
+ 	struct qcom_scm *scm;
+@@ -3069,6 +3289,49 @@
+ 	if (!scm)
+ 		return -ENOMEM;
+ 
++	scm->dev = &pdev->dev;
++	scm->irq = -1;
++	spin_lock_init(&scm->waitq.idr_lock);
++	idr_init(&scm->waitq.idr);
++	INIT_WORK(&scm->waitq.scm_irq_work, scm_irq_work);
++	init_rwsem(&scm->reset_lock);
++	platform_set_drvdata(pdev, scm);
++	qcom_scm_lifecycle_open();
++
++	if (diag_skip_dload_query && download_mode) {
++		dev_err(&pdev->dev,
++			"diag_skip_dload_query conflicts with download_mode\n");
++		ret = -EINVAL;
++		goto err_teardown;
++	}
++
++	if ((diag_skip_dload_query || diag_skip_kexec_poweroff_actions) &&
++	    !qcom_scm_controlled_generic_diag(&pdev->dev)) {
++		dev_err(&pdev->dev,
++			"diagnostic parameters require exact generic qcom,scm node\n");
++		ret = -EINVAL;
++		goto err_teardown;
++	}
++
++	/* v1.1 WAITQ completion needs its IRQ before the first normal SCM call. */
++	if (of_device_is_compatible(pdev->dev.of_node, "qcom,scm-v1.1")) {
++		irq = platform_get_irq(pdev, 0);
++		if (irq < 0) {
++			pr_err("IRQ not specified: %d\n", irq);
++			ret = irq;
++			goto err_teardown;
++		}
++
++		ret = devm_request_threaded_irq(&pdev->dev, irq, NULL,
++			qcom_scm_irq_handler, IRQF_ONESHOT, "qcom-scm", scm);
++		if (ret < 0) {
++			pr_err("Failed to request qcom-scm irq: %d\n", ret);
++			goto err_teardown;
++		}
++		scm->irq = irq;
++		scm->irq_requested = true;
++	}
++
+ 	/*
+ 	 * For some target checking _qcom_scm_is_call_available on
+ 	 * QCOM_SCM_BOOT_SET_DLOAD_MODE just hangs, so, to be on safer
+@@ -3077,9 +3340,9 @@
+ 	if (is_dload_enabled()) {
+ 		ret = qcom_scm_find_dload_address(&pdev->dev, &scm->dload_mode_addr);
+ 		if (ret < 0)
+-			return ret;
++			goto err_teardown;
+ 
+-		if (!scm->dload_mode_addr) {
++		if (!scm->dload_mode_addr && !diag_skip_dload_query) {
+ 			scm->legacy_dload_method = __qcom_scm_is_call_available(&pdev->dev,
+ 					QCOM_SCM_SVC_BOOT, QCOM_SCM_BOOT_SET_DLOAD_MODE);
+ 		}
+@@ -3089,12 +3352,13 @@
+ 
+ 	scm->core_clk = devm_clk_get(&pdev->dev, "core");
+ 	if (IS_ERR(scm->core_clk)) {
+-		if (PTR_ERR(scm->core_clk) == -EPROBE_DEFER)
+-			return PTR_ERR(scm->core_clk);
++		ret = PTR_ERR(scm->core_clk);
++		if (ret == -EPROBE_DEFER)
++			goto err_teardown;
+ 
+ 		if (clks & SCM_HAS_CORE_CLK) {
+ 			dev_err(&pdev->dev, "failed to acquire core clk\n");
+-			return PTR_ERR(scm->core_clk);
++			goto err_teardown;
+ 		}
+ 
+ 		scm->core_clk = NULL;
+@@ -3102,12 +3366,13 @@
+ 
+ 	scm->iface_clk = devm_clk_get(&pdev->dev, "iface");
+ 	if (IS_ERR(scm->iface_clk)) {
+-		if (PTR_ERR(scm->iface_clk) == -EPROBE_DEFER)
+-			return PTR_ERR(scm->iface_clk);
++		ret = PTR_ERR(scm->iface_clk);
++		if (ret == -EPROBE_DEFER)
++			goto err_teardown;
+ 
+ 		if (clks & SCM_HAS_IFACE_CLK) {
+ 			dev_err(&pdev->dev, "failed to acquire iface clk\n");
+-			return PTR_ERR(scm->iface_clk);
++			goto err_teardown;
+ 		}
+ 
+ 		scm->iface_clk = NULL;
+@@ -3115,64 +3380,60 @@
+ 
+ 	scm->bus_clk = devm_clk_get(&pdev->dev, "bus");
+ 	if (IS_ERR(scm->bus_clk)) {
+-		if (PTR_ERR(scm->bus_clk) == -EPROBE_DEFER)
+-			return PTR_ERR(scm->bus_clk);
++		ret = PTR_ERR(scm->bus_clk);
++		if (ret == -EPROBE_DEFER)
++			goto err_teardown;
+ 
+ 		if (clks & SCM_HAS_BUS_CLK) {
+ 			dev_err(&pdev->dev, "failed to acquire bus clk\n");
+-			return PTR_ERR(scm->bus_clk);
++			goto err_teardown;
+ 		}
+ 
+ 		scm->bus_clk = NULL;
+ 	}
+ 
+-	scm->reset.ops = &qcom_scm_pas_reset_ops;
+-	scm->reset.nr_resets = 1;
+-	scm->reset.of_node = pdev->dev.of_node;
+-	ret = devm_reset_controller_register(&pdev->dev, &scm->reset);
+-	if (ret)
+-		return ret;
+-
+ 	/* vote for max clk rate for highest performance */
+ 	ret = clk_set_rate(scm->core_clk, INT_MAX);
+ 	if (ret)
+-		return ret;
++		goto err_teardown;
+ 
+ 	ret = dma_set_mask_and_coherent(&pdev->dev, DMA_BIT_MASK(64));
+ 	if (ret)
+-		return ret;
++		goto err_teardown;
+ 
+-	platform_set_drvdata(pdev, scm);
+-
+-	__scm = scm;
+-	__scm->dev = &pdev->dev;
++	__qcom_scm_init();
+ 
+-	spin_lock_init(&__scm->waitq.idr_lock);
+-	idr_init(&__scm->waitq.idr);
+-	if (of_device_is_compatible(__scm->dev->of_node, "qcom,scm-v1.1")) {
+-		INIT_WORK(&__scm->waitq.scm_irq_work, scm_irq_work);
++	scm->restart_nb.notifier_call = qcom_scm_do_restart;
++	scm->restart_nb.priority = 130;
++	ret = register_restart_handler(&scm->restart_nb);
++	if (ret)
++		goto err_teardown;
++	scm->restart_nb_registered = true;
+ 
+-		irq = platform_get_irq(pdev, 0);
+-		if (irq < 0) {
+-			pr_err("IRQ not specified: %d\n", irq);
+-			return irq;
+-		}
++	if (diag_skip_kexec_poweroff_actions) {
++		scm->reboot_nb.notifier_call = qcom_scm_kexec_reboot_notifier;
++		ret = register_reboot_notifier(&scm->reboot_nb);
++		if (ret)
++			goto err_teardown;
++		scm->reboot_nb_registered = true;
++	}
+ 
+-		ret = devm_request_threaded_irq(__scm->dev, irq, NULL,
+-			qcom_scm_irq_handler, IRQF_ONESHOT, "qcom-scm", __scm);
+-		if (ret < 0) {
+-			pr_err("Failed to request qcom-scm irq: %d\n", ret);
+-			return ret;
+-		}
++	/* Publish the reset controller only after every later fallible step. */
++	scm->reset.ops = &qcom_scm_pas_reset_ops;
++	scm->reset.owner = THIS_MODULE;
++	scm->reset.nr_resets = 1;
++	scm->reset.of_node = pdev->dev.of_node;
++	scm->reset_active = true;
++	ret = reset_controller_register(&scm->reset);
++	if (ret) {
++		scm->reset_active = false;
++		goto err_teardown;
+ 	}
++	scm->reset_registered = true;
+ 
+-	__qcom_scm_init();
++	__scm = scm;
+ 	__get_convention();
+ 
+-	scm->restart_nb.notifier_call = qcom_scm_do_restart;
+-	scm->restart_nb.priority = 130;
+-	register_restart_handler(&scm->restart_nb);
+-
+ 	/*
+ 	 * If requested enable "download mode", from this point on warmboot
+ 	 * will cause the the boot stages to enter download mode, unless
+@@ -3182,18 +3443,45 @@
+ 		qcom_scm_set_download_mode(QCOM_DOWNLOAD_FULLDUMP, 0);
+ 
+ 	return 0;
++
++err_teardown:
++	qcom_scm_teardown(pdev, scm);
++	return ret;
+ }
+ 
+ static void qcom_scm_shutdown(struct platform_device *pdev)
+ {
+-	idr_destroy(&__scm->waitq.idr);
+-	qcom_scm_disable_sdi();
+-	qcom_scm_halt_spmi_pmic_arbiter();
++	struct qcom_scm *scm = platform_get_drvdata(pdev);
++
++	if (!scm)
++		return;
++
++	idr_destroy(&scm->waitq.idr);
++	if (scm->skip_poweroff_actions_once) {
++		scm->skip_poweroff_actions_once = false;
++		dev_info(&pdev->dev,
++			 "diagnostic: skipping SDI and SPMI halt for kexec shutdown\n");
++	} else {
++		qcom_scm_disable_sdi();
++		qcom_scm_halt_spmi_pmic_arbiter();
++	}
+ 	/* Clean shutdown, disable download mode to allow normal restart */
+ 	if (download_mode)
+ 		qcom_scm_set_download_mode(QCOM_DOWNLOAD_NODUMP, 0);
+ }
+ 
++static int qcom_scm_remove(struct platform_device *pdev)
++{
++	struct qcom_scm *scm = platform_get_drvdata(pdev);
++
++	if (!scm)
++		return 0;
++
++	qcom_scm_teardown(pdev, scm);
++
++	return 0;
++}
++
+ static const struct of_device_id qcom_scm_dt_match[] = {
+ 	{ .compatible = "qcom,scm-apq8064",
+ 	  /* FIXME: This should have .data = (void *) SCM_HAS_CORE_CLK */
+@@ -3231,6 +3519,7 @@
+ 		.suppress_bind_attrs = true,
+ 	},
+ 	.probe = qcom_scm_probe,
++	.remove = qcom_scm_remove,
+ 	.shutdown = qcom_scm_shutdown,
+ };
+ 
+@@ -3238,11 +3527,18 @@
+ {
+ 	int ret;
+ 
++	if (diag_skip_dload_query && download_mode)
++		return -EINVAL;
++
+ 	ret = platform_driver_register(&qcom_scm_driver);
+ 	if (ret)
+ 		return ret;
+ 
+-	return qtee_shmbridge_driver_init();
++	ret = qtee_shmbridge_driver_init();
++	if (ret)
++		platform_driver_unregister(&qcom_scm_driver);
++
++	return ret;
+ }
+ #ifdef CONFIG_QCOM_SCM_HAB
+ subsys_initcall(qcom_scm_init);
+@@ -3253,9 +3549,9 @@
+ #if IS_MODULE(CONFIG_QCOM_SCM)
+ static void __exit qcom_scm_exit(void)
+ {
+-	__qcom_scm_qcpe_exit();
+-	platform_driver_unregister(&qcom_scm_driver);
+ 	qtee_shmbridge_driver_exit();
++	platform_driver_unregister(&qcom_scm_driver);
++	__qcom_scm_qcpe_exit();
+ }
+ module_exit(qcom_scm_exit);
+ #endif
+--- a/drivers/firmware/qcom_scm.h
++++ b/drivers/firmware/qcom_scm.h
+@@ -81,6 +81,7 @@
+ struct qcom_scm;
+ extern struct completion *qcom_scm_lookup_wq(struct qcom_scm *scm, u32 wq_ctx);
+ extern void scm_waitq_flag_handler(struct completion *wq, u32 flags);
++extern bool qcom_scm_waitq_is_tearing_down(struct qcom_scm *scm);
+ extern int scm_get_wq_ctx(u32 *wq_ctx, u32 *flags, u32 *more_pending);
+ 
+ #define SCM_SMC_FNID(s, c)	((((s) & 0xFF) << 8) | ((c) & 0xFF))
+--- a/drivers/firmware/qcom_scm-smc.c
++++ b/drivers/firmware/qcom_scm-smc.c
+@@ -135,6 +135,9 @@
+ 				return -EPROBE_DEFER;
+ 
+ 			qscm = dev_get_drvdata(dev);
++			if (!qscm)
++				return -ENODEV;
++
+ 			wq = qcom_scm_lookup_wq(qscm, wq_ctx);
+ 			if (IS_ERR_OR_NULL(wq)) {
+ 				pr_err("No waitqueue found for wq_ctx %d: %d\n",
+@@ -144,6 +147,8 @@
+ 
+ 			if (res->a0 == QCOM_SCM_WAITQ_SLEEP) {
+ 				wait_for_completion(wq);
++				if (qcom_scm_waitq_is_tearing_down(qscm))
++					return -ENODEV;
+ 				fill_wq_resume_args(smc, smc_call_ctx);
+ 				wq = NULL;
+ 				continue;

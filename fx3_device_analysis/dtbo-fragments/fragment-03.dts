@@ -1,0 +1,204 @@
+fragment@3 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+
+			pm8150b_tz {
+				polling-delay-passive = <0x64>;
+				polling-delay = <0x00>;
+				thermal-governor = "step_wise";
+				thermal-sensors = <0x1e>;
+				wake-capable-sensor;
+				phandle = <0xad>;
+
+				trips {
+
+					trip0 {
+						temperature = <0x17318>;
+						hysteresis = <0x00>;
+						type = "passive";
+						phandle = <0xae>;
+					};
+
+					trip1 {
+						temperature = <0x1c138>;
+						hysteresis = <0x00>;
+						type = "passive";
+						phandle = <0xaf>;
+					};
+
+					trip2 {
+						temperature = <0x23668>;
+						hysteresis = <0x00>;
+						type = "passive";
+					};
+				};
+			};
+
+			pm8150b-ibat-lvl0 {
+				polling-delay-passive = <0x00>;
+				polling-delay = <0x00>;
+				thermal-governor = "step_wise";
+				thermal-sensors = <0x1f 0x00>;
+				wake-capable-sensor;
+
+				trips {
+
+					ibat-lvl0 {
+						temperature = <0x1194>;
+						hysteresis = <0xc8>;
+						type = "passive";
+						phandle = <0xb0>;
+					};
+				};
+			};
+
+			pm8150b-ibat-lvl1 {
+				polling-delay-passive = <0x00>;
+				polling-delay = <0x00>;
+				thermal-governor = "step_wise";
+				thermal-sensors = <0x1f 0x01>;
+				wake-capable-sensor;
+
+				trips {
+
+					ibat-lvl1 {
+						temperature = <0x1388>;
+						hysteresis = <0xc8>;
+						type = "passive";
+						phandle = <0xb1>;
+					};
+				};
+			};
+
+			pm8150b-vbat-lvl0 {
+				polling-delay-passive = <0x00>;
+				polling-delay = <0x00>;
+				thermal-governor = "low_limits_cap";
+				thermal-sensors = <0x1f 0x02>;
+				tracks-low;
+				wake-capable-sensor;
+
+				trips {
+
+					vbat-lvl0 {
+						temperature = <0xbb8>;
+						hysteresis = <0xc8>;
+						type = "passive";
+						phandle = <0xb2>;
+					};
+				};
+			};
+
+			pm8150b-vbat-lvl1 {
+				polling-delay-passive = <0x00>;
+				polling-delay = <0x00>;
+				thermal-governor = "low_limits_cap";
+				thermal-sensors = <0x1f 0x03>;
+				tracks-low;
+				wake-capable-sensor;
+
+				trips {
+
+					vbat-lvl1 {
+						temperature = <0xaf0>;
+						hysteresis = <0xc8>;
+						type = "passive";
+						phandle = <0xb3>;
+					};
+				};
+			};
+
+			pm8150b-vbat-lvl2 {
+				polling-delay-passive = <0x00>;
+				polling-delay = <0x00>;
+				thermal-governor = "low_limits_cap";
+				thermal-sensors = <0x1f 0x04>;
+				tracks-low;
+				wake-capable-sensor;
+
+				trips {
+
+					vbat-lvl2 {
+						temperature = <0xa28>;
+						hysteresis = <0xc8>;
+						type = "passive";
+						phandle = <0xb4>;
+					};
+				};
+			};
+
+			pm8150b-bcl-lvl0 {
+				polling-delay-passive = <0x64>;
+				polling-delay = <0x00>;
+				thermal-governor = "step_wise";
+				thermal-sensors = <0x1f 0x05>;
+				wake-capable-sensor;
+
+				trips {
+
+					b-bcl-lvl0 {
+						temperature = <0x01>;
+						hysteresis = <0x01>;
+						type = "passive";
+						phandle = <0x81>;
+					};
+				};
+			};
+
+			pm8150b-bcl-lvl1 {
+				polling-delay-passive = <0x64>;
+				polling-delay = <0x00>;
+				thermal-governor = "step_wise";
+				thermal-sensors = <0x1f 0x06>;
+				wake-capable-sensor;
+
+				trips {
+
+					b-bcl-lvl1 {
+						temperature = <0x01>;
+						hysteresis = <0x01>;
+						type = "passive";
+						phandle = <0x82>;
+					};
+				};
+			};
+
+			pm8150b-bcl-lvl2 {
+				polling-delay-passive = <0x64>;
+				polling-delay = <0x00>;
+				thermal-governor = "step_wise";
+				thermal-sensors = <0x1f 0x07>;
+				wake-capable-sensor;
+
+				trips {
+
+					b-bcl-lvl2 {
+						temperature = <0x01>;
+						hysteresis = <0x01>;
+						type = "passive";
+						phandle = <0x83>;
+					};
+				};
+			};
+
+			soc {
+				polling-delay-passive = <0x64>;
+				polling-delay = <0x00>;
+				thermal-governor = "low_limits_cap";
+				thermal-sensors = <0x20>;
+				tracks-low;
+				wake-capable-sensor;
+
+				trips {
+
+					soc-trip {
+						temperature = <0x0a>;
+						hysteresis = <0x00>;
+						type = "passive";
+						phandle = <0xb5>;
+					};
+				};
+			};
+		};
+	};

@@ -1,0 +1,104 @@
+{
+  "checks": {
+    "d1_phase_banner": true,
+    "no_active_arm_smmu": true,
+    "no_scm_ssphy_skip": true,
+    "no_stagea_ssphy_skip": true,
+    "scm_block_verbatim": true,
+    "single_capture_label": true,
+    "single_loadrep": true,
+    "single_str_eq": true,
+    "ssphy_block_verbatim": true,
+    "stage_a_iommu_sequence_verbatim": true
+  },
+  "result": "PASS",
+  "sizes": {
+    "arm_b_lines": 1140,
+    "merged_lines": 1725,
+    "scm_block_lines": 222,
+    "scm_lines": 1328,
+    "ssphy_block_lines": 60,
+    "stage_a_lines": 1338
+  },
+  "structural": {
+    "allowed_old_starts": [
+      325,
+      1241,
+      1289,
+      1290,
+      1291,
+      1292,
+      1293,
+      1294,
+      1295,
+      1296,
+      1297,
+      1298,
+      1299,
+      1300,
+      1301,
+      1302
+    ],
+    "hunk_count": 5,
+    "hunk_count_ok": true,
+    "hunk_old_starts": [
+      325,
+      1241,
+      1289,
+      1298,
+      1302
+    ],
+    "hunks": [
+      {
+        "added": 222,
+        "header": "@@ -325,2 +325,224 @@",
+        "removed": 0,
+        "sample": [
+          "+/* SCM readiness S0 runtime gates: read-only flattened-DT/sysfs evidence.",
+          "+ * No private structure offsets, no extra SMC calls, no MMIO. */",
+          "+static int scm_name_eq(const char *a,const char *b){int i=0;while(a[i]&&b[i]&&a[i]==b[i])i++;return !a[i]&&!b[i];}"
+        ]
+      },
+      {
+        "added": 20,
+        "header": "@@ -1241,3 +1463,22 @@",
+        "removed": 1,
+        "sample": [
+          "-\tloadrep(\"/modules/qcom-scm.ko\");",
+          "+\tif(!scm_runtime_dt_gate()){",
+          "+\t\tklog(\"FX3SCM: SCM-EXPERIMENT result=SKIP_DEPENDENT_CHAIN reason=runtime_dt_gate_failed capture_preserved=1\\n\");"
+        ]
+      },
+      {
+        "added": 4,
+        "header": "@@ -1289,7 +1530,9 @@",
+        "removed": 2,
+        "sample": [
+          "-\t/* Stage A keeps the PDPHY/IIO baseline observations but removes the",
+          "-\t * complete SSPHY load decision block.  The packaged SSPHY module is not loaded. */",
+          "+\t\tchar ssphy_device[192] = \"\", ssphy_driver[512] = \"\";"
+        ]
+      },
+      {
+        "added": 2,
+        "header": "@@ -1298,3 +1541,4 @@",
+        "removed": 1,
+        "sample": [
+          "-\t\tp = addstr(pdline, 0, sizeof(pdline), \"FX3DIAG: PDPHY-PLATFORM match_result=\");",
+          "+\t\tp = addstr(pdline, 0, sizeof(pdline),",
+          "+\t\t\t   \"FX3DIAG: PDPHY-PLATFORM match_result=\");"
+        ]
+      },
+      {
+        "added": 150,
+        "header": "@@ -1302,12 +1546,155 @@",
+        "removed": 7,
+        "sample": [
+          "-\t\tp = addstr(pdline, p, sizeof(pdline), pdphy_device[0] ? pdphy_device : \"<not-unique>\");",
+          "+\t\tp = addstr(pdline, p, sizeof(pdline),",
+          "+\t\t\t   pdphy_device[0] ? pdphy_device : \"<not-unique>\");"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+Host capture window: 2026-11-29 05:16:21–05:16:26 CST
+Post-capture live state rechecked immediately after stream transfer:
+serial=7f95dee9
+model=PEDM00
+device=OP4E5D
+incremental=C.3601857-f47121-f4775e
+kernel=4.19.325-perf+ #155
+boot_completed=1
+bootmode=reboot (normal Android ADB; not Recovery)
+battery level=100%
+USB ADB state=device; fastboot devices empty; no other adb device attached.
+Reserve5 alias=/dev/block/sdf17.
+
+The first post-capture metadata command had a Toybox awk quoting error while selecting the battery field; its shell status was recorded as 1. A follow-up full `dumpsys battery` read confirmed level 100 and the identity/state above. Both raw transfers returned 0, produced exact sizes, and their stderr files are empty.

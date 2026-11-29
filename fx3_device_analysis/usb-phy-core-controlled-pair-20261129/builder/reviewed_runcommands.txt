@@ -1,0 +1,16 @@
+# Controlled USB PHY core experiment — reviewed commands, NOT executed by this worker.
+# No prepare/boot was run. Each arm requires separate root authorization; Arm B is contingent on root review of Arm A results. Never run both arms automatically in sequence.
+
+# Syntax-only check performed offline: python3 -m py_compile /home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-controlled-pair-20261129/builder/reviewed_run.py
+# Optional help-only invocation permitted, not performed here:
+python3 /home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-controlled-pair-20261129/builder/reviewed_run.py --help
+
+# Future Arm A only, only after root review and separate device authorization:
+python3 /home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-controlled-pair-20261129/builder/reviewed_run.py arm-a-unpatched --boot
+# Arm A pinned image SHA256: 4e5087874fe18b8e731f15222276832ee75f565fa2eb669a4b32dbd111dcd572
+# Arm A expectation is only a prediction: SDP registration may still fail -22 while the rest of the baseline behavior is compared.
+
+# Future Arm B only after Arm A results are reviewed and a new authorization is issued:
+python3 /home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-controlled-pair-20261129/builder/reviewed_run.py arm-b-patched --boot
+# Arm B pinned image SHA256: 6cc524666d854359427c93290a09586338dfa5f3afbd2ab66a19f0e242cad2cb
+# Arm B expectation is only a prediction: no charger-cables log and continued actual SSPHY bind.

@@ -1,0 +1,74 @@
+# v2 SMC availability/direct-call encoding correction
+
+Scope: evidence-only correction.  The C code does not hard-code these values;
+they are derived from ARM_SMCCC_CALL_VAL(), SCM_SMC_FNID(), and the argument
+placement in qcom_scm-smc.c.  Do not confuse the function number encoded in
+a0 with desc.args[0], which qcom_scm-smc.c places in register a2.
+
+## Macro/source facts
+
+ARM_SMCCC_CALL_VAL(type, calling_convention, owner, func_num):
+  type bit31; SMC64 bit30 for ARM64; owner SIP=2 at bits 24..29;
+  func_num low 16 bits.
+
+SCM_SMC_FNID(svc,cmd) = ((svc & 0xff) << 8) | (cmd & 0xff).
+
+qcom_scm-smc.c fills:
+  a0 = ARM_SMCCC_CALL_VAL(..., SCM_SMC_FNID(desc->svc, desc->cmd))
+  a1 = desc->arginfo
+  a2 = desc->args[0]
+  a3 = desc->args[1]
+  a4 = desc->args[2]
+  a5 = desc->args[3]
+
+## 1. Atomic convention query
+
+__get_convention() queries whether INFO/IS_CALL_AVAIL itself is available:
+  desc.svc = INFO (0x06), desc.cmd = IS_CALL_AVAIL (0x01)
+  fnid = 0x0601
+  call type = FAST/atomic
+
+Therefore the actual a0 values are:
+  ARM64: FAST bit31 + SMC64 bit30 + SIP(2<<24) + 0x0601 = 0xc2000601
+  ARM32: FAST bit31 + SIP(2<<24) + 0x0601 = 0x82000601
+
+This is the convention probe, not the later normal availability query for
+BOOT/SET_DLOAD_MODE.
+
+## 2. Normal availability query for BOOT/SET_DLOAD_MODE
+
+__qcom_scm_is_call_available() always issues an INFO/IS_CALL_AVAIL call:
+  desc.svc = INFO (0x06), desc.cmd = IS_CALL_AVAIL (0x01)
+so the a0 function number is still 0x0601.
+
+For the queried target BOOT/SET_DLOAD_MODE:
+  target svc=BOOT(0x01), cmd=SET_DLOAD_MODE(0x10)
+  target fnid = 0x0110
+  target owner+fnid value = SIP(2<<24) | 0x0110 = 0x02000110
+
+That 0x02000110 is assigned to desc.args[0].  qcom_scm-smc.c copies
+desc.args[0] to register a2.  It is not a0.
+
+Actual a0 for the NORMAL availability query is:
+  ARM64: STD type 0 + SMC64 bit30 + SIP(2<<24) + 0x0601 = 0x42000601
+  ARM32: STD type 0 + SIP(2<<24) + 0x0601 = 0x02000601
+
+Thus v1's statements that the normal dload availability query had
+a0=0x42000110 (ARM64) or a0=0x02000110 (ARM32) were wrong.  Those values
+confuse the target operand in a2 with the actual function identifier in a0.
+
+## 3. Direct BOOT/SET_DLOAD_MODE call
+
+Only a direct BOOT/SET_DLOAD_MODE SCM call uses fnid 0x0110 in a0:
+  ARM64 NORMAL:  SMC64 bit30 + SIP(2<<24) + 0x0110 = 0x42000110
+  ARM64 atomic:  FAST bit31 + SMC64 bit30 + SIP + 0x0110 = 0xc2000110
+  ARM32 NORMAL:  SIP(2<<24) + 0x0110 = 0x02000110
+  ARM32 atomic:  FAST bit31 + SIP + 0x0110 = 0x82000110
+
+## 4. Other corrected examples
+
+Atomic SDI disable uses svc/cmd fnid 0x0109:
+  ARM64 a0 = 0xc2000109; ARM32 a0 = 0x82000109.
+Atomic SPMI PMIC arbiter halt uses fnid 0x0901:
+  ARM64 a0 = 0xc2000901; ARM32 a0 = 0x82000901.
+Legacy dload id 0x410 is SCM_LEGACY_FNID(1,0x10), not an SMCCC a0 value.

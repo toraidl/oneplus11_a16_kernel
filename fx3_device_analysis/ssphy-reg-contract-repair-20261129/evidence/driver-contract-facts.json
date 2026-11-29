@@ -1,0 +1,29 @@
+{
+  "consumer_lines": {
+    "autonomous": "210-237",
+    "clamp_enable": "191-207",
+    "configure_phy_regs": "365-380",
+    "init": "503-580",
+    "lfps_clear": "181-188",
+    "powerup": "472-500",
+    "probe_init_shape": "1049-1079",
+    "probe_reg_count": "980-1000",
+    "typec_and_reset_override": "393-469"
+  },
+  "driver": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+  "facts": {
+    "configure_phy_regs": "writes every init_seq_len pair; no sentinel termination check",
+    "enum_qmp_phy_rev_reg_slots_0_to_13": 14,
+    "mmio_window": "target reg property is 0x88e8000 length 0x3000; no expansion made",
+    "optional_index13": "USB3_DP_COM_TYPEC_STATUS consumer is guarded by if(phy_reg[index]) and zero means no access",
+    "optional_index6": "0xffff at USB3_PHY_PCS_MISC_TYPEC_CTRL is unreachable for this target because compatible qcom,usb-ssphy-qmp-dp-combo selects USB3_AND_DP and the sole consumer is the USB3_OR_DP branch",
+    "override_shape": "qcom,qmp-phy-override-seq is concatenated after init-seq when present; absent size1 defaults to zero",
+    "phy_reg_allocation": "devm_kzalloc(PHY_REG_SIZE), so a 13-entry table leaves optional index13 USB3_DP_COM_TYPEC_STATUS zero",
+    "phy_reg_size_bytes": 56,
+    "probe_rejects": "reg_offset_cnt > USB3_PHY_REG_MAX, lines 980-988; actual 15-entry target table therefore returns -EINVAL/-22 before MMIO use",
+    "struct_qmp_reg_val": "two u32 fields: offset,value; sizeof=8; no delay member in 5.15",
+    "usb3_phy_reg_max": 14
+  },
+  "module_binary_sha256": "a7c0f5db289182e1af1a77619aafe0b9708571c52b240029497bdddd597ded0d",
+  "result": "PASS"
+}

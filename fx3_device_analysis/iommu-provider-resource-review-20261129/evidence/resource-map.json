@@ -1,0 +1,691 @@
+{
+  "schema": "iommu-provider-resource-map-v1",
+  "input_effective_dtb": "/home/bruce/kernel_build/fx3_device_analysis/iommu-provider-preparation-20261129/out/iommu-provider-effective.dtb",
+  "input_effective_dtb_sha256": "87ebb90b57eb5d46a0a2a36fb71c17c09de2149970e08415e58ad75deae41b22",
+  "nodes": [
+    {
+      "node": "/soc/apps-smmu@15000000",
+      "label": "apps_smmu",
+      "phandle": "0x47",
+      "sid": null,
+      "width": null,
+      "resources": []
+    },
+    {
+      "node": "/soc/apps-smmu@15000000/anoc_1_tbu@15185000",
+      "label": "anoc_1_tbu",
+      "phandle": "0x3ea",
+      "sid": "0x0000+0x400",
+      "width": 36,
+      "resources": []
+    },
+    {
+      "node": "/soc/apps-smmu@15000000/anoc_2_tbu@15189000",
+      "label": "anoc_2_tbu",
+      "phandle": "0x3eb",
+      "sid": "0x0400+0x400",
+      "width": 36,
+      "resources": []
+    },
+    {
+      "node": "/soc/apps-smmu@15000000/mnoc_hf_0_tbu@1518d000",
+      "label": "mnoc_hf_0_tbu",
+      "phandle": "0x3ec",
+      "sid": "0x0800+0x400",
+      "width": 32,
+      "resources": [
+        {
+          "kind": "regulator",
+          "consumer_name": "vdd",
+          "supply_property": "vdd-supply",
+          "target_phandle": "0x17c",
+          "target_node": "/soc/qcom,gdsc@17d050",
+          "target_name": "hlos1_vote_mmnoc_mmu_tbu_hf0_gdsc",
+          "specifier": null
+        }
+      ]
+    },
+    {
+      "node": "/soc/apps-smmu@15000000/mnoc_hf_1_tbu@15191000",
+      "label": "mnoc_hf_1_tbu",
+      "phandle": "0x3ed",
+      "sid": "0x0c00+0x400",
+      "width": 32,
+      "resources": [
+        {
+          "kind": "regulator",
+          "consumer_name": "vdd",
+          "supply_property": "vdd-supply",
+          "target_phandle": "0x17d",
+          "target_node": "/soc/qcom,gdsc@17d058",
+          "target_name": "hlos1_vote_mmnoc_mmu_tbu_hf1_gdsc",
+          "specifier": null
+        }
+      ]
+    },
+    {
+      "node": "/soc/apps-smmu@15000000/compute_dsp_1_tbu@15195000",
+      "label": "compute_dsp_1_tbu",
+      "phandle": "0x3ee",
+      "sid": "0x1000+0x400",
+      "width": 32,
+      "resources": []
+    },
+    {
+      "node": "/soc/apps-smmu@15000000/compute_dsp_0_tbu@15199000",
+      "label": "compute_dsp_0_tbu",
+      "phandle": "0x3ef",
+      "sid": "0x1400+0x400",
+      "width": 32,
+      "resources": []
+    },
+    {
+      "node": "/soc/apps-smmu@15000000/adsp_tbu@1519d000",
+      "label": "adsp_tbu",
+      "phandle": "0x3f0",
+      "sid": "0x1800+0x400",
+      "width": 32,
+      "resources": []
+    },
+    {
+      "node": "/soc/apps-smmu@15000000/anoc_1_pcie_tbu@151a1000",
+      "label": "anoc_1_pcie_tbu",
+      "phandle": "0x3f1",
+      "sid": "0x1c00+0x400",
+      "width": 36,
+      "resources": [
+        {
+          "kind": "clock",
+          "consumer_name": "gcc_aggre_noc_pcie_tbu_clk",
+          "supply_property": "clocks",
+          "target_phandle": "0x16",
+          "target_node": "/soc/qcom,gcc@100000",
+          "target_name": "qcom,gcc-sm8250",
+          "specifier": 3,
+          "expected_515_specifier": 4,
+          "actual_419_specifier": 3
+        }
+      ]
+    },
+    {
+      "node": "/soc/apps-smmu@15000000/mnoc_sf_0_tbu@151a5000",
+      "label": "mnoc_sf_0_tbu",
+      "phandle": "0x3f2",
+      "sid": "0x2000+0x400",
+      "width": 32,
+      "resources": [
+        {
+          "kind": "regulator",
+          "consumer_name": "vdd",
+          "supply_property": "vdd-supply",
+          "target_phandle": "0x17e",
+          "target_node": "/soc/qcom,gdsc@17d054",
+          "target_name": "hlos1_vote_mmnoc_mmu_tbu_sf0_gdsc",
+          "specifier": null
+        }
+      ]
+    },
+    {
+      "node": "/soc/apps-smmu@15000000/mnoc_sf_1_tbu@151a9000",
+      "label": "mnoc_sf_1_tbu",
+      "phandle": "0x3f3",
+      "sid": "0x2400+0x400",
+      "width": 32,
+      "resources": [
+        {
+          "kind": "regulator",
+          "consumer_name": "vdd",
+          "supply_property": "vdd-supply",
+          "target_phandle": "0x17f",
+          "target_node": "/soc/qcom,gdsc@17d06c",
+          "target_name": "hlos1_vote_mmnoc_mmu_tbu_sf1_gdsc",
+          "specifier": null
+        }
+      ]
+    }
+  ],
+  "resource_rows": [
+    {
+      "effective_node": "/soc/apps-smmu@15000000",
+      "node_phandle": "0x47",
+      "stream_id_range": null,
+      "iova_width": null,
+      "resource_kind": "clock",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "apps-SMMU: power_on() after resource acquisition; zero resources means no clock/regulator/reset operation before MMIO",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000",
+      "node_phandle": "0x47",
+      "stream_id_range": null,
+      "iova_width": null,
+      "resource_kind": "regulator",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "apps-SMMU: power_on() after resource acquisition; zero resources means no clock/regulator/reset operation before MMIO",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000",
+      "node_phandle": "0x47",
+      "stream_id_range": null,
+      "iova_width": null,
+      "resource_kind": "power-domain",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "apps-SMMU: power_on() after resource acquisition; zero resources means no clock/regulator/reset operation before MMIO",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000",
+      "node_phandle": "0x47",
+      "stream_id_range": null,
+      "iova_width": null,
+      "resource_kind": "reset",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "apps-SMMU: power_on() after resource acquisition; zero resources means no clock/regulator/reset operation before MMIO",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/anoc_1_tbu@15185000",
+      "node_phandle": "0x3ea",
+      "stream_id_range": "0x0000+0x400",
+      "iova_width": 36,
+      "resource_kind": "clock",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/anoc_1_tbu@15185000",
+      "node_phandle": "0x3ea",
+      "stream_id_range": "0x0000+0x400",
+      "iova_width": 36,
+      "resource_kind": "regulator",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/anoc_1_tbu@15185000",
+      "node_phandle": "0x3ea",
+      "stream_id_range": "0x0000+0x400",
+      "iova_width": 36,
+      "resource_kind": "power-domain",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/anoc_1_tbu@15185000",
+      "node_phandle": "0x3ea",
+      "stream_id_range": "0x0000+0x400",
+      "iova_width": 36,
+      "resource_kind": "reset",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/anoc_2_tbu@15189000",
+      "node_phandle": "0x3eb",
+      "stream_id_range": "0x0400+0x400",
+      "iova_width": 36,
+      "resource_kind": "clock",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/anoc_2_tbu@15189000",
+      "node_phandle": "0x3eb",
+      "stream_id_range": "0x0400+0x400",
+      "iova_width": 36,
+      "resource_kind": "regulator",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/anoc_2_tbu@15189000",
+      "node_phandle": "0x3eb",
+      "stream_id_range": "0x0400+0x400",
+      "iova_width": 36,
+      "resource_kind": "power-domain",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/anoc_2_tbu@15189000",
+      "node_phandle": "0x3eb",
+      "stream_id_range": "0x0400+0x400",
+      "iova_width": 36,
+      "resource_kind": "reset",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_hf_0_tbu@1518d000",
+      "node_phandle": "0x3ec",
+      "stream_id_range": "0x0800+0x400",
+      "iova_width": 32,
+      "resource_kind": "clock",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_hf_0_tbu@1518d000",
+      "node_phandle": "0x3ec",
+      "stream_id_range": "0x0800+0x400",
+      "iova_width": 32,
+      "resource_kind": "regulator",
+      "status": "static confirmed: declared and supplier node exists",
+      "classification": "conditional hardgate if supplier not bound; supplier exists in 32-module baseline",
+      "kind": "regulator",
+      "consumer_name": "vdd",
+      "supply_property": "vdd-supply",
+      "target_phandle": "0x17c",
+      "target_node": "/soc/qcom,gdsc@17d050",
+      "target_name": "hlos1_vote_mmnoc_mmu_tbu_hf0_gdsc",
+      "specifier": null,
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_hf_0_tbu@1518d000",
+      "node_phandle": "0x3ec",
+      "stream_id_range": "0x0800+0x400",
+      "iova_width": 32,
+      "resource_kind": "power-domain",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_hf_0_tbu@1518d000",
+      "node_phandle": "0x3ec",
+      "stream_id_range": "0x0800+0x400",
+      "iova_width": 32,
+      "resource_kind": "reset",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_hf_1_tbu@15191000",
+      "node_phandle": "0x3ed",
+      "stream_id_range": "0x0c00+0x400",
+      "iova_width": 32,
+      "resource_kind": "clock",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_hf_1_tbu@15191000",
+      "node_phandle": "0x3ed",
+      "stream_id_range": "0x0c00+0x400",
+      "iova_width": 32,
+      "resource_kind": "regulator",
+      "status": "static confirmed: declared and supplier node exists",
+      "classification": "conditional hardgate if supplier not bound; supplier exists in 32-module baseline",
+      "kind": "regulator",
+      "consumer_name": "vdd",
+      "supply_property": "vdd-supply",
+      "target_phandle": "0x17d",
+      "target_node": "/soc/qcom,gdsc@17d058",
+      "target_name": "hlos1_vote_mmnoc_mmu_tbu_hf1_gdsc",
+      "specifier": null,
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_hf_1_tbu@15191000",
+      "node_phandle": "0x3ed",
+      "stream_id_range": "0x0c00+0x400",
+      "iova_width": 32,
+      "resource_kind": "power-domain",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_hf_1_tbu@15191000",
+      "node_phandle": "0x3ed",
+      "stream_id_range": "0x0c00+0x400",
+      "iova_width": 32,
+      "resource_kind": "reset",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/compute_dsp_1_tbu@15195000",
+      "node_phandle": "0x3ee",
+      "stream_id_range": "0x1000+0x400",
+      "iova_width": 32,
+      "resource_kind": "clock",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/compute_dsp_1_tbu@15195000",
+      "node_phandle": "0x3ee",
+      "stream_id_range": "0x1000+0x400",
+      "iova_width": 32,
+      "resource_kind": "regulator",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/compute_dsp_1_tbu@15195000",
+      "node_phandle": "0x3ee",
+      "stream_id_range": "0x1000+0x400",
+      "iova_width": 32,
+      "resource_kind": "power-domain",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/compute_dsp_1_tbu@15195000",
+      "node_phandle": "0x3ee",
+      "stream_id_range": "0x1000+0x400",
+      "iova_width": 32,
+      "resource_kind": "reset",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/compute_dsp_0_tbu@15199000",
+      "node_phandle": "0x3ef",
+      "stream_id_range": "0x1400+0x400",
+      "iova_width": 32,
+      "resource_kind": "clock",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/compute_dsp_0_tbu@15199000",
+      "node_phandle": "0x3ef",
+      "stream_id_range": "0x1400+0x400",
+      "iova_width": 32,
+      "resource_kind": "regulator",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/compute_dsp_0_tbu@15199000",
+      "node_phandle": "0x3ef",
+      "stream_id_range": "0x1400+0x400",
+      "iova_width": 32,
+      "resource_kind": "power-domain",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/compute_dsp_0_tbu@15199000",
+      "node_phandle": "0x3ef",
+      "stream_id_range": "0x1400+0x400",
+      "iova_width": 32,
+      "resource_kind": "reset",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/adsp_tbu@1519d000",
+      "node_phandle": "0x3f0",
+      "stream_id_range": "0x1800+0x400",
+      "iova_width": 32,
+      "resource_kind": "clock",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/adsp_tbu@1519d000",
+      "node_phandle": "0x3f0",
+      "stream_id_range": "0x1800+0x400",
+      "iova_width": 32,
+      "resource_kind": "regulator",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/adsp_tbu@1519d000",
+      "node_phandle": "0x3f0",
+      "stream_id_range": "0x1800+0x400",
+      "iova_width": 32,
+      "resource_kind": "power-domain",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/adsp_tbu@1519d000",
+      "node_phandle": "0x3f0",
+      "stream_id_range": "0x1800+0x400",
+      "iova_width": 32,
+      "resource_kind": "reset",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/anoc_1_pcie_tbu@151a1000",
+      "node_phandle": "0x3f1",
+      "stream_id_range": "0x1c00+0x400",
+      "iova_width": 36,
+      "resource_kind": "clock",
+      "status": "static confirmed: declared and supplier node exists; PCIe clock numeric contract is wrong",
+      "classification": "real contract defect",
+      "kind": "clock",
+      "consumer_name": "gcc_aggre_noc_pcie_tbu_clk",
+      "supply_property": "clocks",
+      "target_phandle": "0x16",
+      "target_node": "/soc/qcom,gcc@100000",
+      "target_name": "qcom,gcc-sm8250",
+      "specifier": 3,
+      "expected_515_specifier": 4,
+      "actual_419_specifier": 3,
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/anoc_1_pcie_tbu@151a1000",
+      "node_phandle": "0x3f1",
+      "stream_id_range": "0x1c00+0x400",
+      "iova_width": 36,
+      "resource_kind": "regulator",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/anoc_1_pcie_tbu@151a1000",
+      "node_phandle": "0x3f1",
+      "stream_id_range": "0x1c00+0x400",
+      "iova_width": 36,
+      "resource_kind": "power-domain",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/anoc_1_pcie_tbu@151a1000",
+      "node_phandle": "0x3f1",
+      "stream_id_range": "0x1c00+0x400",
+      "iova_width": 36,
+      "resource_kind": "reset",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_sf_0_tbu@151a5000",
+      "node_phandle": "0x3f2",
+      "stream_id_range": "0x2000+0x400",
+      "iova_width": 32,
+      "resource_kind": "clock",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_sf_0_tbu@151a5000",
+      "node_phandle": "0x3f2",
+      "stream_id_range": "0x2000+0x400",
+      "iova_width": 32,
+      "resource_kind": "regulator",
+      "status": "static confirmed: declared and supplier node exists",
+      "classification": "conditional hardgate if supplier not bound; supplier exists in 32-module baseline",
+      "kind": "regulator",
+      "consumer_name": "vdd",
+      "supply_property": "vdd-supply",
+      "target_phandle": "0x17e",
+      "target_node": "/soc/qcom,gdsc@17d054",
+      "target_name": "hlos1_vote_mmnoc_mmu_tbu_sf0_gdsc",
+      "specifier": null,
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_sf_0_tbu@151a5000",
+      "node_phandle": "0x3f2",
+      "stream_id_range": "0x2000+0x400",
+      "iova_width": 32,
+      "resource_kind": "power-domain",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_sf_0_tbu@151a5000",
+      "node_phandle": "0x3f2",
+      "stream_id_range": "0x2000+0x400",
+      "iova_width": 32,
+      "resource_kind": "reset",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_sf_1_tbu@151a9000",
+      "node_phandle": "0x3f3",
+      "stream_id_range": "0x2400+0x400",
+      "iova_width": 32,
+      "resource_kind": "clock",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_sf_1_tbu@151a9000",
+      "node_phandle": "0x3f3",
+      "stream_id_range": "0x2400+0x400",
+      "iova_width": 32,
+      "resource_kind": "regulator",
+      "status": "static confirmed: declared and supplier node exists",
+      "classification": "conditional hardgate if supplier not bound; supplier exists in 32-module baseline",
+      "kind": "regulator",
+      "consumer_name": "vdd",
+      "supply_property": "vdd-supply",
+      "target_phandle": "0x17f",
+      "target_node": "/soc/qcom,gdsc@17d06c",
+      "target_name": "hlos1_vote_mmnoc_mmu_tbu_sf1_gdsc",
+      "specifier": null,
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_sf_1_tbu@151a9000",
+      "node_phandle": "0x3f3",
+      "stream_id_range": "0x2400+0x400",
+      "iova_width": 32,
+      "resource_kind": "power-domain",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    },
+    {
+      "effective_node": "/soc/apps-smmu@15000000/mnoc_sf_1_tbu@151a9000",
+      "node_phandle": "0x3f3",
+      "stream_id_range": "0x2400+0x400",
+      "iova_width": 32,
+      "resource_kind": "reset",
+      "status": "static confirmed: property absent; SMMU/TBU driver treats absent clock/regulator list as zero and has no reset-framework/power-domain consumer",
+      "classification": "optional missing at Linux resource-contract level; physical handoff power unknown",
+      "first_probe_use": "TBU probe: acquire declared resources only; clock rate query/possible rate set, regulator bulk_get only; no clk enable, regulator enable, reset, or power-domain operation in first TBU probe",
+      "evidence": "effective DTS lines 12136-12308; arm-smmu-qcom-pm.c:129-174,208-335; arm-smmu-qcom.c:1612-1661; arm-smmu.c:3864-4015"
+    }
+  ],
+  "provider_modules": {
+    "gcc-sm8250.ko": {
+      "sha256": "fd5e24de433c4b9b22098928c626fdf08751696d9ad27d5311277aa23e9603b2",
+      "in_32_module_baseline": true,
+      "actual_elf_clock_table": "index 4 -> gcc_aggre_noc_pcie_tbu_clk; index 3 -> gpll9"
+    },
+    "gdsc-regulator.ko": {
+      "sha256": "ac214c13c1710c7735a93f14b36b7ca6b096f7f6aceed19fb44cc37a490076de",
+      "in_32_module_baseline": true,
+      "driver_compatible": "qcom,gdsc"
+    },
+    "arm_smmu.ko": {
+      "sha256": "a61f1a041151ad05dffff6bc6c98c4826de280d60b19a6f7973ba2ce43113b32"
+    },
+    "qcom_iommu_util.ko": {
+      "sha256": "8238c1a78cfd24cc6c74748b44e730cfc89d22c36722275f5c51cea9193dc37c"
+    },
+    "iommu-logger.ko": {
+      "sha256": "f42d653dbb713f5952b47269ea1928a6d41d34f6c13c7ee9de5b468ef426dd98"
+    }
+  }
+}

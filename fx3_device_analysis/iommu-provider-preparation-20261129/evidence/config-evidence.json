@@ -1,0 +1,51 @@
+{
+  "exact_image_config_sha256": "2fd02f997518680e6bb585bb2f04d22d438e38e14a8dda4abfac7b2225d01a1a",
+  "exact_image_relevant_config": {
+    "CMA": "CONFIG_CMA=y",
+    "CMA_SIZE_MBYTES": "CONFIG_CMA_SIZE_MBYTES=16",
+    "CMA_AREAS": "CONFIG_CMA_AREAS=32",
+    "DMA_CMA": "CONFIG_DMA_CMA=y",
+    "DMA_COHERENT_POOL": "CONFIG_DMA_COHERENT_POOL=y",
+    "DMA_REMAP": "CONFIG_DMA_REMAP=y",
+    "DMA_OPS_BYPASS": "absent",
+    "OF_IOMMU": "CONFIG_OF_IOMMU=y",
+    "IOMMU_DMA": "CONFIG_IOMMU_DMA=y",
+    "IOMMU_IO_PGTABLE": "CONFIG_IOMMU_IO_PGTABLE=y",
+    "IOMMU_IO_PGTABLE_LPAE": "CONFIG_IOMMU_IO_PGTABLE_LPAE=y",
+    "IOMMU_IO_PGTABLE_ARMV7S": "CONFIG_IOMMU_IO_PGTABLE_ARMV7S=y",
+    "ARM_SMMU": "# CONFIG_ARM_SMMU is not set",
+    "MSM_TZ_SMMU": "absent",
+    "DYNAMIC_DEBUG": "# CONFIG_DYNAMIC_DEBUG is not set"
+  },
+  "vendor_msm_kernel_relevant_config": {
+    "CMA": "CONFIG_CMA=y",
+    "CMA_SIZE_MBYTES": "CONFIG_CMA_SIZE_MBYTES=16",
+    "CMA_AREAS": "CONFIG_CMA_AREAS=32",
+    "DMA_CMA": "CONFIG_DMA_CMA=y",
+    "DMA_COHERENT_POOL": "CONFIG_DMA_COHERENT_POOL=y",
+    "DMA_REMAP": "CONFIG_DMA_REMAP=y",
+    "DMA_OPS_BYPASS": "absent",
+    "OF_IOMMU": "CONFIG_OF_IOMMU=y",
+    "IOMMU_DMA": "CONFIG_IOMMU_DMA=y",
+    "IOMMU_IO_PGTABLE": "CONFIG_IOMMU_IO_PGTABLE=y",
+    "IOMMU_IO_PGTABLE_LPAE": "CONFIG_IOMMU_IO_PGTABLE_LPAE=y",
+    "IOMMU_IO_PGTABLE_ARMV7S": "CONFIG_IOMMU_IO_PGTABLE_ARMV7S=y",
+    "ARM_SMMU": "CONFIG_ARM_SMMU=m",
+    "MSM_TZ_SMMU": "absent",
+    "DYNAMIC_DEBUG": "# CONFIG_DYNAMIC_DEBUG is not set"
+  },
+  "msm_tz_smmu_evidence": {
+    "header_inline_stub_return0_present": true,
+    "io_pgtable_msm_secure_object_present_in_qcom_iommu_util_build": false,
+    "qcom_iommu_util_mod_objects": [
+      "drivers/iommu/qcom-iommu-util.o",
+      "drivers/iommu/qcom-dma-iommu-generic.o",
+      "drivers/iommu/io-pgtable-fast.o",
+      "drivers/iommu/dma-mapping-fast.o",
+      "drivers/iommu/qcom-io-pgtable-arm.o",
+      "drivers/iommu/qcom-io-pgtable-alloc.o"
+    ],
+    "interpretation": "with CONFIG_MSM_TZ_SMMU unset, register_iommu_sec_ptbl is an inline zero-return stub; no SCM secure-pagetable obstacle exists on this build path"
+  },
+  "cma_interpretation": "exact Image has CONFIG_CMA=y, CONFIG_DMA_CMA=y, CONFIG_CMA_SIZE_MBYTES=16, CONFIG_DMA_COHERENT_POOL=y and CONFIG_DMA_REMAP=y; DT linux,cma is 32MiB shared-dma-pool linux,cma-default. dma_dev omits dma-coherent; of_dma_is_coherent walks dma parents and would otherwise inherit it."
+}

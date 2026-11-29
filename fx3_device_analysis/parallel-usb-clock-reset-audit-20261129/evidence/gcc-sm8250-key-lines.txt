@@ -1,0 +1,68 @@
+# gcc-sm8250.c clock object definitions, table entries and reset map
+# source: oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/gcc-sm8250.c
+
+## object definitions
+83:static struct clk_alpha_pll_postdiv gpll0_out_even = {
+100:static struct clk_alpha_pll gpll4 = {
+329:static struct clk_regmap_mux gcc_usb3_prim_phy_pipe_clk_src = {
+344:static struct clk_regmap_mux gcc_usb3_sec_phy_pipe_clk_src = {
+1573:static struct clk_rcg2 gcc_usb30_sec_mock_utmi_clk_src = {
+3760:static struct clk_branch gcc_usb30_prim_master_clk = {
+3778:static struct clk_branch gcc_usb30_prim_mock_utmi_clk = {
+3796:static struct clk_branch gcc_usb30_prim_sleep_clk = {
+3845:static struct clk_branch gcc_usb30_sec_sleep_clk = {
+3858:static struct clk_branch gcc_usb3_prim_phy_aux_clk = {
+3876:static struct clk_branch gcc_usb3_prim_phy_com_aux_clk = {
+3894:static struct clk_branch gcc_usb3_prim_phy_pipe_clk = {
+3912:static struct clk_branch gcc_usb3_sec_clkref_en = {
+3925:static struct clk_branch gcc_usb3_sec_phy_aux_clk = {
+3943:static struct clk_branch gcc_usb3_sec_phy_com_aux_clk = {
+3961:static struct clk_branch gcc_usb3_sec_phy_pipe_clk = {
+3979:static struct clk_branch gcc_video_axi0_clk = {
+3992:static struct clk_branch gcc_video_axi1_clk = {
+
+## registration table entries (a missing id is a NULL/unregistered slot)
+4100:	[GCC_AGGRE_UFS_CARD_AXI_HW_CTL_CLK] = &gcc_aggre_ufs_card_axi_hw_ctl_clk.clkr,
+4103:	[GCC_AGGRE_USB3_PRIM_AXI_CLK] = &gcc_aggre_usb3_prim_axi_clk.clkr,
+4104:	[GCC_AGGRE_USB3_SEC_AXI_CLK] = &gcc_aggre_usb3_sec_axi_clk.clkr,
+4108:	[GCC_CFG_NOC_USB3_PRIM_AXI_CLK] = &gcc_cfg_noc_usb3_prim_axi_clk.clkr,
+4109:	[GCC_CFG_NOC_USB3_SEC_AXI_CLK] = &gcc_cfg_noc_usb3_sec_axi_clk.clkr,
+4130:	[GCC_NPU_BWMON_CFG_AHB_CLK] = &gcc_npu_bwmon_cfg_ahb_clk.clkr,
+4242:	[GCC_UFS_CARD_AXI_HW_CTL_CLK] = &gcc_ufs_card_axi_hw_ctl_clk.clkr,
+4245:	[GCC_UFS_CARD_ICE_CORE_HW_CTL_CLK] = &gcc_ufs_card_ice_core_hw_ctl_clk.clkr,
+4248:	[GCC_UFS_CARD_PHY_AUX_HW_CTL_CLK] = &gcc_ufs_card_phy_aux_hw_ctl_clk.clkr,
+4271:	[GCC_USB30_PRIM_MASTER_CLK] = &gcc_usb30_prim_master_clk.clkr,
+4273:	[GCC_USB30_PRIM_MOCK_UTMI_CLK] = &gcc_usb30_prim_mock_utmi_clk.clkr,
+4276:	[GCC_USB30_PRIM_SLEEP_CLK] = &gcc_usb30_prim_sleep_clk.clkr,
+4280:	[GCC_USB30_SEC_MOCK_UTMI_CLK_SRC] = &gcc_usb30_sec_mock_utmi_clk_src.clkr,
+4282:	[GCC_USB30_SEC_SLEEP_CLK] = &gcc_usb30_sec_sleep_clk.clkr,
+4283:	[GCC_USB3_PRIM_PHY_AUX_CLK] = &gcc_usb3_prim_phy_aux_clk.clkr,
+4285:	[GCC_USB3_PRIM_PHY_COM_AUX_CLK] = &gcc_usb3_prim_phy_com_aux_clk.clkr,
+4286:	[GCC_USB3_PRIM_PHY_PIPE_CLK] = &gcc_usb3_prim_phy_pipe_clk.clkr,
+4287:	[GCC_USB3_PRIM_PHY_PIPE_CLK_SRC] = &gcc_usb3_prim_phy_pipe_clk_src.clkr,
+4288:	[GCC_USB3_SEC_CLKREF_EN] = &gcc_usb3_sec_clkref_en.clkr,
+4292:	[GCC_USB3_SEC_PHY_PIPE_CLK] = &gcc_usb3_sec_phy_pipe_clk.clkr,
+4294:	[GCC_VIDEO_AXI0_CLK] = &gcc_video_axi0_clk.clkr,
+4295:	[GCC_VIDEO_AXI1_CLK] = &gcc_video_axi1_clk.clkr,
+4296:	[GPLL0] = &gpll0.clkr,
+4297:	[GPLL0_OUT_EVEN] = &gpll0_out_even.clkr,
+
+## ids defined in the binding but NOT registered in this module
+GCC_VIDEO_AHB_CLK ABSENT
+GCC_VIDEO_XO_CLK ABSENT
+GCC_NPU_CFG_AHB_CLK ABSENT
+
+## reset map (gcc_sm8250_resets[])
+4348:	[GCC_QUSB2PHY_PRIM_BCR] = { 0x12000 },
+4355:	[GCC_USB30_PRIM_BCR] = { 0xf000 },
+4357:	[GCC_USB3_DP_PHY_PRIM_BCR] = { 0x50008 },
+4359:	[GCC_USB3_PHY_PRIM_BCR] = { 0x50000 },
+4360:	[GCC_USB3_PHY_SEC_BCR] = { 0x5000c },
+4362:	[GCC_USB3PHY_PHY_SEC_BCR] = { 0x50010 },
+4363:	[GCC_USB_PHY_CFG_AHB2PHY_BCR] = { 0x6a000 },
+
+## packaged module provenance
+# sha256 (CPIO) == sha256 (build output): fd5e24de433c4b9b22098928c626fdf08751696d9ad27d5311277aa23e9603b2
+# build .cmd source: /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/gcc-sm8250.c
+# vermagic: 5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64
+# .gcc-sm8250.o.cmd sha256: 42b11c1ce916235292ccb08bacbc58e755296859bda8294fa024da2a7536f9fd

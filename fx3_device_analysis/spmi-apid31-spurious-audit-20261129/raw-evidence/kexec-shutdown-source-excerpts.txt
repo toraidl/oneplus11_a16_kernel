@@ -1,0 +1,33 @@
+## kexec/reboot shutdown source excerpts
+### common/kernel/reboot.c lines 77-83
+    77	void kernel_restart_prepare(char *cmd)
+    78	{
+    79		blocking_notifier_call_chain(&reboot_notifier_list, SYS_RESTART, cmd);
+    80		system_state = SYSTEM_RESTART;
+    81		usermodehelper_disable();
+    82		device_shutdown();
+    83	}
+### common/kernel/kexec_core.c lines 1170-1187
+  1170		{
+  1171			kexec_in_progress = true;
+  1172			kernel_restart_prepare("kexec reboot");
+  1173			migrate_to_reboot_cpu();
+  1174	
+  1175			/*
+  1176			 * migrate_to_reboot_cpu() disables CPU hotplug assuming that
+  1177			 * no further code needs to use CPU hotplug (which is true in
+  1178			 * the reboot case). However, the kexec path depends on using
+  1179			 * CPU hotplug again; so re-enable it here.
+  1180			 */
+  1181			cpu_hotplug_enable();
+  1182			pr_notice("Starting new kernel\n");
+  1183			machine_shutdown();
+  1184		}
+  1185	
+  1186		kmsg_dump(KMSG_DUMP_SHUTDOWN);
+  1187		machine_kexec(kexec_image);
+### arm64 machine_shutdown lines 88-91
+    88	void machine_shutdown(void)
+    89	{
+    90		smp_shutdown_nonboot_cpus(reboot_cpu);
+    91	}

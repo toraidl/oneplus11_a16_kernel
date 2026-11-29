@@ -1,0 +1,310 @@
+{
+  "metadata": {
+    "date": "2026-11-29",
+    "analysis_type": "static_source_and_offline_artifact_review_only",
+    "runtime_verification_claimed": false,
+    "device_operations_performed": false,
+    "output_directory": "/home/bruce/kernel_build/fx3_device_analysis/apid31-latch-cleanup-design-20261129"
+  },
+  "accepted_context": {
+    "apid": 31,
+    "sid": 2,
+    "pmic": "pm8150b",
+    "peripheral_base": "0x1100",
+    "peripheral_id": "0x11",
+    "observed_irq_bits": [4, 5],
+    "prior_review": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/spmi-apid31-spurious-audit-20261129-main-review.md",
+      "lines": {
+        "mapping_and_names_claim": "8",
+        "routine_cleanup_evidence": "13-24",
+        "verdict": "26-31"
+      }
+    },
+    "combined_package_risk": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/combined-package-offline-20261129-main-review.md",
+      "lines": "137-145"
+    }
+  },
+  "important_static_dt_discrepancy": {
+    "statement": "Static DT evidence maps irq4 to high-duty-cycle, irq5 to input-current-limiting, and irq6 to concurrent-mode-disable; this differs from the accepted shorthand that irq4 is input-current-limiting and irq5 is concurrent-mode-disable.",
+    "design_mask_for_observed_bits_4_and_5": "0x30",
+    "semantic_mask_if_input_current_limiting_and_concurrent_mode_disable_are_intended": "0x60",
+    "expanded_mask_covering_irq4_irq5_irq6": "0x70",
+    "evidence": [
+      {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/qcom/proprietary/devicetree/qcom/pm8150b.dtsi",
+        "lines": "124-141",
+        "meaning": "vendor DCDC interrupt tuple ordering and names"
+      },
+      {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/iommu-provider-preparation-20261129/draft/iommu-provider-base.dts",
+        "lines": "4283-4287",
+        "meaning": "effective decompiled DCDC interrupt tuple ordering and names"
+      }
+    ]
+  },
+  "spmi_pmic_arb": {
+    "file": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/spmi/spmi-pmic-arb.c",
+    "symbols": {
+      "QPNPINT_REG_RT_STS": {"line": 482, "offset": "0x10"},
+      "QPNPINT_REG_LATCHED_CLR": {"line": 486, "offset": "0x14"},
+      "QPNPINT_REG_EN_SET": {"line": 487, "offset": "0x15"},
+      "QPNPINT_REG_EN_CLR": {"line": 488, "offset": "0x16"},
+      "QPNPINT_REG_LATCHED_STS": {"line": 489, "offset": "0x18"},
+      "cleanup_irq": {
+        "lines": "525-535",
+        "behavior": "logs cleanup_irq apid/sid/per/irq and writes only arbiter irq_clear; it does not clear peripheral LATCHED_CLR"
+      },
+      "periph_interrupt": {
+        "lines": "537-556",
+        "behavior": "reads APID IRQ status, dispatches mapped IRQs, calls cleanup_irq for unmapped bits"
+      },
+      "pmic_arb_chained_irq": {
+        "lines": "558-625",
+        "spurious_branch": "589-594",
+        "spurious_condition": "owner ACC bit produces an APID outside translation-derived min_apid/max_apid",
+        "spurious_message": "spurious spmi irq received for apid=%d",
+        "spurious_branch_cleanup": "none; continue without clearing PIC or peripheral latch"
+      },
+      "qpnpint_irq_ack": {
+        "lines": "627-638",
+        "behavior": "writes arbiter irq_clear and peripheral LATCHED_CLR"
+      },
+      "qpnpint_irq_unmask": {
+        "lines": "648-670",
+        "behavior": "enables APID access and clears latch before enabling peripheral interrupt if necessary"
+      },
+      "qpnpint_irq_domain_activate": {
+        "lines": "745-773",
+        "behavior": "writes EN_CLR then LATCHED_CLR at activation"
+      },
+      "pmic_arb_irqchip": {
+        "lines": "776-785",
+        "important_absence": "no irq_disable callback"
+      },
+      "qpnpint_irq_domain_translate": {
+        "lines": "787-828",
+        "min_max_update_lines": "815-823"
+      },
+      "probe_min_max_initialization": {
+        "lines": "1839-1842",
+        "initial_state": "max_apid=0, min_apid=max_periphs-1"
+      },
+      "driver_without_shutdown": {
+        "lines": "1915-1923",
+        "important_absence": "platform driver has probe/remove but no shutdown callback"
+      },
+      "pmic_arb_acc_enable_v5": {"lines": "1257-1265", "formula": "wr_base + 0x100 + 0x10000 * apid"},
+      "pmic_arb_irq_status_v5": {"lines": "1281-1289", "formula": "wr_base + 0x104 + 0x10000 * apid"},
+      "pmic_arb_irq_clear_v5": {"lines": "1305-1313", "formula": "wr_base + 0x108 + 0x10000 * apid"}
+    },
+    "v5_apid31_derived_offsets": {
+      "acc_enable_offset": "0x1f0100",
+      "irq_status_offset": "0x1f0104",
+      "irq_clear_offset": "0x1f0108",
+      "chnls_physical_base": "0x0c600000",
+      "acc_enable_physical": "0x0c7f0100",
+      "irq_status_physical": "0x0c7f0104",
+      "irq_clear_physical": "0x0c7f0108",
+      "base_evidence": [
+        {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/arch/arm64/boot/dts/qcom/sm8150.dtsi",
+          "lines": "3202-3209"
+        },
+        {
+          "path": "/home/bruce/kernel_build/fx3_device_analysis/iommu-provider-preparation-20261129/draft/iommu-provider-base.dts",
+          "lines": "3517-3521"
+        }
+      ],
+      "version_evidence": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/spmi-apid31-spurious-audit-20261129/raw-evidence/ffs-pmic-irq-kexec-lines.txt",
+        "line": 2,
+        "log_line": "spmi spmi-0: PMIC arbiter version v5 (0x50010000)"
+      }
+    }
+  },
+  "smb5_registration_and_lifecycle": {
+    "files": {
+      "qpnp_smb5": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/qpnp-smb5.c",
+      "smb5_lib": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/smb5-lib.c",
+      "smb5_reg": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/smb5-reg.h",
+      "smb5_lib_h": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/smb5-lib.h"
+    },
+    "dcdc_base": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/smb5-reg.h",
+      "lines": "12-18",
+      "value": "0x1100"
+    },
+    "derived_dcdc_interrupt_registers": {
+      "INT_RT_STS": "0x1110",
+      "INT_LATCHED_CLR": "0x1114",
+      "INT_EN_SET": "0x1115",
+      "INT_EN_CLR": "0x1116",
+      "INT_LATCHED_STS": "0x1118",
+      "observed_bits_mask": "0x30"
+    },
+    "irq_enum": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/smb5-lib.h",
+      "lines": "160-168",
+      "symbols": ["HIGH_DUTY_CYCLE_IRQ", "INPUT_CURRENT_LIMITING_IRQ", "CONCURRENT_MODE_DISABLE_IRQ", "SWITCHER_POWER_OK_IRQ"]
+    },
+    "irq_table": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/qpnp-smb5.c",
+      "lines": "2408-2437",
+      "input_current_limiting": "has smb5_default_irq_handler",
+      "concurrent_mode_disable": "has no handler",
+      "high_duty_cycle": "has smb5_high_duty_cycle_irq_handler and wake=true"
+    },
+    "request_path": {
+      "of_irq_get_byname_lines": "2658-2662",
+      "no_handler_early_return_lines": "2664-2671",
+      "request_threaded_irq_lines": "2682-2695",
+      "request_all_loop_lines": "2699-2715",
+      "initial_disable_votes_lines": "2717-2718",
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/qpnp-smb5.c"
+    },
+    "of_irq_mapping": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/of/irq.c",
+      "of_irq_get_lines": "399-413",
+      "of_irq_get_byname_lines": "426-438",
+      "meaning": "lookup creates an irqdomain mapping even when SMB5 later skips request because handler is NULL"
+    },
+    "request_activation": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/kernel/irq/manage.c",
+      "activation_lines": "1738-1749",
+      "startup_lines": "1776-1779"
+    },
+    "regmap_helpers": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/smb5-lib.c",
+      "lines": "49-80",
+      "meaning": "smblib_read/write/masked_write are regmap wrappers"
+    },
+    "input_current_limiting_votable": {
+      "callback_lines": "1797-1816",
+      "creation_lines": "8225-8234",
+      "pd_active_enable_lines": "4751-4755",
+      "pd_inactive_disable_lines": "4779-4784",
+      "qc_enable_lines": "5830-5836",
+      "reset_disable_lines": "6372-6376",
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/smb5-lib.c"
+    },
+    "shutdown": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/power/supply/qcom/qpnp-smb5.c",
+      "free_interrupts_lines": "2723-2731",
+      "disable_interrupts_lines": "2734-2741",
+      "shutdown_lines": "3234-3253",
+      "does": [
+        "calls smb5_disable_interrupts",
+        "clears MISC_SMB_EN_CMD_REG EN_CP_CMD_BIT",
+        "configures Type-C sink-only/UFP for Type-C connector",
+        "force enables/reruns APSD and exits HVDCP config"
+      ],
+      "does_not": [
+        "write DCDC INT_EN_CLR 0x1116",
+        "write DCDC INT_LATCHED_CLR 0x1114",
+        "read back DCDC INT_LATCHED_STS 0x1118",
+        "clear PMIC arbiter PIC irq status",
+        "handle no-handler concurrent-mode-disable because smb5_irqs[].irq remains unset"
+      ]
+    }
+  },
+  "kexec_shutdown_chain": {
+    "reboot_dispatch": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/kernel/reboot.c",
+      "lines": "385-388"
+    },
+    "kernel_restart_prepare": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/kernel/reboot.c",
+      "lines": "77-83",
+      "includes_device_shutdown": true
+    },
+    "kernel_kexec": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/kernel/kexec_core.c",
+      "lines": "1170-1187",
+      "sequence": ["kernel_restart_prepare", "machine_shutdown", "machine_kexec"]
+    },
+    "lazy_disable": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/kernel/irq/chip.c",
+      "rationale_lines": "367-389",
+      "edge_disabled_or_no_action_mask_ack_lines": "799-812",
+      "meaning": "without irq_disable callback, disable_irq is lazy and does not necessarily mask hardware immediately"
+    },
+    "disable_irq_public_path": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/kernel/irq/manage.c",
+      "lines": "690-741"
+    }
+  },
+  "debugfs_and_runtime_gate_evidence": {
+    "qti_regmap_debugfs_registration": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/mfd/qcom-spmi-pmic.c",
+      "lines": "137-156"
+    },
+    "qti_regmap_debugfs_files": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/base/regmap/qti-regmap-debugfs.c",
+      "read_lines": "386-412",
+      "write_config_lines": "414-454",
+      "file_creation_lines": "507-514"
+    },
+    "config": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/.config",
+      "lines": "1863-1867",
+      "REGMAP_QTI_DEBUGFS": "m",
+      "REGMAP_QTI_DEBUGFS_ALLOW_WRITE": "not set",
+      "QPNP_SMB5_line": 3448,
+      "QPNP_SMB5": "m",
+      "DEBUG_FS_lines": "7592-7595"
+    },
+    "spmi_device_naming": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/spmi/spmi.c",
+      "lines": "62-80",
+      "format": "%d-%02x",
+      "expected_pm8150b_name_if_controller_zero": "0-02"
+    },
+    "spmi_pmic_arb_debugfs_limitation": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/spmi/spmi-pmic-arb.c",
+      "lines": "1492-1588",
+      "meaning": "only address mapping query, no SPMI data write"
+    },
+    "spmi_debug_bus": {
+      "binding_path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/qcom/proprietary/devicetree/bindings/spmi/qcom,spmi-pmic-arb-debug.txt",
+      "binding_lines": "7-10",
+      "effective_dt_path": "/home/bruce/kernel_build/fx3_device_analysis/iommu-provider-preparation-20261129/draft/iommu-provider-base.dts",
+      "effective_dt_lines": "5362-5372",
+      "status": "disabled"
+    }
+  },
+  "log_lines": {
+    "warning": "spurious spmi irq received for apid=%d",
+    "cleanup": "cleanup_irq apid=%d sid=0x%x per=0x%x irq=%d",
+    "arbiter_version_observed": "spmi spmi-0: PMIC arbiter version v5 (0x50010000)",
+    "proposed_new_gate_log": "SMB5-DCDC-KEXEC-QUIESCE mask=0x30 latched_before=0xXX latched_after=0xYY rt=0xZZ rc=0"
+  },
+  "recommended_design": {
+    "primary": "SMB5 shutdown tail source quiesce of DCDC bits 4/5",
+    "mask": "0x30",
+    "ordered_actions": [
+      "write 0x30 to 0x1116 INT_EN_CLR",
+      "write 0x30 to 0x1114 INT_LATCHED_CLR",
+      "read 0x1118 INT_LATCHED_STS and log before/after plus RT status",
+      "at most one bounded reclear if bits reappear; no unbounded retry"
+    ],
+    "optional_backstop": "extend PMIC arbiter cleanup_irq to clear peripheral LATCHED_CLR as well as arbiter irq_clear",
+    "not_recommended": [
+      "raw debugfs write as primary path",
+      "full PMIC arbiter shutdown sweep",
+      "using semantic irq names without revalidating effective DT bit mapping"
+    ]
+  },
+  "minimum_runtime_gate_future_not_executed": {
+    "peripheral_latched_status": "read regmap address 0x1118; pass if (value & 0x30) == 0",
+    "peripheral_realtime_status": "read regmap address 0x1110 to distinguish live state from stale latch",
+    "expected_readonly_debugfs_shape": "/sys/kernel/debug/regmap/<controller>-02/{address,count,data}; usually 0-02 but controller number is dynamic",
+    "negative_logs": [
+      "no spurious spmi irq received for apid=31",
+      "no pmic_arb WARN backtrace",
+      "no repeated cleanup_irq apid=31 sid=0x2 per=0x11 irq=4/5"
+    ],
+    "arbiter_optional_kernel_only_check": "v5 IRQ_STATUS at logical wr_base+0x1f0104 / static physical derivation 0x0c7f0104 must have bits 0x30 clear"
+  }
+}

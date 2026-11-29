@@ -1,0 +1,56 @@
+===== a_realistic_absent_download_mode =====
+$ /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/gate_harness /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/fixture-roots/a_realistic_absent_download_mode/root
+exit=0
+FX3SCM: SCM-MODULE-PARAMS result=PASS download_mode=<absent:perm0> diag_skip_dload_query=Y diag_skip_kexec_poweroff_actions=Y download_mode_false_basis=probe_rejects_skip_query_with_download_mode accepted_bool_encoding=Y/N/1/0/true/false
+FX3SCM: SCM-POSTLOAD-GATE result=PASS wait_limit_s=12 platform_match=1 device=qcom-scm-platform driver=../../drivers/qcom_scm bound=1 params_ok=1 unique_of_binding_required=1
+GATE-RESULT rc=1
+
+===== b_download_mode_N =====
+$ /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/gate_harness /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/fixture-roots/b_download_mode_N/root
+exit=0
+FX3SCM: SCM-MODULE-PARAMS result=PASS download_mode=N diag_skip_dload_query=Y diag_skip_kexec_poweroff_actions=Y accepted_bool_encoding=Y/N/1/0/true/false
+FX3SCM: SCM-POSTLOAD-GATE result=PASS wait_limit_s=12 platform_match=1 device=qcom-scm-platform driver=../../drivers/qcom_scm bound=1 params_ok=1 unique_of_binding_required=1
+GATE-RESULT rc=1
+
+===== c_download_mode_Y =====
+$ /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/gate_harness /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/fixture-roots/c_download_mode_Y/root
+exit=1
+FX3SCM: SCM-MODULE-PARAMS result=FAIL download_mode=Y diag_skip_dload_query=Y diag_skip_kexec_poweroff_actions=Y accepted_bool_encoding=Y/N/1/0/true/false
+FX3SCM: SCM-POSTLOAD-GATE result=FAIL wait_limit_s=12 platform_match=1 device=qcom-scm-platform driver=../../drivers/qcom_scm bound=1 params_ok=0 unique_of_binding_required=1
+GATE-RESULT rc=0
+
+===== d_diag_skip_dload_query_N =====
+$ /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/gate_harness /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/fixture-roots/d_diag_skip_dload_query_N/root
+exit=1
+FX3SCM: SCM-MODULE-PARAMS result=FAIL download_mode=<absent:perm0> diag_skip_dload_query=N diag_skip_kexec_poweroff_actions=Y download_mode_false_basis=probe_rejects_skip_query_with_download_mode accepted_bool_encoding=Y/N/1/0/true/false
+FX3SCM: SCM-POSTLOAD-GATE result=FAIL wait_limit_s=12 platform_match=1 device=qcom-scm-platform driver=../../drivers/qcom_scm bound=1 params_ok=0 unique_of_binding_required=1
+GATE-RESULT rc=0
+
+===== e_kexec_poweroff_param_absent =====
+$ /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/gate_harness /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/fixture-roots/e_kexec_poweroff_param_absent/root
+exit=1
+FX3SCM: SCM-MODULE-PARAMS result=FAIL download_mode=<absent:perm0> diag_skip_dload_query=Y diag_skip_kexec_poweroff_actions=<unavailable> download_mode_false_basis=probe_rejects_skip_query_with_download_mode accepted_bool_encoding=Y/N/1/0/true/false
+FX3SCM: SCM-POSTLOAD-GATE result=FAIL wait_limit_s=12 platform_match=1 device=qcom-scm-platform driver=../../drivers/qcom_scm bound=1 params_ok=0 unique_of_binding_required=1
+GATE-RESULT rc=0
+
+===== f_device_unbound =====
+$ /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/gate_harness /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/fixture-roots/f_device_unbound/root
+exit=1
+FX3SCM: SCM-MODULE-PARAMS result=PASS download_mode=<absent:perm0> diag_skip_dload_query=Y diag_skip_kexec_poweroff_actions=Y download_mode_false_basis=probe_rejects_skip_query_with_download_mode accepted_bool_encoding=Y/N/1/0/true/false
+FX3SCM: SCM-POSTLOAD-GATE result=FAIL wait_limit_s=12 platform_match=1 device=qcom-scm-platform driver=<unbound> bound=0 params_ok=1 unique_of_binding_required=1
+GATE-RESULT rc=0
+
+===== g_two_matching_devices =====
+$ /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/gate_harness /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/fixture-roots/g_two_matching_devices/root
+exit=1
+FX3SCM: SCM-MODULE-PARAMS result=PASS download_mode=<absent:perm0> diag_skip_dload_query=Y diag_skip_kexec_poweroff_actions=Y download_mode_false_basis=probe_rejects_skip_query_with_download_mode accepted_bool_encoding=Y/N/1/0/true/false
+FX3SCM: SCM-POSTLOAD-GATE result=FAIL wait_limit_s=12 platform_match=-2 device=qcom-scm-platform driver=../../drivers/qcom_scm bound=1 params_ok=1 unique_of_binding_required=1
+GATE-RESULT rc=0
+
+===== h_download_mode_empty =====
+$ /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/gate_harness /home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/host-fixture/fixture-roots/h_download_mode_empty/root
+exit=1
+FX3SCM: SCM-MODULE-PARAMS result=FAIL download_mode=<unavailable> diag_skip_dload_query=Y diag_skip_kexec_poweroff_actions=Y accepted_bool_encoding=Y/N/1/0/true/false
+FX3SCM: SCM-POSTLOAD-GATE result=FAIL wait_limit_s=12 platform_match=1 device=qcom-scm-platform driver=../../drivers/qcom_scm bound=1 params_ok=0 unique_of_binding_required=1
+GATE-RESULT rc=0
+

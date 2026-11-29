@@ -1,0 +1,251 @@
+# kexec -> device_shutdown -> qcom_scm_shutdown — source excerpts (read-only)
+
+Tree: /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common (GKI 5.15.197)
+Exact Image: 0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d
+Exact vmlinux: 8d05d7468729dbc47466405bed77e94f088495c97ecfc6a5ef17e21c749dfe0
+
+## 1. sys_reboot KEXEC -> kernel_kexec
+
+kernel/reboot.c
+385 #ifdef CONFIG_KEXEC_CORE
+386 	case LINUX_REBOOT_CMD_KEXEC:
+387 		ret = kernel_kexec();
+
+## 2. kernel_kexec -> kernel_restart_prepare -> machine_shutdown
+
+kernel/kexec_core.c
+1128 int kernel_kexec(void)
+1129 {
+1130 	int error = 0;
+...
+1132 	if (!kexec_trylock())
+1133 		return -EBUSY;
+1134 	if (!kexec_image) {
+1135 		error = -EINVAL;
+1136 		goto Unlock;
+1137 	}
+...
+1169 #endif
+1170 	{
+1171 		kexec_in_progress = true;
+1172 		kernel_restart_prepare("kexec reboot");
+1173 		migrate_to_reboot_cpu();
+...
+1181 		cpu_hotplug_enable();
+1182 		pr_notice("Starting new kernel\n");
+1183 		machine_shutdown();
+1184 	}
+1185
+1186 	kmsg_dump(KMSG_DUMP_SHUTDOWN);
+1187 	machine_kexec(kexec_image);
+
+CONFIG_KEXEC_JUMP is not set in the exact IKCONFIG, so lines 1139-1168
+(preserve_context -> dpm_suspend, no device_shutdown) are not compiled.
+Even if they were, kexec_file_load does not set preserve_context.
+
+## 3. kernel_restart_prepare -> device_shutdown
+
+kernel/reboot.c
+77 void kernel_restart_prepare(char *cmd)
+78 {
+79 	blocking_notifier_call_chain(&reboot_notifier_list, SYS_RESTART, cmd);
+80 	system_state = SYSTEM_RESTART;
+81 	usermodehelper_disable();
+82 	device_shutdown();
+83 }
+
+## 4. device_shutdown -> bus->shutdown
+
+drivers/base/core.c
+4523 void device_shutdown(void)
+4524 {
+4525 	struct device *dev, *parent;
+4526
+4527 	wait_for_device_probe();
+4528 	device_block_probing();
+4529
+4530 	cpufreq_suspend();
+4531
+4532 	spin_lock(&devices_kset->list_lock);
+...
+4538 	while (!list_empty(&devices_kset->list)) {
+4539 		dev = list_entry(devices_kset->list.prev, struct device,
+4540 				kobj.entry);
+...
+4556 		/* hold lock to avoid race with probe/release */
+4557 		if (parent)
+4558 			device_lock(parent);
+4559 		device_lock(dev);
+...
+4570 		if (dev->bus && dev->bus->shutdown) {
+4571 			if (initcall_debug)
+4572 				dev_info(dev, "shutdown\n");
+4573 			dev->bus->shutdown(dev);
+4574 		} else if (dev->driver && dev->driver->shutdown) {
+...
+4577 			dev->driver->shutdown(dev);
+4578 		}
+
+## 5. platform bus -> driver->shutdown
+
+drivers/base/platform.c
+1419 static void platform_shutdown(struct device *_dev)
+1420 {
+1421 	struct platform_device *dev = to_platform_device(_dev);
+1422 	struct platform_driver *drv;
+1423
+1424 	if (!_dev->driver)
+1425 		return;
+1426
+1427 	drv = to_platform_driver(_dev->driver);
+1428 	if (drv->shutdown)
+1429 		drv->shutdown(dev);
+1430 }
+...
+1454 struct bus_type platform_bus_type = {
+...
+1461 	.shutdown	= platform_shutdown,
+
+## 6. machine_shutdown (kexec) only stops non-boot CPUs
+
+arch/arm64/kernel/process.c
+88 void machine_shutdown(void)
+89 {
+90 	smp_shutdown_nonboot_cpus(reboot_cpu);
+91 }
+
+## 7. normal restart and panic paths (separate)
+
+kernel/reboot.c
+250 void kernel_restart(char *cmd)
+251 {
+252 	kernel_restart_prepare(cmd);
+253 	migrate_to_reboot_cpu();
+254 	syscore_shutdown();
+...
+260 	machine_restart(cmd);
+261 }
+
+arch/arm64/kernel/process.c
+128 void machine_restart(char *cmd)
+129 {
+130 	/* Disable interrupts first */
+131 	local_irq_disable();
+132 	smp_send_stop();
+...
+141 	/* Now call the architecture specific reboot code. */
+142 	do_kernel_restart(cmd);
+
+kernel/reboot.c
+219 void do_kernel_restart(char *cmd)
+220 {
+221 	atomic_notifier_call_chain(&restart_handler_list, reboot_mode, cmd);
+222 }
+
+include/asm-generic/emergency-restart.h
+5 static inline void machine_emergency_restart(void)
+6 {
+7 	machine_restart(NULL);
+8 }
+
+kernel/panic.c
+402 	if (panic_timeout != 0) {
+...
+408 		if (panic_reboot_mode != REBOOT_UNDEFINED)
+409 			reboot_mode = panic_reboot_mode;
+410 		emergency_restart();
+411 	}
+
+## 8. notifier priorities
+
+drivers/firmware/psci/psci.c
+311 static int psci_sys_reset(struct notifier_block *nb, unsigned long action,
+...
+314 	if ((reboot_mode == REBOOT_WARM || reboot_mode == REBOOT_SOFT) &&
+315 	    psci_system_reset2_supported) {
+...
+321 		invoke_psci_fn(PSCI_FN_NATIVE(1_1, SYSTEM_RESET2), 0, 0, 0);
+322 	} else {
+323 		invoke_psci_fn(PSCI_0_2_FN_SYSTEM_RESET, 0, 0, 0);
+324 	}
+...
+329 static struct notifier_block psci_sys_reset_nb = {
+330 	.notifier_call = psci_sys_reset,
+331 	.priority = 129,
+332 };
+
+qcom_scm.c
+3172 	scm->restart_nb.notifier_call = qcom_scm_do_restart;
+3173 	scm->restart_nb.priority = 130;
+3174 	register_restart_handler(&scm->restart_nb);
+
+=> qcom_scm (130) runs before PSCI (129). qcom_scm_do_restart returns
+   NOTIFY_OK (not NOTIFY_STOP), so PSCI still runs after it.
+
+## 9. exact config proof
+
+parallel-opencode-glm-dwc3-20261129/evidence/exact-vmlinux-ikconfig.txt (embedded in exact vmlinux):
+442 CONFIG_KEXEC=y
+443 CONFIG_KEXEC_FILE=y
+444 # CONFIG_KEXEC_SIG is not set
+445 # CONFIG_CRASH_DUMP is not set
+(no CONFIG_KEXEC_JUMP entry)
+
+6845 CONFIG_PANIC_ON_OOPS=y
+6846 CONFIG_PANIC_ON_OOPS_VALUE=1
+6847 CONFIG_PANIC_TIMEOUT=-1
+
+6758 CONFIG_MAGIC_SYSRQ=y
+6759 CONFIG_MAGIC_SYSRQ_DEFAULT_ENABLE=0x1
+
+6201 CONFIG_PSTORE=y
+6212 CONFIG_PSTORE_CONSOLE=y
+6214 CONFIG_PSTORE_RAM=y
+
+## 10. 5.15 cmdline (candidate)
+
+usbpd-pdphy-iio-live-gate-20261129/candidate/cmdline.txt:
+console=ttyMSM0,115200n8 ... reboot=panic_warm kpti=off buildvariant=user ignore_loglevel
+
+(no panic= token in the packed cmdline; bootloader may append one — unobserved)
+
+## 10a. current init clears panic_on_oops after qcom-scm load
+
+usbpd-pdphy-iio-live-gate-20261129/candidate/init_kexecfull.c:
+509 	loadrep("/modules/qcom-scm.ko");
+510 	sc5(SYS_mount,(long)"proc",(long)"/proc",(long)"proc",0,0);
+511 	{long pf=sc4(SYS_openat,AT_FDCWD,(long)"/proc/sys/kernel/panic_on_oops",1,0);
+         if(pf>=0){sc3(SYS_write,pf,(long)"0",1);sc3(SYS_close,pf,0,0);}}
+514 	long cpid=sc5(SYS_clone,SIGCHLD,0,0,0,0);
+515 	if(cpid==0){ ... load pdc in child ... }
+
+=> qcom_scm probe is covered by panic_on_oops=1 (config default) because it
+   runs at 509, before the write at 511. After 511, only PID1-fatal oops or
+   explicit panic still panic; pdc child oops is isolated by design.
+
+## 10b. ordering vs stock
+
+kernel_restart() order:
+  kernel_restart_prepare() -> device_shutdown()   [5.15 qcom_scm_shutdown halt here]
+  migrate_to_reboot_cpu()
+  syscore_shutdown()
+  machine_restart() -> do_kernel_restart()        [stock msm-poweroff halt here]
+
+kernel_kexec() order:
+  kernel_restart_prepare() -> device_shutdown()   [5.15 qcom_scm_shutdown halt here]
+  machine_shutdown()
+  machine_kexec()
+  (no syscore_shutdown, no SoC reset)
+
+=> On normal restart the halt is earlier than stock but a reset follows.
+   On kexec there is no reset and no syscore_shutdown; the halt state is
+   carried into the 4.19 reader.
+
+## 11. observability
+
+- 5.15 kmsg/ramoops dump happens in init before SYS_reboot(KEXEC).
+- qcom_scm_shutdown runs inside SYS_reboot, after that dump.
+- Therefore disable_sdi/halt return logs are not in the 4 MiB capture.
+- device_shutdown() takes device_lock(dev); a hung probe can block a normal
+  reboot() before the qcom_scm shutdown callback. SysRq 'b' uses
+  emergency_restart() and bypasses device_shutdown.

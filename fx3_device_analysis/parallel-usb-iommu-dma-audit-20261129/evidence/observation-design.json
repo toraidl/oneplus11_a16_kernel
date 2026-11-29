@@ -1,0 +1,70 @@
+{
+  "constraints": [
+    "read-only",
+    "no raw MMIO reads",
+    "no secure memory reads",
+    "no register writes",
+    "dev_dbg compiled out: CONFIG_DYNAMIC_DEBUG unset in both core and vendor config (DYNAMIC_DEBUG_CORE=y alone does not enable sites); ignore_loglevel only raises console level for compiled-in messages"
+  ],
+  "compiled_in_evidence_sources": [
+    {
+      "what": "dev_err/dev_warn/dev_notice/pr_err/pr_info from arm-smmu probe path",
+      "examples": [
+        "'smmu dev has not bound yet' dev_err_probe",
+        "iommu dma setup failure pr_warn dma-iommu.c:1385",
+        "deferred probe timeout dev_warn dd.c:292",
+        "qcom-iommu-util initcall failure pr_err qcom-iommu-util.c:541"
+      ],
+      "how": "dmesg with ignore_loglevel already on cmdline"
+    },
+    {
+      "what": "sysfs driver binding",
+      "paths": [
+        "/sys/bus/platform/devices/15000000.apps-smmu/driver -> proves provider bound",
+        "/sys/bus/platform/devices/a600000.ssusb/driver",
+        "/sys/bus/platform/drivers/qsmmuv500-tbu/*/  child TBU bindings - if absent or missing, TBU probe failed (iova-width gap)"
+      ]
+    },
+    {
+      "what": "iommu groups",
+      "paths": [
+        "/sys/kernel/iommu_groups/<n>/devices/ - consumer group membership",
+        "/sys/bus/platform/devices/a600000.ssusb/iommu_group symlink - direct proof consumer attached to group"
+      ],
+      "meaning": "group existence + membership proves arm_smmu_probe_device + default domain attach succeeded; absence after successful consumer probe proves direct-mapped fallback"
+    },
+    {
+      "what": "qcom,iommu-dma readiness",
+      "paths": [
+        "/sys/bus/platform/drivers/qcom_dma_iommu/ bound device directory",
+        "/sys/bus/platform/devices scan for dma_dev node"
+      ],
+      "meaning": "binding proves probe_finished=true; no bound device => arm_smmu will defer forever"
+    },
+    {
+      "what": "device dma offset/pool metadata",
+      "note": "/sys/kernel/debug/usb or dwc3 debugfs if present is read-only metadata, but actual GEVNTADR values are hardware registers - DO NOT read raw MMIO; rely on driver-compiled dev_info only"
+    },
+    {
+      "what": "iomem /proc/iomem",
+      "meaning": "confirms 0x15000000 region mapped/claimed read-only"
+    }
+  ],
+  "not_available": [
+    "dev_dbg sites ('device is behind an iommu' of device.c:207, option parse debugs) - compiled out, cannot be enabled without rebuild",
+    "ARM_SMMU_TESTBUS/CAPTUREBUS debugfs - configs unset",
+    "atoz/ATOS secure translation debug - requires CONFIG_MSM_TZ_SMMU (off) and SCM secure calls - prohibited anyway"
+  ],
+  "staged_gates": {
+    "G0_provider": "after S1-S3: apps-smmu driver symlink exists AND tbu child devices bound AND no 'sc call IOMMU_SECURE_CFG failed'/'deferred probe timeout' errors. FAIL-GATE: if 15000000.apps-smmu has no driver after reasonable defer settle, do not proceed - diagnose GAP-DT-1/2",
+    "G1_attach": "after consumer probe allowed: ssusb iommu_group symlink exists; group dir lists a600000.ssusb. FAIL means direct-mapped fallback - STOP, do not treat as safe DMA",
+    "G2_dma_ops_proof": "indirect only: successful dma_alloc_coherent inside DMA domain uses pool 0x90000000-0xf0000000; proof artifact = absence of 'Failed to set up IOMMU' warning + presence of group; no direct dma_ops sysfs exists - exact gap",
+    "G3_udc": "UDC registration is owned by GLM role/gadget work; IOMMU-side gate is only that G1/G2 passed BEFORE dwc3 core probe (event buffer commit), since GEVNTADR write is the first hardware-visible DMA address",
+    "G4_transfer": "bulk/transfer evidence belongs to GLM; IOMMU side watches for arm-smmu context-fault IRQ messages in dmesg (compiled-in dev_err in fault handler)"
+  },
+  "unknowns_requiring_runtime": [
+    "bootloader SMU/S2CR/context state at 5.15 entry - cannot be inferred from qcom,skip-init (property ignored) nor from post-recovery stock state",
+    "whether apps-smmu clocks/GDSC are on at handoff - no DT supply data, no read-only proof possible offline",
+    "whether secure firmware already owns some context banks - qcom,handoff-smrs absent so driver assumes none"
+  ]
+}

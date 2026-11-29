@@ -1,0 +1,47 @@
+# Runtime GDSC evidence: raw diagnostic extracts
+## usbfix-phy-core-arm-a-unpatched-reviewed-20261129
+728:line=2336 offset=0x19d738 stripped='msm-usb-ssphy-qmp 88e8000.ssphy: supply usb3_dp_phy_gdsc not found, using dummy regulator' raw='[   15.790764][    T1] msm-usb-ssphy-qmp 88e8000.ssphy: supply usb3_dp_phy_gdsc not found, using dummy regulator'
+764:line=2372 offset=0x19e560 stripped='usb30_prim_gdsc: disabling' raw='[   31.722735][  T124] usb30_prim_gdsc: disabling'
+## usbfix-phy-core-arm-b-patched-reviewed-20261129
+728:line=2338 offset=0x19d765 stripped='msm-usb-ssphy-qmp 88e8000.ssphy: supply usb3_dp_phy_gdsc not found, using dummy regulator' raw='[   15.587328][    T1] msm-usb-ssphy-qmp 88e8000.ssphy: supply usb3_dp_phy_gdsc not found, using dummy regulator'
+895:line=2505 offset=0x1a13c8 stripped='usb30_prim_gdsc: disabling' raw='[   31.725788][  T113] usb30_prim_gdsc: disabling'
+## usbfix-scm-readiness-s0r1-reviewed-20261129
+879:line=2481 offset=0x1a10ce stripped='usb30_prim_gdsc: disabling' raw='[   31.727121][  T124] usb30_prim_gdsc: disabling'
+## usbfix-ssphy-reg-contract-repair-reviewed-20261129
+729:line=2560 offset=0x19d738 stripped='msm-usb-ssphy-qmp 88e8000.ssphy: supply usb3_dp_phy_gdsc not found, using dummy regulator' raw='[   15.623868][    T1] msm-usb-ssphy-qmp 88e8000.ssphy: supply usb3_dp_phy_gdsc not found, using dummy regulator'
+765:line=2596 offset=0x19e560 stripped='usb30_prim_gdsc: disabling' raw='[   31.728128][  T113] usb30_prim_gdsc: disabling'
+## usbfix-ssphy-clock-contract-repair-reviewed-20261129
+raw-diagnostic-extract.txt MISSING
+## Arm B binding/init facts from runtime report
+48-- `msm-usb-ssphy-qmp 88e8000.ssphy: No separate ID extcon device`
+49-- `msm-usb-ssphy-qmp 88e8000.ssphy: extcon device c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 supports no USB charger cables; charger type tracking disabled`
+50:- `FX3ISO: phase=ssphy-reg-contract-repaired-after-pdphy-irq-observation; pdphy_iio_gate_preserved=1 eud_dwc3_redriver_generic_phy_iommu_ufs_loads=0 usb_phy_init=0`
+51-- `FX3DIAG: PDPHY-EXTCON name=extcon0 parent=../../../c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5 parent_read=OK`
+52-- `FX3DIAG: PDPHY-EXTCON name=extcon1 parent=../../../c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 parent_read=OK`
+--
+63-- `FX3DIAG: SSPHY-REGCONTRACT path=/soc/ssphy@88e8000 reg_len=52 reg_code=0 reg_raw_hex=00001c1400001f0800001f1400001c4000001c0000001c440000ffff00000008000000040000001c000000000000001000001c8c init_len=1152 init_pairs=144 init_code=0 init_fnv32=251507904 init_firstdiff=-1 override_present=0 override_len=0 override_code=0 result=PASS`
+64-- `FX3DIAG: SSPHY-INIT-RAW first32=00001010000000010000101c00000031000010200000000100001024000000de last32=00001ddc0000004b00001dec0000001000001f18000000f800001f3800000007 shape=offset_value_pairs_u32be sentinel_free_required=1 mmio_limit=0x3000`
+65:- `FX3DIAG: SSPHY-WAIT result=BOUND wait_limit_s=12`
+66-
+67:Measured facts: finit rc `0`; SDP-failure line present `False`; charger-tracking-disabled line present `True`; probe `-22` present `False`; final `FX3DIAG: SSPHY-WAIT result=BOUND wait_limit_s=12`. The platform line after load reports driver path `../../../../bus/platform/drivers/msm-usb-ssphy-qmp` and the wait result is BOUND.
+68-
+69-### Deferral and regulator/clock/init lines
+--
+77-
+78-- `msm-usb-ssphy-qmp 88e8000.ssphy: supply usb3_dp_phy_gdsc not found, using dummy regulator`
+79:- `FX3ISO: phase=ssphy-reg-contract-repaired-after-pdphy-irq-observation; pdphy_iio_gate_preserved=1 eud_dwc3_redriver_generic_phy_iommu_ufs_loads=0 usb_phy_init=0`
+80:- `usb30_prim_gdsc: disabling`
+81-
+82:No clock-enable, regulator-enable, or PHY-init completion line was found. The only `usb30_prim_gdsc` line is a kexec/shutdown-time disable line, also present in the baseline diagnostic ordering.
+83-
+84-## kexec, capture, recovery
+--
+121-- `FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>`
+122-- `FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=<unbound>`
+123:- `FX3DIAG: SSPHY-WAIT result=NOT-BOUND wait_limit_s=12`
+124-
+125-Arm B added/replacement lines:
+126-- `FX3DIAG: SSPHY-PLATFORM fullpath=/soc/ssphy@88e8000 match_result=1 device=88e8000.ssphy driver=../../../../bus/platform/drivers/msm-usb-ssphy-qmp`
+127:- `FX3DIAG: SSPHY-WAIT result=BOUND wait_limit_s=12`
+128-### replace ArmA[487:488] -> ArmB[475:476]
+129-

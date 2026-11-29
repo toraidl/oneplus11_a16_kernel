@@ -1,0 +1,88 @@
+From: offline analysis draft, parallel-opencode-glm-dwc3-20261129
+Subject: [DRAFT - NOT APPLIED] usb: dwc3-msm: normalize legacy "drd" dr_mode string to OTG in glue parse
+
+This is a minimal alias patch DRAFT produced by the offline
+parallel-opencode-glm-dwc3-20261129 task. It has NOT been applied to any
+shared tree, has never been compiled, and has never been run on a device.
+A source patch existing on disk does not mean any UDC issue is fixed.
+
+Provenance of the target file (read-only copy at analysis time):
+  tree:   oneplus11_a16/kernel_platform/msm-kernel (5.15.197, built as
+          the vendor module tree whose vermagic 5.15.197-g8b939bbf6d30-dirty
+          matches the exact candidate Image 0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d)
+  file:   drivers/usb/dwc3/dwc3-msm-core.c
+  lines:  5689-5692 at analysis time (see dwc3-msm-core-parse-dr_mode.before.txt)
+
+Why: the stock Find X3 effective tree (base DTB 0839955a... + stock DTBO
+entry0, extcon only from DTBO fragments 9/10) carries
+
+  /soc/ssusb@a600000/dwc3@a600000 { dr_mode = "drd"; };
+
+The 4.19 stock kernel parses this to USB_DR_MODE_DRD
+(drivers/usb/common/common.c:98-104 in the oppo_find_x3 4.19 tree) and
+its msm glue gates OTG-class paths on dwc3_is_otg_or_drd()
+(dwc3-msm.c:3389, 1806-1807, 4030). The 5.15 usb_dr_modes[] table has no
+"drd" entry (dwc3-msm-core.c:348-353, drivers/usb/common/common.c:172-177),
+so match_string() fails and mdwc->dr_mode becomes USB_DR_MODE_UNKNOWN.
+Consequences in the 5.15 glue with the stock DT:
+  - dwc3_msm_vbus_notifier() drops VBUS events:
+    `if (mdwc->dr_mode == USB_DR_MODE_OTG && !mdwc->in_restart)
+        queue_work(mdwc->dwc3_wq, &mdwc->resume_work);`  (:4721-4722)
+  - dwc3_restart_usb_work() self-disables for the same reason (:2963)
+  - the LPM guards in dwc3_msm_suspend() never arm (:3925, :3936).
+The alias normalizes the legacy string to USB_DR_MODE_OTG in the GLUE
+parse only, which is exactly the 4.19 stock semantic for DRD
+(drd and otg take the identical branch in the 4.19 default-mode switch,
+and both pass the 4.19 dwc3_is_otg_or_drd() gates). No enum value is
+added and drivers/usb/common/common.c is NOT touched, so no other
+usb_get_dr_mode() consumer changes behavior.
+
+The 5.15 child core needs no alias of its own: it parses "drd" itself
+into USB_DR_MODE_UNKNOWN via usb_get_dr_mode() (drivers/usb/dwc3/core.c:1394)
+and dwc3_get_dr_mode() already falls back UNKNOWN->OTG (core.c:54-55),
+which is the same value QCOM's own 5.15-era vendor DTs put on the child
+(kalama-usb.dtsi:81 `dr_mode = "otg"`). Caveat: if the runtime GSNPSID
+shows DWC31/>=330A, dwc3_get_dr_mode() forces USB_DR_MODE_PERIPHERAL
+(core.c:85-94) regardless of this patch; that branch must be decided
+with the stage-D capture, not statically.
+
+LIMITS OF THIS PATCH (see report.md section 3): fixing dr_mode alone does
+NOT make a UDC appear. The 5.15 glue switches child roles exclusively via
+`usb_role_switch_set_role(mdwc->dwc3_drd_sw, ...)` (dwc3-msm-core.c:6608,
+6681, 6804) and dwc3_drd_sw is found by the CHILD fwnode (:5641), while
+the child registers a usb_role_switch only if the child node carries
+`usb-role-switch` (drd.c:569-571 -> dwc3_setup_role_switch -> drd.c:554).
+The stock tree has no usb-role-switch anywhere, so dwc3_drd_sw is NULL
+and role transitions no-op (roles/class.c usb_role_switch_set_role
+returns 0 for NULL sw); dwc3_gadget_init() then never runs on the OTG
+path and /sys/class/udc stays empty even with this patch applied.
+Closing that gap (effective-tree child `usb-role-switch;` addition, or a
+further source change) is a separate, explicitly-reviewed candidate.
+
+Signed-off-by: none (offline draft only)
+---
+--- a/drivers/usb/dwc3/dwc3-msm-core.c
++++ b/drivers/usb/dwc3/dwc3-msm-core.c
+@@ -5686,9 +5686,18 @@ static int dwc3_msm_parse_core_params(struct dwc3_msm *mdwc,
+ 	mdwc->max_hw_supp_speed = (ret < 0) ? USB_SPEED_UNKNOWN : ret;
+ 	dwc3_msm_set_max_speed(mdwc, mdwc->max_hw_supp_speed);
+ 
+ 	ret = of_property_read_string(dwc3_node, "dr_mode", &prop_string);
++	if (!ret && !strcmp(prop_string, "drd")) {
++		/*
++		 * Legacy kona-family DTs use dr_mode="drd". The 4.19 stock
++		 * parser mapped it to a dual-role-capable mode and the 4.19
++		 * msm glue treated DRD exactly like OTG. The 5.15 enum has no
++		 * DRD value, so normalize the string to "otg" before the
++		 * match_string() lookup instead of letting it parse to
++		 * USB_DR_MODE_UNKNOWN (which drops VBUS-event wakeups in
++		 * dwc3_msm_vbus_notifier() and blocks dwc3_restart_usb_work()).
++		 */
++		dev_info(mdwc->dev, "legacy dr_mode \"drd\" normalized to otg\n");
++		prop_string = "otg";
++	}
+ 	if (!ret)
+ 		ret = match_string(usb_dr_modes, ARRAY_SIZE(usb_dr_modes), prop_string);
+ 	mdwc->dr_mode = (ret < 0) ? USB_DR_MODE_UNKNOWN : ret;
+ 
+ 	mdwc->core_irq = of_irq_get(dwc3_node, 0);

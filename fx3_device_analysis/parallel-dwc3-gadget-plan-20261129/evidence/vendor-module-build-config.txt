@@ -1,0 +1,23 @@
+# Evidence 4: vendor module build config (msm-kernel) — dynamic debug and dwc3/gadget module lines
+# source: oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel/.config (vendor module build tree)
+# note: the exact running kernel is the kernel-first common-tree vmlinux; this config governs vendor module compilation only
+4946:CONFIG_USB_DWC3=y
+4949:CONFIG_USB_DWC3_DUAL_ROLE=y
+4957:CONFIG_USB_DWC3_MSM=m
+5053:CONFIG_USB_LIBCOMPOSITE=y
+5054:CONFIG_USB_F_ACM=y
+5063:CONFIG_USB_F_FS=y
+5071:# CONFIG_USB_F_FS_IPC_LOGGING is not set
+5072:CONFIG_USB_CONFIGFS=y
+5147:CONFIG_USB_ROLE_SWITCH=y
+6029:# CONFIG_CDSPRM_VTCM_DYNAMIC_DEBUG is not set
+7551:# CONFIG_DYNAMIC_DEBUG is not set
+7552:CONFIG_DYNAMIC_DEBUG_CORE=y
+7592:CONFIG_DEBUG_FS=y
+
+## release-string identity anchors (do not treat module vermagic as the running kernel's release)
+- running kernel (common/vmlinux) linux_banner:
+Linux version 5.15.197-o-g5f6c469e916c-dirty (bruce@bruce-GEM12) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #4 SMP PREEMPT Sat Nov 28 11:19:39 CST 2026
+- vendor module vermagic (dwc3-msm.ko):
+vermagic:       5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64
+- known custom module-loader behavior bridges the release-string difference (documented in main review; not reopened here)

@@ -1,0 +1,72 @@
+# ============================================================
+# kernel_build workspace — exclusions for git import
+# Principle: track text evidence (reports/manifests/scripts/logs/
+# patches/init sources) — everything is hash-pinned in SHA256SUMS
+# and diagnostic manifests, so large binaries are verifiable and
+# reproducible without being stored in git.
+# ============================================================
+
+# ---- nested independent repos / reference trees (own .git) ----
+/oneplus11_a16/
+/armbian-oneplus-kebab/
+/oneplus-8-mainline/
+/lineage_sm8250_sparse/
+/kernel_manifest_sm8550/
+
+# ---- workspace runtime / junk ----
+/.monitor/
+/-.0
+/-.1
+__pycache__/
+*.pyc
+
+# ---- full kernel source copies & build trees (regenerable) ----
+fx3_device_analysis/reserve5-writer-offline/build/
+fx3_device_analysis/*/kernel/
+fx3_device_analysis/*/builds/
+fx3_device_analysis/*/work/
+fx3_device_analysis/*/out/
+fx3_device_analysis/exp-boot1/out/
+fx3_device_analysis/exp-boot1/stock-sections/
+
+# ---- large binary artifacts (hash-pinned in manifests) ----
+# boot images, kernels, ramdisks
+*.img
+kernel.Image
+Image.gz
+Image.gz-dtb
+ramdisk
+ramdisk.*
+*.cpio
+# device captures & raw dumps (67 MiB reserve5, 4 MiB FFS)
+*.raw
+*.bin
+# dtb/dtbo binaries (text .dts/.dtsi are kept)
+*.dtb
+*.dtbo
+# object/module/linker artifacts
+*.o
+*.a
+*.ko
+*.so
+vmlinux*
+.tmp_vmlinux*
+*.btf
+*.ctf
+# compiled init/reader ELF payloads (sources .c are kept)
+init_kexecfull
+init_ffsexfil
+ffswriter
+reader
+
+# ---- round 2: binary variants found in first staging pass ----
+*.cpio.gz
+*.tar
+*rkernel
+*Image
+bootv2-readback/
+*.i
+
+# ---- round 3: remaining kernel binaries ----
+*Image*
+/fx3_device_analysis/boot-unpack/kernel

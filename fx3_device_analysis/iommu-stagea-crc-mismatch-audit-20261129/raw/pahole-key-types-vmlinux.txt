@@ -1,0 +1,653 @@
+## pahole selected vmlinux types
+===== /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/vmlinux
+-- struct iommu_domain --
+struct iommu_domain {
+	unsigned int               type;                 /*     0     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	const struct iommu_ops  *  ops;                  /*     8     8 */
+	unsigned long              pgsize_bitmap;        /*    16     8 */
+	iommu_fault_handler_t      handler;              /*    24     8 */
+	void *                     handler_token;        /*    32     8 */
+	struct iommu_domain_geometry geometry;           /*    40    24 */
+
+	/* XXX last struct has 7 bytes of padding */
+
+	/* --- cacheline 1 boundary (64 bytes) --- */
+	struct iommu_dma_cookie *  iova_cookie;          /*    64     8 */
+
+	/* size: 72, cachelines: 2, members: 7 */
+	/* sum members: 68, holes: 1, sum holes: 4 */
+	/* paddings: 1, sum paddings: 7 */
+	/* last cacheline: 8 bytes */
+};
+
+-- struct device --
+struct device {
+	struct kobject             kobj;                 /*     0    96 */
+
+	/* XXX last struct has 1 bit hole */
+
+	/* --- cacheline 1 boundary (64 bytes) was 32 bytes ago --- */
+	struct device *            parent;               /*    96     8 */
+	struct device_private *    p;                    /*   104     8 */
+	const char  *              init_name;            /*   112     8 */
+	const struct device_type  * type;                /*   120     8 */
+	/* --- cacheline 2 boundary (128 bytes) --- */
+	struct bus_type *          bus;                  /*   128     8 */
+	struct device_driver *     driver;               /*   136     8 */
+	void *                     platform_data;        /*   144     8 */
+	void *                     driver_data;          /*   152     8 */
+	struct mutex               mutex;                /*   160    48 */
+	/* --- cacheline 3 boundary (192 bytes) was 16 bytes ago --- */
+	struct dev_links_info      links;                /*   208    56 */
+
+	/* XXX last struct has 4 bytes of padding */
+
+	/* --- cacheline 4 boundary (256 bytes) was 8 bytes ago --- */
+	struct dev_pm_info         power;                /*   264   344 */
+
+	/* XXX last struct has 1 hole, 3 bit holes */
+
+	/* --- cacheline 9 boundary (576 bytes) was 32 bytes ago --- */
+	struct dev_pm_domain *     pm_domain;            /*   608     8 */
+	struct em_perf_domain *    em_pd;                /*   616     8 */
+	struct irq_domain *        msi_domain;           /*   624     8 */
+	struct dev_pin_info *      pins;                 /*   632     8 */
+	/* --- cacheline 10 boundary (640 bytes) --- */
+	raw_spinlock_t             msi_lock;             /*   640     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	struct list_head           msi_list;             /*   648    16 */
+	const struct dma_map_ops  * dma_ops;             /*   664     8 */
+	u64 *                      dma_mask;             /*   672     8 */
+	u64                        coherent_dma_mask;    /*   680     8 */
+	u64                        bus_dma_limit;        /*   688     8 */
+	const struct bus_dma_region  * dma_range_map;    /*   696     8 */
+	/* --- cacheline 11 boundary (704 bytes) --- */
+	struct device_dma_parameters * dma_parms;        /*   704     8 */
+	struct list_head           dma_pools;            /*   712    16 */
+	struct dma_coherent_mem *  dma_mem;              /*   728     8 */
+	struct cma *               cma_area;             /*   736     8 */
+	struct io_tlb_mem *        dma_io_tlb_mem;       /*   744     8 */
+	struct dev_archdata        archdata;             /*   752     0 */
+	struct device_node *       of_node;              /*   752     8 */
+	struct fwnode_handle *     fwnode;               /*   760     8 */
+	/* --- cacheline 12 boundary (768 bytes) --- */
+	dev_t                      devt;                 /*   768     4 */
+	u32                        id;                   /*   772     4 */
+	spinlock_t                 devres_lock;          /*   776     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	struct list_head           devres_head;          /*   784    16 */
+	struct class *             class;                /*   800     8 */
+	const struct attribute_group  * * groups;        /*   808     8 */
+	void                       (*release)(struct device *); /*   816     8 */
+	struct iommu_group *       iommu_group;          /*   824     8 */
+	/* --- cacheline 13 boundary (832 bytes) --- */
+	struct dev_iommu *         iommu;                /*   832     8 */
+	enum device_removable      removable;            /*   840     4 */
+	bool                       offline_disabled:1;   /*   844: 0  1 */
+	bool                       offline:1;            /*   844: 1  1 */
+	bool                       of_node_reused:1;     /*   844: 2  1 */
+	bool                       state_synced:1;       /*   844: 3  1 */
+	bool                       can_match:1;          /*   844: 4  1 */
+	bool                       dma_coherent:1;       /*   844: 5  1 */
+
+	/* XXX 2 bits hole, try to pack */
+	/* XXX 3 bytes hole, try to pack */
+
+	u64                        android_kabi_reserved1; /*   848     8 */
+	u64                        android_kabi_reserved2; /*   856     8 */
+	u64                        android_kabi_reserved3; /*   864     8 */
+	u64                        android_kabi_reserved4; /*   872     8 */
+	u64                        android_kabi_reserved5; /*   880     8 */
+	u64                        android_kabi_reserved6; /*   888     8 */
+	/* --- cacheline 14 boundary (896 bytes) --- */
+	u64                        android_kabi_reserved7; /*   896     8 */
+	u64                        android_kabi_reserved8; /*   904     8 */
+
+	/* size: 912, cachelines: 15, members: 55 */
+	/* sum members: 900, holes: 3, sum holes: 11 */
+	/* sum bitfield members: 6 bits, bit holes: 1, sum bit holes: 2 bits */
+	/* member types with holes: 1, total: 1, bit holes: 2, total: 4 */
+	/* paddings: 1, sum paddings: 4 */
+	/* last cacheline: 16 bytes */
+};
+
+-- struct iommu_ops --
+struct iommu_ops {
+	bool                       (*capable)(enum iommu_cap); /*     0     8 */
+	struct iommu_domain *      (*domain_alloc)(unsigned int); /*     8     8 */
+	void                       (*domain_free)(struct iommu_domain *); /*    16     8 */
+	int                        (*attach_dev)(struct iommu_domain *, struct device *); /*    24     8 */
+	void                       (*detach_dev)(struct iommu_domain *, struct device *); /*    32     8 */
+	int                        (*map)(struct iommu_domain *, unsigned long, phys_addr_t, size_t, int, gfp_t); /*    40     8 */
+	int                        (*map_pages)(struct iommu_domain *, unsigned long, phys_addr_t, size_t, size_t, int, gfp_t, size_t *); /*    48     8 */
+	int                        (*map_sg)(struct iommu_domain *, unsigned long, struct scatterlist *, unsigned int, int, gfp_t, size_t *); /*    56     8 */
+	/* --- cacheline 1 boundary (64 bytes) --- */
+	size_t                     (*unmap)(struct iommu_domain *, unsigned long, size_t, struct iommu_iotlb_gather *); /*    64     8 */
+	size_t                     (*unmap_pages)(struct iommu_domain *, unsigned long, size_t, size_t, struct iommu_iotlb_gather *); /*    72     8 */
+	void                       (*flush_iotlb_all)(struct iommu_domain *); /*    80     8 */
+	void                       (*iotlb_sync_map)(struct iommu_domain *, unsigned long, size_t); /*    88     8 */
+	void                       (*iotlb_sync)(struct iommu_domain *, struct iommu_iotlb_gather *); /*    96     8 */
+	phys_addr_t                (*iova_to_phys)(struct iommu_domain *, dma_addr_t); /*   104     8 */
+	struct iommu_device *      (*probe_device)(struct device *); /*   112     8 */
+	void                       (*release_device)(struct device *); /*   120     8 */
+	/* --- cacheline 2 boundary (128 bytes) --- */
+	void                       (*probe_finalize)(struct device *); /*   128     8 */
+	struct iommu_group *       (*device_group)(struct device *); /*   136     8 */
+	int                        (*enable_nesting)(struct iommu_domain *); /*   144     8 */
+	int                        (*set_pgtable_quirks)(struct iommu_domain *, unsigned long); /*   152     8 */
+	void                       (*get_resv_regions)(struct device *, struct list_head *); /*   160     8 */
+	void                       (*put_resv_regions)(struct device *, struct list_head *); /*   168     8 */
+	void                       (*apply_resv_region)(struct device *, struct iommu_domain *, struct iommu_resv_region *); /*   176     8 */
+	int                        (*of_xlate)(struct device *, struct of_phandle_args *); /*   184     8 */
+	/* --- cacheline 3 boundary (192 bytes) --- */
+	bool                       (*is_attach_deferred)(struct iommu_domain *, struct device *); /*   192     8 */
+	bool                       (*dev_has_feat)(struct device *, enum iommu_dev_features); /*   200     8 */
+	bool                       (*dev_feat_enabled)(struct device *, enum iommu_dev_features); /*   208     8 */
+	int                        (*dev_enable_feat)(struct device *, enum iommu_dev_features); /*   216     8 */
+	int                        (*dev_disable_feat)(struct device *, enum iommu_dev_features); /*   224     8 */
+	int                        (*aux_attach_dev)(struct iommu_domain *, struct device *); /*   232     8 */
+	void                       (*aux_detach_dev)(struct iommu_domain *, struct device *); /*   240     8 */
+	int                        (*aux_get_pasid)(struct iommu_domain *, struct device *); /*   248     8 */
+	/* --- cacheline 4 boundary (256 bytes) --- */
+	struct iommu_sva *         (*sva_bind)(struct device *, struct mm_struct *, void *); /*   256     8 */
+	void                       (*sva_unbind)(struct iommu_sva *); /*   264     8 */
+	u32                        (*sva_get_pasid)(struct iommu_sva *); /*   272     8 */
+	int                        (*page_response)(struct device *, struct iommu_fault_event *, struct iommu_page_response *); /*   280     8 */
+	int                        (*cache_invalidate)(struct iommu_domain *, struct device *, struct iommu_cache_invalidate_info *); /*   288     8 */
+	int                        (*sva_bind_gpasid)(struct iommu_domain *, struct device *, struct iommu_gpasid_bind_data *); /*   296     8 */
+	int                        (*sva_unbind_gpasid)(struct device *, u32); /*   304     8 */
+	int                        (*def_domain_type)(struct device *); /*   312     8 */
+	/* --- cacheline 5 boundary (320 bytes) --- */
+	unsigned long              pgsize_bitmap;        /*   320     8 */
+	struct module *            owner;                /*   328     8 */
+
+	/* size: 336, cachelines: 6, members: 42 */
+	/* last cacheline: 16 bytes */
+};
+
+-- struct iommu_dma_cookie --
+struct iommu_dma_cookie {
+	enum iommu_dma_cookie_type type;                 /*     0     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	union {
+		struct iova_domain iovad;                /*     8  1912 */
+		dma_addr_t         msi_iova;             /*     8     8 */
+	};                                               /*     8  1912 */
+	union {
+		struct iova_domain         iovad;                /*     0  1912 */
+		dma_addr_t                 msi_iova;             /*     0     8 */
+	};
+
+	/* --- cacheline 30 boundary (1920 bytes) --- */
+	struct list_head           msi_page_list;        /*  1920    16 */
+	struct iommu_domain *      fq_domain;            /*  1936     8 */
+
+	/* size: 1944, cachelines: 31, members: 4 */
+	/* sum members: 1940, holes: 1, sum holes: 4 */
+	/* last cacheline: 24 bytes */
+};
+
+-- struct iova_domain --
+struct iova_domain {
+	spinlock_t                 iova_rbtree_lock;     /*     0     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	struct rb_root             rbroot;               /*     8     8 */
+	struct rb_node *           cached_node;          /*    16     8 */
+	struct rb_node *           cached32_node;        /*    24     8 */
+	unsigned long              granule;              /*    32     8 */
+	unsigned long              start_pfn;            /*    40     8 */
+	unsigned long              dma_32bit_pfn;        /*    48     8 */
+	unsigned long              max32_alloc_size;     /*    56     8 */
+	/* --- cacheline 1 boundary (64 bytes) --- */
+	struct iova_fq *           fq;                   /*    64     8 */
+	atomic64_t                 fq_flush_start_cnt;   /*    72     8 */
+	atomic64_t                 fq_flush_finish_cnt;  /*    80     8 */
+	struct iova                anchor;               /*    88    40 */
+	/* --- cacheline 2 boundary (128 bytes) --- */
+	struct iova_rcache         rcaches[6];           /*   128  1680 */
+	/* --- cacheline 28 boundary (1792 bytes) was 16 bytes ago --- */
+	iova_flush_cb              flush_cb;             /*  1808     8 */
+	iova_entry_dtor            entry_dtor;           /*  1816     8 */
+	struct timer_list          fq_timer;             /*  1824    56 */
+
+	/* XXX last struct has 1 hole */
+
+	/* --- cacheline 29 boundary (1856 bytes) was 24 bytes ago --- */
+	atomic_t                   fq_timer_on;          /*  1880     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	struct hlist_node          cpuhp_dead;           /*  1888    16 */
+	bool                       best_fit;             /*  1904     1 */
+
+	/* size: 1912, cachelines: 30, members: 19 */
+	/* sum members: 1897, holes: 2, sum holes: 8 */
+	/* padding: 7 */
+	/* member types with holes: 1, total: 1 */
+	/* last cacheline: 56 bytes */
+};
+
+===== /home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-private-build-20261129/frozen/critical-artifacts/vmlinux
+-- struct iommu_domain --
+struct iommu_domain {
+	unsigned int               type;                 /*     0     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	const struct iommu_ops  *  ops;                  /*     8     8 */
+	unsigned long              pgsize_bitmap;        /*    16     8 */
+	iommu_fault_handler_t      handler;              /*    24     8 */
+	void *                     handler_token;        /*    32     8 */
+	struct iommu_domain_geometry geometry;           /*    40    24 */
+
+	/* XXX last struct has 7 bytes of padding */
+
+	/* --- cacheline 1 boundary (64 bytes) --- */
+	struct iommu_dma_cookie *  iova_cookie;          /*    64     8 */
+
+	/* size: 72, cachelines: 2, members: 7 */
+	/* sum members: 68, holes: 1, sum holes: 4 */
+	/* paddings: 1, sum paddings: 7 */
+	/* last cacheline: 8 bytes */
+};
+
+-- struct device --
+struct device {
+	struct kobject             kobj;                 /*     0    96 */
+
+	/* XXX last struct has 1 bit hole */
+
+	/* --- cacheline 1 boundary (64 bytes) was 32 bytes ago --- */
+	struct device *            parent;               /*    96     8 */
+	struct device_private *    p;                    /*   104     8 */
+	const char  *              init_name;            /*   112     8 */
+	const struct device_type  * type;                /*   120     8 */
+	/* --- cacheline 2 boundary (128 bytes) --- */
+	struct bus_type *          bus;                  /*   128     8 */
+	struct device_driver *     driver;               /*   136     8 */
+	void *                     platform_data;        /*   144     8 */
+	void *                     driver_data;          /*   152     8 */
+	struct mutex               mutex;                /*   160    48 */
+	/* --- cacheline 3 boundary (192 bytes) was 16 bytes ago --- */
+	struct dev_links_info      links;                /*   208    56 */
+
+	/* XXX last struct has 4 bytes of padding */
+
+	/* --- cacheline 4 boundary (256 bytes) was 8 bytes ago --- */
+	struct dev_pm_info         power;                /*   264   344 */
+
+	/* XXX last struct has 1 hole, 3 bit holes */
+
+	/* --- cacheline 9 boundary (576 bytes) was 32 bytes ago --- */
+	struct dev_pm_domain *     pm_domain;            /*   608     8 */
+	struct em_perf_domain *    em_pd;                /*   616     8 */
+	struct irq_domain *        msi_domain;           /*   624     8 */
+	struct dev_pin_info *      pins;                 /*   632     8 */
+	/* --- cacheline 10 boundary (640 bytes) --- */
+	raw_spinlock_t             msi_lock;             /*   640     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	struct list_head           msi_list;             /*   648    16 */
+	const struct dma_map_ops  * dma_ops;             /*   664     8 */
+	u64 *                      dma_mask;             /*   672     8 */
+	u64                        coherent_dma_mask;    /*   680     8 */
+	u64                        bus_dma_limit;        /*   688     8 */
+	const struct bus_dma_region  * dma_range_map;    /*   696     8 */
+	/* --- cacheline 11 boundary (704 bytes) --- */
+	struct device_dma_parameters * dma_parms;        /*   704     8 */
+	struct list_head           dma_pools;            /*   712    16 */
+	struct dma_coherent_mem *  dma_mem;              /*   728     8 */
+	struct cma *               cma_area;             /*   736     8 */
+	struct io_tlb_mem *        dma_io_tlb_mem;       /*   744     8 */
+	struct dev_archdata        archdata;             /*   752     0 */
+	struct device_node *       of_node;              /*   752     8 */
+	struct fwnode_handle *     fwnode;               /*   760     8 */
+	/* --- cacheline 12 boundary (768 bytes) --- */
+	dev_t                      devt;                 /*   768     4 */
+	u32                        id;                   /*   772     4 */
+	spinlock_t                 devres_lock;          /*   776     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	struct list_head           devres_head;          /*   784    16 */
+	struct class *             class;                /*   800     8 */
+	const struct attribute_group  * * groups;        /*   808     8 */
+	void                       (*release)(struct device *); /*   816     8 */
+	struct iommu_group *       iommu_group;          /*   824     8 */
+	/* --- cacheline 13 boundary (832 bytes) --- */
+	struct dev_iommu *         iommu;                /*   832     8 */
+	enum device_removable      removable;            /*   840     4 */
+	bool                       offline_disabled:1;   /*   844: 0  1 */
+	bool                       offline:1;            /*   844: 1  1 */
+	bool                       of_node_reused:1;     /*   844: 2  1 */
+	bool                       state_synced:1;       /*   844: 3  1 */
+	bool                       can_match:1;          /*   844: 4  1 */
+	bool                       dma_coherent:1;       /*   844: 5  1 */
+
+	/* XXX 2 bits hole, try to pack */
+	/* XXX 3 bytes hole, try to pack */
+
+	u64                        android_kabi_reserved1; /*   848     8 */
+	u64                        android_kabi_reserved2; /*   856     8 */
+	u64                        android_kabi_reserved3; /*   864     8 */
+	u64                        android_kabi_reserved4; /*   872     8 */
+	u64                        android_kabi_reserved5; /*   880     8 */
+	u64                        android_kabi_reserved6; /*   888     8 */
+	/* --- cacheline 14 boundary (896 bytes) --- */
+	u64                        android_kabi_reserved7; /*   896     8 */
+	u64                        android_kabi_reserved8; /*   904     8 */
+
+	/* size: 912, cachelines: 15, members: 55 */
+	/* sum members: 900, holes: 3, sum holes: 11 */
+	/* sum bitfield members: 6 bits, bit holes: 1, sum bit holes: 2 bits */
+	/* member types with holes: 1, total: 1, bit holes: 2, total: 4 */
+	/* paddings: 1, sum paddings: 4 */
+	/* last cacheline: 16 bytes */
+};
+
+-- struct iommu_ops --
+struct iommu_ops {
+	bool                       (*capable)(enum iommu_cap); /*     0     8 */
+	struct iommu_domain *      (*domain_alloc)(unsigned int); /*     8     8 */
+	void                       (*domain_free)(struct iommu_domain *); /*    16     8 */
+	int                        (*attach_dev)(struct iommu_domain *, struct device *); /*    24     8 */
+	void                       (*detach_dev)(struct iommu_domain *, struct device *); /*    32     8 */
+	int                        (*map)(struct iommu_domain *, unsigned long, phys_addr_t, size_t, int, gfp_t); /*    40     8 */
+	int                        (*map_pages)(struct iommu_domain *, unsigned long, phys_addr_t, size_t, size_t, int, gfp_t, size_t *); /*    48     8 */
+	int                        (*map_sg)(struct iommu_domain *, unsigned long, struct scatterlist *, unsigned int, int, gfp_t, size_t *); /*    56     8 */
+	/* --- cacheline 1 boundary (64 bytes) --- */
+	size_t                     (*unmap)(struct iommu_domain *, unsigned long, size_t, struct iommu_iotlb_gather *); /*    64     8 */
+	size_t                     (*unmap_pages)(struct iommu_domain *, unsigned long, size_t, size_t, struct iommu_iotlb_gather *); /*    72     8 */
+	void                       (*flush_iotlb_all)(struct iommu_domain *); /*    80     8 */
+	void                       (*iotlb_sync_map)(struct iommu_domain *, unsigned long, size_t); /*    88     8 */
+	void                       (*iotlb_sync)(struct iommu_domain *, struct iommu_iotlb_gather *); /*    96     8 */
+	phys_addr_t                (*iova_to_phys)(struct iommu_domain *, dma_addr_t); /*   104     8 */
+	struct iommu_device *      (*probe_device)(struct device *); /*   112     8 */
+	void                       (*release_device)(struct device *); /*   120     8 */
+	/* --- cacheline 2 boundary (128 bytes) --- */
+	void                       (*probe_finalize)(struct device *); /*   128     8 */
+	struct iommu_group *       (*device_group)(struct device *); /*   136     8 */
+	int                        (*enable_nesting)(struct iommu_domain *); /*   144     8 */
+	int                        (*set_pgtable_quirks)(struct iommu_domain *, unsigned long); /*   152     8 */
+	void                       (*get_resv_regions)(struct device *, struct list_head *); /*   160     8 */
+	void                       (*put_resv_regions)(struct device *, struct list_head *); /*   168     8 */
+	void                       (*apply_resv_region)(struct device *, struct iommu_domain *, struct iommu_resv_region *); /*   176     8 */
+	int                        (*of_xlate)(struct device *, struct of_phandle_args *); /*   184     8 */
+	/* --- cacheline 3 boundary (192 bytes) --- */
+	bool                       (*is_attach_deferred)(struct iommu_domain *, struct device *); /*   192     8 */
+	bool                       (*dev_has_feat)(struct device *, enum iommu_dev_features); /*   200     8 */
+	bool                       (*dev_feat_enabled)(struct device *, enum iommu_dev_features); /*   208     8 */
+	int                        (*dev_enable_feat)(struct device *, enum iommu_dev_features); /*   216     8 */
+	int                        (*dev_disable_feat)(struct device *, enum iommu_dev_features); /*   224     8 */
+	int                        (*aux_attach_dev)(struct iommu_domain *, struct device *); /*   232     8 */
+	void                       (*aux_detach_dev)(struct iommu_domain *, struct device *); /*   240     8 */
+	int                        (*aux_get_pasid)(struct iommu_domain *, struct device *); /*   248     8 */
+	/* --- cacheline 4 boundary (256 bytes) --- */
+	struct iommu_sva *         (*sva_bind)(struct device *, struct mm_struct *, void *); /*   256     8 */
+	void                       (*sva_unbind)(struct iommu_sva *); /*   264     8 */
+	u32                        (*sva_get_pasid)(struct iommu_sva *); /*   272     8 */
+	int                        (*page_response)(struct device *, struct iommu_fault_event *, struct iommu_page_response *); /*   280     8 */
+	int                        (*cache_invalidate)(struct iommu_domain *, struct device *, struct iommu_cache_invalidate_info *); /*   288     8 */
+	int                        (*sva_bind_gpasid)(struct iommu_domain *, struct device *, struct iommu_gpasid_bind_data *); /*   296     8 */
+	int                        (*sva_unbind_gpasid)(struct device *, u32); /*   304     8 */
+	int                        (*def_domain_type)(struct device *); /*   312     8 */
+	/* --- cacheline 5 boundary (320 bytes) --- */
+	unsigned long              pgsize_bitmap;        /*   320     8 */
+	struct module *            owner;                /*   328     8 */
+
+	/* size: 336, cachelines: 6, members: 42 */
+	/* last cacheline: 16 bytes */
+};
+
+-- struct iommu_dma_cookie --
+struct iommu_dma_cookie {
+	enum iommu_dma_cookie_type type;                 /*     0     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	union {
+		struct iova_domain iovad;                /*     8  1912 */
+		dma_addr_t         msi_iova;             /*     8     8 */
+	};                                               /*     8  1912 */
+	union {
+		struct iova_domain         iovad;                /*     0  1912 */
+		dma_addr_t                 msi_iova;             /*     0     8 */
+	};
+
+	/* --- cacheline 30 boundary (1920 bytes) --- */
+	struct list_head           msi_page_list;        /*  1920    16 */
+	struct iommu_domain *      fq_domain;            /*  1936     8 */
+
+	/* size: 1944, cachelines: 31, members: 4 */
+	/* sum members: 1940, holes: 1, sum holes: 4 */
+	/* last cacheline: 24 bytes */
+};
+
+-- struct iova_domain --
+struct iova_domain {
+	spinlock_t                 iova_rbtree_lock;     /*     0     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	struct rb_root             rbroot;               /*     8     8 */
+	struct rb_node *           cached_node;          /*    16     8 */
+	struct rb_node *           cached32_node;        /*    24     8 */
+	unsigned long              granule;              /*    32     8 */
+	unsigned long              start_pfn;            /*    40     8 */
+	unsigned long              dma_32bit_pfn;        /*    48     8 */
+	unsigned long              max32_alloc_size;     /*    56     8 */
+	/* --- cacheline 1 boundary (64 bytes) --- */
+	struct iova_fq *           fq;                   /*    64     8 */
+	atomic64_t                 fq_flush_start_cnt;   /*    72     8 */
+	atomic64_t                 fq_flush_finish_cnt;  /*    80     8 */
+	struct iova                anchor;               /*    88    40 */
+	/* --- cacheline 2 boundary (128 bytes) --- */
+	struct iova_rcache         rcaches[6];           /*   128  1680 */
+	/* --- cacheline 28 boundary (1792 bytes) was 16 bytes ago --- */
+	iova_flush_cb              flush_cb;             /*  1808     8 */
+	iova_entry_dtor            entry_dtor;           /*  1816     8 */
+	struct timer_list          fq_timer;             /*  1824    56 */
+
+	/* XXX last struct has 1 hole */
+
+	/* --- cacheline 29 boundary (1856 bytes) was 24 bytes ago --- */
+	atomic_t                   fq_timer_on;          /*  1880     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	struct hlist_node          cpuhp_dead;           /*  1888    16 */
+	bool                       best_fit;             /*  1904     1 */
+
+	/* size: 1912, cachelines: 30, members: 19 */
+	/* sum members: 1897, holes: 2, sum holes: 8 */
+	/* padding: 7 */
+	/* member types with holes: 1, total: 1 */
+	/* last cacheline: 56 bytes */
+};
+
+===== /home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-controlled-pair-20261129/builds/baseline-artifacts/vmlinux
+-- struct iommu_domain --
+struct iommu_domain {
+	unsigned int               type;                 /*     0     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	const struct iommu_ops  *  ops;                  /*     8     8 */
+	unsigned long              pgsize_bitmap;        /*    16     8 */
+	iommu_fault_handler_t      handler;              /*    24     8 */
+	void *                     handler_token;        /*    32     8 */
+	struct iommu_domain_geometry geometry;           /*    40    24 */
+
+	/* XXX last struct has 7 bytes of padding */
+
+	/* --- cacheline 1 boundary (64 bytes) --- */
+	struct iommu_dma_cookie *  iova_cookie;          /*    64     8 */
+
+	/* size: 72, cachelines: 2, members: 7 */
+	/* sum members: 68, holes: 1, sum holes: 4 */
+	/* paddings: 1, sum paddings: 7 */
+	/* last cacheline: 8 bytes */
+};
+
+-- struct device --
+struct device {
+	struct kobject             kobj;                 /*     0    96 */
+
+	/* XXX last struct has 1 bit hole */
+
+	/* --- cacheline 1 boundary (64 bytes) was 32 bytes ago --- */
+	struct device *            parent;               /*    96     8 */
+	struct device_private *    p;                    /*   104     8 */
+	const char  *              init_name;            /*   112     8 */
+	const struct device_type  * type;                /*   120     8 */
+	/* --- cacheline 2 boundary (128 bytes) --- */
+	struct bus_type *          bus;                  /*   128     8 */
+	struct device_driver *     driver;               /*   136     8 */
+	void *                     platform_data;        /*   144     8 */
+	void *                     driver_data;          /*   152     8 */
+	struct mutex               mutex;                /*   160    48 */
+	/* --- cacheline 3 boundary (192 bytes) was 16 bytes ago --- */
+	struct dev_links_info      links;                /*   208    56 */
+
+	/* XXX last struct has 4 bytes of padding */
+
+	/* --- cacheline 4 boundary (256 bytes) was 8 bytes ago --- */
+	struct dev_pm_info         power;                /*   264   344 */
+
+	/* XXX last struct has 1 hole, 3 bit holes */
+
+	/* --- cacheline 9 boundary (576 bytes) was 32 bytes ago --- */
+	struct dev_pm_domain *     pm_domain;            /*   608     8 */
+	struct em_perf_domain *    em_pd;                /*   616     8 */
+	struct irq_domain *        msi_domain;           /*   624     8 */
+	struct dev_pin_info *      pins;                 /*   632     8 */
+	/* --- cacheline 10 boundary (640 bytes) --- */
+	raw_spinlock_t             msi_lock;             /*   640     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	struct list_head           msi_list;             /*   648    16 */
+	const struct dma_map_ops  * dma_ops;             /*   664     8 */
+	u64 *                      dma_mask;             /*   672     8 */
+	u64                        coherent_dma_mask;    /*   680     8 */
+	u64                        bus_dma_limit;        /*   688     8 */
+	const struct bus_dma_region  * dma_range_map;    /*   696     8 */
+	/* --- cacheline 11 boundary (704 bytes) --- */
+	struct device_dma_parameters * dma_parms;        /*   704     8 */
+	struct list_head           dma_pools;            /*   712    16 */
+	struct dma_coherent_mem *  dma_mem;              /*   728     8 */
+	struct cma *               cma_area;             /*   736     8 */
+	struct io_tlb_mem *        dma_io_tlb_mem;       /*   744     8 */
+	struct dev_archdata        archdata;             /*   752     0 */
+	struct device_node *       of_node;              /*   752     8 */
+	struct fwnode_handle *     fwnode;               /*   760     8 */
+	/* --- cacheline 12 boundary (768 bytes) --- */
+	dev_t                      devt;                 /*   768     4 */
+	u32                        id;                   /*   772     4 */
+	spinlock_t                 devres_lock;          /*   776     4 */
+
+	/* XXX 4 bytes hole, try to pack */
+
+	struct list_head           devres_head;          /*   784    16 */
+	struct class *             class;                /*   800     8 */
+	const struct attribute_group  * * groups;        /*   808     8 */
+	void                       (*release)(struct device *); /*   816     8 */
+	struct iommu_group *       iommu_group;          /*   824     8 */
+	/* --- cacheline 13 boundary (832 bytes) --- */
+	struct dev_iommu *         iommu;                /*   832     8 */
+	enum device_removable      removable;            /*   840     4 */
+	bool                       offline_disabled:1;   /*   844: 0  1 */
+	bool                       offline:1;            /*   844: 1  1 */
+	bool                       of_node_reused:1;     /*   844: 2  1 */
+	bool                       state_synced:1;       /*   844: 3  1 */
+	bool                       can_match:1;          /*   844: 4  1 */
+	bool                       dma_coherent:1;       /*   844: 5  1 */
+
+	/* XXX 2 bits hole, try to pack */
+	/* XXX 3 bytes hole, try to pack */
+
+	u64                        android_kabi_reserved1; /*   848     8 */
+	u64                        android_kabi_reserved2; /*   856     8 */
+	u64                        android_kabi_reserved3; /*   864     8 */
+	u64                        android_kabi_reserved4; /*   872     8 */
+	u64                        android_kabi_reserved5; /*   880     8 */
+	u64                        android_kabi_reserved6; /*   888     8 */
+	/* --- cacheline 14 boundary (896 bytes) --- */
+	u64                        android_kabi_reserved7; /*   896     8 */
+	u64                        android_kabi_reserved8; /*   904     8 */
+
+	/* size: 912, cachelines: 15, members: 55 */
+	/* sum members: 900, holes: 3, sum holes: 11 */
+	/* sum bitfield members: 6 bits, bit holes: 1, sum bit holes: 2 bits */
+	/* member types with holes: 1, total: 1, bit holes: 2, total: 4 */
+	/* paddings: 1, sum paddings: 4 */
+	/* last cacheline: 16 bytes */
+};
+
+-- struct iommu_ops --
+struct iommu_ops {
+	bool                       (*capable)(enum iommu_cap); /*     0     8 */
+	struct iommu_domain *      (*domain_alloc)(unsigned int); /*     8     8 */
+	void                       (*domain_free)(struct iommu_domain *); /*    16     8 */
+	int                        (*attach_dev)(struct iommu_domain *, struct device *); /*    24     8 */
+	void                       (*detach_dev)(struct iommu_domain *, struct device *); /*    32     8 */
+	int                        (*map)(struct iommu_domain *, unsigned long, phys_addr_t, size_t, int, gfp_t); /*    40     8 */
+	int                        (*map_pages)(struct iommu_domain *, unsigned long, phys_addr_t, size_t, size_t, int, gfp_t, size_t *); /*    48     8 */
+	int                        (*map_sg)(struct iommu_domain *, unsigned long, struct scatterlist *, unsigned int, int, gfp_t, size_t *); /*    56     8 */
+	/* --- cacheline 1 boundary (64 bytes) --- */
+	size_t                     (*unmap)(struct iommu_domain *, unsigned long, size_t, struct iommu_iotlb_gather *); /*    64     8 */
+	size_t                     (*unmap_pages)(struct iommu_domain *, unsigned long, size_t, size_t, struct iommu_iotlb_gather *); /*    72     8 */
+	void                       (*flush_iotlb_all)(struct iommu_domain *); /*    80     8 */
+	void                       (*iotlb_sync_map)(struct iommu_domain *, unsigned long, size_t); /*    88     8 */
+	void                       (*iotlb_sync)(struct iommu_domain *, struct iommu_iotlb_gather *); /*    96     8 */
+	phys_addr_t                (*iova_to_phys)(struct iommu_domain *, dma_addr_t); /*   104     8 */
+	struct iommu_device *      (*probe_device)(struct device *); /*   112     8 */
+	void                       (*release_device)(struct device *); /*   120     8 */
+	/* --- cacheline 2 boundary (128 bytes) --- */
+	void                       (*probe_finalize)(struct device *); /*   128     8 */
+	struct iommu_group *       (*device_group)(struct device *); /*   136     8 */
+	int                        (*enable_nesting)(struct iommu_domain *); /*   144     8 */
+	int                        (*set_pgtable_quirks)(struct iommu_domain *, unsigned long); /*   152     8 */
+	void                       (*get_resv_regions)(struct device *, struct list_head *); /*   160     8 */
+	void                       (*put_resv_regions)(struct device *, struct list_head *); /*   168     8 */
+	void                       (*apply_resv_region)(struct device *, struct iommu_domain *, struct iommu_resv_region *); /*   176     8 */
+	int                        (*of_xlate)(struct device *, struct of_phandle_args *); /*   184     8 */
+	/* --- cacheline 3 boundary (192 bytes) --- */
+	bool                       (*is_attach_deferred)(struct iommu_domain *, struct device *); /*   192     8 */
+	bool                       (*dev_has_feat)(struct device *, enum iommu_dev_features); /*   200     8 */
+	bool                       (*dev_feat_enabled)(struct device *, enum iommu_dev_features); /*   208     8 */
+	int                        (*dev_enable_feat)(struct device *, enum iommu_dev_features); /*   216     8 */
+	int                        (*dev_disable_feat)(struct device *, enum iommu_dev_features); /*   224     8 */
+	int                        (*aux_attach_dev)(struct iommu_domain *, struct device *); /*   232     8 */
+	void                       (*aux_detach_dev)(struct iommu_domain *, struct device *); /*   240     8 */
+	int                        (*aux_get_pasid)(struct iommu_domain *, struct device *); /*   248     8 */
+	/* --- cacheline 4 boundary (256 bytes) --- */
+	struct iommu_sva *         (*sva_bind)(struct device *, struct mm_struct *, void *); /*   256     8 */
+	void                       (*sva_unbind)(struct iommu_sva *); /*   264     8 */
+	u32                        (*sva_get_pasid)(struct iommu_sva *); /*   272     8 */
+	int                        (*page_response)(struct device *, struct iommu_fault_event *, struct iommu_page_response *); /*   280     8 */
+	int                        (*cache_invalidate)(struct iommu_domain *, struct device *, struct iommu_cache_invalidate_info *); /*   288     8 */
+	int                        (*sva_bind_gpasid)(struct iommu_domain *, struct device *, struct iommu_gpasid_bind_data *); /*   296     8 */
+	int                        (*sva_unbind_gpasid)(struct device *, u32); /*   304     8 */
+	int                        (*def_domain_type)(struct device *); /*   312     8 */
+	/* --- cacheline 5 boundary (320 bytes) --- */
+	unsigned long              pgsize_bitmap;        /*   320     8 */
+	struct module *            owner;                /*   328     8 */
+
+	/* size: 336, cachelines: 6, members: 42 */
+	/* last cacheline: 16 bytes */
+};
+
+-- struct iommu_dma_cookie --

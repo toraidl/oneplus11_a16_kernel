@@ -1,0 +1,7 @@
+stage	scope	exact operation	evidence/status
+TBU first probe	one TBU child only	acquire zero/declared resources; ioremap base; read qcom,stream-id-range and mandatory qcom,iova-width; no TBU MMIO access, halt, reset-framework reset, regulator/clock enable	static confirmed: arm-smmu-qcom.c:1612-1661
+apps-SMMU impl init	all ten TBU children	of_platform_populate(); every child must have a driver, otherwise apps-SMMU returns -EPROBE_DEFER	static confirmed: arm-smmu-qcom.c:2865-2911
+apps-SMMU cfg probe	global SMMU ID/config registers	power_on() (zero DT resources on apps node), read ID0/ID1/ID2; qsmmuv500 cfg clears CACHE_LOCK in sACR and reads it back; no SMC call	static confirmed MMIO; secure permission effect unknown until hardware
+device_reset non-GVM	all mapping groups and all context banks	clear sGFSR; write every S2CR and, when the stream-matching SMR shadow table exists, every SMR; write every context bank (unassigned SCTLR=0) and CB_FSR; TLBIALLH/TLBIALLNSNH; program sCR0; unmatched streams are FAULT because ARM_SMMU_DISABLE_BYPASS_BY_DEFAULT=y	static confirmed: arm-smmu.c:3150-3223; CONFIG_QTI_QUIN_GVM unset
+qcom,skip-init	none	property exists in DT but is not consumed by the 5.15 driver; it does not preserve bootloader mappings	static confirmed negative
+TBU halt/resume	selected TBU + faulting context bank	only ATOS/debug/outstanding-transaction paths: set DEBUG_SID_HALT_REQ, poll ACK, possibly terminate stalled CB transaction, clear halt on resume; not part of first probe or device_reset	static confirmed: arm-smmu-qcom.c:1072-1147,2498-2564

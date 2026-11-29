@@ -1,0 +1,26 @@
+# Runtime baseline evidence (read-only excerpt; no new device operation)
+capture: exp-boot1/device-logs/usbfix-usbpd-pdphy-iio-live-reviewed-20261129/ffs-capture.bin
+sha256:  4bbfc4b2b333b6a0d81a9cee575565adb4c6bc0b0ea70acf04ab69c7ba71f094
+image:   49a2b1f4a5d7a650cfe7975209da6f6863aef2e33f7cd662c576c8b31199c5af (31 modules, base DTB fbbc3359)
+
+ffs-validation.json:8:    "FX3DIAG: HSPHY-WAIT result=BOUND wait_limit_s=12",
+ffs-validation.json:11:    "FX3DIAG: a600000.dwc3 not-bound",
+ffs-validation.json:12:    "FX3DIAG: a600000.ssusb not-bound",
+ffs-validation.json:13:    "FX3DIAG: 88eb000.ssphy not-bound",
+ffs-validation.json:14:    "FX3DIAG: gcc BOUND",
+ffs-validation.json:29:    "FX3DIAG: UDC absent",
+ffs-validation.json:75:    "FX3DIAG: HSPHY-WAIT result=BOUND wait_limit_s=12",
+ffs-validation.json:100:    "FX3DIAG: a600000.dwc3 not-bound",
+ffs-validation.json:101:    "FX3DIAG: a600000.ssusb not-bound",
+ffs-validation.json:102:    "FX3DIAG: 88eb000.ssphy not-bound",
+ffs-validation.json:103:    "FX3DIAG: gcc BOUND",
+ffs-validation.json:134:    "FX3DIAG: UDC absent",
+ffs-validation.json:140:    "FX3DIAG: HSPHY-DT-LIVE node=/soc/hsphy@88e3000 compatible=qcom,usb-hsphy-snps-femto status=<unavailable> reg_hex=088e300000000110088e200000000004 clock_names=ref_clk_src clocks_hex=0000001500000000 reset_names=phy_reset resets_hex=000000160000001b vdd_supply_phandle_hex=0000007b vdda18_supply_phandle_hex=00000184 vdda33_supply_phandle_hex=00000185",
+
+# Note: the init diagnostic checks 88eb000.ssphy only.  It does not print any
+# 88e8000.ssphy line, so this capture cannot prove or disprove USB0 SS PHY
+# (reg 0x88e8000) binding/absence.
+
+# ffs-capture.bin strings:
+[   15.477875][    T1] FX3ISO: phase=usbpd-pdphy-live-iio-gated; ssphy_generic_phy_redriver_eud_dwc3_loads=0
+[   30.478981][    T1] FX3DIAG: 88eb000.ssphy not-bound

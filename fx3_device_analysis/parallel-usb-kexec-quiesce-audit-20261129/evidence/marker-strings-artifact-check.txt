@@ -1,0 +1,72 @@
+# Always-on marker strings: artifact-level verification for the teardown phase
+# Audit: parallel-usb-kexec-quiesce-audit-20261129. Offline grep of the exact
+# frozen binaries, 2026-11-29. No device operation.
+# vmlinux   SHA256 8d05d7468729dbc47466405bed77e94f088495c974ecfc6a5ef17e21c749dfe0
+#            (banner 5.15.197-o-g5f6c469e916c-dirty)
+# dwc3-msm.ko SHA256 2ebc53cc55123d5d5915080453bf7d6e5218e1b2435716b7c0c74e20032fe6af
+# Method: grep -aF on the binary; IKCONFIG via common/scripts/extract-ikconfig.
+
+## A. IKCONFIG of the exact vmlinux (artifact-level, 6998 lines extracted)
+CONFIG_KEXEC=y
+CONFIG_KEXEC_FILE=y
+# CONFIG_KEXEC_SIG is not set
+CONFIG_KEXEC_CORE=y
+(no KEXEC_JUMP line exists anywhere in the extracted IKCONFIG; the option is
+ compiled out. Cross-checked common/.config: "# CONFIG_KEXEC_JUMP is not set".)
+# CONFIG_DYNAMIC_DEBUG is not set
+CONFIG_DYNAMIC_DEBUG_CORE=y
+CONFIG_DEBUG_FS=y
+
+## B. Strings PRESENT in the exact vmlinux (always-on, core side)
+wait for SETUP phase timed out
+  -> gadget.c:2622 dev_warn, dwc3_gadget_soft_disconnect ep0-stall branch;
+     visible if the ep0 setup-phase wait (500 ms) expires during teardown.
+couldn't find an available UDC
+  -> udc/core.c:1579 pr_info (pending-driver list) and :1586 pr_warn
+     (busy/no UDC); bind-failure markers.
+failed to start
+  -> udc/core.c:1537 dev_err "failed to start %s: %d"; bind-error path.
+Configuration mismatch. dr_mode forced to %s
+  -> re-cited from prior report's evidence (branch-A discriminator), unchanged.
+
+## C. Strings PRESENT in the exact dwc3-msm.ko (always-on, glue side)
+DWC3 in low power mode
+  -> dwc3-msm-core.c:4072 dev_info; the LPM-completion line. Teardown-phase
+     success marker for the mode-"none" path (kicks WAIT_FOR_LPM clear).
+DWC3 exited from low power mode
+  -> glue resume side; present in .ko (NOT in vmlinux, as expected).
+cur_role:%s new_role:%s
+  -> dwc3-msm-core.c:4880-4887 (OPLUS_FEATURE_CHG_BASIC dev_err),
+     "%s: cur_role:%s new_role:%s\n" one line per role request;
+     new_role=none is the direct evidence that the teardown mode write landed.
+Event not allowed
+  -> dwc3-msm-core.c:4256 dev_err, dynamic_disable edge; expected ABSENT in
+     this flow (vbus_active already false at that point).
+Trying to go in LPM
+  -> dwc3-msm-core.c:3928-3930 pr_err "Trying to go in LPM with state:%d" /
+     "LPM is not performed."; appears if the glue refuses LPM while the
+     gadget is not in CONFIGURED state -- a teardown-anomaly signal.
+
+## D. Strings ABSENT from the exact vmlinux (dev_dbg compiled out; re-verified)
+unregistering UDC driver
+  -> udc/core.c:1433 dev_dbg. ABSENT, confirming DYNAMIC_DEBUG=n at the
+     artifact level. The unbind itself is therefore silent in kmsg; the
+     device-side evidence channel for unbind is the sysfs readback
+     (state -> "not attached", function -> empty), NOT a printk line.
+
+## E. Marker classification for the designed teardown gate (see review.md S5)
+Device-side, always available, zero new debug ops:
+  /sys/class/udc/a600000.dwc3/state          lowercase usb_state_string()
+  /sys/class/udc/a600000.dwc3/function        gadget dir name; empty after unbind
+  /sys/bus/platform/devices/a600000.ssusb/mode none/peripheral/host (mode_show)
+  /sys/bus/platform/devices/a600000.dwc3/power/runtime_status   suspended/active
+  /sys/bus/platform/devices/a600000.ssusb/power/runtime_status  suspended/active
+kmsg (always-on, lands in DBGC pstore before the jump):
+  dwc3_msm_set_role: cur_role:<cur> new_role:none     (glue role request)
+  DWC3 in low power mode                              (glue LPM complete)
+  [abnormal only] wait for SETUP phase timed out / Trying to go in LPM ... /
+                  Event not allowed / failed to start %s / couldn't find an
+                  available UDC ...
+Host-side, no device access:
+  1209:0515 disappearance timestamp ordered BEFORE reader 22d9:2767 appearance.
+EOF

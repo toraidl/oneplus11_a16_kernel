@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/fx3dtb/modules.order := {   echo /home/bruce/kernel_build/fx3_device_analysis/fx3dtb/fx3dtb.ko; :; } | awk '!x[$$0]++' - > /home/bruce/kernel_build/fx3_device_analysis/fx3dtb/modules.order

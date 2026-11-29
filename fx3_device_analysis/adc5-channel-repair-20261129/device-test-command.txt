@@ -1,0 +1,9 @@
+REVIEW ONLY. NOT EXECUTED. Requires independent main-thread review of REVIEW_BEFORE_BOOT.md, the source patch, and both image hashes, followed by explicit device authorization.
+
+1) Provider-only gate first:
+bash /home/bruce/kernel_build/fx3_device_analysis/exp-boot1/run-safe-ffs-test.sh /home/bruce/kernel_build/fx3_device_analysis/adc5-channel-repair-20261129/candidate/arm-b-provider-only-repaired/usb-cascade-repair.img smb5-adc5-repaired-provider-only-20261129 300
+
+2) Run the SMB5 arm only if provider-only capture, exact PM8150B SID-2 IIO binding/attributes, RTC/alarmtimer, and normal stock recovery all pass, and after separate review/authorization:
+bash /home/bruce/kernel_build/fx3_device_analysis/exp-boot1/run-safe-ffs-test.sh /home/bruce/kernel_build/fx3_device_analysis/adc5-channel-repair-20261129/candidate/arm-a-smb5-provider-repaired/usb-cascade-repair.img smb5-adc5-repaired-smb5-20261129 300
+
+Both commands use the inherited strict FFS runner and would write logs under the shared exp-boot1/device-logs tree. Neither command was run in this task.

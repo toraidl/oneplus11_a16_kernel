@@ -1,0 +1,17 @@
+old_index	old_value	physical_register_or_macro	new_enum	new_index	5.15_consumer_branch	repair_action
+0	0x1c14	USB3_DP_PCS_PCS_STATUS1	USB3_PHY_PCS_STATUS	0	init poll+timeout readl	keep same slot
+1	0x1f08	USB3_DP_PCS_USB3_AUTONOMOUS_MODE_CTRL	USB3_PHY_AUTONOMOUS_MODE_CTRL	1	autonomous enable/disable readl+writel	keep same slot
+2	0x1f14	USB3_DP_PCS_USB3_LFPS_RXTERM_IRQ_CLEAR	USB3_PHY_LFPS_RXTERM_IRQ_CLEAR	2	LFPS clear writes 1/0	keep same slot
+3	0x1c40	USB3_DP_PCS_POWER_DOWN_CONTROL	USB3_PHY_POWER_DOWN_CONTROL	3	powerup/suspend/resume/disconnect writes	keep same slot
+4	0x1c00	USB3_DP_PCS_SW_RESET	USB3_PHY_SW_RESET	4	init software reset write	keep same slot
+5	0x1c44	USB3_DP_PCS_START_CONTROL	USB3_PHY_START	5	init start write 0x03	keep same slot
+6	0xffff	optional placeholder, no Kona TYPEC_CTRL macro in target table	USB3_PHY_PCS_MISC_TYPEC_CTRL		only USB3_OR_DP branch writes it; target compatible selects USB3_AND_DP	retain sentinel positionally; proven never used for target
+7	0x2a18	legacy 4.19 literal USB3_DP_DP_PHY_PD_CTL	absent from 5.15 enum		no 5.15 consumer exists	delete legacy DP-specific slot
+8	0x0008	USB3_DP_COM_POWER_DOWN_CTRL	USB3_DP_COM_POWER_DOWN_CTRL	7	USB3_AND_DP powerup write	move 8->7
+9	0x0004	USB3_DP_COM_SW_RESET	USB3_DP_COM_SW_RESET	8	USB3_AND_DP portselect reset writes	move 9->8
+10	0x001c	USB3_DP_COM_RESET_OVRD_CTRL	USB3_DP_COM_RESET_OVRD_CTRL	9	USB3_AND_DP reset override writes	move 10->9
+11	0x0000	USB3_DP_COM_PHY_MODE_CTRL	USB3_DP_COM_PHY_MODE_CTRL	10	setmode write+read flush	move 11->10
+12	0x0010	USB3_DP_COM_TYPEC_CTRL	USB3_DP_COM_TYPEC_CTRL	11	USB3_AND_DP portselect write	move 12->11
+13	0x000c	USB3_DP_COM_SWI_CTRL	absent from 5.15 enum		no 5.15 consumer exists	delete legacy SWI slot
+14	0x1c8c	USB3_DP_PCS_CLAMP_ENABLE	USB3_PCS_MISC_CLAMP_ENABLE	12	USB3_AND_DP clamp write in autonomous transition	move 14->12
+						

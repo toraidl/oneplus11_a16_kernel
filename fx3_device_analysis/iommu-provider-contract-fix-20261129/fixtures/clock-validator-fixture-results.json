@@ -1,0 +1,52 @@
+{
+  "actual_elf_evidence": {
+    "slot3": {
+      "offset": 264,
+      "resolved": {
+        "name": "gpll9",
+        "object_offset": "0x40",
+        "object_size": 200,
+        "object_value": "0xa20"
+      },
+      "slot_offset": "0x108",
+      "target": 2656,
+      "type": "R_AARCH64_ABS64"
+    },
+    "slot4": {
+      "offset": 272,
+      "resolved": {
+        "name": "gcc_aggre_noc_pcie_tbu_clk",
+        "object_offset": "0x18",
+        "object_size": 152,
+        "object_value": "0xae8"
+      },
+      "slot_offset": "0x110",
+      "target": 2816,
+      "type": "R_AARCH64_ABS64"
+    },
+    "table": {
+      "size": 1680,
+      "slot_count": 210,
+      "symbol_value": "0xf0"
+    }
+  },
+  "negative_old_clock3": {
+    "dtb": "fixtures/negative-old-clock3-effective.dtb",
+    "expected": "FAIL/reject",
+    "first_error": "PCIe TBU uses stale specifier 3; actual ELF slot 3 is gpll9, not gcc_aggre_noc_pcie_tbu_clk",
+    "observed": "FAIL",
+    "pcie_args": [
+      3
+    ]
+  },
+  "positive": {
+    "dtb": "out/after-effective.dtb",
+    "expected": "PASS",
+    "observed": "PASS",
+    "pcie_args": [
+      4
+    ]
+  },
+  "schema": "clock-validator-fixture-results-v1",
+  "verdict": "PASS: validator accepts corrected index 4 and rejects stale index 3 using actual ELF relocations, not headers"
+}

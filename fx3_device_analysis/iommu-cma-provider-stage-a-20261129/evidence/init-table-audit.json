@@ -1,0 +1,35 @@
+{
+  "artifacts": {
+    "iommu_logger_sha256": "f42d653dbb713f5952b47269ea1928a6d41d34f6c13c7ee9de5b468ef426dd98",
+    "qcom_iommu_util_sha256": "8238c1a78cfd24cc6c74748b44e730cfc89d22c36722275f5c51cea9193dc37c"
+  },
+  "compiled_init_table": [
+    [
+      8,
+      "dma_mapping_fast_init.cfi_jt"
+    ],
+    [
+      16,
+      "qcom_dma_iommu_generic_driver_init.cfi_jt"
+    ],
+    [
+      24,
+      "qcom_arm_lpae_do_selftests.cfi_jt"
+    ],
+    [
+      32,
+      "qcom_io_pgtable_alloc_init.cfi_jt"
+    ]
+  ],
+  "errors": [],
+  "iommu_logger": "module exports register/unregister helpers only and has no module_init probe/load side effect",
+  "result": "PASS",
+  "scope_verdicts": {
+    "dma_mapping_fast_init": "compiled call to android_rvh_probe_register for the iommu_setup_dma_ops tracehook only; no device iteration or DMA by itself",
+    "implicit_arm_smmu": "no util init-table entry registers or loads arm_smmu; arm_smmu.ko is neither packaged nor loaded",
+    "qcom_arm_lpae_do_selftests": "CONFIG_IOMMU_IO_PGTABLE_LPAE_SELFTEST is off; compiled function is return-zero stub, so no page-table selftest mappings run",
+    "qcom_dma_iommu_generic_driver_init": "compiled call to __platform_driver_register for qcom_dma_iommu; probe can bind only DT compatible qcom,iommu-dma and allocate/prepare the declared CMA atomic pool; no peripheral DMA consumer",
+    "qcom_io_pgtable_alloc_init": "register_shrinker only; secure VMID hyp_assign_phys paths are later allocator-use paths, are not invoked by init, and VMID 0 nonsecure use does not assign pages",
+    "register_iommu_sec_ptbl": "compiled inline zero-return stub because CONFIG_MSM_TZ_SMMU is absent; not an additional Stage-A SCM gate"
+  }
+}

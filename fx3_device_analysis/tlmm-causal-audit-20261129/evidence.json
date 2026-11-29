@@ -1,0 +1,335 @@
+{
+  "scope": "offline static review; no device/adb/fastboot/tests performed",
+  "candidate": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/candidates/usb-cascade-repair-20261129-v30n-gpio28-causal-pair",
+  "package_verification": {
+    "A_vs_B_changed_entries": [
+      "init"
+    ],
+    "record_names_equal": true,
+    "arm_a": {
+      "cpio_sha256": "5d4b6bd7a5454d4d8fd659941ca76a521cc5bfd9a15a2ef89061a0411b5095ec",
+      "cpio_record_count": 34,
+      "init_source_sha256": "cc1f03ea13a63d6c314fab7262bbefe7c85e955ed3fd28648bddbb7f610a7b3d",
+      "init_elf_sha256": "97ad71c0f5df3ba4f6faa005e10126c177fb686ed990f22e32f3bbb566948e1f",
+      "packed_init_sha256": "97ad71c0f5df3ba4f6faa005e10126c177fb686ed990f22e32f3bbb566948e1f",
+      "packed_init_matches_standalone_elf": true,
+      "elf": {
+        "type": 2,
+        "machine": 183,
+        "entry": "0x21166c",
+        "phnum": 6,
+        "size_bytes": 22896
+      },
+      "pinctrl_msm_sha256": "a0b157d5ca1a56ce7ecabffd1b46eb836d146e562c635d17d53c336167fe7f20",
+      "pinctrl_kona_sha256": "a81e5720654e1f664cc5fcf6f99b06168d991822cdb9237ef150f5055106f9e1",
+      "packed_params_string": true,
+      "rkernel_and_rinitrd_entries_present": true
+    },
+    "arm_b": {
+      "cpio_sha256": "4573b9ae8748fd30abde40f326fe3d63b017096b424f490e8b7b1a0e0897caee",
+      "cpio_record_count": 34,
+      "init_source_sha256": "488ebc97223301ce23931ebac7884bb6cc1fdc9397c00df098de27575700790e",
+      "init_elf_sha256": "7c3dfc71eb4a804d30a3cf2a2707ebc7a5732af5d52a391edd32036f4216301c",
+      "packed_init_sha256": "7c3dfc71eb4a804d30a3cf2a2707ebc7a5732af5d52a391edd32036f4216301c",
+      "packed_init_matches_standalone_elf": true,
+      "elf": {
+        "type": 2,
+        "machine": 183,
+        "entry": "0x21166c",
+        "phnum": 6,
+        "size_bytes": 22896
+      },
+      "pinctrl_msm_sha256": "a0b157d5ca1a56ce7ecabffd1b46eb836d146e562c635d17d53c336167fe7f20",
+      "pinctrl_kona_sha256": "a81e5720654e1f664cc5fcf6f99b06168d991822cdb9237ef150f5055106f9e1",
+      "packed_params_string": true,
+      "rkernel_and_rinitrd_entries_present": true
+    }
+  },
+  "module_parameters": {
+    "A": {
+      "skip_direction": -1,
+      "real_direction": [
+        0,
+        28
+      ],
+      "force_input": [
+        23,
+        180
+      ],
+      "skip_range": [
+        23,
+        27
+      ],
+      "real_read_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        28
+      ]
+    },
+    "B": {
+      "skip_direction": -1,
+      "real_direction": [
+        0,
+        34
+      ],
+      "force_input": [
+        23,
+        180
+      ],
+      "skip_range": [
+        28,
+        28
+      ],
+      "real_read_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ]
+    },
+    "source_interpretation": "skip returns input before readl; otherwise readl ctl, BIT(oe_bit) decides actual, then force_input may replace returned direction only"
+  },
+  "compiled_module": {
+    "pinctrl_msm_sha256": "a0b157d5ca1a56ce7ecabffd1b46eb836d146e562c635d17d53c336167fe7f20",
+    "module_param_strings_present_in_elf": true,
+    "disassembly_artifact": "/home/bruce/kernel_build/fx3_device_analysis/tlmm-causal-audit-20261129/evidence/v30n-pinctrl-msm-get-direction.disasm.txt",
+    "observed_control_flow": "the packed module disassembly branches to input return on skip predicate; non-skip calls readl at .text+0x279c; tests ctl bit; applies force_input after read; all three branches match reviewed C source"
+  },
+  "successful_readback_controls": {
+    "v30h_prefix_0_22": {
+      "callbacks": 181,
+      "actual_read_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "force_input_offsets": [],
+      "only_output_offset": 8,
+      "probe_return": "rc=0"
+    },
+    "v30k_prefix_0_25_extra": {
+      "offsets": {
+        "23": "ctl=0x1, actual=in, returned=in, force_input=1",
+        "24": "ctl=0x3, actual=in, returned=in, force_input=1",
+        "25": "ctl=0x1, actual=in, returned=in, force_input=1"
+      }
+    },
+    "v30m_prefix_0_27_extra": {
+      "offsets": {
+        "26": "ctl=0x1, actual=in, returned=in, force_input=1",
+        "27": "ctl=0x1, actual=in, returned=in, force_input=1"
+      }
+    },
+    "meaning": "the same module implementation and parameter contract are runtime-verified through GPIO27; v30n itself has no callback/readback evidence"
+  },
+  "timing": {
+    "runner_anchor": "run-safe-ffs-test.sh sets start=$(date +%s) after fastboot boot returns; logged t=0 begins after this assignment",
+    "A": {
+      "start_wall": "2026-11-29 06:12:44 CST",
+      "fastboot_total_s": 2.192,
+      "adb_normal_s": 47,
+      "boot_completed_s": 59,
+      "capture": false
+    },
+    "B": {
+      "start_wall": "2026-11-29 06:15:25 CST",
+      "fastboot_total_s": 2.173,
+      "adb_normal_s": 48,
+      "boot_completed_s": 60,
+      "capture": false
+    },
+    "nominal_init_wait_s": {
+      "before_modules": 8,
+      "pdc_child_window": 6,
+      "after_tlmm": 15,
+      "pre_open_kexec": 1,
+      "sum": 30
+    },
+    "branches_after_waits_s": {
+      "kexec_file_load_errno": "40 + min(errno,45), minimum 41 and maximum 85",
+      "missing_rkernel_or_rinitrd": 90,
+      "kexec_reboot_syscall_returns": 100,
+      "init_watchdog": 170,
+      "4.19_reader_watchdog": 150
+    },
+    "timing_conclusion": "with all four waits completing, kexec errno fallback cannot yield stock at t=59/60: nominal minimum is 30+41=71 s after init start, before kernel/stock boot overhead. Missing-file is 120 s; kexec reboot-return path is 130 s. This makes those ordinary timed branches inconsistent with the observed time absent major sleep interruption or a different early path; it does not identify which early path occurred.",
+    "nanosleep": "nsleep ignores syscall return/remainder. No signal handler is installed. PDC child exit may generate SIGCHLD while parent is in the 6 s window, but no evidence shows interruption; default SIGCHLD disposition and actual schedule are not observed. Treat early completion by >10 s as unknown, not a demonstrated explanation.",
+    "watchdogs": "170 s parent init watchdog and 150 s reader watchdog do not explain normal stock completion around t=60 under their ordinary elapsed timers; both watchdog processes are unobserved in v30n.",
+    "missing_file_branch": "both CPIOs contain rkernel and rinitrd; extra=90 would require openat failure rather than absent archive entries"
+  },
+  "limitations": [
+    "No capture or live read logs means no evidence that either v30n init reached finit_module, the GPIO scan, the selected callback, kexec_file_load, or any named fault.",
+    "The common force-input range changes gpio-core cached direction semantics for offsets >=23; it is common to A/B, but remains a diagnostic treatment with possible interactions.",
+    "Trace logging differs by actual-read vs skip branch. The A/B arm changes ten actual-vs-skip callbacks, so per-callback dev_info path/volume and readl tracepoint hooks are not perfectly held constant; no evidence shows logging caused the reset.",
+    "CONFIG_TRACE_MMIO_ACCESS is enabled in the frozen build; readl binary includes pre/post tracepoint calls. CONFIG_QCOM_RTB is disabled in the same .config, so the in-tree RTB listener is absent. Other tracepoint listeners were not runtime-observed.",
+    "Excluding GPIO28 only shows that it is not sufficient to restore capture when scanning 0..34 excluding it; it does not show GPIO28 is unnecessary, nor rule out other GPIOs or read-order interactions."
+  ],
+  "source_references": [
+    {
+      "file": "fx3_device_analysis/exp-boot1/candidates/usb-cascade-repair-20261129-v30n-gpio28-causal-pair/arm-a-single-gpio28/init_kexecfull.c",
+      "lines": "28-29,141-149,188-193,215-224,239-267"
+    },
+    {
+      "file": "fx3_device_analysis/exp-boot1/candidates/usb-cascade-repair-20261129-v30n-gpio28-causal-pair/arm-b-read-0-34-skip-28/init_kexecfull.c",
+      "lines": "239-267"
+    },
+    {
+      "file": "fx3_device_analysis/exp-boot1/candidates/usb-cascade-repair-20261128-v30h-tlmm-read-path-split-23-45/module-build/module-source/drivers/pinctrl/qcom/pinctrl-msm.c",
+      "lines": "100-124,738-788,1801-1815"
+    },
+    {
+      "file": "oneplus11_a16/kernel_platform/msm-kernel/include/asm-generic/io.h",
+      "lines": "64-92,205-217"
+    },
+    {
+      "file": "oneplus11_a16/kernel_platform/msm-kernel/lib/trace_readwrite.c",
+      "lines": "15-46"
+    },
+    {
+      "file": "oneplus11_a16/kernel_platform/msm-kernel/kernel/trace/msm_rtb.c",
+      "lines": "94-98,204-218,328-340"
+    },
+    {
+      "file": "oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel/.config",
+      "lines": "818,7420,7764"
+    },
+    {
+      "file": "fx3_device_analysis/exp-boot1/run-safe-ffs-test.sh",
+      "lines": "88-105,362-370"
+    },
+    {
+      "file": "fx3_device_analysis/exp-boot1/device-logs/usbfix-tlmm-v30n-gpio28-only/test.log",
+      "lines": "16-18,19-55"
+    },
+    {
+      "file": "fx3_device_analysis/exp-boot1/device-logs/usbfix-tlmm-v30n-skip-gpio28/test.log",
+      "lines": "16-18,19-55"
+    },
+    {
+      "file": "fx3_device_analysis/exp-boot1/init_ffsexfil.c",
+      "lines": "29-30,93-127"
+    },
+    {
+      "file": "fx3_device_analysis/usbfix-tlmm-prefix-boundary-20261129.md",
+      "lines": "13-25,50-61"
+    },
+    {
+      "file": "fx3_device_analysis/PROGRESS.md",
+      "lines": "4584-4622,4761-4779"
+    },
+    {
+      "file": "fx3_device_analysis/exp-boot1/candidates/usb-cascade-repair-20261129-v30n-gpio28-causal-pair/pair-manifest.json",
+      "lines": "1-8, 95-123"
+    },
+    {
+      "file": "fx3_device_analysis/exp-boot1/candidates/usb-cascade-repair-20261129-v30n-gpio28-causal-pair/arm-a-single-gpio28/module-abi-audit.json",
+      "lines": "1-10"
+    },
+    {
+      "file": "fx3_device_analysis/exp-boot1/candidates/usb-cascade-repair-20261129-v30n-gpio28-causal-pair/arm-b-read-0-34-skip-28/module-abi-audit.json",
+      "lines": "1-10"
+    },
+    {
+      "file": "fx3_device_analysis/exp-boot1/device-logs/usbfix-tlmm-v30h-A-0-22/tlmm-direction-readbacks.txt",
+      "lines": "77-78"
+    },
+    {
+      "file": "fx3_device_analysis/exp-boot1/device-logs/usbfix-tlmm-v30m-prefix-27/tlmm-summary/tlmm-direction-readbacks.txt",
+      "lines": "77-78"
+    }
+  ],
+  "module_abi_reports": {
+    "A": {
+      "module_count": 24,
+      "total_imports": 1057,
+      "mismatches": 0,
+      "untracked": 0,
+      "all_import_crcs_match": true
+    },
+    "B": {
+      "module_count": 24,
+      "total_imports": 1057,
+      "mismatches": 0,
+      "untracked": 0,
+      "all_import_crcs_match": true
+    }
+  },
+  "gpio28_static_mapping": {
+    "tile": 0,
+    "ctl_reg": "0x91c000",
+    "physical_address": "0xf91c000",
+    "oe_bit": 9,
+    "source": "v30k/v30l/v30m and v30h successful-control logs print get_direction_before then get_direction_skipped; no v30n after-read record exists"
+  }
+}

@@ -1,0 +1,91 @@
+# DRAFT ONLY — NOT APPLIED TO ANY TREE, NOT BUILT, NOT BOOTED
+# Purpose: scheme-A target-DT draft for the 5.15 DWC3 release stage.
+# Scope of change: child node /soc/ssusb@a600000/dwc3@a600000 ONLY.
+# The parent /soc/ssusb@a600000 stays byte-identical (no usb-role-switch on the
+# parent: adding it there would register the glue's own role switch and change
+# default-mode semantics, dwc3-msm-core.c:6092-6111).
+# Reference pattern in the same 5.15 vendor tree:
+#   qcom/proprietary/devicetree/qcom/kalama-usb.dtsi:81-83
+#     dr_mode = "otg"; usb-role-switch;
+# Property support verified in the exact running kernel:
+#   - "otg" in usb_dr_modes[]            drivers/usb/common/common.c (usb_get_dr_mode)
+#   - "usb-role-switch" consumed         common/drivers/usb/dwc3/drd.c:569-571 -> dwc3_setup_role_switch :536-559
+#   - "role-switch-default-mode" read   drivers/usb/common/common.c:210-221 (usb_get_role_switch_default_mode)
+#   - glue parses dr_mode from the CHILD node: msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c:5689-5692
+#
+# Applicability boundaries:
+#   - Base DTB is project-built (current gate: candidate/dtb-v3e.dtb). The change
+#     goes into the NEXT base-DTB build variant; it is a DT-source change, not a
+#     stock-partition change, and fastboot boot keeps it temporary.
+#   - Stock DTBO fragments that touch USB0 target the PARENT (fragment@9 -> label
+#     usb0 = /soc/ssusb@a600000, sets extcon) and the SS PHY (fragment@10 ->
+#     usb_qmp_dp_phy = /soc/ssphy@88e8000). NO fragment targets the dwc3 child,
+#     so child properties added in the base DTB survive the stock overlay.
+#   - The child's single unnamed IRQ <0x00 0x85 0x04> (SPI 133, level-high) is
+#     unchanged and satisfies both the gadget IRQ fallback (gadget.c:4464-4484,
+#     falls through "peripheral"/"dwc_usb3" to index 0) and, in the unlikely
+#     hardware-OTG branch, the "otg"/"dwc_usb3"/index-0 lookup (drd.c:137-165).
+
+Effective node BEFORE (base+stock today, evidence/effective-dt-usb-nodes.txt):
+
+		dwc3@a600000 {
+			compatible = "snps,dwc3";
+			reg = <0xa600000 0xd93c>;
+			interrupts = <0x00 0x85 0x04>;
+			usb-phy = <0x182 0x183>;
+			linux,sysdev_is_parent;
+			snps,disable-clk-gating;
+			snps,has-lpm-erratum;
+			snps,hird-threshold = [10];
+			snps,usb3-u1u2-disable;
+			usb-core-id = <0x00>;
+			tx-fifo-resize;
+			maximum-speed = "super-speed";
+			dr_mode = "drd";
+			phandle = <0x4ed>;
+		};
+
+DRAFT AFTER (only the last property block changes):
+
+		dwc3@a600000 {
+			compatible = "snps,dwc3";
+			reg = <0xa600000 0xd93c>;
+			interrupts = <0x00 0x85 0x04>;
+			usb-phy = <0x182 0x183>;
+			linux,sysdev_is_parent;
+			snps,disable-clk-gating;
+			snps,has-lpm-erratum;
+			snps,hird-threshold = [10];
+			snps,usb3-u1u2-disable;
+			usb-core-id = <0x00>;
+			tx-fifo-resize;
+			maximum-speed = "super-speed";
+			dr_mode = "otg";
+			usb-role-switch;
+			/* optional explicit default; value absent => peripheral per drd.c:542-547 */
+			/* role-switch-default-mode = "peripheral"; */
+			phandle = <0x4ed>;
+		};
+
+# Minimal diff equivalent:
+#   -			dr_mode = "drd";
+#   +			dr_mode = "otg";
+#   +			usb-role-switch;
+#
+# Expected runtime effect (static prediction, runtime not executed here):
+#   - glue: mdwc->dr_mode = USB_DR_MODE_OTG (restores vbus-notifier gate
+#     dwc3-msm-core.c:4721-4724, restart-work gate :2963-2965, LPM suspend
+#     protection :3925-3936; "qcom,default-mode-*" switch at :6145-6175 stays
+#     skipped because parent extcon is present).
+#   - child: drd.c:569-571 -> dwc3_setup_role_switch -> default mode peripheral
+#     (role-switch-default-mode absent) -> dwc3_set_mode(PRTCAP_DEVICE) at child
+#     probe -> gadget init on system_freezable_wq drd_work -> UDC
+#     /sys/class/udc/a600000.dwc3 shortly after child probe; role switch
+#     registered as /sys/class/usb_role/a600000.dwc3-role-switch
+#     (roles/class.c:345 dev_set_name "%s-role-switch").
+#   - glue role control restored: dwc3_drd_sw found (dwc3-msm-core.c:5641),
+#     extcon-driven role switching + userspace request via
+#     /sys/bus/platform/devices/a600000.ssusb/mode (dwc3_msm_set_role).
+#   - "Configuration mismatch. dr_mode forced to gadget" must NOT appear in this
+#     scheme (usb-role-switch present disables the forced-peripheral branch,
+#     common core.c:85-94).

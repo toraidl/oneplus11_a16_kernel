@@ -1,0 +1,13 @@
+module	sha256	size	modinfo_depends	role	in_current_29_package	decision
+eud.ko	e886fd4469113547b4b55bd7fbe966c3282d6eeefd46a0b9c7bb335d6d65915a	354976	qcom-scm	EUD platform driver (msm-eud)	NO	ADD (30th module)
+qcom-scm.ko	7a6588626482ed11dd8475074febecec3fe304437d3cd26d0bc83f04494d34b1	1140472	(none)	SCM provider (qcom_scm)	YES (already loaded)	KEEP; must be BOUND before eud.ko (requires DT node)
+phy-msm-snps-hs.ko	401aed3c370f99ec8d59a1ae5a02b2cbf11a21ba4e09a77fdd5cbca3fe7c1031	458440	qcom-scm	HS PHY + DPDM regulator	YES	KEEP (baseline; not an EUD dependency)
+qpnp-smb5-main.ko	82113123b0b606f98ad512602ddc11322c2175262a89ac4a06b707e0fc8c081f	3620216	(package-resolved)	SMB5 + "usb" power_supply	YES	KEEP (baseline; EUD only uses "usb" psy at IRQ time)
+gcc-sm8250.ko	(package payload)	-	clk-qcom.ko	GCC clock/reset provider	YES	KEEP; provider bound, but clock id 42 slot is empty
+qcom-pdc.ko	(package payload)	-	-	PDC IRQ provider	YES	KEEP (baseline)
+dwc3-msm.ko	2ebc53cc55123d5d5915080453bf7d6e5218e1b2435716b7c0c74e20032fe6af	-	qcom_ipc_logging,clk-qcom,redriver	MSM DWC3 glue (msm-dwc3)	NO	MUST REMAIN UNLOADED (would release SSUSB/UDC)
+phy-msm-ssusb-qmp.ko	-	-	(none)	SS PHY	NO	MUST REMAIN UNLOADED
+phy-generic.ko	-	-	(none)	generic PHY	NO	MUST REMAIN UNLOADED
+usbpd.ko	-	-	qcom_ipc_logging	USB PD core	NO	MUST REMAIN UNLOADED
+qpnp-pdphy.ko	-	-	usbpd	PM8150B PDPHY	NO	MUST REMAIN UNLOADED
+redriver.ko	-	-	(none)	redriver	NO	MUST REMAIN UNLOADED

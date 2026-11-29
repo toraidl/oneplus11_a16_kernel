@@ -1,0 +1,29 @@
+fragment@8 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+
+			regulator-dbb1 {
+				compatible = "regulator-fixed";
+				regulator-name = "vdd_tof";
+				regulator-min-microvolt = <0x36ee80>;
+				regulator-max-microvolt = <0x36ee80>;
+				gpio = <0x28 0x01 0x00>;
+				startup-delay-us = <0x3e8>;
+				enable-active-high;
+				phandle = <0xcc>;
+			};
+
+			regulator-haptics-boost {
+				compatible = "regulator-fixed";
+				regulator-name = "vdd_hap_boost";
+				gpio = <0x29 0x05 0x00>;
+				pinctrl-names = "default";
+				pinctrl-0 = <0x2a>;
+				startup-delay-us = <0x3e8>;
+				enable-active-high;
+				status = "ok";
+				phandle = <0x1d>;
+			};
+		};
+	};

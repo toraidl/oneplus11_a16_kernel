@@ -1,0 +1,126 @@
+{
+  "metadata": {
+    "created": "2026-11-29",
+    "analysis_type": "static_only",
+    "device_access": false,
+    "workspace": "/home/bruce/kernel_build",
+    "scope_directory": "/home/bruce/kernel_build/fx3_device_analysis/msm-dwc3-consumer-stage-design-20261129"
+  },
+  "symbols": {
+    "dwc3_msm_probe": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c:5882",
+    "dwc3_msm_get_clk_gdsc": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c:4532",
+    "dwc3_msm_config_gdsc": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c:3007",
+    "dwc3_msm_runtime_resume": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c:7317",
+    "dwc3_msm_core_init": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c:5552",
+    "dwc3_msm_iommu_get_domain": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c:6887",
+    "dwc3_probe": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/core.c:1624",
+    "dwc3_core_init": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/core.c:1010",
+    "dwc3_core_get_phy": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/core.c:1241",
+    "arm_smmu_device_remove": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu.c:4054",
+    "arm_smmu_device_shutdown": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu.c:4085"
+  },
+  "dt_properties": {
+    "gdsc_provider": {
+      "path": "/soc/qcom,gdsc@10f004",
+      "compatible": "qcom,gdsc",
+      "regulator_name": "usb30_prim_gdsc",
+      "phandle": "0x181",
+      "evidence": [
+        "fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts:3221-3227",
+        "oneplus11_a16/kernel_platform/qcom/proprietary/devicetree/qcom/kona.dtsi:1278-1283"
+      ]
+    },
+    "ssusb": {
+      "path": "/soc/ssusb@a600000",
+      "compatible": "qcom,dwc-usb3-msm",
+      "gdsc_supply": "USB3_GDSC-supply=<0x181>",
+      "iommus": "<0x47 0x00 0x00>",
+      "clock_names": ["core_clk", "iface_clk", "bus_aggr_clk", "utmi_clk", "sleep_clk", "xo"],
+      "evidence": [
+        "fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts:17166-17195",
+        "oneplus11_a16/kernel_platform/qcom/proprietary/devicetree/qcom/kona-usb.dtsi:6-64"
+      ]
+    },
+    "dwc3_child": {
+      "path": "/soc/ssusb@a600000/dwc3@a600000",
+      "compatible": "snps,dwc3",
+      "usb_phy": "<0x182 0x183>",
+      "linux_sysdev_is_parent": true,
+      "evidence": [
+        "fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts:17197-17212",
+        "oneplus11_a16/kernel_platform/qcom/proprietary/devicetree/qcom/kona-usb.dtsi:65-84"
+      ]
+    },
+    "ssphy": {
+      "path": "/soc/ssphy@88e8000",
+      "compatible": "qcom,usb-ssphy-qmp-dp-combo",
+      "has_power_domains": false,
+      "clock_names": ["aux_clk", "pipe_clk", "pipe_clk_mux", "pipe_clk_ext_src", "ref_clk_src", "com_aux_clk"],
+      "evidence": [
+        "fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts:17260-17275",
+        "oneplus11_a16/kernel_platform/qcom/proprietary/devicetree/qcom/kona-usb.dtsi:138-322"
+      ]
+    }
+  },
+  "regulator": {
+    "consumer_name": "USB3_GDSC",
+    "get": "dwc3-msm-core.c:4536",
+    "defer_passthrough": "dwc3-msm-core.c:4537-4541",
+    "enable": "dwc3-msm-core.c:3014-3021",
+    "disable": "dwc3-msm-core.c:3022-3028",
+    "probe_get_callsite": "dwc3-msm-core.c:5932-5937",
+    "runtime_resume_enable": "dwc3-msm-core.c:4116-4140",
+    "runtime_suspend_disable": "dwc3-msm-core.c:4023-4030",
+    "remove_disable": "dwc3-msm-core.c:6262",
+    "devm_auto_put": "common/drivers/regulator/devres.c:17-20,43-55",
+    "provider_register": "oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/gdsc-regulator.c:1128-1145"
+  },
+  "sysfs_gate": {
+    "discovery_glob": "/sys/class/regulator/regulator.*",
+    "name_file": "name == usb30_prim_gdsc",
+    "state_file": "state == enabled",
+    "num_users_file": "num_users >= 1",
+    "consumer_link": "a600000.ssusb-USB3_GDSC",
+    "attribute_evidence": {
+      "regulator_device_naming": "common/drivers/regulator/core.c:5576-5581",
+      "state": "common/drivers/regulator/core.c:720-742",
+      "num_users": "common/drivers/regulator/core.c:856-862",
+      "consumer_link_naming": "common/drivers/regulator/core.c:1833-1868"
+    },
+    "always_on_sysfs_present": false,
+    "auxiliary_read_only": [
+      "/sys/bus/platform/drivers/msm-dwc3/a600000.ssusb",
+      "/sys/kernel/debug/clk/clk_summary",
+      "/sys/kernel/debug/regulator/regulator_summary (if present)"
+    ]
+  },
+  "iommu": {
+    "effective_dt_parent_iommus": "combined-v3e.dts:17170-17172",
+    "platform_dma_configure": "common/drivers/base/platform.c:1433-1445,1454-1462",
+    "missing_provider_defer": "common/drivers/iommu/of_iommu.c:22-50,110-178",
+    "driver_deferred_probe_check_state": "common/drivers/base/dd.c:271-297",
+    "dwc3_dma_sysdev_parent": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/core.c:1397-1402,416-417",
+    "fault_handler_optional_but_not_handled": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c:5715-5738,6887-6900",
+    "arm_smmu_clientpd_shutdown": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu.c:4069-4075,4085-4088",
+    "arm_smmu_clientpd_clear_on_init": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu.c:3193-3230"
+  },
+  "modules": {
+    "dwc3_core_builtin_config": "fx3_device_analysis/iommu-provider-preparation-20261129/evidence/exact-image.config:4602-4605",
+    "dwc3_msm_module_config": "oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel/include/config/auto.conf:1900",
+    "dwc3_msm_objects": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/Makefile:57-60",
+    "dwc3_msm_softdep": "dwc3-msm-core.c:7353-7355",
+    "current_package_module_list": "fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/builder/build_combined.py:54-64",
+    "current_load_order": "fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/init_kexecfull.c:1455-1569",
+    "dwc3_msm_modinfo_depends": ["qcom_ipc_logging", "clk-qcom", "redriver"],
+    "arm_smmu_modinfo_depends": ["qcom-scm", "qcom_iommu_util", "iommu-logger"],
+    "required_new_or_absent_in_r2": ["dwc3-msm.ko", "redriver.ko", "arm_smmu.ko (if keeping iommus)", "phy-generic.ko/eud.ko as softdep policy requires"],
+    "target_vermagic_shape": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+    "abi_note": "r2 audit accepted module_layout CRC 0x0222dd63 and zero CRC mismatch; old dist g8b939bbf6d30 modules must not be mixed in"
+  },
+  "accepted_prior_evidence": [
+    "fx3_device_analysis/ssphy-gdsc-power-domain-audit-20261129-main-review.md",
+    "fx3_device_analysis/iommu-stagea-r1-runtime-20261129-main-review.md",
+    "fx3_device_analysis/combined-package-offline-20261129-main-review.md",
+    "fx3_device_analysis/PROGRESS.md:5036-5155"
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "schema": "parallel-dwc3-gadget-plan/1",
+  "task": "DWC3 release role-scheme + 5.15 UDC/gadget acceptance planning (offline research only)",
+  "generated": "2026-11-29",
+  "write_scope": "fx3_device_analysis/parallel-dwc3-gadget-plan-20261129/ only",
+  "authorization": {
+    "this_task_authorized": ["offline source/artifact analysis", "unapplied drafts", "report/matrix/manifest"],
+    "not_authorized": ["device commands (adb/fastboot/ARTEMIS)", "module or kernel builds", "applying any patch or DT change", "loading any module on device", "USB DMA trial-and-error", "source fixes of any tree", "EUD/SCM work", "SSPHY/USB0 clock work", "SMMU implementation re-review", "kexec implementation"],
+    "ownership_boundaries": {
+      "ssphy_usb0_clock": "Devin (ssphy-clock-contract-repair-20261129, ssphy-provider-candidate-20261129)",
+      "scm_kexec": "DeepSeek",
+      "iommu_policy": "unaudited prerequisite; no policy change made or proposed as ready"
+    }
+  },
+  "baseline": {
+    "gate_image_sha256": "49a2b1f4a5d7a650cfe7975209da6f6863aef2e33f7cd662c576c8b31199c5af",
+    "capture_bin_sha256": "4bbfc4b2b333b6a0d81a9cee575565adb4c6bc0b0ea70acf04ab69c7ba71f094",
+    "exact_kernel_image_sha256": "0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d",
+    "exact_vmlinux_sha256": "8d05d7468729dbc47466405bed77e94f088495c97ecfc6a5ef17e21c749dfe0",
+    "kernel_banner": "5.15.197-o-g5f6c469e916c-dirty (Sat Nov 28 11:19:39 CST 2026)",
+    "kernel_first_symvers_sha256": "b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f",
+    "peer_symvers_sha256": "925ddca2c4bde9d8c9b1e902e74e3119194cc33036a1dfe2164204394b1512ae",
+    "packaged_modules": 31,
+    "runtime_passed": ["USBPD", "PDPHY", "14x IIO channels", "7x PDPHY IRQ action rows", "HS-PHY bound", "SMB5 bound", "TLMM173 direction", "RTC", "ADC5 provider metadata", "PDC", "SPMI 10/10"],
+    "not_yet_loaded_or_bound": ["SSPHY 88e8000", "EUD 88e0000", "dwc3-msm (a600000.ssusb)", "dwc3 core child (a600000.dwc3)", "UDC (absent = not yet tried, NOT a failed trial)"],
+    "cmdline_facts": ["ignore_loglevel present", "androidboot.usbcontroller=a600000.dwc3", "no deferred_probe_timeout (default 0)", "swiotlb=2048"]
+  },
+  "evidence_classes": {
+    "static-fact": "verifiable from source/artifact lines cited in report.md",
+    "prediction": "static-reasoned runtime expectation, not yet executed",
+    "runtime-unknown": "must be discriminated on device in a later authorized stage"
+  },
+  "role_schemes": {
+    "A_target_dt": {
+      "change": "child dr_mode='drd'->'otg' + add child 'usb-role-switch' (draft/dt-child-otg-role-switch.dts.txt)",
+      "source_patches_needed": 0,
+      "standard_reference": "qcom/proprietary/devicetree/qcom/kalama-usb.dtsi:81-83 (same 5.15 tree family)",
+      "glue_dr_mode": "OTG -> restores vbus-notifier gate (dwc3-msm-core.c:4721), restart gate (:2963), LPM suspend protection (:3925-3936)",
+      "child_path": "drd.c:569-571 -> dwc3_setup_role_switch -> default peripheral (role-switch-default-mode absent) -> set_mode(DEVICE) at child probe -> UDC via drd_work",
+      "role_control": "full: glue extcon-driven + /sys/bus/platform/devices/a600000.ssusb/mode + child role switch /sys/class/usb_role/a600000.dwc3-role-switch (read-only from userspace)",
+      "forced_peripheral_branch": "disabled by usb-role-switch (common core.c:85-94); 'Configuration mismatch' line must not appear",
+      "stock_dtbo_override_risk": "none: fragments target parent (usb0) and ssphy only, never the child",
+      "recommended": true
+    },
+    "B_stock_drd_plus_glue_alias": {
+      "change": "keep child dr_mode='drd'; patch glue parse to normalize 'drd'->'otg' (old report patch/drd-alias-glue-only.patch)",
+      "source_patches_needed": 1,
+      "glue_dr_mode": "OTG (alias) -> same glue gates restored",
+      "child_path": "UNCHANGED from stock: UNKNOWN->OTG at core, then IP-version-dependent branch (forced-peripheral / hw-OTG)",
+      "role_control": "none: dwc3_drd_sw stays NULL; usb_role_switch_set_role(NULL,...) is a silent no-op; sysfs mode write cannot act on the child",
+      "residual_risks": ["role switch absence is SILENT (find_by_fwnode returns NULL, no kmsg)", "hw-OTG branch can self-select HOST (B2) with VBUS-drive risk and no software way back", "forced-peripheral branch (A) yields a sticky UDC with dead VBUS role semantics"],
+      "recommended": false,
+      "note": "only relevant if base-DTB rebuild were impossible (it is not) or as interim normalization before scheme A lands"
+    }
+  },
+  "runtime_branch_tree_stock_dt": {
+    "description": "child probe decision tree on the CURRENT (stock) effective DT, corrected per main-thread review; no unconditional 'UDC never appears' claim",
+    "steps": [
+      "child dr_mode='drd' -> usb_get_dr_mode=UNKNOWN (usb_dr_modes has no 'drd')",
+      "dwc3_probe: dwc3_core_is_valid reads GSNPSID/VER_NUMBER BEFORE dwc3_get_dr_mode (core.c:1701 before :1758)",
+      "dwc3_get_dr_mode: UNKNOWN->OTG (core.c:54-55)",
+      "branch-A [IP==DWC31/DWC32 or DWC3 rev>=330A, no usb-role-switch]: OTG forced PERIPHERAL + dev_warn 'Configuration mismatch. dr_mode forced to gadget' -> UDC registers at child probe; no role control",
+      "branch-B [DWC3 rev<330A only]: OTG -> dwc3_drd_init; no usb-role-switch; child has no extcon property (fragment@9 targets parent) and uses 'usb-phy' not 'phys' so of_parse_phandle('phys',0)=NULL and of_graph_is_present(NULL)=false-safe -> edev=NULL -> hardware-OTG: irq via index-0 (SPI 133) -> set_mode(PRTCAP_OTG) -> drd_work -> dwc3_otg_update reads OSTS",
+      "branch-B1 [OSTS CONIDSTS=1]: desired_otg_role=DEVICE -> dwc3_gadget_init -> UDC (autonomous, no role control)",
+      "branch-B2 [OSTS CONIDSTS=0]: desired_otg_role=HOST -> dwc3_host_init + otg_set_vbus(true) -> xhci host + VBUS drive risk; NO software path back (no role switch)",
+      "glue gate :5607-5612 (desired_dr_role==0 && dr_mode==OTG -> -EAGAIN 'Failed to set mode'): passed in B (dwc3_set_mode(OTG) set desired nonzero at drd.c:613) and skipped in A (dr_mode==PERIPHERAL)"
+    ],
+    "branch_probabilities": {
+      "A": "likely for a 2020 SoC (DWC31-era) but NOT proven; runtime-unknown until GSNPSID/revision is read or the dev_warn appears",
+      "B": "unlikely; requires pre-330A DWC3 IP",
+      "B2_host_risk": "runtime-unknown; kona has no OTG ID pin so OSTS is undriven"
+    },
+    "parking_condition": "glue probe queues sm_work only if vbus_active at probe OR dpdm not enabled (dwc3-msm-core.c:6134-6142); with cable attached and PDPHY EXTCON_USB=1 at probe -> self-starts; if EXTCON_USB still 0 AND dpdm enabled -> parked until an event; recovery via sysfs mode write (existing, userspace-only)"
+  },
+  "dma_layers": {
+    "description": "when real DMA is allocated/submitted per layer; IOMMU remains an unaudited prerequisite, no policy change",
+    "L0_glue_only_probe": {
+      "activity": "of_dma_configure on a600000.ssusb (iommus -> apps-smmu, qcom,iommu-dma=atomic); with ARM_SMMU=n in core, module not loaded, initcalls_done, deferred_probe_timeout=0 -> -ETIMEDOUT -> direct-map dma ops locked in",
+      "allocations": "none",
+      "observability": "silent in kmsg ('Adding to IOMMU failed' is dev_dbg, compiled OUT; verified absent from vmlinux strings)"
+    },
+    "L1_child_core_probe": {
+      "activity": "dwc3_alloc_event_buffers -> dma_alloc_coherent(dwc->sysdev=parent via linux,sysdev_is_parent) core.c:416; dwc3_core_init -> event_buffers_setup submits GEVNTADR; device hardware DMA-writes events from then on",
+      "first_real_dma": true,
+      "consequence": "even controller-only/UDC-registration acceptance exercises device DMA; a wrong translation state surfaces here as event timeouts/corruption, not only at bulk data"
+    },
+    "L2_gadget_init_udc_registration": {
+      "activity": "gadget.c:4516 ep0_trb dma_alloc_coherent, gadget.c:503 per-ep TRB pools, gadget.c:4531 bounce buffer; irq request (gadget.c:2880); UDC device_add (udc/core.c:1313); enumeration then executes ep0 control TRBs",
+      "acceptance_note": "host enumeration is itself ep0 TRB DMA -> gated on the audited DMA policy decision"
+    },
+    "L3_real_gadget_transfer": {
+      "activity": "ACM bulk IN/OUT via ttyGS (optional layer beyond enumeration)"
+    },
+    "required_gates": [
+      "before L1: recorded, reviewed DMA-policy decision (direct-map trial acknowledged as risk, or SMMU module load order arm_smmu->qcom_iommu_util->iommu-logger before dwc3-msm as a separate new-hardware-init stage requiring its own audit); bootloader translation state is UNKNOWN (qcom,skip-init is not proof of bypass)",
+      "before L2/enumeration acceptance: L1 event path proven live in the same session (sm_work post-init markers, no event timeouts)",
+      "no recommendation to enable USB DMA as trial-and-error; SMMU implementation not re-reviewed here"
+    ]
+  },
+  "observability": {
+    "compiled_out": ["all dev_dbg in both builds (CONFIG_DYNAMIC_DEBUG=n, CORE=y in exact ikconfig :6721-6722 and vendor .config :7551-7552; no __dyndbg section in dwc3-msm.ko)", "Adding to IOMMU failed (absent from vmlinux strings)", "composite '%s config #%d: %s' (absent)"],
+    "always_on_glue_kmsg": ["unable to get hsphy/ssphy device (parse defer markers)", "no extcon provide / no extcon device found", "error getting clock or gdsc.", "get_irq for %s failed / need pwr_event_irq", "failed to init HS PHY / failed to init SS PHY", "failed to find dwc3 child / failed to add create dwc3 core / failed to get dwc3 platform device / Failed to get dwc3 device", "Failed to set mode (-EAGAIN path)", "failed to find dwc3 drd role switch (IS_ERR only; NULL case is SILENT)", "dwc3 msm iommu fault handler registered / dwc3 msm iommu domain not available (post-init IDLE marker)", "DWC3 in/exited low power mode", "%s: cur_role:%s new_role:%s (OPLUS dev_err role changes)", "dwc3 gadget lpm : %s. Perform a plugout/plugin", "USB bus reset recovery triggered"],
+    "always_on_core_kmsg": ["Configuration mismatch. dr_mode forced to %s (branch-A marker)", "failed to initialize gadget/dual-role/host (dev_err_probe)", "this is not a DesignWare USB3 DRD Core", "failed to allocate event buffers / can't allocate event buffer", "failed to allocate ep0 trb / failed to allocate trb pool for %s / failed to request irq #%d --> %d", "ep0 out start transfer failed: %d", "gadget: configfs-gadget ready ('%s ready', composite.c:2409)", "UDC core: couldn't find an available UDC or it's busy / added [%s] to list of pending drivers"],
+    "sysfs_readback": ["/sys/bus/platform/devices/a600000.ssusb/driver -> msm-dwc3 (probe-bound proof; probe success is otherwise SILENT)", "/sys/bus/platform/devices/a600000.ssusb/mode (role read; write 'peripheral'/'host' is an existing userspace role request -> dwc3_msm_set_role -> ext_event_notify -> sm_work)", "/sys/class/udc/a600000.dwc3/{state,function,current_speed,maximum_speed}", "/sys/class/usb_role/a600000.dwc3-role-switch (scheme A only; child role sw, userspace read-only)", "/sys/class/extcon/* (pdphy/eud/smb5 states)", "/sys/kernel/debug/devices_deferred (device + reason via deferred_probe_reason, dd.c)", "/sys/kernel/debug/ipc_logging/a600000_ssusb/log (qcom_ipc_logging.ko already packaged; XCVR/state events live here, kmsg-invisible)"],
+    "gaps_requiring_diag_draft": ["glue parse result (dr_mode value) silent", "IP/revision/version_type never printed by core", "child current/desired role silent", "role-switch NULL silent", "first-error context adequate but scattered; diag draft adds 5 dev_info lines, no MMIO (draft/dwc3-msm-minimal-diag.draft.patch)"]
+  },
+  "gadget_closure": {
+    "new_kernel_components_needed": 0,
+    "built_in_verified": ["CONFIG_USB_GADGET=y (:4662)", "CONFIG_USB_LIBCOMPOSITE=y (:4692)", "CONFIG_USB_F_ACM=y (:4693) + CONFIG_USB_CONFIGFS_ACM=y (:4712)", "CONFIG_USB_F_FS=y (:4702) + CONFIG_USB_CONFIGFS_F_FS=y (:4721)", "CONFIG_USB_CONFIGFS=y (:4709) + UEVENT (:4710)", "CONFIG_CONFIGFS_FS=y (:6178)", "CONFIG_DEBUG_FS=y (:6762)", "CONFIG_PSTORE_RAM=y (:6214)", "acm_bind/composite_bind/dwc3_gadget_init/dwc3_drd_init/usb_add_gadget_udc/usb_role_switch_register symbols in vmlinux"],
+    "controller_stage_modules_needed_later": ["redriver.ko (8ae9cd77b2d20e0278d973ced41ef07df93b2ce3679df935573407abc1ecb3d5)", "dwc3-msm.ko (2ebc53cc55123d5d5915080453bf7d6e5218e1b2435716b7c0c74e20032fe6af)", "phy-msm-ssusb-qmp.ko (a7c0f5db287182e1af1a77619aafe0b9708571c52b240029497bdddd597ded0d, Devin stage)", "eud.ko (e886fd4469113547b4b55bd7fbe966c3282d6eeefd46a0b9c7bb335d6d65915a, DeepSeek gate)"],
+    "not_needed": ["usb_f_diag.ko", "any mass-storage function (explicitly not instantiated)", "adbd/Android userspace"],
+    "udc_name": "a600000.dwc3 (matches androidboot.usbcontroller=a600000.dwc3 already in cmdline)"
+  },
+  "phases": [
+    {
+      "id": "D0", "name": "SSPHY provider + USB0 clock contract",
+      "owner": "Devin (external)", "status": "in_progress_elsewhere",
+      "blocking_for": "D2 (glue core_init calls usb_phy_init(SS); failure would retry-loop with 'failed to init SS PHY' kmsg spam)",
+      "this_task_contribution": "none (not duplicated here)",
+      "evidence_class": "external"
+    },
+    {
+      "id": "D1", "name": "EUD supplier after SCM readiness gate",
+      "owner": "DeepSeek (external)", "status": "blocked_on_scm_gate_elsewhere",
+      "blocking_for": "D2 hard precondition: ssusb extcon phandles are <pdphy,eud>; extcon_get_edev_by_phandle on an unregistered-but-present EUD returns -EPROBE_DEFER and the glue probe defers",
+      "evidence_class": "external"
+    },
+    {
+      "id": "D2", "name": "controller release (redriver.ko -> dwc3-msm.ko insmod)",
+      "preconditions": ["D0 PASS", "D1 PASS", "role scheme decision (recommend A: draft/dt-child-otg-role-switch.dts.txt in a future candidate build)"],
+      "acceptance": {
+        "bound": "/sys/bus/platform/devices/a600000.ssusb/driver -> msm-dwc3",
+        "no_defer": "a600000.ssusb absent from /sys/kernel/debug/devices_deferred or reason no longer names eud/pdphy/ssphy",
+        "kmsg_clean": "no 'unable to get ssphy device', no extcon errors",
+        "timeout": "insmod rc=0 + bound symlink within 30 s else record and stop"
+      },
+      "evidence_class": "prediction (plan), runtime result external"
+    },
+    {
+      "id": "D2R", "name": "runtime branch discrimination (stock DT step, optional if scheme A already chosen)",
+      "method": "always-on markers only, no nonexistent dev_dbg: presence/absence of 'Configuration mismatch. dr_mode forced to gadget' + /sys/class/udc presence + (scheme A) /sys/class/usb_role/a600000.dwc3-role-switch presence; optional diag draft if reviewers want parse/IP/role/pointer lines",
+      "outcomes": ["A forced-peripheral (UDC at child probe, no role control)", "B1 hw-OTG device role", "B2 hw-OTG host role (ABORT host role; VBUS-drive risk, no software way back on stock DT)"],
+      "evidence_class": "runtime-unknown until executed"
+    },
+    {
+      "id": "D3", "name": "UDC registration acceptance (no gadget bind)",
+      "acceptance": {
+        "udc_present": "/sys/class/udc/a600000.dwc3 exists with state attribute",
+        "sm_completion": "kmsg 'dwc3 msm iommu ...' line (domain state per DMA policy) proves post-init IDLE reached; 'DWC3 exited from low power mode' optional",
+        "role_lines": "for scheme A: '%s: cur_role:... new_role:...' OPLUS line at start_peripheral; UDC stays registered",
+        "not_claimed": "no USB data, no PD negotiation, no enumeration"
+      },
+      "evidence_class": "prediction (plan)"
+    },
+    {
+      "id": "G0", "name": "IOMMU/DMA audit gate (external, blocking)",
+      "required_decision": "recorded review of direct-map-trial vs SMMU-module-load ordering (arm_smmu->qcom_iommu_util->iommu-logger before dwc3-msm) as its own new-hardware-init stage; bootloader translation state explicitly UNKNOWN",
+      "blocking_for": ["G1 (enumeration = ep0 TRB DMA)", "G2"],
+      "evidence_class": "static-fact (layer table) + runtime-unknown (bootloader state)"
+    },
+    {
+      "id": "G1", "name": "configfs gadget bind + host enumeration acceptance",
+      "preconditions": ["D3 PASS", "G0 closed"],
+      "commands_draft": "draft/gadget-acceptance-commands.draft.sh (NOT run)",
+      "acceptance": {
+        "host_side": "515-GADGET-APPEARED with reviewed VID:PID (not 22d9:2767) + iProduct containing live osrelease readback + RUN_ID, timestamped inside the 5.15 session window",
+        "device_side": "DBGC capture in order: bind rc=0, kmsg 'gadget: configfs-gadget ready', UDC state=Configured, SESSION-END, all under the 5.15.197 banner",
+        "identity_separability": ["VID:PID != 22d9:2767", "live osrelease string in product", "session-window timestamp (4.19 reader only appears after stock restore)", "bcdDevice bumped per attempt"],
+        "timeout": "host watcher 180 s hard timeout; UDC state Configured wait 45 s; NO retry, NO second arm",
+        "stock_restore": "unchanged runner flow; nothing persistent written on device"
+      },
+      "kexec_capture": "all device-side markers land in the existing DBGC 4 MiB pstore window BEFORE the final kexec capture handoff (DeepSeek domain); no capture-format change",
+      "evidence_class": "prediction (plan); execution blocked on G0"
+    },
+    {
+      "id": "G2", "name": "optional ACM data loop (L3 DMA)",
+      "preconditions": ["G1 PASS"],
+      "scope": "single fixed-pattern echo via ttyGS0 (manual mknod; CONFIG_DEVTMPFS unset); one FX3DIAG byte-count line; explicitly beyond the enumeration acceptance minimum",
+      "evidence_class": "prediction (plan)"
+    }
+  ],
+  "distinctions_required_by_task": {
+    "static_facts": "see report.md section 6 for the full list with citations",
+    "predictions": "scheme-A UDC-at-probe timing; self-start of sm_work under cable-attached probe; enumeration marker set",
+    "runtime_unknowns": ["kona DWC3 GSNPSID/revision/version_type (decides branch A vs B)", "OSTS CONIDSTS reading in the unlikely B branch", "EXTCON_USB state at glue probe instant (parking condition)", "dpdm enable state at probe", "bootloader SMMU translation state", "PDPHY EXTCON_USB_HOST event behavior mid-session", "EUD SCM read result (DeepSeek)"]
+  },
+  "artifact_shas": "see SHA256SUMS.txt"
+}

@@ -1,0 +1,44 @@
+# Stock DTBO fragments that target USB nodes (dtbo/dtbo.0.dts)
+# dtbo.0 sha256: 568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6
+
+			};
+		};
+	};
+
+	fragment@9 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			extcon = <0x08 0xffffffff>;
+		};
+	};
+
+	fragment@10 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			extcon = <0x08>;
+		};
+	};
+
+	fragment@11 {
+		target = <0xffffffff>;
+
+		__overlay__ {
+			extcon = <0x08>;
+		};
+	};
+
+
+# __fixups__ entries that bind these fragments
+usb0 = "/fragment@9:target:0";
+eud = "/fragment@9/__overlay__:extcon:4";
+usb_qmp_dp_phy = "/fragment@10:target:0";
+usb1 = "/fragment@73:target:0";
+sde_dp = "/fragment@11:target:0";  # fragment 11's extcon belongs to display DP, not USB
+
+# Offline base+stock-DTBO merged DTB check
+# merged sha256: 28386b83550287c64ee767cb8494d150f68e2e60864f4bda477aab32f8586c93
+# tools/dump_dtb_contract.py reports overlay_property_change = {} for
+# clocks/resets/status on: ssusb@a600000, hsphy@88e3000, ssphy@88e8000,
+# ssphy@88eb000, ssusb@a800000, EUD.  Only extcon was added.

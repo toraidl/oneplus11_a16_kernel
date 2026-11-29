@@ -1,0 +1,186 @@
+# Independently re-verified USB/kexec call-path evidence
+# Audit output: usb-kexec-quiesce-completion-20261129
+# Date: 2026-11-29. Offline static review only; no device/build/source mutation.
+# Tree abbreviations:
+#   common = /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common
+#   msm    = /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel
+# Exact artifact hashes independently rechecked:
+#   Image   0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d
+#   vmlinux 8d05d7468729dbc47466405bed77e94f088495c974ecfc6a5ef17e21c749dfe0
+#   dwc3-msm.ko dist 2ebc53cc55123d5d5915080453bf7d6e5218e1b2435716b7c0c74e20032fe6af
+#   exact-vmlinux-ikconfig.txt 2fd02f997518680e6bb585bb2f04d22d438e38e14a8dda4abfac7b2225d01a1a
+# Note: inherited evidence abbreviated the dwc3-msm.ko path as /out/kona-thinlto/dist;
+# the hash matches the real file at oneplus11_a16/kernel_platform/out/kona-thinlto/dist/dwc3-msm.ko.
+
+## 1. kexec does not itself quiesce DWC3 [STATIC PROOF]
+
+common/kernel/reboot.c:385-388:
+  LINUX_REBOOT_CMD_KEXEC -> kernel_kexec().
+common/kernel/kexec_core.c:1170-1187 (CONFIG_KEXEC_JUMP absent from exact 6998-line IKCONFIG):
+  kernel_restart_prepare("kexec reboot"); ... machine_shutdown(); kmsg_dump(); machine_kexec().
+common/kernel/reboot.c:77-83:
+  kernel_restart_prepare() calls reboot notifiers, sets SYSTEM_RESTART, disables usermodehelpers, then device_shutdown().
+common/drivers/base/core.c:4561-4578:
+  device_shutdown() does pm_runtime_get_noresume()+pm_runtime_barrier(), then only class shutdown_pre or bus/driver shutdown.
+  These two runtime-PM calls do not suspend or resume hardware by themselves.
+common/drivers/base/platform.c:1419-1429,1454-1464:
+  platform bus shutdown dispatches only to platform_driver.shutdown when present.
+common/drivers/usb/dwc3/core.c:2150-2159:
+  dwc3_driver has .probe/.remove/.pm but no .shutdown.
+msm/drivers/usb/dwc3/dwc3-msm-core.c:7342-7351:
+  dwc3_msm_driver has .probe/.remove/.pm but no .shutdown.
+common/arch/arm64/kernel/process.c:88-91:
+  machine_shutdown() only shuts down nonboot CPUs.
+Independent rg over common/drivers/usb and msm/drivers/usb found no register_reboot_notifier,
+register_restart_handler, register_syscore_ops, or shutdown_pre in the USB DWC3 path.
+Conclusion boundary: this proves kexec performs no DWC3 core/glue shutdown callback. It does not by itself
+prove DMA continues; the post-jump state depends on pre-jump teardown.
+
+## 2. configfs UDC empty/none write: endpoint/gadget teardown, not controller shutdown [STATIC PROOF]
+
+common/drivers/usb/gadget/configfs.c:292-333:
+  writing empty string or "none" to gadget UDC calls unregister_gadget().
+common/drivers/usb/gadget/configfs.c:277-289:
+  unregister_gadget() calls usb_gadget_unregister_driver().
+common/drivers/usb/gadget/udc/core.c:1595-1628:
+  matching UDC -> usb_gadget_remove_driver(); then gadget state USB_STATE_NOTATTACHED.
+common/drivers/usb/gadget/udc/core.c:1431-1447:
+  remove_driver calls usb_gadget_disconnect(), disables async callbacks, synchronize_irq(),
+  driver->unbind(), usb_gadget_udc_stop().
+common/drivers/usb/gadget/udc/core.c:715-741:
+  usb_gadget_disconnect() calls gadget->ops->pullup(gadget, 0) when gadget->connected.
+common/drivers/usb/dwc3/gadget.c:2666-2713:
+  dwc3_gadget_pullup(0) runtime-resumes as needed, synchronize_irq(), then dwc3_gadget_soft_disconnect().
+common/drivers/usb/dwc3/gadget.c:2579-2649:
+  soft disconnect sets connected=false, sends delayed status if needed, dwc3_stop_active_transfers(),
+  waits up to DWC3_PULL_UP_TIMEOUT for EP0 setup phase, calls dwc3_gadget_run_stop(false), then __dwc3_gadget_stop().
+common/drivers/usb/dwc3/gadget.c:2500-2573:
+  run_stop(false) clears DWC3_DCTL_RUN_STOP, sets pullups_connected=false, and polls DWC3_DSTS_DEVCTRLHLT
+  up to 2000 iterations of 1-2 ms. Timeout returns -ETIMEDOUT but emits no dedicated printk.
+common/drivers/usb/dwc3/gadget.c:2895-2915:
+  __dwc3_gadget_stop disables device events and EP0 endpoints; dwc3_gadget_stop() frees the gadget IRQ.
+common/drivers/usb/gadget/configfs.c:1525-1550:
+  configfs_composite_unbind purges config functions and autoconfig state.
+
+What remains after successful unbind:
+  * the DWC3 event buffer allocation remains (it is freed only at dwc3_remove(), core.c:1800-1829);
+  * no call in the unbind path zeroes GEVNTADR/GEVNTSIZ;
+  * the controller/PHY/clocks/reset are not intentionally shut down by unbind;
+  * userspace write success does not propagate a run-stop timeout because usb_gadget_remove_driver()
+    ignores the usb_gadget_disconnect() return value.
+Therefore configfs unbind is necessary for orderly endpoint teardown but is not a controller/DMA-quiesce proof.
+
+## 3. Target-DT role basis: child OTG + role switch selects DEVICE, and child NONE is not stop [STATIC PROOF]
+
+Target draft (unapplied): child dr_mode="otg" + usb-role-switch; default role-switch mode absent => peripheral.
+common/drivers/usb/dwc3/drd.c:536-559:
+  dwc3_setup_role_switch() defaults to USB_DR_MODE_PERIPHERAL unless host default is explicit;
+  queues dwc3_set_mode(DWC3_GCTL_PRTCAP_DEVICE).
+common/drivers/usb/dwc3/drd.c:483-506:
+  child role-switch USB_ROLE_NONE falls through to the default and selects DEVICE unless default host;
+  it is not a stop operation.
+common/drivers/usb/dwc3/core.c:273-285:
+  dwc3_set_mode() only queues drd_work when dwc->dr_mode == USB_DR_MODE_OTG.
+common/drivers/usb/dwc3/core.c:152-270:
+  drd_work switches current_dr_role; the DEVICE branch does core soft reset, dwc3_event_buffers_setup(),
+  and dwc3_gadget_init().
+msm/drivers/usb/dwc3/dwc3-msm-core.c:6760-6769:
+  glue start_peripheral explicitly flushes dwc->drd_work before GSI setup, so in the selected flow the
+  initial DEVICE transition has completed before peripheral operation.
+msm/drivers/usb/dwc3/dwc3-msm-core.c:5641,5661-5664:
+  glue finds the child role switch, allocates GSI event buffers, sets child autosuspend delay 0, and allows PM.
+
+## 4. Parent glue sysfs mode=none -> runtime-PM core-exit path [STATIC PROOF OF PATH; CONDITIONAL AT RUNTIME]
+
+msm/drivers/usb/dwc3/dwc3-msm-core.c:4989-5007:
+  parent sysfs mode_store maps "peripheral"->DEVICE, "host"->HOST, every other string including "none"->NONE,
+  then calls dwc3_msm_set_role().
+msm/drivers/usb/dwc3/dwc3-msm-core.c:4870-4935:
+  NONE requires dp_state==DP_NONE; otherwise it returns success without changing role.
+  For NONE it sets vbus_active=false, id_state=DWC3_ID_FLOAT, refcnt_dp_usb=0, then dwc3_ext_event_notify().
+  The always-on OPLUS dev_err line is "%s: cur_role:%s new_role:%s" (roles print as device/none per
+  common/drivers/usb/roles/class.c:214-226), but this line is emitted before the DP-active early return,
+  so it is not sufficient proof that NONE took effect.
+msm/drivers/usb/dwc3/dwc3-msm-core.c:4249-4326:
+  dwc3_ext_event_notify() flushes any current sm_work, sets ID input, clears B_SESS_VLD, and queues sm_work.
+msm/drivers/usb/dwc3/dwc3-msm-core.c:7012-7027 and 7051-7055:
+  in DRD_STATE_PERIPHERAL or PERIPHERAL_SUSPEND, !B_SESS_VLD causes transition to IDLE and
+  dwc3_otg_start_peripheral(mdwc, 0), then a parent runtime-PM put.
+msm/drivers/usb/dwc3/dwc3-msm-core.c:6820-6872:
+  stop_peripheral(false) removes perf/QoS votes, notifies PHY/redriver disconnect, clears GSI event counts,
+  pm_runtime_put_sync()s the child, retries pm_runtime_suspend() while dwc->connected, force-disconnects
+  after <=100*20 ms if still connected, sets WAIT_FOR_LPM, then drops the parent runtime ref.
+  Its return is 0 regardless of child runtime-suspend errors; userspace cannot rely on write rc as hardware proof.
+common/drivers/base/power/runtime.c:259-285:
+  runtime suspend is refused while usage_count or active child_count is nonzero.
+common/include/linux/pm_runtime.h:477-480:
+  pm_runtime_put_sync() performs a synchronous idle check/suspend when the count reaches zero.
+common/drivers/usb/dwc3/core.c:1979-2010:
+  child runtime suspend returns -EBUSY if dwc->connected, otherwise dwc3_suspend_common(PMSG_AUTO_SUSPEND).
+common/drivers/usb/dwc3/core.c:1858-1872:
+  current_dr_role DEVICE branch calls dwc3_gadget_suspend(), synchronize_irq(), then dwc3_core_exit().
+common/drivers/usb/dwc3/gadget.c:4640-4655:
+  dwc3_gadget_suspend() is dwc3_gadget_soft_disconnect(); after unbind it is normally idempotent because
+  pullups_connected is already false.
+common/drivers/usb/dwc3/core.c:758-774:
+  dwc3_core_exit() calls dwc3_event_buffers_cleanup(), suspends/shuts down PHYs, disables clocks, asserts reset.
+common/drivers/usb/dwc3/core.c:495-522:
+  event_buffers_cleanup() first reads DSTS; if DEVCTRLHLT is not set it returns without zeroing GEVNT registers.
+  If halted, it zeroes GEVNTADRLO/HI and sets GEVNTSIZ size 0 + INTMASK, then acknowledges stale count.
+msm/drivers/usb/dwc3/dwc3-msm-core.c:3889-4081:
+  parent runtime suspend enters glue LPM, disables clocks, may power-collapse, sets in_lpm=1, emits the
+  always-on dev_info "DWC3 in low power mode", then clears WAIT_FOR_LPM and requeues sm_work.
+
+Runtime conditions required for this path to mean what it appears to mean:
+  * target child really is dr_mode=otg + usb-role-switch and current_dr_role is DEVICE;
+  * glue state machine reached PERIPHERAL before the write;
+  * dp_state is DP_NONE;
+  * configfs unbind or equivalent disconnect made dwc->connected false;
+  * the child runtime usage count reaches zero and runtime suspend succeeds;
+  * no extcon/resume work re-enters peripheral before kexec.
+Thus the path is real in source, but every hardware-level conclusion remains conditional.
+
+## 5. GSI/event-buffer distinction [STATIC PROOF]
+
+Effective parent DT has qcom,num-gsi-evt-buffs=<3>. msm/dwc3-msm-core.c:3266-3299 programs GSI event buffers
+at DWC3_GEVNT*(i+1); :3344-3353 DWC3_GSI_EVT_BUF_CLEAR only acknowledges/clears GEVNTCOUNT(i+1), it does not
+zero their addresses. Zeroing those GSI buffer addresses exists in the DWC3_GSI_EVT_BUF_CLEANUP case (:3301-3324),
+but stop_peripheral(false) invokes CLEAR, not CLEANUP. Across common/drivers/usb and msm/drivers/usb,
+no caller of DWC3_GSI_EVT_BUF_CLEANUP was found; the only FREE caller is parent remove (:6230), which is
+rejected as routine teardown. The primary DWC3 event buffer at index 0 is separately zeroed by common
+dwc3_event_buffers_cleanup() only when DEVCTRLHLT is set. Therefore "GSI_EVT_BUF_CLEAR happened" is not
+proof of DMA-address erasure.
+
+## 6. extcon/workqueue re-enable race and dynamic_disable [STATIC PROOF + GAP]
+
+msm/drivers/usb/dwc3/dwc3-msm-core.c:4637-4724:
+  extcon ID/VBUS notifiers update mdwc->id_state or mdwc->vbus_active and queue resume_work when OTG.
+msm/drivers/usb/dwc3/dwc3-msm-core.c:4328-4420:
+  resume_work may update speed and then calls dwc3_ext_event_notify(), which can requeue sm_work.
+There is no atomic sysfs transaction spanning mode=none, sm_work completion, LPM, and kexec.
+A late VBUS/ID event can therefore race the teardown and potentially restart the peripheral path.
+
+msm/drivers/usb/dwc3/dwc3-msm-core.c:5165-5210,5242-5252:
+  the parent has write-only sysfs attribute dynamic_disable. Writing 1 flushes sm_work, forces ID set /
+  B_SESS_VLD clear in inputs, queues+flushes sm_work, waits while WAIT_FOR_LPM is set, then sets
+  mdwc->dynamic_disable=true. It is in the compiled module (string and attribute name present).
+msm/drivers/usb/dwc3/dwc3-msm-core.c:4254-4258:
+  after dynamic_disable is true, dwc3_ext_event_notify() rejects events when vbus_active or ID ground.
+Caveats:
+  * dynamic_disable is vendor-specific and write-only; there is no direct readback of the flag.
+  * the disable write's WAIT_FOR_LPM loop has no timeout in kernel source.
+  * the flag is set only after the wait, so it does not make the teardown itself atomic.
+  * a blocked connect event can still update mdwc->vbus_active before dwc3_ext_event_notify() rejects it,
+    so mode_show can become misleading after a racing extcon event.
+Conclusion: dynamic_disable is the only in-tree normal sysfs rearm blocker found, but it is not an atomic
+or fully observable race elimination mechanism. Without it, mode=none alone leaves a re-enable window.
+
+## 7. Exact user-visible readback semantics [STATIC PROOF]
+
+common/drivers/usb/gadget/udc/core.c:1676-1696 and common/drivers/usb/common/common.c:154-172:
+  /sys/class/udc/a600000.dwc3/state uses lowercase strings: "configured", "not attached", etc.
+common/drivers/usb/gadget/configfs.c:1879-1880:
+  udc/function is the configfs gadget directory name (for example g515acc), not acm.0; empty after unbind.
+common/drivers/usb/gadget/configfs.c:1326-1344,1726-1746 and composite.c:2409:
+  configfs uses configfs_composite_bind(); the legacy composite_bind() "%s ready" INFO path is not mandatory
+  on configfs bind. Therefore "configfs-gadget ready" must not be a gate.

@@ -1,0 +1,13 @@
+  3870		int num_irqs, i, err;
+  3871		irqreturn_t (*global_fault)(int irq, void *dev);
+  3872	
+  3873		/* We depend on this device for fastmap */
+  3874		if (!qcom_dma_iommu_is_ready())
+  3875			return -EPROBE_DEFER;
+  3876	
+  3877		smmu = devm_kzalloc(dev, sizeof(*smmu), GFP_KERNEL);
+  3878		if (!smmu) {
+  3879			dev_err(dev, "failed to allocate arm_smmu_device\n");
+  3880			return -ENOMEM;
+  3881		}
+  3882		smmu->dev = dev;

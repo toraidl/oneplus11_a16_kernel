@@ -1,0 +1,111 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/ssphy-clock-contract-repair-20261129/candidate/repaired-base.dts
++++ /home/bruce/kernel_build/fx3_device_analysis/iommu-provider-preparation-20261129/draft/iommu-provider-base.dts
+@@ -4329,7 +4329,7 @@
+ 
+ 				qcom,usb-pdphy@1700 {
+ 					compatible = "qcom,qpnp-pdphy";
+-					io-channels = <0x7ac 0x4 0x7ac 0x3 0x7ac 0xd 0x7ac 0x2 0x7ac 0x1f 0x7ac 0x1d 0x7ac 0x1e 0x7ac 0x0 0x7ac 0x20 0x7ac 0xc 0x7ac 0xb 0x7ac 0xa 0x7ac 0x1 0x7ac 0x7>;
++					io-channels = <0x7ad 0x4 0x7ad 0x3 0x7ad 0xd 0x7ad 0x2 0x7ad 0x1f 0x7ad 0x1d 0x7ad 0x1e 0x7ad 0x0 0x7ad 0x20 0x7ad 0xc 0x7ad 0xb 0x7ad 0xa 0x7ad 0x1 0x7ad 0x7>;
+ 					io-channel-names = "pd_active\0typec_cc_orientation\0connector_type\0typec_power_role\0pd_usb_suspend_supported\0typec_src_rp\0pd_in_hard_reset\0pr_current_max\0pr_swap\0pd_voltage_min\0pd_voltage_max\0real_type\0typec_mode\0pe_start";
+ 					reg = <0x1700 0x100>;
+ 					interrupts = <0x02 0x17 0x00 0x01 0x02 0x17 0x01 0x01 0x02 0x17 0x02 0x01 0x02 0x17 0x03 0x01 0x02 0x17 0x04 0x01 0x02 0x17 0x05 0x01 0x02 0x17 0x06 0x01 0x02 0x17 0x07 0x01>;
+@@ -11491,6 +11491,7 @@
+ 				reg = <0x15185000 0x1000 0x15182200 0x08>;
+ 				reg-names = "base\0status-reg";
+ 				qcom,stream-id-range = <0x00 0x400>;
++				qcom,iova-width = <0x24>;
+ 				qcom,msm-bus,name = "apps_smmu";
+ 				qcom,msm-bus,num-cases = <0x02>;
+ 				qcom,msm-bus,active-only;
+@@ -11504,6 +11505,7 @@
+ 				reg = <0x15189000 0x1000 0x15182208 0x08>;
+ 				reg-names = "base\0status-reg";
+ 				qcom,stream-id-range = <0x400 0x400>;
++				qcom,iova-width = <0x24>;
+ 				qcom,msm-bus,name = "apps_smmu";
+ 				qcom,msm-bus,num-cases = <0x02>;
+ 				qcom,msm-bus,active-only;
+@@ -11517,6 +11519,7 @@
+ 				reg = <0x1518d000 0x1000 0x15182210 0x08>;
+ 				reg-names = "base\0status-reg";
+ 				qcom,stream-id-range = <0x800 0x400>;
++				qcom,iova-width = <0x20>;
+ 				qcom,regulator-names = "vdd";
+ 				vdd-supply = <0x17c>;
+ 				qcom,msm-bus,name = "mnoc_hf_0_tbu";
+@@ -11532,6 +11535,7 @@
+ 				reg = <0x15191000 0x1000 0x15182218 0x08>;
+ 				reg-names = "base\0status-reg";
+ 				qcom,stream-id-range = <0xc00 0x400>;
++				qcom,iova-width = <0x20>;
+ 				qcom,regulator-names = "vdd";
+ 				vdd-supply = <0x17d>;
+ 				qcom,msm-bus,name = "mnoc_hf_1_tbu";
+@@ -11547,6 +11551,7 @@
+ 				reg = <0x15195000 0x1000 0x15182220 0x08>;
+ 				reg-names = "base\0status-reg";
+ 				qcom,stream-id-range = <0x1000 0x400>;
++				qcom,iova-width = <0x20>;
+ 				qcom,msm-bus,name = "apps_smmu";
+ 				qcom,msm-bus,num-cases = <0x02>;
+ 				qcom,msm-bus,active-only;
+@@ -11560,6 +11565,7 @@
+ 				reg = <0x15199000 0x1000 0x15182228 0x08>;
+ 				reg-names = "base\0status-reg";
+ 				qcom,stream-id-range = <0x1400 0x400>;
++				qcom,iova-width = <0x20>;
+ 				qcom,msm-bus,name = "apps_smmu";
+ 				qcom,msm-bus,num-cases = <0x02>;
+ 				qcom,msm-bus,active-only;
+@@ -11573,6 +11579,7 @@
+ 				reg = <0x1519d000 0x1000 0x15182230 0x08>;
+ 				reg-names = "base\0status-reg";
+ 				qcom,stream-id-range = <0x1800 0x400>;
++				qcom,iova-width = <0x20>;
+ 				qcom,msm-bus,name = "apps_smmu";
+ 				qcom,msm-bus,num-cases = <0x02>;
+ 				qcom,msm-bus,active-only;
+@@ -11586,6 +11593,7 @@
+ 				reg = <0x151a1000 0x1000 0x15182238 0x08>;
+ 				reg-names = "base\0status-reg";
+ 				qcom,stream-id-range = <0x1c00 0x400>;
++				qcom,iova-width = <0x24>;
+ 				clock-names = "gcc_aggre_noc_pcie_tbu_clk";
+ 				clocks = <0x16 0x03>;
+ 				qcom,msm-bus,name = "apps_smmu";
+@@ -11601,6 +11609,7 @@
+ 				reg = <0x151a5000 0x1000 0x15182240 0x08>;
+ 				reg-names = "base\0status-reg";
+ 				qcom,stream-id-range = <0x2000 0x400>;
++				qcom,iova-width = <0x20>;
+ 				qcom,regulator-names = "vdd";
+ 				vdd-supply = <0x17e>;
+ 				qcom,msm-bus,name = "mnoc_sf_0_tbu";
+@@ -11616,6 +11625,7 @@
+ 				reg = <0x151a9000 0x1000 0x15182248 0x08>;
+ 				reg-names = "base\0status-reg";
+ 				qcom,stream-id-range = <0x2400 0x400>;
++				qcom,iova-width = <0x20>;
+ 				qcom,regulator-names = "vdd";
+ 				vdd-supply = <0x17f>;
+ 				qcom,msm-bus,name = "mnoc_sf_1_tbu";
+@@ -11625,6 +11635,11 @@
+ 				qcom,msm-bus,vectors-KBps = <0x89 0x304 0x00 0x00 0x89 0x304 0x00 0x3e8>;
+ 				phandle = <0x3f3>;
+ 			};
++		};
++
++		dma_dev {
++			compatible = "qcom,iommu-dma";
++			memory-region = <0x704>;
+ 		};
+ 
+ 		kgsl_iommu_test_device {
+@@ -26083,6 +26098,7 @@
+ 			alignment = <0x00 0x400000>;
+ 			size = <0x00 0x2000000>;
+ 			linux,cma-default;
++			phandle = <0x704>;
+ 		};
+ 
+ 		mailbox_region {

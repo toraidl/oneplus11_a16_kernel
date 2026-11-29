@@ -1,0 +1,830 @@
+{
+  "metadata": {
+    "title": "D2 PHY init safety boundary static evidence",
+    "date": "2026-11-29",
+    "analysis_type": "static_source_and_dt_analysis_only",
+    "runtime_validation_claimed": false,
+    "device_operations_performed": false,
+    "device_operations_forbidden": [
+      "adb",
+      "fastboot",
+      "su",
+      "/dev access",
+      "boot image flashing",
+      "device boot"
+    ],
+    "output_directory": "/home/bruce/kernel_build/fx3_device_analysis/phy-init-stage-design-20261129"
+  },
+  "accepted_inputs": [
+    {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/combined-package-offline-20261129-main-review.md",
+      "lines": "150-165",
+      "note": "r2 runtime passed SCM/IOMMU/SSPHY bind; arm_smmu, msm_dwc3, UDC and PHY init remain outside boundary"
+    },
+    {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/ssphy-postbind-audit-20261129-main-review.md",
+      "lines": "7-13",
+      "note": "SSPHY probe is inert: no MMIO/regulator/clock enable/IRQ/notifier"
+    },
+    {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/ssphy-postbind-audit-20261129-main-review.md",
+      "lines": "16-22",
+      "note": "next-stage risks: unknown GDSC membership, 1 kHz pipe placeholder, ~2 ms PCS poll, ignored reset errors"
+    },
+    {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/ssphy-gdsc-power-domain-audit-20261129-main-review.md",
+      "lines": "14-25",
+      "note": "late-unused disables usb30_prim_gdsc; PHY MMIO unsafe without legitimate vote, rails and clocks"
+    },
+    {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d0-20261129/d0-runtime-20261129.md",
+      "lines": "8-17",
+      "note": "D0: msm-dwc3 registered but ssusb deferred on 15000000.apps-smmu"
+    },
+    {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d0-20261129/d0-runtime-20261129.md",
+      "lines": "32-40",
+      "note": "D0 conclusion: apps-smmu is hard prerequisite while iommus remains"
+    }
+  ],
+  "effective_dt": {
+    "ssusb": {
+      "node": "/soc/ssusb@a600000",
+      "compatible": "qcom,dwc-usb3-msm",
+      "reg": {
+        "address": "0xa600000",
+        "size": "0x100000",
+        "reg_name": "core_base"
+      },
+      "iommus": "<0x47 0x0 0x0>",
+      "usb3_gdsc_supply_phandle": "0x181",
+      "clock_names": [
+        "core_clk",
+        "iface_clk",
+        "bus_aggr_clk",
+        "utmi_clk",
+        "sleep_clk",
+        "xo"
+      ],
+      "reset_names": [
+        "core_reset"
+      ],
+      "evidence": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts",
+        "lines": "17166-17196",
+        "note": "effective ssusb node"
+      }
+    },
+    "dwc3_child": {
+      "node": "dwc3@a600000",
+      "compatible": "snps,dwc3",
+      "usb_phy_phandles": [
+        "0x182",
+        "0x183"
+      ],
+      "maximum_speed": "super-speed",
+      "dr_mode": "drd",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts",
+        "lines": "17197-17212",
+        "note": "effective dwc3 child; no extcon or parent usb-role-switch in this node range"
+      }
+    },
+    "ssphy": {
+      "node": "/soc/ssphy@88e8000",
+      "compatible": "qcom,usb-ssphy-qmp-dp-combo",
+      "reg": {
+        "address": "0x88e8000",
+        "size": "0x3000",
+        "reg_name": "qmp_phy_base"
+      },
+      "vdd_supply_phandle": "0x186",
+      "vdd_voltage_levels_uv": [
+        0,
+        912000,
+        912000
+      ],
+      "vdd_max_load_uA": 47000,
+      "core_supply_phandle": "0x7c",
+      "init_sequence_u32_count": 288,
+      "init_sequence_pairs": 144,
+      "reg_offset_u32_count": 13,
+      "clock_names": [
+        "aux_clk",
+        "pipe_clk",
+        "pipe_clk_mux",
+        "pipe_clk_ext_src",
+        "ref_clk_src",
+        "com_aux_clk"
+      ],
+      "reset_names": [
+        "global_phy_reset",
+        "phy_reset"
+      ],
+      "has_power_domains": false,
+      "has_independent_gdsc_supply": false,
+      "evidence": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts",
+        "lines": "17260-17275",
+        "note": "effective ssphy node"
+      }
+    },
+    "usb30_prim_gdsc": {
+      "node": "qcom,gdsc@10f004",
+      "regulator_name": "usb30_prim_gdsc",
+      "phandle": "0x181",
+      "retain_regs": true,
+      "evidence": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts",
+        "lines": "3221-3227",
+        "note": "GDSC provider DT node"
+      }
+    },
+    "regulator_nodes": {
+      "pm8150_l18": {
+        "phandle": "0x186",
+        "evidence": {
+          "path": "/home/bruce/kernel_build/fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts",
+          "lines": "6020-6028",
+          "note": "vdd provider node"
+        }
+      },
+      "pm8150_l9": {
+        "phandle": "0x7c",
+        "min_uv": 1200000,
+        "max_uv": 1200000,
+        "evidence": {
+          "path": "/home/bruce/kernel_build/fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts",
+          "lines": "5837-5847",
+          "note": "core provider node"
+        }
+      }
+    }
+  },
+  "call_chain": [
+    {
+      "step": 1,
+      "symbol": "dwc3_msm_init",
+      "action": "register msm-dwc3 platform driver",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "7357-7362",
+        "note": "module_init registers platform_driver"
+      }
+    },
+    {
+      "step": 2,
+      "symbol": "dwc3_msm_driver",
+      "action": "match qcom,dwc-usb3-msm and use runtime PM ops",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "7328-7351",
+        "note": "driver match, probe/remove, PM callbacks"
+      }
+    },
+    {
+      "step": 3,
+      "symbol": "dwc3_msm_probe",
+      "action": "obtain redriver, GDSC, clocks, reset, IRQ, ioremap, parse child PHYs",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "5924-6077",
+        "note": "probe resource acquisition"
+      }
+    },
+    {
+      "step": 4,
+      "symbol": "dwc3_msm_probe",
+      "action": "leave clocks/regulators off until first runtime resume; set POWER_COLLAPSE and SS_PHY_SUSPEND",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "6079-6088",
+        "note": "initial power collapse state"
+      }
+    },
+    {
+      "step": 5,
+      "symbol": "dwc3_ext_event_notify",
+      "action": "convert id/vbus state to ID/B_SESS_VLD inputs and queue sm_work",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "4262-4281",
+        "note": "ID and B_SESS_VLD input logic"
+      }
+    },
+    {
+      "step": 6,
+      "symbol": "dwc3_otg_sm_work:DRD_STATE_UNDEFINED",
+      "action": "pm_runtime_enable and pm_runtime_resume_and_get",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "6926-6940",
+        "note": "first runtime resume before core_init"
+      }
+    },
+    {
+      "step": 7,
+      "symbol": "dwc3_msm_runtime_resume",
+      "action": "call dwc3_msm_resume",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "7317-7324",
+        "note": "runtime resume wrapper"
+      }
+    },
+    {
+      "step": 8,
+      "symbol": "dwc3_msm_resume",
+      "action": "enable GDSC, reset controller, enable controller clocks",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "4116-4140",
+        "note": "power-up ordering"
+      }
+    },
+    {
+      "step": 9,
+      "symbol": "dwc3_msm_power_collapse_por",
+      "action": "read GSNPSID and require nonzero before continuing",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "3448-3498",
+        "note": "controller power-on-readback check"
+      }
+    },
+    {
+      "step": 10,
+      "symbol": "dwc3_msm_core_init",
+      "action": "init HS PHY first",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "5552-5565",
+        "note": "HS PHY init precedes SS"
+      }
+    },
+    {
+      "step": 11,
+      "symbol": "dwc3_msm_core_init",
+      "action": "if maximum speed is super or above, call usb_phy_init(ss_phy)",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "5567-5573",
+        "note": "SS PHY init conditional on max speed"
+      }
+    },
+    {
+      "step": 12,
+      "symbol": "usb_phy_init",
+      "action": "dispatch x->init(x)",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/usb/phy.h",
+        "lines": "187-194",
+        "note": "inline USB PHY wrapper"
+      }
+    },
+    {
+      "step": 13,
+      "symbol": "msm_ssphy_qmp_init",
+      "action": "SSPHY init implementation registered in probe",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+        "lines": "1149-1155",
+        "note": "init callback registration"
+      }
+    }
+  ],
+  "trigger_semantics": {
+    "no_vbus_id_float_do_not_prevent_first_init": {
+      "conclusion": "no-cable check occurs after dwc3_msm_core_init, so it cannot prevent the first PHY init",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "6940-6963",
+        "note": "core_init first; then ID && !B_SESS_VLD puts runtime PM"
+      }
+    },
+    "current_dt_drd_unknown_hazard": {
+      "conclusion": "effective dr_mode=drd is absent from glue usb_dr_modes and is statically parsed as UNKNOWN; UNKNOWN falls to default and sets vbus_active=true",
+      "evidence": [
+        {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+          "lines": "348-353",
+          "note": "glue mode strings omit drd"
+        },
+        {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+          "lines": "5689-5692",
+          "note": "match failure becomes USB_DR_MODE_UNKNOWN"
+        },
+        {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+          "lines": "6145-6170",
+          "note": "default case sets vbus_active=true"
+        },
+        {
+          "path": "/home/bruce/kernel_build/fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts",
+          "lines": "17207-17211",
+          "note": "effective maximum-speed and dr_mode"
+        }
+      ]
+    },
+    "runtime_suspend_resume": {
+      "conclusion": "later suspend/resume uses set_suspend rather than init",
+      "evidence": [
+        {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+          "lines": "3968-3998",
+          "note": "suspend path calls usb_phy_set_suspend(...,1)"
+        },
+        {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+          "lines": "4152-4161",
+          "note": "resume path calls usb_phy_set_suspend(...,0)"
+        },
+        {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+          "lines": "5558-5560",
+          "note": "core_init returns if dwc3 already exists"
+        }
+      ]
+    }
+  },
+  "phy_resources_and_order": {
+    "regulators": [
+      {
+        "name": "usb3_dp_phy_gdsc",
+        "required": false,
+        "real_power_vote": false,
+        "order": 0,
+        "evidence": {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+          "lines": "240-255",
+          "note": "optional regulator enable/disable; missing is success"
+        }
+      },
+      {
+        "name": "vdd",
+        "voltage_uv": [
+          912000,
+          912000
+        ],
+        "load_uA": 47000,
+        "order": 1,
+        "evidence": {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+          "lines": "281-301",
+          "note": "set load, set voltage, enable vdd"
+        }
+      },
+      {
+        "name": "core",
+        "voltage_uv": [
+          1200000,
+          1200000
+        ],
+        "load_uA": 30000,
+        "order": 2,
+        "evidence": {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+          "lines": "303-322",
+          "note": "set load, set voltage, enable core"
+        }
+      },
+      {
+        "name": "core defaults",
+        "evidence": {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+          "lines": "30-33",
+          "note": "default 1.2 V and 30 mA constants"
+        },
+        "order": null
+      }
+    ],
+    "clock_enable_order": {
+      "order": [
+        "ref_clk_src",
+        "ref_clk",
+        "com_aux_clk",
+        "aux_clk",
+        "cfg_ahb_clk",
+        "set pipe_clk_mux parent to pipe_clk_ext_src",
+        "pipe_clk"
+      ],
+      "errors_checked": false,
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+        "lines": "883-906",
+        "note": "void enable function ignores all clock errors"
+      }
+    },
+    "clock_disable_order": {
+      "order": [
+        "pipe_clk",
+        "set pipe_clk_mux parent to ref_clk_src",
+        "cfg_ahb_clk",
+        "aux_clk",
+        "com_aux_clk",
+        "ref_clk",
+        "ref_clk_src"
+      ],
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+        "lines": "908-928",
+        "note": "reverse disable order"
+      }
+    },
+    "reset_order_combo_phy": {
+      "type": "USB3_AND_DP",
+      "order": [
+        "assert global_phy_reset",
+        "assert phy_reset",
+        "deassert phy_reset",
+        "deassert global_phy_reset"
+      ],
+      "errors_abort_init": false,
+      "evidence": [
+        {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+          "lines": "607-630",
+          "note": "combo reset sequence"
+        },
+        {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+          "lines": "527-539",
+          "note": "reset return not checked before continuing"
+        }
+      ]
+    },
+    "mmio_sequence": [
+      {
+        "order": 1,
+        "action": "powerup inside portselect update",
+        "evidence": {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+          "lines": "393-405",
+          "note": "first powerup call before portselect/mode operations"
+        }
+      },
+      {
+        "order": 2,
+        "action": "write common and PCS power-down-control registers",
+        "evidence": {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+          "lines": "472-499",
+          "note": "powerup MMIO writes"
+        }
+      },
+      {
+        "order": 3,
+        "action": "combo portselect/reset/mode writes and reads",
+        "evidence": {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+          "lines": "407-470",
+          "note": "first read may be TYPEC_STATUS or mode flush"
+        }
+      },
+      {
+        "order": 4,
+        "action": "write 144 init pairs with no per-pair delay",
+        "evidence": {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+          "lines": "365-379",
+          "note": "configure_phy_regs loop"
+        }
+      },
+      {
+        "order": 5,
+        "action": "write PCS SW_RESET=0 and START=3 then poll PCS_STATUS",
+        "evidence": {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+          "lines": "545-560",
+          "note": "bounded PCS polling"
+        }
+      }
+    ],
+    "delays": [
+      {
+        "name": "controller core reset",
+        "duration": "1000-1200 us",
+        "evidence": {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+          "lines": "4122-4128",
+          "note": "reset delay"
+        }
+      },
+      {
+        "name": "PCS poll",
+        "duration": "up to 1000 iterations, usleep_range(1,2) when PHYSTATUS bit remains set",
+        "evidence": {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+          "lines": "28,553-560",
+          "note": "nominally about 1-2 ms plus overhead"
+        }
+      },
+      {
+        "name": "init sequence per-entry delay",
+        "duration": "none implemented",
+        "evidence": {
+          "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+          "lines": "365-379",
+          "note": "writes are back-to-back"
+        }
+      }
+    ]
+  },
+  "registers": {
+    "USB3_DP_PCS_PCS_STATUS1": {
+      "offset": "0x1c14",
+      "bit_of_interest": "PHYSTATUS BIT(6)",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/phy/qcom,kona-qmp-usb3.h",
+        "lines": "604",
+        "note": "PCS status offset"
+      }
+    },
+    "USB3_DP_PCS_POWER_DOWN_CONTROL": {
+      "offset": "0x1c40",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/phy/qcom,kona-qmp-usb3.h",
+        "lines": "615",
+        "note": "PCS powerdown offset"
+      }
+    },
+    "USB3_DP_PCS_START_CONTROL": {
+      "offset": "0x1c44",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/phy/qcom,kona-qmp-usb3.h",
+        "lines": "616",
+        "note": "PCS start offset"
+      }
+    },
+    "USB3_DP_PCS_SW_RESET": {
+      "offset": "0x1c00",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/phy/qcom,kona-qmp-usb3.h",
+        "lines": "599",
+        "note": "PCS reset offset"
+      }
+    },
+    "USB3_DP_PCS_USB3_AUTONOMOUS_MODE_CTRL": {
+      "offset": "0x1f08",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/phy/qcom,kona-qmp-usb3.h",
+        "lines": "725",
+        "note": "autonomous mode offset"
+      }
+    },
+    "USB3_DP_PCS_USB3_LFPS_RXTERM_IRQ_CLEAR": {
+      "offset": "0x1f14",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/phy/qcom,kona-qmp-usb3.h",
+        "lines": "728",
+        "note": "LFPS clear offset"
+      }
+    },
+    "USB3_DP_COM_PHY_MODE_CTRL": {
+      "offset": "0x0000",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/phy/qcom,kona-qmp-usb3.h",
+        "lines": "10",
+        "note": "common mode offset"
+      }
+    },
+    "USB3_DP_COM_SW_RESET": {
+      "offset": "0x0004",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/phy/qcom,kona-qmp-usb3.h",
+        "lines": "11",
+        "note": "common reset offset"
+      }
+    },
+    "USB3_DP_COM_POWER_DOWN_CTRL": {
+      "offset": "0x0008",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/phy/qcom,kona-qmp-usb3.h",
+        "lines": "12",
+        "note": "common powerdown offset"
+      }
+    },
+    "USB3_DP_COM_TYPEC_CTRL": {
+      "offset": "0x0010",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/phy/qcom,kona-qmp-usb3.h",
+        "lines": "14",
+        "note": "Type-C control offset"
+      }
+    },
+    "USB3_DP_COM_RESET_OVRD_CTRL": {
+      "offset": "0x001c",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/phy/qcom,kona-qmp-usb3.h",
+        "lines": "19",
+        "note": "reset override offset"
+      }
+    },
+    "USB3_DP_PCS_CLAMP_ENABLE": {
+      "offset": "0x1c8c",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/phy/qcom,kona-qmp-usb3.h",
+        "lines": "634",
+        "note": "clamp offset"
+      }
+    }
+  },
+  "failure_modes": [
+    {
+      "mode": "regulator failure before MMIO",
+      "observable": [
+        "Unable to set HPM",
+        "Unable to set voltage",
+        "Unable to enable",
+        "msm_ssusb_qmp_ldo_enable(1) failed"
+      ],
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+        "lines": "281-322,517-523",
+        "note": "regulator errors are logged and returned"
+      }
+    },
+    {
+      "mode": "clock failure silently ignored",
+      "observable": [
+        "no direct driver error"
+      ],
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+        "lines": "883-906",
+        "note": "void clock helper drops return values"
+      }
+    },
+    {
+      "mode": "reset failure logged but ignored",
+      "observable": [
+        "global_phy_reset assert/deassert failed",
+        "phy_reset assert/deassert failed"
+      ],
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+        "lines": "607-630,527-539",
+        "note": "reset errors do not gate MMIO"
+      }
+    },
+    {
+      "mode": "PCS timeout or all-ones readback",
+      "observable": [
+        "QMP PHY initialization timeout",
+        "USB3_PHY_PCS_STATUS:ffffffff",
+        "failed to init SS PHY"
+      ],
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+        "lines": "562-569",
+        "note": "timeout logs raw PCS status"
+      }
+    },
+    {
+      "mode": "all-zero readback false-pass",
+      "observable": [
+        "possibly none"
+      ],
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+        "lines": "553-560",
+        "note": "BIT(6) clear exits polling immediately"
+      }
+    },
+    {
+      "mode": "NoC/SError/hang on MMIO",
+      "observable": [
+        "SError",
+        "NoC error",
+        "watchdog/hung task",
+        "possibly no log"
+      ],
+      "evidence": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/ssphy-postbind-audit-20261129-main-review.md",
+        "lines": "18-21",
+        "note": "accepted audit warning that unpowered access risks NoC error or hang"
+      }
+    },
+    {
+      "mode": "core_init failure retry loop",
+      "observable": [
+        "core_init failed",
+        "repeated DWC3 power/PHY activity"
+      ],
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "6940-6946,7100-7104",
+        "note": "failure sets work=true and requeues sm_work"
+      }
+    }
+  ],
+  "readonly_gates": {
+    "regulator_sysfs": {
+      "state_semantics": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/drivers/regulator/core.c",
+        "lines": "720-742",
+        "note": "state outputs enabled/disabled/unknown"
+      },
+      "num_users_semantics": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/drivers/regulator/core.c",
+        "lines": "856-862",
+        "note": "num_users prints rdev use_count"
+      },
+      "consumer_link_semantics": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/drivers/regulator/core.c",
+        "lines": "1833-1868",
+        "note": "link named consumerKobj-supply"
+      },
+      "use_count_enable_disable": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/drivers/regulator/core.c",
+        "lines": "2898-2901,2990-3008",
+        "note": "use_count increments on final enable and clears/decrements on disable"
+      }
+    },
+    "minimum_same_sample_pass": {
+      "name": "usb30_prim_gdsc",
+      "state": "enabled",
+      "num_users_min": 1,
+      "consumer_link": "a600000.ssusb-USB3_GDSC",
+      "note": "after runtime suspend disabled/0 can be expected; a missing transient observation is not proof the vote never happened"
+    },
+    "clock_gate": {
+      "source": "/sys/kernel/debug/clk/clk_summary or read-only per-clock debugfs counters",
+      "required_groups": [
+        "phy aux/com_aux/pipe/pipe mux/pipe source/ref",
+        "controller core/iface/bus_aggr/utmi/sleep"
+      ],
+      "writable_debugfs_warning": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/clk.c",
+        "lines": "3477-3490",
+        "note": "clk_prepare_enable debugfs may be writable; read-only use only"
+      }
+    },
+    "phy_no_error_gate": {
+      "forbidden_log_patterns": [
+        "msm_ssusb_qmp_ldo_enable(1) failed",
+        "QMP PHY initialization timeout",
+        "USB3_PHY_PCS_STATUS:",
+        "failed to init SS PHY",
+        "Controller was not turned on properly",
+        "unable to enable usb3 gdsc",
+        "SError",
+        "NoC",
+        "SMMU fault",
+        "oops",
+        "BUG",
+        "WARN"
+      ],
+      "positive_indirect_evidence": "dwc3 child device appears because of_platform_populate occurs only after both PHY init calls return",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "5561-5584",
+        "note": "populate follows successful PHY init"
+      }
+    }
+  },
+  "rollback_and_stop_loss": {
+    "preferred": "preload gate failure: do not load dwc3-msm; capture and kexec without PHY MMIO",
+    "phy_failure": "use fixed short observation window then capture/kexec; do not wait for unbounded retry",
+    "rmmod_warning": {
+      "risk": "if SS PHY init fails before populate, mdwc->dwc3 remains NULL and remove dereferences it through platform_get_drvdata",
+      "evidence": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+        "lines": "6195-6199",
+        "note": "remove has no NULL check before platform_get_drvdata"
+      }
+    },
+    "remove_side_effects": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+      "lines": "6212-6263",
+      "note": "remove exercises runtime PM, clocks and GDSC disable"
+    },
+    "existing_pcs_timeout": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/phy/phy-msm-ssusb-qmp.c",
+      "lines": "553-569",
+      "note": "PCS polling bounded to 1000 iterations but cannot save a hard MMIO hang"
+    }
+  },
+  "forbidden_operations": [
+    "adb/fastboot/su or any device access",
+    "read or write /dev including /dev/mem",
+    "flash or boot images without separate authorization",
+    "direct MMIO dump or write at 0x88e8000, even read-only",
+    "directly force usb_phy_init or PHY register access outside msm-dwc3",
+    "manually enable/disable GDSC regulators, clocks or resets",
+    "load dwc3-msm before apps-smmu/provider readiness",
+    "delete or bypass iommus by default",
+    "treat usb3_dp_phy_gdsc dummy as a real power vote",
+    "treat PCS_STATUS zero as proof of analog PHY readiness",
+    "unbounded polling loops",
+    "blind rmmod/unbind after partial core_init failure",
+    "gadget, UDC, FFS or DMA data-path tests in this stage"
+  ],
+  "open_questions": [
+    "silicon power-island membership of 0x88e8000 remains unproven by DT",
+    "pipe_clk_ext_src real frequency/parenting and prior 1 kHz placeholder concern remain unresolved",
+    "whether dr_mode=drd was intentional packaging semantics requires root review; current driver strings do not recognize it",
+    "no runtime verification is claimed"
+  ]
+}

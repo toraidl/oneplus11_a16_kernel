@@ -1,0 +1,1 @@
+Frozen 5.15 source check (read-only): common/drivers/of/platform.c lines 535-538 explicitly find `/firmware` and call `of_platform_populate(node, NULL, NULL, NULL)`. Therefore a child `/firmware/qcom_scm` with exact compatible `qcom,scm` is in the normal platform-device creation path. This is static binding eligibility evidence only, not runtime proof.

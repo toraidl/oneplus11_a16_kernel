@@ -1,0 +1,24 @@
+Baseline reproduction comparison (bounded build 1):
+
+Frozen Image SHA256: 0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d
+Baseline Image SHA256: fe33609ed131b037d7f5693f9ca86ce588300217a2de8e541c3d7b79521cbd1f
+Result: NOT byte-identical, therefore no baseline-equivalence or device-ready claim.
+
+Controlled inputs that did reproduce exactly:
+- exact embedded IKCONFIG input and post-olddefconfig .config: identical, zero diff lines
+- UTS_RELEASE: 5.15.197-o-g5f6c469e916c-dirty
+- compile.h: version #4, timestamp Sat Nov 28 11:19:39 CST 2026, bruce/bruce-GEM12, Android clang r450784e 14.0.7 + LLD 14.0.7
+- Module.symvers: b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f, byte-identical to frozen
+- Image length: 41875968 bytes in both frozen and rebuilt images
+
+Concrete mismatch evidence:
+- First binary differences begin at Image byte offset 66064 (1-based cmp offsets), with further clustered differences at 85616, 86484, 86552, 104628, 105084, 161432 and many later locations. The final bytes are zero padding in both.
+- Frozen vmlinux build ID: 5831ffa9edc619388c9eb58453ed37039b99b189
+- Baseline vmlinux build ID: 05cdc72416d43ab81ed9287781d4ac82b29a4f57
+- Frozen phy.o bitcode embeds compile directory string:
+  /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common
+- Baseline phy.o bitcode embeds compile directory string:
+  /home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-private-build-20261129/builds/src-baseline
+- Frozen phy.o SHA256 9e92e313f5bb3c2b43c37c83817047da4e701fe5806107c2022cbad977394ef3 differs from baseline phy.o SHA256 0d361d7e1e39777a9cdf0f3786099a4dab45f77307998c3f529d920acb9f2dc8. The same class of object-hash difference is present for kexec.o, module.o, and cont_pte_hugepage.o.
+
+Interpretation limited to evidence: the original object bitcode was produced in the shared absolute source directory. The private build is intentionally in a different absolute source directory. ThinLTO bitcode carries that compilation directory; therefore private-tree reproduction is not proven byte-equivalent even when config, release, compiler metadata, and symbol CRCs match exactly. Because using the original absolute path would require building in and modifying the forbidden shared tree, this worker cannot prove baseline Image equivalence without violating scope. This is a provenance/build-path gap, not proof that only metadata differs and not a license to manipulate binary output.

@@ -1,0 +1,9 @@
+{
+  "action": "STOP_ALL_TESTS cleared for the stripped-image control run",
+  "prior_stop_reason": "D1 run exit 98: fastboot rc=0 but no USB mode for 84 s, then recovery, capture_ok=0",
+  "determined_root_cause": false,
+  "hypothesis": "ramdisk grew from 34447195 (D0 success) to 35024524 bytes; the stripped arm_smmu image is 34532534, only 85 KB above the known-good D0 ramdisk",
+  "why_safe_to_retry": "device returned to stock #155 boot_completed=1; no partition write; STOP reason is a boot failure, not a hardware or safety anomaly",
+  "control_purpose": "separate image-size effects from init-code/arm_smmu effects",
+  "artifact_preserved": "evidence/STOP_ALL_TESTS.d1-cleared.txt"
+}

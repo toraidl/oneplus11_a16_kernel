@@ -1,0 +1,49 @@
+{
+  "TLMM_actions": "read-only diagnostics; runtime gpio-reserved-ranges read through sysfs; no direction writes",
+  "added_payloads": [
+    "rtc-pm8xxx.ko",
+    "qcom-vadc-common.ko",
+    "qcom-spmi-adc5.ko",
+    "qpnp-smb5-main.ko"
+  ],
+  "baseline": "the device-tested standard gpio-reserved-ranges candidate; exact CPIO and extracted boot-v2 components frozen under source/input/mask-baseline",
+  "baseline_cpio_sha256": "408ba6dd863303be0d91d0f70b139ff1717c463faf0fbf16e3764229072ed31c",
+  "baseline_image_sha256": "1252592f80763139669056d49983f2a8fd28df03b27fcd96743b5baeac76af74",
+  "candidate": "DIAGNOSTIC_ONLY; SMB5 consumer arm",
+  "clang_version": "Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)",
+  "cmdline_sha256": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
+  "dtb_sha256": "0839955a245bb45e3210814833c818c230b1c372bea2daf37c0fccdd075b40db",
+  "imports": 1261,
+  "init_compile_command": [
+    "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin/clang",
+    "--target=aarch64-linux-gnu",
+    "-fuse-ld=lld",
+    "-nostdlib",
+    "-static",
+    "-fno-pie",
+    "-fno-builtin",
+    "-Wl,-e,_start",
+    "-Wl,--build-id=none",
+    "-O2",
+    "-o",
+    "/home/bruce/kernel_build/fx3_device_analysis/tlmm-mask-adc5-v3-20261129/candidates/arm-a-smb5-consumer/init_kexecfull",
+    "/home/bruce/kernel_build/fx3_device_analysis/tlmm-mask-adc5-v3-20261129/candidates/arm-a-smb5-consumer/init_kexecfull.c"
+  ],
+  "kernel_sha256": "0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d",
+  "newc_count": 28,
+  "not_loaded_or_included": [
+    "UFS",
+    "writer",
+    "USB-PD",
+    "PDPHY",
+    "PHY",
+    "redriver",
+    "EUD",
+    "DWC3 descendants"
+  ],
+  "source_pair_reference_images": {
+    "SMB5_v3": "a822f94f7badbc7264fbed1b64d2c2110e05cb28febb40b806508d5272b87556",
+    "provider_only_v3": "50c6c77de584512de89bd7d194ce3fd7df77a69f41952db63b6e5fe93c4c9069"
+  },
+  "tlmm_parameters_exact_from_tested_mask_init": "fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1"
+}

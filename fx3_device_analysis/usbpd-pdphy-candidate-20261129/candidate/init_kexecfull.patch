@@ -1,0 +1,91 @@
+--- tested-29/init_kexecfull.c
++++ usbpd-pdphy/init_kexecfull.c
+@@ -322,6 +322,60 @@
+ 	if(!found){if(!scan)klog("FX3DIAG: HSPHY-DPDM-REG class_scan=READFAIL object=UNKNOWN\n");else if(name_errors)klog("FX3DIAG: HSPHY-DPDM-REG class_scan=OK object=UNKNOWN name_read=FAIL\n");else klog("FX3DIAG: HSPHY-DPDM-REG class_scan=OK object=NOT-FOUND name_read=OK no_match=1\n");}
+ }
+ 
++static int str_eq(const char *a,const char *b){int i=0;while(a[i]&&b[i]&&a[i]==b[i])i++;return !a[i]&&!b[i];}
++static void diag_pdphy_live(void){
++ char line[1800];int p=0;
++ line[0]=0;p=addstr(line,0,sizeof(line),"FX3DIAG: PDPHY-DT-LIVE path=/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700 compatible=");
++ p=addfile(line,p,sizeof(line),"","/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700/compatible",1);
++ p=addfile(line,p,sizeof(line)," status=","/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700/status",0);
++ p=addfile(line,p,sizeof(line)," reg_hex=","/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700/reg",2);
++ p=addfile(line,p,sizeof(line)," vdd_pdphy_ref_hex=","/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700/vdd-pdphy-supply",2);
++ p=addfile(line,p,sizeof(line)," vbus_ref_hex=","/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700/vbus-supply",2);
++ p=addfile(line,p,sizeof(line)," vconn_ref_hex=","/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700/vconn-supply",2);
++ p=addfile(line,p,sizeof(line)," irq_names=","/sys/firmware/devicetree/base/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,usb-pdphy@1700/interrupt-names",1);
++ if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);
++ line[0]=0;p=addstr(line,0,sizeof(line),"FX3DIAG: PDPHY-DEVICE-LIVE device=c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 compatible=");
++ p=addfile(line,p,sizeof(line),"","/sys/bus/platform/devices/c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700/of_node/compatible",1);
++ p=addfile(line,p,sizeof(line)," modalias=","/sys/bus/platform/devices/c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700/modalias",0);
++ p=addfile(line,p,sizeof(line)," uevent=","/sys/bus/platform/devices/c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700/uevent",0);
++ p=addstr(line,p,sizeof(line)," driver_bound=");p=addstr(line,p,sizeof(line),exists("/sys/bus/platform/devices/c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700/driver")?"1":"0");
++ p=addstr(line,p,sizeof(line)," driver_registered=");p=addstr(line,p,sizeof(line),exists("/sys/bus/platform/drivers/qpnp-pdphy")?"1":"0");
++ if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);
++}
++static int token_eq(const char *s,int n,const char *t){int i=0;while(t[i]&&i<n&&s[i]==t[i])i++;return !t[i]&&i==n;}
++static void diag_pdphy_irq_actions(void){
++ static const char *want[]={"sig-tx","sig-rx","msg-tx","msg-rx","msg-tx-failed","msg-tx-discarded","msg-rx-discarded"};
++ char buf[16384],line[512];long fd=sc4(SYS_openat,AT_FDCWD,(long)"/proc/interrupts",O_RDONLY,0);int seen[7]={0},i,n,j,start,len,found=0;
++ if(fd<0){klog("FX3DIAG: PDPHY-IRQ-ACTIONS source=/proc/interrupts status=OPENFAIL\n");return;}
++ long got=sc3(SYS_read,fd,(long)buf,sizeof(buf));sc3(SYS_close,fd,0,0);
++ if(got<0){klog("FX3DIAG: PDPHY-IRQ-ACTIONS source=/proc/interrupts status=READFAIL\n");return;}
++ n=(int)got;start=0;while(start<n){j=start;while(j<n&&buf[j]!='\n')j++;len=j-start;for(i=0;i<7;i++){
++  int k=start,hit=0;while(k<j){while(k<j&&(buf[k]==' '||buf[k]=='\t'||buf[k]==':'))k++;int a=k;while(k<j&&buf[k]!=' '&&buf[k]!='\t'&&buf[k]!=':'&&buf[k]!='\r')k++;if(token_eq(buf+a,k-a,want[i])){hit=1;break;}}
++  if(hit){seen[i]++;found=1;int take=len<(int)sizeof(line)-1?len:(int)sizeof(line)-1;for(k=0;k<take;k++)line[k]=buf[start+k];line[take]=0;klog("FX3DIAG: PDPHY-IRQ-ACTION ");klog(line);klog("\n");}
++ }start=j+1;}
++ for(i=0;i<7;i++){char nb[24];num2str(seen[i],nb);klog("FX3DIAG: PDPHY-IRQ-COUNT action=");klog(want[i]);klog(" count=");klog(nb);klog("\n");}
++ if(n==(int)sizeof(buf))klog("FX3DIAG: PDPHY-IRQ-ACTIONS truncated=1 limit_bytes=16384\n");else if(!found)klog("FX3DIAG: PDPHY-IRQ-ACTIONS status=NO-MATCH\n");
++}
++static void diag_usbpd_and_extcon(void){
++ char buf[2048],path[512],link[512],line[1024];long fd;int p;
++ klog(exists("/sys/module/usbpd")?"FX3DIAG: USBPD-CORE module_loaded=1 class_registered=":"FX3DIAG: USBPD-CORE module_loaded=0 class_registered=");
++ klog(exists("/sys/class/usbpd")?"1\n":"0\n");
++ fd=sc4(SYS_openat,AT_FDCWD,(long)"/sys/class/usbpd",O_RDONLY,0);
++ if(fd>=0){for(;;){long n=sc3(SYS_getdents64,fd,(long)buf,sizeof(buf));long pos=0;if(n<=0)break;while(pos+19<n){unsigned short reclen=(unsigned short)((unsigned char)buf[pos+16]|((unsigned char)buf[pos+17]<<8));char *name=buf+pos+19;int z=0;if(reclen<20||pos+reclen>n)break;while(name[z]&&z<80)z++;if(z>0&&name[0]!='.'){p=addstr(path,0,sizeof(path),"/sys/class/usbpd/");for(int q=0;q<z;q++)path[p++]=name[q];path[p]=0;p=addstr(path,p,sizeof(path),"/device");int r=read_link_value(path,link,sizeof(link));line[0]=0;p=addstr(line,0,sizeof(line),"FX3DIAG: USBPD-CLASS-DEVICE name=");for(int q=0;q<z;q++)line[p++]=name[q];line[p]=0;p=addstr(line,p,sizeof(line)," parent=");p=addstr(line,p,sizeof(line),r==1?link:(r==0?"<empty>":"<readlink-fail>"));p=addstr(line,p,sizeof(line)," parent_read=");p=addstr(line,p,sizeof(line),r==1?"OK":"FAIL");if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);}pos+=reclen;}}sc3(SYS_close,fd,0,0);}
++ fd=sc4(SYS_openat,AT_FDCWD,(long)"/sys/class/extcon",O_RDONLY,0);
++ if(fd<0){klog("FX3DIAG: PDPHY-EXTCON class_scan=UNAVAILABLE\n");return;}
++ for(;;){long n=sc3(SYS_getdents64,fd,(long)buf,sizeof(buf));long pos=0;if(n<=0)break;while(pos+19<n){unsigned short reclen=(unsigned short)((unsigned char)buf[pos+16]|((unsigned char)buf[pos+17]<<8));char *name=buf+pos+19;int z=0;if(reclen<20||pos+reclen>n)break;while(name[z]&&z<80)z++;if(z>0&&name[0]!='.'){p=addstr(path,0,sizeof(path),"/sys/class/extcon/");for(int q=0;q<z;q++)path[p++]=name[q];path[p]=0;int end=p;p=addstr(path,p,sizeof(path),"/device");int r=read_link_value(path,link,sizeof(link));line[0]=0;p=addstr(line,0,sizeof(line),"FX3DIAG: PDPHY-EXTCON name=");for(int q=0;q<z;q++)line[p++]=name[q];line[p]=0;p=addstr(line,p,sizeof(line)," parent=");p=addstr(line,p,sizeof(line),r==1?link:(r==0?"<empty>":"<readlink-fail>"));p=addstr(line,p,sizeof(line)," parent_read=");p=addstr(line,p,sizeof(line),r==1?"OK":"FAIL");if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);path[end]=0;}pos+=reclen;}}
++ sc3(SYS_close,fd,0,0);
++}
++static void diag_pdphy_regulators(void){
++ char dent[4096],path[512],attr[256],link[512],line[1200];long fd;int matched=0;
++ static const char *targets[]={"pm8150_l2","smb5-vbus","smb5-vconn"};
++ fd=sc4(SYS_openat,AT_FDCWD,(long)"/sys/class/regulator",O_RDONLY,0);
++ if(fd<0){klog("FX3DIAG: PDPHY-REGULATORS class_scan=OPENFAIL\n");return;}
++ for(;;){long n=sc3(SYS_getdents64,fd,(long)dent,sizeof(dent));long pos=0;if(n<=0)break;while(pos+19<n){unsigned short reclen=(unsigned short)((unsigned char)dent[pos+16]|((unsigned char)dent[pos+17]<<8));char *name=dent+pos+19;int z=0;if(reclen<20||pos+reclen>n)break;while(name[z]&&z<80)z++;if(z>9){int p=addstr(path,0,sizeof(path),"/sys/class/regulator/");for(int q=0;q<z;q++)path[p++]=name[q];path[p]=0;int base=p;p=addstr(path,p,sizeof(path),"/name");int rr=read_text_value(path,attr,sizeof(attr));if(rr==1){for(int t=0;t<3;t++)if(str_eq(attr,targets[t])){matched++;path[base]=0;p=addstr(path,base,sizeof(path),"/of_node");int orc=read_link_value(path,link,sizeof(link));line[0]=0;p=addstr(line,0,sizeof(line),"FX3DIAG: PDPHY-REGULATOR object=");for(int q=0;q<z;q++)line[p++]=name[q];line[p]=0;p=addstr(line,p,sizeof(line)," name=");p=addstr(line,p,sizeof(line),attr);p=addstr(line,p,sizeof(line)," of_node=");p=addstr(line,p,sizeof(line),orc==1?link:(orc==0?"<empty>":"<readlink-fail>"));p=addstr(line,p,sizeof(line)," of_node_read=");p=addstr(line,p,sizeof(line),orc==1?"OK":"FAIL");p=addstr(path,base,sizeof(path),"/device");int prc=read_link_value(path,link,sizeof(link));p=addstr(line,p,sizeof(line)," parent=");p=addstr(line,p,sizeof(line),prc==1?link:(prc==0?"<empty>":"<readlink-fail>"));p=addstr(line,p,sizeof(line)," parent_read=");p=addstr(line,p,sizeof(line),prc==1?"OK":"FAIL");if(p<sizeof(line)-2){line[p++]='\n';line[p]=0;}klog(line);}}}pos+=reclen;}}
++ sc3(SYS_close,fd,0,0);if(!matched)klog("FX3DIAG: PDPHY-REGULATORS class_scan=OK objects=NOT-FOUND\n");
++}
++
+ static void diag(void){
+ 	klog("FX3DIAG: begin\n");
+ 	if(exists("/sys/bus/platform/devices/a600000.dwc3/driver"))klog("FX3DIAG: a600000.dwc3 BOUND\n");else klog("FX3DIAG: a600000.dwc3 not-bound\n");
+@@ -360,6 +414,11 @@
+ 	if(exists("/sys/bus/platform/drivers/dwc3"))klog("FX3DIAG: driver dwc3 registered\n");else klog("FX3DIAG: driver dwc3 NOT-registered\n");
+ 	diag_hsphy_live();
+ 	diag_dpdm_regulator();
++	diag_pdphy_live();
++	diag_pdphy_irq_actions();
++	diag_usbpd_and_extcon();
++	diag_pdphy_regulators();
++	klog("FX3DIAG: PDPHY-IRQ-INTERPRETATION bind_is_not_irq_success; require seven exact action tokens and no Unable_to_get/request errors\n");
+ 	klog("FX3DIAG: end\n");
+ }
+ static void log_iso_num(const char *tag,long value){char nb[24],line[256];int p=0;num2str(value,nb);p=addstr(line,p,sizeof(line),tag);p=addstr(line,p,sizeof(line),nb);p=addstr(line,p,sizeof(line),"\n");klog(line);}
+@@ -427,7 +486,14 @@
+ 	loadrep("/modules/phy-msm-snps-hs.ko");
+ 	/* Wait at most 12 seconds for HS-PHY probe and deferred supplier retries. */
+ 	{int retry,bound=0;for(retry=0;retry<12;retry++){if(exists("/sys/bus/platform/devices/88e3000.hsphy/driver")){bound=1;break;}nsleep(1);}if(bound)klog("FX3DIAG: HSPHY-WAIT result=BOUND wait_limit_s=12\n");else klog("FX3DIAG: HSPHY-WAIT result=TIMEOUT wait_limit_s=12\n");}
+-	loadrep("/modules/qpnp-smb5-main.ko");
++	loadrep("/modules/qpnp-smb5-main.ko");	/* Preserve the proven HS-PHY then SMB5 order; wait for SMB5 provider binding. */
++	{int retry,bound=0;for(retry=0;retry<12;retry++){if(exists("/sys/bus/platform/devices/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/driver")){bound=1;break;}nsleep(1);}if(bound)klog("FX3DIAG: SMB5-WAIT result=BOUND wait_limit_s=12\n");else klog("FX3DIAG: SMB5-WAIT result=TIMEOUT wait_limit_s=12\n");}
++	/* usbpd registers the USB-PD class; qpnp-pdphy then creates its child. */
++	loadrep("/modules/usbpd.ko");
++	{int retry,ready=0;for(retry=0;retry<4;retry++){if(exists("/sys/class/usbpd")){ready=1;break;}nsleep(1);}if(ready)klog("FX3DIAG: USBPD-CLASS-CORE result=REGISTERED wait_limit_s=4\n");else klog("FX3DIAG: USBPD-CLASS-CORE result=NOT-REGISTERED wait_limit_s=4\n");}
++	loadrep("/modules/qpnp-pdphy.ko");
++	{int retry,bound=0;for(retry=0;retry<12;retry++){if(exists("/sys/bus/platform/devices/c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700/driver")){bound=1;break;}nsleep(1);}if(bound)klog("FX3DIAG: PDPHY-WAIT result=BOUND wait_limit_s=12\n");else klog("FX3DIAG: PDPHY-WAIT result=TIMEOUT wait_limit_s=12\n");}
++
+ 	klog("FX3ISO: phase=validated-base-and-TLMM hsphy_provider_load_follows; usbpd_pdphy_ssphy_generic_phy_redriver_eud_dwc3_loads=0\n");
+ 
+ 	/* wait for deferred probe retries + all error output to hit console */

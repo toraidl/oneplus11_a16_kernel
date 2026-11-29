@@ -1,0 +1,71 @@
+# Evidence 2: dwc3-msm.ko actual artifact observability verification
+# artifact: oneplus11_a16/kernel_platform/out/kona-thinlto/dist/dwc3-msm.ko (SHA-256 2ebc53cc55123d5d5915080453bf7d6e5218e1b2435716b7c0c74e20032fe6af)
+# purpose: verify which glue kmsg markers are compiled in (dev_info/dev_err/dev_warn are always-on; dev_dbg via dbg_log_string are IPC-log-only)
+
+## modinfo
+filename:       /home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/dwc3-msm.ko
+license:        GPL v2
+description:    DesignWare USB3 MSM Glue Layer
+softdep:        pre: phy-generic phy-msm-snps-hs phy-msm-ssusb-qmp eud
+vermagic:       5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64
+name:           dwc3_msm
+intree:         Y
+depends:        qcom_ipc_logging,clk-qcom,redriver
+alias:          of:N*T*Cqcom,dwc-usb3-msm
+alias:          of:N*T*Cqcom,dwc-usb3-msmC*
+scmversion:     g8b939bbf6d30-dirty
+parm:           ep_addr_txdbg_mask:uint
+
+## always-on kmsg strings present in the .ko (dev_err/dev_info/dev_warn/pr_info/pr_err call sites)
+failed to get dwc3 platform device
+%s: cur_role:%s new_role:%s
+%s: Event not allowed
+failed to add create dwc3 core
+get_irq for %s failed
+Turn on host: FORCE_GEN1_MASK = %d
+Failed to get dwc3 device
+dwc3 msm iommu fault handler registered
+no extcon device found
+%s: cur_role:%s new_role:%s refcnt:%d
+no extcon provide
+failed to init HS PHY
+3%s(): Trying to go in LPM with state:%d
+DWC3 exited from low power mode
+need pwr_event_irq exiting L1
+USB bus reset recovery triggered
+6dwc3 gadget lpm : %s. Perform a plugout/plugin
+failed to find dwc3 drd role switch
+unable to get hsphy device
+irq req %s failed: %d
+Failed to set mode
+unable to get ssphy device
+error getting clock or gdsc.
+failed to find dwc3 child
+dwc3 msm iommu domain not available
+failed to init SS PHY
+DWC3 in low power mode
+
+## IPC-log-only strings (dbg_event/dbg_log_string -> ipc_log_string; NOT kmsg; need qcom_ipc_logging + debugfs read)
+%s: XCVR: SUSP set
+Exit UNDEF
+%s: new_role:%s refcnt:%d
+%s: XCVR: ID set
+%s: get_role:%s
+%s: XCVR: SUSP clear
+RestartUSB
+%s: cur_role:%s new_role:%s refcnt:%d
+Undef NoUSB
+StrtGdgt gsync
+%s: EUD: XCVR: BSV clear
+%s: XCVR: BSV set
+undef_id_!bsv
+%s: XCVR: ID clear
+%s: XCVR: BSV clear
+%s: resume_work: ext_idx:%d
+%s: eud: state:%d active:%d hs_phy_flags:0x%x
+BIDLE gsync
+%s: EUD: XCVR: BSV set
+
+## section check: no __dyndbg section => dev_dbg NOT dynamic-debug-gated in this artifact
+0
+(0 matches = no dynamic-debug descriptors)

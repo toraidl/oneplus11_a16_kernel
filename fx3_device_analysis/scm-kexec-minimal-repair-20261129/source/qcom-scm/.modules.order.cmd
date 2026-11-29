@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/scm-kexec-minimal-repair-20261129/source/qcom-scm/modules.order := {   echo /home/bruce/kernel_build/fx3_device_analysis/scm-kexec-minimal-repair-20261129/source/qcom-scm/qcom-scm.ko; :; } | awk '!x[$$0]++' - > /home/bruce/kernel_build/fx3_device_analysis/scm-kexec-minimal-repair-20261129/source/qcom-scm/modules.order

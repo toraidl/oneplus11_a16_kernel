@@ -1,0 +1,37 @@
+  5677\tstatic int dwc3_msm_parse_core_params(struct dwc3_msm *mdwc, struct device_node *dwc3_node)
+  5678\t{
+  5679\t	struct device_node *phy_node;
+  5680\t	int ret;
+  5681\t	const char *prop_string;
+  5682\t
+  5683\t	ret = of_property_read_string(dwc3_node, "maximum-speed", &prop_string);
+  5684\t	if (!ret)
+  5685\t		ret = match_string(speed_names, ARRAY_SIZE(speed_names), prop_string);
+  5686\t	mdwc->max_hw_supp_speed = (ret < 0) ? USB_SPEED_UNKNOWN : ret;
+  5687\t	dwc3_msm_set_max_speed(mdwc, mdwc->max_hw_supp_speed);
+  5688\t
+  5689\t	ret = of_property_read_string(dwc3_node, "dr_mode", &prop_string);
+  5690\t	if (!ret)
+  5691\t		ret = match_string(usb_dr_modes, ARRAY_SIZE(usb_dr_modes), prop_string);
+  5692\t	mdwc->dr_mode = (ret < 0) ? USB_DR_MODE_UNKNOWN : ret;
+  5693\t
+  5694\t	mdwc->core_irq = of_irq_get(dwc3_node, 0);
+  5695\t
+  5696\t	phy_node = of_parse_phandle(dwc3_node, "usb-phy", 0);
+  5697\t	mdwc->hs_phy = devm_usb_get_phy_by_node(mdwc->dev, phy_node, NULL);
+  5698\t	if (IS_ERR(mdwc->hs_phy)) {
+  5699\t		dev_err(mdwc->dev, "unable to get hsphy device\n");
+  5700\t		ret = PTR_ERR(mdwc->hs_phy);
+  5701\t		return ret;
+  5702\t	}
+  5703\t
+  5704\t	phy_node = of_parse_phandle(dwc3_node, "usb-phy", 1);
+  5705\t	mdwc->ss_phy = devm_usb_get_phy_by_node(mdwc->dev, phy_node, NULL);
+  5706\t	if (IS_ERR(mdwc->ss_phy)) {
+  5707\t		dev_err(mdwc->dev, "unable to get ssphy device\n");
+  5708\t		ret = PTR_ERR(mdwc->ss_phy);
+  5709\t		return ret;
+  5710\t	}
+  5711\t
+  5712\t	return ret;
+  5713\t}

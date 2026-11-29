@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/dwc3-gdsc-only-patch-20261129/modules/modules.order := {   echo /home/bruce/kernel_build/fx3_device_analysis/dwc3-gdsc-only-patch-20261129/modules/dwc3-msm.ko; :; } | awk '!x[$$0]++' - > /home/bruce/kernel_build/fx3_device_analysis/dwc3-gdsc-only-patch-20261129/modules/modules.order

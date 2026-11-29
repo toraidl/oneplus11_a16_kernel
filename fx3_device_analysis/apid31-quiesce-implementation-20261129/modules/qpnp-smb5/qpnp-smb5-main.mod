@@ -1,0 +1,10 @@
+/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/modules/qpnp-smb5/step-chg-jeita.o
+/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/modules/qpnp-smb5/battery.o
+/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/modules/qpnp-smb5/qpnp-smb5.o
+/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/modules/qpnp-smb5/smb5-lib.o
+/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/modules/qpnp-smb5/pmic-voter.o
+/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/modules/qpnp-smb5/storm-watch.o
+/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/modules/qpnp-smb5/schgm-flash.o
+/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/modules/qpnp-smb5/battery-profile-loader.o
+/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/modules/qpnp-smb5/smb5-iio.o
+/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/modules/qpnp-smb5/smbx-get-chan.o

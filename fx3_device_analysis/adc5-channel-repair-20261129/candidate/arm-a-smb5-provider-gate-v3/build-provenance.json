@@ -1,0 +1,47 @@
+{
+  "TLMM_parameters": {
+    "all_other_parameters": "byte-for-byte retained from v30h init source",
+    "forced_input_return_offsets": "23..45",
+    "real_direction_offsets": "0..22",
+    "skip_direction": -1
+  },
+  "added_modules": [
+    "rtc-pm8xxx.ko",
+    "qcom-vadc-common.ko",
+    "qcom-spmi-adc5.ko",
+    "qpnp-smb5-main.ko"
+  ],
+  "baseline": "v30h arm-a-read-0-22 successful control, copied from frozen inputs",
+  "baseline_cpio_sha256": "7c2d8d11ff93e2c6fb1f2d4fabfaad61871e82a37024faed661fe9f6026328f5",
+  "candidate": "DIAGNOSTIC_ONLY repaired ADC5 provider pair",
+  "clang_version": "Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)",
+  "cmdline_sha256": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
+  "dtb_sha256": "7a91c9a188d7b48650a00ca44aa5a1b51b41ad0728053a9ccd57de15e391ed55",
+  "init_compile_command": [
+    "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin/clang",
+    "--target=aarch64-linux-gnu",
+    "-fuse-ld=lld",
+    "-nostdlib",
+    "-static",
+    "-fno-pie",
+    "-fno-builtin",
+    "-Wl,-e,_start",
+    "-Wl,--build-id=none",
+    "-O2",
+    "-o",
+    "/home/bruce/kernel_build/fx3_device_analysis/adc5-channel-repair-20261129/candidate/arm-a-smb5-provider-gate-v3/init_kexecfull",
+    "/home/bruce/kernel_build/fx3_device_analysis/adc5-channel-repair-20261129/candidate/arm-a-smb5-provider-gate-v3/init_kexecfull.c"
+  ],
+  "kernel_image_sha256": "0ff4cfba48ec933b9aa5683a3ccd0240e0f1640ea1cd1c544fc261e29448de0d",
+  "not_included": [
+    "USB-PD",
+    "PDPHY",
+    "PHY",
+    "redriver",
+    "EUD",
+    "DWC3",
+    "UFS",
+    "writer"
+  ],
+  "same_magic_crc_bypass": "inherited from frozen kernel Image; this task does not add or modify it"
+}
