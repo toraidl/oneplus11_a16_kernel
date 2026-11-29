@@ -24,11 +24,11 @@ ANALYSIS = ROOT / "fx3_device_analysis"
 LOGS = ANALYSIS / "exp-boot1/device-logs"
 SERIAL = "7f95dee9"
 ARMS = {
-    "msm-dwc3-d3ms": (
-        "msm-dwc3-d3ms",
-        "usbfix-msm-dwc3-d3ms-20261129",
-        "f3dd2258c6a4ad89102251938aaf755df1ed0b4711f1db324ca8aafb1a275de4",
-        "d3/d3ms-mass-storage.img",
+    "msm-dwc3-d3p": (
+        "msm-dwc3-d3p",
+        "usbfix-msm-dwc3-d3p-20261129",
+        "8756351148b63e69c946e3b194500a292a5dbec66b4153494b27042ae0082fe6",
+        "d3/d3p-skip-phy-runtime.img",
     ),
 }
 

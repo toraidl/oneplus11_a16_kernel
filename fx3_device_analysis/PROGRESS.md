@@ -5218,3 +5218,8 @@ The Codex Sol blocker analysis was stopped by the provider cybersecurity filter.
 ## USB_D3MS_COMMON_PATH_20261129
 
 D3-MS replaced acm.usb0 with mass_storage.0 (non-gserial) and still failed: capture_ok=0, 63 s back to stock. Both gserial and non-gserial functions hang after the UDC write, so the fault is in the composite/UDC common path (udc bind -> dwc3_gadget_start IRQ -> connect_control -> pullup -> pm_runtime_get_sync -> core/glue resume -> soft_connect/EP0), not in ACM. Reserve5 and proc-boot_dmesg contain no 5.15 marker, breadcrumb or panic; the global hang cannot be captured through the current kexec reader path. Evidence: exp-boot1/device-logs/usbfix-msm-dwc3-d3ms-20261129/d3ms-common-path-20261129.md.
+
+
+## USB_D3P_SKIP_PHY_RUNTIME_FAILED_20261129
+
+D3-P loaded dwc3-msm with skip_phy_runtime=1 (core_init/PHY init/gadget/UDC kept, only usb_phy_set_suspend skipped) and still failed: capture_ok=0, ~125 s back to stock, same as D3. So PHY runtime suspend/resume is not the write_UDC hang. This matches Gemini 4 Neon: the DT has no extcon/role-switch, dwc3_otg_start_peripheral keeps ssusb/dwc3 RPM ACTIVE, so pm_runtime_get_sync returns immediately and never enters dwc3_msm_resume. Gemini ranks EP0 DEPSTRTXFER/RUN_STOP first-DMA against an unmanaged apps-SMMU plus zero-vote AggreNoC as the top hypothesis, with the dwc3-msm-ops kretprobe in atomic context second. Suggested next evidence path: CONFIG_CRASH_DUMP + crashkernel + KEXEC_FILE_ON_CRASH preloaded reader, or panic=45 as a cheap split. Evidence: exp-boot1/device-logs/usbfix-msm-dwc3-d3p-20261129/d3p-skip-phy-runtime-result-20261129.md; gemini-neon-udc-analysis-20261129/analysis.md.

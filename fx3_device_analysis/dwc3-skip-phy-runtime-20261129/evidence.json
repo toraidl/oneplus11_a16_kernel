@@ -1,0 +1,221 @@
+{
+  "abi_audit": {
+    "crc_mismatches": 0,
+    "depends": "qcom_ipc_logging,clk-qcom,redriver",
+    "imports": 182,
+    "kernel_imports": 169,
+    "module_layout_crc": "0x0222dd63",
+    "parameters": [
+      "ep_addr_rxdbg_mask",
+      "ep_addr_txdbg_mask",
+      "gdsc_only",
+      "skip_phy_runtime"
+    ],
+    "pass": {
+      "all_import_crcs_match": true,
+      "built": true,
+      "depends_preserved": true,
+      "gdsc_only_parameter_present": true,
+      "imports_at_least_132": true,
+      "imports_exact_182": true,
+      "module_layout_exact": true,
+      "overall": true,
+      "skip_phy_runtime_parameter_present": true,
+      "softdep_preserved": true,
+      "vermagic_exact": true
+    },
+    "peer_imports": 13,
+    "report": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/evidence/audit-module-abi.json",
+    "report_sha256": "5028cdfa4e27a44b0115de00f725aeb1266d4dc3f2db80012d82b1cb916169e0",
+    "scmversion": "g8b939bbf6d30",
+    "softdep": "pre: phy-generic phy-msm-snps-hs phy-msm-ssusb-qmp eud",
+    "untracked_imports": 0,
+    "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64"
+  },
+  "adb_fastboot_su_dev_operations": "none; host-only source copy, patch generation, controlled kernel module build and ELF/modversion audit",
+  "artifact": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/out/dwc3-msm.ko",
+    "sha256": "0b2b219047ee863b88f0bb4321e1c3074b0ce442a2d4b6b2faed97fa1158e1e7",
+    "size": 1682440
+  },
+  "build": {
+    "audit_command": "python3 /home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/builder/audit_module.py",
+    "audit_script": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/builder/audit_module.py",
+      "sha256": "266073f5e6d0b9d8b103404b39419d254d93e1c423ccb22ea331287aec54f45a",
+      "size": 4953
+    },
+    "command": "bash /home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/build-modules.sh",
+    "compile_errors_final": 0,
+    "compile_warnings": 0,
+    "compiler": "Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)",
+    "explicit_compatibility_defines": [
+      "CONFIG_USB_DWC3_MSM_MODULE=1",
+      "CONFIG_USB_REDRIVER_MODULE=1",
+      "CONFIG_IPC_LOGGING_MODULE=1",
+      "OPLUS_FEATURE_CHG_BASIC"
+    ],
+    "kernel_copy": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/kernel",
+    "kernel_copy_marker": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/kernel/.skip-phy-runtime-copy-complete",
+    "make": "make -C kernel M=modules ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- KBUILD_EXTRA_SYMBOLS=modules/dwc3-peer.symvers -j6 V=1 modules",
+    "make_patch_script": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/builder/make_patch.py",
+      "sha256": "2a440217b11935627799ca7dd7ed39b3564bf28ea2ce049b98a2fc7aba25ebd4",
+      "size": 7746
+    },
+    "module_copy": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/modules",
+    "peer_symvers_rows": 13,
+    "reprocheck": "first=0b2b219047ee863b88f0bb4321e1c3074b0ce442a2d4b6b2faed97fa1158e1e7; second=0b2b219047ee863b88f0bb4321e1c3074b0ce442a2d4b6b2faed97fa1158e1e7; reproducible=yes",
+    "script": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/build-modules.sh",
+      "sha256": "4cbb1dc4fefec1895da4876fb26e578da052207d5d5f9846789483b8cd2c06f2",
+      "size": 3906
+    },
+    "support_files": [
+      {
+        "file": "debug_ipc.c",
+        "module_copy_sha256": "02c0284619eeb849f6ba35628ef2f40104455b0fb17fc7b0fdef96747098a764",
+        "same_as_vendor": true,
+        "vendor_sha256": "02c0284619eeb849f6ba35628ef2f40104455b0fb17fc7b0fdef96747098a764"
+      },
+      {
+        "file": "dwc3-msm-ops.c",
+        "module_copy_sha256": "f709ea0f4269cf683373e8d2cc7edd251f39c6aefc254d7871c1ee090f462ffc",
+        "same_as_vendor": true,
+        "vendor_sha256": "f709ea0f4269cf683373e8d2cc7edd251f39c6aefc254d7871c1ee090f462ffc"
+      },
+      {
+        "file": "debug-ipc.h",
+        "module_copy_sha256": "21624072d228c135eda6c3c12e03f13f458e4a1392d12c7a2d23ccc9f9b4a881",
+        "same_as_vendor": true,
+        "vendor_sha256": "21624072d228c135eda6c3c12e03f13f458e4a1392d12c7a2d23ccc9f9b4a881"
+      },
+      {
+        "file": "include/linux/usb/dwc3-msm.h",
+        "module_copy_sha256": "cec3d19742f258d1d02fa7657fddce3d35cb5d64438ddfeff0074030651e408c",
+        "same_as_vendor": true,
+        "vendor_sha256": "cec3d19742f258d1d02fa7657fddce3d35cb5d64438ddfeff0074030651e408c"
+      },
+      {
+        "file": "include/linux/usb/redriver.h",
+        "module_copy_sha256": "79d70fcb46c9938d51c8264b8d311bb282f9f9c613a76ff6b73d9d0c44960234",
+        "same_as_vendor": true,
+        "vendor_sha256": "79d70fcb46c9938d51c8264b8d311bb282f9f9c613a76ff6b73d9d0c44960234"
+      },
+      {
+        "file": "include/linux/soc/qcom/wcd939x-i2c.h",
+        "module_copy_sha256": "62635e628b707ec958827b6f7a50f845969476e2aef1dc4616acab947626c0c4",
+        "same_as_vendor": true,
+        "vendor_sha256": "62635e628b707ec958827b6f7a50f845969476e2aef1dc4616acab947626c0c4"
+      },
+      {
+        "file": "include/linux/clk/qcom.h",
+        "module_copy_sha256": "bd32439169d5a847b37505a3fc1101722ee4d434fbf789e0c06c09a1dd3db90f",
+        "same_as_vendor": true,
+        "vendor_sha256": "bd32439169d5a847b37505a3fc1101722ee4d434fbf789e0c06c09a1dd3db90f"
+      },
+      {
+        "file": "include/linux/ipc_logging.h",
+        "module_copy_sha256": "4d2e8c530d33e297b4bf00412147c873020daabb716ee41bd7b5879579b26af8",
+        "same_as_vendor": true,
+        "vendor_sha256": "4d2e8c530d33e297b4bf00412147c873020daabb716ee41bd7b5879579b26af8"
+      }
+    ]
+  },
+  "device_operations_performed": false,
+  "dist_comparison": {
+    "common_imports": 181,
+    "crc_changed_common": [],
+    "depends_same": true,
+    "dist_imports": 181,
+    "dist_scmversion": "g8b939bbf6d30-dirty",
+    "dist_sha256": "2ebc53cc55123d5d5915080453bf7d6e5218e1b2435716b7c0c74e20032fe6af",
+    "dist_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+    "new_imports": 182,
+    "new_scmversion": "g8b939bbf6d30",
+    "new_sha256": "0b2b219047ee863b88f0bb4321e1c3074b0ce442a2d4b6b2faed97fa1158e1e7",
+    "new_vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+    "only_in_dist": [],
+    "only_in_new": [
+      "param_ops_bool"
+    ],
+    "same_binary": false,
+    "softdep_same": true,
+    "vermagic_changed": true
+  },
+  "generated_utc": "2026-11-29T15:16:47Z",
+  "inputs": {
+    "base_gdsc_patch": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-gdsc-only-patch-20261129/patch/dwc3-msm-gdsc-only.patch",
+      "sha256": "bf3fd2209c44bf8fdb36d86e7daf541856645ee619ca4863221f24abf22b096d",
+      "size": 4419
+    },
+    "canonical_dwc3_msm_core": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+      "sha256": "841685c245331d53f7917bb4c137c1154c8e36e7c6c9ae4f9ddfd603821d48cb",
+      "size": 210245
+    },
+    "controlled_config": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-private-build-20261129/builds/src-baseline/.config",
+      "sha256": "2fd02f997518680e6bb585bb2f04d22d438e38e14a8dda4abfac7b2225d01a1a",
+      "size": 189863
+    },
+    "controlled_module_symvers": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-private-build-20261129/builds/src-baseline/Module.symvers",
+      "sha256": "b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f",
+      "size": 525257
+    },
+    "controlled_source_tree": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-private-build-20261129/builds/src-baseline",
+    "dist_dwc3_msm": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/msm-dwc3-consumer-stage-d0-20261129/dist-modules/dwc3-msm.ko",
+      "sha256": "2ebc53cc55123d5d5915080453bf7d6e5218e1b2435716b7c0c74e20032fe6af",
+      "size": 1679016
+    },
+    "frozen_utsrelease": "#define UTS_RELEASE \"5.15.197-o-g5f6c469e916c-dirty\"",
+    "frozen_vmlinux": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-private-build-20261129/frozen/critical-artifacts/vmlinux",
+      "sha256": "8d05d7468729dbc47466405bed77e94f088495c974ecfc6a5ef17e21c749dfe0",
+      "size": 516084280
+    },
+    "peer_module_symvers": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/iommu-cma-provider-stage-a-r1-20261129/source/kernel/peer-Module.symvers",
+      "sha256": "925ddca2c4bde9d8c9b1e902e74e3119194cc33036a1dfe2164204394b1512ae",
+      "size": 618075
+    }
+  },
+  "patch": {
+    "base": "reviewed dwc3-msm-gdsc-only.patch plus independent skip_phy_runtime gates",
+    "base_gdsc_patch_sha256": "bf3fd2209c44bf8fdb36d86e7daf541856645ee619ca4863221f24abf22b096d",
+    "combined_logical_anchor_count": 18,
+    "original_sha256": "841685c245331d53f7917bb4c137c1154c8e36e7c6c9ae4f9ddfd603821d48cb",
+    "parameters": [
+      "gdsc_only bool default false mode 0444",
+      "skip_phy_runtime bool default false mode 0444"
+    ],
+    "patched_sha256": "c7af26637fef14deb495bf39f91b2f017f5ab25c91ba78249fde7206727a2892",
+    "patched_size": 211363,
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/patch/dwc3-msm-skip-phy-runtime.patch",
+    "semantics": [
+      "default false; skip_phy_runtime=0 leaves the reviewed gdsc-only control flow unchanged",
+      "when true, dwc3_msm_suspend skips direct HS/SS usb_phy_set_suspend calls but keeps clock/GDSC, wakeup, register and lpm-flag sequencing",
+      "when true, dwc3_msm_resume skips direct HS/SS usb_phy_set_suspend calls but keeps clock/GDSC, power-collapse recovery, orientation and lpm-flag sequencing",
+      "the EUD spoof-disconnect gadget/UDC cleanup path also skips its direct HS usb_phy_set_suspend call",
+      "usb_phy_init, of_platform_populate, gadget and UDC setup are not gated by skip_phy_runtime",
+      "host-mode dwc3_msm_host_ss_powerup/powerdown helpers are outside the gadget pullup experiment and are not gated"
+    ],
+    "sha256": "182d65a79dcaf5535533e9385528673c5fb77b0fc89e3d7af487d26a5f967c62",
+    "size": 5834,
+    "skip_delta_replacement_count": 7,
+    "static_check_report": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/evidence/static-gates.json",
+    "static_checks_pass": true,
+    "structured_log": "DWC3-SKIP-PHY-RUNTIME active=1"
+  },
+  "remaining_risks": [
+    "no device/runtime test performed; pullup enumeration, PHY state and hang behavior remain unverified on hardware",
+    "skip_phy_runtime gates direct usb_phy_set_suspend calls in the gadget runtime suspend/resume and EUD cleanup paths, but controller GDSC, clocks, core MMIO, power-collapse recovery and gadget soft-connect remain active",
+    "host-mode dwc3_msm_host_ss_powerup/powerdown direct SS PHY calls are intentionally outside this gadget-pullup experiment and remain ungated",
+    "binary differs from dist by design and controlled vermagic/scmversion metadata differs from dist; neither is an import CRC mismatch"
+  ],
+  "schema": "dwc3-skip-phy-runtime-evidence-v1",
+  "write_scope": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129 only"
+}

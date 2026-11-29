@@ -1,0 +1,154 @@
+{
+  "analysis_id": "gemini-neon-udc-analysis-20261129",
+  "date": "2026-11-29",
+  "target": {
+    "device": "OPPO Find X3 (PEDM00 / OP4E5D)",
+    "soc": "SM8250 / Kona",
+    "guest_kernel": "Linux 5.15.197 (arm-b-patched)",
+    "host_stock_kernel": "4.19.325-perf+ #155",
+    "device_operations_performed": false
+  },
+  "key_discoveries": [
+    {
+      "id": "immediate_ps_hold_reset",
+      "summary": "write_UDC triggers an immediate PM: HARD RESET by PS_HOLD within ~0-2s (around wall t=22-24s), not a 90s hang.",
+      "evidence": [
+        "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d3e-20261129/test.log:19-45",
+        "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d3ms-20261129/test.log:19-45",
+        "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d3-20261129/rec-resetlines.txt:1",
+        "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d3-20261129/rec-boot_dmesg.txt:51,194,1241-1242",
+        "/home/bruce/kernel_build/fx3_device_analysis/msm-dwc3-consumer-stage-d1-20261129/d3/init_kexecfull.c:29,1587",
+        "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-controlled-pair-20261129/packages/arm-b-patched/kernel.Image (IKCONFIG: CONFIG_PANIC_TIMEOUT=-1, CONFIG_CFI_CLANG=y, CONFIG_UBSAN_TRAP=y)"
+      ]
+    },
+    {
+      "id": "runtime_pm_already_active_at_pullup",
+      "summary": "Both a600000.ssusb (in_lpm=0) and a600000.dwc3 (RPM_ACTIVE) are already active before write_UDC because ssusb DT lacks extcon/usb-role-switch and enters DRD_STATE_PERIPHERAL at t=16.53s, holding RPM refcounts. pm_runtime_get_sync() in dwc3_gadget_pullup() returns 1 immediately without invoking dwc3_msm_resume() or usb_phy_set_suspend().",
+      "evidence": [
+        "/home/bruce/kernel_build/fx3_device_analysis/msm-dwc3-consumer-stage-d1-20261129/d3/dtb-v3e.dtb (ssusb@a600000 lacks extcon and usb-role-switch)",
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c:6145-6174",
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c:6745-6765",
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c:6933-7009",
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/gadget.c:2690-2713",
+        "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d3lite-20261129/ffs-capture-attempt-1.bin (3rd Update TYPEC CTRL(3) at 16.532868s; GDSC-GATE state=enabled num_users=1 at 19.465972s; zero 'DWC3 in low power mode' lines)"
+      ]
+    }
+  ],
+  "ranked_hypotheses": [
+    {
+      "rank": 1,
+      "probability_estimate": "45-55%",
+      "mechanism": "First DWC3 AXI bus-master DMA transaction (EP0 DEPSTRTXFER fetching ep0_trb_addr or RUN_STOP event write to ev_buf->dma) hitting unconfigured/unmapped apps_smmu/anoc_1_tbu (SID 0x00, iommus deleted, arm_smmu unloaded) and/or unvoted Aggre1NoC-to-DDR interconnect ('No interconnects found'), causing NoC/SMMU/XPU fatal reset (PS_HOLD) or SError -> panic(timeout=-1) -> PS_HOLD.",
+      "explains_acm_and_mass_storage": true,
+      "evidence": [
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/ep0.c:276-288",
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/gadget.c:2545-2561,2651-2664,2857",
+        "/home/bruce/kernel_build/fx3_device_analysis/extracted-nodes/usb_a600000.dts:5",
+        "/home/bruce/kernel_build/fx3_device_analysis/msm-dwc3-consumer-stage-d1-20261129/d3/dtb-v3e.dtb (no iommus, no interconnects, qcom,num-gsi-evt-buffs=3)",
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c:3266-3300,3765-3795,5741-5749,6057"
+      ]
+    },
+    {
+      "rank": 2,
+      "probability_estimate": "25-30%",
+      "mechanism": "dwc3-msm-ops.c kretprobe hooks (especially entry_dwc3_gadget_run_stop calling dev_info() and sched_set_normal() inside ARM64 BRK kprobe handler with IRQs masked and kprobe_running set, under strict CONFIG_CFI_CLANG + CONFIG_SHADOW_CALL_STACK + CONFIG_PANIC_TIMEOUT=-1) triggering BUG/reentrancy/trap -> immediate PS_HOLD reboot.",
+      "explains_acm_and_mass_storage": true,
+      "struct_offset_verification": {
+        "verified_via": "pahole -F btf on patched-artifacts/vmlinux vs llvm-objdump on dwc3-msm.ko",
+        "matching_offsets": {
+          "usb_gadget.dev.platform_data": 264,
+          "dwc3.dev": 400,
+          "dwc3.regs": 976,
+          "dwc3.irq_gadget": 1076,
+          "dwc3_ep.dwc": 152,
+          "irq_desc.action": 120,
+          "irqaction.thread": 40,
+          "task_struct.pid": 1496,
+          "task_struct.comm": 1960
+        },
+        "abi_mismatch_ruled_out": true
+      },
+      "evidence": [
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-ops.c:65-182,255-270",
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/arch/arm64/kernel/probes/kprobes.c:212-366",
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/kernel/sched/core.c:7867-7875"
+      ]
+    },
+    {
+      "rank": 3,
+      "probability_estimate": "15-20%",
+      "mechanism": "DWC3 soft_connect (CSFTRST, SUSPHY enable, RUN_STOP) interacting with unpowered/dummy-regulator QMP SS PHY (usb3_dp_phy_gdsc dummy) and missing snps,dis_u2_susphy_quirk / snps,dis_enblslpm_quirk.",
+      "explains_acm_and_mass_storage": true,
+      "evidence": [
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/gadget.c:2522-2570,2651-2664,2860",
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/arch/arm64/boot/dts/qcom/sm8250.dtsi:2456-2457",
+        "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d2-20261129/d2-udc-registered-20261129.md:50"
+      ]
+    },
+    {
+      "rank": 4,
+      "probability_estimate": "5-10%",
+      "mechanism": "dwc3_gadget_start() enabling GIC SPI 133 (0x85) triggering immediate IRQ fault or storm in dwc3_interrupt() / dwc3_thread_interrupt() (coupled with Rank 1 DMA event buffer).",
+      "explains_acm_and_mass_storage": true,
+      "evidence": [
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/gadget.c:2871-2893,4380-4457"
+      ]
+    }
+  ],
+  "skip_phy_runtime_assessment": {
+    "hypothesis_valid": false,
+    "worth_running": false,
+    "reason": "dwc3-msm-skip-phy-runtime.patch only guards usb_phy_set_suspend() in dwc3_msm_suspend/resume/ext_event_notify, none of which execute during write_UDC because both ssusb and dwc3 are already RPM_ACTIVE (held by dwc3_otg_start_peripheral). The single probe-time dwc3_msm_resume at 16.465s already succeeded in D2 and D3-lite.",
+    "patch_path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/patch/dwc3-msm-skip-phy-runtime.patch:20-102"
+  },
+  "forensics_options": [
+    {
+      "name": "kdump_to_existing_419_reader",
+      "viability": "high",
+      "risk": "low_to_medium",
+      "requirements": "Enable CONFIG_CRASH_DUMP=y in 5.15 Image, pass crashkernel=128M, call kexec_file_load(..., KEXEC_FILE_ON_CRASH) before write_UDC",
+      "evidence": [
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/arch/arm64/kernel/machine_kexec_file.c:44-98",
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/kernel/kexec_file.c:279-415",
+        "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/kernel/panic.c:327-335"
+      ]
+    },
+    {
+      "name": "cmdline_panic_45_plus_host_dmesg_watch",
+      "viability": "high_for_classification_only",
+      "risk": "very_low",
+      "requirements": "Append panic=45 to 5.15 cmdline (overrides CONFIG_PANIC_TIMEOUT=-1) and record host dmesg -w"
+    },
+    {
+      "name": "kboot_uboot_logmem_memremap_marker",
+      "viability": "uncertain_needs_cold_reset_control",
+      "risk": "medium",
+      "requirements": "Test whether 0x9FE00000 tail survives PS_HOLD cold reset before relying on it"
+    },
+    {
+      "name": "ufs_block_write_or_hw_wdt_or_reader_ddr_scan",
+      "viability": "low",
+      "risk": "high_for_ufs_ineffective_for_wdt_and_reader",
+      "requirements": "Not recommended: CONFIG_SCSI_UFS_QCOM is not set and UFS chain failed previously; HW WDT is slower than instant PS_HOLD reset; reader is never reached on cold PS_HOLD reset."
+    }
+  ],
+  "single_experiment_recommendation": {
+    "name": "kdump-to-reader on D3 (CONFIG_CRASH_DUMP=y + KEXEC_FILE_ON_CRASH)",
+    "single_variable": "Enable crash-kexec capture path (CONFIG_CRASH_DUMP=y + crashkernel=128M + pre-UDC KEXEC_FILE_ON_CRASH loading proven 4.19 reader), keeping D3 DT, modules, and ACM configfs write_UDC identical.",
+    "zero_image_rebuild_fallback": "If core Image rebuild is disallowed, run single-variable cmdline panic=45 (to split Linux panic vs HW/TZ PS_HOLD) or dwc3-msm.ko disable_kretprobes=1.",
+    "expected_outcomes": {
+      "branch_1_kdump_fires": "capture_ok=1 via 22d9:2767 reader containing exact panic/SError/Oops/CFI/BUG stack trace and PC/LR/ESR after symlink_acm_usb0.",
+      "branch_2_still_resets_at_53s": "capture_ok=0 with PM: HARD RESET by PS_HOLD at t~53s, eliminating all Linux panic paths and proving HW/TZ/SMMU/NoC direct PS_HOLD reset."
+    },
+    "stop_conditions": [
+      "Exactly one fastboot boot attempt; no retries.",
+      "Abort and inspect manually if neither ffs_reader nor stock ADB appears within 180s.",
+      "Verify stock 4.19.325-perf+ #155 boot_completed=1, STOP status, and pre/post reserve5 + boot_dmesg snapshots before closing."
+    ]
+  },
+  "safer_intermediate_milestones": [
+    "M1: Establish CONFIG_CRASH_DUMP=y kdump-to-reader forensics loop before further USB/SMMU driver changes.",
+    "M2: HS/FS-only USB gadget milestone (DT maximum-speed='high-speed' + snps,dis_u2_susphy_quirk + snps,dis_enblslpm_quirk, skipping SS QMP PHY completely via UTMI switch) once DMA/NoC path is cleared.",
+    "M3: Isolate/disable non-essential dwc3-msm-ops.c kretprobes during bring-up."
+  ]
+}

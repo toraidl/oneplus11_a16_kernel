@@ -1,0 +1,22 @@
+{
+  "base_gdsc_patch": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-gdsc-only-patch-20261129/patch/dwc3-msm-gdsc-only.patch",
+  "base_gdsc_patch_sha256": "bf3fd2209c44bf8fdb36d86e7daf541856645ee619ca4863221f24abf22b096d",
+  "base_gdsc_patched_sha256": "1aa8c0cff678bcc12a03ec02fd6ff2d254add46e248f4f7514f330989c7b8d17",
+  "combined_logical_anchor_count": 18,
+  "original_sha256": "841685c245331d53f7917bb4c137c1154c8e36e7c6c9ae4f9ddfd603821d48cb",
+  "original_size": 210245,
+  "patch": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-skip-phy-runtime-20261129/patch/dwc3-msm-skip-phy-runtime.patch",
+  "patch_sha256": "182d65a79dcaf5535533e9385528673c5fb77b0fc89e3d7af487d26a5f967c62",
+  "patched_sha256": "c7af26637fef14deb495bf39f91b2f017f5ab25c91ba78249fde7206727a2892",
+  "patched_size": 211363,
+  "replacement_count": 7,
+  "skip_phy_runtime_semantics": [
+    "default false; skip_phy_runtime=0 leaves the reviewed gdsc-only control flow unchanged",
+    "when true, dwc3_msm_suspend skips direct HS/SS usb_phy_set_suspend calls but keeps clock/GDSC, wakeup, register and lpm-flag sequencing",
+    "when true, dwc3_msm_resume skips direct HS/SS usb_phy_set_suspend calls but keeps clock/GDSC, power-collapse recovery, orientation and lpm-flag sequencing",
+    "the EUD spoof-disconnect gadget/UDC cleanup path also skips its direct HS usb_phy_set_suspend call",
+    "usb_phy_init, of_platform_populate, gadget and UDC setup are not gated by skip_phy_runtime",
+    "host-mode dwc3_msm_host_ss_powerup/powerdown helpers are outside the gadget pullup experiment and are not gated"
+  ],
+  "source": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c"
+}

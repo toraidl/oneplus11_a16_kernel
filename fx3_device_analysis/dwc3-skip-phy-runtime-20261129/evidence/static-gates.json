@@ -1,0 +1,59 @@
+{
+  "core_init_has_no_skip_phy_runtime_gate": true,
+  "core_init_preserves_hs_phy_init": true,
+  "core_init_preserves_of_platform_populate": true,
+  "core_init_preserves_ss_phy_init": true,
+  "expected_five_gadget_runtime_calls_gated": true,
+  "expected_two_host_helper_calls_ungated": true,
+  "host_helper_ungated_count": 2,
+  "overall": true,
+  "patched_source_sha256_matches_patch_generator": true,
+  "runtime_pullup_relevant_gated_count": 5,
+  "skip_phy_runtime_param_declaration": true,
+  "structured_active_log_present": true,
+  "usb_phy_set_suspend_rows": [
+    {
+      "area": "dwc3_msm_suspend/resume or ext-event gadget cleanup",
+      "line": 3982,
+      "skip_phy_runtime_gated": true,
+      "statement": "usb_phy_set_suspend(mdwc->hs_phy, 1);"
+    },
+    {
+      "area": "dwc3_msm_suspend/resume or ext-event gadget cleanup",
+      "line": 4011,
+      "skip_phy_runtime_gated": true,
+      "statement": "usb_phy_set_suspend(mdwc->ss_phy, 1);"
+    },
+    {
+      "area": "dwc3_msm_suspend/resume or ext-event gadget cleanup",
+      "line": 4174,
+      "skip_phy_runtime_gated": true,
+      "statement": "usb_phy_set_suspend(mdwc->ss_phy, 0);"
+    },
+    {
+      "area": "dwc3_msm_suspend/resume or ext-event gadget cleanup",
+      "line": 4193,
+      "skip_phy_runtime_gated": true,
+      "statement": "usb_phy_set_suspend(mdwc->hs_phy, 0);"
+    },
+    {
+      "area": "dwc3_msm_suspend/resume or ext-event gadget cleanup",
+      "line": 4339,
+      "skip_phy_runtime_gated": true,
+      "statement": "usb_phy_set_suspend(mdwc->hs_phy, 1);"
+    },
+    {
+      "area": "host-mode SS PHY power helper",
+      "line": 6327,
+      "skip_phy_runtime_gated": false,
+      "statement": "usb_phy_set_suspend(mdwc->ss_phy, 1);"
+    },
+    {
+      "area": "host-mode SS PHY power helper",
+      "line": 6342,
+      "skip_phy_runtime_gated": false,
+      "statement": "usb_phy_set_suspend(mdwc->ss_phy, 0);"
+    }
+  ],
+  "usb_phy_set_suspend_total": 7
+}

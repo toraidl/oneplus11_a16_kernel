@@ -638,9 +638,8 @@ static void configure_acm_gadget(void){
 	if(!gadget_write_step("write_product",GADGET_ROOT "/strings/0x409/product","FX3 D3 ACM Gadget\n"))ok=0;
 	if(!gadget_mkdir_step("mkdir_configs_c1",GADGET_ROOT "/configs/c.1"))ok=0;
 	if(!gadget_write_step("write_MaxPower",GADGET_ROOT "/configs/c.1/MaxPower","250\n"))ok=0;
-	/* D3-MS: mass_storage instead of acm, to separate composite/UDC from gserial. */
-	if(!gadget_mkdir_step("mkdir_functions_mass_storage_0",GADGET_ROOT "/functions/mass_storage.0"))ok=0;
-	if(!gadget_symlink_step("symlink_mass_storage_0",GADGET_ROOT "/functions/mass_storage.0",GADGET_ROOT "/configs/c.1/mass_storage.0"))ok=0;
+	if(!gadget_mkdir_step("mkdir_functions_acm_usb0",GADGET_ROOT "/functions/acm.usb0"))ok=0;
+	if(!gadget_symlink_step("symlink_acm_usb0",GADGET_ROOT "/functions/acm.usb0",GADGET_ROOT "/configs/c.1/acm.usb0"))ok=0;
 	bind_ok=gadget_write_step("write_UDC",GADGET_ROOT "/UDC","a600000.dwc3\n");
 	nsleep(6);
 	if(!gadget_verify_udc())ok=0;
@@ -1696,7 +1695,7 @@ void _start(void){
 	loadrep("/modules/phy-generic.ko");
 	loadrep("/modules/redriver.ko");
 	loadrep("/modules/eud.ko");
-	loadrep("/modules/dwc3-msm.ko");
+	loadrep_params("/modules/dwc3-msm.ko", "skip_phy_runtime=1");
 	{
 		int retry, reg = 0, bound = 0, udc = 0;
 		char dline[1000];
