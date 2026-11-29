@@ -5228,3 +5228,8 @@ D3-P loaded dwc3-msm with skip_phy_runtime=1 (core_init/PHY init/gadget/UDC kept
 ## GEMINI_PS_HOLD_RECHECK_20261129
 
 Root rechecked the Gemini claim that D3 failures reset via PS_HOLD at t=53s. All runs, including the successful D1-noarm control, show the same post-dmesg lines "PM: HARD RESET by PS_HOLD" and "androidboot.startupmode=hard_reset". That record is therefore the stock reader power-on reason or a bootloader leftover, not the D3 failure signature, and cannot prove a 53 s PS_HOLD reset. Gemini hypothetical root cause (first EP0 DMA against an unmanaged apps-SMMU plus zero-vote AggreNoC) remains plausible but unproven. skip_phy_runtime is ruled out by D3-P. Evidence: gemini-neon-udc-analysis-20261129/ROOT-RECHECK-PS-HOLD.md.
+
+
+## UDC_BIND_STATUS_20261129
+
+UDC bind blocker status after D3/D3-lite/D3-E/D3-MS/D3-P: configfs, init, ACM/gserial and PHY runtime are all excluded. Remaining hypotheses are (1) the first EP0 DMA hitting an unmanaged apps-SMMU, (2) zero AggreNoC vote because the DT has no interconnect-names for of_icc_get("usb-ddr"/"usb-ipa"/"ddr-usb"), and (3) the dwc3-msm-ops kretprobe in atomic context. Evidence capture is limited: no UART, no DEVMEM, ramoops does not survive, and the PS_HOLD post-dmesg line also appears on the successful D1-noarm control. Suggested next: add the three interconnect paths to the kona ssusb DT node (single variable, cheap), then crashkernel capture if that fails. Evidence: exp-boot1/device-logs/usbfix-msm-dwc3-d3p-20261129/UDC-BIND-STATUS-20261129.md.
