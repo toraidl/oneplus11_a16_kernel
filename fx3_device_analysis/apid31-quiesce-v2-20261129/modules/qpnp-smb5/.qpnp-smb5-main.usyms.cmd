@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/modules/qpnp-smb5/qpnp-smb5-main.usyms := llvm-nm /home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/modules/qpnp-smb5/qpnp-smb5-main.lto.o | sed -n 's/^  *U //p' > /home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/modules/qpnp-smb5/qpnp-smb5-main.usyms

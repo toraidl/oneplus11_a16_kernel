@@ -1,0 +1,366 @@
+{
+  "abi_audit": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/evidence/abi-audit.json",
+    "summary": {
+      "dist_all_import_crcs_match": true,
+      "dist_imports": 130,
+      "dist_module_layout": "0x0222dd63",
+      "dist_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "patched_all_import_crcs_match": true,
+      "patched_imports": 132,
+      "patched_module_layout": "0x0222dd63",
+      "patched_vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "patched_vs_dist": {
+        "common_import_count": 130,
+        "crc_difference_count": 0,
+        "crc_differences": [],
+        "only_in_dist": [],
+        "only_in_dist_count": 0,
+        "only_in_patched": [
+          "param_ops_bool",
+          "param_ops_uint"
+        ],
+        "only_in_patched_count": 2,
+        "same_crc_count": 130
+      }
+    },
+    "target_module_layout_crc": "0x0222dd63",
+    "target_module_layout_expected": "0x0222dd63"
+  },
+  "artifacts": {
+    "initial_full_build_log": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/logs/kbuild.log",
+      "sha256": "39ec270b1ce351a51d5e5ef773066bd280fd26bc93dcbd2cede2e1c548fe81d7",
+      "size": 70908
+    },
+    "module": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/qpnp-smb5-main.ko",
+      "sha256": "d33e38055568c981ade9cb27f23602e9a77ed3e1ada7bcedd5602a596473bf13",
+      "size": 3623512
+    },
+    "original_source": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/source/qpnp-smb5.orig.c",
+      "sha256": "6667710977c4e74596f150f63ce66284e671aa857448f33b22cdd7fa78cb7e6d",
+      "size": 83956
+    },
+    "patch": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/patches/0001-smb5-qpnp-compatible-dcdc-kexec-quiesce.patch",
+      "sha256": "deee1319608e64c78d3f899a3493e7772fffa64fade5bb3cd57fd26a01fbea84",
+      "size": 2212
+    },
+    "patched_source": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/source/qpnp-smb5.patched.c",
+      "sha256": "101e0a7caf8ab8fb2264e8e304d2b8577d9cc3223f06513cfe35ecee7a5919eb",
+      "size": 85615
+    },
+    "rebuild_log": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/logs/kbuild-final.log",
+      "sha256": "624ce44636c5b8450720fa3f04889fe48b3a57570145eb8a5ceba88e7f8198b0",
+      "size": 70392
+    }
+  },
+  "build_scan": {
+    "btf_section_present": true,
+    "build_rc_zero": true,
+    "error_count": 0,
+    "errors": [],
+    "warning_count": 0,
+    "warnings": []
+  },
+  "created_utc": "2026-11-29T15:59:24Z",
+  "device_operations_performed": false,
+  "live_dt_smb5_node": {
+    "compatible": "qcom,qpnp-smb5",
+    "name": "qcom,qpnp-smb5",
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/live-dt/soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,qpnp-smb5",
+    "status": "ok"
+  },
+  "modules": {
+    "d2_runtime_compatible_patched": {
+      "file": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/iio-gate-fix-20261129/candidates/arm-a-smb5-consumer/qpnp-smb5-main.patched.ko",
+        "sha256": "82113123b0b606f98ad512602ddc11322c2175262a89ac4a06b707e0fc8c081f",
+        "size": 3620216
+      },
+      "functions": {
+        "init_module": {
+          "section_offset": "0x0",
+          "sha256": "3d3b1b5867383f107987f221831fa9e58514bc4dde89e06d0ce8f2e315d23af2",
+          "size": 52
+        },
+        "smb5_probe": {
+          "section_offset": "0x5e9c",
+          "sha256": "65af9cf8e18a6157ed064d0df843cb54c08753947be767a01b9fda158068412b",
+          "size": 4320
+        },
+        "smb5_remove": {
+          "section_offset": "0x6f7c",
+          "sha256": "072a79a8039bd4e05a5d26133ccb0f525b16e8542871773fda0245b9da36e060",
+          "size": 168
+        },
+        "smb5_shutdown": {
+          "section_offset": "0x7024",
+          "sha256": "5aa0cea303dcf517cca3053ddb2e2498dab1950bb3757aa3e648b7501caee378",
+          "size": 168
+        }
+      },
+      "match_entries": [
+        {
+          "compatible": "qcom,qpnp-smb5",
+          "data_ptr_unrelocated": 0,
+          "index": 0
+        },
+        {
+          "compatible": "qcom,pm7250b-smb5",
+          "data_ptr_unrelocated": 1,
+          "index": 1
+        },
+        {
+          "compatible": "qcom,pm6150-smb5",
+          "data_ptr_unrelocated": 2,
+          "index": 2
+        },
+        {
+          "compatible": "qcom,pmi632-smb5",
+          "data_ptr_unrelocated": 3,
+          "index": 3
+        },
+        {
+          "compatible": "",
+          "data_ptr_unrelocated": 0,
+          "index": 4
+        }
+      ],
+      "section_sizes": {
+        ".BTF": 35958,
+        ".data": 8912,
+        ".modinfo": 217,
+        ".rodata": 50000,
+        ".text": 114028,
+        "__versions": 8320
+      }
+    },
+    "d2a_failed_quiesce": {
+      "file": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-implementation-20261129/qpnp-smb5-main.ko",
+        "sha256": "2927cf68747099259229f08ff3eb1ee6a9beba877f7630cd2d61543ab7b2f398",
+        "size": 3623632
+      },
+      "functions": {
+        "init_module": {
+          "section_offset": "0x0",
+          "sha256": "3d3b1b5867383f107987f221831fa9e58514bc4dde89e06d0ce8f2e315d23af2",
+          "size": 52
+        },
+        "smb5_probe": {
+          "section_offset": "0x5e9c",
+          "sha256": "65af9cf8e18a6157ed064d0df843cb54c08753947be767a01b9fda158068412b",
+          "size": 4320
+        },
+        "smb5_remove": {
+          "section_offset": "0x6f7c",
+          "sha256": "072a79a8039bd4e05a5d26133ccb0f525b16e8542871773fda0245b9da36e060",
+          "size": 168
+        },
+        "smb5_shutdown": {
+          "section_offset": "0x7024",
+          "sha256": "87303578eb9599795c063c957dd1a76b418625a7c61a0e699a7f8bd15cd5e134",
+          "size": 516
+        }
+      },
+      "match_entries": [
+        {
+          "compatible": "qcom,pm8150-smb5",
+          "data_ptr_unrelocated": 0,
+          "index": 0
+        },
+        {
+          "compatible": "qcom,pm7250b-smb5",
+          "data_ptr_unrelocated": 1,
+          "index": 1
+        },
+        {
+          "compatible": "qcom,pm6150-smb5",
+          "data_ptr_unrelocated": 2,
+          "index": 2
+        },
+        {
+          "compatible": "qcom,pmi632-smb5",
+          "data_ptr_unrelocated": 3,
+          "index": 3
+        },
+        {
+          "compatible": "",
+          "data_ptr_unrelocated": 0,
+          "index": 4
+        }
+      ],
+      "section_sizes": {
+        ".BTF": 30715,
+        ".data": 8928,
+        ".modinfo": 402,
+        ".rodata": 50160,
+        ".text": 114376,
+        "__param": 80,
+        "__versions": 8448
+      }
+    },
+    "dist_original": {
+      "file": {
+        "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/out/kona-thinlto/dist/qpnp-smb5-main.ko",
+        "sha256": "3fa11abb11d65f17b7305a33d928c09d363e34eba0bcce1397947797b7cbf126",
+        "size": 3620216
+      },
+      "functions": {
+        "init_module": {
+          "section_offset": "0x0",
+          "sha256": "3d3b1b5867383f107987f221831fa9e58514bc4dde89e06d0ce8f2e315d23af2",
+          "size": 52
+        },
+        "smb5_probe": {
+          "section_offset": "0x5e9c",
+          "sha256": "65af9cf8e18a6157ed064d0df843cb54c08753947be767a01b9fda158068412b",
+          "size": 4320
+        },
+        "smb5_remove": {
+          "section_offset": "0x6f7c",
+          "sha256": "072a79a8039bd4e05a5d26133ccb0f525b16e8542871773fda0245b9da36e060",
+          "size": 168
+        },
+        "smb5_shutdown": {
+          "section_offset": "0x7024",
+          "sha256": "5aa0cea303dcf517cca3053ddb2e2498dab1950bb3757aa3e648b7501caee378",
+          "size": 168
+        }
+      },
+      "match_entries": [
+        {
+          "compatible": "qcom,pm8150-smb5",
+          "data_ptr_unrelocated": 0,
+          "index": 0
+        },
+        {
+          "compatible": "qcom,pm7250b-smb5",
+          "data_ptr_unrelocated": 1,
+          "index": 1
+        },
+        {
+          "compatible": "qcom,pm6150-smb5",
+          "data_ptr_unrelocated": 2,
+          "index": 2
+        },
+        {
+          "compatible": "qcom,pmi632-smb5",
+          "data_ptr_unrelocated": 3,
+          "index": 3
+        },
+        {
+          "compatible": "",
+          "data_ptr_unrelocated": 0,
+          "index": 4
+        }
+      ],
+      "section_sizes": {
+        ".BTF": 35958,
+        ".data": 8912,
+        ".modinfo": 217,
+        ".rodata": 50000,
+        ".text": 114028,
+        "__versions": 8320
+      }
+    },
+    "v2_rebuild": {
+      "file": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/qpnp-smb5-main.ko",
+        "sha256": "d33e38055568c981ade9cb27f23602e9a77ed3e1ada7bcedd5602a596473bf13",
+        "size": 3623512
+      },
+      "functions": {
+        "init_module": {
+          "section_offset": "0x0",
+          "sha256": "3d3b1b5867383f107987f221831fa9e58514bc4dde89e06d0ce8f2e315d23af2",
+          "size": 52
+        },
+        "smb5_probe": {
+          "section_offset": "0x5e9c",
+          "sha256": "65af9cf8e18a6157ed064d0df843cb54c08753947be767a01b9fda158068412b",
+          "size": 4320
+        },
+        "smb5_remove": {
+          "section_offset": "0x6f7c",
+          "sha256": "072a79a8039bd4e05a5d26133ccb0f525b16e8542871773fda0245b9da36e060",
+          "size": 168
+        },
+        "smb5_shutdown": {
+          "section_offset": "0x7024",
+          "sha256": "87303578eb9599795c063c957dd1a76b418625a7c61a0e699a7f8bd15cd5e134",
+          "size": 516
+        }
+      },
+      "match_entries": [
+        {
+          "compatible": "qcom,qpnp-smb5",
+          "data_ptr_unrelocated": 0,
+          "index": 0
+        },
+        {
+          "compatible": "qcom,pm8150-smb5",
+          "data_ptr_unrelocated": 0,
+          "index": 1
+        },
+        {
+          "compatible": "qcom,pm7250b-smb5",
+          "data_ptr_unrelocated": 1,
+          "index": 2
+        },
+        {
+          "compatible": "qcom,pm6150-smb5",
+          "data_ptr_unrelocated": 2,
+          "index": 3
+        },
+        {
+          "compatible": "qcom,pmi632-smb5",
+          "data_ptr_unrelocated": 3,
+          "index": 4
+        },
+        {
+          "compatible": "",
+          "data_ptr_unrelocated": 0,
+          "index": 5
+        }
+      ],
+      "section_sizes": {
+        ".BTF": 30715,
+        ".data": 8928,
+        ".modinfo": 433,
+        ".rodata": 50320,
+        ".text": 114376,
+        "__param": 80,
+        "__versions": 8448
+      }
+    }
+  },
+  "output_root": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129",
+  "probe_diff_conclusion": {
+    "d2_success_module_fact": "D2 runtime module 82113123 is original dist bytes with qcom,pm8150-smb5 binary-overwritten to qcom,qpnp-smb5 (11 byte fixed-width patch).",
+    "probe_code_fact": "smb5_probe raw bytes are identical across dist, D2 runtime, failed D2-A, and v2; failure was pre-probe matching, not probe code execution or quiesce side effect.",
+    "root_cause": "D2-A rebuild lacked qcom,qpnp-smb5 in match_table; runtime DT node compatible is exactly qcom,qpnp-smb5, so platform driver registered but no device matched/probed.",
+    "v2_fix": "v2 adds qcom,qpnp-smb5 with data PM8150B while retaining qcom,pm8150-smb5 and the other original entries."
+  },
+  "runtime_target": {
+    "baseline_note": "controlled-pair patched Arm-B baseline matching runtime Image 5e97d120; .config/Module.symvers/generated ABI headers identical to private baseline",
+    "config_sha256": "2fd02f997518680e6bb585bb2f04d22d438e38e14a8dda4abfac7b2225d01a1a",
+    "kernel_image": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-controlled-pair-20261129/builds/patched-artifacts/arch_arm64_boot_Image",
+      "sha256": "5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4",
+      "size": 41875968
+    },
+    "kernel_vmlinux": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/kernel/vmlinux",
+      "sha256": "13444be58ea4bd8bb440e5c5d70dbff84cfa48d7fd7d9a65eb059f4ff5a429be",
+      "size": 515546704
+    },
+    "module_symvers_sha256": "b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f",
+    "utsrelease": "5.15.197-o-g5f6c469e916c-dirty"
+  }
+}

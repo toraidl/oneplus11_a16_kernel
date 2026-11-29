@@ -1,0 +1,11 @@
+forced_rebuild_start_utc=2026-11-29T15:53:13Z
+make -f ./scripts/Makefile.build obj=/home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/modules/qpnp-smb5 \
+single-build= \
+need-builtin=1 need-modorder=1
+sh ./scripts/modules-check.sh /home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/modules/qpnp-smb5/modules.order
+make -f ./scripts/Makefile.modpost
+make -f ./scripts/Makefile.modfinal
+  ld.lld -r -EL  -maarch64elf -z norelro -mllvm -import-instr-limit=5 -z noexecstack --build-id=sha1  -T scripts/module.lds -o /home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/modules/qpnp-smb5/qpnp-smb5-main.ko /home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/modules/qpnp-smb5/qpnp-smb5-main.lto.o /home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/modules/qpnp-smb5/qpnp-smb5-main.mod.o;  make -f ./arch/arm64/Makefile.postlink /home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/modules/qpnp-smb5/qpnp-smb5-main.ko
+  if [ -f vmlinux ]; then LLVM_OBJCOPY="llvm-objcopy" pahole -J --btf_gen_floats --skip_encoding_btf_enum64 --skip_encoding_btf_inconsistent_proto --btf_gen_optimized --btf_base vmlinux /home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/modules/qpnp-smb5/qpnp-smb5-main.ko; else printf "Skipping BTF generation for %s due to unavailability of vmlinux
+" /home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/modules/qpnp-smb5/qpnp-smb5-main.ko 1>&2; fi;
+forced_rebuild_end_utc=2026-11-29T15:53:14Z rc=0

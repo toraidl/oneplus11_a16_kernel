@@ -1,0 +1,78 @@
+--- a/drivers/power/supply/qcom/qpnp-smb5.c
++++ b/drivers/power/supply/qcom/qpnp-smb5.c
+@@ -3231,6 +3231,16 @@
+ 	return 0;
+ }
+ 
++static bool dcdc_kexec_quiesce = true;
++module_param(dcdc_kexec_quiesce, bool, 0644);
++MODULE_PARM_DESC(dcdc_kexec_quiesce,
++		 "Quiesce pm8150b DCDC latched IRQs during shutdown");
++
++static uint dcdc_kexec_quiesce_mask = 0x30;
++module_param(dcdc_kexec_quiesce_mask, uint, 0644);
++MODULE_PARM_DESC(dcdc_kexec_quiesce_mask,
++		 "DCDC interrupt bit mask used by shutdown quiesce");
++
+ static void smb5_shutdown(struct platform_device *pdev)
+ {
+ 	struct smb5 *chip = platform_get_drvdata(pdev);
+@@ -3250,10 +3260,58 @@
+ 	/* force enable and rerun APSD */
+ 	smblib_apsd_enable(chg, true);
+ 	smblib_hvdcp_exit_config(chg);
++
++	if (dcdc_kexec_quiesce) {
++		const u16 rt_reg = DCDC_BASE + INT_RT_STS_OFFSET;
++		const u16 latched_clr_reg = DCDC_BASE + 0x14;
++		const u16 en_clr_reg = DCDC_BASE + 0x16;
++		const u16 latched_sts_reg = DCDC_BASE + 0x18;
++		const u8 mask = (u8)dcdc_kexec_quiesce_mask;
++		u8 latched_before = 0xff;
++		u8 latched_after = 0xff;
++		u8 rt = 0xff;
++		int rc = 0;
++		int err;
++
++		err = smblib_read(chg, latched_sts_reg, &latched_before);
++		if (err && !rc)
++			rc = err;
++		err = smblib_read(chg, rt_reg, &rt);
++		if (err && !rc)
++			rc = err;
++		err = smblib_write(chg, en_clr_reg, mask);
++		if (err && !rc)
++			rc = err;
++		err = smblib_write(chg, latched_clr_reg, mask);
++		if (err && !rc)
++			rc = err;
++		err = smblib_read(chg, latched_sts_reg, &latched_after);
++		if (err && !rc)
++			rc = err;
++
++		if (latched_after & mask) {
++			err = smblib_write(chg, en_clr_reg, mask);
++			if (err && !rc)
++				rc = err;
++			err = smblib_write(chg, latched_clr_reg, mask);
++			if (err && !rc)
++				rc = err;
++			err = smblib_read(chg, latched_sts_reg, &latched_after);
++			if (err && !rc)
++				rc = err;
++		}
++
++		pr_info("SMB5-DCDC-KEXEC-QUIESCE mask=0x%x latched_before=0x%x latched_after=0x%x rt=0x%x rc=%d\n",
++			mask, latched_before, latched_after, rt, rc);
++	}
+ }
+ 
+ static const struct of_device_id match_table[] = {
+ 	{
++		.compatible = "qcom,qpnp-smb5",
++		.data = (void *)PM8150B,
++	},
++	{
+ 		.compatible = "qcom,pm8150-smb5",
+ 		.data = (void *)PM8150B,
+ 	},
