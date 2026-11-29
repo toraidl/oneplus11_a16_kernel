@@ -1,0 +1,314 @@
+{
+  "abi_audit": {
+    "crc_mismatches": 0,
+    "depends": "qcom_ipc_logging,clk-qcom,redriver",
+    "imports": 182,
+    "kernel_imports": 169,
+    "module_layout_crc": "0x0222dd63",
+    "parameters": [
+      "ep_addr_rxdbg_mask",
+      "ep_addr_txdbg_mask",
+      "gdsc_only"
+    ],
+    "pass": {
+      "all_import_crcs_match": true,
+      "built": true,
+      "depends_preserved": true,
+      "gdsc_only_parameter_present": true,
+      "imports_at_least_132": true,
+      "imports_exact_182": true,
+      "module_layout_exact": true,
+      "overall": true,
+      "softdep_preserved": true,
+      "vermagic_exact": true
+    },
+    "peer_imports": 13,
+    "report": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/evidence/audit-module-abi.json",
+    "scmversion": "g8b939bbf6d30",
+    "softdep": "pre: phy-generic phy-msm-snps-hs phy-msm-ssusb-qmp eud",
+    "untracked_imports": 0,
+    "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64"
+  },
+  "adb_fastboot_su_dev_operations": "none; host-only patch generation, source copy, kernel module build and static ELF/modversion audit",
+  "artifact": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/out/dwc3-msm.ko",
+    "sha256": "1bdbab1528f5939f21ff0c337c3c029fa3b80da3a59f34684a9a2f6c342d4e5e",
+    "size": 1682464
+  },
+  "breadcrumb_coverage": {
+    "all_goto_error_paths_covered": true,
+    "format_strings_in_module": 22,
+    "goto_err_count": 12,
+    "goto_put_dwc3_count": 2,
+    "missing_required_steps_in_module": [],
+    "missing_required_steps_in_source": [],
+    "pass": true,
+    "report": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/evidence/breadcrumb-coverage.json",
+    "steps_in_module": [
+      "ahb2phy",
+      "alloc_dwc3_wq",
+      "alloc_sm_usb_wq",
+      "core_base_ioremap",
+      "core_base_resource",
+      "dbm",
+      "dma_mask",
+      "dwc3_child",
+      "extcon",
+      "get_clk_gdsc",
+      "irq_loop_request",
+      "irq_loop_required",
+      "parse_core_params",
+      "parse_params",
+      "probe_entry",
+      "probe_error_exit",
+      "probe_success",
+      "probe_success_no_switch",
+      "pwr_event",
+      "redriver",
+      "role_switch",
+      "tcsr_ioremap"
+    ],
+    "steps_in_source": [
+      "ahb2phy",
+      "alloc_dwc3_wq",
+      "alloc_sm_usb_wq",
+      "core_base_ioremap",
+      "core_base_resource",
+      "dbm",
+      "dma_mask",
+      "dwc3_child",
+      "extcon",
+      "get_clk_gdsc",
+      "irq_loop_request",
+      "irq_loop_required",
+      "parse_core_params",
+      "parse_params",
+      "probe_entry",
+      "probe_error_exit",
+      "probe_success",
+      "probe_success_no_switch",
+      "pwr_event",
+      "redriver",
+      "role_switch",
+      "tcsr_ioremap"
+    ]
+  },
+  "build": {
+    "audit_command": "python3 /home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/builder/audit_module.py",
+    "command": "bash /home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/build-modules.sh",
+    "compile_errors": 0,
+    "compile_warnings": 0,
+    "compiler": "Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)",
+    "explicit_compatibility_defines": [
+      "CONFIG_USB_DWC3_MSM_MODULE=1",
+      "CONFIG_USB_REDRIVER_MODULE=1",
+      "CONFIG_IPC_LOGGING_MODULE=1",
+      "OPLUS_FEATURE_CHG_BASIC"
+    ],
+    "kernel_copy": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/kernel",
+    "make": "make -C kernel M=modules ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- KBUILD_EXTRA_SYMBOLS=modules/dwc3-peer.symvers -j6 V=1 modules",
+    "module_copy": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/modules",
+    "peer_symvers_rows": 13,
+    "reproducibility": {
+      "first_sha256": "1bdbab1528f5939f21ff0c337c3c029fa3b80da3a59f34684a9a2f6c342d4e5e",
+      "result": "unchanged",
+      "second_sha256": "1bdbab1528f5939f21ff0c337c3c029fa3b80da3a59f34684a9a2f6c342d4e5e",
+      "unchanged": true
+    },
+    "validate_command": "python3 /home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/builder/validate_breadcrumbs.py"
+  },
+  "deliverables": {
+    "abi_audit_report": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/evidence/audit-module-abi.json",
+      "sha256": "61457e4edb4d8bfd124bd1418ae61ba3e6089de57e6e6ee4b63c0a45a1379082",
+      "size": 18971
+    },
+    "abi_audit_script": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/builder/audit_module.py",
+      "sha256": "11e1c72f8488e82bd36d091b3ebe9b61e438112b301399d4d2c929202a6ee7bf",
+      "size": 4875
+    },
+    "breadcrumb_coverage_report": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/evidence/breadcrumb-coverage.json",
+      "sha256": "174ddd436af3949375dc59f875de53a5f93fec45fcaa6d67168b50b666d53afa",
+      "size": 4025
+    },
+    "breadcrumb_validator": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/builder/validate_breadcrumbs.py",
+      "sha256": "78d1f0e1c7f9699617bc2db831b151c84c53f12edaa8d3a932b3e1d21e2abc1d",
+      "size": 3028
+    },
+    "build_script": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/build-modules.sh",
+      "sha256": "d3c6b6f9d34ecf42e8e26cfe6284624528e7aef45a7f96fc65c224eb8ba4c1ae",
+      "size": 4477
+    },
+    "gdsc_only_patch": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/patch/dwc3-msm-gdsc-only.patch",
+      "sha256": "bf3fd2209c44bf8fdb36d86e7daf541856645ee619ca4863221f24abf22b096d",
+      "size": 4419
+    },
+    "patch_generator": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/builder/make_breadcrumb_patch.py",
+      "sha256": "445d6cb1f452398fcf4923163de0c2e47248ad38508af5cbdb0b6da8a623315c",
+      "size": 11604
+    },
+    "patched_breadcrumb_source": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/modules/dwc3-msm-core.c",
+      "sha256": "a0afecf705464e0e9aea9a6192694ebbe9bafba232bf34132914b7e96338be48",
+      "size": 213007
+    },
+    "patched_gdsc_source": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/modules/dwc3-msm-core.gdsc.c",
+      "sha256": "1aa8c0cff678bcc12a03ec02fd6ff2d254add46e248f4f7514f330989c7b8d17",
+      "size": 210946
+    },
+    "probe_breadcrumb_patch": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/patch/dwc3-msm-probe-breadcrumb.patch",
+      "sha256": "753558499e9c27db0253633a4ccb64ab77ce91d31cae8d74611e23388d0ed5d0",
+      "size": 5412
+    }
+  },
+  "device_operations_performed": false,
+  "dist_comparison": {
+    "common_imports": 181,
+    "crc_changed_common": [],
+    "depends_same": true,
+    "dist_imports": 181,
+    "new_imports": 182,
+    "only_in_dist": [],
+    "only_in_new": [
+      "param_ops_bool"
+    ],
+    "same_sha256": false,
+    "softdep_same": true,
+    "vermagic_changed": true
+  },
+  "gdsc_only_module_comparison": {
+    "crc_changed_common": [],
+    "new_breadcrumb_sha256": "1bdbab1528f5939f21ff0c337c3c029fa3b80da3a59f34684a9a2f6c342d4e5e",
+    "new_imports": 182,
+    "old_gdsc_only_module": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-gdsc-only-patch-20261129/out/dwc3-msm.ko",
+    "old_gdsc_only_sha256": "f6829d20395d2e033f72347d324f528ac8c192f9e192ddf129399fba91175a6f",
+    "old_imports": 182,
+    "only_in_breadcrumb": [],
+    "only_in_old_gdsc_only": [],
+    "same_depends": true,
+    "same_import_surface_and_crcs": true,
+    "same_softdep": true,
+    "same_vermagic": true
+  },
+  "generated_utc": "2026-11-29T13:05:48Z",
+  "inputs": {
+    "base_gdsc_only_patch": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129/patch/dwc3-msm-gdsc-only.patch",
+      "sha256": "bf3fd2209c44bf8fdb36d86e7daf541856645ee619ca4863221f24abf22b096d",
+      "size": 4419
+    },
+    "canonical_dwc3_msm_core": {
+      "path": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/dwc3/dwc3-msm-core.c",
+      "sha256": "841685c245331d53f7917bb4c137c1154c8e36e7c6c9ae4f9ddfd603821d48cb",
+      "size": 210245
+    },
+    "controlled_config": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-private-build-20261129/builds/src-baseline/.config",
+      "sha256": "2fd02f997518680e6bb585bb2f04d22d438e38e14a8dda4abfac7b2225d01a1a",
+      "size": 189863
+    },
+    "controlled_module_symvers": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-private-build-20261129/builds/src-baseline/Module.symvers",
+      "sha256": "b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f",
+      "size": 525257
+    },
+    "controlled_source_tree": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-private-build-20261129/builds/src-baseline",
+    "dist_dwc3_msm": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/msm-dwc3-consumer-stage-d0-20261129/dist-modules/dwc3-msm.ko",
+      "sha256": "2ebc53cc55123d5d5915080453bf7d6e5218e1b2435716b7c0c74e20032fe6af",
+      "size": 1679016
+    },
+    "frozen_utsrelease": "#define UTS_RELEASE \"5.15.197-o-g5f6c469e916c-dirty\"",
+    "frozen_vmlinux": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-private-build-20261129/frozen/critical-artifacts/vmlinux",
+      "sha256": "8d05d7468729dbc47466405bed77e94f088495c974ecfc6a5ef17e21c749dfe0",
+      "size": 516084280
+    },
+    "peer_module_symvers": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/iommu-cma-provider-stage-a-r1-20261129/source/kernel/peer-Module.symvers",
+      "sha256": "925ddca2c4bde9d8c9b1e902e74e3119194cc33036a1dfe2164204394b1512ae",
+      "size": 618075
+    }
+  },
+  "interpretation": {
+    "error_aggregator": "probe_error_exit",
+    "purpose": "locate the exact dwc3_msm_probe error path that returns -22 without dynamic debug",
+    "runtime_reading": "the last DWC3-PROBE-BREADCRUMB step before probe_error_exit identifies the failing stage; probe_error_exit ret is the exact propagated return value",
+    "success_markers": [
+      "probe_success_no_switch",
+      "probe_success"
+    ]
+  },
+  "patch": {
+    "apply_order": [
+      "vendor dwc3-msm-core.c",
+      "dwc3-msm-gdsc-only.patch",
+      "dwc3-msm-probe-breadcrumb.patch"
+    ],
+    "base_gdsc_patched_sha256": "1aa8c0cff678bcc12a03ec02fd6ff2d254add46e248f4f7514f330989c7b8d17",
+    "breadcrumb_patch_sha256": "753558499e9c27db0253633a4ccb64ab77ce91d31cae8d74611e23388d0ed5d0",
+    "control_flow_changes": "none; patch validation found zero removed source lines and only additive log statements",
+    "diff_added_lines": 49,
+    "diff_removed_lines": 0,
+    "final_breadcrumb_source_sha256": "a0afecf705464e0e9aea9a6192694ebbe9bafba232bf34132914b7e96338be48",
+    "insertion_count": 22,
+    "insertions": [
+      "probe_entry",
+      "alloc_dwc3_wq_return",
+      "alloc_sm_usb_wq_return",
+      "redriver",
+      "get_clk_gdsc",
+      "irq_loop_required",
+      "irq_loop_request",
+      "core_base_resource",
+      "core_base_ioremap",
+      "tcsr_ioremap",
+      "ahb2phy",
+      "dbm",
+      "pwr_event",
+      "parse_params",
+      "dma_mask",
+      "dwc3_child",
+      "parse_core_params",
+      "role_switch",
+      "extcon",
+      "probe_success_no_switch",
+      "probe_success",
+      "probe_error_exit"
+    ],
+    "pure_addition": true,
+    "required_steps": [
+      "get_clk_gdsc",
+      "irq_loop_required",
+      "irq_loop_request",
+      "core_base_resource",
+      "core_base_ioremap",
+      "tcsr_ioremap",
+      "ahb2phy",
+      "dbm",
+      "pwr_event",
+      "parse_params",
+      "dma_mask",
+      "dwc3_child",
+      "parse_core_params",
+      "role_switch",
+      "extcon"
+    ],
+    "structured_log_format": "DWC3-PROBE-BREADCRUMB step=<name> ret=<n> [optional context fields]"
+  },
+  "remaining_risks": [
+    "no device/runtime test performed in this task; log ordering and the actual -22 source remain to be observed only under separate explicit device authorization",
+    "breadcrumb patch is diagnostic and uses error-level logging even for checkpoints so the messages survive restrictive log collection",
+    "the patch intentionally does not change probe control flow, so it cannot fix -22 by itself"
+  ],
+  "schema": "dwc3-probe-breadcrumb-evidence-v1",
+  "write_scope": "/home/bruce/kernel_build/fx3_device_analysis/dwc3-probe-breadcrumb-20261129 only"
+}

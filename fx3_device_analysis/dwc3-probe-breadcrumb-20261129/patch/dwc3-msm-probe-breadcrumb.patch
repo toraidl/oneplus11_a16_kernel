@@ -1,0 +1,199 @@
+--- a/drivers/usb/dwc3/dwc3-msm-core.c
++++ b/drivers/usb/dwc3/dwc3-msm-core.c
+@@ -5906,6 +5906,8 @@
+ 	int ret = 0, i;
+ 	u32 val;
+ 
++	dev_err(&pdev->dev,
++		"DWC3-PROBE-BREADCRUMB step=probe_entry ret=0\n");
+ 	mdwc = devm_kzalloc(&pdev->dev, sizeof(*mdwc), GFP_KERNEL);
+ 	if (!mdwc)
+ 		return -ENOMEM;
+@@ -5924,6 +5926,8 @@
+ 	mdwc->dwc3_wq = alloc_ordered_workqueue("dwc3_wq", 0);
+ 	if (!mdwc->dwc3_wq) {
+ 		pr_err("%s: Unable to create workqueue dwc3_wq\n", __func__);
++		dev_err(&pdev->dev,
++			"DWC3-PROBE-BREADCRUMB step=alloc_dwc3_wq ret=-12\n");
+ 		return -ENOMEM;
+ 	}
+ 
+@@ -5935,6 +5939,8 @@
+ 	 */
+ 	mdwc->sm_usb_wq = alloc_ordered_workqueue("k_sm_usb", WQ_FREEZABLE);
+ 	if (!mdwc->sm_usb_wq) {
++		dev_err(&pdev->dev,
++			"DWC3-PROBE-BREADCRUMB step=alloc_sm_usb_wq ret=-12\n");
+ 		destroy_workqueue(mdwc->dwc3_wq);
+ 		return -ENOMEM;
+ 	}
+@@ -5944,6 +5950,8 @@
+ 	if (IS_ERR(mdwc->redriver)) {
+ 		ret = PTR_ERR(mdwc->redriver);
+ 		mdwc->redriver = NULL;
++		dev_err(&pdev->dev,
++			"DWC3-PROBE-BREADCRUMB step=redriver ret=%d\n", ret);
+ 		goto err;
+ 	}
+ 
+@@ -5951,6 +5959,8 @@
+ 	ret = dwc3_msm_get_clk_gdsc(mdwc);
+ 	if (ret) {
+ 		dev_err(&pdev->dev, "error getting clock or gdsc.\n");
++		dev_err(&pdev->dev,
++			"DWC3-PROBE-BREADCRUMB step=get_clk_gdsc ret=%d\n", ret);
+ 		goto err;
+ 	}
+ 
+@@ -5973,6 +5983,9 @@
+ 				dev_err(&pdev->dev, "get_irq for %s failed\n\n",
+ 						usb_irq_info[i].name);
+ 				ret = -EINVAL;
++				dev_err(&pdev->dev,
++					"DWC3-PROBE-BREADCRUMB step=irq_loop_required ret=%d irq=%s index=%d\n",
++					ret, usb_irq_info[i].name, i);
+ 				goto err;
+ 			}
+ 			mdwc->wakeup_irq[i].irq = 0;
+@@ -5989,6 +6002,9 @@
+ 			if (ret) {
+ 				dev_err(&pdev->dev, "irq req %s failed: %d\n\n",
+ 						usb_irq_info[i].name, ret);
++				dev_err(&pdev->dev,
++					"DWC3-PROBE-BREADCRUMB step=irq_loop_request ret=%d irq=%s index=%d\n",
++					ret, usb_irq_info[i].name, i);
+ 				goto err;
+ 			}
+ 		}
+@@ -5998,6 +6014,8 @@
+ 	if (!res) {
+ 		dev_err(&pdev->dev, "missing memory base resource\n");
+ 		ret = -ENODEV;
++		dev_err(&pdev->dev,
++			"DWC3-PROBE-BREADCRUMB step=core_base_resource ret=%d\n", ret);
+ 		goto err;
+ 	}
+ 
+@@ -6007,6 +6025,8 @@
+ 	if (!mdwc->base) {
+ 		dev_err(&pdev->dev, "ioremap failed\n");
+ 		ret = -ENODEV;
++		dev_err(&pdev->dev,
++			"DWC3-PROBE-BREADCRUMB step=core_base_ioremap ret=%d\n", ret);
+ 		goto err;
+ 	}
+ 
+@@ -6017,12 +6037,17 @@
+ 		if (!mdwc->tcsr_dyn_en_dis) {
+ 			dev_err(&pdev->dev, "ioremap for tcsr_dyn_en_dis failed\n");
+ 			ret = -ENODEV;
++			dev_err(&pdev->dev,
++				"DWC3-PROBE-BREADCRUMB step=tcsr_ioremap ret=%d\n", ret);
+ 			goto err;
+ 		}
+ 	}
+ 
+ 	res = platform_get_resource_byname(pdev, IORESOURCE_MEM,
+ 							"ahb2phy_base");
++	dev_err(&pdev->dev,
++		"DWC3-PROBE-BREADCRUMB step=ahb2phy ret=%d present=%d gdsc_only=%d\n",
++		ret, !!res, gdsc_only);
+ 	if (res && !gdsc_only) {
+ 		mdwc->ahb2phy_base = devm_ioremap(&pdev->dev,
+ 					res->start, resource_size(res));
+@@ -6057,6 +6082,9 @@
+ 		mdwc->ebc_desc_addr = res->start;
+ 
+ 	dwc3_init_dbm(mdwc);
++	dev_err(&pdev->dev,
++		"DWC3-PROBE-BREADCRUMB step=dbm ret=%d dbm_is_1p4=%d\n",
++		ret, mdwc->dbm_is_1p4);
+ 
+ 	/* Add power event if the dbm indicates coming out of L1 by interrupt */
+ 	if (!mdwc->dbm_is_1p4) {
+@@ -6064,11 +6092,16 @@
+ 			dev_err(&pdev->dev,
+ 				"need pwr_event_irq exiting L1\n");
+ 			ret = -EINVAL;
++			dev_err(&pdev->dev,
++				"DWC3-PROBE-BREADCRUMB step=pwr_event ret=%d irq=%d dbm_is_1p4=%d\n",
++				ret, mdwc->wakeup_irq[PWR_EVNT_IRQ].irq, mdwc->dbm_is_1p4);
+ 			goto err;
+ 		}
+ 	}
+ 
+ 	ret = dwc3_msm_parse_params(mdwc, node);
++	dev_err(&pdev->dev,
++		"DWC3-PROBE-BREADCRUMB step=parse_params ret=%d\n", ret);
+ 	if (ret < 0)
+ 		goto err;
+ 
+@@ -6077,6 +6110,8 @@
+ 		if (dma_set_mask_and_coherent(dev, DMA_BIT_MASK(32))) {
+ 			dev_err(&pdev->dev, "setting DMA mask to 32 failed.\n");
+ 			ret = -EOPNOTSUPP;
++			dev_err(&pdev->dev,
++				"DWC3-PROBE-BREADCRUMB step=dma_mask ret=%d\n", ret);
+ 			goto err;
+ 		}
+ 	}
+@@ -6086,11 +6121,15 @@
+ 	if (!dwc3_node) {
+ 		dev_err(&pdev->dev, "failed to find dwc3 child\n");
+ 		ret = -ENODEV;
++		dev_err(&pdev->dev,
++			"DWC3-PROBE-BREADCRUMB step=dwc3_child ret=%d\n", ret);
+ 		goto err;
+ 	}
+ 
+ 	ret = dwc3_msm_parse_core_params(mdwc, dwc3_node);
+ 	of_node_put(dwc3_node);
++	dev_err(&pdev->dev,
++		"DWC3-PROBE-BREADCRUMB step=parse_core_params ret=%d\n", ret);
+ 	if (ret < 0)
+ 		goto err;
+ 
+@@ -6125,12 +6164,16 @@
+ 								&role_desc);
+ 		if (IS_ERR(mdwc->role_switch)) {
+ 			ret = PTR_ERR(mdwc->role_switch);
++			dev_err(&pdev->dev,
++				"DWC3-PROBE-BREADCRUMB step=role_switch ret=%d\n", ret);
+ 			goto put_dwc3;
+ 		}
+ 	}
+ 
+ 	if (of_property_read_bool(node, "extcon")) {
+ 		ret = dwc3_msm_extcon_register(mdwc);
++		dev_err(&pdev->dev,
++			"DWC3-PROBE-BREADCRUMB step=extcon ret=%d\n", ret);
+ 		if (ret)
+ 			goto put_dwc3;
+ 
+@@ -6189,6 +6232,8 @@
+ 		}
+ 
+ 		dwc3_ext_event_notify(mdwc);
++		dev_err(&pdev->dev,
++			"DWC3-PROBE-BREADCRUMB step=probe_success_no_switch ret=0\n");
+ 		return 0;
+ 	}
+ 
+@@ -6196,6 +6241,8 @@
+ 		dwc3_ext_event_notify(mdwc);
+ 
+ 	mdwc->force_disconnect = false;
++	dev_err(&pdev->dev,
++		"DWC3-PROBE-BREADCRUMB step=probe_success ret=0\n");
+ 	return 0;
+ 
+ put_dwc3:
+@@ -6204,6 +6251,8 @@
+ 		icc_put(mdwc->icc_paths[i]);
+ 
+ err:
++	dev_err(&pdev->dev,
++		"DWC3-PROBE-BREADCRUMB step=probe_error_exit ret=%d\n", ret);
+ 	destroy_workqueue(mdwc->sm_usb_wq);
+ 	destroy_workqueue(mdwc->dwc3_wq);
+ 	usb_put_redriver(mdwc->redriver);
