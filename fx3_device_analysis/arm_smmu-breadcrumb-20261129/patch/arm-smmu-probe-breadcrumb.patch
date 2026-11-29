@@ -1,0 +1,431 @@
+--- a/arm-smmu-impl.c
++++ b/arm-smmu-impl.c
+@@ -111,6 +111,8 @@
+ {
+ 	u32 reg, major;
+ 	int i;
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=arm_mmu500_reset_entry ret=0\n");
+ 	/*
+ 	 * On MMU-500 r2p0 onwards we need to clear ACR.CACHE_LOCK before
+ 	 * writes to the context bank ACTLRs will stick. And we just hope that
+@@ -118,7 +120,11 @@
+ 	 */
+ 	reg = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_ID7);
+ 	major = FIELD_GET(ARM_SMMU_ID7_MAJOR, reg);
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=arm_mmu500_sacr_read_before ret=0\n");
+ 	reg = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_sACR);
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=arm_mmu500_sacr_read_after ret=0\n");
+ 	if (major >= 2)
+ 		reg &= ~ARM_MMU500_ACR_CACHE_LOCK;
+ 	/*
+@@ -127,6 +133,8 @@
+ 	 */
+ 	reg |= ARM_MMU500_ACR_SMTNMB_TLBEN | ARM_MMU500_ACR_S2CRB_TLBEN;
+ 	arm_smmu_gr0_write(smmu, ARM_SMMU_GR0_sACR, reg);
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=arm_mmu500_sacr_write_after ret=0\n");
+ 
+ 	/*
+ 	 * Disable MMU-500's not-particularly-beneficial next-page
+@@ -138,6 +146,10 @@
+ 		arm_smmu_cb_write(smmu, i, ARM_SMMU_CB_ACTLR, reg);
+ 	}
+ 
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=arm_mmu500_actlr_loop_after ret=0\n");
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=arm_mmu500_reset_exit ret=0\n");
+ 	return 0;
+ }
+ 
+--- a/arm-smmu-qcom.c
++++ b/arm-smmu-qcom.c
+@@ -2763,11 +2763,21 @@
+ static int qsmmuv500_cfg_probe(struct arm_smmu_device *smmu)
+ {
+ 	u32 val;
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=sacr_cfg_entry ret=0\n");
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=sacr_read_before ret=0\n");
+ 
+ 	val = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_sACR);
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=sacr_read_after ret=0\n");
+ 	val &= ~ARM_MMU500_ACR_CACHE_LOCK;
+ 	arm_smmu_gr0_write(smmu, ARM_SMMU_GR0_sACR, val);
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=sacr_write_after ret=0\n");
+ 	val = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_sACR);
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=sacr_readback_after ret=0\n");
+ 	/*
+ 	 * Modifiying the nonsecure copy of the sACR register is only
+ 	 * allowed if permission is given in the secure sACR register.
+@@ -2775,6 +2785,8 @@
+ 	 */
+ 	WARN_ON(val & ARM_MMU500_ACR_CACHE_LOCK);
+ 
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=sacr_cfg_exit ret=0\n");
+ 	return 0;
+ }
+ 
+@@ -2871,6 +2883,8 @@
+ #ifdef CONFIG_ARM_SMMU_TESTBUS
+ 	struct platform_device *pdev;
+ #endif
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=tbu_create_entry ret=0\n");
+ 
+ 	/*
+ 	 * devm_krealloc() invokes devm_kmalloc(), so we pass __GFP_ZERO
+@@ -2902,15 +2916,25 @@
+ 	if (ret)
+ 		return ERR_PTR(ret);
+ 
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=tbu_populate_before ret=0\n");
+ 	ret = of_platform_populate(dev->of_node, NULL, NULL, dev);
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=tbu_populate_after ret=%d\n", ret);
+ 	if (ret)
+ 		return ERR_PTR(ret);
+ 
+ 	/* Attempt to register child devices */
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=tbu_register_before ret=0\n");
+ 	ret = device_for_each_child(dev, data, qsmmuv500_tbu_register);
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=tbu_register_after ret=%d\n", ret);
+ 	if (ret)
+ 		return ERR_PTR(-EPROBE_DEFER);
+ 
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=tbu_create_exit ret=0\n");
+ 	return &data->smmu;
+ }
+ 
+--- a/arm-smmu.c
++++ b/arm-smmu.c
+@@ -3151,10 +3151,14 @@
+ {
+ 	int i;
+ 	u32 reg;
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=reset_entry ret=0\n");
+ 
+ 	/* clear global FSR */
+ 	reg = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_sGFSR);
+ 	arm_smmu_gr0_write(smmu, ARM_SMMU_GR0_sGFSR, reg);
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=reset_sgfsr_after ret=0\n");
+ 
+ #if defined CONFIG_QTI_QUIN_GVM
+ 	/*
+@@ -3185,12 +3189,20 @@
+ 		arm_smmu_cb_write(smmu, i, ARM_SMMU_CB_FSR, ARM_SMMU_FSR_FAULT);
+ 	}
+ #endif
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=reset_s2cr_loop_after ret=0\n");
+ 
+ 	/* Invalidate the TLB, just in case */
+ 	arm_smmu_gr0_write(smmu, ARM_SMMU_GR0_TLBIALLH, QCOM_DUMMY_VAL);
+ 	arm_smmu_gr0_write(smmu, ARM_SMMU_GR0_TLBIALLNSNH, QCOM_DUMMY_VAL);
+-
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=reset_tlbi_after ret=0\n");
++
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=reset_scr0_read_before ret=0\n");
+ 	reg = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_sCR0);
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=reset_scr0_read_after ret=0\n");
+ 
+ 	/* Enable fault reporting */
+ 	reg |= (ARM_SMMU_sCR0_GFRE | ARM_SMMU_sCR0_GFIE |
+@@ -3226,8 +3238,18 @@
+ 		smmu->impl->reset(smmu);
+ 
+ 	/* Push the button */
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=reset_tlb_sync_before ret=0\n");
+ 	arm_smmu_tlb_sync_global(smmu);
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=reset_tlb_sync_after ret=0\n");
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=reset_scr0_write_before ret=0\n");
+ 	arm_smmu_gr0_write(smmu, ARM_SMMU_GR0_sCR0, reg);
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=reset_scr0_write_after ret=0\n");
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=reset_exit ret=0\n");
+ }
+ 
+ static int arm_smmu_id_size_to_bits(int size)
+@@ -3440,16 +3462,26 @@
+ 	int i, ret;
+ 	unsigned int num_mapping_groups_override = 0;
+ 	unsigned int num_context_banks_override = 0;
+-
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=cfg_probe_entry ret=0\n");
++
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=cfg_sec_cfg_before ret=0\n");
+ 	if (arm_smmu_restore_sec_cfg(smmu, 0))
+ 		return -ENODEV;
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=cfg_sec_cfg_after ret=0\n");
+ 
+ 	dev_notice(smmu->dev, "probing hardware configuration...\n");
+ 	dev_notice(smmu->dev, "SMMUv%d with:\n",
+ 			smmu->version == ARM_SMMU_V2 ? 2 : 1);
+ 
+ 	/* ID0 */
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=cfg_id0_before ret=0\n");
+ 	id = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_ID0);
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=cfg_id0_after ret=0\n");
+ 
+ 	/* Restrict available stages based on module parameter */
+ 	if (force_stage == 1)
+@@ -3554,6 +3586,8 @@
+ 
+ 	/* ID1 */
+ 	id = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_ID1);
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=cfg_id1_after ret=0\n");
+ 	smmu->pgshift = (id & ARM_SMMU_ID1_PAGESIZE) ? 16 : 12;
+ 
+ 	/* Check for size mismatch of SMMU address space from mapped region */
+@@ -3594,6 +3628,8 @@
+ 
+ 	/* ID2 */
+ 	id = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_ID2);
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=cfg_id2_after ret=0\n");
+ 	size = arm_smmu_id_size_to_bits(FIELD_GET(ARM_SMMU_ID2_IAS, id));
+ 	smmu->ipa_size = size;
+ 
+@@ -3628,8 +3664,12 @@
+ 			smmu->features |= ARM_SMMU_FEAT_FMT_AARCH64_64K;
+ 	}
+ 
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=cfg_impl_before ret=0\n");
+ 	if (smmu->impl && smmu->impl->cfg_probe) {
+ 		ret = smmu->impl->cfg_probe(smmu);
++		dev_info(smmu->dev,
++				"SMMU-PROBE-BREADCRUMB step=cfg_impl_after ret=%d\n", ret);
+ 		if (ret)
+ 			return ret;
+ 	}
+@@ -3661,6 +3701,8 @@
+ 		dev_notice(smmu->dev, "\tStage-2: %lu-bit IPA -> %lu-bit PA\n",
+ 			   smmu->ipa_size, smmu->pa_size);
+ 
++	dev_info(smmu->dev,
++			"SMMU-PROBE-BREADCRUMB step=cfg_probe_success_exit ret=0\n");
+ 	return 0;
+ }
+ 
+@@ -3869,14 +3911,21 @@
+ 	struct device *dev = &pdev->dev;
+ 	int num_irqs, i, err;
+ 	irqreturn_t (*global_fault)(int irq, void *dev);
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=probe_entry ret=0\n");
+ 
+ 	/* We depend on this device for fastmap */
+-	if (!qcom_dma_iommu_is_ready())
++	if (!qcom_dma_iommu_is_ready()) {
++		dev_info(dev,
++				"SMMU-PROBE-BREADCRUMB step=probe_exit_fastmap_defer ret=%d\n", -EPROBE_DEFER);
+ 		return -EPROBE_DEFER;
++	}
+ 
+ 	smmu = devm_kzalloc(dev, sizeof(*smmu), GFP_KERNEL);
+ 	if (!smmu) {
+ 		dev_err(dev, "failed to allocate arm_smmu_device\n");
++		dev_info(dev,
++				"SMMU-PROBE-BREADCRUMB step=probe_exit_alloc_device ret=%d\n", -ENOMEM);
+ 		return -ENOMEM;
+ 	}
+ 	smmu->dev = dev;
+@@ -3886,12 +3935,18 @@
+ 	else
+ 		err = arm_smmu_device_acpi_probe(pdev, smmu);
+ 
+-	if (err)
++	if (err) {
++		dev_info(dev,
++				"SMMU-PROBE-BREADCRUMB step=probe_exit_fw_probe ret=%d\n", err);
+ 		return err;
++	}
+ 
+ 	smmu->base = devm_platform_get_and_ioremap_resource(pdev, 0, &res);
+-	if (IS_ERR(smmu->base))
++	if (IS_ERR(smmu->base)) {
++		dev_info(dev,
++				"SMMU-PROBE-BREADCRUMB step=probe_exit_ioremap ret=%d\n", (int)PTR_ERR(smmu->base));
+ 		return PTR_ERR(smmu->base);
++	}
+ 	ioaddr = res->start;
+ 	/*
+ 	 * The resource size should effectively match the value of SMMU_TOP;
+@@ -3900,9 +3955,14 @@
+ 	smmu->numpage = resource_size(res);
+ 
+ 	smmu = arm_smmu_impl_init(smmu);
+-	if (IS_ERR(smmu))
++	if (IS_ERR(smmu)) {
++		dev_info(dev,
++				"SMMU-PROBE-BREADCRUMB step=probe_exit_impl_init ret=%d\n", (int)PTR_ERR(smmu));
+ 		return PTR_ERR(smmu);
+-
++	}
++
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=impl_init_after ret=0\n");
+ 	num_irqs = 0;
+ 	while ((res = platform_get_resource(pdev, IORESOURCE_IRQ, num_irqs))) {
+ 		num_irqs++;
+@@ -3913,6 +3973,8 @@
+ 	if (!smmu->num_context_irqs) {
+ 		dev_err(dev, "found %d interrupts but expected at least %d\n",
+ 			num_irqs, smmu->num_global_irqs + 1);
++		dev_info(dev,
++				"SMMU-PROBE-BREADCRUMB step=probe_exit_missing_context_irq ret=%d\n", -ENODEV);
+ 		return -ENODEV;
+ 	}
+ 
+@@ -3920,6 +3982,8 @@
+ 				  GFP_KERNEL);
+ 	if (!smmu->irqs) {
+ 		dev_err(dev, "failed to allocate %d irqs\n", num_irqs);
++		dev_info(dev,
++				"SMMU-PROBE-BREADCRUMB step=probe_exit_alloc_irqs ret=%d\n", -ENOMEM);
+ 		return -ENOMEM;
+ 	}
+ 
+@@ -3928,24 +3992,40 @@
+ 
+ 		if (irq < 0) {
+ 			dev_err(dev, "failed to get irq index %d\n", i);
++			dev_info(dev,
++					"SMMU-PROBE-BREADCRUMB step=probe_exit_get_irq ret=%d\n", -ENODEV);
+ 			return -ENODEV;
+ 		}
+ 		smmu->irqs[i] = irq;
+ 	}
+ 
+ 	smmu->pwr = arm_smmu_init_power_resources(dev);
+-	if (IS_ERR(smmu->pwr))
++	if (IS_ERR(smmu->pwr)) {
++		dev_info(dev,
++				"SMMU-PROBE-BREADCRUMB step=probe_exit_power_resources ret=%d\n", (int)PTR_ERR(smmu->pwr));
+ 		return PTR_ERR(smmu->pwr);
++	}
+ 
+ 	/*
+ 	 * We can't use arm_smmu_rpm_get() because pm-runtime isn't
+ 	 * enabled yet.
+ 	 */
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=power_on_before ret=0\n");
+ 	err = arm_smmu_power_on(smmu->pwr);
+-	if (err)
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=power_on_after ret=%d\n", err);
++	if (err) {
++		dev_info(dev,
++				"SMMU-PROBE-BREADCRUMB step=probe_exit_power_on ret=%d\n", err);
+ 		return err;
++	}
+ 	smmu->sec_id = msm_dev_to_device_id(dev);
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=cfg_probe_call_before ret=0\n");
+ 	err = arm_smmu_device_cfg_probe(smmu);
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=cfg_probe_call_after ret=%d\n", err);
+ 	if (err)
+ 		goto out_power_off;
+ 
+@@ -3972,6 +4052,8 @@
+ 		global_fault = arm_smmu_global_fault;
+ 
+ 	for (i = 0; i < smmu->num_global_irqs; ++i) {
++		dev_info(dev,
++				"SMMU-PROBE-BREADCRUMB step=irq_request_before ret=0\n");
+ 		err = devm_request_threaded_irq(smmu->dev, smmu->irqs[i],
+ 				       NULL,
+ 				       global_fault,
+@@ -3985,6 +4067,8 @@
+ 		}
+ 	}
+ 
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=irq_requests_done ret=0\n");
+ 	/* QCOM Additions */
+ 	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
+ 	if (!res)
+@@ -4003,16 +4087,32 @@
+ 		goto out_power_off;
+ 	}
+ 
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=iommu_device_register_before ret=0\n");
+ 	err = iommu_device_register(&smmu->iommu, &arm_smmu_ops.iommu_ops, dev);
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=iommu_device_register_after ret=%d\n", err);
+ 	if (err) {
+ 		dev_err(dev, "Failed to register iommu\n");
+ 		goto err_sysfs_remove;
+ 	}
+ 
+ 	platform_set_drvdata(pdev, smmu);
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=reset_call_before ret=0\n");
+ 	arm_smmu_device_reset(smmu);
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=reset_call_after ret=0\n");
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=smr_mask_test_before ret=0\n");
+ 	arm_smmu_test_smr_masks(smmu);
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=smr_mask_test_after ret=0\n");
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=interrupt_selftest_before ret=0\n");
+ 	arm_smmu_interrupt_selftest(smmu);
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=interrupt_selftest_after ret=0\n");
+ 
+ 	/*
+ 	 * We want to avoid touching dev->power.lock in fastpaths unless
+@@ -4040,6 +4140,8 @@
+ 			goto err_unregister_device;
+ 	}
+ 
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=probe_success_exit ret=0\n");
+ 	return 0;
+ 
+ err_unregister_device:
+@@ -4047,7 +4149,11 @@
+ err_sysfs_remove:
+ 	iommu_device_sysfs_remove(&smmu->iommu);
+ out_power_off:
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=probe_failure_exit ret=%d\n", err);
+ 	arm_smmu_power_off(smmu, smmu->pwr);
++	dev_info(dev,
++			"SMMU-PROBE-BREADCRUMB step=probe_failure_power_off_after ret=%d\n", err);
+ 	return err;
+ }
+ 

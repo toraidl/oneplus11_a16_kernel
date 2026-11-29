@@ -640,11 +640,27 @@ static void configure_acm_gadget(void){
 	if(!gadget_write_step("write_MaxPower",GADGET_ROOT "/configs/c.1/MaxPower","250\n"))ok=0;
 	if(!gadget_mkdir_step("mkdir_functions_acm_usb0",GADGET_ROOT "/functions/acm.usb0"))ok=0;
 	if(!gadget_symlink_step("symlink_acm_usb0",GADGET_ROOT "/functions/acm.usb0",GADGET_ROOT "/configs/c.1/acm.usb0"))ok=0;
-	/* D3-LITE: config only, do NOT bind UDC. */
-	klog("FX3DIAG: GADGET step=write_UDC skipped=1 reason=d3lite_config_only\n");
+	/* D3-E: bind UDC in a child so a hang cannot block kexec.
+	 * The parent waits a bounded 4 s, then continues to capture. */
+	klog("FX3DIAG: GADGET parent about to fork bind child\n");
+	{
+		long cpid=sc5(SYS_clone,17,0,0,0,0);
+		if(cpid==0){
+			gadget_write_step("write_UDC",GADGET_ROOT "/UDC","a600000.dwc3\n");
+			klog("FX3DIAG: GADGET child write_UDC returned\n");
+			sc3(93,0,0,0);
+			for(;;){}
+		}
+		if(cpid<0){
+			klog("FX3DIAG: GADGET result=FAIL reason=fork_failed\n");
+			return;
+		}
+		klog("FX3DIAG: GADGET bind child started\n");
+		nsleep(4);
+		klog("FX3DIAG: GADGET parent continuing after bounded wait\n");
+	}
 	bind_ok=1;
-	nsleep(6);
-	if(ok)klog("FX3DIAG: GADGET result=CONFIGURED\n");
+	if(ok&&bind_ok)klog("FX3DIAG: GADGET result=FORKED\n");
 	else klog("FX3DIAG: GADGET result=FAIL\n");
 }
 /* Shared by the freestanding init and host fixture harness. */

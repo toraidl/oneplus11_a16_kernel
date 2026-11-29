@@ -5203,3 +5203,8 @@ D2 succeeded: the first run with the normal PHY-init path (no gdsc_only) produce
 ## USB_D3_BIND_HANG_20261129
 
 D3 (configfs + acm.usb0 + write UDC) failed with capture_ok=0 after ~90 s of no USB. D3-lite, same configfs sequence but with the UDC write skipped, PASSED (capture_ok=1, diagnostic_chain_ok=1) and logged every configfs step as rc=0 or byte-count: udc_present, mount_configfs, mkdir_g1, idVendor/idProduct/bcdDevice/bcdUSB, strings, configs/c.1, MaxPower, functions/acm.usb0, symlink all succeeded; result=CONFIGURED; no oops/BUG/SError. So configfs and init are safe and the hang is in the UDC bind path (composite_bind/acm_bind/gserial or dwc3_gadget_start), not in config creation. Next: try a simpler function (ecm/ncm) or add breadcrumbs to the gadget bind path; do not repeat full D3 until localized. Evidence: exp-boot1/device-logs/usbfix-msm-dwc3-d3lite-20261129/d3-bind-hang-20261129.md.
+
+
+## USB_D3E_FORK_BIND_FAILED_20261129
+
+D3-E forked the UDC write into a child (clone SIGCHLD) and had the parent wait only 4 s before kexec. Result: capture_ok=0, 64 s back to stock. So the UDC bind hang is global, not a parent waiting on a stuck child; fork+timeout cannot localize it. No 5.15 log. Next binary split: write UDC with an empty config (no function) to separate the composite/UDC pullup path from ACM/gserial. Evidence: exp-boot1/device-logs/usbfix-msm-dwc3-d3e-20261129/d3e-fork-bind-failed-20261129.md.
