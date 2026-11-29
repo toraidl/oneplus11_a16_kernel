@@ -2,8 +2,8 @@
 
 ## Standing authorization (2026-11-29)
 
-User granted standing approval for device operations on the OnePlus 11
-(`7f95dee9`, PEDM00 / OP4E5D / kona):
+User granted standing approval for device operations on the Find X3
+(`7f95dee9`, PEDM00 / OP4E5D / kona / SM8250):
 
 > "后续可以直接推进项目，不用再向我询问手机操作授权，我允许你和子代理操作"
 > "包括刷写"
