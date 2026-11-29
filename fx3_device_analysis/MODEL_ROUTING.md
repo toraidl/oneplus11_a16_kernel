@@ -11,6 +11,9 @@ project-specific overrides agreed during the Find X3 5.15 bring-up.
 | Free implementation and builds | `acpRegistry_devin` `swe-2-1-medium` | mode=accept-edits, thought_level=max |
 | Static research / review | `codex` `gpt-6-luna` | reasoningEffort=max, serviceTier=default |
 | Hard debugging / critical review | `codex` `gpt-6.2-sol` | **reasoningEffort=high** (not max) |
+| Strong model alternative | `acpRegistry_devin` `claude-opus-5-5-medium` | mode=accept-edits; no effort option, fixed medium |
+| Strong model with explicit high | `codex` `ninerouter/kiro-a/claude-opus-5.5` | reasoningEffort=high (only value) |
+| Strong model via opencode | `opencode` `opencode/claude-opus-5-5` | variant=high |
 | Architecture / exceptional risk | `codex` `gpt-6.2-astra` | requires explicit user approval |
 
 ## User instruction (2026-11-29)
@@ -22,3 +25,16 @@ project-specific overrides agreed during the Find X3 5.15 bring-up.
   allowed to finish as a one-off.
 - Luna keeps `max`; it is the cheap tier and the difference is small.
 - Never enable paid overage or API billing without the user's approval.
+
+## Opus 5.5 note (2026-11-29)
+
+User asked to add "Devin's Opus 5.5 high" to the strong-model list.
+Checked capabilities: Devin exposes `claude-opus-5-5-medium` with only a
+`mode` option, so its effort is fixed at medium; there is no high knob on
+that entry. If a real "high" is required, use one of:
+
+- `codex` / `ninerouter/kiro-a/claude-opus-5.5` (reasoningEffort=high)
+- `opencode` / `opencode/claude-opus-5-5` (variant=high)
+
+All three are approved for future use as strong models; pick by cost and
+availability, and record which one ran.
