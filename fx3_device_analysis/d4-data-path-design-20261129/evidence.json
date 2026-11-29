@@ -1,0 +1,122 @@
+{
+  "artifact": "D4 minimal post-enumeration USB data-path design",
+  "date": "2026-11-29",
+  "scope": "static_design_only",
+  "device_operations_performed": false,
+  "device_test_performed": false,
+  "build_or_flash_performed": false,
+  "claims": [
+    {
+      "id": "d2_udc_registered",
+      "status": "verified_in_supplied_device_record",
+      "claim": "D2 recorded DWC3 probe, PHY initialization, GDSC vote, and UDC registration at /sys/class/udc/a600000.dwc3.",
+      "evidence": [
+        {
+          "path": "fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d2-20261129/d2-udc-registered-20261129.md",
+          "lines": "7-19,28-40"
+        }
+      ],
+      "boundary": "D2 did not test gadget enumeration or endpoint transfer; its image removed ssusb iommus and logged that the MSM DWC3 IOMMU domain was unavailable."
+    },
+    {
+      "id": "d3_acm_candidate",
+      "status": "verified_in_current_static_source",
+      "claim": "The D3 candidate constructs configfs gadget g1, adds acm.usb0, and writes a600000.dwc3 to its UDC attribute.",
+      "evidence": [
+        {
+          "path": "fx3_device_analysis/msm-dwc3-consumer-stage-d1-20261129/builder/d3_gadget_helpers.c",
+          "lines": "1-5,49-73"
+        },
+        {
+          "path": "fx3_device_analysis/msm-dwc3-consumer-stage-d1-20261129/builder/d3_insert.c",
+          "lines": "1-3,80-87"
+        }
+      ],
+      "boundary": "Current working tree shows D3 artifacts as untracked/in progress; no D3 runtime or host enumeration result is asserted here."
+    },
+    {
+      "id": "acm_device_data_path",
+      "status": "source_verified",
+      "claim": "ACM activates a gserial port and its device-side data path is the ttyGS character device, conventionally /dev/ttyGS0; it is not a configfs userspace callback.",
+      "evidence": [
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/function/f_acm.c",
+          "lines": "135-200"
+        },
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/function/f_acm.c",
+          "lines": "443-462"
+        },
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/function/u_serial.c",
+          "lines": "1237-1252,1344-1355"
+        }
+      ],
+      "boundary": "ttyGS numbering can change when other gadget serial ports are allocated; node creation depends on device-node management."
+    },
+    {
+      "id": "functionfs_roles",
+      "status": "source_verified",
+      "claim": "FunctionFS ep0 receives descriptors/strings and control/setup events; endpoint files are created after descriptors and strings, and epN files carry endpoint communication.",
+      "evidence": [
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/gadget/function/f_fs.c",
+          "lines": "350-395,1917-1947"
+        },
+        {
+          "path": "oneplus11_a16/kernel_platform/msm-kernel/Documentation/usb/functionfs.rst",
+          "lines": "5-31"
+        }
+      ],
+      "boundary": "epN normally follows declared endpoint order, not the USB bEndpointAddress number; virtual-address mode changes its naming."
+    },
+    {
+      "id": "freestanding_syscalls",
+      "status": "source_verified",
+      "claim": "Existing AArch64 init uses raw syscall wrappers and defines openat=56, close=57, read=63, write=64, nanosleep=101; syscall failures are raw negative errno values.",
+      "evidence": [
+        {
+          "path": "fx3_device_analysis/msm-dwc3-consumer-stage-d0-20261129/candidate/init_kexecfull.c",
+          "lines": "5-28"
+        }
+      ],
+      "boundary": "D4 syscall loop is a proposed design, not code already added to init or executed."
+    },
+    {
+      "id": "kernel_features",
+      "status": "user_supplied_fact",
+      "claim": "CONFIG_USB_CONFIGFS, CONFIG_USB_F_ACM, CONFIG_USB_F_FS, and CONFIG_USB_LIBCOMPOSITE are built in.",
+      "evidence": [
+        {
+          "path": "user task facts",
+          "lines": null
+        }
+      ]
+    },
+    {
+      "id": "d4_acceptance",
+      "status": "proposed_acceptance_criteria",
+      "claim": "Full D4 PASS requires host enumeration plus host-to-device byte receipt and device-to-host matching ACK, bounded completion, and no observed stall/timeout/disconnect error.",
+      "evidence": [
+        {
+          "path": "fx3_device_analysis/d4-data-path-design-20261129/design.md",
+          "lines": "114-123"
+        }
+      ],
+      "boundary": "No transfer was attempted; these are future measurement criteria."
+    }
+  ],
+  "risks": [
+    "Switching the physical USB connection to a gadget may disconnect USB ADB.",
+    "Host ttyACM and device ttyGS indices can drift.",
+    "Multiple FunctionFS readers can contend for ep0 or endpoint files.",
+    "Unbinding a gadget does not prove the DWC3 UDC driver is unregistered before kexec.",
+    "D2 used an iommus-removed bypass variant, so D4 success would not establish translated-SMMU behavior or DMA isolation."
+  ],
+  "non_goals": [
+    "No device operation or data transfer",
+    "No large-flow, throughput, or SuperSpeed-rate test",
+    "No PHY, role, IOMMU, clock, reset, extcon, or soft_connect changes",
+    "No inference that host enumeration alone proves the data path"
+  ]
+}
