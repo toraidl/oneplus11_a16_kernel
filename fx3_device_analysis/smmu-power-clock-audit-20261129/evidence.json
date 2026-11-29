@@ -1,0 +1,184 @@
+{
+  "audit_date": "2026-11-29",
+  "scope": "Static analysis only. No device interaction, MMIO access, build, flash, or runtime validation was performed.",
+  "inputs": [
+    {
+      "id": "prior_investigation",
+      "path": "fx3_device_analysis/arm_smmu-hang-investigation-20261129/investigation.md",
+      "relevant_lines": ["8-10", "18-23", "38-50"]
+    },
+    {
+      "id": "stock_419_log",
+      "path": "fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-d1c-20261129/proc-boot_dmesg-post.raw",
+      "relevant_lines": ["1166-1197", "1228-1247"]
+    },
+    {
+      "id": "stock_live_fdt_binary",
+      "path": "fx3_device_analysis/usb-phy-core-controlled-pair-20261129/evidence/stock-boot-fdt.dtb",
+      "decompiled_to": "fx3_device_analysis/smmu-power-clock-audit-20261129/stock-live-dtc.dts"
+    },
+    {
+      "id": "effective_515_dts",
+      "path": "fx3_device_analysis/combined-armb-scm-r1-stagea-r1-20261129/candidate/combined-v3e.dts",
+      "decompiled_to": "fx3_device_analysis/smmu-power-clock-audit-20261129/candidate-v3e-dtc.dts"
+    },
+    {
+      "id": "smmu_pm",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu-qcom-pm.c",
+      "relevant_lines": ["91-105", "107-127", "129-175", "208-305", "310-335"]
+    },
+    {
+      "id": "smmu_probe",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu.c",
+      "relevant_lines": ["3435-3453", "3936-3949", "4012-4030"]
+    },
+    {
+      "id": "qcom_smmu_tbu",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu-qcom.c",
+      "relevant_lines": ["1196-1207", "1240-1246", "1579-1597", "1612-1663", "2664-2729", "2890-2914"]
+    },
+    {
+      "id": "gcc_sm8250",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/gcc-sm8250.c",
+      "relevant_lines": ["1684-1694", "1916-1927", "4061-4095", "4417-4478"]
+    },
+    {
+      "id": "gdsc_generic",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/gdsc.c",
+      "relevant_lines": ["337-429"]
+    },
+    {
+      "id": "gdsc_regulator",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/gdsc-regulator.c",
+      "relevant_lines": ["179-229", "742-899", "1039-1167", "1174-1187"]
+    },
+    {
+      "id": "regulator_core",
+      "path": "oneplus11_a16/kernel_platform/common/drivers/regulator/core.c",
+      "relevant_lines": ["682-742", "856-862", "5921-5965", "6139-6234"]
+    },
+    {
+      "id": "regulator_proxy_consumer",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/regulator/proxy-consumer.c",
+      "relevant_lines": ["359-394"]
+    },
+    {
+      "id": "clock_core",
+      "path": "oneplus11_a16/kernel_platform/common/drivers/clk/clk.c",
+      "relevant_lines": ["1369-1451", "3141-3199", "3548-3559"]
+    },
+    {
+      "id": "qcom_clock_common",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/common.c",
+      "relevant_lines": ["439-445"]
+    },
+    {
+      "id": "gcc_sm8250_binding",
+      "path": "oneplus11_a16/kernel_platform/msm-kernel/include/dt-bindings/clock/qcom,gcc-sm8250.h",
+      "relevant_lines": ["13-20"]
+    }
+  ],
+  "log_order": [
+    {"event": "GDSC consumer link/drop messages for other domains", "source": "stock_419_log", "lines": "1166-1191"},
+    {"event": "AOP clock provider registration", "source": "stock_419_log", "lines": "1192"},
+    {"event": "GCC supply links and GCC clock registration", "source": "stock_419_log", "lines": "1193-1197"},
+    {"event": "GPU/NPU/video clock controller registration", "source": "stock_419_log", "lines": "1198-1209"},
+    {"event": "RPMh interconnect initialization", "source": "stock_419_log", "lines": "1228-1236"},
+    {"event": "KGSL SMMU reports stream matching with 6 groups", "source": "stock_419_log", "lines": "1237-1240"},
+    {"event": "apps-SMMU reports stream matching with 87 groups", "source": "stock_419_log", "lines": "1241-1243"},
+    {"event": "four MMNOC TBU regulator consumer links appear after apps-SMMU", "source": "stock_419_log", "lines": "1244-1247"}
+  ],
+  "dt_comparison": {
+    "method": "DTC decompile stock DTB and canonicalize effective DTS; compare apps-SMMU subtree, GCC node, four MMNOC GDSCs, and RPMh RSC subtrees. RPMh driver wrapper drv@2 is normalized for semantic child comparison.",
+    "apps_smmu_parent": {
+      "status": "no property differences",
+      "stock_ref": "fx3_device_analysis/smmu-power-clock-audit-20261129/stock-live-dtc.dts:12111-12129",
+      "candidate_ref": "fx3_device_analysis/smmu-power-clock-audit-20261129/candidate-v3e-dtc.dts:11469-11487",
+      "absent_dependencies_in_both": ["clocks", "clock-names", "power-domains", "qcom,regulator-names", "vdd-supply", "interconnects"]
+    },
+    "apps_tbu_children": {
+      "common_node_count": 10,
+      "common_register_regions_and_sid_ranges": true,
+      "candidate_adds": {"qcom,iova-width": "all 10 TBU nodes; 0x24 for ANOC/PCIe, 0x20 for MMNOC/compute-DSP/ADSP"},
+      "mnoc_supply_links_unchanged": [
+        "mnoc_hf_0_tbu -> hlos1_vote_mmnoc_mmu_tbu_hf0_gdsc",
+        "mnoc_hf_1_tbu -> hlos1_vote_mmnoc_mmu_tbu_hf1_gdsc",
+        "mnoc_sf_0_tbu -> hlos1_vote_mmnoc_mmu_tbu_sf0_gdsc",
+        "mnoc_sf_1_tbu -> hlos1_vote_mmnoc_mmu_tbu_sf1_gdsc"
+      ],
+      "pcie_tbu_clock_id": {"stock": 3, "candidate": 4, "clock_name": "gcc_aggre_noc_pcie_tbu_clk", "sm8250_binding_id": 4},
+      "stock_ref": "fx3_device_analysis/smmu-power-clock-audit-20261129/stock-live-dtc.dts:12131-12268",
+      "candidate_ref": "fx3_device_analysis/smmu-power-clock-audit-20261129/candidate-v3e-dtc.dts:11489-11636"
+    },
+    "gcc": {
+      "path": "/soc/qcom,gcc@100000",
+      "compatible": {"stock": "qcom,gcc-kona", "candidate": "qcom,gcc-sm8250"},
+      "candidate_adds": {"clocks": true, "clock-names": ["bi_tcxo", "bi_tcxo_ao", "sleep_clk", "usb3_phy_wrapper_gcc_usb30_pipe_clk"]},
+      "register_region_supplies_clock_cells_phandle_unchanged": true,
+      "no_apps_smmu_or_tcu_clock_consumer": true,
+      "stock_ref": "fx3_device_analysis/smmu-power-clock-audit-20261129/stock-live-dtc.dts:3712-3721",
+      "candidate_ref": "fx3_device_analysis/smmu-power-clock-audit-20261129/candidate-v3e-dtc.dts:3081-3092"
+    },
+    "mnoc_tbu_gdscs": {
+      "dt_properties_equal": true,
+      "names": [
+        "hlos1_vote_mmnoc_mmu_tbu_hf0_gdsc",
+        "hlos1_vote_mmnoc_mmu_tbu_hf1_gdsc",
+        "hlos1_vote_mmnoc_mmu_tbu_sf0_gdsc",
+        "hlos1_vote_mmnoc_mmu_tbu_sf1_gdsc"
+      ],
+      "always_on_property": false,
+      "stock_ref": "fx3_device_analysis/smmu-power-clock-audit-20261129/stock-live-dtc.dts:3866-3900",
+      "candidate_ref": "fx3_device_analysis/smmu-power-clock-audit-20261129/candidate-v3e-dtc.dts:3237-3271"
+    },
+    "rpmh": {
+      "disp_rsc_subtree_equal": true,
+      "apps_rsc_common_root_properties_equal": true,
+      "apps_rsc_candidate_adds": ["qcom,drv-count=<3>", "drv@2/channel@0", "drv@2/bcm_voter", "drv@2/clock-controller"],
+      "new_channel_config": "drv@2/channel@0/qcom,tcs-config=<0x02 0x02 0x00 0x03 0x01 0x03 0x03 0x00 0x04 0x00>",
+      "apps_rsc_candidate_removes_or_replaces": ["root qcom,rpmhclk replaced by drv@2/clock-controller"],
+      "apps_rsc_existing_regulator_children": "relocated below drv@2; matched regulator properties unchanged after wrapper normalization",
+      "stock_ref": "fx3_device_analysis/smmu-power-clock-audit-20261129/stock-live-dtc.dts:6205-6230",
+      "candidate_ref": "fx3_device_analysis/smmu-power-clock-audit-20261129/candidate-v3e-dtc.dts:5549-5588"
+    }
+  },
+  "static_findings": [
+    {
+      "finding": "GDSC probe reads/caches current state and does not generically turn an already-on GDSC off.",
+      "refs": ["oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/gdsc-regulator.c:1061-1119", "oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/gdsc.c:361-429"]
+    },
+    {
+      "finding": "Regulator late cleanup is scheduled 30 seconds after late_initcall_sync; it may disable enabled unused non-always-on regulators with zero framework use_count. Relative order to this insmod is not established.",
+      "refs": ["oneplus11_a16/kernel_platform/common/drivers/regulator/core.c:6139-6202", "oneplus11_a16/kernel_platform/common/drivers/regulator/core.c:6207-6234"]
+    },
+    {
+      "finding": "CCF has a separate late_initcall_sync unused-clock pass; source does not identify an apps-SMMU/TCU gate in gcc-sm8250.c.",
+      "refs": ["oneplus11_a16/kernel_platform/common/drivers/clk/clk.c:1369-1451", "oneplus11_a16/kernel_platform/msm-kernel/drivers/clk/qcom/gcc-sm8250.c:4417-4478"]
+    },
+    {
+      "finding": "Parent SMMU power_on with no clocks, regulators, ICC path, or resume callback performs no hardware resource enable and only increments software power_count.",
+      "refs": ["oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu-qcom-pm.c:91-175", "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu-qcom-pm.c:208-335"]
+    },
+    {
+      "finding": "TBU pwr resources are initialized per child device; parent SMMU pwr does not walk or enable them during parent probe.",
+      "refs": ["oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu-qcom.c:1612-1663", "oneplus11_a16/kernel_platform/msm-kernel/drivers/iommu/arm/arm-smmu/arm-smmu.c:3936-3949"]
+    }
+  ],
+  "read_only_diagnostic_paths": {
+    "regulator_per_device": [
+      "/sys/class/regulator/regulator.N/name",
+      "/sys/class/regulator/regulator.N/state",
+      "/sys/class/regulator/regulator.N/num_users"
+    ],
+    "regulator_summary": "/sys/kernel/debug/regulator/regulator_summary",
+    "clock_summary": "/sys/kernel/debug/clk/clk_summary",
+    "expected_regulator_fields": ["name", "state", "num_users/use_count", "consumer names and enable_count in regulator_summary"],
+    "expected_clock_fields": ["clock name", "enable_count", "prepare_count", "rate", "parent"],
+    "constraints": "Read only D0 baseline with arm_smmu not loaded; no direct MMIO access."
+  },
+  "root_cause_assessment": {
+    "most_likely_static_hypothesis": "5.15 reaches the first apps-SMMU ID0 access while the parent has no modeled/held clock or regulator resources; the needed parent clock/power dependency may be unavailable or may have been dropped.",
+    "not_proven": ["which exact clock or power domain is required", "whether a gate was disabled before this probe", "whether the ID0 transaction hangs at the bus level", "whether TBU GDSCs were off during the failing probe"],
+    "runtime_validation": "none"
+  }
+}
