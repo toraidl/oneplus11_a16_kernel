@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/pmicwd-audit-20261130/module/pmicwd-pet.lto.o := ld.lld -EL  -maarch64elf -z norelro -mllvm -import-instr-limit=5 -z noexecstack   -r -o /home/bruce/kernel_build/fx3_device_analysis/pmicwd-audit-20261130/module/pmicwd-pet.lto.o  --whole-archive /home/bruce/kernel_build/fx3_device_analysis/pmicwd-audit-20261130/module/pmicwd-pet.o

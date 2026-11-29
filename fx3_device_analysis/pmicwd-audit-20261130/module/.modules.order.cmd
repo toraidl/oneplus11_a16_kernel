@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/pmicwd-audit-20261130/module/modules.order := {   echo /home/bruce/kernel_build/fx3_device_analysis/pmicwd-audit-20261130/module/pmicwd-pet.ko; :; } | awk '!x[$$0]++' - > /home/bruce/kernel_build/fx3_device_analysis/pmicwd-audit-20261130/module/modules.order

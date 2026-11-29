@@ -1,0 +1,316 @@
+
+--- upstream 4.19 qpnp-power-on.c:41-175 ---
+41:#define PMIC_VER_8941				0x01
+42:#define PMIC_VERSION_REG			0x0105
+43:#define PMIC_VERSION_REV4_REG			0x0103
+44:
+45:#define PMIC8941_V1_REV4			0x01
+46:#define PMIC8941_V2_REV4			0x02
+47:#define PON_PRIMARY				0x01
+48:#define PON_SECONDARY				0x02
+49:#define PON_1REG				0x03
+50:#define PON_GEN2_PRIMARY			0x04
+51:#define PON_GEN2_SECONDARY			0x05
+52:
+53:#define PON_OFFSET(subtype, offset_gen1, offset_gen2) \
+54:	(((subtype == PON_PRIMARY) || \
+55:	(subtype == PON_SECONDARY) || \
+56:	(subtype == PON_1REG)) ? offset_gen1 : offset_gen2)
+57:
+58:/* Common PNP register addresses */
+59:#define QPNP_PON_REVISION2(pon)			((pon)->base + 0x01)
+60:#define QPNP_PON_PERPH_SUBTYPE(pon)		((pon)->base + 0x05)
+61:
+62:/* PON common register addresses */
+63:#define QPNP_PON_RT_STS(pon)			((pon)->base + 0x10)
+64:#define QPNP_PON_PULL_CTL(pon)			((pon)->base + 0x70)
+65:#define QPNP_PON_DBC_CTL(pon)			((pon)->base + 0x71)
+66:
+67:/* PON/RESET sources register addresses */
+68:#define QPNP_PON_REASON1(pon) \
+69:	((pon)->base + PON_OFFSET((pon)->subtype, 0x8, 0xC0))
+70:#define QPNP_PON_WARM_RESET_REASON1(pon) \
+71:	((pon)->base + PON_OFFSET((pon)->subtype, 0xA, 0xC2))
+72:#define QPNP_POFF_REASON1(pon) \
+73:	((pon)->base + PON_OFFSET((pon)->subtype, 0xC, 0xC5))
+74:#define QPNP_PON_WARM_RESET_REASON2(pon)	((pon)->base + 0xB)
+75:#define QPNP_PON_OFF_REASON(pon)		((pon)->base + 0xC7)
+76:#define QPNP_FAULT_REASON1(pon)			((pon)->base + 0xC8)
+77:#define QPNP_S3_RESET_REASON(pon)		((pon)->base + 0xCA)
+78:#define QPNP_PON_KPDPWR_S1_TIMER(pon)		((pon)->base + 0x40)
+79:#define QPNP_PON_KPDPWR_S2_TIMER(pon)		((pon)->base + 0x41)
+80:#define QPNP_PON_KPDPWR_S2_CNTL(pon)		((pon)->base + 0x42)
+81:#define QPNP_PON_KPDPWR_S2_CNTL2(pon)		((pon)->base + 0x43)
+82:#define QPNP_PON_RESIN_S1_TIMER(pon)		((pon)->base + 0x44)
+83:#define QPNP_PON_RESIN_S2_TIMER(pon)		((pon)->base + 0x45)
+84:#define QPNP_PON_RESIN_S2_CNTL(pon)		((pon)->base + 0x46)
+85:#define QPNP_PON_RESIN_S2_CNTL2(pon)		((pon)->base + 0x47)
+86:#define QPNP_PON_KPDPWR_RESIN_S1_TIMER(pon)	((pon)->base + 0x48)
+87:#define QPNP_PON_KPDPWR_RESIN_S2_TIMER(pon)	((pon)->base + 0x49)
+88:#define QPNP_PON_KPDPWR_RESIN_S2_CNTL(pon)	((pon)->base + 0x4A)
+89:#define QPNP_PON_KPDPWR_RESIN_S2_CNTL2(pon)	((pon)->base + 0x4B)
+90:#define QPNP_PON_PS_HOLD_RST_CTL(pon)		((pon)->base + 0x5A)
+91:#define QPNP_PON_PS_HOLD_RST_CTL2(pon)		((pon)->base + 0x5B)
+92:#define QPNP_PON_WD_RST_S2_CTL(pon)		((pon)->base + 0x56)
+93:#define QPNP_PON_WD_RST_S2_CTL2(pon)		((pon)->base + 0x57)
+94:#define QPNP_PON_SW_RST_S2_CTL(pon)		((pon)->base + 0x62)
+95:#define QPNP_PON_SW_RST_S2_CTL2(pon)		((pon)->base + 0x63)
+96:#define QPNP_PON_SW_RST_GO(pon)			((pon)->base + 0x64)
+97:#define QPNP_PON_S3_SRC(pon)			((pon)->base + 0x74)
+98:#define QPNP_PON_S3_DBC_CTL(pon)		((pon)->base + 0x75)
+99:#define QPNP_PON_SMPL_CTL(pon)			((pon)->base + 0x7F)
+100:#define QPNP_PON_TRIGGER_EN(pon)		((pon)->base + 0x80)
+101:#define QPNP_PON_XVDD_RB_SPARE(pon)		((pon)->base + 0x8E)
+102:#define QPNP_PON_SOFT_RB_SPARE(pon)		((pon)->base + 0x8F)
+103:#define QPNP_PON_SEC_ACCESS(pon)		((pon)->base + 0xD0)
+104:
+105:#define QPNP_PON_SEC_UNLOCK			0xA5
+106:#define QPNP_PON_SW_RST_GO_VAL			0xA5
+107:
+108:#define QPNP_PON_WARM_RESET_TFT			BIT(4)
+109:
+110:#define QPNP_PON_RESIN_PULL_UP			BIT(0)
+111:#define QPNP_PON_KPDPWR_PULL_UP			BIT(1)
+112:#define QPNP_PON_CBLPWR_PULL_UP			BIT(2)
+113:#define QPNP_PON_FAULT_PULL_UP			BIT(4)
+114:#define QPNP_PON_S2_CNTL_EN			BIT(7)
+115:#define QPNP_PON_S2_RESET_ENABLE		BIT(7)
+116:#define QPNP_PON_DELAY_BIT_SHIFT		6
+117:#define QPNP_PON_GEN2_DELAY_BIT_SHIFT		14
+118:
+119:#define QPNP_PON_S1_TIMER_MASK			(0xF)
+120:#define QPNP_PON_S2_TIMER_MASK			(0x7)
+121:#define QPNP_PON_S2_CNTL_TYPE_MASK		(0xF)
+122:
+123:#define QPNP_PON_DBC_DELAY_MASK(pon)	PON_OFFSET((pon)->subtype, 0x7, 0xF)
+124:
+125:#define QPNP_PON_KPDPWR_N_SET			BIT(0)
+126:#define QPNP_PON_RESIN_N_SET			BIT(1)
+127:#define QPNP_PON_CBLPWR_N_SET			BIT(2)
+128:#define QPNP_PON_RESIN_BARK_N_SET		BIT(4)
+129:#define QPNP_PON_KPDPWR_RESIN_BARK_N_SET	BIT(5)
+130:
+131:#define QPNP_PON_WD_EN				BIT(7)
+132:#define QPNP_PON_RESET_EN			BIT(7)
+133:#define QPNP_PON_POWER_OFF_MASK			0xF
+134:#define QPNP_GEN2_POFF_SEQ			BIT(7)
+135:#define QPNP_GEN2_FAULT_SEQ			BIT(6)
+136:#define QPNP_GEN2_S3_RESET_SEQ			BIT(5)
+137:
+138:#define QPNP_PON_S3_SRC_KPDPWR			0
+139:#define QPNP_PON_S3_SRC_RESIN			1
+140:#define QPNP_PON_S3_SRC_KPDPWR_AND_RESIN	2
+141:#define QPNP_PON_S3_SRC_KPDPWR_OR_RESIN		3
+142:#define QPNP_PON_S3_SRC_MASK			0x3
+143:#define QPNP_PON_HARD_RESET_MASK		GENMASK(7, 5)
+144:
+145:#define QPNP_PON_UVLO_DLOAD_EN			BIT(7)
+146:#define QPNP_PON_SMPL_EN			BIT(7)
+147:
+148:/* Limits */
+149:#define QPNP_PON_S1_TIMER_MAX			10256
+150:#define QPNP_PON_S2_TIMER_MAX			2000
+151:#define QPNP_PON_S3_TIMER_SECS_MAX		128
+152:#define QPNP_PON_S3_DBC_DELAY_MASK		0x07
+153:#define QPNP_PON_RESET_TYPE_MAX			0xF
+154:#define PON_S1_COUNT_MAX			0xF
+155:#define QPNP_PON_MIN_DBC_US			(USEC_PER_SEC / 64)
+156:#define QPNP_PON_MAX_DBC_US			(USEC_PER_SEC * 2)
+157:#define QPNP_PON_GEN2_MIN_DBC_US		62
+158:#define QPNP_PON_GEN2_MAX_DBC_US		(USEC_PER_SEC / 4)
+159:
+160:#define QPNP_KEY_STATUS_DELAY			msecs_to_jiffies(250)
+161:
+162:#define QPNP_PON_BUFFER_SIZE			9
+163:
+164:#define QPNP_POFF_REASON_UVLO			13
+165:
+166:enum qpnp_pon_version {
+167:	QPNP_PON_GEN1_V1,
+168:	QPNP_PON_GEN1_V2,
+169:	QPNP_PON_GEN2,
+170:};
+171:
+172:enum pon_type {
+173:	PON_KPDPWR	 = PON_POWER_ON_TYPE_KPDPWR,
+174:	PON_RESIN	 = PON_POWER_ON_TYPE_RESIN,
+175:	PON_CBLPWR	 = PON_POWER_ON_TYPE_CBLPWR,
+
+--- upstream 4.19 qpnp-power-on.c:2215-2320 ---
+2215:static int qpnp_pon_read_hardware_info(struct qpnp_pon *pon, bool sys_reset)
+2216:{
+2217:	struct device *dev = pon->dev;
+2218:	unsigned int reg = 0;
+2219:	u8 buf[2];
+2220:	int reason_index_offset = 0;
+2221:	unsigned int pon_sts = 0;
+2222:	u16 poff_sts = 0;
+2223:	int rc, index;
+2224:
+2225:	/* Read PON_PERPH_SUBTYPE register to get PON type */
+2226:	rc = qpnp_pon_read(pon, QPNP_PON_PERPH_SUBTYPE(pon), &reg);
+2227:	if (rc)
+2228:		return rc;
+2229:	pon->subtype = reg;
+2230:
+2231:	/* Check if it is rev B */
+2232:	rc = qpnp_pon_read(pon, QPNP_PON_REVISION2(pon), &reg);
+2233:	if (rc)
+2234:		return rc;
+2235:	pon->pon_ver = reg;
+2236:
+2237:	if (is_pon_gen1(pon)) {
+2238:		if (pon->pon_ver == 0)
+2239:			pon->pon_ver = QPNP_PON_GEN1_V1;
+2240:		else
+2241:			pon->pon_ver = QPNP_PON_GEN1_V2;
+2242:	} else if (is_pon_gen2(pon)) {
+2243:		pon->pon_ver = QPNP_PON_GEN2;
+2244:	} else if (pon->subtype == PON_1REG) {
+2245:		pon->pon_ver = QPNP_PON_GEN1_V2;
+2246:	} else {
+2247:		dev_err(dev, "Invalid PON_PERPH_SUBTYPE 0x%02X\n",
+2248:			pon->subtype);
+2249:		return -EINVAL;
+2250:	}
+2251:	dev_dbg(dev, "pon_subtype=0x%02X, pon_version=0x%02X\n", pon->subtype,
+2252:		pon->pon_ver);
+2253:
+2254:	rc = qpnp_pon_store_and_clear_warm_reset(pon);
+2255:	if (rc)
+2256:		return rc;
+2257:
+2258:	/* PON reason */
+2259:	rc = qpnp_pon_read(pon, QPNP_PON_REASON1(pon), &pon_sts);
+2260:	if (rc){
+2261:#ifdef OPLUS_BUG_STABILITY
+2262:		dev_err(dev,"Unable to read PON_RESASON1 reg rc: %d\n",rc);
+2263:		if (!preason_initialized) {
+2264:			snprintf(pon_reason, 128, "Unable to read PON_RESASON1 reg rc: %d\n", rc);
+2265:			preason_initialized = 1;
+2266:		}
+2267:#endif /*OPLUS_BUG_STABILITY*/
+2268:		return rc;
+2269:    }
+2270:	if (sys_reset)
+2271:		boot_reason = ffs(pon_sts);
+2272:
+2273:	index = ffs(pon_sts) - 1;
+2274:#ifdef OPLUS_BUG_STABILITY
+2275:	if (pon_sts & 0x80)
+2276:		index = 7;
+2277:#endif /*OPLUS_BUG_STABILITY*/
+2278:	cold_boot = sys_reset_dev ? !_qpnp_pon_is_warm_reset(sys_reset_dev)
+2279:				  : !_qpnp_pon_is_warm_reset(pon);
+2280:	if (index >= ARRAY_SIZE(qpnp_pon_reason) || index < 0) {
+2281:		dev_info(dev, "PMIC@SID%d Power-on reason: Unknown and '%s' boot\n",
+2282:			 to_spmi_device(dev->parent)->usid,
+2283:			 cold_boot ? "cold" : "warm");
+2284:#ifdef OPLUS_BUG_STABILITY
+2285:		if (!preason_initialized)
+2286:			 snprintf(pon_reason, 128, "Unknown[0x%02X] and '%s' boot\n", pon_sts, cold_boot ? "cold" : "warm");
+2287:#endif /*OPLUS_BUG_STABILITY*/
+2288:	} else {
+2289:		pon->pon_trigger_reason = index;
+2290:		dev_info(dev, "PMIC@SID%d Power-on reason: %s and '%s' boot\n",
+2291:			 to_spmi_device(dev->parent)->usid,
+2292:			 qpnp_pon_reason[index],
+2293:			 cold_boot ? "cold" : "warm");
+2294:#ifdef OPLUS_BUG_STABILITY
+2295:		if (!preason_initialized)
+2296:			snprintf(pon_reason, 128, "[0x%02X]%s and '%s' boot\n", pon_sts,
+2297:				qpnp_pon_reason[index],	cold_boot ? "cold" : "warm");
+2298:#endif /*OPLUS_BUG_STABILITY*/
+2299:	}
+2300:
+2301:	/* POFF reason */
+2302:	if (!is_pon_gen1(pon) && pon->subtype != PON_1REG) {
+2303:		rc = qpnp_pon_read_gen2_pon_off_reason(pon, &poff_sts,
+2304:							&reason_index_offset);
+2305:		if (rc)
+2306:            		return rc;
+2307:	} else {
+2308:		rc = regmap_bulk_read(pon->regmap, QPNP_POFF_REASON1(pon), buf,
+2309:				      2);
+2310:		if (rc) {
+2311:			dev_err(dev, "Register read failed, addr=0x%04X, rc=%d\n",
+2312:				QPNP_POFF_REASON1(pon), rc);
+2313:#ifdef OPLUS_BUG_STABILITY
+2314:                    if (!preason_initialized) {
+2315:                            snprintf(poff_reason, 128, "Unable to read POFF_RESASON regs rc:%d\n", rc);
+2316:                            preason_initialized = 1;
+2317:                    }
+2318:#endif /*OPLUS_BUG_STABILITY*/
+2319:			return rc;
+2320:		}
+
+--- upstream 4.19 qpnp-power-on.c:2525-2575 ---
+2525:
+2526:	pon->kpdpwr_dbc_enable = of_property_read_bool(dev->of_node,
+2527:						"qcom,kpdpwr-sw-debounce");
+2528:
+2529:	pon->store_hard_reset_reason = of_property_read_bool(dev->of_node,
+2530:					"qcom,store-hard-reset-reason");
+2531:
+2532:	if (of_property_read_bool(dev->of_node, "qcom,secondary-pon-reset")) {
+2533:		if (sys_reset) {
+2534:			dev_err(dev, "qcom,system-reset property shouldn't be used along with qcom,secondary-pon-reset property\n");
+2535:			return -EINVAL;
+2536:		} else if (modem_reset) {
+2537:			dev_err(dev, "qcom,modem-reset property shouldn't be used along with qcom,secondary-pon-reset property\n");
+2538:			return -EINVAL;
+2539:		}
+2540:		spin_lock_irqsave(&spon_list_slock, flags);
+2541:		list_add(&pon->list, &spon_dev_list);
+2542:		spin_unlock_irqrestore(&spon_list_slock, flags);
+2543:		pon->is_spon = true;
+2544:	}
+2545:
+2546:	/* Register the PON configurations */
+2547:	rc = qpnp_pon_config_init(pon, pdev);
+2548:	if (rc)
+2549:		return rc;
+2550:
+2551:	rc = device_create_file(dev, &dev_attr_debounce_us);
+2552:	if (rc) {
+2553:		dev_err(dev, "sysfs debounce file creation failed, rc=%d\n",
+2554:			rc);
+2555:		return rc;
+2556:	}
+2557:
+2558:	if (sys_reset)
+2559:		sys_reset_dev = pon;
+2560:	if (modem_reset)
+2561:		modem_reset_dev = pon;
+2562:
+2563:        qpnp_pon_debugfs_init(pon);
+2564:
+2565:	#ifdef OPLUS_FEATURE_QCOM_PMICWD
+2566:	#ifdef CONFIG_OPLUS_FEATURE_QCOM_PMICWD
+2567:	pmicwd_init(pdev, pon, sys_reset);
+2568:	kpdpwr_init(pon, sys_reset);
+2569:	#endif
+2570:	#endif /* OPLUS_FEATURE_QCOM_PMICWD */
+2571:
+2572:	return 0;
+2573:}
+2574:
+2575:static int qpnp_pon_remove(struct platform_device *pdev)
+
+--- upstream 4.19 qpnp-power-on.c:855-870 ---
+855: * qpnp_pon_wd_config() - configure the watch dog behavior for warm reset
+856: * @enable: to enable or disable the PON watch dog
+857: *
+858: * Return: 0 for success or < 0 for errors
+859: */
+860:int qpnp_pon_wd_config(bool enable)
+861:{
+862:	if (!sys_reset_dev)
+863:		return -EPROBE_DEFER;
+864:
+865:	return qpnp_pon_masked_write(sys_reset_dev,
+866:				QPNP_PON_WD_RST_S2_CTL2(sys_reset_dev),
+867:				QPNP_PON_WD_EN, enable ? QPNP_PON_WD_EN : 0);
+868:}
+869:EXPORT_SYMBOL(qpnp_pon_wd_config);
+870:

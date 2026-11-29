@@ -5253,3 +5253,40 @@ D2-A2 (image baf648d6) replaced qpnp-smb5-main.ko with quiesce v2 (d33e3805). Th
 ## USB_D3NP_M1_BIND_WITHOUT_PULLUP_20261130
 
 D3-NP loaded the dwc3-no-pullup kprobe module (dwc3_gadget_pullup forced to return 0) on top of the D3 configfs+ACM package. Result: DWC3-NO-PULLUP registered and hit=1, write_UDC rc=13, verify_UDC rc=0, UDC PRESENT, GDSC enabled num_users=1 consumer_link=1, and the system reached kexec with capture_ok=1 and no oops/BUG/SError. This is M1: configfs, composite bind and UDC start are stable; the failure is specifically after pullup. It matches Opus: the first EP0 TRB fetch after connect is where the bus dies. Next is M2 (USB-independent capture) or M3 (SMMU/TCU hardware state) before any DMA path work. Evidence: exp-boot1/device-logs/usbfix-msm-dwc3-d3np-20261130/d3np-m1-bind-without-pullup-20261130.md.
+
+
+## M2_CAPTURE_CHANNEL_AUDIT_20261130
+
+Runtime findings from the D3-NP safe baseline:
+
+1. PMIC watchdog is disabled in the live PM8150 PON: pmicwd-pet read
+   base=0x800 subtype=0x04 (GEN2), initial s1=0x1f s2=0x01 ctl=0x01
+   ctl2=0x00, wd_en=0.  The stock "pmicwd_state=0x1" line is only the
+   DT bool; it does not mean the watchdog is enabled.  PS_HOLD is NOT
+   the PMIC watchdog on this device (CONFIRMED at the register level).
+2. The bootloader log says "HW Wdog Setting from PCD : Disabled", so
+   the APPS watchdog is not armed by the bootloader either.  The D3
+   PS_HOLD source is therefore still UNKNOWN; TZ/XPU or a PMIC fault
+   remains possible.
+3. IMEM 0x146bf000: reading the documented boot_stats offset 0x6b0
+   works (v0=00016717 v1=00067ae4).  Writing 0x6e0 works and the
+   stage marker reaches 2/3, but the next stock boot overwrites it, so
+   it is not persistent across a full boot.  Offset 0x800 read hangs
+   the system; never touch it.
+4. PM8150 SDAM nvmem: 0x40..0x7f is readable; QG/FG occupies up to
+   0x76, 0x78 is overwritten by the next stock boot, and 0xbe is past
+   the nvmem file size (write returns -EFBIG).  0x7f is the remaining
+   candidate, not yet tested.
+5. PON SOFT_RB_SPARE (base+0x8f) is writable: prev=0x00, wrote=0xa5,
+   readback=0xa5.  But after the reader capture the device did not
+   return to stock; writing 0xa5 into the restart-reason spare is the
+   likely cause.  Do not use arbitrary values there.  The device is
+   currently not enumerating and needs a physical power cycle.
+6. Deadman kexec: raw clone with stack=0 does not create a usable
+   child; with a dedicated 32 KiB static stack the child runs and logs
+   (21 markers in the D3-NP clone run).  A concurrent child kexec did
+   not produce a reader, and an early 5 s child kexec also failed.
+   The kexec-from-child path is not yet usable.
+
+The audits in pmicwd-audit-20261130 and icc-rootcause-audit-20261130
+are committed as text; the SMMU retry is running separately.

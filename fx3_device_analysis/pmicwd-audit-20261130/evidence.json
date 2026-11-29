@@ -1,0 +1,243 @@
+{
+  "generated_for": "Find X3 D3 PS_HOLD / PMIC watchdog offline audit",
+  "date": "2026-11-30",
+  "boundaries": {
+    "device_operations": false,
+    "git_commit": false,
+    "writes_limited_to": "/home/bruce/kernel_build/fx3_device_analysis/pmicwd-audit-20261130"
+  },
+  "key_source_files": {
+    "upstream_419_qcom_pmicwd": "evidence/upstream-4.19-qcom_pmicwd.c",
+    "upstream_419_pon_excerpts": "evidence/upstream-4.19-qpnp-power-on-excerpts.txt",
+    "upstream_419_pm8150_dt": "evidence/upstream-4.19-19795-pm8150.dtsi",
+    "stock_d3_boot_lines": "evidence/stock-d3-boot-pmic-lines.txt",
+    "live_dt_props": "evidence/live-dt-pm8150-power-on-props.txt",
+    "local_515_pon_c": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/input/misc/qpnp-power-on.c",
+    "local_515_pon_h": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/input/qpnp-power-on.h",
+    "local_oplus_pmicwd": "/home/bruce/kernel_build/oneplus11_a16/vendor/oplus/kernel/dfr/qcom/qcom_pmicwd/qcom_pmicwd.c"
+  },
+  "hardware_facts": {
+    "pon_base": "0x800",
+    "subtype_register": "base+0x05 = 0x805",
+    "gen2_subtype_values": {
+      "PON_GEN2_PRIMARY": "0x04",
+      "PON_GEN2_SECONDARY": "0x05"
+    },
+    "gen3_subtype_values": {
+      "PON_GEN3_PBS": "0x08",
+      "PON_GEN3_HLOS": "0x09"
+    },
+    "gen2_registers": {
+      "s1_timer": "0x854",
+      "s2_timer": "0x855",
+      "s2_ctl": "0x856",
+      "s2_ctl2": "0x857",
+      "pet": "0x858",
+      "wd_en_mask": "0x80",
+      "pet_mask": "0x01"
+    },
+    "gen3_registers_if_present": {
+      "s1_timer": "0x84c",
+      "s2_timer": "0x84d",
+      "s2_ctl": "0x84e",
+      "s2_ctl2": "0x84f",
+      "pet": "0x850"
+    },
+    "live_dt_flags": [
+      "qcom,system-reset",
+      "qcom,store-hard-reset-reason",
+      "qcom,pmicwd"
+    ]
+  },
+  "module": {
+    "path": "module/pmicwd-pet.ko",
+    "source": "module/pmicwd-pet.c",
+    "build_log": "build.log",
+    "abi_audit": "evidence/module-abi-audit.json",
+    "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+    "depends": "qpnp-power-on",
+    "module_layout_crc": "0x0222dd63",
+    "sys_reset_dev_crc": "0xcb2a7a58",
+    "all_import_crcs_match": true,
+    "all_imports_tracked": true,
+    "parameters": {
+      "mode": "0=probe/read only, 1=periodic pet default, 2=disable WD_EN",
+      "pet_interval_ms": "default 10000, valid 100..120000",
+      "force_enable": "default false",
+      "restore_on_exit": "default true"
+    }
+  },
+  "classification": {
+    "confirmed": [
+      "PM8150 SID0 PON DT node has qcom,system-reset and qcom,pmicwd; base=0x800.",
+      "Stock recovery after D3 reports Power-off reason Triggered from PS_HOLD, not literal PMIC_WD.",
+      "5.15 qpnp-power-on.c exports sys_reset_dev but contains no periodic pet path.",
+      "5.15 qpnp_pon_wd_config only writes WD_EN when externally called; probe does not call it.",
+      "Built pmicwd-pet.ko offline; all 17 import CRCs match including module_layout 0x0222dd63 and sys_reset_dev 0xcb2a7a58."
+    ],
+    "hypothesis": [
+      "PM8150 SID0 is PON_GEN2_PRIMARY subtype 0x04; not-GEN3 is strongly supported, but the raw subtype register was not captured offline.",
+      "If boot firmware leaves a short (~32-50 s) PMIC watchdog running and the 5.15 initramfs never pets it, the D3 40-50 s hard reset window is consistent with watchdog loss-of-pet.",
+      "A watchdog may conceivably reset through a PS_HOLD mechanism, but public source here does not prove why POFF reason is PS_HOLD rather than PMIC_WD."
+    ],
+    "unknown": [
+      "Raw PM8150 subtype and WD_CTL2/S1/S2 register values at 5.15 D3 runtime.",
+      "Hardware power-on-reset defaults of WD_RST_S2_CTL2 and timer registers; not documented in the audited Linux sources.",
+      "Whether stock userspace enables/reconfigures /proc/pmicWd on this exact firmware during every boot.",
+      "Whether PMIC watchdog expiration would be recorded as PS_HOLD internally on PM8150."
+    ]
+  },
+  "files": [
+    {
+      "path": "build.log",
+      "size": 594,
+      "sha256": "a27cefc29b2faa6e5cd4f5d92f08250aa89070409b1a7aba3c85e23268113118"
+    },
+    {
+      "path": "build.sh",
+      "size": 505,
+      "sha256": "18fa273f44d8a33ca818d343392f672738e3e1bba60bbbbb6048cb6aa5872f1a"
+    },
+    {
+      "path": "evidence/live-dt-pm8150-power-on-props.txt",
+      "size": 339,
+      "sha256": "185e7229382224e0f9d0774c39eecc41e1f7e14c74cb5a6a446028edbabedab6"
+    },
+    {
+      "path": "evidence/module-abi-audit.json",
+      "size": 3936,
+      "sha256": "24236eba11217ea86b3f3434a1d12c9f9122efa6dae1061eafe2a899d048fb8b"
+    },
+    {
+      "path": "evidence/pmicwd-pet.modversions.txt",
+      "size": 491,
+      "sha256": "3fca25e86bd26f385b945f174558c4f89c79fc02061f871a977242cc0fa1ce5f"
+    },
+    {
+      "path": "evidence/stock-d3-boot-pmic-lines.txt",
+      "size": 2101,
+      "sha256": "7a30b01fb12c0e3992f45a092f0794fdc9f51038d6a4d211fe5d3024d1b7a2cb"
+    },
+    {
+      "path": "evidence/upstream-4.19-19795-pm8150.dtsi",
+      "size": 4153,
+      "sha256": "89654f4189b399309dada2fcfae96922ac6e94c658bb6fe88046935312cdf4c8"
+    },
+    {
+      "path": "evidence/upstream-4.19-qcom_pmicwd.c",
+      "size": 18246,
+      "sha256": "239e908f783431cd771a3039acd6421f02e1cc29bb93fb016e290ee54410d6cf"
+    },
+    {
+      "path": "evidence/upstream-4.19-qpnp-power-on-excerpts.txt",
+      "size": 11617,
+      "sha256": "a5a63153b065674599c7ff330bfa72c66ba37909bab568dfaa36ef3fdd8892d2"
+    },
+    {
+      "path": "extra-Module.symvers",
+      "size": 151,
+      "sha256": "27ae21d7ee961470b01dc477f595f6bd993d65ade2e8727c40cc856b2b9091d4"
+    },
+    {
+      "path": "module/.Module.symvers.cmd",
+      "size": 474,
+      "sha256": "61fee8bd8b9807b36cf84bcc076f5e83cad1e3b1fe516267f5a9a75f69d14c3b"
+    },
+    {
+      "path": "module/.modules.order.cmd",
+      "size": 308,
+      "sha256": "43205de62fd4d03b424160c888ae5f5905b55324802cf2e7cfade127a5bf5a49"
+    },
+    {
+      "path": "module/.pmicwd-pet.ko.cmd",
+      "size": 619,
+      "sha256": "effc6947d1820e3748bccafebf66a0976a526bf6a4c58dcf28a9456d910439cf"
+    },
+    {
+      "path": "module/.pmicwd-pet.lto.o.cmd",
+      "size": 381,
+      "sha256": "eb59a4cc445199376f112105f06facc3d5597856616aa712499e0fd03322adcd"
+    },
+    {
+      "path": "module/.pmicwd-pet.mod.cmd",
+      "size": 325,
+      "sha256": "ef0613750ed5d05c88b2cfc3e1e222f9ea9871d12581ef7c834c827f5388be4b"
+    },
+    {
+      "path": "module/.pmicwd-pet.mod.o.cmd",
+      "size": 39874,
+      "sha256": "6695e33c4929212042e111da30a232e055df2a075a15dc281231edfc155a3f54"
+    },
+    {
+      "path": "module/.pmicwd-pet.o.cmd",
+      "size": 44110,
+      "sha256": "a4e5556a4cbd89cfa3589bf12b45ad5d23c089f439f90c5b6f274c08bd27c552"
+    },
+    {
+      "path": "module/.pmicwd-pet.usyms.cmd",
+      "size": 313,
+      "sha256": "6f09d911cb431b3d5cffb548641434a88d6231a81ccdc111ae6b3f3b885cae66"
+    },
+    {
+      "path": "module/Makefile",
+      "size": 410,
+      "sha256": "8996914f708bcb062d2ce60cf2723dcc85235d5da5eef908d13273ca5f696352"
+    },
+    {
+      "path": "module/Module.symvers",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "module/modules.order",
+      "size": 88,
+      "sha256": "7685fa797b6b50068bd9dd413a347ac93ff4048ca68710679a73fcb2c4e9d9f6"
+    },
+    {
+      "path": "module/pmicwd-pet.c",
+      "size": 8062,
+      "sha256": "ea19fda32645cbcc5cf4ffd149b31c9fc45e2b6fe6e11163a9204d0827f54bf8"
+    },
+    {
+      "path": "module/pmicwd-pet.ko",
+      "size": 286144,
+      "sha256": "8e4c8e919ab4b35dad5283e4ee48c34497dc9c744161542ce047b4348ea45f97"
+    },
+    {
+      "path": "module/pmicwd-pet.lto.o",
+      "size": 188576,
+      "sha256": "e6cbe4eb1404bbadd841f5868318f1272bf261bf58c514a821ba5eb6f5f7af38"
+    },
+    {
+      "path": "module/pmicwd-pet.mod",
+      "size": 87,
+      "sha256": "2d8b67963ddb733f885c5c99adcc4caa89ce32523710044ca7e7d649ac2b75a8"
+    },
+    {
+      "path": "module/pmicwd-pet.mod.c",
+      "size": 1374,
+      "sha256": "481eb9edc521a3e5bf8227d9898d35d191f4f339f97aa618e669469da4f1b5d4"
+    },
+    {
+      "path": "module/pmicwd-pet.mod.o",
+      "size": 117220,
+      "sha256": "3ba31a270db91c48f0ebc08cde5a5b2255c98facd3bc30be9a78cf45de631835"
+    },
+    {
+      "path": "module/pmicwd-pet.o",
+      "size": 165396,
+      "sha256": "554e91159d5b4d8be20364accb2f20617ceb8b8cdad80ee2e6bf5dce424ab2d4"
+    },
+    {
+      "path": "module/pmicwd-pet.usyms",
+      "size": 304,
+      "sha256": "4cc4653a46fb5abadfef4a5018a1c81855bdc4e7eac04ff1b6c97cefdf653113"
+    },
+    {
+      "path": "report.md",
+      "size": 15052,
+      "sha256": "7fc39c84a0a6fe1e375f06e899ca98c8ede656995e929d89bb826d9761db06c8"
+    }
+  ],
+  "manifest_note": "files excludes evidence.json itself to avoid self-referential hash"
+}

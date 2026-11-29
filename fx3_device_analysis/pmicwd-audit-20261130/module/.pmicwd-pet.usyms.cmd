@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/pmicwd-audit-20261130/module/pmicwd-pet.usyms := llvm-nm /home/bruce/kernel_build/fx3_device_analysis/pmicwd-audit-20261130/module/pmicwd-pet.lto.o | sed -n 's/^  *U //p' > /home/bruce/kernel_build/fx3_device_analysis/pmicwd-audit-20261130/module/pmicwd-pet.usyms

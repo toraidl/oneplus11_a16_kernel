@@ -77,6 +77,82 @@ static int gadget_verify_udc(void){
 	return 0;
 }
 
+
+/* PM8150 SDAM persistent marker.  QG uses 0x40..0xBD; 0xBE/0xBF are free.
+ * Reads the previous marker, prints it, then writes magic/counter. */
+#define FX3_SYS_lseek 62
+#define FX3_O_RDWR 2
+static void diag_sdam_rw(void){
+	static const char *paths[] = {
+		"/sys/bus/nvmem/devices/spmi_sdam0/nvmem",
+		"/sys/bus/nvmem/devices/spmi_sdam/nvmem",
+	};
+	unsigned char tail[16], m[2], w[2];
+	char line[320], nb[24];
+	int i, k, p = 0;
+	long fd = -1, n;
+	for (k = 0; k < 2; k++) {
+		fd = sc4(SYS_openat, AT_FDCWD, (long)paths[k], FX3_O_RDWR, 0);
+		if (fd >= 0)
+			break;
+	}
+	if (fd < 0) {
+		klog("FX3SDAM: open-failed\n");
+		return;
+	}
+	sc4(FX3_SYS_lseek, fd, 0x70, 0, 0);
+	n = sc3(SYS_read, fd, (long)tail, sizeof(tail));
+	p = addstr(line, p, sizeof(line), "FX3SDAM: tail_rc=");
+	num2str(n, nb); p = addstr(line, p, sizeof(line), nb);
+	p = addstr(line, p, sizeof(line), " tail=");
+	for (i = 0; i < (int)sizeof(tail) && i < n; i++) {
+		const char *hex = "0123456789abcdef";
+		line[p++] = hex[(tail[i] >> 4) & 0xf];
+		line[p++] = hex[tail[i] & 0xf];
+	}
+	line[p++] = '\n'; line[p] = 0; klog(line);
+
+	sc4(FX3_SYS_lseek, fd, 0x7f, 0, 0);
+	n = sc3(SYS_read, fd, (long)m, 1);
+	p = 0;
+	p = addstr(line, p, sizeof(line), "FX3SDAM: prev_rc=");
+	num2str(n, nb); p = addstr(line, p, sizeof(line), nb);
+	p = addstr(line, p, sizeof(line), " prev=");
+	for (i = 0; i < 1; i++) {
+		const char *hex = "0123456789abcdef";
+		line[p++] = hex[(m[i] >> 4) & 0xf];
+		line[p++] = hex[m[i] & 0xf];
+	}
+	line[p++] = '\n'; line[p] = 0; klog(line);
+
+	w[0] = 0xA5;
+	sc4(FX3_SYS_lseek, fd, 0x7f, 0, 0);
+	n = sc3(SYS_write, fd, (long)w, 1);
+	p = 0;
+	p = addstr(line, p, sizeof(line), "FX3SDAM: write_rc=");
+	num2str(n, nb); p = addstr(line, p, sizeof(line), nb);
+	p = addstr(line, p, sizeof(line), " wrote=");
+	for (i = 0; i < 1; i++) {
+		const char *hex = "0123456789abcdef";
+		line[p++] = hex[(w[i] >> 4) & 0xf];
+		line[p++] = hex[w[i] & 0xf];
+	}
+	line[p++] = '\n'; line[p] = 0; klog(line);
+
+	sc4(FX3_SYS_lseek, fd, 0x7f, 0, 0);
+	n = sc3(SYS_read, fd, (long)m, 1);
+	p = 0;
+	p = addstr(line, p, sizeof(line), "FX3SDAM: readback_rc=");
+	num2str(n, nb); p = addstr(line, p, sizeof(line), nb);
+	p = addstr(line, p, sizeof(line), " readback=");
+	for (i = 0; i < 1; i++) {
+		const char *hex = "0123456789abcdef";
+		line[p++] = hex[(m[i] >> 4) & 0xf];
+		line[p++] = hex[m[i] & 0xf];
+	}
+	line[p++] = '\n'; line[p] = 0; klog(line);
+	sc3(SYS_close, fd, 0, 0);
+}
 static void configure_acm_gadget(void){
 	int ok=1,bind_ok;
 	if(!gadget_mount_configfs())ok=0;

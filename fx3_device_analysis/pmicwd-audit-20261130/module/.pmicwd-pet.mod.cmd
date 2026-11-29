@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/pmicwd-audit-20261130/module/pmicwd-pet.mod := printf '%s\n'   pmicwd-pet.o | awk '!x[$$0]++ { print("/home/bruce/kernel_build/fx3_device_analysis/pmicwd-audit-20261130/module/"$$0) }' > /home/bruce/kernel_build/fx3_device_analysis/pmicwd-audit-20261130/module/pmicwd-pet.mod
