@@ -1588,35 +1588,51 @@ void _start(void){
 			}
 		}
 	}
-	/* D0: msm-dwc3 probe attempt without arm_smmu. ssusb keeps its iommus
-	 * property, so an apps-SMMU defer is the expected outcome; this stage
-	 * exists to confirm it. No PHY init unless the glue actually binds. */
-	loadrep("/modules/phy-generic.ko");
-	loadrep("/modules/redriver.ko");
-	loadrep("/modules/eud.ko");
-	loadrep("/modules/dwc3-msm.ko");
+	/* D0-DIAG: read-only regulator/GDSC state after the base chain,
+	 * before any SMMU or dwc3 load.  No MMIO, no writes. */
+	klog("FX3DIAG: DWC3-LOAD skipped=1 reason=d0diag_regulator_probe\n");
 	{
-		int retry, reg = 0, bound = 0;
-		char dline[700];
+		int i, shown = 0;
+		char path[256], name[80], state[32], users[32], rline[400], nb[24];
 		int p;
-		for (retry = 0; retry < 12; retry++) {
-			reg = exists("/sys/bus/platform/drivers/msm-dwc3");
-			bound = exists("/sys/bus/platform/drivers/msm-dwc3/a600000.ssusb");
-			if (reg && bound) break;
-			nsleep(1);
+		for (i = 0; i < 200; i++) {
+			int q = addstr(path, 0, sizeof(path), "/sys/class/regulator/regulator.");
+			int nl = 0;
+			num2str(i, nb);
+			q = addstr(path, q, sizeof(path), nb);
+			q = addstr(path, q, sizeof(path), "/name");
+			if (read_text_value(path, name, sizeof(name)) != 1) continue;
+			while (name[nl]) nl++;
+			if (!byte_contains(name, nl, "mmnoc") && !byte_contains(name, nl, "tbu")) continue;
+			p = addstr(rline, 0, sizeof(rline), "FX3DIAG: GDSC-STATE name=");
+			p = addstr(rline, p, sizeof(rline), name);
+			q = addstr(path, 0, sizeof(path), "/sys/class/regulator/regulator.");
+			num2str(i, nb);
+			q = addstr(path, q, sizeof(path), nb);
+			q = addstr(path, q, sizeof(path), "/state");
+			if (read_text_value(path, state, sizeof(state)) == 1) {
+				p = addstr(rline, p, sizeof(rline), " state=");
+				p = addstr(rline, p, sizeof(rline), state);
+			} else {
+				p = addstr(rline, p, sizeof(rline), " state=<unavailable>");
+			}
+			q = addstr(path, 0, sizeof(path), "/sys/class/regulator/regulator.");
+			num2str(i, nb);
+			q = addstr(path, q, sizeof(path), nb);
+			q = addstr(path, q, sizeof(path), "/num_users");
+			if (read_text_value(path, users, sizeof(users)) == 1) {
+				p = addstr(rline, p, sizeof(rline), " num_users=");
+				p = addstr(rline, p, sizeof(rline), users);
+			} else {
+				p = addstr(rline, p, sizeof(rline), " num_users=<unavailable>");
+			}
+			p = addstr(rline, p, sizeof(rline), "\n");
+			klog(rline);
+			shown++;
 		}
-		p = addstr(dline, 0, sizeof(dline), "FX3DIAG: DWC3-PROBE driver_registered=");
-		p = addstr(dline, p, sizeof(dline), reg ? "1" : "0");
-		p = addstr(dline, p, sizeof(dline), " ssusb_driver_symlink=");
-		p = addstr(dline, p, sizeof(dline), bound ? "BOUND" : "NOT-BOUND");
-		p = addstr(dline, p, sizeof(dline), " ssusb_device=");
-		p = addstr(dline, p, sizeof(dline), exists("/sys/bus/platform/devices/a600000.ssusb") ? "1" : "0");
-		p = addstr(dline, p, sizeof(dline), " udc=");
-		p = addstr(dline, p, sizeof(dline), exists("/sys/class/udc/a600000.dwc3") ? "PRESENT-UNEXPECTED" : "absent-expected");
-		p = addstr(dline, p, sizeof(dline), " wait_limit_s=12\n");
-		klog(dline);
+		if (!shown) klog("FX3DIAG: GDSC-STATE result=NONE-MATCHED\n");
 	}
-	klog("FX3ISO: phase=msm-dwc3-consumer-d0; scm_provider=1 iommu_cma_provider=1 ssphy_load=1 arm_smmu_load=0 dwc3_load=1 udc=0 usb_phy_init=0 peripheral_dma=0\n");
+	klog("FX3ISO: phase=d0-diag-regulator; arm_smmu_load=0 dwc3_load=0 usb_phy_init=0 mmio=0\n");
 
 
 scm_capture_and_handoff:
