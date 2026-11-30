@@ -1,0 +1,148 @@
+{
+  "baseline": {
+    "cmake": "not applicable",
+    "image_sha256": "3aacacb2c6323a596da96300d505ba1e3ad4520a82ed44ca138782eade901a6d",
+    "init_source_sha256": "493af7fc6c8987cd2784b32f0f0d498946868bc40b2c2bc31e7a8654526c2281",
+    "package": "msm-dwc3-s2-iommus"
+  },
+  "boot_authorized": false,
+  "checks": {
+    "acm_fallback_kept": true,
+    "boot_readback_matches_inputs": true,
+    "cpio_entries_other_than_init_identical": true,
+    "early_arm_smmu_present": true,
+    "ffs_builtin_in_pinned_kernel": true,
+    "init_has_no_undefined_symbols": true,
+    "s2_source_only_two_lines_removed": true
+  },
+  "device_operations_performed": false,
+  "ffs_gadget": {
+    "adb_window_seconds": 60,
+    "bcdDevice": "0x0100",
+    "bcdUSB": "0x0200",
+    "configfs_root": "/sys/kernel/config/usb_gadget/g1",
+    "endpoints": [
+      "ep1 = 0x81 bulk IN (64/512)",
+      "ep2 = 0x02 bulk OUT (64/512)"
+    ],
+    "features_advertised": [],
+    "ffs_mount": "/dev/usb-ffs/adb",
+    "ffs_mount_source": "adb",
+    "function": "ffs.adb",
+    "interface": "class 0xff subclass 0x42 protocol 0x01",
+    "max_speed": "high-speed",
+    "serial": "FX3ADB0001",
+    "server": "minimal userspace ADB (CNXN/OPEN/OKAY/WRTE/CLSE)",
+    "shell": "legacy shell:, builtins echo/uname/id/cat/dmesg/help/phase2-exit",
+    "vid_pid": "18d1:4ee7"
+  },
+  "image": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/phase2-adb-20261130/adb_r2/phase2-adb.img",
+    "readback": {
+      "cmdline": "console=ttyMSM0,115200n8 earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.console=ttyMSM0 androidboot.memcg=1 lpm_levels.sleep_disabled=1 service_locator.enable=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 cgroup.memory=nokmem,nosocket reboot=panic_warm kpti=off buildvariant=user ignore_loglevel",
+      "dtb_sha256": "33e261e6895cb986a9edaceb751f7eb707c3bfde2d73e063bf57a4e547c1132d",
+      "dtb_size": 572341,
+      "image_size": 77500416,
+      "kernel_sha256": "5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4",
+      "kernel_size": 41875968,
+      "ramdisk_sha256": "10082f2ff0ce988f6424aa4e75a5b7955d60aa5dab42dbf61fe578454c7697ef",
+      "ramdisk_size": 35041507
+    },
+    "sha256": "b182e2fb8a4b798352c171f8058daa02032883edcf4d204729291ea1a3caedbf",
+    "size": 77500416
+  },
+  "init": {
+    "binary_sha256": "574cfe2b4526c4859e58d378f4275aec75fb9f410e77c3a3b6c86cc27f1bece2",
+    "binary_size": 160600,
+    "source_sha256": "a6bec7ecfd9c2b22d8568f0bc3c71bfe47b8663f507ddeec0b6f91929653eee3",
+    "stats": {
+      "adb_core_sha256": "43bc7bbd49e855657203d81821071b26ad4a91ea0dbe2c4a7f8cabdaa31447e8",
+      "adb_ffs_sha256": "38736897305b5f4d2108aef8e73844b680fe83bc42d7321e2cfbc1ffc7bd1856",
+      "added_line_count": 619,
+      "merged_lines": 2910,
+      "removed_lines": [
+        "\tklog(\"FX3ISO: phase=msm-dwc3-s2-iommus; ssphy_load=1 arm_smmu_load=early-skip-init dwc3_load=1 gdsc_only=0 phy_init=allowed dt_ssusb_iommus=present iommu_dma=atomic gadget_pullup=real udc=observed gadget=configfs-acm\\n\");"
+      ],
+      "s2_lines": 1908
+    },
+    "undefined_symbols": 0
+  },
+  "initramfs": {
+    "cpio_gz_sha256": "10082f2ff0ce988f6424aa4e75a5b7955d60aa5dab42dbf61fe578454c7697ef",
+    "cpio_sha256": "07493a9a31fc3b08d3585ef31c89e6385f9e6e6c537d95a8796bdb05590584e9",
+    "entry_count": 51,
+    "module_count": 39,
+    "modules": [
+      "arm_smmu.ko",
+      "clk-qcom.ko",
+      "clk-rpmh.ko",
+      "cmd-db.ko",
+      "dwc3-msm.ko",
+      "eud.ko",
+      "gcc-sm8250.ko",
+      "gdsc-regulator.ko",
+      "icc-bcm-voter.ko",
+      "icc-debug.ko",
+      "icc-rpmh.ko",
+      "iommu-logger.ko",
+      "phy-generic.ko",
+      "phy-msm-snps-hs.ko",
+      "phy-msm-ssusb-qmp.ko",
+      "pinctrl-kona.ko",
+      "pinctrl-msm.ko",
+      "pinctrl-spmi-gpio.ko",
+      "qcom-pdc.ko",
+      "qcom-scm.ko",
+      "qcom-spmi-adc5.ko",
+      "qcom-spmi-pmic.ko",
+      "qcom-vadc-common.ko",
+      "qcom_hwspinlock.ko",
+      "qcom_iommu_util.ko",
+      "qcom_ipc_logging.ko",
+      "qcom_rpmh.ko",
+      "qpnp-pdphy.ko",
+      "qpnp-smb5-main.ko",
+      "qti-regmap-debugfs.ko",
+      "redriver.ko",
+      "regmap-spmi.ko",
+      "rpmh-regulator.ko",
+      "rtc-pm8xxx.ko",
+      "secure_buffer.ko",
+      "smem.ko",
+      "socinfo.ko",
+      "spmi-pmic-arb.ko",
+      "usbpd.ko"
+    ],
+    "only_init_replaced": true
+  },
+  "inputs": {
+    "arm_b_kernel": "5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4",
+    "cmdline": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
+    "m5_image_fallback": "10cc2b2ff5aaa220aeb1155ea0d95f51d79afb4504ee975b359dcad998f80a83",
+    "pack_boot": "97aba566d3174a32a45e58e4d5db127d359407b5dc6e3ca7f9845058181e7b9a",
+    "s1_dtb_control": "44056c1710b3bcc8bf905ef60fd63dab35306d080f7e4ea4dd8f47de950ea7ec",
+    "s2_dtb": "33e261e6895cb986a9edaceb751f7eb707c3bfde2d73e063bf57a4e547c1132d",
+    "s2_image": "3aacacb2c6323a596da96300d505ba1e3ad4520a82ed44ca138782eade901a6d",
+    "s2_init_source": "493af7fc6c8987cd2784b32f0f0d498946868bc40b2c2bc31e7a8654526c2281",
+    "s2_initramfs_cpio": "902ca905dbb08f341ded4c15545f25d3615ac4fc67fcc76a46547919a28de207"
+  },
+  "kernel_ffs": {
+    "builtin_entry": "kernel/drivers/usb/gadget/function/usb_f_fs.ko",
+    "config": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-controlled-pair-20261129/builds/patched-artifacts/.config",
+    "config_sha256": "2fd02f997518680e6bb585bb2f04d22d438e38e14a8dda4abfac7b2225d01a1a",
+    "modules_builtin_sha256": "faa710a5f2c8115e6924944728c84027f52c07466ec5e2d4202e75529f26cb94",
+    "symbols": [
+      "ffs_fs_type",
+      "ffs_alloc_inst",
+      "ffs_func_bind",
+      "ffs_fs_get_tree",
+      "ffs_ep0_write",
+      "ffs_epfile_io"
+    ],
+    "system_map": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-controlled-pair-20261129/builds/patched-artifacts/System.map",
+    "system_map_sha256": "cbfbf10926d07eedb5ac774ca4ab5ccee2f23b21640ceaa6a34f6919a85828bd"
+  },
+  "kernel_rebuild_required": false,
+  "package": "msm-dwc3-phase2-adb",
+  "revision": "r1"
+}

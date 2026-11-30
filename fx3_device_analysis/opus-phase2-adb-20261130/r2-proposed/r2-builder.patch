@@ -1,0 +1,60 @@
+--- a/builder/adb_ffs.c
++++ b/builder/adb_ffs.c
+@@ -50,10 +50,10 @@
+ static const unsigned char adb_descs[] = {
+ 	3, 0, 0, 0, 66, 0, 0, 0, 3, 0, 0, 0,
+ 	3, 0, 0, 0,
++	3, 0, 0, 0,
+ 	9, 4, 0, 0, 2, 0xff, 0x42, 0x01, 1,
+ 	7, 5, 0x81, 2, 64, 0, 0,
+ 	7, 5, 0x02, 2, 64, 0, 0,
+-	3, 0, 0, 0,
+ 	9, 4, 0, 0, 2, 0xff, 0x42, 0x01, 1,
+ 	7, 5, 0x81, 2, 0, 2, 0,
+ 	7, 5, 0x02, 2, 0, 2, 0,
+@@ -416,6 +416,8 @@
+ 			adb_feed(&adb_ctx, adb_rx, adb_rx_have);
+ 			adb_rx_have = 0;
+ 			adb_rx_need = 24;
++			if (adb_ctx.want_exit)
++				return;
+ 			continue;
+ 		}
+ 		r = sc3(SYS_read, adb_fd_out, (long)(adb_rx + adb_rx_have),
+--- a/builder/adb_core.c
++++ b/builder/adb_core.c
+@@ -131,7 +131,11 @@
+ 	adb_put32(b + 20, cmd ^ 0xffffffffu);
+ 	for (i = 0; i < len; i++)
+ 		b[24 + i] = (unsigned char)data[i];
+-	return c->io->write(c->io->ctx, b, 24 + len);
++	if (c->io->write(c->io->ctx, b, 24) < 0)
++		return -1;
++	if (len == 0)
++		return 0;
++	return c->io->write(c->io->ctx, b + 24, len);
+ }
+ 
+ static int adb_find(struct adb_ctx *c, unsigned int dev_id)
+--- a/builder/audit_phase2_adb.py
++++ b/builder/audit_phase2_adb.py
+@@ -222,7 +222,9 @@
+           u32(descs, 8) == 3, [u32(descs, i) for i in (0, 4, 8)])
+     fs_count = u32(descs, 12)
+     check("descs_fs_count", fs_count == 3, fs_count)
+-    d = descs[16:]
++    hs_count = u32(descs, 16)
++    check("descs_hs_count", hs_count == 3, hs_count)
++    d = descs[20:]
+     iface = d[:9]
+     ep_in = d[9:16]
+     ep_out = d[16:23]
+@@ -233,8 +235,6 @@
+           ep_in[2] == 0x81 and ep_in[3] == 2 and ep_in[4] == 64, list(ep_in))
+     check("ep_out_0x02_bulk_64",
+           ep_out[2] == 0x02 and ep_out[3] == 2 and ep_out[4] == 64, list(ep_out))
+-    hs_count = u32(descs, 39)
+-    check("descs_hs_count", hs_count == 3, hs_count)
+     hs = descs[43:]
+     hs_in = hs[9:16]
+     hs_out = hs[16:23]

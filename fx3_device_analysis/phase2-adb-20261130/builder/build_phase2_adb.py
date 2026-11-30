@@ -35,7 +35,7 @@ from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1]
 ANALYSIS = TASK.parent
-OUT = TASK / "adb_r1"
+OUT = TASK / "adb_r2"
 LOG = OUT / "logs"
 
 D1 = ANALYSIS / "msm-dwc3-consumer-stage-d1-20261129"

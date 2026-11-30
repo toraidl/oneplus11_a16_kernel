@@ -131,7 +131,11 @@ static int adb_send(struct adb_ctx *c, unsigned int cmd, unsigned int a0,
 	adb_put32(b + 20, cmd ^ 0xffffffffu);
 	for (i = 0; i < len; i++)
 		b[24 + i] = (unsigned char)data[i];
-	return c->io->write(c->io->ctx, b, 24 + len);
+	if (c->io->write(c->io->ctx, b, 24) < 0)
+		return -1;
+	if (len == 0)
+		return 0;
+	return c->io->write(c->io->ctx, b + 24, len);
 }
 
 static int adb_find(struct adb_ctx *c, unsigned int dev_id)

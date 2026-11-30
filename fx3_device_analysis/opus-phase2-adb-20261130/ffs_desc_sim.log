@@ -1,0 +1,24 @@
+=== R1 (device-run, failed): 66 B
+03 00 00 00 42 00 00 00 03 00 00 00 03 00 00 00 09 04 00 00 02 ff 42 01 01 07 05 81 02 40 00 00 07 05 02 02 40 00 00 03 00 00 00 09 04 00 00 02 ff 42 01 01 07 05 81 02 00 02 00 07 05 02 02 00 02 00
+  header magic=3 length=66 flags=0x3 fs_count=3 hs_count=1033 ss_count=0 raw_descs@20
+  -- FS set (3 descriptors) @ off=20
+  off=20 bLength=2 bDescriptorType=0xff -> default 'unknown descriptor' f_fs.c:2191-2194
+  ffs_do_descs -> -22 (f_fs.c:2239-2241) -> __ffs_data_got_descs goto error (f_fs.c:2581-2582) -> ffs_ep0_write ret (f_fs.c:368-370)
+  __ffs_data_got_descs -> -22
+=== FIXED: 66 B
+03 00 00 00 42 00 00 00 03 00 00 00 03 00 00 00 03 00 00 00 09 04 00 00 02 ff 42 01 01 07 05 81 02 40 00 00 07 05 02 02 40 00 00 09 04 00 00 02 ff 42 01 01 07 05 81 02 00 02 00 07 05 02 02 00 02 00
+  header magic=3 length=66 flags=0x3 fs_count=3 hs_count=3 ss_count=0 raw_descs@20
+  -- FS set (3 descriptors) @ off=20
+  off=20 INTERFACE num=0 alt=0 neps=2 class=ff/42/01 iInterface=1
+  off=29 ENDPOINT addr=0x81 attr=2 wMaxPacketSize=64 bInterval=0
+  off=36 ENDPOINT addr=0x02 attr=2 wMaxPacketSize=64 bInterval=0
+  -- HS set (3 descriptors) @ off=43
+  off=43 INTERFACE num=0 alt=0 neps=2 class=ff/42/01 iInterface=1
+  off=52 ENDPOINT addr=0x81 attr=2 wMaxPacketSize=512 bInterval=0
+  off=59 ENDPOINT addr=0x02 attr=2 wMaxPacketSize=512 bInterval=0
+  OK eps_count=2 interfaces_count=1 strings_count=1 raw_descs_length=46
+  __ffs_data_got_descs -> 0
+  strings 26 B: 02 00 00 00 1a 00 00 00 01 00 00 00 01 00 00 00 09 04 46 58 33 20 41 44 42 00
+  __ffs_data_got_strings -> 0 [('0x409', 'FX3 ADB')]
+FIXED == exp-boot1/ffs_blobs.h descs (4.19 field-proven): True
+R1 differs from 4.19 blob at byte offsets: [16, 17, 20, 21, 22, 23, 24, 25]...

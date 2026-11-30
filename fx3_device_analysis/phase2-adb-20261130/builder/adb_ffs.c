@@ -50,10 +50,10 @@
 static const unsigned char adb_descs[] = {
 	3, 0, 0, 0, 66, 0, 0, 0, 3, 0, 0, 0,
 	3, 0, 0, 0,
+	3, 0, 0, 0,
 	9, 4, 0, 0, 2, 0xff, 0x42, 0x01, 1,
 	7, 5, 0x81, 2, 64, 0, 0,
 	7, 5, 0x02, 2, 64, 0, 0,
-	3, 0, 0, 0,
 	9, 4, 0, 0, 2, 0xff, 0x42, 0x01, 1,
 	7, 5, 0x81, 2, 0, 2, 0,
 	7, 5, 0x02, 2, 0, 2, 0,
@@ -416,6 +416,8 @@ static void adb_pump_rx(void)
 			adb_feed(&adb_ctx, adb_rx, adb_rx_have);
 			adb_rx_have = 0;
 			adb_rx_need = 24;
+			if (adb_ctx.want_exit)
+				return;
 			continue;
 		}
 		r = sc3(SYS_read, adb_fd_out, (long)(adb_rx + adb_rx_have),

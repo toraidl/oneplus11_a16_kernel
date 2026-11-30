@@ -1,0 +1,18 @@
+r2 adb_descs 66 B -> 0
+  header magic=3 length=66 flags=0x3 fs_count=3 hs_count=3 ss_count=0 raw_descs@20
+  -- FS set (3 descriptors) @ off=20
+  off=20 INTERFACE num=0 alt=0 neps=2 class=ff/42/01 iInterface=1
+  off=29 ENDPOINT addr=0x81 attr=2 wMaxPacketSize=64 bInterval=0
+  off=36 ENDPOINT addr=0x02 attr=2 wMaxPacketSize=64 bInterval=0
+  -- HS set (3 descriptors) @ off=43
+  off=43 INTERFACE num=0 alt=0 neps=2 class=ff/42/01 iInterface=1
+  off=52 ENDPOINT addr=0x81 attr=2 wMaxPacketSize=512 bInterval=0
+  off=59 ENDPOINT addr=0x02 attr=2 wMaxPacketSize=512 bInterval=0
+  OK eps_count=2 interfaces_count=1 strings_count=1 raw_descs_length=46
+r2 strings -> (0, [('0x409', 'FX3 ADB')])
+r2 == fixed_descs(): True
+r2 == 4.19 ffs_blobs.h: True
+--- adb_send framing (test_split_writes.c, gcc host x86-64)
+R1 a/adb_core.c : write lens 33,24,30,24  -> RESULT FAIL (header+payload in one transfer)
+R2 b/adb_core.c : write lens 24,9,24,24,6,24 -> RESULT PASS
+R2 b/adb_core.c + original builder/test_adb_core.c -> RESULT PASS (byte stream unchanged)

@@ -28,7 +28,7 @@ from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1]
 ANALYSIS = TASK.parent
-OUT = TASK / "adb_r1"
+OUT = TASK / "adb_r2"
 EV = TASK / "evidence"
 S2 = ANALYSIS / "s2-iommus-20261130"
 ARM_B = ANALYSIS / "usb-phy-core-controlled-pair-20261129/packages/arm-b-patched"
@@ -222,7 +222,9 @@ def main() -> int:
           u32(descs, 8) == 3, [u32(descs, i) for i in (0, 4, 8)])
     fs_count = u32(descs, 12)
     check("descs_fs_count", fs_count == 3, fs_count)
-    d = descs[16:]
+    hs_count = u32(descs, 16)
+    check("descs_hs_count", hs_count == 3, hs_count)
+    d = descs[20:]
     iface = d[:9]
     ep_in = d[9:16]
     ep_out = d[16:23]
@@ -233,8 +235,6 @@ def main() -> int:
           ep_in[2] == 0x81 and ep_in[3] == 2 and ep_in[4] == 64, list(ep_in))
     check("ep_out_0x02_bulk_64",
           ep_out[2] == 0x02 and ep_out[3] == 2 and ep_out[4] == 64, list(ep_out))
-    hs_count = u32(descs, 39)
-    check("descs_hs_count", hs_count == 3, hs_count)
     hs = descs[43:]
     hs_in = hs[9:16]
     hs_out = hs[16:23]

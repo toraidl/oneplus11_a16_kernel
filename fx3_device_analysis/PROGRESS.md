@@ -5397,3 +5397,25 @@ Phase2 candidates are ready: phase2-adb.img 77bba92b (f_fs is built-in;
 minimal userspace ADB server; 83/83 audit) and phase2-icc.img dafa7e69
 (qnoc-kona five-provider closure).  Next: Phase2 ADB on device, then M6
 ICC/SS; fallback S2.
+
+
+## PHASE2_ADB_R2_PASS_20261130
+
+Opus 5.5 found the f_fs -22: FunctionFS V2 requires hs_count at header
+offset 16; R1 placed it at offset 39, so the kernel read hs_count=1033,
+parsed from offset 20, treated 02 ff as a descriptor and returned -EINVAL
+at f_fs.c:2191.  A second bug: adb_send() combined the 24-byte ADB header
+and payload in one USB transfer; AOSP host backends require the header
+alone, exactly 24 bytes.
+
+R2 moves hs_count to the header and splits header/payload.  Image
+b182e2fb8a4b798352c171f8058daa02032883edcf4d204729291ea1a3caedbf.
+Device: write_descs rc=66, write_strings rc=26, ffs_enabled=1,
+cnxn_version=0x01000001, cnxn_maxdata=1048576, open_host_id, shell_cmd,
+window exit=requested/closed.  Host: adb devices shows FX3ADB0001 device;
+adb shell echo hello prints hello; adb shell phase2-exit closes the
+window and kexecs.  Runner capture_ok=1, diagnostic_chain_ok=1, stock
+restored.  Phase2 ADB / minimal ADB is CONFIRMED.
+
+Phase2 ICC/SS image dafa7e69 is ready for M6 qnoc/ICC and SS; handoff-SMR
+is deferred until multi-consumer.
