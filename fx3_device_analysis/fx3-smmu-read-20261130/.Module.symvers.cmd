@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/fx3-smmu-read-20261130/Module.symvers := sed 's/\.ko$$/.lto\.o/' /home/bruce/kernel_build/fx3_device_analysis/fx3-smmu-read-20261130/modules.order | scripts/mod/modpost -m  -E -o /home/bruce/kernel_build/fx3_device_analysis/fx3-smmu-read-20261130/Module.symvers -e -v gd05bf6ce7f82 -i Module.symvers   -n -T -
