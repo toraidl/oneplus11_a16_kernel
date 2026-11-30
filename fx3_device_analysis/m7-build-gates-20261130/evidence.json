@@ -1,0 +1,201 @@
+{
+  "build_gate_fixtures": {
+    "negative_wrong_phandle_expectation": {
+      "baseline": "/home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r3-20261130",
+      "candidate": "/home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r4-20261130",
+      "changed_payload_entries": [
+        "init"
+      ],
+      "checks_passed": 30,
+      "checks_total": 31,
+      "command": "/home/bruce/kernel_build/fx3_device_analysis/tools/build_gate.py /home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r4-20261130 /home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r3-20261130 --expected-max-phandle 0x705 --format human --json-output /home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/build-gate-negative-phandle.json",
+      "dtb_holes_below_max_count": 95,
+      "dtb_max_phandle": "0x704",
+      "exit_code_observed": 1,
+      "expected": "FAIL and nonzero exit: demonstrates dtb_max_phandle_expected enforcement without mutating inputs",
+      "failed_checks": [
+        "dtb_max_phandle_expected"
+      ],
+      "human": "/home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/build-gate-negative-phandle.human.txt",
+      "initramfs_mode": "direct-cpio-entry-compare",
+      "json": "/home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/build-gate-negative-phandle.json",
+      "module_counts": {
+        "baseline": 41,
+        "candidate": 41
+      },
+      "verdict": "FAIL",
+      "warnings": []
+    },
+    "r3_vs_r2": {
+      "baseline": "/home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r2-20261130",
+      "candidate": "/home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r3-20261130",
+      "changed_payload_entries": [
+        "init"
+      ],
+      "checks_passed": 30,
+      "checks_total": 30,
+      "command": "/home/bruce/kernel_build/fx3_device_analysis/tools/build_gate.py /home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r3-20261130 /home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r2-20261130 --format human --json-output /home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/build-gate-r3-vs-r2.json",
+      "dtb_holes_below_max_count": 95,
+      "dtb_max_phandle": "0x704",
+      "exit_code_observed": 0,
+      "expected": "PASS: only init payload differs",
+      "failed_checks": [],
+      "human": "/home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/build-gate-r3-vs-r2.human.txt",
+      "initramfs_mode": "direct-cpio-entry-compare",
+      "json": "/home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/build-gate-r3-vs-r2.json",
+      "module_counts": {
+        "baseline": 41,
+        "candidate": 41
+      },
+      "verdict": "PASS",
+      "warnings": [
+        "baseline: evidence.json has no module_hashes; reconstructed hashes directly from initramfs cpio"
+      ]
+    },
+    "r3_vs_r2_explicit_evidence": {
+      "baseline": "/home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r2-20261130/evidence.json",
+      "candidate": "/home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r3-20261130",
+      "changed_payload_entries": [
+        "init"
+      ],
+      "checks_passed": 27,
+      "checks_total": 27,
+      "command": "/home/bruce/kernel_build/fx3_device_analysis/tools/build_gate.py --candidate /home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r3-20261130 --baseline-evidence /home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r2-20261130/evidence.json --format human --json-output /home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/build-gate-r3-vs-r2-evidence.json",
+      "dtb_holes_below_max_count": 95,
+      "dtb_max_phandle": "0x704",
+      "exit_code_observed": 0,
+      "expected": "PASS in compatibility mode because evidence-adjacent baseline artifacts were resolvable; R2 module_hashes reconstructed from cpio",
+      "failed_checks": [],
+      "human": "/home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/build-gate-r3-vs-r2-evidence.human.txt",
+      "initramfs_mode": "direct-cpio-entry-compare",
+      "json": "/home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/build-gate-r3-vs-r2-evidence.json",
+      "module_counts": {
+        "baseline": 41,
+        "candidate": 41
+      },
+      "verdict": "PASS",
+      "warnings": [
+        "baseline: evidence.json has no module_hashes; reconstructed hashes directly from initramfs cpio"
+      ]
+    },
+    "r4_vs_r3": {
+      "baseline": "/home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r3-20261130",
+      "candidate": "/home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r4-20261130",
+      "changed_payload_entries": [
+        "init"
+      ],
+      "checks_passed": 31,
+      "checks_total": 31,
+      "command": "/home/bruce/kernel_build/fx3_device_analysis/tools/build_gate.py /home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r4-20261130 /home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r3-20261130 --format human --json-output /home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/build-gate-r4-vs-r3.json",
+      "dtb_holes_below_max_count": 95,
+      "dtb_max_phandle": "0x704",
+      "exit_code_observed": 0,
+      "expected": "PASS: only init payload differs",
+      "failed_checks": [],
+      "human": "/home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/build-gate-r4-vs-r3.human.txt",
+      "initramfs_mode": "direct-cpio-entry-compare",
+      "json": "/home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/build-gate-r4-vs-r3.json",
+      "module_counts": {
+        "baseline": 41,
+        "candidate": 41
+      },
+      "verdict": "PASS",
+      "warnings": []
+    }
+  },
+  "compatibility_notes": [
+    "R2 evidence.json has no top-level module_hashes; build_gate.py reconstructs the 41 module hashes directly from the baseline initramfs cpio and emits an explicit warning rather than trusting partial module_pins.",
+    "If --baseline-evidence is used but the evidence-adjacent candidate/ artifacts are unavailable, kernel/DTB/cmdline comparisons fall back to recorded hashes; initramfs invariance then requires candidate static cpio checks, and missing baseline module_hashes is fatal because module equality cannot be proven.",
+    "ffs-capture.bin inputs are scanned across the complete 4 MiB binary input; printable ASCII extraction avoids DBGC/ramoops binary-header noise while retaining byte offsets."
+  ],
+  "device_operations_performed": false,
+  "generated_at": "2026-11-30T06:26:21.970806+00:00",
+  "git_operations_performed": false,
+  "key_findings": {
+    "r3_capture": "0 SMMU faults, 0 true RPMh faults, 1 known display-RSC af20000 -22",
+    "r3_vs_r2": "PASS 30/30; kernel/DTB/cmdline/41 modules exact; only init payload changed; max phandle 0x704; 95 holes",
+    "r4_capture": "0 SMMU faults, 0 true RPMh faults, 1 known display-RSC af20000 -22",
+    "r4_vs_r3": "PASS 31/31; same invariance; max phandle 0x704; 95 holes"
+  },
+  "ramoops_fault_scan_fixtures": {
+    "r3": {
+      "category_counts": {
+        "known_display_rsc_probe_minus22": 1
+      },
+      "exit_code_observed": 0,
+      "extraction": {
+        "line_count": 7328,
+        "log_like_line_count": 1764,
+        "mode": "printable-ascii-runs-from-binary",
+        "plain_printable_ratio_sample": 0.105255,
+        "scan_covers_full_input": true
+      },
+      "fatal_count": 0,
+      "human": "/home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/ramoops-faults-r3.human.txt",
+      "input": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-phase2-icc-r3-20261130/ffs-capture.bin",
+      "input_sha256": "0410e628ae5a121a2a6cffe6840227c1ea0c9625c22da74aecc3382a538874e5",
+      "input_size": 4194304,
+      "json": "/home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/ramoops-faults-r3.json",
+      "known_display_rsc_minus22_count": 1,
+      "rpmh_fault_events": 0,
+      "rpmh_fault_lines": 0,
+      "smmu_fault_events": 0,
+      "smmu_fault_lines": 0,
+      "verdict": "KNOWN_OR_REVIEW_ONLY"
+    },
+    "r4": {
+      "category_counts": {
+        "known_display_rsc_probe_minus22": 1
+      },
+      "exit_code_observed": 0,
+      "extraction": {
+        "line_count": 7258,
+        "log_like_line_count": 1766,
+        "mode": "printable-ascii-runs-from-binary",
+        "plain_printable_ratio_sample": 0.105255,
+        "scan_covers_full_input": true
+      },
+      "fatal_count": 0,
+      "human": "/home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/ramoops-faults-r4.human.txt",
+      "input": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-phase2-icc-r4-20261130/ffs-capture.bin",
+      "input_sha256": "e390e315d1bf6ec28f43be7ef0ab9a0910dbbf6f7d9b586494057fc8bb3a3e00",
+      "input_size": 4194304,
+      "json": "/home/bruce/kernel_build/fx3_device_analysis/m7-build-gates-20261130/results/ramoops-faults-r4.json",
+      "known_display_rsc_minus22_count": 1,
+      "rpmh_fault_events": 0,
+      "rpmh_fault_lines": 0,
+      "smmu_fault_events": 0,
+      "smmu_fault_lines": 0,
+      "verdict": "KNOWN_OR_REVIEW_ONLY"
+    }
+  },
+  "scanner_synthetic_tests": {
+    "covered_cases": [
+      "known af20000.rsc/-22 exits 0 with zero RPMh faults",
+      "18200000.rsc/-22 is fatal rpmh_probe_failed",
+      "Unhandled arm-smmu context fault is fatal",
+      "Unexpected global fault is fatal",
+      "Error sending AMC RPMH requests is fatal",
+      "Oops is fatal",
+      "Kernel panic is fatal",
+      "boot-command panic tokens are info, not fatal",
+      "USF without SMMU context is review, not fatal",
+      "USF in SMMU/GFSR context is fatal and family line count is deduplicated"
+    ],
+    "result": "PASS"
+  },
+  "task": "m7-build-gates-20261130",
+  "tools": {
+    "build_gate.py": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/tools/build_gate.py",
+      "sha256": "1bc6277f6d3e579efd3f02c6a8da1e93fc58f04dd87170c2dcc7b6e348e7fef2",
+      "size": 50500
+    },
+    "scan_ramoops_faults.py": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/tools/scan_ramoops_faults.py",
+      "sha256": "5350bd09ec9200799b973ee53ddf2c6ae3649ed0dcd2728d6c660e671b37fb54",
+      "size": 18880
+    }
+  },
+  "write_scope": "only fx3_device_analysis/tools/{build_gate.py,scan_ramoops_faults.py} and this task directory; no device operation; no git commit"
+}

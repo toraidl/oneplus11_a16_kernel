@@ -5662,3 +5662,16 @@ module_layout 0x0222dd63, 163 imports (148 kernel + 15 peer), 0 mismatch,
 a diagnostic module, not the handoff fix.  Not device-tested yet; S2
 92618390... remains the baseline.  Next: replace arm_smmu.ko in R4P/R3,
 run once, and read FX3SMR/FX3SME/FX3SMRTEST before deciding on handoff.
+
+
+## M7_BUILD_GATES_20261130
+
+Added tools/build_gate.py and tools/scan_ramoops_faults.py.  The gate
+compares kernel/DTB/cmdline/module hashes and cpio entries against a
+baseline, permits only init payload changes, checks boot header v2 and DTB
+max phandle, and fails closed.  Fixtures: R3 vs R2 PASS 30/30, R4 vs R3
+PASS 31/31, R4P vs R4 PASS 31/31; expected-max-phandle 0x705 correctly
+fails.  The fault scanner checks the full 4 MiB capture and separates the
+known display RSC af20000.rsc -22 from USB/apps RSC faults; R3/R4/R4P have
+0 SMMU faults and 0 real RPMh faults.  This closes the build-time
+single-variable and full-capture scan gaps from the Opus audit.

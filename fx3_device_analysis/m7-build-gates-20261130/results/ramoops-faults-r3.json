@@ -1,0 +1,58 @@
+{
+  "category_counts": {
+    "known_display_rsc_probe_minus22": 1
+  },
+  "counts": {
+    "fatal": 0,
+    "fatal_events_total": 0,
+    "fatal_lines_unique": 0,
+    "hits_emitted": 1,
+    "hits_total": 1,
+    "hits_truncated": false,
+    "info": 0,
+    "known": 1,
+    "review": 0,
+    "rpmh_fault_events": 0,
+    "rpmh_fault_lines": 0,
+    "smmu_fault_events": 0,
+    "smmu_fault_lines": 0
+  },
+  "extraction": {
+    "line_count": 7328,
+    "log_like_line_count": 1764,
+    "mode": "printable-ascii-runs-from-binary",
+    "plain_printable_ratio_sample": 0.105255,
+    "scan_covers_full_input": true
+  },
+  "fatal_event_counts": {},
+  "generated_at": "2026-11-30T06:25:06.588927+00:00",
+  "hits": [
+    {
+      "byte_offset": 1615490,
+      "category": "known_display_rsc_probe_minus22",
+      "event": false,
+      "line": "[    9.607614][    T1] rpmh: probe of af20000.rsc failed with error -22",
+      "line_number": 697,
+      "log_like": true,
+      "pattern": "rpmh_probe_failed_conditional",
+      "rationale": "display RSC af20000.rsc 缺 qcom,drv-count 的已知 -22；与 USB/apps RSC 18200000.rsc 无关",
+      "severity": "known"
+    }
+  ],
+  "input": "/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/usbfix-msm-dwc3-phase2-icc-r3-20261130/ffs-capture.bin",
+  "input_sha256": "0410e628ae5a121a2a6cffe6840227c1ea0c9625c22da74aecc3382a538874e5",
+  "input_size": 4194304,
+  "known_noise_policy": {
+    "known_display_rsc_probe_minus22": "rpmh: probe of af20000.rsc failed with error -22 is the known display-RSC qcom,drv-count absence; it is counted as known noise, not as an apps-RSC/USB RPMh fault",
+    "true_rpmh_fault_examples": [
+      "rpmh probe failure on 18200000.rsc or any error other than af20000.rsc/-22",
+      "Error sending AMC/WAKE/SLEEP RPMH requests",
+      "Error(<ret>) sending RPMH message / RPMH TX fail",
+      "Incomplete request ... addr="
+    ]
+  },
+  "ok": true,
+  "schema_version": 1,
+  "tool": "scan_ramoops_faults.py",
+  "verdict": "KNOWN_OR_REVIEW_ONLY"
+}
