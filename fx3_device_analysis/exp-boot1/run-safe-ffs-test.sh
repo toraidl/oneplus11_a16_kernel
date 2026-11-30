@@ -37,6 +37,23 @@ VALIDATOR=$ROOT/validate_ffs_capture.py
 mkdir -p "$D"
 set +e
 log(){ echo "$*" | tee -a "$D/test.log"; }
+host_usb_snapshot(){
+  {
+    echo "== $(date '+%Y-%m-%d %H:%M:%S%z')"
+    lsusb -t 2>/dev/null
+    for usbdev in /sys/bus/usb/devices/*; do
+      [ -r "$usbdev/idVendor" ] && [ -r "$usbdev/idProduct" ] || continue
+      vid=$(cat "$usbdev/idVendor" 2>/dev/null | tr '[:upper:]' '[:lower:]')
+      pid=$(cat "$usbdev/idProduct" 2>/dev/null | tr '[:upper:]' '[:lower:]')
+      case "$vid:$pid" in
+        1d6b:0104|18d1:4ee7|22d9:2767)
+          printf '%s %s:%s speed=%s version=%s\n' "$usbdev" "$vid" "$pid" \
+            "$(cat "$usbdev/speed" 2>/dev/null)" "$(cat "$usbdev/version" 2>/dev/null)"
+          ;;
+      esac
+    done
+  } >> "$D/host-usb-speed.txt"
+}
 log "== start $TAG $(date) img=$IMG timeout=${TIMEOUT}s =="
 log "require_usb_suppliers_bound=$EXPECT_USB_SUPPLIERS"
 log "isolation_acceptance_mode=$EXPECT_ACCEPTANCE"
@@ -76,6 +93,7 @@ echo "$un" | grep -q '4\.19' || fail="$fail uname-not-stock($un)"
 [ -n "$cap" ] && [ "$cap" -ge 40 ] || fail="$fail battery-low-or-unknown($cap)"
 if [ -n "$fail" ]; then log "ABORT preflight:$fail"; exit 93; fi
 log "preflight ok"
+host_usb_snapshot
 
 adb -s "$SER" reboot bootloader >/dev/null 2>&1
 fb=''
@@ -98,6 +116,7 @@ start=$(date +%s)
 capture_tried=0
 capture_ok=0
 diag_ok=0
+usb_captured=0
 recovery_captured=0
 final=none
 while :; do
@@ -107,6 +126,10 @@ while :; do
   fb=$(fastboot devices 2>/dev/null | awk -v s="$SER" '$1==s{print "fastboot"}')
   edl=$(lsusb 2>/dev/null | grep -iE '05c6:(9008|900e)' | head -1)
   ffs=$(lsusb 2>/dev/null | grep -i '22d9:2767' | head -1)
+  if [ "$usb_captured" -eq 0 ] && lsusb 2>/dev/null | grep -qiE '1d6b:0104|18d1:4ee7|22d9:2767'; then
+    usb_captured=1
+    host_usb_snapshot
+  fi
   mode=none
   if [ -n "$adbst" ]; then
     rec=$(adb -s "$SER" shell 'test -f /init.recovery.qcom.rc && echo yes || echo no' 2>/dev/null | tr -d '\r' | tail -1)
@@ -371,6 +394,7 @@ PY
 done
 
 echo "$final" > "$D/final-mode.txt"
+host_usb_snapshot
 log "final=$final capture_ok=$capture_ok diagnostic_chain_ok=$diag_ok"
 
 if [ "$final" = normal ]; then

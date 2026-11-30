@@ -5585,3 +5585,21 @@ Corrections from the Opus audit: usb5/usb6 are one physical USB-C port;
 ADB images cap max_speed=high-speed; R3 core votes are partly masked by
 keepalive BCM init votes; R2 changed more than the phandle.  See
 opus-project-plan-20261130/report.md and phase2-icc-r4-20261130/R4-TRACE-ZERO.md.
+
+
+## M7_0_RUNNER_HOST_SPEED_20261130
+
+Evidence hygiene for the corrected plan:
+- run-safe-ffs-test.sh now records lsusb -t plus 1d6b:0104/18d1:4ee7/22d9
+  sysfs speed/version at preflight, at the first gadget/reader enumeration
+  and at final.  This closes the missing host-side speed record.
+- reviewed_run_m5c_ss.py wraps the unchanged M5c image with a 450 s device
+  budget and 520 s outer timeout, so the 120 s ACM window plus the 150 s
+  reader no longer trips the old 300 s budget.
+- tools/stock_usb_speed.sh is a read-only stock control.  Baseline with the
+  current cable: stock 22d9:2769 on 5-1, speed=480, version=2.00, stock USB
+  config=adb.  This is the pre-USB3-cable reference; the same physical port
+  exposes usb6 at 10000M.
+
+Next P0: stock + USB3 cable should appear on Bus 006 at 5000M; then M5c SS
+with the same cable.  R4' trace build is in progress.
