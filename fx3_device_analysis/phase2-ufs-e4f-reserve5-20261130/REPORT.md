@@ -9,9 +9,9 @@
 |---|---|
 | 镜像 | `candidate/phase2-ufs-e4f.img` |
 | 镜像大小 | 53,633,024 bytes |
-| 本轮镜像 SHA256 | `2b0a0255061df1613b1ae667cd56b3c2375c17e0e749f48985b6f24561b9cba6` |
+| 本轮镜像 SHA256 | `8355c971e781c9d49642bc0fee45dd15db2f734795753d020312fe1bdfac39af` |
 | 上一版镜像 SHA256 | `27a2eb7ac140265ade26f62aaaed5df9f25b2dc0e5fc0f677810b80b2545bcf0` |
-| 静态 wrapper/logger ELF SHA256 | `a65d825b542df42f05c5b05f4036cef44227709829e2291675ded18e4d63de9f` |
+| 静态 wrapper/logger ELF SHA256 | `3c75f035e9f46e91d44a90095112b5d679de6f3b62520b05dd6928410dbb055d` |
 | C 源码 SHA256 | `见 SHA256SUMS` |
 | 重命名后的 `/init.stock` SHA256 | `8773fd85c7cabc2172622a4afb8b4a7bc99da604c7338abf75bd33ce54b51285` |
 | E4 kernel SHA256 | `5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4` |
@@ -50,8 +50,23 @@ ack 写到 fd 0，parent 关的也是 fd 0，真正的写端一直开着，paren
 
 `tools/audit_e4f.py` 新增
 `pid1_pipe_ack_fd_and_exec_safety` 检查；当前 22/22。E4f run1 测试的是
-旧镜像 `27a2...`，当前 `2b0a...` 尚未上机。Opus 5.5 的反汇编与
+旧镜像 `27a2...`，当前 `8355...` 尚未上机。Opus 5.5 的反汇编与
 host ABI 复现在 `../review-e4f-hang-opus-20261130/`。
+
+## H1 硬化与 QEMU virt 执行门
+
+在执行门审查中又修复了 4 个会把等待变成无界或把错误 fd 带进 exec 的缺陷：
+
+- `ensure_std_fds()` 现在返回错误，并用 `fstat` 校验 fd 0/1/2 都是 `/dev/null`（char 1:3）；open/dup3/fstat 任一失败都走 `STD_FDS_FAIL` + reboot/exit，不再静默继续。
+- ack pipe 改为 `pipe2(O_NONBLOCK | O_CLOEXEC)`，不再依赖可能失败的 `F_SETFL`。
+- ack 循环对 `EINTR`/`EAGAIN` 限 120 次；deadline 仍为 1 s，单调时钟失败时也有 1.2 s 量级上界；超时/EOF/错误都记录后继续 exec。
+- kmsg、sdf17 和诊断输出 fd 全部 `O_CLOEXEC`；exec 后不再泄漏 pipe/kmsg/块 fd。exec 失败统一走 `fatal_reboot()`。
+
+当前镜像 `8355c971e781c9d49642bc0fee45dd15db2f734795753d020312fe1bdfac39af`（53,633,024 B），wrapper `3c75f035e9f46e91d44a90095112b5d679de6f3b62520b05dd6928410dbb055d`（21,856 B），`/init.stock` 仍 `8773fd85...`；审计 22/22 并通过确定性重建。
+
+主机用真实 E4 内核（`5e97d120...`）在 `qemu-system-aarch64 -M virt` 中跑了 13 个场景：正常、fd 全开/全闭/部分关闭、kmsg 不可打开、exec 失败、null 不可打开、dup3 失败、ack delay/drop/EINTR/clock/fcntl。最终 wrapper 13/13 通过：正常 exec 0.008 s，ack 失败路径 ≤1.34 s，旧 ABI red control 超时挂起；详见 `../host-exec-gate-20261201/VM-GATE.md`。
+
+边界：QEMU `virt` 没有 UFS、没有 50 个模块、没有真实 stock init，也没有块写入；H2 写行为和手机端仍未验证，镜像仍未上机。
 
 ## 验收结果
 

@@ -12,6 +12,7 @@ _Static_assert(sizeof(int) == 4, "pipe2 writes two 32-bit ints");
 #define O_RDWR 2
 #define O_NONBLOCK 00004000
 #define O_NOFOLLOW 00400000
+#define O_CLOEXEC 02000000
 #define S_IFCHR 0020000
 #define S_IFBLK 0060000
 #define S_IFMT 00170000
@@ -335,15 +336,23 @@ static void report_time_error(long r)
 		emit_event("CLOCK_GETTIME", r, 0, time_error_count, RECF_ERROR);
 }
 
-static u64 now_ms(void)
+static long now_ms_checked(u64 *out)
 {
 	struct timespec ts;
 	long r = sc3(SYS_clock_gettime, CLOCK_MONOTONIC, (long)&ts, 0);
 	if (r < 0) {
 		report_time_error(r);
-		return 0;
+		return r;
 	}
-	return (u64)ts.sec * 1000ULL + (u64)ts.nsec / 1000000ULL;
+	*out = (u64)ts.sec * 1000ULL + (u64)ts.nsec / 1000000ULL;
+	return 0;
+}
+
+static u64 now_ms(void)
+{
+	u64 v = 0;
+	(void)now_ms_checked(&v);
+	return v;
 }
 
 static u64 now_ns(void)
@@ -975,7 +984,7 @@ static void try_open_sdf17(void)
 	if (!ensure_sdf17_node(maj, min))
 		return;
 	fd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/sdf17",
-		 O_RDWR | O_NONBLOCK | O_NOFOLLOW, 0);
+		 O_RDWR | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC, 0);
 	if (fd < 0) {
 		emit_event("RESV5_OPEN", fd, 0, dev, RECF_ERROR);
 		return;
@@ -1042,7 +1051,7 @@ static void logger_main(int kfd, int wfd)
 
 static void child_entry(int syncfd)
 {
-	long kfd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/kmsg", O_RDONLY | O_NONBLOCK, 0);
+	long kfd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/kmsg", O_RDONLY | O_NONBLOCK | O_CLOEXEC, 0);
 	char c = (kfd >= 0) ? 'R' : 'r';
 	if (syncfd >= 0) {
 		long wr = write_all(syncfd, &c, 1);
@@ -1057,19 +1066,41 @@ static void child_entry(int syncfd)
 		nsleep_ms(1000);
 }
 
-static void ensure_std_fds(void)
+static long check_std_fds(void)
+{
+	struct arm64_stat st;
+	int i;
+	for (i = 0; i < 3; i++) {
+		long r = sc3(SYS_fstat, i, (long)&st, 0);
+		if (r < 0)
+			return r;
+		if ((st.st_mode & S_IFMT) != S_IFCHR ||
+		    decode_dev_major(st.st_rdev) != 1 ||
+		    decode_dev_minor(st.st_rdev) != 3)
+			return -ENODEV;
+	}
+	return 0;
+}
+
+static long ensure_std_fds(void)
 {
 	long nfd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/null", O_RDWR, 0);
 	int i;
 	if (nfd < 0)
-		return;
+		return nfd;
 	for (i = 0; i < 3; i++) {
+		long r;
 		if (nfd == i)
 			continue;
-		(void)sc3(SYS_dup3, nfd, i, 0);
+		r = sc3(SYS_dup3, nfd, i, 0);
+		if (r < 0) {
+			(void)sc3(SYS_close, nfd, 0, 0);
+			return r;
+		}
 	}
 	if (nfd > 2)
 		(void)sc3(SYS_close, nfd, 0, 0);
+	return check_std_fds();
 }
 
 static long mknod_one(const char *path, long mode, unsigned int maj, unsigned int min)
@@ -1110,13 +1141,27 @@ static void parent_close(long wfd, long fd, const char *ev)
 		long outfd = wfd;
 		int reopened = 0;
 		if (fd == wfd) {
-			outfd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/kmsg", O_WRONLY | O_NONBLOCK, 0);
+			outfd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/kmsg", O_WRONLY | O_NONBLOCK | O_CLOEXEC, 0);
 			reopened = outfd >= 0;
 		}
 		parent_emit(outfd, ev, r, 0, (u64)fd);
 		if (reopened)
 			sys_close(outfd);
 	}
+}
+
+static void fatal_reboot(const char *ev, long err)
+{
+	long efd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/kmsg",
+		       O_WRONLY | O_NONBLOCK | O_CLOEXEC, 0);
+	parent_emit(efd, ev, err, 0, 0);
+	if (efd >= 0)
+		(void)sc3(SYS_close, efd, 0, 0);
+	(void)sc4(SYS_reboot, LINUX_REBOOT_MAGIC1, LINUX_REBOOT_MAGIC2,
+		  LINUX_REBOOT_CMD_RESTART, 0);
+	(void)sc3(SYS_exit, 1, 0, 0);
+	for (;;)
+		nsleep_ms(1000);
 }
 
 void _start(void)
@@ -1137,11 +1182,17 @@ void _start(void)
 	err_kmsg_node = mknod_one("/dev/kmsg", S_IFCHR | 0600, 1, 11);
 	err_console_node = mknod_one("/dev/console", S_IFCHR | 0600, 5, 1);
 	err_null_node = mknod_one("/dev/null", S_IFCHR | 0666, 1, 3);
-	ensure_std_fds();
+	{
+		long stdr = ensure_std_fds();
 
-	wfd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/kmsg", O_WRONLY | O_NONBLOCK, 0);
+		if (stdr < 0)
+			fatal_reboot("STD_FDS_FAIL", stdr);
+	}
+
+	wfd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/kmsg",
+		  O_WRONLY | O_NONBLOCK | O_CLOEXEC, 0);
 	kmsg_write_fd = wfd;
-	pr = sc4(SYS_pipe2, (long)syncpipe, 0, 0, 0);
+	pr = sc4(SYS_pipe2, (long)syncpipe, O_NONBLOCK | O_CLOEXEC, 0, 0);
 	if (pr < 0) {
 		syncpipe[0] = -1;
 		syncpipe[1] = -1;
@@ -1157,15 +1208,26 @@ void _start(void)
 		parent_close(wfd, (long)syncpipe[1], "LOGGER_PIPE_CLOSE");
 	if (pid > 0 && syncpipe[0] >= 0) {
 		char c = 0;
-		u64 ack_start = now_ms();
-		(void)sc3(SYS_fcntl, syncpipe[0], F_SETFL, O_NONBLOCK);
+		u64 ack_start = 0;
+		long clock_r = now_ms_checked(&ack_start);
+		int ack_retries = 0;
 		for (;;) {
 			rr = sc3(SYS_read, syncpipe[0], (long)&c, 1);
-			if (rr == -EINTR)
+			if (rr == -EINTR) {
+				if (++ack_retries > 120)
+					break;
 				continue;
+			}
 			if (rr >= 0)
 				break;
-			if (rr == -EAGAIN && now_ms() - ack_start < 1000) {
+			if (rr == -EAGAIN) {
+				u64 ack_now;
+				if (++ack_retries > 120)
+					break;
+				if (clock_r == 0 &&
+				    now_ms_checked(&ack_now) == 0 &&
+				    ack_now - ack_start >= 1000)
+					break;
 				nsleep_ms(10);
 				continue;
 			}
@@ -1208,14 +1270,6 @@ void _start(void)
 	exr = sc3(SYS_execve, (long)"/init.stock", (long)argv, (long)envp);
 
 	{
-		long efd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/kmsg", O_WRONLY | O_NONBLOCK, 0);
-		parent_emit(efd, "EXEC_FAIL", exr, 0, 0);
-		if (efd >= 0)
-			(void)sc3(SYS_close, efd, 0, 0);
-		(void)sc4(SYS_reboot, LINUX_REBOOT_MAGIC1, LINUX_REBOOT_MAGIC2,
-			  LINUX_REBOOT_CMD_RESTART, 0);
-		(void)sc3(SYS_exit, 1, 0, 0);
-		for (;;)
-			nsleep_ms(1000);
+		fatal_reboot("EXEC_FAIL", exr);
 	}
 }

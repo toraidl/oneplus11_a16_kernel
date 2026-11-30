@@ -6566,3 +6566,33 @@ pwrite extension.  The probe page is E4f ring block 510; combining it
 with the logger requires reserving that block and updating header
 count/writer/parser.  Persistence across a stock return and exclusive
 ownership remain unproven.
+
+
+## E4F_H1_HARDENING_VM_GATE_20261201
+
+Fixed the four H1 defects found by the host gate and rebuilt the E4f
+image: ensure_std_fds now returns errors and fstat-verifies fd 0-2 are
+/dev/null; the ack pipe uses pipe2(O_NONBLOCK|O_CLOEXEC); EINTR/EAGAIN
+retries are capped at 120 with a checked monotonic clock; kmsg/sdf17
+fds are O_CLOEXEC; exec failure uses fatal_reboot.  Final image
+8355c971e781c9d49642bc0fee45dd15db2f734795753d020312fe1bdfac39af
+(53,633,024 B), wrapper
+3c75f035e9f46e91d44a90095112b5d679de6f3b62520b05dd6928410dbb055d
+(21,856 B), /init.stock unchanged 8773fd85...; audit 22/22 and
+deterministic rebuild pass.
+
+Executed H0/H1 in a real AArch64 VM: the E4 kernel (5e97d120...) on
+qemu-system-aarch64 -M virt with the final wrapper as PID 1.  13/13
+scenarios pass: normal exec (pid=1, fd 0-2 /dev/null, no fd leaks,
+0.008 s), fd full/closed/partial, kmsg unopenable, exec failure,
+/dev/null unopenable, dup3 failure, ack delay/drop/EINTR/clock/fcntl.
+Failing ack paths exec within 1.34 s; the old long-syncpipe wrapper
+hangs (red control).  Gate fixture bugs fixed: seccomp notif buffer
+must be zeroed (EINVAL), dup3 mode was written as "dup3" but the
+injector expected "u", and the fake init counted its own tty fd as a
+leak.  Details: host-exec-gate-20261201/VM-GATE.md and vm/logs/.
+
+Boundary: QEMU virt has no UFS, no 50 modules, no real stock init and
+no block writes; H2 write behavior remains untested.  The phone is
+still hung with no USB and STOP is unchanged.  Next: preserve the run1
+scene after recovery, H2 fake-disk tests, then the E2c single-page U.
