@@ -1,0 +1,21 @@
+option	stock_4.19	kernel_5.15_merged	category	severity	evidence	why	minimal_repair	owner
+CONFIG_PHY_QCOM_UFS	=y	=m	ufs-packaging	P0-packaging	stock:5809:=y; merged:6769:=m	配置本身正确（=m，V4=m），但模块未进入当前 first-stage 模块集合。	把 phy-qcom-ufs/qmp-v4/qmp-v4-kona 纳入 first-stage ramdisk；见 init-fstab G3。	RAMDISK/UFS
+CONFIG_SCSI_UFS_QCOM	=y	=m	ufs-packaging	P0-packaging	stock:1849:=y; merged:2171:=m	配置本身正确（=m），但 first-stage ramdisk 必须包含 ufs_qcom.ko、phy-qcom-ufs*、ufshcd-crypto-qti。当前 initramfs/41 模块镜像不含 UFS 链；这不是 config 缺失，而是模块打包/ramdisk 缺口。	把 UFS host/PHY/crypto 模块按 modules.load 顺序纳入 first-stage ramdisk，并与 5.15 vermagic/signature 同批；见 init-fstab G3。	RAMDISK/UFS
+CONFIG_ANDROID_VENDOR_HOOKS	absent	=y	vendor-abi	P1	stock:absent:absent; merged:6806:=y	merged 启用 vendor hooks，stock 无；vendor 模块可能依赖 hook 符号。	与 vendor ABI 线交叉，确认需要的 hook 已导出。	vendor-abi
+CONFIG_ION	=y	absent	android-userspace	P1	stock:4910:=y; merged:absent:absent	merged 无 ION；stock 有 CONFIG_ION=y。Android 17 vendor 可能仍打开 /dev/ion。	确认 gralloc/codec2 是否已切 dma-buf heaps；若仍用 ION，补最小 ION 兼容层或改用户态。	GFX
+CONFIG_ZRAM	=y	absent	memory	P1	stock:1628:=y; merged:absent:absent	merged 无 ZRAM；stock y。	同 ZSMALLOC；确认 init/fstab swap 时机。	MEM
+CONFIG_ZSMALLOC	=y	n	memory	P1	stock:885:=y; merged:1009:n	merged 未启用 ZSMALLOC，ZRAM 符号不存在；stock 为 ZSMALLOC=y/ZRAM=y。	启用 ZSMALLOC+ZRAM（内置或首启前可加载），并评估 Oplus nandswap 降级。	MEM
+CONFIG_SCHED_TUNE	=y	absent	init-rc	P2	stock:199:=y; merged:absent:absent	merged 无 SCHED_TUNE；stock y，rc 多处写 /dev/stune。	按 rc 条件跳过或提供 uclamp 等价；不要静默失败。	INIT-RC
+CONFIG_SERIAL_MSM_GENI	=y	=m	debug-console	P2	stock:2657:=y; merged:2968:=m	merged 为 m 且无 MSM_GENI_CONSOLE；stock 内置+console。	需要首启串口日志时改内置 console；否则接受 kmsg。	KCFG
+CONFIG_UFSFEATURE	=y	absent	ufs-vendor	P2	stock:1853:=y; merged:absent:absent	stock vendor UFS feature 扩展；merged 无该符号。	确认 vendor userspace 是否依赖；不先强求。	UFS
+CONFIG_UFSTW	=y	absent	ufs-vendor	P2	stock:1855:=y; merged:absent:absent	stock UFS turbo-write；merged 无该符号。	确认性能/兼容需求；不先强求。	UFS
+CONFIG_ANDROID_BINDERFS	=y	=y	boot-critical	OK	stock:5831:=y; merged:6802:=y	binderfs，双方 y	保持/按模块链打包。	kernel-config
+CONFIG_ANDROID_BINDER_IPC	=y	=y	boot-critical	OK	stock:5829:=y; merged:6801:=y	binder 核心，双方 y	保持/按模块链打包。	kernel-config
+CONFIG_ASHMEM	=y	=y	android-userspace	OK	stock:4907:=y; merged:5597:=y	ashmem 兼容，双方 y	保持/按模块链打包。	android-userspace
+CONFIG_DM_VERITY	=y	=y	boot-critical	OK	stock:1904:=y; merged:2229:=y	dm-verity，双方 y	保持/按模块链打包。	kernel-config
+CONFIG_PSTORE_RAM	=y	=y	boot-critical	OK	stock:6086:=y; merged:7041:=y	ramoops，双方 y	保持/按模块链打包。	kernel-config
+CONFIG_QCOM_DMABUF_HEAPS	absent	=m	android-userspace	OK	stock:absent:absent; merged:5478:=m	merged m，system heap y；需确保模块进 first-stage/early userspace	保持/按模块链打包。	GFX
+CONFIG_SCSI_UFS_CRYPTO_QTI	=y	=m	ufs-packaging	OK	stock:1852:=y; merged:2175:=m	merged m；模块需进 UFS 链	保持/按模块链打包。	RAMDISK/UFS
+CONFIG_SECURITY_SELINUX	=y	=y	boot-critical	OK	stock:6180:=y; merged:7145:=y	SELinux，双方 y	保持/按模块链打包。	selinux
+CONFIG_USB_CONFIGFS_F_FS	=y	=y	usb-gadget	OK	stock:4473:=y; merged:5084:=y	FunctionFS ADB，双方 y	保持/按模块链打包。	usb-gadget
+CONFIG_USB_F_ACM	absent	=y	usb-gadget	OK	stock:absent:absent; merged:5054:=y	5.15 ACM function；stock 配置差异不是缺口	保持/按模块链打包。	usb-gadget

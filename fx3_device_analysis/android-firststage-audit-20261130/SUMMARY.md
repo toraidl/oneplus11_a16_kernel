@@ -1,0 +1,136 @@
+# Android first-stage static audit — cross-line summary
+
+Date: 2026-11-30  
+Inputs: `android-firststage-inputs-20261130/` (98 files hash-pinned)  
+Nature: static gap matrix; **not** a boot candidate and not a device validation.
+
+## Line status
+
+| line | model | output | status |
+|---|---|---|---|
+| vendor ABI | SWE-2.1 MAX | `vendor-abi/module-matrix.tsv`, `vendor-modules-extracted.json` | matrix complete; no prose report yet |
+| SELinux | Luna MAX | `selinux/report.md`, `selinux/gap-matrix.md` | complete |
+| init/fstab | DeepSeek V4.1 Flash | `init-fstab/report.md`, `init-fstab/gap-matrix.md` | complete |
+| kernel config | GLM-5.3 (2 attempts, no files) | `kernel-config/config-gap.tsv/json`, `report.md` | main-thread deterministic fallback |
+
+GLM-5.3 produced no files in two attempts; the config matrix below is therefore
+main-thread output, not a GLM deliverable. This is recorded rather than hidden.
+
+## P0 — UFS/first-stage
+
+### P0.1 Base DTB disables UFS; stock DTBO enables it
+
+The actual boot DTB `phase2-icc-r4p-20261130/candidate/dtb-v3e.dtb`
+(SHA256 `49a1b51a…`) has:
+
+```
+/soc/ufshc@1d84000      status = "disabled"
+/soc/ufsphy_mem@1d87000 status = "disabled"
+```
+
+The stock `images/dtbo.img` has one PEDM00 overlay (`oplus,dtsi_no=0x4e5d`);
+fragment@63/64 set:
+
+```
+fragment@63 (ufsphy_mem): compatible=qcom,ufs-phy-qmp-v4, status="ok",
+                          vdda-phy/vdda-pll supplies, always-on
+fragment@64 (ufshc_mem):  status="ok", vdd-hba/vcc/vccq/vccq2 supplies
+```
+
+The custom DTB retains all required labels:
+
+```
+ufshc_mem = /soc/ufshc@1d84000
+ufsphy_mem = /soc/ufsphy_mem@1d87000
+ufs_phy_gdsc = /soc/qcom,gdsc@177004
+```
+
+So the base DTB alone cannot start UFS, but the stock DTBO is designed to
+enable it. **UNKNOWN/P0:** whether the custom `fastboot boot`/kexec path
+applies the stock DTBO to this DTB. The next UFS image must either verify
+`/proc/device-tree/soc/ufshc@1d84000/status == "okay"` after boot, or merge
+the two overlay fragments explicitly. Do not simply conclude "hardware/UFS
+is broken" from the disabled base node.
+
+### P0.2 UFS module chain is not in the current first-stage image
+
+Merged kona config (`out/kona-thinlto/msm-kernel/.config`, SHA256
+`1be9c51b…`) correctly has:
+
+```
+CONFIG_SCSI_UFS_QCOM=m            (2171)
+CONFIG_PHY_QCOM_UFS=m             (6769)
+CONFIG_PHY_QCOM_UFS_V4=m          (6770)
+CONFIG_SCSI_UFS_CRYPTO_QTI=m      (2175)
+```
+
+`modules.list.msm.kona` expects `ufs_qcom.ko`, `phy-qcom-ufs*.ko`,
+`ufshcd-crypto-qti.ko`. The current 41-module USB image does not contain the
+UFS chain, and the target vendor_boot/first-stage ramdisk is not frozen.
+P0 is packaging/ramdisk, not Kconfig.
+
+### P0.3 First-stage ramdisk/ueventd/vbmeta still unknown
+
+`fstab.qcom` first-stage entries need `/dev/block/by-name/metadata`, super
+logical partitions, AVB keys and `vbmeta` descriptors. The frozen inputs do
+not include vendor_boot/ramdisk, ueventd rules or vbmeta images; these remain
+UNKNOWN and must be frozen before claiming first-stage is ready.
+
+## P1 — userspace/vendor gaps
+
+- **Vendor ABI:** all 41 stock vendor `.ko` are 4.19.157 with module_layout
+  `0xd17e7f2f`; target is 5.15.197 with `0x0222dd63`. All 41 are
+  `NOT_LOADABLE_VERMAGIC_MISMATCH`; 0 are required for first-stage. They are
+  P2/P3/P4 second-stage audio/WLAN/rmnet/diagnostics modules and must be
+  rebuilt against 5.15 if stock Android userspace is kept. UFS is built into
+  stock, so it is not in this vendor module set.
+- **ION:** stock `CONFIG_ION=y`; merged 5.15 has no ION, but
+  `CONFIG_QCOM_DMABUF_HEAPS=m` and `QCOM_DMABUF_HEAPS_SYSTEM=y`. Stock
+  `debug.c2.use_dmabufheaps=0` means at least codec2 used ION; verify
+  gralloc/codec2 before switching.
+- **zram/zsmalloc:** merged 5.15 has `# CONFIG_ZSMALLOC is not set` and no
+  ZRAM; stock has both. This is a userspace memory/swap gap, not first-stage.
+- **f2fs:** `/data` fstab uses `checkpoint=fs`, `fscompress`,
+  `reservedsize=128M`; 5.15 f2fs source has no such tokens. Confirm whether
+  stock fs_mgr filters them before changing the kernel.
+- **SELinux:** policy API 30.0 has Android 17 mapping; kernel 5.15 does not
+  change the CIL ABI. Specific static gaps: fstab `spunvm_file` vs vendor
+  `vendor_spunvm_file`; `vendor-qti-testscripts` domain/type absent from
+  frozen CIL. Full merged policy and first-stage init are not frozen.
+- **vendor hooks:** merged 5.15 enables `ANDROID_VENDOR_HOOKS`; stock does
+  not. Cross-check any needed hook symbols with the rebuilt vendor modules.
+
+## P2/P3
+
+- schedtune `/dev/stune` absent; rc writes will fail silently.
+- serial console driver is a module without console; early serial log lost.
+- vendor UFS feature/turbo-write symbols absent; confirm userspace need.
+- DT `android,fstab` vendor entry conflicts with `fstab.qcom`; my_aimodel
+  missing from fstab; A17 init support for `--early/--late` and `loop@`
+  remains unverified.
+
+## Corrected config baseline
+
+`configs/dist-kernel.config` is GKI-only and lacks UFS. **Do not use it as
+the boot baseline.** Use the merged kona config:
+
+`oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel/.config`
+SHA256 `1be9c51b559fc69d0110954ddebfc6e0996b2ea74f973a3754538c4d16212ec1`.
+
+## Recommended order
+
+1. **DT/DTBO verification**: ensure stock UFS overlay fragments apply to the
+   custom DTB, or merge them; verify live `ufshc`/`ufsphy` status = okay.
+2. **UFS packaging**: build/package `ufs_qcom.ko`, `phy-qcom-ufs*.ko`,
+   `ufshcd-crypto-qti.ko` in first-stage order; freeze vendor_boot/ueventd.
+3. **AVB/vbmeta**: verify descriptors and `/avb/*` keys; metadata/super
+   first-stage mount.
+4. **Userspace**: ION/dma-heaps, zram, f2fs params, vendor module rebuild.
+5. **SELinux/init**: fix spunvm context and `vendor-qti-testscripts` only
+   after the real merged policy/rc set is frozen; never disable SELinux.
+
+## Limits
+
+- No device boot, partition write or image flash was performed for this audit.
+- Static audit ≠ boot validation; all mount/AVB/policy-load behavior remains
+  HYPOTHESIS/UNKNOWN until a UFS-capable image is booted and logged.

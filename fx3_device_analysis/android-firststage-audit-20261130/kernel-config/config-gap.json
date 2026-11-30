@@ -1,0 +1,229 @@
+{
+  "schema": "fx3-android-config-gap/2",
+  "source_stock": "inputs/configs/stock-config.gz",
+  "source_5_15": "oneplus11_a16/kernel_platform/out/kona-thinlto/msm-kernel/.config",
+  "source_5_15_sha256": "1be9c51b559fc69d0110954ddebfc6e0996b2ea74f973a3754538c4d16212ec1",
+  "gki_only_dist_config": "inputs/configs/dist-kernel.config (not the boot baseline; UFS missing there)",
+  "rows": [
+    {
+      "option": "CONFIG_PHY_QCOM_UFS",
+      "stock": "=y",
+      "new": "=m",
+      "category": "ufs-packaging",
+      "severity": "P0-packaging",
+      "evidence": "stock:5809:=y; merged:6769:=m",
+      "why": "\u914d\u7f6e\u672c\u8eab\u6b63\u786e\uff08=m\uff0cV4=m\uff09\uff0c\u4f46\u6a21\u5757\u672a\u8fdb\u5165\u5f53\u524d first-stage \u6a21\u5757\u96c6\u5408\u3002",
+      "minimal_repair": "\u628a phy-qcom-ufs/qmp-v4/qmp-v4-kona \u7eb3\u5165 first-stage ramdisk\uff1b\u89c1 init-fstab G3\u3002",
+      "owner": "RAMDISK/UFS"
+    },
+    {
+      "option": "CONFIG_SCSI_UFS_QCOM",
+      "stock": "=y",
+      "new": "=m",
+      "category": "ufs-packaging",
+      "severity": "P0-packaging",
+      "evidence": "stock:1849:=y; merged:2171:=m",
+      "why": "\u914d\u7f6e\u672c\u8eab\u6b63\u786e\uff08=m\uff09\uff0c\u4f46 first-stage ramdisk \u5fc5\u987b\u5305\u542b ufs_qcom.ko\u3001phy-qcom-ufs*\u3001ufshcd-crypto-qti\u3002\u5f53\u524d initramfs/41 \u6a21\u5757\u955c\u50cf\u4e0d\u542b UFS \u94fe\uff1b\u8fd9\u4e0d\u662f config \u7f3a\u5931\uff0c\u800c\u662f\u6a21\u5757\u6253\u5305/ramdisk \u7f3a\u53e3\u3002",
+      "minimal_repair": "\u628a UFS host/PHY/crypto \u6a21\u5757\u6309 modules.load \u987a\u5e8f\u7eb3\u5165 first-stage ramdisk\uff0c\u5e76\u4e0e 5.15 vermagic/signature \u540c\u6279\uff1b\u89c1 init-fstab G3\u3002",
+      "owner": "RAMDISK/UFS"
+    },
+    {
+      "option": "CONFIG_ANDROID_VENDOR_HOOKS",
+      "stock": "absent",
+      "new": "=y",
+      "category": "vendor-abi",
+      "severity": "P1",
+      "evidence": "stock:absent:absent; merged:6806:=y",
+      "why": "merged \u542f\u7528 vendor hooks\uff0cstock \u65e0\uff1bvendor \u6a21\u5757\u53ef\u80fd\u4f9d\u8d56 hook \u7b26\u53f7\u3002",
+      "minimal_repair": "\u4e0e vendor ABI \u7ebf\u4ea4\u53c9\uff0c\u786e\u8ba4\u9700\u8981\u7684 hook \u5df2\u5bfc\u51fa\u3002",
+      "owner": "vendor-abi"
+    },
+    {
+      "option": "CONFIG_ION",
+      "stock": "=y",
+      "new": "absent",
+      "category": "android-userspace",
+      "severity": "P1",
+      "evidence": "stock:4910:=y; merged:absent:absent",
+      "why": "merged \u65e0 ION\uff1bstock \u6709 CONFIG_ION=y\u3002Android 17 vendor \u53ef\u80fd\u4ecd\u6253\u5f00 /dev/ion\u3002",
+      "minimal_repair": "\u786e\u8ba4 gralloc/codec2 \u662f\u5426\u5df2\u5207 dma-buf heaps\uff1b\u82e5\u4ecd\u7528 ION\uff0c\u8865\u6700\u5c0f ION \u517c\u5bb9\u5c42\u6216\u6539\u7528\u6237\u6001\u3002",
+      "owner": "GFX"
+    },
+    {
+      "option": "CONFIG_ZRAM",
+      "stock": "=y",
+      "new": "absent",
+      "category": "memory",
+      "severity": "P1",
+      "evidence": "stock:1628:=y; merged:absent:absent",
+      "why": "merged \u65e0 ZRAM\uff1bstock y\u3002",
+      "minimal_repair": "\u540c ZSMALLOC\uff1b\u786e\u8ba4 init/fstab swap \u65f6\u673a\u3002",
+      "owner": "MEM"
+    },
+    {
+      "option": "CONFIG_ZSMALLOC",
+      "stock": "=y",
+      "new": "n",
+      "category": "memory",
+      "severity": "P1",
+      "evidence": "stock:885:=y; merged:1009:n",
+      "why": "merged \u672a\u542f\u7528 ZSMALLOC\uff0cZRAM \u7b26\u53f7\u4e0d\u5b58\u5728\uff1bstock \u4e3a ZSMALLOC=y/ZRAM=y\u3002",
+      "minimal_repair": "\u542f\u7528 ZSMALLOC+ZRAM\uff08\u5185\u7f6e\u6216\u9996\u542f\u524d\u53ef\u52a0\u8f7d\uff09\uff0c\u5e76\u8bc4\u4f30 Oplus nandswap \u964d\u7ea7\u3002",
+      "owner": "MEM"
+    },
+    {
+      "option": "CONFIG_SCHED_TUNE",
+      "stock": "=y",
+      "new": "absent",
+      "category": "init-rc",
+      "severity": "P2",
+      "evidence": "stock:199:=y; merged:absent:absent",
+      "why": "merged \u65e0 SCHED_TUNE\uff1bstock y\uff0crc \u591a\u5904\u5199 /dev/stune\u3002",
+      "minimal_repair": "\u6309 rc \u6761\u4ef6\u8df3\u8fc7\u6216\u63d0\u4f9b uclamp \u7b49\u4ef7\uff1b\u4e0d\u8981\u9759\u9ed8\u5931\u8d25\u3002",
+      "owner": "INIT-RC"
+    },
+    {
+      "option": "CONFIG_SERIAL_MSM_GENI",
+      "stock": "=y",
+      "new": "=m",
+      "category": "debug-console",
+      "severity": "P2",
+      "evidence": "stock:2657:=y; merged:2968:=m",
+      "why": "merged \u4e3a m \u4e14\u65e0 MSM_GENI_CONSOLE\uff1bstock \u5185\u7f6e+console\u3002",
+      "minimal_repair": "\u9700\u8981\u9996\u542f\u4e32\u53e3\u65e5\u5fd7\u65f6\u6539\u5185\u7f6e console\uff1b\u5426\u5219\u63a5\u53d7 kmsg\u3002",
+      "owner": "KCFG"
+    },
+    {
+      "option": "CONFIG_UFSFEATURE",
+      "stock": "=y",
+      "new": "absent",
+      "category": "ufs-vendor",
+      "severity": "P2",
+      "evidence": "stock:1853:=y; merged:absent:absent",
+      "why": "stock vendor UFS feature \u6269\u5c55\uff1bmerged \u65e0\u8be5\u7b26\u53f7\u3002",
+      "minimal_repair": "\u786e\u8ba4 vendor userspace \u662f\u5426\u4f9d\u8d56\uff1b\u4e0d\u5148\u5f3a\u6c42\u3002",
+      "owner": "UFS"
+    },
+    {
+      "option": "CONFIG_UFSTW",
+      "stock": "=y",
+      "new": "absent",
+      "category": "ufs-vendor",
+      "severity": "P2",
+      "evidence": "stock:1855:=y; merged:absent:absent",
+      "why": "stock UFS turbo-write\uff1bmerged \u65e0\u8be5\u7b26\u53f7\u3002",
+      "minimal_repair": "\u786e\u8ba4\u6027\u80fd/\u517c\u5bb9\u9700\u6c42\uff1b\u4e0d\u5148\u5f3a\u6c42\u3002",
+      "owner": "UFS"
+    },
+    {
+      "option": "CONFIG_ANDROID_BINDERFS",
+      "stock": "=y",
+      "new": "=y",
+      "category": "boot-critical",
+      "severity": "OK",
+      "evidence": "stock:5831:=y; merged:6802:=y",
+      "why": "binderfs\uff0c\u53cc\u65b9 y",
+      "minimal_repair": "\u4fdd\u6301/\u6309\u6a21\u5757\u94fe\u6253\u5305\u3002",
+      "owner": "kernel-config"
+    },
+    {
+      "option": "CONFIG_ANDROID_BINDER_IPC",
+      "stock": "=y",
+      "new": "=y",
+      "category": "boot-critical",
+      "severity": "OK",
+      "evidence": "stock:5829:=y; merged:6801:=y",
+      "why": "binder \u6838\u5fc3\uff0c\u53cc\u65b9 y",
+      "minimal_repair": "\u4fdd\u6301/\u6309\u6a21\u5757\u94fe\u6253\u5305\u3002",
+      "owner": "kernel-config"
+    },
+    {
+      "option": "CONFIG_ASHMEM",
+      "stock": "=y",
+      "new": "=y",
+      "category": "android-userspace",
+      "severity": "OK",
+      "evidence": "stock:4907:=y; merged:5597:=y",
+      "why": "ashmem \u517c\u5bb9\uff0c\u53cc\u65b9 y",
+      "minimal_repair": "\u4fdd\u6301/\u6309\u6a21\u5757\u94fe\u6253\u5305\u3002",
+      "owner": "android-userspace"
+    },
+    {
+      "option": "CONFIG_DM_VERITY",
+      "stock": "=y",
+      "new": "=y",
+      "category": "boot-critical",
+      "severity": "OK",
+      "evidence": "stock:1904:=y; merged:2229:=y",
+      "why": "dm-verity\uff0c\u53cc\u65b9 y",
+      "minimal_repair": "\u4fdd\u6301/\u6309\u6a21\u5757\u94fe\u6253\u5305\u3002",
+      "owner": "kernel-config"
+    },
+    {
+      "option": "CONFIG_PSTORE_RAM",
+      "stock": "=y",
+      "new": "=y",
+      "category": "boot-critical",
+      "severity": "OK",
+      "evidence": "stock:6086:=y; merged:7041:=y",
+      "why": "ramoops\uff0c\u53cc\u65b9 y",
+      "minimal_repair": "\u4fdd\u6301/\u6309\u6a21\u5757\u94fe\u6253\u5305\u3002",
+      "owner": "kernel-config"
+    },
+    {
+      "option": "CONFIG_QCOM_DMABUF_HEAPS",
+      "stock": "absent",
+      "new": "=m",
+      "category": "android-userspace",
+      "severity": "OK",
+      "evidence": "stock:absent:absent; merged:5478:=m",
+      "why": "merged m\uff0csystem heap y\uff1b\u9700\u786e\u4fdd\u6a21\u5757\u8fdb first-stage/early userspace",
+      "minimal_repair": "\u4fdd\u6301/\u6309\u6a21\u5757\u94fe\u6253\u5305\u3002",
+      "owner": "GFX"
+    },
+    {
+      "option": "CONFIG_SCSI_UFS_CRYPTO_QTI",
+      "stock": "=y",
+      "new": "=m",
+      "category": "ufs-packaging",
+      "severity": "OK",
+      "evidence": "stock:1852:=y; merged:2175:=m",
+      "why": "merged m\uff1b\u6a21\u5757\u9700\u8fdb UFS \u94fe",
+      "minimal_repair": "\u4fdd\u6301/\u6309\u6a21\u5757\u94fe\u6253\u5305\u3002",
+      "owner": "RAMDISK/UFS"
+    },
+    {
+      "option": "CONFIG_SECURITY_SELINUX",
+      "stock": "=y",
+      "new": "=y",
+      "category": "boot-critical",
+      "severity": "OK",
+      "evidence": "stock:6180:=y; merged:7145:=y",
+      "why": "SELinux\uff0c\u53cc\u65b9 y",
+      "minimal_repair": "\u4fdd\u6301/\u6309\u6a21\u5757\u94fe\u6253\u5305\u3002",
+      "owner": "selinux"
+    },
+    {
+      "option": "CONFIG_USB_CONFIGFS_F_FS",
+      "stock": "=y",
+      "new": "=y",
+      "category": "usb-gadget",
+      "severity": "OK",
+      "evidence": "stock:4473:=y; merged:5084:=y",
+      "why": "FunctionFS ADB\uff0c\u53cc\u65b9 y",
+      "minimal_repair": "\u4fdd\u6301/\u6309\u6a21\u5757\u94fe\u6253\u5305\u3002",
+      "owner": "usb-gadget"
+    },
+    {
+      "option": "CONFIG_USB_F_ACM",
+      "stock": "absent",
+      "new": "=y",
+      "category": "usb-gadget",
+      "severity": "OK",
+      "evidence": "stock:absent:absent; merged:5054:=y",
+      "why": "5.15 ACM function\uff1bstock \u914d\u7f6e\u5dee\u5f02\u4e0d\u662f\u7f3a\u53e3",
+      "minimal_repair": "\u4fdd\u6301/\u6309\u6a21\u5757\u94fe\u6253\u5305\u3002",
+      "owner": "usb-gadget"
+    }
+  ]
+}
