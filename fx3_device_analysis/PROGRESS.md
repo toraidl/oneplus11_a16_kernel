@@ -6203,3 +6203,25 @@ pstore cannot prove E4 did not panic.  Next options are the existing
 reader-only xamoops/fx3roops harvest at 0xB0000000, or an E4c DTB that
 moves 5.15 ramoops to a non-overlapping region before another E4 boot.
 No additional device boot has been started.
+
+
+## E4D_FX3KMSG_PANIC_DUMP_BUILD_20261130
+
+Built phase2-ufs-e4d-fx3kmsg-20261130/candidate/phase2-ufs-e4d.img
+SHA256 b757737e1e2d4e5ad17ea05934a3aff17c84bf8cf6485a2b0eaef67c65cc185d,
+size 53,665,792 B.  It is E4 plus a controlled-ABI fx3kmsg module:
+the stock init/fstab/AVB keys, kernel, DTB, cmdline and the 50 E4
+modules are unchanged; module count is 51.
+
+modules.load is fx3kmsg.ko first, qcom-scm.ko second (qcom-scm cmdline
+parameters still apply on its first load), then the existing 50-module
+order.  fx3kmsg was rebuilt against the controlled 5.15 tree:
+module_layout 0x0222dd63, no __asan imports, 14/14 imports match the
+controlled Module.symvers.  At insmod it dumps kmsg to 0xB00C0000
+(ramoops pmsg zone, 2 MiB) and registers a panic notifier, so a stock
+init panic should leave a dump that the existing reader-only 4 MiB
+0xB0000000 capture can harvest.
+
+Static build checks 12/12; no device operation.  The E4d boot and the
+reader-only harvest still need separate execution approval and an
+independent review.
