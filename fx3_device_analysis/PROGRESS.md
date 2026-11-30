@@ -5874,3 +5874,20 @@ ramdisk is already in boot-unpack/ramdisk (9a1c9875...) with Android init,
 /fstab.qcom, /oplus.fstab and /avb keys, while the current custom cpio has
 none of them.  Next: E2 LP/ext4 magic on sda10/sda7, E3 AVB0 on
 sde16/17/18, then E4 stock-ramdisk + UFS-clockfix mount test.
+
+
+## UFS_SMMU_CLOCKFIX_REVIEW_20261130
+
+Luna MAX reviewed the UFS clockfix and UFS/ADB/SMMU stress plan.  The
+clock-ID correction collection is CONFIRMED causal for UFS enumeration,
+but the single 0xb3 A/B is still a hypothesis because nine host clocks and
+one PHY clock changed together.  Legacy qcom,msm-bus/PM-QoS fields remain
+and the UFS node lacks the 5.15 qcom,ufs-bus-bw/interconnects schema; bus
+vote -22 is real but nonfatal for enumeration.
+
+Important SMMU boundary: the custom UFS DT has no iommus, and the UFS
+clockfix capture contains only DWC3's "Adding to iommu group 0" - no UFS
+IOMMU group.  So current UFS is not a Linux IOMMU consumer and must not be
+attributed to a pinned CB.  Order: read-only metadata/super/AVB first, then
+bus/QoS single-variable fix, then UFS+ADB+ACM stress with handoff/readonly
+(and explicitly record UFS has no fwspec/group if it stays absent).
