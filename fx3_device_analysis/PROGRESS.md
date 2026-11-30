@@ -6498,3 +6498,13 @@ blocker: the stock fstab can write metadata (check,formattable), which
 exceeds the current no-metadata write boundary; E4g/E4f-r2 must not run
 the stock first stage without a verified block-layer write guard or an
 explicit user-approved change of that boundary.
+
+
+## E4F_FORM_CORRECTION_20261201
+
+Corrected the E4f runtime forms flagged by Astra: evidence.json now records
+22/22 checks (with pid1_pipe_ack_fd_and_exec_safety), the actual CPIO/gzip/
+wrapper/source hashes and sizes, the PID1-fix change entry, and a bootcount
+note for the run1 recovery; RUNBOOK's parser path now includes the
+-20261130 suffix.  SHA256SUMS was regenerated and verifies.  Image hash is
+unchanged at 2b0a0255...; no device action and no boot.

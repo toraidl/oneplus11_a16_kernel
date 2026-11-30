@@ -94,7 +94,7 @@ post image 必须恰为 67,108,864 bytes。保留原始 image/sidecar，不要�
 dd if="$POST" of="$RUN/oplusreserve5-tail-62_64.bin" \
   bs=4096 skip=15872 count=512 status=none
 test "$(stat -c %s "$RUN/oplusreserve5-tail-62_64.bin")" = 2097152
-python3 /home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5/tools/parse_reserve5_log.py \
+python3 /home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/tools/parse_reserve5_log.py \
   "$RUN/oplusreserve5-tail-62_64.bin" -o "$RUN/e4f-tail-parse" \
   | tee "$RUN/e4f-tail-parse.stdout.json"
 ```

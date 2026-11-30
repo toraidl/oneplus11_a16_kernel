@@ -13,28 +13,28 @@
     },
     "runbook": {
       "path": "RUNBOOK.md",
-      "sha256": "9053d4ce85cade796f4952c58ba6e1903c888f69b087db3cfe734e4c61a6c87c",
-      "size_bytes": 7754
+      "sha256": "94d93410f59e3ef5ca29e5275d9dd3457ff76b5cb2c8c1c3dcdf3e56491652f8",
+      "size_bytes": 7763
     },
     "stock_initramfs_gzip": {
       "path": "candidate/initramfs-stock-e4f.cpio.gz",
-      "sha256": "fab93fad32246c0d8b44e7174a45b6cb5554d7c72e4f68aa4e74cb5a28aa99b1",
-      "size_bytes": 11169493
+      "sha256": "07daef3c2bff6ddfbc65e583cda57ac90b3bf9522c1c3dec69ddf74db2f6b650",
+      "size_bytes": 11169805
     },
     "stock_initramfs_newc": {
       "path": "candidate/initramfs-stock-e4f.cpio",
-      "sha256": "f42fc841cc0b8984f1a06ed50c73786b1ffac5fb3b16fd2e4af7aedf3b5cd1e8",
-      "size_bytes": 38693372
+      "sha256": "2d12e16389a54f3f1eb29af8fc18d4a9287c3776f5dfd3308ddff58891a7b894",
+      "size_bytes": 38694076
     },
     "wrapper_logger_elf": {
       "path": "candidate/init",
       "sha256": "a65d825b542df42f05c5b05f4036cef44227709829e2291675ded18e4d63de9f",
-      "size_bytes": 20576
+      "size_bytes": 21280
     },
     "wrapper_logger_source": {
       "path": "source/init_e4f.c",
-      "sha256": "5521554f1dff1922c44544c44d0fd59cdccc78fe1bc2cba4c9bb319daa1d671d",
-      "size_bytes": 28792
+      "sha256": "c270ea28d5ad8affab26ffc8654ce2baf54ebab72d36502c121af85369fed74b",
+      "size_bytes": 29849
     }
   },
   "boot_header": {
@@ -49,7 +49,8 @@
     "Count RAM loss only for evicted records not copied to pending/committed block; record disk-ring wrap overrun.",
     "Use write_all and require logger-child kmsg-open pipe ack before LOGGER_ARMED; emit unconfirmed/fork-fail markers otherwise.",
     "Validate parser head/blocks_written/total_seq consistency and surface loss/seq-gap counts in CLI and JSON.",
-    "Add the narrowed postimage RUNBOOK and acceptance matrix."
+    "Add the narrowed postimage RUNBOOK and acceptance matrix.",
+    "Fix PID1 pipe deadlock with int syncpipe[2] + static assert, fd 0-2 bound to /dev/null, nonblocking 1 s ack with LOGGER_SYNC_TIMEOUT, and EXEC_FAIL followed by explicit reboot/exit."
   ],
   "checks": {
     "all_modules_unchanged": true,
@@ -59,9 +60,10 @@
     "fstab_and_avb_unchanged": true,
     "module_count": 50,
     "parser_self_test": true,
-    "passed": 21,
+    "passed": 22,
+    "pid1_pipe_ack_fd_and_exec_safety": true,
     "stock_init_unchanged": true,
-    "total": 21
+    "total": 22
   },
   "date": "2026-11-30",
   "device_accessed": false,
@@ -95,6 +97,7 @@
     }
   },
   "postimage_acceptance": {
+    "bootcount_note": "The E4f run1 hang may have added a bootloader count; derive the actual post slot/bootcount from the image instead of forcing 1651.",
     "expected_post_bootcount": 1651,
     "expected_pre_bootcount": 1650,
     "expected_slot": 3,
@@ -122,9 +125,10 @@
     "Before sdf17/UFS is available there is no persistent reserve5 channel.",
     "The userspace logger is not panic, watchdog, hard-reset, or bus-hang safe.",
     "Ownership of the reserve5 62-64 MiB tail has not been fully established.",
-    "A reserve5 preimage exists, but no corresponding postimage comparison or device runtime evidence was collected."
+    "A reserve5 preimage exists, but no corresponding postimage comparison or device runtime evidence was collected.",
+    "E4f run1 booted 27a2eb7a..., not the current 2b0a0255...; the fixed wrapper and reserve5 logger remain unproven on device."
   ],
   "scope_directory": "/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130",
-  "status": "offline rebuild and review fixes complete; image not executed",
+  "status": "offline rebuild and PID1 fix complete; image not executed; run1 tested previous image 27a2eb7a...",
   "toolchain": "Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)"
 }
