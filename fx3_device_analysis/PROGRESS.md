@@ -5309,3 +5309,14 @@ Open issues: dwc3-msm still logs "dwc3 msm iommu domain not available";
 arm-smmu logs "disabling translation" at 41.7s near kexec handoff; DWC3/USB
 still has no ICC votes ("No interconnects found"); ACM data plane is not yet
 tested.
+
+
+## S1_S2_SKIPINIT_AND_ENUMERATION_20261130
+
+CONFIRMED: 5.15 arm_smmu now honors qcom,skip-init. The 4.19 driver skips only the S2CR/SME/context-bank reset and keeps sGFSR/TLBI/sCR0; the 5.15 driver lacked the option and wrote those registers, which triggered PS_HOLD. A raw read of apps-SMMU ID0/ID1/ID2 at 0x15000000 returned 00240406/0/0, so the hardware was reachable; the fault was the reset write path.
+
+S1: early arm_smmu + skip-init. The first probe deferred at TBU registration (-517), then succeeded after GCC/GDSC was ready: cfg_id0_after, 87 stream groups, 74 context banks, sacr/reset/smr_mask/interrupt selftest, probe_success_exit ret=0.
+
+S2: ssusb iommus restored (DT only adds iommus=<0x47 0 0>), real configfs+UDC pullup, 39 modules. Capture: msm-dwc3 Adding to iommu group 0; write_UDC rc=13; verify_UDC rc=0; GADGET result=BOUND; no reset. Host usb-watch saw 1d6b:0104 Linux Foundation Multifunction Composite Gadget. M4 is reached. The dwc3-msm glue still logs "iommu domain not available" and "No interconnects found", but the DWC3 core attached to group 0 and enumerated.
+
+Evidence: s1-skipinit-20261130/report.md + skip-init.patch, s2-iommus-20261130/report.md, and the s1-early3/s2-iommus device logs. Next: ACM data path then minimal FunctionFS ADB; ICC votes for DWC3/SS later.
