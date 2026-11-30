@@ -5290,3 +5290,22 @@ Runtime findings from the D3-NP safe baseline:
 
 The audits in pmicwd-audit-20261130 and icc-rootcause-audit-20261130
 are committed as text; the SMMU retry is running separately.
+
+
+## S2_SMMU_IOMMU_PULLUP_M4_20261130
+
+S1 established the working SMMU combination: arm_smmu loaded before GCC/ICC
+so it defers at TBU and retries, plus a faithful 4.19 port of qcom,skip-init
+(skip S2CR/context-bank reset only, keep sGFSR/TLBI/sCR0).  The probe reaches
+SMMU-PROBE-BREADCRUMB step=probe_success_exit ret=0 with SMMUv2, 87 stream
+groups and 74 context banks.
+
+S2 re-added ssusb@a600000/iommus (<0x47 0 0>) and the real UDC pullup.  The
+S2 image 3aacacb2 boots, the DWC3 joins IOMMU group 0, write_UDC returns 13,
+verify_UDC returns 0, GADGET result=BOUND, the host sees 1d6b:0104 for 24
+seconds, and the FFS reader captures successfully.  No PS_HOLD.  This is M4.
+
+Open issues: dwc3-msm still logs "dwc3 msm iommu domain not available";
+arm-smmu logs "disabling translation" at 41.7s near kexec handoff; DWC3/USB
+still has no ICC votes ("No interconnects found"); ACM data plane is not yet
+tested.

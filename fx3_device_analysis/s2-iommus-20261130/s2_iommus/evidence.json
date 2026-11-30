@@ -1,0 +1,108 @@
+{
+  "artifacts": {
+    "boot_image": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/s2_iommus/s2-iommus.img",
+      "sha256": "3aacacb2c6323a596da96300d505ba1e3ad4520a82ed44ca138782eade901a6d",
+      "size": 77488128
+    },
+    "dtb": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/s2_iommus/dtb-v3e.dtb",
+      "sha256": "33e261e6895cb986a9edaceb751f7eb707c3bfde2d73e063bf57a4e547c1132d"
+    },
+    "init_binary": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/s2_iommus/init_kexecfull",
+      "sha256": "a2f8013cf30065c8b7ee4fd9d69f89dbaf0373a770a6da2ed60873ae6a6a4969"
+    },
+    "init_source": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/s2_iommus/init_kexecfull.c",
+      "sha256": "493af7fc6c8987cd2784b32f0f0d498946868bc40b2c2bc31e7a8654526c2281"
+    },
+    "initramfs_cpio": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/s2_iommus/initramfs-kcap.cpio",
+      "sha256": "902ca905dbb08f341ded4c15545f25d3615ac4fc67fcc76a46547919a28de207"
+    },
+    "initramfs_cpio_gz": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/s2_iommus/initramfs-kcap.cpio.gz",
+      "sha256": "db66361549246c5ce4d79990e0fffef74b671397a1aa0c4e2f19167bef1ca7ca"
+    },
+    "kernel": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/s2_iommus/kernel.Image",
+      "sha256": "5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4"
+    }
+  },
+  "boot_authorized": false,
+  "checks": {
+    "all_pass": true,
+    "failed": 0,
+    "failures": [],
+    "total": 48
+  },
+  "derived_from": "msm-dwc3-consumer-stage-d1-20261129/s1_early (S1)",
+  "device_operations_performed": false,
+  "dtb_facts": {
+    "diff_vs_s1": {
+      "added": [
+        [
+          "/soc/ssusb@a600000",
+          "iommus"
+        ]
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "ssusb": {
+      "dwc3_child_present": true,
+      "dwc3_dr_mode": "otg",
+      "iommus_args_match_cells": true,
+      "iommus_cells": [
+        71,
+        0,
+        0
+      ],
+      "iommus_hex": "000000470000000000000000",
+      "iommus_phandle": "0x47",
+      "iommus_present": true,
+      "node_present": true,
+      "phandle_target_path": "/soc/apps-smmu@15000000",
+      "target_compatible": "qcom,qsmmu-v500",
+      "target_iommu_cells": 2,
+      "target_skip_init": true
+    }
+  },
+  "evidence_files": {
+    "build_provenance": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/s2_iommus/build-provenance.json",
+    "module_abi_audit": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/s2_iommus/evidence/module-abi-audit.json",
+    "static_checks": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/s2_iommus/evidence/static-checks.json"
+  },
+  "host_only": true,
+  "module_abi": {
+    "all_import_crcs_match": true,
+    "kernel_imports_checked": 1973,
+    "kernel_symvers_sha256": "b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f",
+    "module_count": 39,
+    "module_layout_crc": "0x0222dd63",
+    "module_layout_present_in": 39,
+    "peer_imports_checked": 94,
+    "peer_symvers_sha256": "925ddca2c4bde9d8c9b1e902e74e3119194cc33036a1dfe2164204394b1512ae",
+    "total_imports": 2067
+  },
+  "module_abi_mismatches": [],
+  "module_abi_untracked": [],
+  "module_delta_vs_s1": {
+    "added": [],
+    "count_s1": 40,
+    "count_s2": 39,
+    "removed": [
+      "dwc3-no-pullup.ko"
+    ]
+  },
+  "not_proven": [
+    "runtime SMMU attach for the ssusb stream when the DT carries iommus",
+    "real UDC pullup visibility on the host side",
+    "DMA translation correctness under the early skip-init apps-SMMU",
+    "any boot or runtime behaviour (no device operation was performed)"
+  ],
+  "objective": "ssusb iommus restored + real UDC pullup, early skip-init arm_smmu",
+  "package": "msm-dwc3-s2-iommus",
+  "stage": "S2"
+}

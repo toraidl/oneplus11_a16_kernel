@@ -1,0 +1,55 @@
+{
+  "added_properties": [
+    [
+      "/soc/ssusb@a600000",
+      "iommus"
+    ]
+  ],
+  "affected": {
+    "apps_smmu": "none except the new consumer reference (skip-init still set)",
+    "gdsc": "none (USB3_GDSC-supply unchanged)",
+    "iommu_cma_provider": "none (iommu-dma-addr-pool / iommu-dma unchanged)",
+    "scm": "none (qcom_scm node byte-identical)",
+    "ssphy": "none (ssphy@88e8000 subtree unchanged)"
+  },
+  "changed_property_values": [],
+  "removed_properties": [],
+  "s1": {
+    "path": "../msm-dwc3-consumer-stage-d1-20261129/d2/dtb-v3e.dtb",
+    "sha256": "44056c1710b3bcc8bf905ef60fd63dab35306d080f7e4ea4dd8f47de950ea7ec"
+  },
+  "s2": {
+    "path": "../msm-dwc3-consumer-stage-d1-20261129/d1e/dtb-v3e.dtb",
+    "sha256": "33e261e6895cb986a9edaceb751f7eb707c3bfde2d73e063bf57a4e547c1132d"
+  },
+  "ssusb_iommus": {
+    "args": [
+      "stream-id=0x0",
+      "sid=0x0"
+    ],
+    "cells_be32": [
+      71,
+      0,
+      0
+    ],
+    "phandle": "0x47",
+    "raw_hex": "000000470000000000000000",
+    "target": "/soc/apps-smmu@15000000",
+    "target_iommu_cells": 2
+  },
+  "structural_equality": {
+    "node_count_equal": true,
+    "node_set_equal": true,
+    "nodes_s1": 3543,
+    "nodes_s2": 3543,
+    "properties_s1": 17168,
+    "properties_s2": 17169
+  },
+  "unchanged_nodes_checked": [
+    "/firmware/qcom_scm",
+    "/soc/ssphy@88e8000",
+    "/soc/apps-smmu@15000000",
+    "/soc/ssusb@a600000/dwc3@a600000",
+    "/soc/qcom,spmi@c440000"
+  ]
+}
