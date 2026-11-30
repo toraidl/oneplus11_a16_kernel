@@ -106,7 +106,7 @@ run_gate_rc=77
 > exec（PID 1、fd 0–2 `/dev/null`、无泄漏），旧 ABI 超时挂起；13/13 场景通过。
 > 详见 [VM-GATE.md](VM-GATE.md)。H2 块写行为仍未覆盖，设备启动仍未放行。
 
-## 当前源代码必须修复的 H1 点（只读发现；已在最终 8355 镜像修复）
+## 当前源代码必须修复的 H1 点（只读发现；已在最终 c9598b3c 镜像修复）
 
 - **[已证实] 忽略 `F_SETFL` 返回值**：[init_e4f.c:1160-1169](/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/source/init_e4f.c:1160)。若设为 `O_NONBLOCK` 失败且 child 未及时写/关 pipe，随后的 `read` 仍可能阻塞，1 秒循环本身不能限制它。
 - **[已证实] EINTR 路径绕过 ack deadline**：[init_e4f.c:1163-1170](/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/source/init_e4f.c:1163)。每次 `-EINTR` 都直接 `continue`，不检查时限；重复 EINTR 可无限阻塞于循环。

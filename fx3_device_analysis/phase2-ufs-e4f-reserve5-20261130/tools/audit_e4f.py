@@ -103,6 +103,13 @@ def main():
                          "std_fds_null": "ensure_std_fds" in csrc,
                          "bounded_ack": "LOGGER_SYNC_TIMEOUT" in csrc,
                          "exec_failure_reboot": "SYS_reboot" in csrc}))
+    abi_ok = ("#define O_NOFOLLOW 0100000" in csrc and
+              "#define O_NOFOLLOW 00400000" not in csrc and
+              "O_NOFOLLOW == 0100000" in csrc)
+    checks.append(check("arm64_open_flag_abi", abi_ok,
+                        {"arm64_nofollow": "#define O_NOFOLLOW 0100000" in csrc,
+                         "asm_generic_value_rejected": "#define O_NOFOLLOW 00400000" not in csrc,
+                         "static_assert": "O_NOFOLLOW == 0100000" in csrc}))
     node_open_idx = csrc.find('fd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/sdf17"')
     node_precheck_idx = csrc.find("if (!ensure_sdf17_node(maj, min))")
     safe_node = all(x in csrc for x in [

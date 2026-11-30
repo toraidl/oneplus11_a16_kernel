@@ -11,8 +11,9 @@ _Static_assert(sizeof(int) == 4, "pipe2 writes two 32-bit ints");
 #define O_WRONLY 1
 #define O_RDWR 2
 #define O_NONBLOCK 00004000
-#define O_NOFOLLOW 00400000
+#define O_NOFOLLOW 0100000 /* arm64 arch/arm64/include/uapi/asm/fcntl.h */
 #define O_CLOEXEC 02000000
+_Static_assert(O_NOFOLLOW == 0100000, "arm64 O_NOFOLLOW ABI");
 #define S_IFCHR 0020000
 #define S_IFBLK 0060000
 #define S_IFMT 00170000

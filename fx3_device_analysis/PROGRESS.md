@@ -6596,3 +6596,23 @@ Boundary: QEMU virt has no UFS, no 50 modules, no real stock init and
 no block writes; H2 write behavior remains untested.  The phone is
 still hung with no USB and STOP is unchanged.  Next: preserve the run1
 scene after recovery, H2 fake-disk tests, then the E2c single-page U.
+
+
+## E4F_ARM64_NOFOLLOW_FIX_20261201
+
+Sol High's independent review was blocked by a content-policy error, but its
+last message flagged a real ABI bug.  Verified against
+arch/arm64/include/uapi/asm/fcntl.h: arm64 O_NOFOLLOW is 0100000, while
+the source used asm-generic 00400000, which on arm64 is O_LARGEFILE.
+The /dev/sdf17 open therefore followed symlinks, and the 22/22 text audit
+did not catch it.
+
+Fixed the macro, added a static assert, and added the
+arm64_open_flag_abi audit check (now 23/23).  Rebuilt image
+c9598b3cfe4dff58c68e3a8715665aa87164f8f1143a1f82d76dbbbb045cd813
+(wrapper 320dd9156b91f6742c75a8ecb17a9631610c3d28d83fc704493f7dac4aa06d9b,
+21,856 B).  Re-extracted that wrapper and reran the QEMU-virt gate:
+13/13 PASS again.  H2 write-path runs started on the previous 8355 image
+must be repeated against c9598b3c; no H2 result is final yet.
+
+No device action; phone still hung and STOP unchanged.
