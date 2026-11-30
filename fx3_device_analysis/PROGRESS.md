@@ -5855,3 +5855,22 @@ CONFIRMED UFS block enumeration.  Still UNKNOWN: metadata/super/AVB mount
 and switch_root.  P1: ufs_qcom bus vote/QoS -22 (legacy msm-bus props vs
 5.15 ICC) and the 3 s FX3UFS wait times out before SCSI scan completes.
 The Kona PHY module can be dropped from the minimal chain.
+
+
+## UFS_E1_PARTITION_MAP_20261130
+
+Read-only uevent collection on the UFS clockfix image resolved the LUN
+map without touching partitions:
+sda1 ssd, sda2 persist, sda3 misc, sda4 keystore, sda5 frp, sda6 cache,
+sda7 metadata, sda8 vm-system, sda9 rawdump, sda10 super, sda11 userdata;
+sdb1 xbl, sdb2 xbl_config; sde11 boot, sde16 vbmeta_system,
+sde17 vbmeta_vendor, sde18 vbmeta, sde19 dtbo, sde33 spunvm.
+sdc/sdf are separate small LUNs; sdd carries cdt/ddr.
+
+This confirms the real first-stage fstab names exist (metadata/super/
+vbmeta*), and removes the "which LUN" unknown.  It also confirms the
+DeepSeek correction: there is no vendor_boot; the stock first-stage
+ramdisk is already in boot-unpack/ramdisk (9a1c9875...) with Android init,
+/fstab.qcom, /oplus.fstab and /avb keys, while the current custom cpio has
+none of them.  Next: E2 LP/ext4 magic on sda10/sda7, E3 AVB0 on
+sde16/17/18, then E4 stock-ramdisk + UFS-clockfix mount test.

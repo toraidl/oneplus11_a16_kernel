@@ -1,0 +1,46 @@
+id	area	item	status	severity	evidence	needed_evidence	next_action	owner
+M01	lun-map	sda 126GB 30,816,256x4096, sda1..sda11 已出现	CONFIRMED	info	ufs-probe.txt:28,63 (exp-boot1/device-logs/usbfix-msm-dwc3-ufs-clockfix-20261130)	GPT 条目名 / PARTNAME / by-name 目标	E1 只读 GPT 采集	UFS
+M02	lun-map	sda1..sda11 与 super/metadata/vbmeta 的对应	UNKNOWN	P0	仅有容量；无任何分区名证据 (ufs-probe.txt:63)	L1 GPT+L2 uevent+L3 by-name+L4 magic	E1 → E2/E3	UFS/AVB
+M03	lun-map	sdb 8MiB 含 sdb1,sdb2	UNKNOWN	P0	ufs-probe.txt:34,46	同上（该 LUN 有二级分区表）	E1 覆盖 sdb	UFS
+M04	lun-map	sdc 8MiB 无子分区	UNKNOWN	P1	ufs-probe.txt:40	GPT 头/条目	E1 覆盖 sdc	UFS
+M05	lun-map	sdd 128MiB	UNKNOWN	P1	ufs-probe.txt:47	GPT 头/条目	E1 覆盖 sdd	UFS
+M06	lun-map	sde 1.06GiB	UNKNOWN	P1	ufs-probe.txt:53	GPT 头/条目	E1 覆盖 sde	UFS
+M07	lun-map	sdf 420MiB	UNKNOWN	P1	ufs-probe.txt:60	GPT 头/条目	E1 覆盖 sdf	UFS
+M08	lun-map	不能按容量推断身份（8MiB LUN、11 分区 sda 为反例）	CONFIRMED	method	本报告 §3.1；sdb 8MiB 含 2 分区	—	以 L1-L4 四层证据判定	UFS
+M09	lun-map	GPT 解析能力 CONFIG_EFI_PARTITION=y	CONFIRMED	OK	.config; sda1..11 运行时出现	—	保持	KCFG
+M10	lun-map	ro.boot.super_partition 未传递	CONFIRMED	P1	stock-getprop.txt 全文仅 :1036 dynamic_partitions=true	AOSP 默认 super 名 vs 实机 GPT	E1 验证名字	RAMDISK
+M11	lun-map	by-name → LUN 绑定需 symlink 目标（by-name 跨 LUN 聚合）	CONFIRMED	method	本报告 §3.2 L3	/dev/block/by-name 的 symlink 目标	E1/E4 采集 ls -l	RAMDISK
+F01	boot-struct	boot header v2，ramdisk+DTB 在 boot.img 内	CONFIRMED	info	boot-unpack/unpack.log:2,4,12,19	—	不要寻找 vendor_boot	RAMDISK
+F02	boot-struct	vendor_boot 不存在/无效	CONFIRMED	info	proc-boot_dmesg-post.raw:491 'Invalid vendor_boot partition. Skipping'	—	同上	RAMDISK
+F03	boot-struct	stock first-stage ramdisk 已本地可得（12 条目）	CONFIRMED	info	boot-unpack/ramdisk sha256 9a1c9875…	—	作为 first-stage 基线	RAMDISK
+F04	ramdisk	stock ramdisk 含 /init 2,263,824B（含 first_stage_mount/avb_slot_verify/super_partition/loop@）	CONFIRMED	OK	解包 init sha256 8773fd85…；strings	—	E4 直接复用	RAMDISK
+F05	ramdisk	stock ramdisk 含 /fstab.qcom 与 /oplus.fstab	CONFIRMED	OK	sha256 00fd600f… / e971c3c2…	—	E4 直接复用	RAMDISK
+F06	ramdisk	/avb/{q,r,s}-gsi.avbpubkey 均在 ramdisk	CONFIRMED	OK	sha256 07b37325… / 4706b8d2… / ec60e13d…	—	保持	RAMDISK
+F07	ramdisk	候选 cpio 无 fstab / 无 avb keys / 无 fs_mgr	CONFIRMED	P0	initramfs-kcap.cpio.gz 62 条目；init 175,856B	—	E4 补齐	RAMDISK
+F08	ramdisk	自制 init 只做 proc/sys/configfs/debugfs + loadrep + kexec，无 mount/AVB	CONFIRMED	P0	init_kexecfull.c:495,1757,2987,3037,3066-3086,3306-3309	—	E4 换 stock init	RAMDISK
+F09	fstab	first-stage fstab 对 system/system_ext/product 无 avb=/avb_keys	CONFIRMED	info	ramdisk fstab.qcom:38-43	—	修正旧审计口径	AVB
+F10	fstab	first-stage fstab 仅 /vendor 用 avb=vbmeta_vendor	CONFIRMED	info	ramdisk fstab.qcom:44-45	—	优先验 vbmeta_vendor	AVB
+F11	fstab	oplus.fstab 对 odm/my_* 用 avb_keys=/vendor/etc/oplus_avb.pubkey（/vendor 尚未挂载）	HYPOTHESIS	P0	oplus.fstab:4-25；fstab.qcom:46-69	同一次启动 fs_mgr 打开 key 的 errno	E4 观察	AVB
+F12	fstab	/vendor/etc/fstab.qcom 与 ramdisk fstab 不同（不可互替）	CONFIRMED	info	sha256 d25799c1… vs 00fd600f…	—	用 ramdisk 版审计 first-stage	AVB
+F13	fstab	metadata 用 /dev/block/by-name/metadata + first_stage_mount	CONFIRMED	P0	ramdisk fstab.qcom:82	metadata 在哪个 LUN	E1	RAMDISK
+K01	kernel	dm-linear 无条件编入 dm-mod（本树无 CONFIG_DM_LINEAR 符号）	CONFIRMED	OK	drivers/md/Makefile:6-8；.config:2205 BLK_DEV_DM_BUILTIN=y	—	保持	KCFG
+K02	kernel	DM_VERITY=y, DM_VERITY_FEC=y, DM_CRYPT=y, DM_INIT=y	CONFIRMED	OK	.config:2211,2226,2229,2231	—	保持	KCFG
+K03	kernel	CONFIG_BLK_DEV_LOOP=y	CONFIRMED	OK	.config	—	保持	KCFG
+K04	kernel	CONFIG_DEVTMPFS 未开	CONFIRMED	P0	.config:1833	ueventd 冷启动建节点实测	E4 观察	KCFG
+K05	kernel	MODULE_SIG=y 但 MODULE_SIG_FORCE 未设（自建模块可加载）	CONFIRMED	OK	.config:842-845；stock:737-739	—	保持	KCFG
+K06	kernel	DM_VERITY_VERIFY_ROOTHASH_SIG 未开不构成缺口	CONFIRMED	info	.config:2230	—	不改	AVB
+K07	kernel	DT android,vbmeta parts 为旧式 vbmeta,boot,system,vendor,dtbo,recovery	CONFIRMED	info	boot-dtb.dts:23947-23960	—	以 fstab 为准，不据此断言 vbmeta_system 缺失	DT/AVB
+S01	super	super 分区身份与 LP geometry	UNKNOWN	P0	images/ 无 super 镜像；无 super_partition 属性	L1 名=super + LP magic 0x616c4467	E2	UFS
+S02	super	super metadata 槽/几何/lp 分区表	UNKNOWN	P0	同上	只读 2x4KiB 采样	E2	UFS
+A01	avb	vbmeta/vbmeta_system/vbmeta_vendor 分区身份	UNKNOWN	P0	images/ 只有 boot.img/dtbo.img；dmesg:499 HASH_MISMATCH	L1/L2 名 + AVB0 magic	E3	AVB
+A02	avb	vbmeta 描述符是否覆盖 system/system_ext/product/vendor/odm/my_*	UNKNOWN	P0	无 vbmeta 镜像	fstab 条目 vs 描述符集合	E3	AVB
+A03	avb	AVB 状态 locked/green(getprop) vs unlocked/orange(cmdline,RPMB) 冲突	UNKNOWN	P0	getprop:1065,1070,1071 vs dmesg:924,506	同一次启动的 ro.boot.* + first-stage 日志	E4 对齐	AVB
+A04	avb	unlocked 下 avb_slot_verify 的失败处置	HYPOTHESIS	P0	init 含 avb_slot_verify；dmesg:493-499	first-stage 返回码与日志	E4	AVB
+T01	timing	自制 init wait_limit_s=3 时 block_count=0，随后才枚举	CONFIRMED	P1	ufs-probe.txt:11	first-stage wait 预算实测	E4	UFS
+T02	timing	4.19 stock 上 sda 于 0.706s 出现	CONFIRMED	info	proc-boot_dmesg-post.raw:1663,1946	5.15 对应时间戳	E4	UFS
+E01	experiment	E1 只读 GPT/LUN 采集（零变量）	PLANNED	P0	本报告 §5 E1	每 LUN GPT header+entry+PARTNAME	执行	UFS
+E02	experiment	E2 只读 super LP metadata	PLANNED	P0	本报告 §5 E2	LP geometry/metadata 头	E1 后执行	UFS
+E03	experiment	E3 只读 AVB verify（avbtool info_image，离线）	PLANNED	P0	本报告 §5 E3	描述符集合	E1 后执行	AVB
+E04	experiment	E4 唯一变量：stock init+fstab+avb 打包进 clockfix 镜像	PLANNED	P1	本报告 §5 E4	first_stage_mount 日志	E1/E3 后执行	RAMDISK
+R01	risk	禁止格式化/写分区/改 verity/SELinux	CONSTRAINT	—	本报告 §6.1	—	全程遵守	ALL
+R02	risk	回退链 clockfix c501ac04 → R3 2c75576b → stock boot edc59e6a	CONFIRMED	—	UFS-ENUM-PASS.md:71-73；images/boot.img	—	失败即回退，不自动重试	ALL

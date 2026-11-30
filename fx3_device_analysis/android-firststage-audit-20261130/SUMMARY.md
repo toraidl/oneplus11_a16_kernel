@@ -61,12 +61,29 @@ So UFS module packaging is no longer a P0.  The remaining first-stage P0 is
 metadata/super/AVB mount and switch_root, which is not yet tested.  UFS bus
 vote/QoS -22 (legacy msm-bus vs 5.15 ICC) is P1.
 
-### P0.3 First-stage ramdisk/ueventd/vbmeta still unknown
+### P0.3 First-stage ramdisk: stock one is available; candidate lacks it
 
-`fstab.qcom` first-stage entries need `/dev/block/by-name/metadata`, super
-logical partitions, AVB keys and `vbmeta` descriptors. The frozen inputs do
-not include vendor_boot/ramdisk, ueventd rules or vbmeta images; these remain
-UNKNOWN and must be frozen before claiming first-stage is ready.
+**Correction:** this device has no usable vendor_boot.  The boot image is
+header v2, and the stock first-stage ramdisk was already unpacked locally:
+`boot-unpack/ramdisk` (SHA256 `9a1c9875…`), with Android `init` 2.26 MB,
+`/fstab.qcom` (`00fd600f…`), `/oplus.fstab` and `/avb/{q,r,s}-gsi.avbpubkey`.
+The current 175 KB custom init cpio has none of these, so it structurally
+cannot do first-stage mount/AVB.
+
+E1 read-only uevent collection now maps the real partitions:
+
+```
+sda7 = metadata      sda10 = super       sda11 = userdata
+sde11 = boot         sde16 = vbmeta_system
+sde17 = vbmeta_vendor sde18 = vbmeta      sde19 = dtbo
+```
+
+So the names exist; the remaining work is content verification (super LP
+metadata, metadata ext4, vbmeta `AVB0` descriptors) and E4: combine the
+stock ramdisk's init/fstab/AVB with the UFS clockfix image.  Until E4,
+first-stage mount/switch_root remains UNKNOWN.  The old claim that the
+ramdisk must be "frozen" is superseded by
+`review-ufs-avb-20261130/E1-PARTNAME-RESULT.md`.
 
 ## P1 — userspace/vendor gaps
 
@@ -119,10 +136,13 @@ SHA256 `1be9c51b559fc69d0110954ddebfc6e0996b2ea74f973a3754538c4d16212ec1`.
 
 1. **Keep the stock DTBO**: live UFS status is already `ok`; record it on
    every image and do not merge a duplicate overlay.
-2. **UFS packaging**: build/package `ufs_qcom.ko`, `phy-qcom-ufs*.ko`,
-   `ufshcd-crypto-qti.ko` in first-stage order; freeze vendor_boot/ueventd.
-3. **AVB/vbmeta**: verify descriptors and `/avb/*` keys; metadata/super
-   first-stage mount.
+2. **UFS packaging**: the controlled module chain and clockfix DTB are
+   validated to enumerate storage; use the stock ramdisk's Android `init`,
+   `/fstab.qcom`, `/oplus.fstab` and `/avb/*` rather than the 175 KB custom
+   init for mount tests; freeze ueventd/device-node rules.
+3. **E2/E3/E4**: read super LP metadata (sda10), metadata ext4 (sda7) and
+   vbmeta descriptors (sde16/17/18); then combine the stock ramdisk with
+   the UFS clockfix image for the first-stage mount/switch_root test.
 4. **Userspace**: ION/dma-heaps, zram, f2fs params, vendor module rebuild.
 5. **SELinux/init**: fix spunvm context and `vendor-qti-testscripts` only
    after the real merged policy/rc set is frozen; never disable SELinux.
