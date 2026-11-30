@@ -5780,3 +5780,19 @@ hashes pass; the plan keeps SELinux enforcing and forbids ABI bypass.
 The vendor-ABI extraction summary declared an old module-matrix.tsv hash
 (0cfcb6...) while the final matrix is 8fe8e3cd...; the summary has been
 corrected to the actual hash and artifact-sha256.txt already matches.
+
+
+## SMMU_HANDOFF_AB_PASS_20261130
+
+Booted the handoff A/B image 7662684e... (only arm_smmu.ko replaced with
+6d00a28b; kernel/DTB/cmdline/init/40 modules unchanged).  Device scan:
+valid=5 cb_handoff=5 unpinned=0 bad_trans_cb=0; idx0/id=0x4a0/cb0,
+idx1/id=0xc0/cb1, idx2/id=0x4e0/cb2, idx3/id=0xe0/cb3,
+idx6/id=0x820/mask=0x402/cb5 all pinned=1.  DWC3 BOUND, ADB echo and
+stock return pass; no SMMU context/global fault.
+
+So the handoff scan/pin and functional A/B are CONFIRMED.  Exact post-test
+SMR0 and DWC3 idx4/cb4 remain HYPOTHESIS because this module has no
+FX3SMRTEST/FX3SMR/FX3SME hooks.  Before replacing the S2 baseline, build a
+handoff+readonly combined image to read post-test SMR0 and DWC3 idx/cbndx,
+then add multi-consumer/detach-runtime-PM stress.
