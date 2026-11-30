@@ -5995,3 +5995,28 @@ LOG(FATAL)/panic, pstore retention across reset is unproven, and metadata
 check/formattable can write/format.  E4 must wait for metadata backup,
 E3 descriptor verification and a capture/rollback plan; otherwise use a
 separate E4b marker/wrapper variant (not stock-init single variable).
+
+## E4_PRE_BACKUP_AND_E3_AVB_20261130
+
+Read-only stock backup completed for metadata (16 MiB), super LP first
+8 MiB, vbmeta/vbmeta_system/vbmeta_vendor (64 KiB each), boot (96 MiB)
+and dtbo (24 MiB).  Images stay out of git; hashes are pinned in
+phase2-ufs-e4-backup-20261130/SHA256SUMS.
+
+E3 results: all three vbmeta partitions carry flags=3
+(HASHTREE_DISABLED|VERIFICATION_DISABLED) but their stored
+header+aux hashes do not match the recomputed hashes, so their
+signatures are invalid.  This is the existing unlocked/third-party
+flashing baseline, not a new fault; do not rewrite vbmeta.
+
+boot has a valid embedded SHA256_RSA4096 vbmeta (flags=0) but its hash
+descriptor (image_size 80928768, digest 621ad39a...) does not match the
+current boot data, confirming the bootloader HASH_MISMATCH.  dtbo has no
+AVB footer at all.  metadata is clean ext4 (UUID b42ea716..., 4096
+blocks, mount count 797).  super LP geometry and metadata checksums are
+valid; 13 logical partitions on one 11,190,403,072-byte super device.
+
+E4 must therefore not claim cryptographic AVB success; it tests the
+stock first-stage mount/switch_root path in the existing
+verification-disabled environment.  The metadata backup is for evidence,
+not for write-back (no metadata writes allowed).
