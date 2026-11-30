@@ -6508,3 +6508,33 @@ wrapper/source hashes and sizes, the PID1-fix change entry, and a bootcount
 note for the run1 recovery; RUNBOOK's parser path now includes the
 -20261130 suffix.  SHA256SUMS was regenerated and verifies.  Image hash is
 unchanged at 2b0a0255...; no device action and no boot.
+
+
+## H5_WRITE_GUARD_EVAL_20261201
+
+Sol High evaluated the H5 write-guard question.  Result: H5 NOT passed;
+E4g and E4f-r2 stay STOP under the current no-metadata boundary.
+
+New evidence: E4 run1 metadata image changed by 67,252 B across 97 pages
+(mount count 797->799) and run2 by 66,930 B (799->801), but neither can
+be attributed to 5.15; an independent stock 4.19 sample mounts metadata
+twice in one boot.  The E4 ramdisk fstab mounts metadata with
+discard,wait,check,formattable,first_stage_mount and no ro, and the
+oplusreserve2 entries are also rw.  So the wrapper cannot constrain
+stock init by whitelisting only the logger.
+
+Mechanisms: BLKROSET blocks ordinary writes/RW mounts on that bdev but
+not the parent disk, later dm mappings, SCSI pass-through or UFS BSG;
+dm-linear ro only covers the new mapping; fstab ro/skip changes the
+stock trajectory; mount namespace/seccomp cannot bind paths/fds to a
+LUN; UFS/SCSI WP is device-level and persistence is unverified.  The
+E4 kernel has DM built-in, and its bio_check_ro path only warns.
+
+Recommendation: preserve the run1 scene and finish the host gate, then
+rung U (no partition mounts); G/F require either a separately verified
+in-kernel fail-closed write guard (RAM-only, active before UFS requests)
+or an explicit user-approved widening of the experiment write boundary.
+A normal stock reboot must still mount metadata rw; the recovery
+contract must include those natural writes.  No device action or commit
+was performed by the delegate; the /tmp ikconfig helper file was
+transient and the result was re-read in memory.
