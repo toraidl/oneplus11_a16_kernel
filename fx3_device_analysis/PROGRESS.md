@@ -6245,3 +6245,26 @@ used as the E4d harvest path.
 Remaining deterministic options require a non-ramoops persistent region
 (e.g. a stock-reserved region such as removed_region) or intercepting
 fastboot before the stock boot.  No extra boot was performed.
+
+
+## E4F_RESERVE5_DESIGN_REVIEW_20261130
+
+Luna MAX reviewed the first E4f reserve5 logger design and returned
+NO-GO.  Known OPLUS geometry puts the UEFI/kernel_log header and eight
+2 MiB slots at 4 MiB..20 MiB+4 KiB, so a 2 MiB experiment area at
+62-64 MiB does not overlap them, but full ownership of the tail is not
+proven.  The blocking design flaw is preloading all 50 modules before
+stock init: it moves the stock module-load/probe path out of the
+measured boot and makes the result unattributable.  The wrapper also
+must not leave /proc mounted across exec.
+
+Corrected design: wrapper creates /dev/kmsg, forks one logger child,
+writes LOGGER_ARMED, and directly execs the unmodified /init.stock.
+The child drains /dev/kmsg into a RAM ring, waits for stock init to
+load UFS and expose sdf17, then writes a CRC/seq/commit-framed ring to
+the 62-64 MiB tail.  Pre-UFS failure has no persistent channel and must
+be reported as such.  No module preload, no /proc mount in the wrapper,
+stock init remains PID1 with its original module list/order/params.
+
+The old preload SWE-2.1 build was cancelled; a corrected SWE-2.1 build
+is running.  No device operation.
