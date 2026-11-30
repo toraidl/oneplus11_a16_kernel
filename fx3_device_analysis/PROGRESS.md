@@ -6101,3 +6101,26 @@ image 92b7126d... also passed (kernel 41,875,968 B; ramdisk
 Execution still requires a fresh tag, pinned image hash, STOP gate and
 the independent image audit.  Guest-side metadata/data writes remain
 possible; the harness does not claim AVB success.
+
+
+## E4_RUN1_INCONCLUSIVE_HARNESS_RACE_20261130
+
+One authorized fastboot boot of E4 92b7126d... was attempted.  The
+boot handoff succeeded, but the harness poll still saw the initial
+fastboot interface 0.1 s later and immediately issued `fastboot reboot`
+(it failed with a USB protocol error because the device was already
+leaving fastboot).  No E4 ADB appeared; pstore was empty; stock 4.19
+returned with boot_completed=1 and no STOP.  The harness's PASS only
+means stock restoration, not E4 first-stage success.
+
+Metadata pre 2f672a58... -> post 189cf2cc...; mount count 797 -> 799,
+last mount/write time updated.  This proves guest-side metadata
+writes occurred during the attempt, but cannot distinguish E4
+first-stage from the following stock boot.  The backup remains
+evidence only.
+
+Harness defect: it did not wait for the initial fastboot interface to
+disappear before treating a fastboot sighting as recovery.  A retry
+requires a fixed harness (fastboot grace period, only re-appearance
+after an absent poll triggers reboot, su pstore capture) and separate
+user approval.  No automatic retry; STOP remains absent.
