@@ -1,0 +1,25 @@
+# E4 kernel.Image (sha256 5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4) embedded IKCONFIG excerpt
+CONFIG_INITRAMFS_SOURCE=""
+CONFIG_CMDLINE="stack_depot_disable=on kasan.stacktrace=off kvm-arm.mode=protected cgroup_disable=pressure"
+CONFIG_CMDLINE_EXTEND=y
+# CONFIG_DEVTMPFS is not set
+CONFIG_ARM_PSCI_FW=y
+# CONFIG_SCSI_UFS_QCOM is not set
+CONFIG_SERIAL_QCOM_GENI=y
+CONFIG_SERIAL_QCOM_GENI_CONSOLE=y
+# CONFIG_SYSCON_REBOOT_MODE is not set
+# CONFIG_NVMEM_REBOOT_MODE is not set
+CONFIG_WATCHDOG=y
+# CONFIG_QCOM_WDT is not set
+CONFIG_PANIC_ON_OOPS=y
+CONFIG_PANIC_ON_OOPS_VALUE=1
+CONFIG_PANIC_TIMEOUT=-1
+CONFIG_SOFTLOCKUP_DETECTOR=y
+# CONFIG_BOOTPARAM_SOFTLOCKUP_PANIC is not set
+CONFIG_DETECT_HUNG_TASK=y
+# CONFIG_BOOTPARAM_HUNG_TASK_PANIC is not set
+
+# Runtime cmdline of the same 5.15 kernel (bootloader-merged), from exp-boot1/device-logs/usbfix-msm-dwc3-ufs-e2c-20261130/ffs-capture-attempt-1.bin
+Linux version 5.15.197-o-g5f6c469e916c-dirty
+tokens matching panic|reboot|hung|watchdog|softlockup:
+reboot=panic_warm

@@ -6419,3 +6419,30 @@ means no persistent channel, not no error.
 
 The E4f hung state is itself a new observation: the stock-init path can
 reach a no-USB hang rather than the earlier auto-reset.
+
+
+## E4F_RUN1_HANG_ROOT_CAUSE_OPUS_20261130
+
+Devin Opus 5.5 analyzed the E4f no-USB hang and found a wrapper PID1
+deadlock (about 90% confidence), not UFS contention or a stock-init
+failure.
+
+init_e4f.c declares `long syncpipe[2]` but pipe2 writes two 32-bit
+ints.  syncpipe[0] becomes read_fd | (write_fd << 32) and syncpipe[1]
+is uninitialized (almost certainly 0).  The child writes its 'R' ack
+to fd 0 instead of the pipe, the parent closes fd 0 instead of the
+write end, the real write end remains open in both processes, and the
+parent blocks forever in read() before LOGGER_ARMED/EXEC_STOCK_INIT/
+execve("/init.stock").  Stock init never runs; none of the 50 modules
+load, so there is no UFS, USB or PMIC.  The E4 kernel has
+CONFIG_PANIC_TIMEOUT=-1 and no QCOM watchdog, so the hung PID1 does not
+reset; the device remains off-USB indefinitely.
+
+Evidence: source line 1104, disassembly of the booted ELF 80cd79f8...,
+and a host x86_64 ABI reproduction (long[2] blocks, int[2] acks).  E4
+reset because stock init actually ran and hit its own fatal/panic path.
+
+Consequences: run1 never tested the E4f logger/UFS idea; reserve5
+should contain no E4f data; physical power-cycle is the recovery.  The
+wrapper must be fixed to int[2], bounded/nonblocking ack, fd 0-2
+initialized, and exec-failure reset instead of an infinite loop.

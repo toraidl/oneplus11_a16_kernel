@@ -1,0 +1,92 @@
+# llvm-objdump -d candidate/init (sha256 80cd79f8442ba182dae1445715811ee6680ee791bcef48161069fff66dca4cbe), _start excerpts
+# pipe2/clone/parent close+read:
+  201ae0:      	mov	w8, #56
+  201ae4:      	svc	#0
+  201ae8:      	mov	x19, x0
+  201aec:      	str	x0, [x25, #872]
+  201af0:      	add	x0, sp, #80
+  201af4:      	mov	x1, xzr
+  201af8:      	mov	x2, xzr
+  201afc:      	mov	x3, xzr
+  201b00:      	mov	w8, #59
+  201b04:      	svc	#0
+  201b08:      	mov	x21, x0
+  201b0c:      	csel	x23, x10, xzr, lt
+  201b10:      	tbz	x0, #63, 0x201b1c <_start+0xf4>
+  201b14:      	movi	v0.2d, #0xffffffffffffffff
+  201b18:      	str	q0, [sp, #80]
+  201b1c:      	mov	w0, #17
+  201b20:      	mov	x1, xzr
+  201b24:      	mov	x2, xzr
+  201b28:      	mov	x3, xzr
+  201b2c:      	mov	x4, xzr
+  201b30:      	mov	w8, #220
+  201b34:      	svc	#0
+  201b38:      	cbz	x0, 0x201bac <_start+0x184>
+  201b3c:      	mov	x22, x0
+  201b40:      	ldr	x3, [sp, #88]
+  201b44:      	tbnz	x3, #63, 0x201c2c <_start+0x204>
+  201b48:      	mov	x0, x3
+  201b4c:      	mov	w8, #57
+  201b50:      	svc	#0
+  201b54:      	tbz	x0, #63, 0x201c2c <_start+0x204>
+...
+  201c2c:      	mov	w26, wzr
+  201c30:      	ldr	x3, [sp, #80]
+  201c34:      	cmp	x22, #1
+  201c38:      	b.lt	0x201cdc <_start+0x2b4>
+  201c3c:      	tbnz	x3, #63, 0x201cdc <_start+0x2b4>
+  201c40:      	strb	wzr, [sp, #96]
+  201c44:      	mov	w2, #1
+  201c48:      	mov	x0, x3
+  201c4c:      	add	x1, sp, #96
+  201c50:      	mov	w8, #63
+  201c54:      	svc	#0
+  201c58:      	mov	x2, x0
+  201c5c:      	cmn	x0, #4
+  201c60:      	b.ne	0x201c84 <_start+0x25c>
+  201c64:      	ldr	x0, [sp, #80]
+  201c68:      	add	x1, sp, #96
+  201c6c:      	mov	w2, #1
+  201c70:      	mov	w8, #63
+  201c74:      	svc	#0
+  201c78:      	cmn	x0, #4
+  201c7c:      	b.eq	0x201c64 <_start+0x23c>
+# child path (child_entry inlined): syncfd = low32([sp+88])
+  201bac:      	ldr	x3, [sp, #80]
+  201bb0:      	tbnz	x3, #63, 0x202050 <_start+0x628>
+  201bb4:      	mov	x0, x3
+  201bb8:      	mov	w8, #57
+  201bbc:      	svc	#0
+  201bc0:      	tbz	x0, #63, 0x202050 <_start+0x628>
+...
+  202050:      	adrp	x1, 0x200000 <_start+0x620>
+  202054:      	mov	w8, #56
+  202058:      	mov	x0, #-100
+  20205c:      	mov	x3, xzr
+  202060:      	ldr	x9, [sp, #88]
+  202064:      	add	x1, x1, #756
+  202068:      	mov	w2, #2048
+  20206c:      	svc	#0
+  202070:      	cmp	x0, #0
+  202074:      	mov	w8, #114
+  202078:      	mov	w10, #82
+  20207c:      	mov	x27, x0
+  202080:      	csel	w8, w10, w8, ge
+  202084:      	strb	w8, [sp, #64]
+  202088:      	tbnz	w9, #31, 0x202128 <_start+0x700>
+  20208c:      	and	x20, x9, #0xffffffff
+  202090:      	mov	x0, x20
+  202094:      	add	x1, sp, #64
+  202098:      	mov	w2, #1
+  20209c:      	mov	w8, #64
+  2020a0:      	svc	#0
+  2020a4:      	cmn	x0, #4
+  2020a8:      	b.eq	0x202090 <_start+0x668>
+  2020ac:      	mov	x1, x0
+  2020b0:      	tbnz	x0, #63, 0x2020e0 <_start+0x6b8>
+  2020b4:      	cbz	x1, 0x2020dc <_start+0x6b4>
+  2020b8:      	cbz	w1, 0x202090 <_start+0x668>
+  2020bc:      	mov	x0, x20
+  2020c0:      	mov	w8, #57
+  2020c4:      	svc	#0

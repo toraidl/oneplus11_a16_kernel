@@ -1,0 +1,36 @@
+### ./pipe_ack_repro A long
+mode=A(console) array=long[2] wfd=3 pipe2=0 syncpipe[0]=0x0000000500000004 syncpipe[1]=0x0000000000000000 (kernel fds: read=4 write=5)
+parent: close(syncpipe[1]=0)=0
+child: close(syncpipe[0])=0 kfd=4 syncfd=0 write(syncfd,'R')=-9 close(syncfd)=0
+child (logger) open fds: 1=pipe:[1005168] 2=pipe:[1005168] 3=/dev/null 4=/dev/null 5=pipe:[1013392]
+parent (PID1) open fds: 1=pipe:[1005168] 2=pipe:[1005168] 3=/dev/null 4=pipe:[1013392] 5=pipe:[1013392]
+parent: poll(fd=4, 6000ms)=0 revents=0x0  (child exited after 3s: yes)
+parent: read(syncpipe[0])=-1 errno=4 c=0x00 -> still blocked after 8s, interrupted only by test alarm; the wrapper retries on EINTR => PID1 never execs
+exit=0
+### ./pipe_ack_repro B long
+mode=B(no-console) array=long[2] wfd=0 pipe2=0 syncpipe[0]=0x0000000200000001 syncpipe[1]=0x0000000000000000 (kernel fds: read=1 write=2)
+parent: close(syncpipe[1]=0)=0
+child: close(syncpipe[0])=0 kfd=1 syncfd=0 write(syncfd,'R')=1 close(syncfd)=0
+child (logger) open fds: 1=/dev/null 2=pipe:[1013674]
+parent (PID1) open fds: 1=pipe:[1013674] 2=pipe:[1013674]
+parent: poll(fd=1, 6000ms)=0 revents=0x0  (child exited after 3s: yes)
+parent: read(syncpipe[0])=-1 errno=4 c=0x00 -> still blocked after 8s, interrupted only by test alarm; the wrapper retries on EINTR => PID1 never execs
+exit=0
+### ./pipe_ack_repro A int
+mode=A(console) array=int[2] wfd=3 pipe2=0 syncpipe[0]=0x0000000000000004 syncpipe[1]=0x0000000000000005 (kernel fds: read=4 write=5)
+parent: close(syncpipe[1]=5)=0
+child: close(syncpipe[0])=0 kfd=4 syncfd=5 write(syncfd,'R')=1 close(syncfd)=0
+child (logger) open fds: 0=/dev/null 1=pipe:[1005168] 2=pipe:[1005168] 3=/dev/null 4=/dev/null
+parent (PID1) open fds: 0=/dev/null 1=pipe:[1005168] 2=pipe:[1005168] 3=/dev/null 4=pipe:[1037493]
+parent: poll(fd=4, 6000ms)=1 revents=0x11  (child exited after 3s: yes)
+parent: read(syncpipe[0])=1 errno=0 c=0x52 -> ACK received; wrapper would exec /init.stock
+exit=0
+### ./pipe_ack_repro B int
+mode=B(no-console) array=int[2] wfd=0 pipe2=0 syncpipe[0]=0x0000000000000001 syncpipe[1]=0x0000000000000002 (kernel fds: read=1 write=2)
+parent: close(syncpipe[1]=2)=0
+child: close(syncpipe[0])=0 kfd=1 syncfd=2 write(syncfd,'R')=1 close(syncfd)=0
+child (logger) open fds: 0=/dev/null 1=/dev/null
+parent (PID1) open fds: 0=/dev/null 1=pipe:[1037603]
+parent: poll(fd=1, 6000ms)=1 revents=0x11  (child exited after 3s: yes)
+parent: read(syncpipe[0])=1 errno=0 c=0x52 -> ACK received; wrapper would exec /init.stock
+exit=0
