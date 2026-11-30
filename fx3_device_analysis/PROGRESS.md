@@ -5975,3 +5975,23 @@ ramdisk before use.
 Next E3 gate: read sde16/17/18 AVB0 headers/descriptors and verify the
 top-level -> child key chain and same-boot rollback values.  Do not assume
 locked; do not disable verity/SELinux.
+
+
+## UFS_E2_E3_PARTITION_HEADERS_PASS_20261130
+
+E2c image 48ea0ccb... moved the read-only partition-header probe after
+qnoc-kona and before phy-generic/DWC3; UFS had already bound at 18.92s.
+All seven targets PASS: sda7 metadata ext4 53ef; sda10 super LP geometry
+67444c61; sde11 boot ANDROID!; sde16/17/18 vbmeta_system/vendor/vbmeta
+AVB0; sde19 dtbo d7b7ab1e.  ADB and stock return pass; no SMMU fault.
+The probe remains mknod + O_RDONLY 8 KiB with no mount/write.
+
+This confirms E1's partition-name map is content-consistent.  AVB0 only
+proves the header tag, not signature/descriptors/rollback; E3 still needs
+a full AVB header/descriptor/key-chain read.
+
+Luna MAX's E4 capture review says stock first-stage failure can hit PID1
+LOG(FATAL)/panic, pstore retention across reset is unproven, and metadata
+check/formattable can write/format.  E4 must wait for metadata backup,
+E3 descriptor verification and a capture/rollback plan; otherwise use a
+separate E4b marker/wrapper variant (not stock-init single variable).

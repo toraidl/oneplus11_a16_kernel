@@ -1,0 +1,21 @@
+ID	类别	状态	结论/证据	E4动作/边界
+E4-01	候选基线	CONFIRMED	clockfix已完成UFS host/SCSI/LUN枚举；metadata/super LP/AVB/mount/switch_root未验证	UFS PASS不得记作first-stage PASS
+E4-02	stock init身份	CONFIRMED	stock /init为first-stage-only；stock成功日志有mount与SwitchRoot后进入second stage	沿用目标stock ramdisk；精确失败文本仍需实机日志
+E4-03	必需mount失败出口	HYPOTHESIS	AOSP first_stage_init在DoFirstStageMount false时LOG(FATAL)；PID1退出转kernel panic，无init内部重试	记录FATAL/panic；不能预设自动重启
+E4-04	设备等待	HYPOTHESIS	uevent/block设备可有有限等待；超时失败返回；不是必然无限hang	区分等待超时与硬挂死；无证据时不得推断模块/AVB原因
+E4-05	panic后状态	UNKNOWN	5.15/4.19 CONFIG_PANIC_TIMEOUT=-1；目标设备是否由Phoenix/HLOS watchdog重启未在失败路径验证	未知reset计STOP；不依赖watchdog作为捕获器
+E4-06	AVB permissive	CONFIRMED/HYPOTHESIS	AOSP按unlock允许部分verification error；已有orange/unlocked运行曾bootloader HASH_MISMATCH后成功，但不是所有AVB/I/O/key错误都豁免	保存boot cmdline；仅bootloader mismatch不算first-stage AVB failure
+E4-07	metadata mount	CONFIRMED	AOSP fs_mgr对check条目先mount/unmount再执行e2fsck -y；first-stage对formattable mount failure可忽略；目标fstab metadata含check,formattable,first_stage_mount	可能发生journal replay或修复写入；只读E2与metadata备份前不启动E4
+E4-08	metadata second-stage	CONFIRMED/HYPOTHESIS	fs_mgr_mount_all允许未挂载的formattable first-stage条目第二阶段重试；可能触发格式化；目标stock二进制细节待验证	stock init不能保证停在first-stage；若禁止写入需第二变量或不执行
+E4-09	PSTORE配置	CONFIRMED	stock 4.19和5.15配置均PSTORE_RAM/console/pmsg启用，deflate；DT ramoops 0xB0000000 size 4 MiB	候选捕获通道需保存布局与config证据
+E4-10	PSTORE注册	CONFIRMED	clockfix成功启动日志有console[pstore-1]和Registered ramoops	仅证明该次成功启动注册，不证明panic记录留存
+E4-11	PSTORE跨重启	UNKNOWN	相同配置/DT支持兼容可能；硬reset后Recovery目录曾为空；ABL scrub和DDR留存未证实	不能把空pstore解释为无panic；先做独立marker/readback预检
+E4-12	FFS reader	CONFIRMED	现有host runner等22d9:2767并读取一次性流；自定义init负责FFS/kexec导出	stock init下不预期FFS endpoint
+E4-13	reserve5	CONFIRMED/UNKNOWN	host parser只解析已拉取raw；stock 4.19 writer有先例，5.15 E4 first-stage写reserve5未证实	不把reserve5当失败日志源；采集必须同boot sidecar且不认stale tail
+E4-14	模块未加载	CONFIRMED判据	Unable to open /lib/modules, skipping module loading；或Failed to insmod/缺UFS bind与scsi host0	保存日志并停止；rc=0不等于probe/bind
+E4-15	fstab fallback	CONFIRMED判据	ReadFstabFromDt失败后继续文件fstab；unknown fscompress warning不是fatal且可证明文件fstab被解析	记录DT状态与实际路径；缺file fstab/parse fatal则停止
+E4-16	super失败	CONFIRMED判据	AOSP有Could not read logical partition metadata/Could not locate logical partition tables等返回false路径	保存原始日志；离线复核前不重复
+E4-17	AVB失败	CONFIRMED判据	Failed to load vbmeta/unknown key not allowed/Failed to setup verity等；锁态可能拒绝	与bootloader hash mismatch分开；停止并保存boot state
+E4-18	回退	CONFIRMED建议	fastboot boot是临时启动，不写boot分区；stock临时boot/原slot可恢复	禁止flash/erase/format；按已验证按键流程进入bootloader
+E4-19	第二变量	init wrapper	设计建议	阶段marker + 显式失败出口请求bootloader；hang需独立外部watchdog/timeout	单独命名E4b；不改fstab/AVB/分区，不宣称stock-init单变量
+E4-20	当前建议	条件通过	E2/E3、metadata备份、ramoops留存预检前E4风险/日志不足	单次临时boot；失败、未知reset或metadata哈希变更即STOP
