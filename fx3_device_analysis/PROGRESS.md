@@ -6399,3 +6399,23 @@ one same-boot slot + [62,64) postimage acceptance.
 
 Static checks 21/21; parser/diff self-tests and deterministic rebuild
 pass.  No device operation.  A focused independent re-review is next.
+
+
+## E4F_RUN1_HANG_20261130
+
+E4f run1 was attempted after re-confirming the frozen preimage
+2f07fb4e... byte-identically.  fastboot boot of image 27a2eb7a...
+reported Sending/Booting OKAY; the device left fastboot at 22:06:47 and
+then produced no ADB, fastboot, EDL, FFS or USB device for 8+ minutes.
+The harness ended PARTIAL and wrote STOP_ALL_TESTS; it performed no
+flash/erase/format and no partition write.
+
+Unlike E4/E4d, the device did not auto-reset to stock.  Host lsusb has
+no phone at all, so remote recovery is impossible.  A physical power
+cycle (long press power ~10-15 s) is required.  Do not use EDL, flash
+or clear STOP.  After stock returns, capture sdf17 and /proc/boot_dmesg
+read-only and parse the [62,64) MiB tail; no sdf17/RESV5_OPEN_OK still
+means no persistent channel, not no error.
+
+The E4f hung state is itself a new observation: the stock-init path can
+reach a no-USB hang rather than the earlier auto-reset.
