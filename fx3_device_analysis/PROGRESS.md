@@ -5320,3 +5320,30 @@ S1: early arm_smmu + skip-init. The first probe deferred at TBU registration (-5
 S2: ssusb iommus restored (DT only adds iommus=<0x47 0 0>), real configfs+UDC pullup, 39 modules. Capture: msm-dwc3 Adding to iommu group 0; write_UDC rc=13; verify_UDC rc=0; GADGET result=BOUND; no reset. Host usb-watch saw 1d6b:0104 Linux Foundation Multifunction Composite Gadget. M4 is reached. The dwc3-msm glue still logs "iommu domain not available" and "No interconnects found", but the DWC3 core attached to group 0 and enumerated.
 
 Evidence: s1-skipinit-20261130/report.md + skip-init.patch, s2-iommus-20261130/report.md, and the s1-early3/s2-iommus device logs. Next: ACM data path then minimal FunctionFS ADB; ICC votes for DWC3/SS later.
+
+
+## S1_PROBE_ANALYSIS_CORRECTION_20261130
+
+The S1 analysis report corrects two points:
+
+1. The successful arm_smmu probe happens at 9.665s, after gcc-sm8250 and the
+   GDSC providers (9.659-9.665).  The early placement causes the first two
+   probes to defer at tbu_register (-22) and probe_exit_impl_init (-517),
+   because 151a1000.anoc_1_pcie_tbu has no driver yet.  It does NOT bypass
+   GCC.  The raw ID0 read before GCC returned 00240406/0/0 and is not
+   reliable evidence of SMMU readiness; ID1/ID2=0 contradicts the later
+   87 groups/74 CB.  Do not use that raw read as proof.
+2. qcom,skip-init is equivalent in the key behavior (no SMR/S2CR/CB writes)
+   but not instruction-identical: 5.15 still clears the sACR CACHE_LOCK in
+   cfg_probe, and its CB loop is narrower.  The exact faulting write remains
+   UNKNOWN; H1 is CB_SCTLR=0 on a firmware/secure CB, H2 is rewriting live
+   SMR/S2CR.
+
+skip-init cost: the hardware keeps the bootloader SMR/S2CR/CB config, but
+the software smrs[]/context_map are empty (no CONFIG_MSM_TZ_SMMU, no
+qcom,handoff-smrs), and smr_mask_test writes SMR[0] VALID=0.  The interrupt
+selftest is empty because CONFIG_ARM_SMMU_SELFTEST is off.  S2/M4 still
+stands (host enumerated 1d6b:0104, no reset), but the data plane and any
+multi-consumer SMMU use must be treated as the next risk.
+
+Evidence: s1-early3-analysis-20261130/report.md.
