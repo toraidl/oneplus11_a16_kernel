@@ -6641,3 +6641,24 @@ streaming or guarded pwrite path.  The U offset 0x03fff000 is valid only
 if the target partition is exactly 64 MiB; it is the last 4 KiB page and
 collides with E4f ring data block 510 unless the logger/parser reserve
 it.  No device action; STOP unchanged.
+
+
+## RECOVERY_CAPTURE_AUTOMATION_20261201
+
+Luna Max delivered the post-recovery read-only capture and analysis
+automation in fx3_device_analysis/recovery-automation-20261201/.
+capture_recovery.sh gates on serial/model/device/kona/kernel/build/root/
+boot_completed and the existing STOP file, captures full 64 MiB
+/dev/block/sdf17, /proc/boot_dmesg, /proc/cmdline and the pstore listing
+with adb shell/exec-out only, and records lengths, hashes, command exit
+codes and before/after boot_id.  It does not reboot, push, sync, write a
+device temp file, or clear STOP.
+
+analyze_recovery.py derives the actual post slot/bootcount from the
+same-boot sidecar, runs reserve5_analyze.py, validate_relaxed_diff.py
+and the E4f tail parser, and emits A-E JSON/Markdown.  The fake pipeline
+passes 7/7 scenarios (identical, one stock slot + E4f tail, tail-only,
+wrong size, shifted bootcount, missing sdf17, extra writer); the STOP
+copy's hash is unchanged in every case and the frozen preimage is never
+modified.  bash -n and py_compile pass; no real adb or device access was
+used.  This is ready for the user's physical recovery.
