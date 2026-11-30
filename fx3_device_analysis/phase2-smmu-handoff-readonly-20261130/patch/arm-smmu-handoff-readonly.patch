@@ -1,0 +1,437 @@
+--- a/drivers/iommu/arm/arm-smmu/arm-smmu.c
++++ b/drivers/iommu/arm/arm-smmu/arm-smmu.c
+@@ -108,6 +108,8 @@
+ static phys_addr_t arm_smmu_iova_to_phys_hard(struct iommu_domain *domain,
+ 				struct qcom_iommu_atos_txn *txn);
+ static void arm_smmu_destroy_domain_context(struct iommu_domain *domain);
++static void fx3smu_log(struct arm_smmu_device *smmu, const char *tag,
++		       const char *fmt, ...);
+ 
+ static int arm_smmu_setup_default_domain(struct device *dev,
+ 				struct iommu_domain *domain);
+@@ -1560,6 +1562,9 @@
+ 	smmu_domain->smmu = smmu;
+ 
+ 	cfg->cbndx = ret;
++	fx3smu_log(smmu, "FX3SME",
++		   "ev=cb_alloc dev=%.48s CBNDX=%u STAGE=%d CBAR=%d START=%d",
++		   dev_name(dev), cfg->cbndx, smmu_domain->stage, cfg->cbar, start);
+ 	if (smmu->version < ARM_SMMU_V2) {
+ 		cfg->irptndx = atomic_inc_return(&smmu->irptndx);
+ 		cfg->irptndx %= smmu->num_context_irqs;
+@@ -1838,23 +1843,163 @@
+ 		arm_smmu_write_smr(smmu, idx);
+ }
+ 
++
++#define FX3SMU_LOG_BUDGET_BYTES	32768
++#define FX3SMU_LOG_BUF_SIZE	192
++static atomic_t fx3smu_log_budget = ATOMIC_INIT(FX3SMU_LOG_BUDGET_BYTES);
++static atomic_t fx3smu_log_truncated = ATOMIC_INIT(0);
++
++/*
++ * Emit one compact diagnostic line under a module-global FX3-payload budget.
++ * This helper is logging-only: it performs no SMMU register access itself.
++ * dev_name fields in the formats below are bounded; the device prefix added
++ * by dev_info() itself is kernel metadata and is not charged to this budget.
++ */
++static void fx3smu_log(struct arm_smmu_device *smmu, const char *tag,
++		       const char *fmt, ...)
++{
++	char buf[FX3SMU_LOG_BUF_SIZE];
++	va_list args;
++	int len, cost;
++
++	va_start(args, fmt);
++	len = vscnprintf(buf, sizeof(buf), fmt, args);
++	va_end(args);
++
++	cost = len + strlen(tag) + 3;
++	if (atomic_sub_return(cost, &fx3smu_log_budget) < 0) {
++		if (!atomic_xchg(&fx3smu_log_truncated, 1))
++			dev_info(smmu->dev, "%s: log truncated at 32KiB budget\n", tag);
++		return;
++	}
++
++	dev_info(smmu->dev, "%s: %s\n", tag, buf);
++}
++
++static u32 fx3smu_decode_valid(struct arm_smmu_device *smmu, u32 smr, u32 s2cr)
++{
++	if (smmu->features & ARM_SMMU_FEAT_EXIDS)
++		return FIELD_GET(ARM_SMMU_S2CR_EXIDVALID, s2cr);
++
++	return FIELD_GET(ARM_SMMU_SMR_VALID, smr);
++}
++
++static u32 fx3smu_decode_mask(struct arm_smmu_device *smmu, u32 smr)
++{
++	/* In non-EXIDS mode VALID shares bit 31 with the architectural mask field. */
++	if (!(smmu->features & ARM_SMMU_FEAT_EXIDS))
++		smr &= ~ARM_SMMU_SMR_VALID;
++
++	return FIELD_GET(ARM_SMMU_SMR_MASK, smr);
++}
++
++/* Read-only snapshot of live stream mapping and context-bank state. */
++static void fx3smu_dump_mapping_state(struct arm_smmu_device *smmu)
++{
++	u32 i, valid_count = 0, trans_count = 0;
++	bool exids = smmu->features & ARM_SMMU_FEAT_EXIDS;
++
++	fx3smu_log(smmu, "FX3SMR",
++		   "dump_begin groups=%u cbs=%u EXIDS=%u skip_init=%u sCR0=0x%08x",
++		   smmu->num_mapping_groups, smmu->num_context_banks, exids,
++		   !!(smmu->options & ARM_SMMU_OPT_SKIP_INIT),
++		   arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_sCR0));
++
++	for (i = 0; i < smmu->num_mapping_groups; i++) {
++		u32 smr = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_SMR(i));
++		u32 s2cr = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_S2CR(i));
++		u32 valid = fx3smu_decode_valid(smmu, smr, s2cr);
++		u32 type = FIELD_GET(ARM_SMMU_S2CR_TYPE, s2cr);
++
++		valid_count += valid;
++		trans_count += valid && type == S2CR_TYPE_TRANS;
++		fx3smu_log(smmu, "FX3SMR",
++			   "idx=%u SMR=0x%08x S2CR=0x%08x VALID=%u EXIDS=%u EXIDVALID=%u ID=0x%04x MASK=0x%04x TYPE=%u CBNDX=0x%02x SHCFG=0x%x PRIVCFG=0x%x",
++			   i, smr, s2cr, valid, exids,
++			   FIELD_GET(ARM_SMMU_S2CR_EXIDVALID, s2cr),
++			   FIELD_GET(ARM_SMMU_SMR_ID, smr),
++			   fx3smu_decode_mask(smmu, smr), type,
++			   FIELD_GET(ARM_SMMU_S2CR_CBNDX, s2cr),
++			   FIELD_GET(ARM_SMMU_S2CR_SHCFG, s2cr),
++			   FIELD_GET(ARM_SMMU_S2CR_PRIVCFG, s2cr));
++	}
++
++	for (i = 0; i < smmu->num_context_banks; i++) {
++		u32 sctlr = arm_smmu_cb_read(smmu, i, ARM_SMMU_CB_SCTLR);
++		u32 cbar = arm_smmu_gr1_read(smmu, ARM_SMMU_GR1_CBAR(i));
++
++		fx3smu_log(smmu, "FX3SMR",
++			   "cb=%u SCTLR=0x%08x CBAR=0x%08x CBAR_TYPE=%u VMID=0x%02x BPSHCFG=0x%x IRPTNDX=0x%02x M=%u CFRE=%u CFIE=%u",
++			   i, sctlr, cbar,
++			   FIELD_GET(ARM_SMMU_CBAR_TYPE, cbar),
++			   FIELD_GET(ARM_SMMU_CBAR_VMID, cbar),
++			   FIELD_GET(ARM_SMMU_CBAR_S1_BPSHCFG, cbar),
++			   FIELD_GET(ARM_SMMU_CBAR_IRPTNDX, cbar),
++			   FIELD_GET(ARM_SMMU_SCTLR_M, sctlr),
++			   FIELD_GET(ARM_SMMU_SCTLR_CFRE, sctlr),
++			   FIELD_GET(ARM_SMMU_SCTLR_CFIE, sctlr));
++	}
++
++	fx3smu_log(smmu, "FX3SMR",
++		   "dump_end groups=%u cbs=%u valid=%u trans_valid=%u budget_remaining=%d",
++		   smmu->num_mapping_groups, smmu->num_context_banks,
++		   valid_count, trans_count, atomic_read(&fx3smu_log_budget));
++}
++
++/* Read-only post-test snapshot of entries imported as valid before the test. */
++static void fx3smu_dump_smrtest_handoff_state(struct arm_smmu_device *smmu)
++{
++	u32 i, entries = 0;
++
++	for (i = 0; i < smmu->num_mapping_groups; i++) {
++		u32 smr, s2cr, valid, type;
++
++		if (!smmu->smrs[i].valid)
++			continue;
++
++		smr = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_SMR(i));
++		s2cr = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_S2CR(i));
++		valid = fx3smu_decode_valid(smmu, smr, s2cr);
++		type = FIELD_GET(ARM_SMMU_S2CR_TYPE, s2cr);
++		entries++;
++
++		fx3smu_log(smmu, "FX3SMRTEST",
++			   "event=post_test idx=%u SMR=0x%08x S2CR=0x%08x VALID=%u ID=0x%04x MASK=0x%04x TYPE=%u CBNDX=0x%02x PINNED=%u",
++			   i, smr, s2cr, valid,
++			   FIELD_GET(ARM_SMMU_SMR_ID, smr),
++			   fx3smu_decode_mask(smmu, smr), type,
++			   FIELD_GET(ARM_SMMU_S2CR_CBNDX, s2cr),
++			   smmu->s2crs[i].pinned);
++	}
++
++	fx3smu_log(smmu, "FX3SMRTEST",
++		   "event=post_test_done entries=%u", entries);
++}
++
+ /*
+  * The width of SMR's mask field depends on sCR0_EXIDENABLE, so this function
+  * should be called after sCR0 is written.
+  */
+ static void arm_smmu_test_smr_masks(struct arm_smmu_device *smmu)
+ {
+-	u32 smr;
++	u32 smr, write_val, before, after;
+ 	int i;
+ 
+-	if (!smmu->smrs)
++	if (!smmu->smrs) {
++		fx3smu_log(smmu, "FX3SMRTEST", "event=skip reason=no_smrs");
+ 		return;
++	}
++
++	fx3smu_log(smmu, "FX3SMRTEST", "event=enter groups=%u",
++		   smmu->num_mapping_groups);
++
+ 	/* For slave side secure targets, as we can't write to the
+ 	 * global space, set the sme mask values to default.
+ 	 */
+ 	if (arm_smmu_is_static_cb(smmu)) {
+ 		smmu->streamid_mask = SID_MASK;
+ 		smmu->smr_mask_mask = SMR_MASK_MASK;
++		fx3smu_log(smmu, "FX3SMRTEST", "event=skip reason=static_cb");
+ 		return;
+ 	}
+ 	/*
+@@ -1868,24 +2013,43 @@
+ 	for (i = 0; i < smmu->num_mapping_groups; i++)
+ 		if (!smmu->smrs[i].valid)
+ 			goto smr_ok;
++	fx3smu_log(smmu, "FX3SMRTEST", "event=skip reason=no_free_sme");
+ 	return;
+ smr_ok:
++	before = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_SMR(i));
++	fx3smu_log(smmu, "FX3SMRTEST",
++		   "event=select idx=%d SMR_BEFORE=0x%08x", i, before);
++
+ 	/*
+ 	 * SMR.ID bits may not be preserved if the corresponding MASK
+ 	 * bits are set, so check each one separately. We can reject
+ 	 * masters later if they try to claim IDs outside these masks.
+ 	 */
+-	smr = FIELD_PREP(ARM_SMMU_SMR_ID, smmu->streamid_mask);
+-	arm_smmu_gr0_write(smmu, ARM_SMMU_GR0_SMR(i), smr);
++	write_val = FIELD_PREP(ARM_SMMU_SMR_ID, smmu->streamid_mask);
++	arm_smmu_gr0_write(smmu, ARM_SMMU_GR0_SMR(i), write_val);
+ 	smr = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_SMR(i));
+ 	smmu->streamid_mask = FIELD_GET(ARM_SMMU_SMR_ID, smr);
++	after = smr;
++	fx3smu_log(smmu, "FX3SMRTEST",
++		   "event=id_probe idx=%d WRITE=0x%08x SMR_AFTER=0x%08x streamid_mask=0x%04x",
++		   i, write_val, after, (unsigned int)smmu->streamid_mask);
+ 
+-	smr = FIELD_PREP(ARM_SMMU_SMR_MASK, smmu->streamid_mask);
+-	arm_smmu_gr0_write(smmu, ARM_SMMU_GR0_SMR(i), smr);
++	write_val = FIELD_PREP(ARM_SMMU_SMR_MASK, smmu->streamid_mask);
++	arm_smmu_gr0_write(smmu, ARM_SMMU_GR0_SMR(i), write_val);
+ 	smr = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_SMR(i));
+ 	smmu->smr_mask_mask = FIELD_GET(ARM_SMMU_SMR_MASK, smr);
++	after = smr;
++	fx3smu_log(smmu, "FX3SMRTEST",
++		   "event=mask_probe idx=%d WRITE=0x%08x SMR_AFTER=0x%08x smr_mask_mask=0x%04x",
++		   i, write_val, after, (unsigned int)smmu->smr_mask_mask);
++	fx3smu_log(smmu, "FX3SMRTEST",
++		   "event=done idx=%d streamid_mask=0x%04x smr_mask_mask=0x%04x",
++		   i, (unsigned int)smmu->streamid_mask,
++		   (unsigned int)smmu->smr_mask_mask);
++	fx3smu_dump_smrtest_handoff_state(smmu);
+ }
+ 
++
+ static int arm_smmu_find_sme(struct arm_smmu_device *smmu, u16 id, u16 mask)
+ {
+ 	struct arm_smmu_smr *smrs = smmu->smrs;
+@@ -1986,6 +2150,10 @@
+ 		}
+ 
+ 		ret = arm_smmu_find_sme(smmu, sid, mask);
++		fx3smu_log(smmu, "FX3SME",
++			   "ev=alloc_match dev=%.48s SID=0x%04x MASK=0x%04x IDX=%d RET=%d CONFIG=%d",
++			   dev_name(dev), (unsigned int)sid, (unsigned int)mask,
++			   ret, ret, config_smrs);
+ 		if (ret < 0)
+ 			goto out_err;
+ 
+@@ -2004,8 +2172,34 @@
+ 	mutex_unlock(&smmu->stream_map_mutex);
+ 
+ 	/* It worked! Now, poke the actual hardware */
+-	for_each_cfg_sme(cfg, fwspec, i, idx)
+-		arm_smmu_write_sme(smmu, idx);
++	for_each_cfg_sme(cfg, fwspec, i, idx) {
++		u16 sid = FIELD_GET(ARM_SMMU_SMR_ID, fwspec->ids[i]);
++		u16 mask = FIELD_GET(ARM_SMMU_SMR_MASK, fwspec->ids[i]);
++		u32 s2cr_before = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_S2CR(idx));
++		u32 s2cr_after;
++
++		/*
++		 * Pinned entries were read back from live bootloader/firmware
++		 * state.  Rewriting them through the regular SMR/S2CR helpers can
++		 * drop implementation-defined bits and defeats skip-init handoff;
++		 * leave them untouched unless a later domain attach really has to
++		 * change the S2CR type/cbndx.
++		 */
++		if (!smmu->s2crs[idx].pinned) {
++			arm_smmu_write_sme(smmu, idx);
++			s2cr_after = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_S2CR(idx));
++			fx3smu_log(smmu, "FX3SME",
++				   "ev=alloc_write dev=%.48s SID=0x%04x MASK=0x%04x IDX=%d CBNDX=%d S2CR_PRE=0x%08x S2CR_POST=0x%08x",
++				   dev_name(dev), (unsigned int)sid, (unsigned int)mask,
++				   idx, -1, s2cr_before, s2cr_after);
++		} else {
++			s2cr_after = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_S2CR(idx));
++			fx3smu_log(smmu, "FX3SME",
++				   "ev=alloc_skip_pinned dev=%.48s SID=0x%04x MASK=0x%04x IDX=%d CBNDX=%d S2CR_PRE=0x%08x S2CR_POST=0x%08x",
++				   dev_name(dev), (unsigned int)sid, (unsigned int)mask,
++				   idx, -1, s2cr_before, s2cr_after);
++		}
++	}
+ 
+ 	return 0;
+ 
+@@ -2039,6 +2233,7 @@
+ {
+ 	struct arm_smmu_device *smmu = smmu_domain->smmu;
+ 	struct arm_smmu_s2cr *s2cr = smmu->s2crs;
++	const char *dname = smmu_domain->dev ? dev_name(smmu_domain->dev) : "unknown";
+ 	u8 cbndx = smmu_domain->cfg.cbndx;
+ 	enum arm_smmu_s2cr_type type;
+ 	int i, idx;
+@@ -2050,19 +2245,35 @@
+ 
+ 	mutex_lock(&smmu->stream_map_mutex);
+ 	for_each_cfg_sme(cfg, fwspec, i, idx) {
+-		if (type == s2cr[idx].type && cbndx == s2cr[idx].cbndx)
++		u16 sid = FIELD_GET(ARM_SMMU_SMR_ID, fwspec->ids[i]);
++		u32 s2cr_before = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_S2CR(idx));
++		u32 s2cr_after;
++
++		if (type == s2cr[idx].type && cbndx == s2cr[idx].cbndx) {
++			s2cr_after = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_S2CR(idx));
++			fx3smu_log(smmu, "FX3SME",
++				   "ev=attach_reuse dev=%.48s SID=0x%04x IDX=%d CBNDX=%u S2CR_PRE=0x%08x S2CR_POST=0x%08x TYPE=%u",
++				   dname, (unsigned int)sid, idx, cbndx,
++				   s2cr_before, s2cr_after, type);
+ 			continue;
++		}
+ 
+ 		s2cr[idx].type = type;
+ 		s2cr[idx].privcfg = S2CR_PRIVCFG_DEFAULT;
+ 		s2cr[idx].cbndx = cbndx;
+ 		arm_smmu_write_s2cr(smmu, idx);
++		s2cr_after = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_S2CR(idx));
++		fx3smu_log(smmu, "FX3SME",
++			   "ev=attach_write dev=%.48s SID=0x%04x IDX=%d CBNDX=%u S2CR_PRE=0x%08x S2CR_POST=0x%08x TYPE=%u",
++			   dname, (unsigned int)sid, idx, cbndx,
++			   s2cr_before, s2cr_after, type);
+ 	}
+ 	mutex_unlock(&smmu->stream_map_mutex);
+ 
+ 	return 0;
+ }
+ 
++
+ static int arm_smmu_setup_default_domain(struct device *dev,
+ 					 struct iommu_domain *domain)
+ {
+@@ -3312,6 +3523,82 @@
+ 	return 0;
+ }
+ #else
++/*
++ * Read back live stream-mapping state left behind by the bootloader.
++ *
++ * This is deliberately read-only: it imports enough state into smrs[]/s2crs[]
++ * to stop arm_smmu_test_smr_masks() and later allocations from treating live
++ * SMRs as free.  Only translation entries with an architecturally valid CB are
++ * pinned as context-bank handoffs; other valid entries are still marked valid
++ * so their SMR is never clobbered, but retain count=0 semantics and may be
++ * claimed deliberately by their matching consumer.
++ */
++static int arm_smmu_scan_handoff_hw(struct arm_smmu_device *smmu)
++{
++	u32 i, raw_smr, raw_s2cr;
++	unsigned int valid = 0, cb_handoff = 0, unpinned = 0, bad_cb = 0;
++
++	if (!smmu->smrs)
++		return 0;
++
++	for (i = 0; i < smmu->num_mapping_groups; i++) {
++		struct arm_smmu_smr smr = { };
++		struct arm_smmu_s2cr s2cr = { };
++		bool valid_smr, use_cb;
++
++		raw_smr = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_SMR(i));
++		raw_s2cr = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_S2CR(i));
++
++		if (smmu->features & ARM_SMMU_FEAT_EXIDS) {
++			valid_smr = FIELD_GET(ARM_SMMU_S2CR_EXIDVALID, raw_s2cr);
++			smr.id = FIELD_GET(ARM_SMMU_SMR_ID, raw_smr);
++			smr.mask = FIELD_GET(ARM_SMMU_SMR_MASK, raw_smr);
++		} else {
++			valid_smr = raw_smr & ARM_SMMU_SMR_VALID;
++			smr.id = FIELD_GET(ARM_SMMU_SMR_ID, raw_smr);
++			/* SMR.VALID shares the mask field when EXIDS is disabled. */
++			smr.mask = FIELD_GET(ARM_SMMU_SMR_MASK,
++					     raw_smr & ~ARM_SMMU_SMR_VALID);
++		}
++		if (!valid_smr)
++			continue;
++
++		smr.valid = true;
++		s2cr.group = NULL;
++		s2cr.type = FIELD_GET(ARM_SMMU_S2CR_TYPE, raw_s2cr);
++		s2cr.privcfg = FIELD_GET(ARM_SMMU_S2CR_PRIVCFG, raw_s2cr);
++		s2cr.cbndx = FIELD_GET(ARM_SMMU_S2CR_CBNDX, raw_s2cr);
++
++		use_cb = s2cr.type == S2CR_TYPE_TRANS &&
++			 s2cr.cbndx < smmu->num_context_banks;
++		if (use_cb) {
++			/* Keep count nonzero so detach cannot reset this live entry. */
++			s2cr.count = 1;
++			s2cr.pinned = true;
++			bitmap_set(smmu->context_map, s2cr.cbndx, 1);
++			cb_handoff++;
++		} else {
++			unpinned++;
++			if (s2cr.type == S2CR_TYPE_TRANS)
++				bad_cb++;
++		}
++
++		smmu->smrs[i] = smr;
++		smmu->s2crs[i] = s2cr;
++		valid++;
++
++		dev_info(smmu->dev,
++			 "handoff-scan idx=%u smr=0x%08x s2cr=0x%08x id=0x%x mask=0x%x type=%u cb=%u pinned=%u\n",
++			 i, raw_smr, raw_s2cr, smr.id, smr.mask,
++			 s2cr.type, s2cr.cbndx, s2cr.pinned);
++	}
++
++	dev_info(smmu->dev,
++		 "handoff-scan summary valid=%u cb_handoff=%u unpinned=%u bad_trans_cb=%u\n",
++		 valid, cb_handoff, unpinned, bad_cb);
++	return 0;
++}
++
+ static int arm_smmu_handoff_cbs(struct arm_smmu_device *smmu)
+ {
+ 	u32 i, smr, s2cr;
+@@ -3322,8 +3609,16 @@
+ 	const __be32 *cell;
+ 
+ 	cell = of_get_property(smmu->dev->of_node, "qcom,handoff-smrs", NULL);
+-	if (!cell)
++	if (!cell) {
++		/*
++		 * skip-init means the reset path intentionally preserves firmware
++		 * stream mappings.  Without a DT allowlist, recover the same state
++		 * directly from hardware before the SMR mask probing writes begin.
++		 */
++		if (smmu->options & ARM_SMMU_OPT_SKIP_INIT)
++			return arm_smmu_scan_handoff_hw(smmu);
+ 		return 0;
++	}
+ 
+ 	num_handoff_smrs = of_property_count_elems_of_size(smmu->dev->of_node,
+ 					"qcom,handoff-smrs", sizeof(u32) * 2);
+@@ -4106,6 +4401,7 @@
+ 	arm_smmu_device_reset(smmu);
+ 	dev_info(dev,
+ 			"SMMU-PROBE-BREADCRUMB step=reset_call_after ret=0\n");
++	fx3smu_dump_mapping_state(smmu);
+ 	dev_info(dev,
+ 			"SMMU-PROBE-BREADCRUMB step=smr_mask_test_before ret=0\n");
+ 	arm_smmu_test_smr_masks(smmu);

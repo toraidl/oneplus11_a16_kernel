@@ -5815,3 +5815,20 @@ smem/qcom-scm/qcom_ipc_logging/clk-qcom and before qnoc/DWC3/ADB.  The
 module .ko files are local-only; SHA256SUMS/load/dep/report are tracked.
 Next: build a first-stage image that inserts this chain and a bounded UFS
 wait, then test UFS probe/partitions with ADB coexistence.
+
+
+## SMMU_HANDOFF_READONLY_COMBINED_PASS_20261130
+
+Booted the combined handoff+readonly image 8f1f47a8... (module 44d9364f;
+only arm_smmu.ko replaced).  Live handoff-scan pinned idx0/1/2/3/6
+(valid=5 cb_handoff=5 bad_trans_cb=0).  The mask test selected idx4, not
+idx0; post_test shows idx0 SMR=0x800004a0 VALID=1 ID=0x4a0 CBNDX=0
+PINNED=1 and all five entries preserved.  DWC3 SID0 allocated idx4/CB4:
+alloc_write S2CR 0 -> 0x20300, attach -> 0x304.  ADB echo and stock return
+pass; no SMMU context/global fault.
+
+This is the definitive A/B: the handoff pin preserves the bootloader
+SID0x4a0 mapping and moves DWC3 to idx4/CB4.  It still needs the review
+stress matrix (UFS+ADB/ACM concurrency, detach/attach, runtime PM, three
+cold boots) and the pinned-domain init-failure bitmap risk check before
+replacing the S2 baseline.

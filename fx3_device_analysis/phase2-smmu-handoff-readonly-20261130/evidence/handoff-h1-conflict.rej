@@ -1,0 +1,22 @@
+--- drivers/iommu/arm/arm-smmu/arm-smmu.c
++++ drivers/iommu/arm/arm-smmu/arm-smmu.c
+@@ -2004,8 +2004,17 @@
+ 	mutex_unlock(&smmu->stream_map_mutex);
+ 
+ 	/* It worked! Now, poke the actual hardware */
+-	for_each_cfg_sme(cfg, fwspec, i, idx)
+-		arm_smmu_write_sme(smmu, idx);
++	for_each_cfg_sme(cfg, fwspec, i, idx) {
++		/*
++		 * Pinned entries were read back from live bootloader/firmware
++		 * state.  Rewriting them through the regular SMR/S2CR helpers can
++		 * drop implementation-defined bits and defeats skip-init handoff;
++		 * leave them untouched unless a later domain attach really has to
++		 * change the S2CR type/cbndx.
++		 */
++		if (!smmu->s2crs[idx].pinned)
++			arm_smmu_write_sme(smmu, idx);
++	}
+ 
+ 	return 0;
+ 
