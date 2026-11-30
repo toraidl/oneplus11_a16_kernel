@@ -6351,3 +6351,29 @@ synthetic smoke test are in review-reserve5-ownership-20261130.
 
 Strict tail-only diff remains NO-GO after stock Android; it would need
 a separately built/reviewed no-OPLUS-writer 5.15 harvester.
+
+
+## E4F_IMPL_REVIEW_NO_GO_20261130
+
+SWE-2.1 MAX independently reviewed E4f.  Image/CPIO, stock
+/init.stock, fstab/AVB, 50 modules, kernel/DTB/cmdline and the wrapper
+core contract (no preload, no proc/sys mount, one fork, exec
+/init.stock) pass.  The run is NO-GO until these logger must-fix items
+are corrected and re-reviewed:
+
+1) An existing /dev/sdf17 is accepted on EEXIST and opened without
+   verifying block type and major/minor.
+2) /proc/partitions is read once into a 4095-byte buffer without an
+   EOF/short-read loop.
+3) The logger never exits and busy-wakes about 200 Hz when idle.
+4) Loss accounting can undercount records copied into a not-yet-fsynced
+   block.
+Also: parent sync/marker writes lack complete EINTR/short-write
+handling, and a pipe failure weakens the reader-opened-before-exec
+guarantee.  The parser should validate header/head/write-count
+consistency and surface lost counts.  No complete runbook was included;
+the narrowed [62,64) postimage acceptance from the ownership follow-up
+must be used instead of strict tail-only after stock Android.
+
+Verdict SHA256 590f0fb79dacf84fd3f3b36ec6d17eb7614c43eb2e5128521b284714c06c6722.
+No device operation.
