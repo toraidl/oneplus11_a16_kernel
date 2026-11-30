@@ -5726,3 +5726,27 @@ Key results:
 Evidence: android-firststage-audit-20261130/SUMMARY.md and the four line
 directories; live UFS DT check in
 exp-boot1/device-logs/usbfix-msm-dwc3-ufs-dtbo-20261130/.
+
+
+## SMMU_READONLY_READOUT_20261130
+
+Booted the single-variable SMMU read-only image b9a60d25... (only
+arm_smmu.ko replaced with f601511c; kernel/DTB/cmdline/init/40 modules
+unchanged).  ADB, DWC3 bind and stock return pass; no SMMU fault.
+
+Live bootloader state: apps-SMMU groups=87 cbs=74 EXIDS=0 skip_init=1
+sCR0=0x00e41c06; five valid TRANS SMRs at idx 0,1,2,3,6 with IDs
+0x04a0,0x00c0,0x04e0,0x00e0,0x0820 and CBNDX 0,1,2,3,5.
+The baseline mask test selected idx0, read SMR_BEFORE=0x800004a0
+(VALID=1, ID=0x4a0), wrote 0x7fff then 0x7fff0000 (VALID=0), destroying
+the bootloader SID 0x4a0 mapping.
+
+DWC3 SID0 then allocated idx0/CBNDX0: alloc_write S2CR 0 -> 0x20300,
+attach -> 0x300.  So the skip-init structural risk is CONFIRMED, not a
+hypothesis: USB works, but it silently reuses and destroys another
+bootloader stream mapping.  The affected master for SID 0x4a0 is unknown;
+UFS/display/GPU consumers may be affected later.
+
+Next: evaluate the handoff-scan 6d00a28b module as a single-variable A/B
+to preserve SMR0/SID0x4a0 while keeping DWC3/ADB.  Do not replace the
+tested S2 92618390 baseline without that A/B.
