@@ -1,0 +1,11 @@
+id	status	scope	confirmed_evidence_or_check	acceptance_condition	stop_condition
+S1	CONFIRMED	本次first-stage状态输入	proc-boot_dmesg-post.raw:492-506,924；bootloader lock_state:0，cmdline device_state=unlocked、verifiedbootstate=orange	同一原始启动记录为状态基准；保留serial、boot_id、run_id	boot identity无法关联或cmdline/RPMB冲突则UNKNOWN并停止推论
+S2	CONFIRMED	旧getprop冲突	stock-getprop.txt:1038,1065-1071；14:38快照locked/green/enforcing	仅用于该快照，不替代本次kernel cmdline	无同次boot_id/run id时不得交叉合并
+S3	CONFIRMED	AVB运行范围	E1-PARTNAME-RESULT.md:76-80；UFS-ENUM-PASS.md:47-63,78-84；候选init无Android fs_mgr，AVB mount未测	只报告bootloader handed-off state与UFS枚举	不得声称候选启动完成fs_mgr AVB验证
+S4	CONFIRMED/UNKNOWN	sde16 vbmeta_system	E1-PARTNAME-RESULT.md:50,74-75；名称已知，内容/AVB0/descriptor未知	offset 0 magic=AVB0；签名链key匹配；读system/system_ext/product descriptor；rollback location/value同次boot可比	magic无效、descriptor缺失/key不匹配/rollback未知时停止接受结论
+S5	CONFIRMED/UNKNOWN	sde17 vbmeta_vendor	E1-PARTNAME-RESULT.md:51,74-75；fstab.qcom:44-45指向avb=vbmeta_vendor	offset 0 magic=AVB0；vendor descriptor及parent chain key/rollback核验	vendor key/descriptor无效或设备读取失败则停止挂载结论
+S6	CONFIRMED/UNKNOWN	sde18 vbmeta	E1-PARTNAME-RESULT.md:52,74-75；bootloader log:499报告vbmeta HASH_MISMATCH但未定位该分区内容	offset 0 magic=AVB0；root key对同次boot trust anchor；chain descriptors含实际child name/key/location	HASH_MISMATCH未解释、信任根不符、child链缺失或rollback未知时停止
+S7	CONFIRMED	AVB header格式	AOSP avb_vbmeta_image.h:45-50,68-127,129-181：头256B，AVB0，网络字节序；auth/aux/descriptors偏移依header字段计算	header/blocks/descriptor ranges均在分区边界内，解析器与手工字段一致	越界、溢出、算法/版本不支持即停止
+S8	CONFIRMED/HYPOTHESIS	Oplus key时序	oplus.fstab:4-5,8-27引用/vendor/etc/oplus_avb.pubkey；ramdisk无该文件；AOSP first_stage_mount与fs_avb说明预读后仍可按fstab路径匹配	先vendor通过vbmeta_vendor挂载，再读key并验证odm/my_*；确认目标merged fstab顺序	vendor未挂载/key路径不可读/公钥不匹配时停止，不绕过验证
+S9	UNKNOWN	RPMB rollback values	当前log只含lock_state与secureboot_state，不含index values	每个header rollback_index按父chain rollback_index_location与同次boot secure storage值比较	没有位置对应或同次值则保持UNKNOWN
+S10	CONFIRMED	锁定/解锁停止策略	AOSP AVB README：locked要求OK；unlocked可容忍有限verification errors，但非结构/IO错误不自动豁免	明确记录verification result与fs_mgr mount outcome；unlocked错误继续须标unverified	malformed metadata、缺设备/key、dm-verity setup或必需mount失败即停止；不关闭verity/SELinux

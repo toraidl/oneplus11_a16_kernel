@@ -5953,3 +5953,25 @@ UFS has no iommus and no UFS IOMMU group, so this risk does not block a
 narrow "UFS I/O + DWC3/ADB/ACM SMMU" coexistence test, but it blocks any
 claim that multi-consumer pinned-CB lifecycle is fully validated.  Keep
 the risk open until a fixed combined module is tested.
+
+
+## AVB_STATE_REVIEW_20261130
+
+Luna MAX resolved the apparent AVB conflict for the current clockfix run:
+bootloader/RPMB and the kernel cmdline in the same boot record say
+lock_state:0 / androidboot.vbmeta.device_state=unlocked /
+verifiedbootstate=orange.  The locked/green/enforcing getprop is from a
+different 14:38 stock snapshot and must not be mixed into this boot.
+
+The clockfix candidate uses the 175 KB custom init and never runs Android
+fs_mgr/libavb, so no first-stage AVB verification has happened yet.
+sde16/17/18 are named vbmeta_system/vbmeta_vendor/vbmeta, but AVB0 headers,
+descriptors, key chains and rollback values are still UNKNOWN.  The
+oplus.fstab /vendor/etc/oplus_avb.pubkey path is not in the ramdisk; the
+safe order is to verify/mount vendor via vbmeta_vendor first, then read
+that key for odm/my_*, or place an independently verified copy in the
+ramdisk before use.
+
+Next E3 gate: read sde16/17/18 AVB0 headers/descriptors and verify the
+top-level -> child key chain and same-boot rollback values.  Do not assume
+locked; do not disable verity/SELinux.
