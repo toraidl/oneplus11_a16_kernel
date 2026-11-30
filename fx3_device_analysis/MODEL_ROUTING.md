@@ -11,6 +11,7 @@ project-specific overrides agreed during the Find X3 5.15 bring-up.
 | Free implementation and builds | `acpRegistry_devin` `swe-2-1-medium` | mode=accept-edits, thought_level=max |
 | Cost-effective analysis (cheap but slow) | `codex` `gpt-6-luna` | reasoningEffort=max, serviceTier=default |
 | Cheap config/diff analysis | `opencode` `opencode-go/deepseek-v4.1-flash` | variant=high; **use opencode provider, not codex's opencode-go model** |
+| Structural/source analysis | `opencode` `opencode-go/glm-5.3` | variant=high; **use opencode provider, not codex's opencode-go model** |
 | Hard debugging / critical review | `codex` `gpt-6.2-sol` | **reasoningEffort=high** (not max) |
 | Strong model alternative | `acpRegistry_devin` `claude-opus-5-5-medium` | mode=accept-edits, thought_level=high (max only for the hardest root-cause) |
 | Strong model with explicit high | `codex` `ninerouter/kiro-a/claude-opus-5.5` | reasoningEffort=high (only value) |
