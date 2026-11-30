@@ -1,6 +1,7 @@
 typedef unsigned long long u64;
 typedef unsigned int u32;
 typedef unsigned char u8;
+typedef int s32;
 typedef long s64;
 
 #define AT_FDCWD (-100)
@@ -8,12 +9,16 @@ typedef long s64;
 #define O_WRONLY 1
 #define O_RDWR 2
 #define O_NONBLOCK 00004000
+#define O_NOFOLLOW 00400000
 #define S_IFCHR 0020000
 #define S_IFBLK 0060000
+#define S_IFMT 00170000
+#define AT_SYMLINK_NOFOLLOW 0x100
 #define SIGCHLD 17
 #define CLOCK_MONOTONIC 1
 
 #define SYS_ioctl 29
+#define SYS_unlinkat 35
 #define SYS_mknodat 33
 #define SYS_openat 56
 #define SYS_close 57
@@ -26,6 +31,8 @@ typedef long s64;
 #define SYS_nanosleep 101
 #define SYS_clock_gettime 113
 #define SYS_getpid 172
+#define SYS_newfstatat 79
+#define SYS_fstat 80
 #define SYS_clone 220
 #define SYS_execve 221
 
@@ -34,6 +41,9 @@ typedef long s64;
 #define EEXIST 17
 #define EINVAL 22
 #define EIO 5
+#define EOVERFLOW 75
+#define ENOENT 2
+#define ENODEV 19
 #define EPIPE 32
 
 #define BLKGETSIZE64 0x80081272UL
@@ -62,6 +72,32 @@ struct timespec {
 	long sec;
 	long nsec;
 };
+
+struct arm64_stat {
+	u64 st_dev;
+	u64 st_ino;
+	u32 st_mode;
+	u32 st_nlink;
+	u32 st_uid;
+	u32 st_gid;
+	u64 st_rdev;
+	u64 __pad1;
+	s64 st_size;
+	s32 st_blksize;
+	s32 __pad2;
+	s64 st_blocks;
+	s64 st_atime;
+	s64 st_atime_nsec;
+	s64 st_mtime;
+	s64 st_mtime_nsec;
+	s64 st_ctime;
+	s64 st_ctime_nsec;
+	u32 __unused4;
+	u32 __unused5;
+};
+
+typedef char arm64_stat_must_match_kernel_abi[
+	(sizeof(struct arm64_stat) == 128) ? 1 : -1];
 
 struct memslot {
 	u64 seq;
@@ -109,6 +145,22 @@ static inline long sc5(long n, long a, long b, long c, long d, long e)
 	register long x8 asm("x8") = n;
 	asm volatile("svc #0" : "+r"(x0) : "r"(x1), "r"(x2), "r"(x3), "r"(x4), "r"(x8) : "memory");
 	return x0;
+}
+
+static long write_all(long fd, const void *buf, u32 len)
+{
+	u32 done = 0;
+	while (done < len) {
+		long r = sc3(SYS_write, fd, (long)((const u8 *)buf + done), len - done);
+		if (r == -EINTR)
+			continue;
+		if (r < 0)
+			return r;
+		if (r == 0)
+			return -EIO;
+		done += (u32)r;
+	}
+	return (long)done;
 }
 
 void *memcpy(void *dst, const void *src, unsigned long n)
@@ -302,6 +354,16 @@ static u64 encode_dev(unsigned int maj, unsigned int min)
 	       ((u64)(min & ~0xff) << 12) | (((u64)maj & ~0xfff) << 32);
 }
 
+static unsigned int decode_dev_major(u64 dev)
+{
+	return (unsigned int)(((dev >> 8) & 0xfff) | ((dev >> 32) & ~0xfffULL));
+}
+
+static unsigned int decode_dev_minor(u64 dev)
+{
+	return (unsigned int)((dev & 0xff) | ((dev >> 12) & ~0xffULL));
+}
+
 static int seqstr(const char *a, const char *b)
 {
 	while (*a && *a == *b) {
@@ -316,6 +378,8 @@ static u64 disk_next_seq = 1;
 static struct memslot memring[MEM_SLOT_COUNT];
 static u64 mem_next_seq = 1;
 static u64 lost_count;
+static u64 ram_evicted_unpersisted;
+static u64 disk_ring_overrun_records;
 static u64 boot_magic;
 static u64 eintr_count;
 static u64 eagain_count;
@@ -329,8 +393,10 @@ static u64 append_mem_record(u32 flags, const void *data, u32 len)
 	u64 seq = mem_next_seq++;
 	u32 idx = (u32)((seq - 1) % MEM_SLOT_COUNT);
 	struct memslot *s = &memring[idx];
-	if (s->seq && (!disk_opened || s->seq >= disk_next_seq))
+	if (s->seq && (!disk_opened || s->seq >= disk_next_seq)) {
 		lost_count++;
+		ram_evicted_unpersisted++;
+	}
 	if (len > MEM_REC_CAP) {
 		len = MEM_REC_CAP;
 		flags |= RECF_TRUNCATED;
@@ -369,7 +435,7 @@ static void write_kmsg_best_effort(long fd, const char *s, u32 len)
 	long r;
 	if (fd < 0)
 		return;
-	r = sc3(SYS_write, fd, (long)s, len);
+	r = write_all(fd, s, len);
 	if (r < 0 || (u32)r != len) {
 		char b[128];
 		u32 p = 0;
@@ -546,25 +612,36 @@ static int parse_partitions_for_sdf17(char *txt, unsigned int *maj, unsigned int
 
 static int scan_sdf17(unsigned int *maj, unsigned int *min)
 {
-	static char buf[4096];
+	static char buf[16384];
 	long fd = sc4(SYS_openat, AT_FDCWD, (long)"/proc/partitions", O_RDONLY | O_NONBLOCK, 0);
-	long n;
+	u32 used = 0;
 	if (fd < 0) {
 		emit_proc_poll_error(fd);
 		return -1;
 	}
-	n = sc3(SYS_read, fd, (long)buf, sizeof(buf) - 1);
-	if (n < 0) {
-		emit_event("PROC_PART_READ", n, 0, 0, RECF_ERROR);
-		close_logger_fd(fd, "PROC_PART_CLOSE_READ_FAIL", 0);
+	for (;;) {
+		long n;
+		if (used >= sizeof(buf) - 1) {
+			emit_event("PROC_PART_TOO_LARGE", -EOVERFLOW, used, sizeof(buf),
+				   RECF_ERROR);
+			close_logger_fd(fd, "PROC_PART_CLOSE_TOO_LARGE", used);
+			return -1;
+		}
+		n = sc3(SYS_read, fd, (long)(buf + used), sizeof(buf) - 1 - used);
+		if (n > 0) {
+			used += (u32)n;
+			continue;
+		}
+		if (n == 0)
+			break;
+		if (n == -EINTR)
+			continue;
+		emit_event("PROC_PART_READ", n, used, 0, RECF_ERROR);
+		close_logger_fd(fd, "PROC_PART_CLOSE_READ_FAIL", used);
 		return -1;
 	}
-	{
-		long cr = sys_close(fd);
-		if (cr < 0)
-			emit_event("PROC_PART_CLOSE", cr, 0, 0, RECF_ERROR);
-	}
-	buf[n] = 0;
+	close_logger_fd(fd, "PROC_PART_CLOSE", 0);
+	buf[used] = 0;
 	return parse_partitions_for_sdf17(buf, maj, min);
 }
 
@@ -573,6 +650,8 @@ static u32 disk_write_index;
 static u64 disk_blocks_written;
 static u32 disk_slot_records[DISK_BLOCK_COUNT];
 static int overwrite_pending;
+static int overwrite_counted;
+static u32 overwrite_records;
 static u64 disk_retry_after_ms;
 static int sdf17_geometry_bad;
 static int sdf17_timeout_reported;
@@ -602,7 +681,7 @@ static void make_header(u8 *h, u32 next_head, u64 next_blocks_written)
 	put32le(h + 56, crc32_ieee(h, 56));
 }
 
-static int write_exact_block(long fd, const u8 *buf, u64 off, const char *ev)
+static int write_exact_block(long fd, const u8 *buf, u64 off, const char *ev, int *partial_write)
 {
 	int attempt;
 	for (attempt = 0; attempt < 4; attempt++) {
@@ -615,6 +694,8 @@ static int write_exact_block(long fd, const u8 *buf, u64 off, const char *ev)
 		}
 		if (r >= 0 && r < DISK_BLOCK_SIZE) {
 			/* Retry the complete aligned block at the same offset. */
+			if (r > 0 && partial_write)
+				*partial_write = 1;
 			emit_event("RESV5_PWRITE_SHORT", r, off, (u64)attempt, RECF_ERROR);
 			continue;
 		}
@@ -645,15 +726,24 @@ static void prepare_block(void)
 	put32le(blockbuf + 56, crc32_ieee(blockbuf, 56));
 }
 
-static void account_overwrite_once(void)
+static void account_overwrite_begin(u32 target)
 {
-	if (!overwrite_pending && disk_slot_records[disk_write_index]) {
-		lost_count += disk_slot_records[disk_write_index];
-		emit_event("DISK_RING_WRAP", 0, DISK_BASE_OFF + DISK_BLOCK_SIZE +
-			   (u64)disk_write_index * DISK_BLOCK_SIZE,
-			   disk_slot_records[disk_write_index], RECF_CONTROL);
+	if (!overwrite_pending && disk_slot_records[target]) {
 		overwrite_pending = 1;
+		overwrite_counted = 0;
+		overwrite_records = disk_slot_records[target];
 	}
+}
+
+static void account_overwrite_touched(u32 target, u64 block_off)
+{
+	if (overwrite_pending && !overwrite_counted) {
+		lost_count += overwrite_records;
+		disk_ring_overrun_records += overwrite_records;
+		overwrite_counted = 1;
+		emit_event("DISK_RING_WRAP", 0, block_off, overwrite_records, RECF_CONTROL);
+	}
+	(void)target;
 }
 
 static int flush_disk_block(void)
@@ -662,6 +752,7 @@ static int flush_disk_block(void)
 	u32 next_head;
 	u64 next_blocks;
 	u64 boff;
+	int partial_write = 0;
 	if (!block_dirty)
 		return 1;
 	if (disk_write_index >= DISK_BLOCK_COUNT) {
@@ -672,14 +763,18 @@ static int flush_disk_block(void)
 	next_head = (target + 1) % DISK_BLOCK_COUNT;
 	next_blocks = disk_blocks_written + 1;
 	boff = DISK_BASE_OFF + DISK_BLOCK_SIZE + (u64)target * DISK_BLOCK_SIZE;
-	account_overwrite_once();
+	account_overwrite_begin(target);
 	prepare_block();
-	if (!write_exact_block(disk_fd, blockbuf, boff, "RESV5_PWRITE_BLOCK"))
+	if (!write_exact_block(disk_fd, blockbuf, boff, "RESV5_PWRITE_BLOCK", &partial_write)) {
+		if (partial_write)
+			account_overwrite_touched(target, boff);
 		return 0;
+	}
+	account_overwrite_touched(target, boff);
 	if (!fsync_logger_fd(disk_fd, boff, "RESV5_FSYNC_BLOCK"))
 		return 0;
 	make_header(headerbuf, next_head, next_blocks);
-	if (!write_exact_block(disk_fd, headerbuf, DISK_BASE_OFF, "RESV5_PWRITE_HEADER"))
+	if (!write_exact_block(disk_fd, headerbuf, DISK_BASE_OFF, "RESV5_PWRITE_HEADER", 0))
 		return 0;
 	if (!fsync_logger_fd(disk_fd, DISK_BASE_OFF, "RESV5_FSYNC_HEADER"))
 		return 0;
@@ -693,6 +788,8 @@ static int flush_disk_block(void)
 	block_last_seq = 0;
 	block_dirty = 0;
 	overwrite_pending = 0;
+	overwrite_counted = 0;
+	overwrite_records = 0;
 	return 1;
 }
 
@@ -772,6 +869,85 @@ static int process_disk(int max_records)
 	return done;
 }
 
+static int check_sdf17_stat(const struct arm64_stat *st, unsigned int maj,
+			    unsigned int min, const char *type_ev, const char *dev_ev)
+{
+	u64 expected = encode_dev(maj, min);
+	if ((st->st_mode & S_IFMT) != S_IFBLK) {
+		emit_event(type_ev, -ENODEV, expected, st->st_mode, RECF_ERROR);
+		return 0;
+	}
+	if (decode_dev_major(st->st_rdev) != maj || decode_dev_minor(st->st_rdev) != min) {
+		emit_event(dev_ev, -ENODEV, expected, st->st_rdev, RECF_ERROR);
+		return 0;
+	}
+	return 1;
+}
+
+/* 1 = verified, 0 = absent, -1 = syscall error, -2 = wrong node. */
+static int stat_sdf17_path(struct arm64_stat *st, unsigned int maj, unsigned int min)
+{
+	long r = sc4(SYS_newfstatat, AT_FDCWD, (long)"/dev/sdf17", (long)st,
+		     AT_SYMLINK_NOFOLLOW);
+	if (r == -ENOENT)
+		return 0;
+	if (r < 0) {
+		emit_event("SDF17_FSTATAT", r, encode_dev(maj, min), 0, RECF_ERROR);
+		return -1;
+	}
+	return check_sdf17_stat(st, maj, min, "SDF17_NODE_TYPE_MISMATCH",
+				"SDF17_NODE_RDEV_MISMATCH") ? 1 : -2;
+}
+
+static int ensure_sdf17_node(unsigned int maj, unsigned int min)
+{
+	struct arm64_stat st;
+	int state = stat_sdf17_path(&st, maj, min);
+	long r;
+	if (state == 1)
+		return 1;
+	if (state == -1)
+		return 0;
+	if (state == -2) {
+		r = sc3(SYS_unlinkat, AT_FDCWD, (long)"/dev/sdf17", 0);
+		if (r < 0 && r != -ENOENT) {
+			emit_event("SDF17_UNLINK_INVALID", r, encode_dev(maj, min), 0, RECF_ERROR);
+			return 0;
+		}
+	}
+	r = sc4(SYS_mknodat, AT_FDCWD, (long)"/dev/sdf17", S_IFBLK | 0600,
+		(long)encode_dev(maj, min));
+	if (r < 0 && r != -EEXIST) {
+		emit_event("SDF17_MKNOD", r, encode_dev(maj, min), 0, RECF_ERROR);
+		return 0;
+	}
+	state = stat_sdf17_path(&st, maj, min);
+	if (state != 1 && state != -1)
+		emit_event("SDF17_NODE_RECREATE_FAILED", -ENODEV, encode_dev(maj, min),
+			   state == -2 ? st.st_rdev : 0, RECF_ERROR);
+	return state == 1;
+}
+
+static int verify_sdf17_fd(long fd, unsigned int maj, unsigned int min)
+{
+	struct arm64_stat st;
+	long r = sc3(SYS_fstat, fd, (long)&st, 0);
+	if (r < 0) {
+		emit_event("SDF17_FSTAT_FD", r, encode_dev(maj, min), (u64)fd, RECF_ERROR);
+		return -1;
+	}
+	return check_sdf17_stat(&st, maj, min, "SDF17_FD_TYPE_MISMATCH",
+				"SDF17_FD_RDEV_MISMATCH") ? 1 : 0;
+}
+
+static void unlink_invalid_sdf17(unsigned int maj, unsigned int min)
+{
+	long r = sc3(SYS_unlinkat, AT_FDCWD, (long)"/dev/sdf17", 0);
+	if (r < 0 && r != -ENOENT)
+		emit_event("SDF17_UNLINK_FD_MISMATCH", r, encode_dev(maj, min), 0,
+			   RECF_ERROR);
+}
+
 static void try_open_sdf17(void)
 {
 	unsigned int maj = 0, min = 0;
@@ -787,12 +963,19 @@ static void try_open_sdf17(void)
 		emit_event("SDF17_SEEN", 0, 0, ((u64)maj << 32) | min, RECF_CONTROL);
 	}
 	dev = encode_dev(maj, min);
-	r = sc4(SYS_mknodat, AT_FDCWD, (long)"/dev/sdf17", S_IFBLK | 0600, (long)dev);
-	if (r < 0 && r != -EEXIST)
-		emit_event("SDF17_MKNOD", r, 0, dev, RECF_ERROR);
-	fd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/sdf17", O_RDWR | O_NONBLOCK, 0);
+	if (!ensure_sdf17_node(maj, min))
+		return;
+	fd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/sdf17",
+		 O_RDWR | O_NONBLOCK | O_NOFOLLOW, 0);
 	if (fd < 0) {
 		emit_event("RESV5_OPEN", fd, 0, dev, RECF_ERROR);
+		return;
+	}
+	sr = verify_sdf17_fd(fd, maj, min);
+	if (sr != 1) {
+		close_logger_fd(fd, "SDF17_CLOSE_UNVERIFIED_FD", 0);
+		if (sr == 0)
+			unlink_invalid_sdf17(maj, min);
 		return;
 	}
 	r = sc3(SYS_ioctl, fd, BLKGETSIZE64, (long)&bytes);
@@ -832,7 +1015,7 @@ static void logger_main(int kfd, int wfd)
 		}
 		if (!disk_opened && !sdf17_geometry_bad) {
 			u64 t = now_ms();
-			if (t - last_scan_ms >= 200) {
+			if (t - last_scan_ms >= 500) {
 				last_scan_ms = t;
 				try_open_sdf17();
 			}
@@ -844,7 +1027,7 @@ static void logger_main(int kfd, int wfd)
 			process_disk(6);
 		}
 		if (!got)
-			nsleep_ms(5);
+			nsleep_ms(150);
 	}
 }
 
@@ -853,7 +1036,7 @@ static void child_entry(int syncfd)
 	long kfd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/kmsg", O_RDONLY | O_NONBLOCK, 0);
 	char c = (kfd >= 0) ? 'R' : 'r';
 	if (syncfd >= 0) {
-		long wr = sc3(SYS_write, syncfd, (long)&c, 1);
+		long wr = write_all(syncfd, &c, 1);
 		long cr = sys_close(syncfd);
 		if (wr < 0 || wr != 1)
 			emit_event("LOGGER_SYNC_WRITE", wr, 0, (u64)syncfd, RECF_ERROR);
@@ -877,7 +1060,7 @@ static long parent_kmsg(long fd, const char *s)
 {
 	if (fd < 0)
 		return fd;
-	return sc3(SYS_write, fd, (long)s, slen(s));
+	return write_all(fd, s, slen(s));
 }
 
 static void parent_emit(long fd, const char *ev, s64 err, u64 off, u64 aux)
@@ -922,6 +1105,8 @@ void _start(void)
 	long pr = -1;
 	long pid;
 	long exr;
+	long rr = -EIO;
+	int logger_ack = 0;
 	char *argv[2];
 	char *envp[2];
 
@@ -947,13 +1132,17 @@ void _start(void)
 		parent_close(wfd, syncpipe[1], "LOGGER_PIPE_CLOSE");
 	if (pid > 0 && syncpipe[0] >= 0) {
 		char c = 0;
-		long rr = sc3(SYS_read, syncpipe[0], (long)&c, 1);
+		do {
+			rr = sc3(SYS_read, syncpipe[0], (long)&c, 1);
+		} while (rr == -EINTR);
 		if (rr < 0)
 			parent_emit(wfd, "LOGGER_SYNC", rr, 0, 0);
 		else if (rr == 0)
 			parent_emit(wfd, "LOGGER_SYNC_EOF", 0, 0, 0);
 		else if (c != 'R')
 			parent_emit(wfd, "LOGGER_KMSG_OPEN", 0, 0, c);
+		else
+			logger_ack = 1;
 	}
 	if (syncpipe[0] >= 0)
 		parent_close(wfd, syncpipe[0], "LOGGER_PIPE_CLOSE");
@@ -965,9 +1154,14 @@ void _start(void)
 		parent_emit(wfd, "MKNOD_NULL", err_null_node, 0, 0);
 	if (pr < 0)
 		parent_emit(wfd, "LOGGER_PIPE", pr, 0, 0);
-	if (pid < 0)
+	if (pid < 0) {
 		parent_emit(wfd, "FORK_FAIL_LOGGER_ABSENT", pid, 0, 0);
-	parent_kmsg(wfd, "FX3E4: LOGGER_ARMED\n");
+		parent_kmsg(wfd, "FX3E4: FORK_FAIL\n");
+	}
+	if (logger_ack)
+		parent_kmsg(wfd, "FX3E4: LOGGER_ARMED\n");
+	else
+		parent_kmsg(wfd, "FX3E4: LOGGER_ARMED_UNCONFIRMED\n");
 	parent_kmsg(wfd, "FX3E4: EXEC_STOCK_INIT\n");
 	parent_close(wfd, wfd, "KMSG_WRITE_FD_CLOSE");
 

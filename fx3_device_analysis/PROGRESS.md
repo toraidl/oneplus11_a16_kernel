@@ -6377,3 +6377,25 @@ must be used instead of strict tail-only after stock Android.
 
 Verdict SHA256 590f0fb79dacf84fd3f3b36ec6d17eb7614c43eb2e5128521b284714c06c6722.
 No device operation.
+
+
+## E4F_LOGGER_FIX_REBUILD_20261130
+
+Luna MAX fixed the E4f logger NO-GO items and rebuilt:
+phase2-ufs-e4f.img SHA256
+27a2eb7ac140265ade26f62aaaed5df9f25b2dc0e5fc0f677810b80b2545bcf0,
+size 53,628,928 B.  /init.stock remains 8773fd85...; wrapper/logger ELF
+is 80cd79f8442ba182dae1445715811ee6680ee791bcef48161069fff66dca4cbe.
+
+Fixes: /dev/sdf17 block-type and major/minor validation before/after
+open, unlink/recreate on mismatch; /proc/partitions read loop to EOF
+with EINTR/short-read handling; logger idle poll 150 ms and partition
+scan 500 ms; pending-block records excluded from loss accounting;
+explicit disk-ring overrun; parent LOGGER_ARMED only after child
+kmsg-open ack, with UNCONFIRMED/FORK_FAIL fallbacks and EINTR/short
+write handling.  Parser validates header consistency and reports
+lost/seq gaps.  RUNBOOK.md now uses the narrowed 40-byte header +
+one same-boot slot + [62,64) postimage acceptance.
+
+Static checks 21/21; parser/diff self-tests and deterministic rebuild
+pass.  No device operation.  A focused independent re-review is next.

@@ -6,6 +6,7 @@ reserve5 image (default tail offset 62 MiB) or an extracted 2 MiB tail file.
 """
 import argparse
 import json
+import subprocess
 import struct
 import sys
 import tempfile
@@ -58,6 +59,13 @@ def parse_header(block):
         errors.append(f"bad block_count {block_count}")
     if head >= BLOCK_COUNT:
         errors.append(f"head out of range {head}")
+    expected_head = blocks_written % block_count if block_count else 0
+    if head != expected_head:
+        errors.append(f"head/blocks_written mismatch: head={head} expected={expected_head}")
+    if blocks_written and total_seq == 0:
+        errors.append("blocks_written is nonzero but total_seq is zero")
+    if not blocks_written and (head != 0 or total_seq != 0):
+        errors.append("empty header has nonzero head or total_seq")
     if crc32(block[:56]) != hcrc:
         errors.append("header crc mismatch")
     if reserved != 0:
@@ -166,6 +174,30 @@ def parse_tail(tail):
     ordered = sorted(valid, key=lambda b: (b["write_seq"], b["physical_index"]))
     records = []
     block_errors = []
+    blocks_written = header["blocks_written"]
+    expected_current_count = min(blocks_written, BLOCK_COUNT)
+    if len(current) != expected_current_count:
+        block_errors.append(
+            f"current block count {len(current)} inconsistent with blocks_written {blocks_written} "
+            f"(expected {expected_current_count})"
+        )
+    current_write_seqs = []
+    for b in current:
+        write_seq = b["write_seq"]
+        current_write_seqs.append(write_seq)
+        if write_seq == 0 or write_seq > blocks_written:
+            block_errors.append(
+                f"block {b['physical_index']}: write_seq {write_seq} outside committed range 1..{blocks_written}"
+            )
+        elif b["physical_index"] != (write_seq - 1) % BLOCK_COUNT:
+            block_errors.append(
+                f"block {b['physical_index']}: physical index inconsistent with write_seq {write_seq}"
+            )
+    if len(current_write_seqs) != len(set(current_write_seqs)):
+        block_errors.append("duplicate current block write_seq values")
+    expected_write_seqs = set(range(max(1, blocks_written - BLOCK_COUNT + 1), blocks_written + 1))
+    if set(current_write_seqs) != expected_write_seqs:
+        block_errors.append("current block write_seq set inconsistent with blocks_written/head")
     for b in ordered:
         if b["first_seq"] != (b["records"][0]["seq"] if b["records"] else b["first_seq"]):
             block_errors.append(f"block {b['physical_index']}: first_seq does not match first record")
@@ -186,6 +218,18 @@ def parse_tail(tail):
         prev = seq
     for b in invalid_current:
         block_errors.append(f"block {b['physical_index']}: " + "; ".join(b["errors"]))
+    max_record_seq = max((r["seq"] for r in records), default=0)
+    if max_record_seq > header["total_seq"]:
+        block_errors.append(
+            f"record seq {max_record_seq} exceeds header total_seq {header['total_seq']}"
+        )
+    gap_missing = sum(g.get("missing", 0) for g in seq_gaps)
+    loss_summary = {
+        "lost_count": header["lost"],
+        "seq_gap_count": len(seq_gaps),
+        "seq_gap_missing_records": gap_missing,
+        "non_monotonic_count": sum(g["type"] == "non_monotonic" for g in seq_gaps),
+    }
     stale_blocks = [b["physical_index"] for b in blocks if not b["all_zero"] and b["boot_magic"] != header["boot_magic"]]
     report = {
         "format": "FX3E4LG1",
@@ -204,6 +248,7 @@ def parse_tail(tail):
             "last_seq": records[-1]["seq"] if records else None,
             "seq_gaps": seq_gaps,
         },
+        "loss_summary": loss_summary,
         "block_errors": block_errors,
         "errors": errors,
         "valid": not errors and not block_errors,
@@ -227,7 +272,12 @@ def write_outputs(report, records, outdir, input_name):
             f.write(json.dumps(row, sort_keys=True) + "\n")
     with txt.open("w", encoding="utf-8", errors="replace") as f:
         f.write(f"# source={input_name}\n")
-        f.write(f"# boot_magic={report['header']['boot_magic_hex']} records={len(records)} valid={report['valid']}\n")
+        loss = report["loss_summary"]
+        f.write(
+            f"# boot_magic={report['header']['boot_magic_hex']} records={len(records)} "
+            f"lost={loss['lost_count']} seq_gap_count={loss['seq_gap_count']} "
+            f"seq_gap_missing={loss['seq_gap_missing_records']} valid={report['valid']}\n"
+        )
         for rec in records:
             text = decode_text(rec["raw"])
             f.write(text)
@@ -315,6 +365,32 @@ def run_self_test():
     gap_report, gap_records, _ = parse_tail(synthetic_tail(gap_groups, total_seq=4, lost=1))
     gaps = gap_report["records"]["seq_gaps"]
     check("seq_gap_detected", bool(gaps and gaps[0]["type"] == "gap" and gaps[0]["missing"] == 1), json.dumps(gaps))
+    check("loss_summary_counts", gap_report["loss_summary"] == {
+        "lost_count": 1, "seq_gap_count": 1, "seq_gap_missing_records": 1,
+        "non_monotonic_count": 0,
+    }, json.dumps(gap_report["loss_summary"], sort_keys=True))
+
+    bad_head = bytearray(tail)
+    put32(bad_head, 20, 0)
+    put32(bad_head, 56, crc32(bad_head[:56]))
+    bad_head_report, _, _ = parse_tail(bytes(bad_head))
+    check("header_head_consistency", not bad_head_report["valid"] and
+          any("head/blocks_written" in e for e in bad_head_report["errors"]))
+
+    bad_blocks_written = bytearray(tail)
+    put32(bad_blocks_written, 20, 2)
+    put64(bad_blocks_written, 48, 2)
+    put32(bad_blocks_written, 56, crc32(bad_blocks_written[:56]))
+    bad_blocks_report, _, _ = parse_tail(bytes(bad_blocks_written))
+    check("header_blocks_written_consistency", not bad_blocks_report["valid"] and
+          any("blocks_written" in e for e in bad_blocks_report["block_errors"]))
+
+    bad_total_seq = bytearray(tail)
+    put64(bad_total_seq, 24, 2)
+    put32(bad_total_seq, 56, crc32(bad_total_seq[:56]))
+    bad_total_report, _, _ = parse_tail(bytes(bad_total_seq))
+    check("header_total_seq_consistency", not bad_total_report["valid"] and
+          any("exceeds header total_seq" in e for e in bad_total_report["block_errors"]))
 
     bad = bytearray(tail)
     bad[BLOCK_SIZE + PAYLOAD_OFF + 20] ^= 0x5A
@@ -332,6 +408,27 @@ def run_self_test():
     struct.pack_into("<I", bad3, BLOCK_SIZE + 56, crc32(bad3[BLOCK_SIZE:BLOCK_SIZE + 56]))
     bad3_report, _, _ = parse_tail(bytes(bad3))
     check("bad_commit_detected", not bad3_report["valid"] and any("commit" in x for x in bad3_report["block_errors"]))
+
+    with tempfile.TemporaryDirectory(prefix="e4f-parser-cli-") as td:
+        root = Path(td)
+        gap_tail = synthetic_tail(gap_groups, total_seq=4, lost=1)
+        fixture = root / "tail.bin"
+        fixture.write_bytes(gap_tail)
+        outdir = root / "parsed"
+        proc = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()), str(fixture), "-o", str(outdir)],
+            capture_output=True, text=True,
+        )
+        try:
+            cli = json.loads(proc.stdout)
+            saved = json.loads((outdir / "reserve5-parse-report.json").read_text())
+            cli_ok = (proc.returncode == 0 and cli["lost_count"] == 1 and
+                      cli["seq_gap_count"] == 1 and cli["seq_gap_missing_records"] == 1 and
+                      saved["loss_summary"] == cli["loss_summary"])
+        except Exception:
+            cli_ok = False
+            cli = {"stdout": proc.stdout, "stderr": proc.stderr, "returncode": proc.returncode}
+        check("cli_and_json_surface_loss_counts", cli_ok, json.dumps(cli, sort_keys=True))
 
     ok = all(r["ok"] for r in results)
     print(json.dumps({"self_test_ok": ok, "checks": results}, indent=2, sort_keys=True))
@@ -371,6 +468,10 @@ def main(argv=None):
         "records": public["records"]["count"],
         "valid_current_blocks": public["block_summary"]["valid_current_blocks"],
         "seq_gaps": public["records"]["seq_gaps"],
+        "lost_count": public["loss_summary"]["lost_count"],
+        "seq_gap_count": public["loss_summary"]["seq_gap_count"],
+        "seq_gap_missing_records": public["loss_summary"]["seq_gap_missing_records"],
+        "loss_summary": public["loss_summary"],
         "errors": public["errors"] + public["block_errors"],
         "outdir": str(outdir),
     }, indent=2, sort_keys=True))

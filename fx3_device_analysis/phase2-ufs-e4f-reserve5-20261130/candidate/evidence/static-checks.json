@@ -71,12 +71,71 @@
     },
     {
       "detail": {
+        "invalid_node_unlinked": true,
+        "precheck_before_open": true,
+        "uses_fstatat_and_fstat": true
+      },
+      "name": "sdf17_node_verified_before_open_and_after_open",
+      "ok": true
+    },
+    {
+      "detail": {
+        "buffer_bytes": 16384,
+        "loop_until_eof": true
+      },
+      "name": "proc_partitions_read_to_eof",
+      "ok": true
+    },
+    {
+      "detail": {
+        "idle_sleep_ms": 150,
+        "scan_interval_ms": 500
+      },
+      "name": "logger_idle_backoff_and_slow_scan",
+      "ok": true
+    },
+    {
+      "detail": {
+        "count_after_block_write": true,
+        "disk_wrap_explicit": true,
+        "pending_block_not_counted_as_ram_loss": true
+      },
+      "name": "ram_eviction_and_disk_overrun_accounting",
+      "ok": true
+    },
+    {
+      "detail": {
+        "armed_only_after_ack": true,
+        "failure_markers": true,
+        "write_all": true
+      },
+      "name": "parent_markers_require_logger_ack_and_write_all",
+      "ok": true
+    },
+    {
+      "detail": {
         "end": 67108864,
         "length": 2097152,
         "offset": 65011712,
         "payload_blocks": 511
       },
       "name": "reserve5_tail_geometry",
+      "ok": true
+    },
+    {
+      "detail": {
+        "header_consistency_checks": true,
+        "json_and_cli_loss_fields": true,
+        "selftest_head_blocks_total": true
+      },
+      "name": "parser_header_consistency_loss_summary_and_tests",
+      "ok": true
+    },
+    {
+      "detail": {
+        "required_acceptance_steps_present": true
+      },
+      "name": "narrow_postimage_runbook_present",
       "ok": true
     },
     {
@@ -88,17 +147,17 @@
         "kernel_size": 41875968,
         "magic": "ANDROID!",
         "page_size": 4096,
-        "ramdisk_size": 11168105
+        "ramdisk_size": 11169493
       },
       "name": "boot_v2_page4096_e4_components_cmdline",
       "ok": true
     },
     {
       "detail": {
-        "elf_size": 18216,
-        "entrypoint": "0x2018c0",
+        "elf_size": 20576,
+        "entrypoint": "0x201a28",
         "pt_interp": false,
-        "sha256": "cef4efb2437b4a15f6c564e524759ab0c6d4ec6a1949e03e5964f3b6d95bdde8"
+        "sha256": "80cd79f8442ba182dae1445715811ee6680ee791bcef48161069fff66dca4cbe"
       },
       "name": "wrapper_static_aarch64_elf",
       "ok": true
@@ -122,6 +181,26 @@
             "ok": true
           },
           {
+            "detail": "{\"lost_count\": 1, \"non_monotonic_count\": 0, \"seq_gap_count\": 1, \"seq_gap_missing_records\": 1}",
+            "name": "loss_summary_counts",
+            "ok": true
+          },
+          {
+            "detail": "",
+            "name": "header_head_consistency",
+            "ok": true
+          },
+          {
+            "detail": "",
+            "name": "header_blocks_written_consistency",
+            "ok": true
+          },
+          {
+            "detail": "",
+            "name": "header_total_seq_consistency",
+            "ok": true
+          },
+          {
             "detail": "",
             "name": "corrupt_payload_detected",
             "ok": true
@@ -134,6 +213,11 @@
           {
             "detail": "",
             "name": "bad_commit_detected",
+            "ok": true
+          },
+          {
+            "detail": "{\"boot_magic\": \"0x123456789abcdef0\", \"errors\": [], \"input\": \"/tmp/e4f-parser-cli-mda5p9la/tail.bin\", \"loss_summary\": {\"lost_count\": 1, \"non_monotonic_count\": 0, \"seq_gap_count\": 1, \"seq_gap_missing_records\": 1}, \"lost_count\": 1, \"offset\": 0, \"outdir\": \"/tmp/e4f-parser-cli-mda5p9la/parsed\", \"records\": 3, \"seq_gap_count\": 1, \"seq_gap_missing_records\": 1, \"seq_gaps\": [{\"missing\": 1, \"previous\": 2, \"seq\": 4, \"type\": \"gap\"}], \"valid\": true, \"valid_current_blocks\": 1}",
+            "name": "cli_and_json_surface_loss_counts",
             "ok": true
           }
         ],
@@ -162,38 +246,38 @@
     {
       "detail": {
         "after_rebuild_1": {
-          "init": "cef4efb2437b4a15f6c564e524759ab0c6d4ec6a1949e03e5964f3b6d95bdde8",
-          "initramfs-stock-e4f.cpio": "5e7d544330ab38c348e1ec39e7d63032e767791babcc46a177e941e045347050",
-          "initramfs-stock-e4f.cpio.gz": "6b347e84d58a8fa3ebee5dea2e0f74447ea275073e46c5b5f8c9021886efbafa",
-          "phase2-ufs-e4f.img": "3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8"
+          "init": "80cd79f8442ba182dae1445715811ee6680ee791bcef48161069fff66dca4cbe",
+          "initramfs-stock-e4f.cpio": "f42fc841cc0b8984f1a06ed50c73786b1ffac5fb3b16fd2e4af7aedf3b5cd1e8",
+          "initramfs-stock-e4f.cpio.gz": "fab93fad32246c0d8b44e7174a45b6cb5554d7c72e4f68aa4e74cb5a28aa99b1",
+          "phase2-ufs-e4f.img": "27a2eb7ac140265ade26f62aaaed5df9f25b2dc0e5fc0f677810b80b2545bcf0"
         },
         "after_rebuild_2": {
-          "init": "cef4efb2437b4a15f6c564e524759ab0c6d4ec6a1949e03e5964f3b6d95bdde8",
-          "initramfs-stock-e4f.cpio": "5e7d544330ab38c348e1ec39e7d63032e767791babcc46a177e941e045347050",
-          "initramfs-stock-e4f.cpio.gz": "6b347e84d58a8fa3ebee5dea2e0f74447ea275073e46c5b5f8c9021886efbafa",
-          "phase2-ufs-e4f.img": "3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8"
+          "init": "80cd79f8442ba182dae1445715811ee6680ee791bcef48161069fff66dca4cbe",
+          "initramfs-stock-e4f.cpio": "f42fc841cc0b8984f1a06ed50c73786b1ffac5fb3b16fd2e4af7aedf3b5cd1e8",
+          "initramfs-stock-e4f.cpio.gz": "fab93fad32246c0d8b44e7174a45b6cb5554d7c72e4f68aa4e74cb5a28aa99b1",
+          "phase2-ufs-e4f.img": "27a2eb7ac140265ade26f62aaaed5df9f25b2dc0e5fc0f677810b80b2545bcf0"
         },
         "before": {
-          "init": "cef4efb2437b4a15f6c564e524759ab0c6d4ec6a1949e03e5964f3b6d95bdde8",
-          "initramfs-stock-e4f.cpio": "5e7d544330ab38c348e1ec39e7d63032e767791babcc46a177e941e045347050",
-          "initramfs-stock-e4f.cpio.gz": "6b347e84d58a8fa3ebee5dea2e0f74447ea275073e46c5b5f8c9021886efbafa",
-          "phase2-ufs-e4f.img": "3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8"
+          "init": "80cd79f8442ba182dae1445715811ee6680ee791bcef48161069fff66dca4cbe",
+          "initramfs-stock-e4f.cpio": "f42fc841cc0b8984f1a06ed50c73786b1ffac5fb3b16fd2e4af7aedf3b5cd1e8",
+          "initramfs-stock-e4f.cpio.gz": "fab93fad32246c0d8b44e7174a45b6cb5554d7c72e4f68aa4e74cb5a28aa99b1",
+          "phase2-ufs-e4f.img": "27a2eb7ac140265ade26f62aaaed5df9f25b2dc0e5fc0f677810b80b2545bcf0"
         },
         "rebuild_outputs_1": [
-          "/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/candidate/phase2-ufs-e4f.img 53628928 3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8"
+          "/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/candidate/phase2-ufs-e4f.img 53628928 27a2eb7ac140265ade26f62aaaed5df9f25b2dc0e5fc0f677810b80b2545bcf0"
         ],
         "rebuild_outputs_2": [
-          "/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/candidate/phase2-ufs-e4f.img 53628928 3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8"
+          "/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/candidate/phase2-ufs-e4f.img 53628928 27a2eb7ac140265ade26f62aaaed5df9f25b2dc0e5fc0f677810b80b2545bcf0"
         ]
       },
       "name": "deterministic_rebuild_twice",
       "ok": true
     }
   ],
-  "checks_passed": 14,
-  "checks_total": 14,
-  "image_sha256": "3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8",
+  "checks_passed": 21,
+  "checks_total": 21,
+  "image_sha256": "27a2eb7ac140265ade26f62aaaed5df9f25b2dc0e5fc0f677810b80b2545bcf0",
   "image_size": 53628928,
   "init_stock_sha256": "8773fd85c7cabc2172622a4afb8b4a7bc99da604c7338abf75bd33ce54b51285",
-  "wrapper_sha256": "cef4efb2437b4a15f6c564e524759ab0c6d4ec6a1949e03e5964f3b6d95bdde8"
+  "wrapper_sha256": "80cd79f8442ba182dae1445715811ee6680ee791bcef48161069fff66dca4cbe"
 }

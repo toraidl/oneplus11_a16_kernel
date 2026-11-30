@@ -93,12 +93,80 @@ def main():
         "no_pid1_stdio_calls": not re.search(r"\b(?:printf|puts|fprintf)\s*\(", csrc),
     }
     checks.append(check("wrapper_syscall_contract", all(calls.values()), calls))
+    node_open_idx = csrc.find('fd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/sdf17"')
+    node_precheck_idx = csrc.find("if (!ensure_sdf17_node(maj, min))")
+    safe_node = all(x in csrc for x in [
+        "SYS_newfstatat 79", "SYS_fstat 80", "SYS_unlinkat 35", "AT_SYMLINK_NOFOLLOW",
+        "S_IFMT", "st_rdev", "decode_dev_major", "decode_dev_minor", "SDF17_NODE_RDEV_MISMATCH",
+        "SDF17_FD_RDEV_MISMATCH", "O_NOFOLLOW",
+    ]) and 0 <= node_precheck_idx < node_open_idx
+    checks.append(check("sdf17_node_verified_before_open_and_after_open", safe_node,
+                        {"precheck_before_open": 0 <= node_precheck_idx < node_open_idx,
+                         "uses_fstatat_and_fstat": "SYS_newfstatat" in csrc and "SYS_fstat" in csrc,
+                         "invalid_node_unlinked": "SDF17_UNLINK_INVALID" in csrc}))
+
+    proc_loop = all(x in csrc for x in [
+        "static char buf[16384]", "for (;;) {", "n = sc3(SYS_read, fd, (long)(buf + used)",
+        "if (n == 0)\n\t\t\tbreak;", "if (n == -EINTR)\n\t\t\tcontinue;",
+        "buf[used] = 0;",
+    ])
+    checks.append(check("proc_partitions_read_to_eof", proc_loop,
+                        {"buffer_bytes": 16384, "loop_until_eof": proc_loop}))
+
+    idle_ok = "t - last_scan_ms >= 500" in csrc and "nsleep_ms(150);" in csrc
+    checks.append(check("logger_idle_backoff_and_slow_scan", idle_ok,
+                        {"scan_interval_ms": 500, "idle_sleep_ms": 150}))
+
+    append_body = csrc[csrc.find("static u64 append_mem_record"):csrc.find("static u64 oldest_valid_seq")]
+    flush_body = csrc[csrc.find("static int flush_disk_block"):csrc.find("static int append_record_to_disk_block")]
+    copied_pending = "s->seq >= disk_next_seq" in append_body and "disk_next_seq = seq + 1;" in csrc
+    wrap_event = "DISK_RING_WRAP" in csrc and "disk_ring_overrun_records += overwrite_records" in csrc
+    success_write_idx = flush_body.rfind("account_overwrite_touched(target, boff);")
+    fsync_block_idx = flush_body.find('fsync_logger_fd(disk_fd, boff')
+    wrap_after_write = success_write_idx >= 0 and fsync_block_idx > success_write_idx
+    checks.append(check("ram_eviction_and_disk_overrun_accounting", copied_pending and wrap_event and wrap_after_write,
+                        {"pending_block_not_counted_as_ram_loss": copied_pending,
+                         "disk_wrap_explicit": wrap_event, "count_after_block_write": wrap_after_write}))
+
+    marker_ok = all(x in csrc for x in [
+        "static long write_all", "write_all(fd, s, slen(s))", "rr == -EINTR",
+        "else\n\t\t\tlogger_ack = 1;", "if (logger_ack)",
+        '"FX3E4: LOGGER_ARMED\\n"', '"FX3E4: LOGGER_ARMED_UNCONFIRMED\\n"',
+        '"FX3E4: FORK_FAIL\\n"',
+    ])
+    checks.append(check("parent_markers_require_logger_ack_and_write_all", marker_ok,
+                        {"write_all": "static long write_all" in csrc,
+                         "armed_only_after_ack": marker_ok,
+                         "failure_markers": "LOGGER_ARMED_UNCONFIRMED" in csrc and "FORK_FAIL" in csrc}))
+
     geometry_ok = all(x in csrc for x in ["DISK_BASE_OFF (62ULL * 1024ULL * 1024ULL)",
                                            "DISK_AREA_LEN (2ULL * 1024ULL * 1024ULL)",
                                            "DISK_BLOCK_SIZE 4096U", "DISK_BLOCK_COUNT 511U"])
     checks.append(check("reserve5_tail_geometry", geometry_ok,
                         {"offset": 62 * 1024 * 1024, "length": 2 * 1024 * 1024,
                          "end": 64 * 1024 * 1024, "payload_blocks": 511}))
+
+    parser_src = (HERE / "tools/parse_reserve5_log.py").read_text()
+    parser_updates = all(x in parser_src for x in [
+        "head/blocks_written mismatch", "current block write_seq set inconsistent",
+        "exceeds header total_seq", '"loss_summary"', '"seq_gap_missing_records"',
+        "header_head_consistency", "header_blocks_written_consistency", "header_total_seq_consistency",
+    ])
+    checks.append(check("parser_header_consistency_loss_summary_and_tests", parser_updates,
+                        {"header_consistency_checks": parser_updates,
+                         "json_and_cli_loss_fields": '"loss_summary"' in parser_src and '"seq_gap_count"' in parser_src,
+                         "selftest_head_blocks_total": all(x in parser_src for x in ["header_head_consistency", "header_blocks_written_consistency", "header_total_seq_consistency"])}))
+
+    runbook = (HERE / "RUNBOOK.md").read_text()
+    runbook_ok = all(x in runbook for x in [
+        "2f07fb4ead8ca0cddac32462885844c3a4815465c9ae1cdc8003502a6f5a4449",
+        "fastboot boot", "oplusreserve5-post.img", "proc-boot_dmesg-post.raw",
+        "reserve5_analyze.py", "SLOT_END", "validate_relaxed_diff.py",
+        "parse_reserve5_log.py", "结果矩阵", "这不等于没有启动错误",
+        "[0x00400000, 0x00400028)", "[0x03e00000, 0x04000000)",
+    ])
+    checks.append(check("narrow_postimage_runbook_present", runbook_ok,
+                        {"required_acceptance_steps_present": runbook_ok}))
 
     boot = img.read_bytes()
     header = boot[:1660]

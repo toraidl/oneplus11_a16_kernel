@@ -3,7 +3,7 @@
   "artifacts": {
     "image": {
       "path": "candidate/phase2-ufs-e4f.img",
-      "sha256": "3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8",
+      "sha256": "27a2eb7ac140265ade26f62aaaed5df9f25b2dc0e5fc0f677810b80b2545bcf0",
       "size_bytes": 53628928
     },
     "init_stock": {
@@ -11,25 +11,30 @@
       "sha256": "8773fd85c7cabc2172622a4afb8b4a7bc99da604c7338abf75bd33ce54b51285",
       "size_bytes": 2263824
     },
+    "runbook": {
+      "path": "RUNBOOK.md",
+      "sha256": "9053d4ce85cade796f4952c58ba6e1903c888f69b087db3cfe734e4c61a6c87c",
+      "size_bytes": 7754
+    },
     "stock_initramfs_gzip": {
       "path": "candidate/initramfs-stock-e4f.cpio.gz",
-      "sha256": "6b347e84d58a8fa3ebee5dea2e0f74447ea275073e46c5b5f8c9021886efbafa",
-      "size_bytes": 11168105
+      "sha256": "fab93fad32246c0d8b44e7174a45b6cb5554d7c72e4f68aa4e74cb5a28aa99b1",
+      "size_bytes": 11169493
     },
     "stock_initramfs_newc": {
       "path": "candidate/initramfs-stock-e4f.cpio",
-      "sha256": "5e7d544330ab38c348e1ec39e7d63032e767791babcc46a177e941e045347050",
-      "size_bytes": 38691012
+      "sha256": "f42fc841cc0b8984f1a06ed50c73786b1ffac5fb3b16fd2e4af7aedf3b5cd1e8",
+      "size_bytes": 38693372
     },
     "wrapper_logger_elf": {
       "path": "candidate/init",
-      "sha256": "cef4efb2437b4a15f6c564e524759ab0c6d4ec6a1949e03e5964f3b6d95bdde8",
-      "size_bytes": 18216
+      "sha256": "80cd79f8442ba182dae1445715811ee6680ee791bcef48161069fff66dca4cbe",
+      "size_bytes": 20576
     },
     "wrapper_logger_source": {
       "path": "source/init_e4f.c",
-      "sha256": "98140ce7e8ee1a1172566689eb4c33f52d885b63efe748ed3c9e996136d4a2e9",
-      "size_bytes": 23985
+      "sha256": "5521554f1dff1922c44544c44d0fd59cdccc78fe1bc2cba4c9bb319daa1d671d",
+      "size_bytes": 28792
     }
   },
   "boot_header": {
@@ -37,6 +42,15 @@
     "page_size": 4096,
     "version": 2
   },
+  "changes_since_review": [
+    "Validate /dev/sdf17 block mode and st_rdev before open, re-fstat fd, unlink/recreate mismatched node.",
+    "Read /proc/partitions until EOF with a 16 KiB buffer and EINTR handling.",
+    "Sleep 150 ms on idle and scan sdf17 every 500 ms.",
+    "Count RAM loss only for evicted records not copied to pending/committed block; record disk-ring wrap overrun.",
+    "Use write_all and require logger-child kmsg-open pipe ack before LOGGER_ARMED; emit unconfirmed/fork-fail markers otherwise.",
+    "Validate parser head/blocks_written/total_seq consistency and surface loss/seq-gap counts in CLI and JSON.",
+    "Add the narrowed postimage RUNBOOK and acceptance matrix."
+  ],
   "checks": {
     "all_modules_unchanged": true,
     "all_pass": true,
@@ -45,9 +59,9 @@
     "fstab_and_avb_unchanged": true,
     "module_count": 50,
     "parser_self_test": true,
-    "passed": 14,
+    "passed": 21,
     "stock_init_unchanged": true,
-    "total": 14
+    "total": 21
   },
   "date": "2026-11-30",
   "device_accessed": false,
@@ -80,13 +94,25 @@
       "size_bytes": 38672896
     }
   },
+  "postimage_acceptance": {
+    "expected_post_bootcount": 1651,
+    "expected_pre_bootcount": 1650,
+    "expected_slot": 3,
+    "no_sdf17_or_resv5_open_means": "no persistent channel proven, not no error",
+    "policy": "one stock boot; 40-byte header + one same-boot writer-bound slot + E4f tail",
+    "requires_reserve5_analyze_slot_end": true,
+    "requires_same_boot_proc_boot_dmesg": true,
+    "requires_validate_relaxed_diff": true
+  },
+  "previous_image_sha256": "3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8",
   "reserve5_geometry": {
     "block_size_bytes": 4096,
     "data_blocks": 511,
     "end_offset_bytes": 67108864,
     "header_blocks": 1,
     "partition_label": "oplusreserve5",
-    "pre_post_image_compared": false,
+    "postimage_compared": false,
+    "preimage_sha256": "2f07fb4ead8ca0cddac32462885844c3a4815465c9ae1cdc8003502a6f5a4449",
     "required_capacity_bytes": 67108864,
     "runtime_node": "sdf17",
     "write_length_bytes": 2097152,
@@ -96,9 +122,9 @@
     "Before sdf17/UFS is available there is no persistent reserve5 channel.",
     "The userspace logger is not panic, watchdog, hard-reset, or bus-hang safe.",
     "Ownership of the reserve5 62-64 MiB tail has not been fully established.",
-    "A reserve5 preimage exists, but no corresponding postimage comparison was performed; no device runtime evidence was collected."
+    "A reserve5 preimage exists, but no corresponding postimage comparison or device runtime evidence was collected."
   ],
   "scope_directory": "/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130",
-  "status": "offline build and static audit complete; image not executed",
+  "status": "offline rebuild and review fixes complete; image not executed",
   "toolchain": "Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)"
 }
