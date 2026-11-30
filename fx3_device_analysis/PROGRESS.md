@@ -5832,3 +5832,26 @@ SID0x4a0 mapping and moves DWC3 to idx4/CB4.  It still needs the review
 stress matrix (UFS+ADB/ACM concurrency, detach/attach, runtime PM, three
 cold boots) and the pinned-domain init-failure bitmap risk check before
 replacing the S2 baseline.
+
+
+## UFS_FIRSTSTAGE_ENUM_PASS_20261130
+
+The UFS first-stage image b05aa1fd loaded all nine UFS modules, but probe
+failed at core_clk_unipro with -EBUSY: the custom DTB still used 4.19 GCC
+clock IDs, so core_clk_unipro=0xb3 resolved to GCC_USB30_SEC_MASTER_CLK
+(the log showed gcc_usb30_sec_master_clk stuck at off).
+
+A minimal DTB clockfix changed only two clocks properties:
+ufshc -> AXI(0xa2), AGGRE(0x06), AHB(0xa1), UNIPRO(0xab), ICE(0xa4),
+RPMH CXO(0x15 0), TX(0xaa), RX0(0xa8), RX1(0xa9); ufsphy ref_aux ->
+PHY_AUX(0xa6).  Kernel/initramfs/cmdline/9 modules unchanged.
+Image c501ac046fc191f35dcc15865d1530641ce478cf20bbbf62e3c14e34a9c9cd25.
+
+Device: ufshcd-qcom 1d84000.ufshc binds, scsi host0 registers, sda is
+126 GB with sda1..sda11, plus sdb/sdc/sdd/sde/sdf LUNs.  ADB echo works,
+capture_ok=1, stock restored; no SMMU fault/oops.
+
+CONFIRMED UFS block enumeration.  Still UNKNOWN: metadata/super/AVB mount
+and switch_root.  P1: ufs_qcom bus vote/QoS -22 (legacy msm-bus props vs
+5.15 ICC) and the 3 s FX3UFS wait times out before SCSI scan completes.
+The Kona PHY module can be dropped from the minimal chain.

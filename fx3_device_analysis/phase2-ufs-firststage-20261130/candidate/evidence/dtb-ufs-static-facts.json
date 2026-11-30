@@ -1,0 +1,58 @@
+{
+  "driver_name_source": {
+    "confirmed": true,
+    "line_contains": ".name\t= \"ufshcd-qcom\"",
+    "path": "ufs-firststage-20261130/kernel/drivers/scsi/ufs/ufs-qcom.c"
+  },
+  "dtb_nodes": {
+    "/soc/ufshc@1d84000": {
+      "compatible": [
+        "qcom,ufshc"
+      ],
+      "phandle": "0x379",
+      "present": true,
+      "reg_names": [
+        "ufs_mem",
+        "ufs_ice"
+      ],
+      "reg_u32be": [
+        "0x1d84000",
+        "0x3000",
+        "0x1d90000",
+        "0x8000"
+      ],
+      "status": "disabled"
+    },
+    "/soc/ufsphy_mem@1d87000": {
+      "compatible": [],
+      "phandle": "0x76",
+      "present": true,
+      "reg_names": [
+        "phy_mem",
+        "ufs_ice"
+      ],
+      "reg_u32be": [
+        "0x1d87000",
+        "0xe00",
+        "0x1d90000",
+        "0x8000"
+      ],
+      "status": "disabled"
+    }
+  },
+  "dtb_sha256": "49a1b51a2cb2b21579fb9fc1d310aef8ec51d82a7b36d77c04d8e60344dc2fef",
+  "interpretation": "base boot-image DTB marks both UFS controller and PHY disabled; a bootloader dtbo overlay may still enable them at runtime. Driver source name is ufshcd-qcom, so the ufshcd-qcom sysfs link is the primary positive probe path; the ufs_qcom path is retained only as a compatibility observation. Because CONFIG_DEVTMPFS is not set, first-stage /dev/block/platform nodes are not expected unless created by other logic; /sys/class/block is the reliable block-device signal.",
+  "kernel_config": {
+    "CONFIG_BLK_DEV_SD": true,
+    "CONFIG_DEVTMPFS_is_set": false,
+    "CONFIG_DEVTMPFS_line": "# CONFIG_DEVTMPFS is not set",
+    "CONFIG_SCSI_UFSHCD": true
+  },
+  "observed_sysfs_paths_in_init": [
+    "/sys/bus/platform/drivers/ufs_qcom/1d84000.ufshc",
+    "/sys/bus/platform/drivers/ufshcd-qcom/1d84000.ufshc",
+    "/sys/bus/platform/devices/1d84000.ufshc/driver",
+    "/sys/class/block"
+  ],
+  "scope": "static offline facts affecting on-device interpretation; no device was booted"
+}

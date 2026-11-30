@@ -1,0 +1,114 @@
+--- r3/init_kexecfull.c
++++ ufs-firststage/init_kexecfull.c
+@@ -2909,6 +2909,79 @@
+ static void log_iso_num(const char *tag,long value){char nb[24],line[256];int p=0;num2str(value,nb);p=addstr(line,p,sizeof(line),tag);p=addstr(line,p,sizeof(line),nb);p=addstr(line,p,sizeof(line),"\n");klog(line);}
+ static void log_iso_kexec(const char *phase,long kfd,long ifd,long cmdbytes){char nb[24],line[256];int p=0;p=addstr(line,p,sizeof(line),"FX3ISO: ");p=addstr(line,p,sizeof(line),phase);p=addstr(line,p,sizeof(line)," kernel_fd=");num2str(kfd,nb);p=addstr(line,p,sizeof(line),nb);p=addstr(line,p,sizeof(line)," initrd_fd=");num2str(ifd,nb);p=addstr(line,p,sizeof(line),nb);p=addstr(line,p,sizeof(line)," cmdline_bytes=");num2str(cmdbytes,nb);p=addstr(line,p,sizeof(line),nb);p=addstr(line,p,sizeof(line),"\n");klog(line);}
+ static void log_iso_inputs(long kfd,long ifd){char nb[24],line[256];int p=0;p=addstr(line,p,sizeof(line),"FX3ISO: kexec_file_load_inputs kernel_fd_open=");num2str(kfd>=0?1:0,nb);p=addstr(line,p,sizeof(line),nb);p=addstr(line,p,sizeof(line)," initrd_fd_open=");num2str(ifd>=0?1:0,nb);p=addstr(line,p,sizeof(line),nb);p=addstr(line,p,sizeof(line)," cmdline_len_pending=1\n");klog(line);}
++
++/* UFS first-stage observability is deliberately read-only and non-fatal.  The
++ * platform driver name in ufs-qcom.c is ufshcd-qcom; keep the user-visible
++ * ufs_qcom alias path as a compatibility observation as well. */
++static void ufs_append_block_name(char *names,int cap,const char *name,int len)
++{
++	int used=0,q;
++	if(cap<=0)return;
++	while(used<cap-1&&names[used])used++;
++	if(used>=cap-2)return;
++	if(used)names[used++]='|';
++	for(q=0;q<len&&used<cap-1;q++)names[used++]=name[q];
++	names[used]=0;
++}
++
++static void ufs_scan_block_class(char *names,int cap,int *count,int *scan_rc)
++{
++	char dent[2048];
++	long fd,n;
++	if(cap>0)names[0]=0;
++	*count=0;
++	*scan_rc=0;
++	fd=sc4(SYS_openat,AT_FDCWD,(long)"/sys/class/block",O_RDONLY,0);
++	if(fd<0){*scan_rc=(int)fd;return;}
++	for(;;){
++		long pos=0;
++		n=sc3(SYS_getdents64,fd,(long)dent,sizeof(dent));
++		if(n<0){*scan_rc=(int)n;break;}
++		if(n==0)break;
++		while(pos+19<n){
++			unsigned short reclen=(unsigned short)((unsigned char)dent[pos+16]|((unsigned char)dent[pos+17]<<8));
++			char *name=dent+pos+19;
++			int z=0,maxlen;
++			if(reclen<20||pos+reclen>n)break;
++			maxlen=reclen-20;
++			while(z<maxlen&&name[z])z++;
++			if(z>=3&&name[0]=='s'&&name[1]=='d'&&name[2]>='a'&&name[2]<='z'){
++				(*count)++;
++				ufs_append_block_name(names,cap,name,z);
++			}
++			pos+=reclen;
++		}
++	}
++	sc3(SYS_close,fd,0,0);
++}
++
++static void phase2_ufs_probe_wait(void)
++{
++	int retry,user_link=0,driver_link=0,device_link=0,driver_registered=0,blocks=0,scan_rc=0;
++	char names[160],line[512],nb[24];
++	int p;
++	for(retry=0;retry<4;retry++){
++		user_link=exists("/sys/bus/platform/drivers/ufs_qcom/1d84000.ufshc");
++		driver_link=exists("/sys/bus/platform/drivers/ufshcd-qcom/1d84000.ufshc");
++		device_link=exists("/sys/bus/platform/devices/1d84000.ufshc/driver");
++		driver_registered=exists("/sys/bus/platform/drivers/ufshcd-qcom")||exists("/sys/bus/platform/drivers/ufs_qcom");
++		ufs_scan_block_class(names,sizeof(names),&blocks,&scan_rc);
++		if(user_link||driver_link||device_link||blocks)break;
++		if(retry<3)nsleep(1);
++	}
++	p=addstr(line,0,sizeof(line),"FX3UFS: wait result=");
++	p=addstr(line,p,sizeof(line),(user_link||driver_link||device_link||blocks)?"OBSERVED":"TIMEOUT");
++	p=addstr(line,p,sizeof(line)," driver_registered=");p=addstr(line,p,sizeof(line),driver_registered?"1":"0");
++	p=addstr(line,p,sizeof(line)," ufs_qcom_link=");p=addstr(line,p,sizeof(line),user_link?"1":"0");
++	p=addstr(line,p,sizeof(line)," ufshcd_qcom_link=");p=addstr(line,p,sizeof(line),driver_link?"1":"0");
++	p=addstr(line,p,sizeof(line)," device_driver_link=");p=addstr(line,p,sizeof(line),device_link?"1":"0");
++	p=addstr(line,p,sizeof(line)," block_count=");num2str(blocks,nb);p=addstr(line,p,sizeof(line),nb);
++	p=addstr(line,p,sizeof(line)," blocks=");p=addstr(line,p,sizeof(line),names[0]?names:"<none>");
++	p=addstr(line,p,sizeof(line)," scan_rc=");num2str(scan_rc,nb);p=addstr(line,p,sizeof(line),nb);
++	p=addstr(line,p,sizeof(line)," wait_limit_s=3 nonfatal=1\n");
++	klog(line);
++}
++
+ void _start(void){
+ 	long pid=sc5(SYS_clone,SIGCHLD,0,0,0,0);if(pid==0)wdchild();
+ 	sc5(SYS_mount,(long)"sysfs",(long)"/sys",(long)"sysfs",0,0);
+@@ -2986,6 +3059,31 @@
+ 	/*loadrep("/modules/qcom_iommu_util.ko");*/
+ 	/*loadrep("/modules/iommu-logger.ko");*/
+ 	/*loadrep("/modules/arm_smmu.ko");*/
++	/* UFS first-stage test insertion: qcom_ipc_logging/smem/clk-qcom/qcom-scm/
++	 * secure_buffer and gcc-sm8250 are already loaded above, while qnoc, DWC3
++	 * and the ADB/ACM gadget chain remain downstream in their original order.
++	 * Every UFS result is logged but never gates the diagnostic USB path. */
++	klog("FX3UFS: begin chain=core9 boot_mode=excluded order=dependency\n");
++	klog("FX3UFS: load 1/9 path=/modules/device_info.ko\n");
++	loadrep("/modules/device_info.ko");
++	klog("FX3UFS: load 2/9 path=/modules/minidump.ko\n");
++	loadrep("/modules/minidump.ko");
++	klog("FX3UFS: load 3/9 path=/modules/crypto-qti-tz.ko\n");
++	loadrep("/modules/crypto-qti-tz.ko");
++	klog("FX3UFS: load 4/9 path=/modules/crypto-qti-common.ko\n");
++	loadrep("/modules/crypto-qti-common.ko");
++	klog("FX3UFS: load 5/9 path=/modules/ufshcd-crypto-qti.ko\n");
++	loadrep("/modules/ufshcd-crypto-qti.ko");
++	klog("FX3UFS: load 6/9 path=/modules/phy-qcom-ufs.ko\n");
++	loadrep("/modules/phy-qcom-ufs.ko");
++	klog("FX3UFS: load 7/9 path=/modules/phy-qcom-ufs-qmp-v4.ko\n");
++	loadrep("/modules/phy-qcom-ufs-qmp-v4.ko");
++	klog("FX3UFS: load 8/9 path=/modules/phy-qcom-ufs-qmp-v4-kona.ko\n");
++	loadrep("/modules/phy-qcom-ufs-qmp-v4-kona.ko");
++	klog("FX3UFS: load 9/9 path=/modules/ufs_qcom.ko\n");
++	loadrep("/modules/ufs_qcom.ko");
++	phase2_ufs_probe_wait();
++	klog("FX3UFS: end chain=core9 result=nonblocking\n");
+ 	loadrep("/modules/socinfo.ko");
+ 	loadrep("/modules/icc-debug.ko");
+ 	loadrep("/modules/icc-bcm-voter.ko");
