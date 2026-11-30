@@ -6312,3 +6312,22 @@ SDF17_TIMEOUT is not expected on a ~28 s reset.
 
 No device operation.  AOSP source mirror is local-only; the committed
 matrix cites upstream tags and local paths.
+
+
+## RESERVE5_OWNERSHIP_AUDIT_20261130
+
+SWE-2.1 MAX audited the reserve5 tail.  Known OPLUS geometry:
+UEFI [0,4 MiB), kernel header at 0x400000, eight 2 MiB slots
+0x401000..0x1401000; the kernel writer cannot reach [62,64) MiB.
+Preimage 2f07fb4e... has all slots as stock 4.19, 62 MiB header zero,
+and only old FX3_515_RESERVE5_PROBE text at 63 MiB inside the payload
+area.  [62,64) MiB is 4 KiB aligned and exactly fills the partition.
+
+Disposition: conditional GO for [62,64) MiB, but strict "only tail
+changed" postimage acceptance is NO-GO after booting stock Android or
+recovery: the OPLUS writer updates its 0x400000 header and one 2 MiB
+slot outside the tail.  A postimage must come from a no-OPLUS-writer
+read-only harvest environment or from inside E4f.  A follow-up asks
+whether allowing only the known OPLUS region [0,0x1401000) plus our
+tail is acceptable; otherwise the E4f run cannot pass the strict
+pre/post diff after auto-reset to stock.
