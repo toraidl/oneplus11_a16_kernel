@@ -1,0 +1,198 @@
+{
+  "task": "Find X3 SM8250 5.15 arm_smmu read-only handoff logging module",
+  "date": "2026-11-30",
+  "device_operations_performed": false,
+  "git_commits_created": false,
+  "workspace": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130",
+  "design": {
+    "read_only_guarantee": "新增逻辑只读 SMR/S2CR/CBAR/SCTLR 并 printk/dev_info；未实现 handoff pin，未修改 smrs[]/s2crs[]/context_map，未改变既有硬件写调用顺序或写调用计数。",
+    "important_boundary": "arm_smmu_test_smr_masks() 中原有的两次 SMR 写仍按基线保留；本模块只是记录写入前后值，没有屏蔽、重排或新增硬件写。",
+    "budget": "module-global exact FX3-payload budget: 32768 bytes; each emitted line charged by vscnprintf length plus tag overhead; dev_name fields bounded to 48 chars; dev_info device prefix is kernel metadata outside this budget",
+    "dump_position": "arm_smmu_device_reset() after, arm_smmu_test_smr_masks() before",
+    "fallback_module_sha256": "926183900bf8cb83bd56f807644aa60a27546a7086eda1be4b1735241cf04b86"
+  },
+  "source_lines": {
+    "static void fx3smu_log": 111,
+    "static void fx3smu_dump_mapping_state": 1897,
+    "fx3smu_dump_mapping_state(smmu);": 4274,
+    "event=select idx=%d SMR_BEFORE=0x%08x": 1991,
+    "ev=alloc_match dev=%.48s": 2123,
+    "ev=alloc_write dev=%.48s": 2153,
+    "ev=cb_alloc dev=%.48s": 1566,
+    "ev=attach_reuse dev=%.48s": 2209,
+    "ev=attach_write dev=%.48s": 2221,
+    "if (!(smmu->options & ARM_SMMU_OPT_SKIP_INIT))": 3345
+  },
+  "config": {
+    "MSM_TZ_SMMU": "absent",
+    "ARM_SMMU_SELFTEST": "absent",
+    "ARM_SMMU": "m",
+    "ARM_SMMU_QCOM": "m",
+    "ARM_SMMU_DISABLE_BYPASS_BY_DEFAULT": "y",
+    "QTI_QUIN_GVM": "absent"
+  },
+  "embedded_anchor_formats": {
+    "dump_begin groups=%u cbs=%u EXIDS=%u skip_init=%u sCR0=0x%08x": true,
+    "idx=%u SMR=0x%08x S2CR=0x%08x VALID=%u EXIDS=%u EXIDVALID=%u ID=0x%04x MASK=0x%04x TYPE=%u CBNDX=0x%02x SHCFG=0x%x PRIVCFG=0x%x": true,
+    "cb=%u SCTLR=0x%08x CBAR=0x%08x CBAR_TYPE=%u VMID=0x%02x BPSHCFG=0x%x IRPTNDX=0x%02x M=%u CFRE=%u CFIE=%u": true,
+    "event=select idx=%d SMR_BEFORE=0x%08x": true,
+    "event=id_probe idx=%d WRITE=0x%08x SMR_AFTER=0x%08x streamid_mask=0x%04x": true,
+    "event=mask_probe idx=%d WRITE=0x%08x SMR_AFTER=0x%08x smr_mask_mask=0x%04x": true,
+    "event=done idx=%d streamid_mask=0x%04x smr_mask_mask=0x%04x": true,
+    "ev=alloc_match dev=%.48s SID=0x%04x MASK=0x%04x IDX=%d RET=%d CONFIG=%d": true,
+    "ev=alloc_write dev=%.48s SID=0x%04x MASK=0x%04x IDX=%d CBNDX=%d S2CR_PRE=0x%08x S2CR_POST=0x%08x": true,
+    "ev=cb_alloc dev=%.48s CBNDX=%u STAGE=%d CBAR=%d START=%d": true,
+    "ev=attach_reuse dev=%.48s SID=0x%04x IDX=%d CBNDX=%u S2CR_PRE=0x%08x S2CR_POST=0x%08x TYPE=%u": true,
+    "ev=attach_write dev=%.48s SID=0x%04x IDX=%d CBNDX=%u S2CR_PRE=0x%08x S2CR_POST=0x%08x TYPE=%u": true
+  },
+  "import_diff_vs_s2": [
+    {
+      "symbol": "vscnprintf",
+      "new_crc": "0xaa0c318b",
+      "s2_crc": null
+    }
+  ],
+  "write_sequence": {
+    "baseline_len": 56,
+    "patched_len": 56,
+    "identical": true,
+    "count_checks": {
+      "arm_smmu_gr0_write": true,
+      "arm_smmu_gr1_write": true,
+      "arm_smmu_cb_write": true,
+      "arm_smmu_write_sme": true,
+      "arm_smmu_write_s2cr": true,
+      "arm_smmu_write_smr": true,
+      "context_map_bitmap_set": true,
+      "pinned_assignments": true,
+      "smrs_array_refs": true,
+      "s2crs_array_refs": true
+    }
+  },
+  "patch_application": {
+    "dry_run_rc": 0,
+    "apply_rc": 0,
+    "apply_matches_patched_source": true,
+    "evidence_file": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/evidence/patch-dry-run.txt"
+  },
+  "artifacts": {
+    "module": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/module/arm_smmu.readonly-log.ko",
+      "sha256": "f601511ce615908bcf8138fc01fb80ca37c07e4537207074116ac57ab9745548",
+      "size": 2257792,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "depends": "qcom-scm,qcom_iommu_util,iommu-logger",
+      "import_audit": {
+        "modprobe_rc": 0,
+        "total_imports": 163,
+        "kernel_imports": 148,
+        "peer_imports": 15,
+        "untracked_count": 0,
+        "mismatch_count": 0,
+        "mismatches": [],
+        "untracked": [],
+        "module_layout_crc": "0x0222dd63",
+        "module_layout_expected": "0x0222dd63",
+        "module_layout_match": true
+      }
+    },
+    "module_alias": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/module/arm_smmu.ko",
+      "sha256": "f601511ce615908bcf8138fc01fb80ca37c07e4537207074116ac57ab9745548",
+      "size": 2257792
+    },
+    "s2_reference_module": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/arm_smmu-breadcrumb-20261129/kernel/drivers/iommu/arm/arm-smmu/arm_smmu.ko",
+      "sha256": "926183900bf8cb83bd56f807644aa60a27546a7086eda1be4b1735241cf04b86",
+      "size": 2223232,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "depends": "qcom-scm,qcom_iommu_util,iommu-logger",
+      "import_audit": {
+        "modprobe_rc": 0,
+        "total_imports": 162,
+        "kernel_imports": 147,
+        "peer_imports": 15,
+        "untracked_count": 0,
+        "mismatch_count": 0,
+        "mismatches": [],
+        "untracked": [],
+        "module_layout_crc": "0x0222dd63",
+        "module_layout_expected": "0x0222dd63",
+        "module_layout_match": true
+      }
+    },
+    "patch": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/patch/arm-smmu-readonly-log.patch",
+      "sha256": "0d2c5526ee30a8c60c28015cfc364767030fdf7e96703083779a940c566cd355",
+      "size": 10397
+    },
+    "baseline_source": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/source/baseline/arm-smmu.c",
+      "sha256": "4d2862af5acbf2d255d250291b56e9ba7e75951c59a12679b01093a099351d5c"
+    },
+    "patched_source": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/source/patched/arm-smmu.c",
+      "sha256": "aa9ac76cc01377ec6742884d4ba12147d7e4f3ac0a7aeb5b83fbd3eb558066fd"
+    },
+    "build_script": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/build-arm-smmu.sh",
+      "sha256": "da223dff3c7ba47bb893463dbc755a13853605bd65819c0ef6d993e47d1da8ed"
+    },
+    "patch_generator": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/builder/make_readonly_log_patch.py",
+      "sha256": "59a01e265830da0d2e4e1c629fc2d4668ddfd2f550d657ee5e47169a22ce4154"
+    },
+    "audit_script": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/builder/audit_readonly.py",
+      "sha256": "e0963f033d4f536de8a9f4abb8f9ecdc0099a5524656bde070e575e90451890f"
+    },
+    "build_log": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/logs/build-arm-smmu.log",
+      "sha256": "3cba3553136e083644c8ff3f275d8a1ca86fb679b33f18ec85a02ba47b59c483"
+    },
+    "kernel_module_symvers": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/build/kernel/Module.symvers",
+      "sha256": "b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f"
+    },
+    "peer_module_symvers": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/evidence/peer-Module.symvers",
+      "sha256": "925ddca2c4bde9d8c9b1e902e74e3119194cc33036a1dfe2164204394b1512ae"
+    },
+    "peer_modules_only_symvers": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/evidence/peer-modules-only.symvers",
+      "sha256": "e44e857e5ab4f6969929b347e9b32d3bd4fc1a2323a645387b7e20c6fcdb098c"
+    }
+  },
+  "checks": {
+    "patch_sha256_matches_pin": true,
+    "patched_source_sha256_matches_pin": true,
+    "build_source_equals_patched_source": true,
+    "patch_dry_run_pass": true,
+    "patch_apply_matches_patched_source": true,
+    "module_layout_0222dd63": true,
+    "zero_crc_mismatch": true,
+    "zero_untracked_imports": true,
+    "imports_only_add_vscnprintf_vs_s2": true,
+    "vscnprintf_import_crc_matches": true,
+    "vermagic_matches_controlled": true,
+    "depends_match_s2": true,
+    "s2_reference_hash_unchanged": true,
+    "new_module_differs_from_s2": true,
+    "module_alias_identical": true,
+    "all_anchor_formats_embedded": true,
+    "fx3_prefixes_embedded": true,
+    "budget_32k_present": true,
+    "buffer_192_present": true,
+    "exact_vscnprintf_budget_present": true,
+    "dev_names_bounded": true,
+    "dump_call_after_reset_before_test": true,
+    "skip_init_gate_preserved": true,
+    "write_call_sequence_identical": true,
+    "write_call_counts_identical": true,
+    "no_pin_added_in_patch": true,
+    "no_context_map_mutation_added": true,
+    "helper_contains_no_smmu_writes": true,
+    "build_log_has_no_error": true
+  },
+  "checks_pass": true
+}

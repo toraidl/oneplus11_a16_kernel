@@ -5647,3 +5647,18 @@ So ICC is CONFIRMED through consumer -> qnoc -> BCM voter -> RPMh send/ack.
 The keepalive masking hypothesis is confirmed; exact BCM data-to-bandwidth
 decode remains HYPOTHESIS.  R4's empty trace is explained and superseded.
 SS remains parked (physical cable), independent of this result.
+
+
+## SMMU_READONLY_LOG_MODULE_20261130
+
+Built an offline read-only logging arm_smmu.ko on the S2 skip-init tree:
+f601511ce615908bcf8138fc01fb80ca37c07e4537207074116ac57ab9745548.
+It prints live SMR/S2CR/CB SCTLR/CBAR after reset, the mask-test index and
+writes, and DWC3/apps-SMMU SME idx/cbndx plus S2CR pre/post.  Added logic
+performs no SMR/S2CR/CB writes; the baseline 56 hardware-write call sequence
+is identical, and only vscnprintf 0xaa0c318b was added to the imports.
+module_layout 0x0222dd63, 163 imports (148 kernel + 15 peer), 0 mismatch,
+0 untracked.  It does not pin or modify smrs[]/s2crs[]/context_map, so it is
+a diagnostic module, not the handoff fix.  Not device-tested yet; S2
+92618390... remains the baseline.  Next: replace arm_smmu.ko in R4P/R3,
+run once, and read FX3SMR/FX3SME/FX3SMRTEST before deciding on handoff.

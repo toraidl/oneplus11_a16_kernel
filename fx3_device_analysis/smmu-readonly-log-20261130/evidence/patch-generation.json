@@ -1,0 +1,74 @@
+{
+  "baseline": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/source/baseline/arm-smmu.c",
+  "baseline_sha256": "4d2862af5acbf2d255d250291b56e9ba7e75951c59a12679b01093a099351d5c",
+  "patched": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/source/patched/arm-smmu.c",
+  "patched_sha256": "aa9ac76cc01377ec6742884d4ba12147d7e4f3ac0a7aeb5b83fbd3eb558066fd",
+  "patch": "/home/bruce/kernel_build/fx3_device_analysis/smmu-readonly-log-20261130/patch/arm-smmu-readonly-log.patch",
+  "patch_sha256": "0d2c5526ee30a8c60c28015cfc364767030fdf7e96703083779a940c566cd355",
+  "patch_bytes": 10397,
+  "checks": {
+    "patch_nonempty": true,
+    "has_fx3smr_prefix": true,
+    "has_fx3sme_prefix": true,
+    "has_fx3smrtest_prefix": true,
+    "dump_between_reset_and_test": true,
+    "no_new_write_call_counts": true,
+    "no_context_map_mutation_added": true,
+    "no_smrs_context_import_added": true,
+    "write_call_counts": {
+      "arm_smmu_gr0_write\\s*\\(": {
+        "baseline": 12,
+        "patched": 12,
+        "unchanged": true
+      },
+      "arm_smmu_gr1_write\\s*\\(": {
+        "baseline": 2,
+        "patched": 2,
+        "unchanged": true
+      },
+      "arm_smmu_cb_write\\s*\\(": {
+        "baseline": 25,
+        "patched": 25,
+        "unchanged": true
+      },
+      "arm_smmu_cb_writeq\\s*\\(": {
+        "baseline": 5,
+        "patched": 5,
+        "unchanged": true
+      },
+      "arm_smmu_write_sme\\s*\\(": {
+        "baseline": 6,
+        "patched": 6,
+        "unchanged": true
+      },
+      "arm_smmu_write_s2cr\\s*\\(": {
+        "baseline": 3,
+        "patched": 3,
+        "unchanged": true
+      },
+      "arm_smmu_write_smr\\s*\\(": {
+        "baseline": 2,
+        "patched": 2,
+        "unchanged": true
+      },
+      "arm_smmu_writel\\s*\\(": {
+        "baseline": 1,
+        "patched": 1,
+        "unchanged": true
+      },
+      "arm_smmu_writeq\\s*\\(": {
+        "baseline": 0,
+        "patched": 0,
+        "unchanged": true
+      },
+      "bitmap_set\\s*\\(\\s*smmu->context_map": {
+        "baseline": 2,
+        "patched": 2,
+        "unchanged": true
+      }
+    },
+    "added_lines": 176,
+    "removed_lines": 10,
+    "pass": true
+  }
+}
