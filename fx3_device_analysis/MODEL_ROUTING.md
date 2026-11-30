@@ -11,7 +11,7 @@ project-specific overrides agreed during the Find X3 5.15 bring-up.
 | Free implementation and builds | `acpRegistry_devin` `swe-2-1-medium` | mode=accept-edits, thought_level=max |
 | Cost-effective analysis (cheap but slow) | `codex` `gpt-6-luna` | reasoningEffort=max, serviceTier=default |
 | Hard debugging / critical review | `codex` `gpt-6.2-sol` | **reasoningEffort=high** (not max) |
-| Strong model alternative | `acpRegistry_devin` `claude-opus-5-5-medium` | mode=accept-edits; no effort option, fixed medium |
+| Strong model alternative | `acpRegistry_devin` `claude-opus-5-5-medium` | mode=accept-edits, thought_level=high (max only for the hardest root-cause) |
 | Strong model with explicit high | `codex` `ninerouter/kiro-a/claude-opus-5.5` | reasoningEffort=high (only value) |
 | Strong model via opencode | `opencode` `opencode/claude-opus-5-5` | variant=high |
 | Architecture / exceptional risk | `codex` `gpt-6.2-astra` | requires explicit user approval |
@@ -32,15 +32,27 @@ reading. Strong models are Sol, Gemini 4 Neon and Opus 5.5 (see below).
 - Luna keeps `max`; it is the cheap tier and the difference is small.
 - Never enable paid overage or API billing without the user's approval.
 
-## Opus 5.5 note (2026-11-29)
+## Opus 5.5 note (2026-11-29, corrected 2026-11-30)
 
-User asked to add "Devin's Opus 5.5 high" to the strong-model list.
-Checked capabilities: Devin exposes `claude-opus-5-5-medium` with only a
-`mode` option, so its effort is fixed at medium; there is no high knob on
-that entry. If a real "high" is required, use one of:
+Devin exposes `claude-opus-5-5-medium` with `mode` plus a real
+`thought_level` option (`low|medium|high|xhigh|max`, default high). The
+earlier note that effort was fixed at medium was wrong. Use
+`thought_level=high` for strong-model work and `max` only when the
+problem genuinely needs it.
+
+Other approved Opus routes:
 
 - `codex` / `ninerouter/kiro-a/claude-opus-5.5` (reasoningEffort=high)
 - `opencode` / `opencode/claude-opus-5-5` (variant=high)
+- `claudeAgent` / `claude-opus-5-5` (effort=high)
 
-All three are approved for future use as strong models; pick by cost and
-availability, and record which one ran.
+All are available; pick by cost and availability, and record which one
+ran.
+
+## Opus usage policy (2026-11-30)
+
+User instruction: **only genuinely hard problems may use Opus.** Routine
+analysis, log reading, ICC/provider checks, builds and ordinary
+implementation go to Luna MAX or SWE-2.1 MAX. Escalate to Opus only for
+hard hardware/protocol root-cause work where cheaper models have already
+produced evidence and are stuck; report why Opus was needed.
