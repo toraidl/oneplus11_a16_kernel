@@ -1,0 +1,152 @@
+{
+  "abi": {
+    "checked": 2039,
+    "mismatches": 0,
+    "module_layout_counts": {
+      "0x222dd63": 41
+    },
+    "untracked": 0
+  },
+  "artifacts": {
+    "cmdline.txt": {
+      "sha256": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
+      "size": 344
+    },
+    "dtb-v3e.dtb": {
+      "sha256": "49a1b51a2cb2b21579fb9fc1d310aef8ec51d82a7b36d77c04d8e60344dc2fef",
+      "size": 573583
+    },
+    "init_kexecfull": {
+      "sha256": "7b6419eb6c17cc02e111b16a0416b6c5cc6def73de80c00e2fd4a166c14164cc",
+      "size": 162912
+    },
+    "init_kexecfull.c": {
+      "sha256": "1c6e6253af448954337f28145130b0a6994a2bc140a86571129c5576bbf602ea",
+      "size": 144726
+    },
+    "initramfs-kcap.cpio": {
+      "sha256": "c499aa32b5387424704d652359900346ea3af32ae97c91ac26feac6edeab4d96",
+      "size": 101778324
+    },
+    "initramfs-kcap.cpio.gz": {
+      "sha256": "ddcd95c6c99d18645cc920426f9a720d1ba8c11ab00000bba0cfc8174e964547",
+      "size": 35196040
+    },
+    "kernel.Image": {
+      "sha256": "5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4",
+      "size": 41875968
+    }
+  },
+  "base": {
+    "adb_r2_image": "b182e2fb8a4b798352c171f8058daa02032883edcf4d204729291ea1a3caedbf",
+    "s2_image": "3aacacb2c6323a596da96300d505ba1e3ad4520a82ed44ca138782eade901a6d"
+  },
+  "delta": {
+    "dtb": "S2 d1e + 5 qnoc providers + ssusb 3 ICC paths + apps-smmu ICC path; new phandles are low holes and max stays 0x704",
+    "init": "verified Phase2 ADB R2/S2 init + qnoc-qos/qnoc-kona after icc-rpmh and before dwc3 + ICC/SMMU/UDC-speed markers",
+    "modules": "39 -> 41: +qnoc-qos.ko +qnoc-kona.ko"
+  },
+  "device_operations_performed": false,
+  "dtb": {
+    "added_nodes": [
+      "/soc/interconnect@1500000",
+      "/soc/interconnect@1620000",
+      "/soc/interconnect@16e0000",
+      "/soc/interconnect@2",
+      "/soc/interconnect@9100000"
+    ],
+    "added_props": [
+      [
+        "/soc/apps-smmu@15000000",
+        "interconnects"
+      ],
+      [
+        "/soc/apps-smmu@15000000",
+        "qcom,active-only"
+      ],
+      [
+        "/soc/rsc@18200000/drv@2/bcm_voter",
+        "phandle"
+      ],
+      [
+        "/soc/ssusb@a600000",
+        "interconnect-names"
+      ],
+      [
+        "/soc/ssusb@a600000",
+        "interconnects"
+      ],
+      [
+        "/soc/ssusb@a600000",
+        "qcom,interconnect-values-nom"
+      ],
+      [
+        "/soc/ssusb@a600000",
+        "qcom,interconnect-values-svs"
+      ]
+    ],
+    "apps_smmu_icc": {
+      "dst": "/soc/interconnect@1500000",
+      "dst_id": 528,
+      "src": "/soc/interconnect@1620000",
+      "src_id": 53
+    },
+    "checks": {
+      "added_nodes_exact": true,
+      "added_props_exact": true,
+      "apps_smmu_icc_path": true,
+      "apps_smmu_skip_init_kept": true,
+      "dr_mode_otg": true,
+      "max_phandle_still_704": true,
+      "maximum_speed_super": true,
+      "new_phandles_below_max": true,
+      "new_phandles_unique": true,
+      "no_changed_props": true,
+      "no_removed_nodes": true,
+      "no_removed_props": true,
+      "ssusb_icc_endpoints": true,
+      "ssusb_icc_three": true,
+      "ssusb_iommus_kept": true
+    },
+    "diff_vs_s2": "/home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r2-20261130/dtb/diff-vs-s2.json",
+    "icc_triples": [
+      {
+        "dst": "/soc/interconnect@2",
+        "dst_id": 512,
+        "src": "/soc/interconnect@16e0000",
+        "src_id": 46
+      },
+      {
+        "dst": "/soc/interconnect@1500000",
+        "dst_id": 529,
+        "src": "/soc/interconnect@16e0000",
+        "src_id": 46
+      },
+      {
+        "dst": "/soc/interconnect@1500000",
+        "dst_id": 547,
+        "src": "/soc/interconnect@9100000",
+        "src_id": 2
+      }
+    ],
+    "sha256": "49a1b51a2cb2b21579fb9fc1d310aef8ec51d82a7b36d77c04d8e60344dc2fef"
+  },
+  "git_committed": false,
+  "host_ss_baseline": "/home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r2-20261130/candidate/evidence/host-ss-baseline.json",
+  "image": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r2-20261130/candidate/phase2-icc-r2.img",
+    "sha256": "356faeb7297b68c9a83a8bd354ec0822ff537038808aad5dd34d90e26996be62",
+    "size": 77656064
+  },
+  "r1_root_cause": {
+    "observed": "dafa7e69 run: qnoc 5 providers registered, but smb5 live phandle was 0x7b3 while pdphy io-channels still referenced 0x7ad; PDPHY-IIO-GATE code=3, USBPD/PDPHY skipped, ssusb deferred on pdphy supplier, DWC3/GADGET failed",
+    "r2_fix": "allocate bcm_voter/provider phandles from holes 0x666..0x66b below d1e max 0x704, preserving DTBO merge numbering used by S2/ADB R2"
+  },
+  "static_checks": {
+    "failed": [],
+    "file": "/home/bruce/kernel_build/fx3_device_analysis/phase2-icc-r2-20261130/candidate/evidence/static-checks.json",
+    "passed": 38,
+    "total": 38
+  },
+  "task": "phase2-icc-r2-20261130"
+}

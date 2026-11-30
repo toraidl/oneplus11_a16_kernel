@@ -5419,3 +5419,49 @@ restored.  Phase2 ADB / minimal ADB is CONFIRMED.
 
 Phase2 ICC/SS image dafa7e69 is ready for M6 qnoc/ICC and SS; handoff-SMR
 is deferred until multi-consumer.
+
+
+## ICC_STAGE2_AUDIT_20261130
+
+Luna MAX audited the first Phase2 ICC candidate dafa7e69.  It was built
+on the S2/M4 base, not D1/D0; apps-SMMU probed before qnoc and DWC3 was
+not skipped by an apps_smmu_not_bound branch.  The actual break was the
+PDPHY live-IIO gate: PDPHY io-channels referenced 0x7ad while the merged
+SMB5 provider became 0x7b3, because the six new base phandles raised the
+base max from 0x704 to 0x70a and bootloader DTBO renumbering shifted
+overlay phandles by +6.  The gate returned code 3, PDPHY stayed unbound,
+SSPHY was skipped, and DWC3 deferred.
+
+The five qnoc providers registered correctly and their graph covers the
+three DWC3 paths plus apps-SMMU GEM_NOC_SNOC->IMEM_CFG.  The first
+candidate's apps-SMMU used only legacy vectors-KBps, so arm-smmu-qcom-pm
+did not submit ICC votes; DWC3 did not bind, so icc_set_bw was never
+observable.  qnoc sync_state clears init votes only when all 11 Kona
+compatibles register; five providers cannot reach that path.
+
+Minimal fix: move the six new phandles into unused base holes 0x666..
+0x66b, keep base max 0x704, keep all ICC paths and USB supply gates.
+UNKNOWN: exact DWC3 probe errno and actual RPMh/BCM vote submission.
+
+
+## PHASE2_ICC_R2_PASS_20261130
+
+R2 image 356faeb7297b68c9a83a8bd354ec0822ff537038808aad5dd34d90e26996be62
+keeps the S2/M4 + ADB R2 base and moves the new phandles to 0x666..0x66b.
+Device run: five qnoc providers registered; FX3P2 probe reports
+icc_providers_bound=5 of=5 qnoc_driver=1 apps_smmu_bound=1; the M5c
+"No interconnects found" line is gone; PDPHY-IIO-GATE result=PASS code=0;
+SSPHY-WAIT result=BOUND; DWC3 adds to IOMMU group 0, ssusb BOUND, UDC
+PRESENT, gadget result=BOUND; f_fs write_descs rc=66/write_strings rc=26;
+host adb devices shows FX3ADB0001 device and adb shell echo hello prints
+hello; phase2-exit kexecs; capture_ok=1, diagnostic_chain_ok=1, stock
+restored.  No SMMU/IOMMU context fault, RPMh address error or oops.
+
+The phandle +6 failure chain is CONFIRMED by the R2 PDPHY gate pass.  ICC
+path resolution for usb-ddr/usb-ipa/ddr-usb is CONFIRMED; actual
+icc_set_bw/RPMh TCS values remain UNKNOWN because no debugfs/trace was
+captured.  SS remains BLOCKED BY HOST PORT: Bus 005 is a 480M root hub
+and the stock device negotiates 480M there; the UDC speed marker fires
+before attach.  Next: an instrumented read-only image that dumps
+/sys/kernel/debug/interconnect/interconnect_summary after DWC3/ADB bind,
+and an SS-port retest on Bus 006/008.
