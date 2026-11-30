@@ -1,0 +1,19 @@
+ID	主题	结论	等级	评审要点	证据（路径:行）	哈希/边界
+P01	handoff pinned 状态	已设置并保留 map 位	CONFIRMED	合法 TRANS SME 设置 count=1、pinned=true，并 bitmap_set(context_map,cbndx)	phase2-smmu-handoff-readonly-20261130/source/merged/arm-smmu.c:3572-3579	SHA256 5757523a2b6e6780ade150ee28dbc15ac5a9ed160baa371072e152c5646949b1
+P02	匹配 pinned SME 分配	返回 SME cbndx	CONFIRMED	__arm_smmu_alloc_cb 直接返回 pinned CB；不检查 context_map 位	phase2-smmu-handoff-readonly-20261130/source/merged/arm-smmu.c:453-479	需与初始化失败清理一起审阅
+P03	init 失败入口	有多个 after-allocation 失败点	CONFIRMED	impl init_context、pgtable alloc、set_pt_format 失败可到 out_clear_smmu	phase2-smmu-handoff-readonly-20261130/source/merged/arm-smmu.c:1557-1567,1611-1624,1660-1672	alloc_pgtable 失败点在 CB 硬件写前
+P04	out_clear_smmu 清位	无条件 clear	CONFIRMED	清 context_map[cfg->cbndx]；不查 pinned SME、不清 pinned 标志	phase2-smmu-handoff-readonly-20261130/source/merged/arm-smmu.c:1708-1712	风险成立于静态代码
+P05	失败后 pinned flag	仍为真	CONFIRMED	失败 label 不变更 s2crs[].pinned；map reservation 与 pinned 状态脱节	phase2-smmu-handoff-readonly-20261130/source/merged/arm-smmu.c:1708-1712,3532-3599	现场未触发失败
+P06	后续普通 consumer 复用	条件性可复用	CONFIRMED	若 released CB 位于扫描范围且为首个空位，bitmap allocator 可取；不是每次都会立刻复用	phase2-smmu-handoff-readonly-20261130/source/merged/arm-smmu.c:453-479,1495-1525; build/.../arm-smmu.h:659-669	CB0/1/2/3/5 均有条件；CB4 等更低空位顺序影响谁先被取
+P07	同一 pinned SME 再分配	仍能直接返回 pinned CB	CONFIRMED	alloc_cb pinned 分支独立于 map reservation，因此不会阻止重复 CB domain	phase2-smmu-handoff-readonly-20261130/source/merged/arm-smmu.c:453-479	真实共享是否发生 UNKNOWN
+P08	正常 destroy 对照	有 pinned-owner 保护	CONFIRMED	destroy 扫所有 S2CR，同 CB 有 pinned 项则保留 context_map；失败清理未复用该逻辑	phase2-smmu-handoff-readonly-20261130/source/merged/arm-smmu.c:1724-1762	建议抽 helper 共用
+P09	合并候选现场基线	5 pinned CB + DWC3 CB4	CONFIRMED	combined PASS 记录 pinned CB0/1/2/3/5，DWC3 idx4/CB4、ADB echo	phase2-smmu-handoff-readonly-20261130/COMBINED-PASS.md:9-36	SHA256 3b7f1cacb9dbb291fbec2d149741f614d6f86318d606ee1af9e5d09d92a53668
+P10	复现于现场	未证实	HYPOTHESIS	未见 pinned domain init failure 后的 map 清位或 CB 重分配日志	phase2-smmu-handoff-readonly-20261130/COMBINED-PASS.md:38-45	当前 PASS 只覆盖正常路径
+P11	修复方案	按 CB 查 pinned owners	建议	`context_map` 只在不存在任一 pinned SME 指向该 CB 时清除；failure/destroy 共用 helper	phase2-smmu-handoff-readonly-20261130/source/merged/arm-smmu.c:1708-1712,1754-1762	不实现、不构建
+P12	pinned refcount	不建议	UNKNOWN	refcount 需建模 firmware sentinel、多 SME 同 CB、attach/detach、error unwind、secure/static CB	phase2-smmu-handoff-readonly-20261130/source/merged/arm-smmu.c:3572-3579,2095-2111	增加维护状态风险
+P13	恢复 bitmap 原值	可行但改动较大	HYPOTHESIS	需在分配前捕获 previous ownership 并覆盖 impl allocator；失败时仅读当前 bit 无法区分原 reservation	phase2-smmu-handoff-readonly-20261130/source/merged/arm-smmu.c:1402-1410,1557-1567	需分配接口传递 ownership
+P14	secure_context_map	独立审计	UNKNOWN	out_clear_smmu 还会清 secure map；需按 static/secure CB 另行确认 reservation 语义	phase2-smmu-handoff-readonly-20261130/source/merged/arm-smmu.c:1708-1712,465-474	未证实该风险现场触发
+P15	合成测试安全性	生产机真实失败注入不安全	CONFIRMED	匹配会复用真实 CB；初始化继续可能写 context bank 或 attach S2CR，owner 未知	phase2-smmu-handoff-readonly-20261130/source/merged/arm-smmu.c:1611-1672,2230-2271	推荐 fake/KUnit 无 MMIO 注入 pgtable alloc -ENOMEM
+P16	UFS Linux IOMMU consumer	当前静态 DTS 未声明	CONFIRMED	UFS host effective DTS 无 iommus；不能认定 UFS 命中 pinned SME/CB	ssphy-provider-candidate-20261129/source/dt/candidate-base-plus-stock-dtbo-effective.dts:6118-6159; review-ufs-smmu-20261130/report.md:39	SHA256 effective DTS 32eeb2ce81ea687bb6503126e257d2b7357cd854851c068af5d7e27a6a4ffef9; live runtime variant UNKNOWN
+P17	UFS+SMMU 窄共存验收	该风险不是直接阻塞项	HYPOTHESIS	可验证 UFS I/O 与 DWC3/ADB/ACM SMMU 并发；前提是不触发 synthetic pinned failure，且不宣称 UFS 是 SMMU consumer	review-ufs-smmu-20261130/report.md:53-62; phase2-ufs-smmu-20261130/REPORT.md:23-27	这是范围判断；组合设备实测仍 UNKNOWN
+P18	系统级 pinned-CB 生命周期验收	建议保持未通过	HYPOTHESIS	失败回滚后的 reservation 及多 consumer 不复用尚未修复/验证	review-smmu-handoff-20261130/review.md:83,91-93; merged arm-smmu.c:1708-1712	静态代码风险已 CONFIRMED；现场事故未证实

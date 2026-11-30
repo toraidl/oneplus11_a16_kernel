@@ -5932,3 +5932,24 @@ DTB without UFS QoS, so the known bus vote -22 logs are still expected;
 they are not a regression from the SMMU handoff.  Exact DWC3 idx4/CB4 is
 still inferred because this handoff module lacks readonly hooks (the
 combined handoff+readonly pass already proved it separately).
+
+
+## SMMU_PINNED_CB_CLEANUP_REVIEW_20261130
+
+Luna MAX confirmed the pinned-CB lifecycle bug: handoff sets pinned and
+context_map bits for CB0/1/2/3/5; if a domain that matches a pinned SME
+fails after CB allocation, out_clear_smmu unconditionally clears
+context_map[cbndx] while s2crs[].pinned stays true.  A later non-pinned
+consumer can reuse the CB if it becomes the first zero bit in its scan
+range; a consumer matching the same pinned SME can always get it.
+
+Recommended fix (not implemented): a CB-level pinned-owner helper used by
+both failure cleanup and normal destroy; clear context_map only when no
+pinned SME references that CB.  Do not add a refcount.  Real fault
+injection on the production device is unsafe; use a no-MMIO fake/KUnit
+test.  secure_context_map needs separate review.
+
+UFS has no iommus and no UFS IOMMU group, so this risk does not block a
+narrow "UFS I/O + DWC3/ADB/ACM SMMU" coexistence test, but it blocks any
+claim that multi-consumer pinned-CB lifecycle is fully validated.  Keep
+the risk open until a fixed combined module is tested.
