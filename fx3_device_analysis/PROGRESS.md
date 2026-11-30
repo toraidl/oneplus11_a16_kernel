@@ -6182,3 +6182,24 @@ py_compile passes, self-test is 29/29 (grace, identity, cross-phase
 latch), and the E4-image dry-run passes without invoking adb/fastboot.
 Run 1 remains INCONCLUSIVE; this GO authorizes the separately approved
 ufs-e4-run2 one-shot only.
+
+
+## E4_RUN2_INCONCLUSIVE_RAMOOPS_COLLISION_20261130
+
+The corrected harness ran ufs-e4-run2 cleanly: fastboot left at t=4.1s,
+no premature or later fastboot reboot, and stock 4.19 returned at
+t=32.2s with the full stock identity and boot_completed=1.  E4 itself
+produced no ADB, no 5.15 cmdline, and no pstore records.  The harness
+PASS is stock-restoration only, not E4 first-stage/AVB acceptance.
+
+Metadata mount count moved 799 -> 801, proving guest-side metadata
+writes, but it cannot distinguish E4 first-stage from the following
+stock boot.
+
+Critical capture limitation: the 5.15 clockfix DTB and stock 4.19 both
+attach ramoops at physical 0xB0000000 (4 MiB).  The automatic stock
+boot after an E4 reset reuses/overwrites that region, so an empty stock
+pstore cannot prove E4 did not panic.  Next options are the existing
+reader-only xamoops/fx3roops harvest at 0xB0000000, or an E4c DTB that
+moves 5.15 ramoops to a non-overlapping region before another E4 boot.
+No additional device boot has been started.

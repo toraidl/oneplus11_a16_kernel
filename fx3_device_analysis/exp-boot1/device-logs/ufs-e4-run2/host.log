@@ -1,0 +1,921 @@
+
+[2026-11-30T18:52:50+08:00] $ adb devices -l
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+7f95dee9               device usb:5-1 product:PEDM00 model:PEDM00 device:OP4E5D transport_id:492
+
+[2026-11-30T18:52:50+08:00] $ adb devices -l
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+7f95dee9               device usb:5-1 product:PEDM00 model:PEDM00 device:OP4E5D transport_id:492
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 get-state
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+device
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 shell uname -r
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+4.19.325-perf+
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 shell uname -v
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+#155 SMP PREEMPT Tue Nov 10 11:31:45 CST 2026
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 shell uname -a
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+Linux localhost 4.19.325-perf+ #155 SMP PREEMPT Tue Nov 10 11:31:45 CST 2026 aarch64 Toybox
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 shell getprop sys.boot_completed
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+1
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 shell getprop ro.product.model
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+PEDM00
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 shell getprop ro.product.device
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+OP4E5D
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 shell getprop ro.board.platform
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+kona
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 shell getprop ro.build.version.incremental
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+C.3601857-f47121-f4775e
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 shell getprop ro.boot.slot_suffix
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+dac00646-ad87-49db-bfe1-bb1a6d986c0a
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 shell test -f /init.recovery.qcom.rc && echo yes || echo no
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.0s
+stdout:
+no
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 shell dumpsys battery
+[2026-11-30T18:52:50+08:00] rc=0 elapsed=0.1s
+stdout:
+Current OPLUS Battery Service state:
+  Charger voltage : 4875
+  Battery current : 0
+  ChargerTechnology: 0
+  ChargeFastCharger: false
+  PlugType: 2
+  UpdatesStopped: false
+  UsbHwStatus: 0
+  BatteryHwStatus: 1
+  HwStatusIsSet: 1
+  BatteryIcStatus: 1
+  IcStatusIsSet: 1
+
+  mUsbStatus: 0
+  PhoneTemp: 300
+  ThermalFeatureOn: true
+Current Battery Service state:
+  AC powered: false
+  USB powered: true
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 3000000
+ Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +13s629ms
+  Max charging voltage: 5000000
+  Charge counter: 2992000
+  status: 5
+  health: 2
+  present: true
+  level: 100
+  scale: 100
+  voltage: 4356
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: +3m20s80ms
+ The last voltage value sent via the battery changed broadcast: 4355
+  temperature: 310
+  technology: Li-ion
+  Charging state: 0
+  Charging policy: 0
+  Capacity level: 3
+
+[2026-11-30T18:52:50+08:00] $ adb -s 7f95dee9 reboot bootloader
+[2026-11-30T18:52:56+08:00] rc=0 elapsed=6.0s
+
+[2026-11-30T18:52:56+08:00] $ fastboot devices
+[2026-11-30T18:52:56+08:00] rc=0 elapsed=0.1s
+
+[2026-11-30T18:52:58+08:00] $ fastboot devices
+[2026-11-30T18:52:58+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:00+08:00] $ fastboot devices
+[2026-11-30T18:53:00+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:03+08:00] $ fastboot devices
+[2026-11-30T18:53:03+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:05+08:00] $ fastboot devices
+[2026-11-30T18:53:05+08:00] rc=0 elapsed=0.0s
+stdout:
+7f95dee9	 fastboot
+
+[2026-11-30T18:53:05+08:00] $ fastboot -s 7f95dee9 boot /home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4-20261130/candidate/phase2-ufs-e4.img
+[2026-11-30T18:53:09+08:00] rc=0 elapsed=4.6s
+stderr:
+< waiting for 7f95dee9>
+Sending 'boot.img' (52364 KB)                      OKAY [  1.422s]
+Booting                                            OKAY [  0.129s]
+Finished. Total time: 1.584s
+
+[2026-11-30T18:53:09+08:00] $ adb devices
+[2026-11-30T18:53:09+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:09+08:00] $ fastboot devices
+[2026-11-30T18:53:09+08:00] rc=0 elapsed=0.1s
+stdout:
+7f95dee9	 fastboot
+
+[2026-11-30T18:53:11+08:00] $ adb devices
+[2026-11-30T18:53:11+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:11+08:00] $ fastboot devices
+[2026-11-30T18:53:11+08:00] rc=0 elapsed=0.0s
+stdout:
+7f95dee9	 fastboot
+
+[2026-11-30T18:53:13+08:00] $ adb devices
+[2026-11-30T18:53:13+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:13+08:00] $ fastboot devices
+[2026-11-30T18:53:13+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:15+08:00] $ adb devices
+[2026-11-30T18:53:15+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:15+08:00] $ fastboot devices
+[2026-11-30T18:53:15+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:17+08:00] $ adb devices
+[2026-11-30T18:53:17+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:17+08:00] $ fastboot devices
+[2026-11-30T18:53:17+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:19+08:00] $ adb devices
+[2026-11-30T18:53:19+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:19+08:00] $ fastboot devices
+[2026-11-30T18:53:19+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:21+08:00] $ adb devices
+[2026-11-30T18:53:21+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:21+08:00] $ fastboot devices
+[2026-11-30T18:53:21+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:23+08:00] $ adb devices
+[2026-11-30T18:53:23+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:23+08:00] $ fastboot devices
+[2026-11-30T18:53:23+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:25+08:00] $ adb devices
+[2026-11-30T18:53:25+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:25+08:00] $ fastboot devices
+[2026-11-30T18:53:25+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:27+08:00] $ adb devices
+[2026-11-30T18:53:27+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:27+08:00] $ fastboot devices
+[2026-11-30T18:53:27+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:29+08:00] $ adb devices
+[2026-11-30T18:53:29+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:29+08:00] $ fastboot devices
+[2026-11-30T18:53:29+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:31+08:00] $ adb devices
+[2026-11-30T18:53:31+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:31+08:00] $ fastboot devices
+[2026-11-30T18:53:31+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:33+08:00] $ adb devices
+[2026-11-30T18:53:33+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:33+08:00] $ fastboot devices
+[2026-11-30T18:53:33+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:35+08:00] $ adb devices
+[2026-11-30T18:53:35+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:35+08:00] $ fastboot devices
+[2026-11-30T18:53:35+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:37+08:00] $ adb devices
+[2026-11-30T18:53:37+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:37+08:00] $ fastboot devices
+[2026-11-30T18:53:37+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:39+08:00] $ adb devices
+[2026-11-30T18:53:39+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+
+[2026-11-30T18:53:39+08:00] $ fastboot devices
+[2026-11-30T18:53:39+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:41+08:00] $ adb devices
+[2026-11-30T18:53:41+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+7f95dee9	device
+
+[2026-11-30T18:53:41+08:00] $ fastboot devices
+[2026-11-30T18:53:41+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:41+08:00] $ adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id
+[2026-11-30T18:53:41+08:00] rc=0 elapsed=0.0s
+stdout:
+23ddc166-e935-4c2c-90a8-5b540cab5b97
+
+[2026-11-30T18:53:41+08:00] $ adb devices -l
+[2026-11-30T18:53:41+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+7f95dee9               device usb:5-1 product:PEDM00 model:PEDM00 device:OP4E5D transport_id:493
+[2026-11-30T18:53:41+08:00] capture uname-r: adb shell uname -r
+
+[2026-11-30T18:53:41+08:00] $ adb -s 7f95dee9 shell uname -r
+[2026-11-30T18:53:41+08:00] rc=0 elapsed=0.0s
+stdout:
+4.19.325-perf+
+[2026-11-30T18:53:41+08:00] capture uname-v: adb shell uname -v
+
+[2026-11-30T18:53:41+08:00] $ adb -s 7f95dee9 shell uname -v
+[2026-11-30T18:53:41+08:00] rc=0 elapsed=0.0s
+stdout:
+#155 SMP PREEMPT Tue Nov 10 11:31:45 CST 2026
+[2026-11-30T18:53:41+08:00] capture model: adb shell getprop ro.product.model
+
+[2026-11-30T18:53:41+08:00] $ adb -s 7f95dee9 shell getprop ro.product.model
+[2026-11-30T18:53:41+08:00] rc=0 elapsed=0.0s
+stdout:
+PEDM00
+[2026-11-30T18:53:41+08:00] capture device: adb shell getprop ro.product.device
+
+[2026-11-30T18:53:41+08:00] $ adb -s 7f95dee9 shell getprop ro.product.device
+[2026-11-30T18:53:41+08:00] rc=0 elapsed=0.0s
+stdout:
+OP4E5D
+[2026-11-30T18:53:41+08:00] capture soc: adb shell getprop ro.board.platform
+
+[2026-11-30T18:53:41+08:00] $ adb -s 7f95dee9 shell getprop ro.board.platform
+[2026-11-30T18:53:41+08:00] rc=0 elapsed=0.0s
+stdout:
+kona
+[2026-11-30T18:53:41+08:00] capture build: adb shell getprop ro.build.version.incremental
+
+[2026-11-30T18:53:41+08:00] $ adb -s 7f95dee9 shell getprop ro.build.version.incremental
+[2026-11-30T18:53:41+08:00] rc=0 elapsed=0.0s
+stdout:
+C.3601857-f47121-f4775e
+[2026-11-30T18:53:41+08:00] capture boot_completed: adb shell getprop sys.boot_completed
+
+[2026-11-30T18:53:41+08:00] $ adb -s 7f95dee9 shell getprop sys.boot_completed
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.0s
+stdout:
+[2026-11-30T18:53:42+08:00] capture recovery-probe: adb shell test -f /init.recovery.qcom.rc && echo yes || echo no
+
+[2026-11-30T18:53:42+08:00] $ adb -s 7f95dee9 shell test -f /init.recovery.qcom.rc && echo yes || echo no
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.0s
+stdout:
+no
+[2026-11-30T18:53:42+08:00] capture boot_id: adb shell cat /proc/sys/kernel/random/boot_id
+
+[2026-11-30T18:53:42+08:00] $ adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.0s
+stdout:
+23ddc166-e935-4c2c-90a8-5b540cab5b97
+[2026-11-30T18:53:42+08:00] capture slot_suffix: adb shell getprop ro.boot.slot_suffix
+
+[2026-11-30T18:53:42+08:00] $ adb -s 7f95dee9 shell getprop ro.boot.slot_suffix
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.0s
+stdout:
+[2026-11-30T18:53:42+08:00] capture uname-a: adb shell uname -a
+
+[2026-11-30T18:53:42+08:00] $ adb -s 7f95dee9 shell uname -a
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.0s
+stdout:
+Linux localhost 4.19.325-perf+ #155 SMP PREEMPT Tue Nov 10 11:31:45 CST 2026 aarch64 Toybox
+[2026-11-30T18:53:42+08:00] capture cmdline: adb shell cat /proc/cmdline 2>/dev/null || su -c 'cat /proc/cmdline'
+
+[2026-11-30T18:53:42+08:00] $ adb -s 7f95dee9 shell cat /proc/cmdline 2>/dev/null || su -c 'cat /proc/cmdline'
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.1s
+stdout:
+cgroup_disable=pressure androidboot.vbmeta.device_state=unlocked rcupdate.rcu_expedited=1 rcu_nocbs=0-7 kasan_multi_shot console=ttyMSM0,115200n8 earlycon=msm_geni_serial,0xa90000 androidboot.hardware=qcom androidboot.console=ttyMSM0 androidboot.memcg=1 lpm_levels.sleep_disabled=1 video=vfb:640x400,bpp=32,memsize=3072000 msm_rtb.filter=0x237 service_locator.enable=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 cgroup.memory=nokmem,nosocket reboot=panic_warm kpti=off buildvariant=user lk_version=V1.0 androidboot.startupmode=hard_reset androidboot.mode=normal printk.disable_uart=1 short_c_feature_sw_status=0 phx_rus_conf.main_on=1 phx_rus_conf.recovery_method=2 phx_rus_conf.kernel_time=240 phx_rus_conf.android_time=250 smooth_soc_switch=0 simcardnum.doublesim=1 androidboot.opt_sim_count=2 saupwk.en=1 androidboot.prjname=20061 esim.status=0 androidboot.verifiedbootstate=orange androidboot.keymaster=1  androidboot.bootdevice=1d84000.ufshc androidboot.fstab_suffix=default androidboot.boot_devices=soc/1d84000.ufshc androidboot.serialno=7f95dee9 androidboot.baseband=mdm msm_drm.dsi_display0=qcom,mdss_dsi_oplus20061_samsung_1440_3216_dsc_cmd_dvt_id07: androidboot.panel_err=0 androidboot.dtbo_idx=0 androidboot.dtb_idx=0 androidboot.mode=normal androidboot.recoveryreason=000 androidboot.project_codename=instantnoodle androidboot.hw_version=40 androidboot.rf_version=3 androidboot.prj_version=20061 androidboot.platform_id=356 androidboot.platform_name=SM8250 androidboot.startupmode=hard_reset androidboot.enable_dm_verity=1 androidboot.at_location=factory androidboot.power_cut_test=0 androidboot.secboot=enabled androidboot.battery.absent=false androidboot.rpmb_enable=true androidboot.type=nonrelease androidboot.qe=1 androidboot.prmec=true androidboot.cust=0 oplus.avbkeysha256=2544763afe29a6da3a4a7a41ab88b1fd28a29e38bbd2debea4602b20cd838545\v����7����
+[2026-11-30T18:53:42+08:00] capture proc-partitions: adb shell cat /proc/partitions 2>/dev/null || su -c 'cat /proc/partitions'
+
+[2026-11-30T18:53:42+08:00] $ adb -s 7f95dee9 shell cat /proc/partitions 2>/dev/null || su -c 'cat /proc/partitions'
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.0s
+stdout:
+major minor  #blocks  name
+
+   1        0       8192 ram0
+   1        1       8192 ram1
+   1        2       8192 ram2
+   1        3       8192 ram3
+   1        4       8192 ram4
+   1        5       8192 ram5
+   1        6       8192 ram6
+   1        7       8192 ram7
+   1        8       8192 ram8
+   1        9       8192 ram9
+   1       10       8192 ram10
+   1       11       8192 ram11
+   1       12       8192 ram12
+   1       13       8192 ram13
+   1       14       8192 ram14
+   1       15       8192 ram15
+   7        0       3228 loop0
+   7        8       3996 loop1
+   7       16        372 loop2
+   7       24       5672 loop3
+   7       32       3556 loop4
+   7       40      10116 loop5
+   7       48       2412 loop6
+   7       56       4728 loop7
+   7       64         52 loop8
+   7       72      22952 loop9
+   7       80        468 loop10
+   7       88       7656 loop11
+   7       96       2376 loop12
+   7      104       7544 loop13
+   7      112      36412 loop14
+   7      120       3884 loop15
+   8        0  123265024 sda
+   8        1          8 sda1
+   8        2      32768 sda2
+   8        3       1024 sda3
+   8        4        512 sda4
+   8        5        512 sda5
+   8        6     458752 sda6
+   8        7      16384 sda7
+   8        8     131072 sda8
+   8        9     131072 sda9
+   8       10   10928128 sda10
+   8       11  111564748 sda11
+   8       16       8192 sdb
+   8       17       6144 sdb1
+   8       18        512 sdb2
+   8       32       8192 sdc
+   8       80     430080 sdf
+   8       81        104 sdf1
+   8       82      20480 sdf2
+   8       83      20480 sdf3
+   8       84       2048 sdf4
+   8       85       2048 sdf5
+   8       86       2048 sdf6
+   8       87        128 sdf7
+   8       88       2048 sdf8
+   8       89       2048 sdf9
+   8       90       2048 sdf10
+   8       91          4 sdf11
+   8       92       2048 sdf12
+   8       93       8192 sdf13
+   8       94     131072 sdf14
+   8       95      65536 sdf15
+ 259        0      32768 sdf16
+ 259        1      65536 sdf17
+ 259        2      32768 sdf18
+   8       48     131072 sdd
+   8       49        104 sdd1
+   8       50        128 sdd2
+   8       51       2048 sdd3
+   8       52       1024 sdd4
+   8       53       1024 sdd5
+   8       54        128 sdd6
+   8       64    1110016 sde
+   8       65        512 sde1
+   8       66       4096 sde2
+   8       67       8192 sde3
+   8       68     199680 sde4
+   8       69       1024 sde5
+   8       70       4096 sde6
+   8       71      32768 sde7
+   8       72       1024 sde8
+   8       73      65536 sde9
+   8       74        512 sde10
+   8       75      98304 sde11
+   8       76        512 sde12
+   8       77        512 sde13
+   8       78        128 sde14
+   8       79         80 sde15
+ 259        3         64 sde16
+ 259        4         64 sde17
+ 259        5         64 sde18
+ 259        6      24576 sde19
+ 259        7       2048 sde20
+ 259        8         32 sde21
+ 259        9         32 sde22
+ 259       10      32768 sde23
+ 259       11        128 sde24
+ 259       12       4096 sde25
+ 259       13     131072 sde26
+ 259       14      10240 sde27
+ 259       15          4 sde28
+ 259       16       1024 sde29
+ 259       17        256 sde30
+ 259       18        256 sde31
+ 259       19        256 sde32
+ 259       20      32768 sde33
+ 259       21      33424 sde34
+ 259       22          4 sde35
+ 259       23          4 sde36
+ 259       24       8192 sde37
+ 259       25      65536 sde38
+ 259       26     307200 sde39
+ 259       27        128 sde40
+ 259       28        512 sde41
+ 259       29         28 sde42
+ 259       30        128 sde43
+ 259       31       4096 sde44
+ 252        0    1080296 dm-0
+ 252        1     365560 dm-1
+ 252        2     189944 dm-2
+ 252        3    1014508 dm-3
+ 252        4     689068 dm-4
+ 252        5         16 dm-5
+ 252        6          8 dm-6
+ 252        7          4 dm-7
+ 252        8        572 dm-8
+ 252        9       7724 dm-9
+ 252       10    4893740 dm-10
+ 252       11         12 dm-11
+ 252       12    1232404 dm-12
+   7      128     151384 loop16
+   7      136      63472 loop17
+   7      144       2656 loop18
+   7      152       9408 loop19
+   7      160      34260 loop20
+   7      168      25536 loop21
+   7      176        172 loop22
+   7      184      23308 loop23
+   7      192      15100 loop24
+   7      200       1176 loop25
+   7      208         20 loop26
+   7      216     111964 loop27
+   7      224       7812 loop28
+   7      232        764 loop29
+   7      240        672 loop30
+   7      248       5536 loop31
+   7      256       5268 loop32
+   7      264       1288 loop33
+   7      272      12308 loop34
+   7      280      10520 loop35
+   7      288       2856 loop36
+   7      296        336 loop37
+   7      304        268 loop38
+   7      312       6676 loop39
+   7      320        272 loop40
+   7      328     137640 loop41
+   7      336      16616 loop42
+   7      344       1172 loop43
+   7      352      12792 loop44
+   7      360        956 loop45
+ 252       13  111564748 dm-13
+[2026-11-30T18:53:42+08:00] capture proc-mounts: adb shell cat /proc/mounts 2>/dev/null || su -c 'cat /proc/mounts'
+
+[2026-11-30T18:53:42+08:00] $ adb -s 7f95dee9 shell cat /proc/mounts 2>/dev/null || su -c 'cat /proc/mounts'
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.0s
+stdout:
+tmpfs /dev tmpfs rw,seclabel,nosuid,relatime,size=3825108k,nr_inodes=956277,mode=755 0 0
+devpts /dev/pts devpts rw,seclabel,relatime,mode=600,ptmxmode=000 0 0
+proc /proc proc rw,relatime,gid=3009,hidepid=2 0 0
+sysfs /sys sysfs rw,seclabel,relatime 0 0
+selinuxfs /sys/fs/selinux selinuxfs rw,relatime 0 0
+tmpfs /mnt tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,size=3825108k,nr_inodes=956277,mode=755,gid=1000 0 0
+/dev/block/by-name/metadata /metadata ext4 rw,seclabel,nosuid,nodev,noatime,discard 0 0
+/dev/block/dm-0 / erofs ro,seclabel,nodev,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-3 /system_ext erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-2 /product erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-1 /vendor erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-12 /odm erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-4 /mnt/vendor/my_product erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-11 /mnt/vendor/my_engineering erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-6 /mnt/vendor/my_carrier erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-9 /mnt/vendor/my_region erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-7 /mnt/vendor/my_heytap erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-10 /mnt/vendor/my_stock erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-5 /mnt/vendor/my_bigball erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-8 /mnt/vendor/my_manifest erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-4 /my_product erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-11 /my_engineering erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+tmpfs /my_company tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,size=3825108k,nr_inodes=956277,mode=755,gid=1000 0 0
+/dev/block/dm-6 /my_carrier erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-9 /my_region erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-7 /my_heytap erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-10 /my_stock erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+tmpfs /my_preload tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,size=3825108k,nr_inodes=956277,mode=755,gid=1000 0 0
+/dev/block/dm-5 /my_bigball erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-8 /my_manifest erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+tmpfs /apex tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,size=3825108k,nr_inodes=956277,mode=755 0 0
+tmpfs /linkerconfig tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,size=3825108k,nr_inodes=956277,mode=755 0 0
+overlay-overlay /product/app overlay ro,seclabel,noatime,lowerdir=/mnt/vendor/my_region/app:/mnt/vendor/my_product/app:/mnt/vendor/my_heytap/app:/mnt/vendor/my_stock/app:/mnt/vendor/my_engineering/app:/product/app 0 0
+overlay-overlay /product/priv-app overlay ro,seclabel,noatime,lowerdir=/mnt/vendor/my_region/priv-app:/mnt/vendor/my_product/priv-app:/mnt/vendor/my_heytap/priv-app:/mnt/vendor/my_stock/priv-app:/mnt/vendor/my_engineering/priv-app:/product/priv-app 0 0
+overlay-overlay /product/lib64 overlay ro,seclabel,noatime,lowerdir=/mnt/vendor/my_region/lib64:/mnt/vendor/my_product/lib64:/mnt/vendor/my_heytap/lib64:/mnt/vendor/my_stock/lib64:/product/lib64 0 0
+overlay-overlay /product/lib overlay ro,seclabel,noatime,lowerdir=/mnt/vendor/my_region/lib:/mnt/vendor/my_product/lib:/mnt/vendor/my_heytap/lib:/mnt/vendor/my_stock/lib:/product/lib 0 0
+overlay-overlay /product/overlay overlay ro,seclabel,noatime,lowerdir=/my_region/overlay:/my_product/overlay:/my_heytap/overlay:/my_stock/overlay:/my_engineering/overlay:/product/overlay 0 0
+overlay /product/etc/permissions overlay ro,seclabel,relatime,lowerdir=/mnt/vendor/my_product/product_overlay/etc/permissions/:/product/etc/permissions/ 0 0
+overlay /product/framework overlay ro,seclabel,relatime,lowerdir=/mnt/vendor/my_product/product_overlay/framework/:/product/framework/ 0 0
+tmpfs /mnt/installer tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,size=3825108k,nr_inodes=956277,mode=755,gid=1000 0 0
+tmpfs /mnt/androidwritable tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,size=3825108k,nr_inodes=956277,mode=755,gid=1000 0 0
+none /dev/blkio cgroup rw,nosuid,nodev,noexec,relatime,blkio 0 0
+none /sys/fs/cgroup cgroup2 rw,nosuid,nodev,noexec,relatime,memory_recursiveprot 0 0
+none /dev/cpuctl cgroup rw,nosuid,nodev,noexec,relatime,cpu 0 0
+none /dev/cpuset cgroup rw,nosuid,nodev,noexec,relatime,cpuset,noprefix,cpuset_v2_mode 0 0
+none /dev/memcg cgroup rw,nosuid,nodev,noexec,relatime,memory 0 0
+none /dev/stune cgroup rw,nosuid,nodev,noexec,relatime,schedtune 0 0
+tmpfs /linkerconfig tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,size=3825108k,nr_inodes=956277,mode=755 0 0
+tracefs /sys/kernel/tracing tracefs rw,seclabel,relatime,gid=3012 0 0
+/dev/block/loop0 /apex/com.android.devicelock@1 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop1 /apex/com.android.uwb@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop0 /apex/com.android.devicelock erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop3 /apex/com.android.npumanager@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop2 /apex/com.android.hardware.biometrics.fingerprint.virtual@1 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop1 /apex/com.android.uwb erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop3 /apex/com.android.npumanager erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop2 /apex/com.android.hardware.biometrics.fingerprint.virtual erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop4 /apex/com.android.configinfrastructure@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop4 /apex/com.android.configinfrastructure erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop5 /apex/com.android.wifi@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop5 /apex/com.android.wifi erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop6 /apex/com.android.uprobestats@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop6 /apex/com.android.uprobestats erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop7 /apex/com.android.media@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop7 /apex/com.android.media erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop9 /apex/com.android.tethering@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop9 /apex/com.android.tethering erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop8 /apex/com.android.scheduling@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop8 /apex/com.android.scheduling erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop10 /apex/com.android.ipsec@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop10 /apex/com.android.ipsec erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop11 /apex/com.android.healthfitness@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop11 /apex/com.android.healthfitness erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop14 /apex/com.android.art@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop14 /apex/com.android.art erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop12 /apex/com.android.os.statsd@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop13 /apex/com.android.adbd@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop12 /apex/com.android.os.statsd erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop13 /apex/com.android.adbd erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop15 /apex/com.android.webapp@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop15 /apex/com.android.webapp erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop16 /apex/com.google.android.gmssystem@2632320 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop16 /apex/com.google.android.gmssystem erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop17 /apex/com.android.virt@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop17 /apex/com.android.virt erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop18 /apex/com.android.appsearch@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop19 /apex/com.android.ondevicepersonalization@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop18 /apex/com.android.appsearch erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop19 /apex/com.android.ondevicepersonalization erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop20 /apex/com.android.mediaprovider@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop20 /apex/com.android.mediaprovider erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop21 /apex/com.android.media.swcodec@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop21 /apex/com.android.media.swcodec erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop24 /apex/com.android.permission@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop24 /apex/com.android.permission erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop22 /apex/com.android.crashrecovery@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop23 /apex/com.android.i18n@1 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop22 /apex/com.android.crashrecovery erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop23 /apex/com.android.i18n erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop26 /apex/com.android.resolv@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop26 /apex/com.android.resolv erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop25 /apex/com.android.tzdata@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop25 /apex/com.android.tzdata erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop28 /apex/com.android.runtime@1 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop28 /apex/com.android.runtime erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop27 /apex/com.android.vndk.v30@1 ext4 ro,dirsync,seclabel,nodev,noatime 0 0
+/dev/block/loop27 /apex/com.android.vndk.v30 ext4 ro,dirsync,seclabel,nodev,noatime 0 0
+/dev/block/loop30 /apex/com.android.sdkext@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop30 /apex/com.android.sdkext erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop29 /apex/com.android.rkpd@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop29 /apex/com.android.rkpd erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop31 /apex/com.android.neuralnetworks@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop31 /apex/com.android.neuralnetworks erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop32 /apex/com.android.conscrypt@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop32 /apex/com.android.conscrypt erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop35 /apex/com.android.adservices@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop33 /apex/com.android.profiling@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop35 /apex/com.android.adservices erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop33 /apex/com.android.profiling erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop37 /apex/com.android.telephonycore@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop36 /apex/com.android.compos@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop37 /apex/com.android.telephonycore erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop36 /apex/com.android.compos erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop34 /apex/com.android.extservices@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop34 /apex/com.android.extservices erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop38 /apex/com.android.apex.cts.shim@1 ext4 ro,dirsync,seclabel,nodev,noatime 0 0
+/dev/block/loop38 /apex/com.android.apex.cts.shim ext4 ro,dirsync,seclabel,nodev,noatime 0 0
+tmpfs /tmp tmpfs rw,seclabel,relatime,size=3825108k,nr_inodes=956277 0 0
+debugfs /sys/kernel/debug debugfs rw,seclabel,relatime 0 0
+none /config configfs rw,nosuid,nodev,noexec,relatime 0 0
+binder /dev/binderfs binder rw,relatime,max=1048576,stats=global 0 0
+none /sys/fs/fuse/connections fusectl rw,relatime 0 0
+bpf /sys/fs/bpf bpf rw,nosuid,nodev,noexec,relatime 0 0
+pstore /sys/fs/pstore pstore rw,seclabel,nosuid,nodev,noexec,relatime 0 0
+tmpfs /mnt/vm tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,size=3825108k,nr_inodes=956277 0 0
+tracefs /sys/kernel/debug/tracing tracefs rw,seclabel,rela
+... [9105 bytes truncated]
+[2026-11-30T18:53:42+08:00] capture getprop-boot: adb shell getprop | grep -E 'ro.boot.(verifiedbootstate|flash.locked|vbmeta.device_state|bootmode|bootreason)'
+
+[2026-11-30T18:53:42+08:00] $ adb -s 7f95dee9 shell getprop | grep -E 'ro.boot.(verifiedbootstate|flash.locked|vbmeta.device_state|bootmode|bootreason)'
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.1s
+stdout:
+[ro.boot.flash.locked]: [0]
+[ro.boot.vbmeta.device_state]: [unlocked]
+[ro.boot.verifiedbootstate]: [orange]
+[2026-11-30T18:53:42+08:00] capture id: adb shell id
+
+[2026-11-30T18:53:42+08:00] $ adb -s 7f95dee9 shell id
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.0s
+stdout:
+uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0
+[2026-11-30T18:53:42+08:00] capture pstore-ls: adb shell ls -la /sys/fs/pstore 2>/dev/null || su -c 'ls -la /sys/fs/pstore'
+
+[2026-11-30T18:53:42+08:00] $ adb -s 7f95dee9 shell ls -la /sys/fs/pstore 2>/dev/null || su -c 'ls -la /sys/fs/pstore'
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.0s
+stdout:
+total 0
+dr-xr-x---  2 system log  0 1970-04-09 14:44 .
+drwxr-xr-x 11 root   root 0 1970-04-09 14:44 ..
+[2026-11-30T18:53:42+08:00] capture boot_dmesg: adb exec-out cat /proc/boot_dmesg
+
+[2026-11-30T18:53:42+08:00] $ adb -s 7f95dee9 exec-out cat /proc/boot_dmesg
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.0s
+stdout:
+cat: /proc/boot_dmesg: Permission denied
+[2026-11-30T18:53:42+08:00] capture boot_id_after: adb shell cat /proc/sys/kernel/random/boot_id
+
+[2026-11-30T18:53:42+08:00] $ adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.0s
+stdout:
+23ddc166-e935-4c2c-90a8-5b540cab5b97
+
+[2026-11-30T18:53:42+08:00] $ adb -s 7f95dee9 shell getprop sys.boot_completed
+[2026-11-30T18:53:42+08:00] rc=0 elapsed=0.0s
+stdout:
+
+[2026-11-30T18:53:44+08:00] $ adb devices
+[2026-11-30T18:53:44+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+7f95dee9	device
+
+[2026-11-30T18:53:44+08:00] $ fastboot devices
+[2026-11-30T18:53:44+08:00] rc=0 elapsed=0.1s
+
+[2026-11-30T18:53:44+08:00] $ adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id
+[2026-11-30T18:53:44+08:00] rc=0 elapsed=0.0s
+stdout:
+23ddc166-e935-4c2c-90a8-5b540cab5b97
+
+[2026-11-30T18:53:44+08:00] $ adb -s 7f95dee9 shell getprop sys.boot_completed
+[2026-11-30T18:53:44+08:00] rc=0 elapsed=0.0s
+stdout:
+
+[2026-11-30T18:53:46+08:00] $ adb devices
+[2026-11-30T18:53:46+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+7f95dee9	device
+
+[2026-11-30T18:53:46+08:00] $ fastboot devices
+[2026-11-30T18:53:46+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:46+08:00] $ adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id
+[2026-11-30T18:53:46+08:00] rc=0 elapsed=0.1s
+stdout:
+23ddc166-e935-4c2c-90a8-5b540cab5b97
+
+[2026-11-30T18:53:46+08:00] $ adb -s 7f95dee9 shell getprop sys.boot_completed
+[2026-11-30T18:53:46+08:00] rc=0 elapsed=0.1s
+stdout:
+
+[2026-11-30T18:53:48+08:00] $ adb devices
+[2026-11-30T18:53:48+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+7f95dee9	device
+
+[2026-11-30T18:53:48+08:00] $ fastboot devices
+[2026-11-30T18:53:48+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:48+08:00] $ adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id
+[2026-11-30T18:53:48+08:00] rc=0 elapsed=0.1s
+stdout:
+23ddc166-e935-4c2c-90a8-5b540cab5b97
+
+[2026-11-30T18:53:48+08:00] $ adb -s 7f95dee9 shell getprop sys.boot_completed
+[2026-11-30T18:53:48+08:00] rc=0 elapsed=0.1s
+stdout:
+
+[2026-11-30T18:53:50+08:00] $ adb devices
+[2026-11-30T18:53:50+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+7f95dee9	device
+
+[2026-11-30T18:53:50+08:00] $ fastboot devices
+[2026-11-30T18:53:50+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:50+08:00] $ adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id
+[2026-11-30T18:53:50+08:00] rc=0 elapsed=0.1s
+stdout:
+23ddc166-e935-4c2c-90a8-5b540cab5b97
+
+[2026-11-30T18:53:50+08:00] $ adb -s 7f95dee9 shell getprop sys.boot_completed
+[2026-11-30T18:53:50+08:00] rc=0 elapsed=0.0s
+stdout:
+
+[2026-11-30T18:53:52+08:00] $ adb devices
+[2026-11-30T18:53:52+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+7f95dee9	device
+
+[2026-11-30T18:53:52+08:00] $ fastboot devices
+[2026-11-30T18:53:52+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:52+08:00] $ adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id
+[2026-11-30T18:53:52+08:00] rc=0 elapsed=0.1s
+stdout:
+23ddc166-e935-4c2c-90a8-5b540cab5b97
+
+[2026-11-30T18:53:52+08:00] $ adb -s 7f95dee9 shell getprop sys.boot_completed
+[2026-11-30T18:53:53+08:00] rc=0 elapsed=0.1s
+stdout:
+
+[2026-11-30T18:53:55+08:00] $ adb devices
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+7f95dee9	device
+
+[2026-11-30T18:53:55+08:00] $ fastboot devices
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.0s
+
+[2026-11-30T18:53:55+08:00] $ adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.1s
+stdout:
+23ddc166-e935-4c2c-90a8-5b540cab5b97
+
+[2026-11-30T18:53:55+08:00] $ adb -s 7f95dee9 shell getprop sys.boot_completed
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.1s
+stdout:
+1
+
+[2026-11-30T18:53:55+08:00] $ adb devices -l
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+7f95dee9               device usb:5-1 product:PEDM00 model:PEDM00 device:OP4E5D transport_id:493
+
+[2026-11-30T18:53:55+08:00] $ adb devices
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.0s
+stdout:
+List of devices attached
+7f95dee9	device
+
+[2026-11-30T18:53:55+08:00] $ adb -s 7f95dee9 shell uname -r
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.0s
+stdout:
+4.19.325-perf+
+
+[2026-11-30T18:53:55+08:00] $ adb -s 7f95dee9 shell uname -v
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.1s
+stdout:
+#155 SMP PREEMPT Tue Nov 10 11:31:45 CST 2026
+
+[2026-11-30T18:53:55+08:00] $ adb -s 7f95dee9 shell getprop ro.product.model
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.0s
+stdout:
+PEDM00
+
+[2026-11-30T18:53:55+08:00] $ adb -s 7f95dee9 shell getprop ro.product.device
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.1s
+stdout:
+OP4E5D
+
+[2026-11-30T18:53:55+08:00] $ adb -s 7f95dee9 shell getprop ro.board.platform
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.1s
+stdout:
+kona
+
+[2026-11-30T18:53:55+08:00] $ adb -s 7f95dee9 shell getprop ro.build.version.incremental
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.0s
+stdout:
+C.3601857-f47121-f4775e
+
+[2026-11-30T18:53:55+08:00] $ adb -s 7f95dee9 shell getprop sys.boot_completed
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.1s
+stdout:
+1
+
+[2026-11-30T18:53:55+08:00] $ adb -s 7f95dee9 shell test -f /init.recovery.qcom.rc && echo yes || echo no
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.1s
+stdout:
+no
+
+[2026-11-30T18:53:55+08:00] $ adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.1s
+stdout:
+23ddc166-e935-4c2c-90a8-5b540cab5b97
+
+[2026-11-30T18:53:55+08:00] $ adb -s 7f95dee9 shell dumpsys battery
+[2026-11-30T18:53:55+08:00] rc=0 elapsed=0.1s
+stdout:
+Current OPLUS Battery Service state:
+  Charger voltage : 4700
+  Battery current : 658
+  ChargerTechnology: 0
+  ChargeFastCharger: false
+  PlugType: 2
+  UpdatesStopped: false
+  UsbHwStatus: 0
+  BatteryHwStatus: 1
+  HwStatusIsSet: 1
+  BatteryIcStatus: 1
+  IcStatusIsSet: 1
+
+  mUsbStatus: 0
+  PhoneTemp: 310
+  ThermalFeatureOn: true
+Current Battery Service state:
+  AC powered: false
+  USB powered: true
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 3000000
+ Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +13s247ms
+  Max charging voltage: 5000000
+  Charge counter: 2984000
+  status: 2
+  health: 2
+  present: true
+  level: 100
+  scale: 100
+  voltage: 4157
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: +13s247ms
+ The last voltage value sent via the battery changed broadcast: 4174
+  temperature: 319
+  technology: Li-ion
+  Charging state: 0
+  Charging policy: 0
+  Capacity level: 3
