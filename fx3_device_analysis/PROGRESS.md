@@ -6616,3 +6616,28 @@ c9598b3cfe4dff58c68e3a8715665aa87164f8f1143a1f82d76dbbbb045cd813
 must be repeated against c9598b3c; no H2 result is final yet.
 
 No device action; phone still hung and STOP unchanged.
+
+
+## E2C_IDENTITY_RESOLUTION_20261201
+
+Luna Max's offline identity review (e2c-identity-20261201/IDENTITY.md)
+concludes U is currently NO-GO, although sdf17=oplusreserve5 is a strong
+inference.
+
+Multiple raw FFS captures (clockfix, E1 run1/run2, E2, E2b, qos, smmu)
+all show sdf as SCSI 0:0:0:5, 107520 x 4096 B = 420 MiB, with
+sdf1..sdf18.  E4 run2's stock /proc/partitions shows sdf 430080 KiB and
+sdf17 = 259:1, 65536 KiB = 64 MiB; an E2c pre-boot stock snapshot read
+/dev/block/sdf17 as exactly 67,108,864 B.  The E1 "sdf = 8 MB, no
+partitions" claim has no preserved raw uevent and conflicts with its own
+runs; the likely explanation is a summary mix-up with sdc (8 MiB), but
+that is an inference, not proof.
+
+What is still missing is a same-boot binding: unique PARTNAME=
+oplusreserve5, parent/child dev_t, parent path/DISKSEQ, start/size,
+GPT GUID/CRC, and boot ID, with the verified fd opened by major:minor
+rather than the sdf17 letter.  The current E2c image also has no 64 MiB
+streaming or guarded pwrite path.  The U offset 0x03fff000 is valid only
+if the target partition is exactly 64 MiB; it is the last 4 KiB page and
+collides with E4f ring data block 510 unless the logger/parser reserve
+it.  No device action; STOP unchanged.
