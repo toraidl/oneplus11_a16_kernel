@@ -18,39 +18,30 @@ main-thread output, not a GLM deliverable. This is recorded rather than hidden.
 
 ## P0 — UFS/first-stage
 
-### P0.1 Base DTB disables UFS; stock DTBO enables it
+### P0.1 UFS DT/DTBO is confirmed okay at runtime (not a blocker)
 
-The actual boot DTB `phase2-icc-r4p-20261130/candidate/dtb-v3e.dtb`
-(SHA256 `49a1b51a…`) has:
+The base DTB `phase2-icc-r4p-20261130/candidate/dtb-v3e.dtb`
+(SHA256 `49a1b51a…`) has UFS disabled:
 
 ```
 /soc/ufshc@1d84000      status = "disabled"
 /soc/ufsphy_mem@1d87000 status = "disabled"
 ```
 
-The stock `images/dtbo.img` has one PEDM00 overlay (`oplus,dtsi_no=0x4e5d`);
-fragment@63/64 set:
+The stock `images/dtbo.img` PEDM00 overlay (`oplus,dtsi_no=0x4e5d`)
+fragment@63/64 enable UFS and add supplies; the custom DTB retains
+`ufshc_mem`, `ufsphy_mem`, `ufs_phy_gdsc` labels. A read-only R4P boot
+confirmed the bootloader applies the overlay:
 
 ```
-fragment@63 (ufsphy_mem): compatible=qcom,ufs-phy-qmp-v4, status="ok",
-                          vdda-phy/vdda-pll supplies, always-on
-fragment@64 (ufshc_mem):  status="ok", vdd-hba/vcc/vccq/vccq2 supplies
+live /soc/ufshc@1d84000/status      = ok
+live /soc/ufsphy_mem@1d87000/status = ok
 ```
 
-The custom DTB retains all required labels:
-
-```
-ufshc_mem = /soc/ufshc@1d84000
-ufsphy_mem = /soc/ufsphy_mem@1d87000
-ufs_phy_gdsc = /soc/qcom,gdsc@177004
-```
-
-So the base DTB alone cannot start UFS, but the stock DTBO is designed to
-enable it. **UNKNOWN/P0:** whether the custom `fastboot boot`/kexec path
-applies the stock DTBO to this DTB. The next UFS image must either verify
-`/proc/device-tree/soc/ufshc@1d84000/status == "okay"` after boot, or merge
-the two overlay fragments explicitly. Do not simply conclude "hardware/UFS
-is broken" from the disabled base node.
+**CONFIRMED:** the base node is disabled, but the runtime DT is enabled by
+the stock DTBO. Do not blindly edit the base DTB or merge a duplicate
+overlay. Keep the stock DTBO and re-check live status on every future
+image. The actual UFS P0 is module packaging/ramdisk, not DT status.
 
 ### P0.2 UFS module chain is not in the current first-stage image
 
@@ -119,8 +110,8 @@ SHA256 `1be9c51b559fc69d0110954ddebfc6e0996b2ea74f973a3754538c4d16212ec1`.
 
 ## Recommended order
 
-1. **DT/DTBO verification**: ensure stock UFS overlay fragments apply to the
-   custom DTB, or merge them; verify live `ufshc`/`ufsphy` status = okay.
+1. **Keep the stock DTBO**: live UFS status is already `ok`; record it on
+   every image and do not merge a duplicate overlay.
 2. **UFS packaging**: build/package `ufs_qcom.ko`, `phy-qcom-ufs*.ko`,
    `ufshcd-crypto-qti.ko` in first-stage order; freeze vendor_boot/ueventd.
 3. **AVB/vbmeta**: verify descriptors and `/avb/*` keys; metadata/super

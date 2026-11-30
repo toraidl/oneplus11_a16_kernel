@@ -5695,3 +5695,34 @@ bcdUSB=0x0210 at HS and 0x0320 at SS), so this is a physical-link limit,
 not a 5.15 SS failure.  SS/SS-ADB work is parked until a known 5Gbps USB3
 cable or a known USB3 device control is available.  Stock speed snapshots
 are kept under exp-boot1/device-logs/stock-usb-speed-20261130*.txt.
+
+
+## ANDROID_FIRSTSTAGE_AUDIT_20261130
+
+Frozen stock inputs (45 vendor modules, vendor/system SELinux, configs,
+rc/fstab; 98 hashes) and ran four offline lines: vendor ABI (SWE-2.1),
+SELinux (Luna MAX), init/fstab (DeepSeek V4.1 Flash), kernel config
+(GLM-5.3; two attempts produced no files, so the config matrix was generated
+deterministically by the main thread).
+
+Key results:
+- Actual merged kona config (out/kona-thinlto/msm-kernel/.config,
+  1be9c51b...) has UFS host/PHY/crypto as modules; dist-kernel.config is
+  GKI-only and must not be used as the boot baseline.
+- Base dtb-v3e.dtb has ufshc/ufsphy disabled, but stock dtbo.img
+  fragment@63/64 enable them; a read-only R4P boot confirmed live DT status
+  = ok for both.  The runtime DT/DTBO path is CONFIRMED okay; do not merge a
+  duplicate overlay.
+- P0 remains UFS module packaging: the current 41-module image does not
+  contain ufs_qcom/phy-qcom-ufs/crypto; vendor_boot/ueventd/vbmeta are not
+  frozen.
+- P1: ION absent (dma-heaps system present), zram/zsmalloc absent, f2fs
+  Oplus parameters unsupported, all 41 stock vendor modules are 4.19
+  vermagic and none is first-stage-required, SELinux has spunvm_file and
+  vendor-qti-testscripts gaps but no CIL ABI change.
+- P2: schedtune, serial console, vendor UFS feature/turbo-write, DT fstab
+  conflict.
+
+Evidence: android-firststage-audit-20261130/SUMMARY.md and the four line
+directories; live UFS DT check in
+exp-boot1/device-logs/usbfix-msm-dwc3-ufs-dtbo-20261130/.
