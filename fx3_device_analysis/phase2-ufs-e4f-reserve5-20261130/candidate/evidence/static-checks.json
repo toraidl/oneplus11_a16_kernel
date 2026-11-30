@@ -1,0 +1,199 @@
+{
+  "all_pass": true,
+  "candidate": "/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/candidate/phase2-ufs-e4f.img",
+  "checks": [
+    {
+      "detail": {
+        "content_diffs": [],
+        "metadata_diffs": [],
+        "missing": [],
+        "unexpected_added": []
+      },
+      "name": "stock_archive_entries_preserved",
+      "ok": true
+    },
+    {
+      "detail": {
+        "sha256": "8773fd85c7cabc2172622a4afb8b4a7bc99da604c7338abf75bd33ce54b51285"
+      },
+      "name": "stock_init_payload_byte_identical",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "wrapper_payload_matches_elf",
+      "ok": true
+    },
+    {
+      "detail": {
+        "avb_entry_count": 4,
+        "fstab": [
+          "fstab.qcom",
+          "oplus.fstab"
+        ]
+      },
+      "name": "fstab_and_avb_bytes_unchanged",
+      "ok": true
+    },
+    {
+      "detail": {
+        "count": 50,
+        "names_sha256": "5ad0b0224833742d2f0ccdcfd31a7d4ddaf71b113f57bfea645474c9a7e167c4"
+      },
+      "name": "all_stock_modules_unchanged",
+      "ok": true
+    },
+    {
+      "detail": {
+        "error": null,
+        "gzip_mtime": 0
+      },
+      "name": "gzip_payload_and_mtime_zero",
+      "ok": true
+    },
+    {
+      "detail": {
+        "forbidden_pattern_hits": [],
+        "uses_proc_partitions": true
+      },
+      "name": "no_module_preload_or_proc_sys_mount",
+      "ok": true
+    },
+    {
+      "detail": {
+        "creates_required_dev_nodes": true,
+        "execs_stock_with_init_argv0": true,
+        "logger_child_fork": true,
+        "no_pid1_stdio_calls": true
+      },
+      "name": "wrapper_syscall_contract",
+      "ok": true
+    },
+    {
+      "detail": {
+        "end": 67108864,
+        "length": 2097152,
+        "offset": 65011712,
+        "payload_blocks": 511
+      },
+      "name": "reserve5_tail_geometry",
+      "ok": true
+    },
+    {
+      "detail": {
+        "cmdline_sha256": "638796b8b985e0ca3b4104c1fbf7384ce730899159dfa42f90f2019ad6cfc4a5",
+        "dtb_size": 573583,
+        "header_version": 2,
+        "image_size": 53628928,
+        "kernel_size": 41875968,
+        "magic": "ANDROID!",
+        "page_size": 4096,
+        "ramdisk_size": 11168105
+      },
+      "name": "boot_v2_page4096_e4_components_cmdline",
+      "ok": true
+    },
+    {
+      "detail": {
+        "elf_size": 18216,
+        "entrypoint": "0x2018c0",
+        "pt_interp": false,
+        "sha256": "cef4efb2437b4a15f6c564e524759ab0c6d4ec6a1949e03e5964f3b6d95bdde8"
+      },
+      "name": "wrapper_static_aarch64_elf",
+      "ok": true
+    },
+    {
+      "detail": {
+        "checks": [
+          {
+            "detail": "",
+            "name": "synthetic_valid",
+            "ok": true
+          },
+          {
+            "detail": "",
+            "name": "synthetic_crc_commit",
+            "ok": true
+          },
+          {
+            "detail": "[{\"type\": \"gap\", \"previous\": 2, \"seq\": 4, \"missing\": 1}]",
+            "name": "seq_gap_detected",
+            "ok": true
+          },
+          {
+            "detail": "",
+            "name": "corrupt_payload_detected",
+            "ok": true
+          },
+          {
+            "detail": "",
+            "name": "corrupt_header_crc_detected",
+            "ok": true
+          },
+          {
+            "detail": "",
+            "name": "bad_commit_detected",
+            "ok": true
+          }
+        ],
+        "self_test_ok": true
+      },
+      "name": "parser_self_test",
+      "ok": true
+    },
+    {
+      "detail": {
+        "checks": [
+          {
+            "name": "tail_only_change_allowed",
+            "ok": true
+          },
+          {
+            "name": "outside_change_rejected",
+            "ok": true
+          }
+        ],
+        "self_test_ok": true
+      },
+      "name": "diff_self_test",
+      "ok": true
+    },
+    {
+      "detail": {
+        "after_rebuild_1": {
+          "init": "cef4efb2437b4a15f6c564e524759ab0c6d4ec6a1949e03e5964f3b6d95bdde8",
+          "initramfs-stock-e4f.cpio": "5e7d544330ab38c348e1ec39e7d63032e767791babcc46a177e941e045347050",
+          "initramfs-stock-e4f.cpio.gz": "6b347e84d58a8fa3ebee5dea2e0f74447ea275073e46c5b5f8c9021886efbafa",
+          "phase2-ufs-e4f.img": "3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8"
+        },
+        "after_rebuild_2": {
+          "init": "cef4efb2437b4a15f6c564e524759ab0c6d4ec6a1949e03e5964f3b6d95bdde8",
+          "initramfs-stock-e4f.cpio": "5e7d544330ab38c348e1ec39e7d63032e767791babcc46a177e941e045347050",
+          "initramfs-stock-e4f.cpio.gz": "6b347e84d58a8fa3ebee5dea2e0f74447ea275073e46c5b5f8c9021886efbafa",
+          "phase2-ufs-e4f.img": "3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8"
+        },
+        "before": {
+          "init": "cef4efb2437b4a15f6c564e524759ab0c6d4ec6a1949e03e5964f3b6d95bdde8",
+          "initramfs-stock-e4f.cpio": "5e7d544330ab38c348e1ec39e7d63032e767791babcc46a177e941e045347050",
+          "initramfs-stock-e4f.cpio.gz": "6b347e84d58a8fa3ebee5dea2e0f74447ea275073e46c5b5f8c9021886efbafa",
+          "phase2-ufs-e4f.img": "3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8"
+        },
+        "rebuild_outputs_1": [
+          "/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/candidate/phase2-ufs-e4f.img 53628928 3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8"
+        ],
+        "rebuild_outputs_2": [
+          "/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/candidate/phase2-ufs-e4f.img 53628928 3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8"
+        ]
+      },
+      "name": "deterministic_rebuild_twice",
+      "ok": true
+    }
+  ],
+  "checks_passed": 14,
+  "checks_total": 14,
+  "image_sha256": "3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8",
+  "image_size": 53628928,
+  "init_stock_sha256": "8773fd85c7cabc2172622a4afb8b4a7bc99da604c7338abf75bd33ce54b51285",
+  "wrapper_sha256": "cef4efb2437b4a15f6c564e524759ab0c6d4ec6a1949e03e5964f3b6d95bdde8"
+}

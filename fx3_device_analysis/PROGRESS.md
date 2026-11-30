@@ -6268,3 +6268,26 @@ stock init remains PID1 with its original module list/order/params.
 
 The old preload SWE-2.1 build was cancelled; a corrected SWE-2.1 build
 is running.  No device operation.
+
+
+## E4F_RESERVE5_LOGGER_BUILD_20261130
+
+Luna MAX built the corrected offline E4f reserve5 logger image:
+phase2-ufs-e4f-reserve5-20261130/candidate/phase2-ufs-e4f.img,
+SHA256 3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8,
+size 53,628,928 B.
+
+Stock /init is renamed /init.stock byte-identically (8773fd85...),
+and a new static /init wrapper is added.  The wrapper creates
+/dev/kmsg/console/null, forks one logger child, writes LOGGER_ARMED and
+directly execs /init.stock; it does not preload modules and does not
+mount /proc or /sys.  The logger drains /dev/kmsg into a 4 MiB RAM ring,
+waits for stock init to expose sdf17, then writes the bounded
+[62 MiB,64 MiB) reserve5 ring with 4 KiB CRC/seq/commit blocks.
+Stock fstab/oplus.fstab/AVB keys and all 50 modules are unchanged.
+
+Static checks 14/14; host parser and pre/post diff self-tests pass; two
+deterministic rebuilds match.  Preimage 2f07fb4e... shows 62 MiB zero
+and only old experiment text at 63 MiB.  No device run; pre-UFS failure
+has no persistent channel, and the userspace logger is not
+panic/watchdog-safe.

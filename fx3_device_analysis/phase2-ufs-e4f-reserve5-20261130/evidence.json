@@ -1,0 +1,104 @@
+{
+  "artifact": "E4f oplusreserve5 pre-init logger",
+  "artifacts": {
+    "image": {
+      "path": "candidate/phase2-ufs-e4f.img",
+      "sha256": "3b5fb7e411eed88cf745ef7df557896476424443a1973e7d5f3b511a8e7b44f8",
+      "size_bytes": 53628928
+    },
+    "init_stock": {
+      "path": "candidate/initramfs-stock-e4f.cpio::init.stock",
+      "sha256": "8773fd85c7cabc2172622a4afb8b4a7bc99da604c7338abf75bd33ce54b51285",
+      "size_bytes": 2263824
+    },
+    "stock_initramfs_gzip": {
+      "path": "candidate/initramfs-stock-e4f.cpio.gz",
+      "sha256": "6b347e84d58a8fa3ebee5dea2e0f74447ea275073e46c5b5f8c9021886efbafa",
+      "size_bytes": 11168105
+    },
+    "stock_initramfs_newc": {
+      "path": "candidate/initramfs-stock-e4f.cpio",
+      "sha256": "5e7d544330ab38c348e1ec39e7d63032e767791babcc46a177e941e045347050",
+      "size_bytes": 38691012
+    },
+    "wrapper_logger_elf": {
+      "path": "candidate/init",
+      "sha256": "cef4efb2437b4a15f6c564e524759ab0c6d4ec6a1949e03e5964f3b6d95bdde8",
+      "size_bytes": 18216
+    },
+    "wrapper_logger_source": {
+      "path": "source/init_e4f.c",
+      "sha256": "98140ce7e8ee1a1172566689eb4c33f52d885b63efe748ed3c9e996136d4a2e9",
+      "size_bytes": 23985
+    }
+  },
+  "boot_header": {
+    "cmdline_sha256": "638796b8b985e0ca3b4104c1fbf7384ce730899159dfa42f90f2019ad6cfc4a5",
+    "page_size": 4096,
+    "version": 2
+  },
+  "checks": {
+    "all_modules_unchanged": true,
+    "all_pass": true,
+    "deterministic_rebuild_twice": true,
+    "diff_self_test": true,
+    "fstab_and_avb_unchanged": true,
+    "module_count": 50,
+    "parser_self_test": true,
+    "passed": 14,
+    "stock_init_unchanged": true,
+    "total": 14
+  },
+  "date": "2026-11-30",
+  "device_accessed": false,
+  "git_operations": false,
+  "image_executed": false,
+  "inputs": {
+    "cmdline": {
+      "path": "fx3_device_analysis/phase2-ufs-e4-20261130/candidate/cmdline.txt",
+      "sha256": "638796b8b985e0ca3b4104c1fbf7384ce730899159dfa42f90f2019ad6cfc4a5",
+      "size_bytes": 824
+    },
+    "dtb": {
+      "path": "fx3_device_analysis/phase2-ufs-e4-20261130/candidate/dtb-v3e-clockfix.dtb",
+      "sha256": "76686b73d53d0820764db9fabea657c5cf82be22fa9be2ab33d65176d200a07b",
+      "size_bytes": 573583
+    },
+    "e4_image": {
+      "path": "fx3_device_analysis/phase2-ufs-e4-20261130/candidate/phase2-ufs-e4.img",
+      "sha256": "92b7126d507fcca16eda5a138f0165c729526a410f0fb16afcb1a2665a11237b",
+      "size_bytes": 53620736
+    },
+    "kernel": {
+      "path": "fx3_device_analysis/phase2-ufs-e4-20261130/candidate/kernel.Image",
+      "sha256": "5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4",
+      "size_bytes": 41875968
+    },
+    "stock_e4_cpio": {
+      "path": "fx3_device_analysis/phase2-ufs-e4-20261130/candidate/initramfs-stock-e4.cpio",
+      "sha256": "2a2ab2bb15ae92bef0bd705d25a4c13ec7b83de281adac7e822f73414d4170ff",
+      "size_bytes": 38672896
+    }
+  },
+  "reserve5_geometry": {
+    "block_size_bytes": 4096,
+    "data_blocks": 511,
+    "end_offset_bytes": 67108864,
+    "header_blocks": 1,
+    "partition_label": "oplusreserve5",
+    "pre_post_image_compared": false,
+    "required_capacity_bytes": 67108864,
+    "runtime_node": "sdf17",
+    "write_length_bytes": 2097152,
+    "write_offset_bytes": 65011712
+  },
+  "residual_risks": [
+    "Before sdf17/UFS is available there is no persistent reserve5 channel.",
+    "The userspace logger is not panic, watchdog, hard-reset, or bus-hang safe.",
+    "Ownership of the reserve5 62-64 MiB tail has not been fully established.",
+    "A reserve5 preimage exists, but no corresponding postimage comparison was performed; no device runtime evidence was collected."
+  ],
+  "scope_directory": "/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130",
+  "status": "offline build and static audit complete; image not executed",
+  "toolchain": "Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)"
+}
