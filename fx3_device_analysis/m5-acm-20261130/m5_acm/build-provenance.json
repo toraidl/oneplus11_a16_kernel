@@ -1,0 +1,213 @@
+{
+  "acm_design": {
+    "acm_block_max_s": 40,
+    "anchors_retained": [
+      "Adding to iommu group 0",
+      "dwc3 msm iommu domain not available"
+    ],
+    "devtmpfs_enabled_in_kernel": false,
+    "devtmpfs_mount_attempted": true,
+    "dmesg_fault_scan": true,
+    "echo_prefix": "FX3ACM:",
+    "echo_window_s": 30,
+    "expected_host_match": "FX3ACM:FX3-ACM-PING",
+    "group0_sysfs_probe": "/sys/kernel/iommu_groups/0/devices",
+    "host_ping": "FX3-ACM-PING\\n",
+    "iommu_debugfs_expected": false,
+    "tty_wait_limit_s": 10,
+    "ttygs0_node_fallback": "mknodat(/dev/ttyGS0, c, major:minor from /sys/class/tty/ttyGS0/dev)"
+  },
+  "boot_authorized": false,
+  "boot_image_sha256": "10cc2b2ff5aaa220aeb1155ea0d95f51d79afb4504ee975b359dcad998f80a83",
+  "boot_image_size": 77504512,
+  "checks": {
+    "acm_echo_present": true,
+    "acm_verdict_present": true,
+    "dev_early_before_init_alive": true,
+    "devtmpfs_mount_present": true,
+    "dwc3_no_pullup_absent": true,
+    "early_arm_smmu_before_gcc": true,
+    "gadget_configfs_acm_present": true,
+    "gadget_step_logging_present": true,
+    "gadget_udc_write_present": true,
+    "gadget_verify_udc_present": true,
+    "group0_probe_present": true,
+    "iommu_stage_present": true,
+    "kmsg_safety_net_present": true,
+    "packed_arm_smmu_is_pinned": true,
+    "packed_dev_kmsg_present": true,
+    "packed_dwc3_no_pullup_absent": true,
+    "s2_dt_iommus_probe_present": true,
+    "scm_gate_present": true,
+    "smmu_fault_scan_present": true,
+    "ssphy_load_present": true,
+    "ttygs_mknod_present": true
+  },
+  "cmdline_sha256": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
+  "derived_from": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/builder/build_s2_iommus.py",
+  "device_operations_performed": false,
+  "dtb_facts": {
+    "apps_smmu_skip_init": true,
+    "diff_vs_s1": {
+      "added_properties": [
+        [
+          "/soc/ssusb@a600000",
+          "iommus"
+        ]
+      ],
+      "changed_property_values": [],
+      "node_count": 3543,
+      "path_count": 3543,
+      "paths_equal": true,
+      "removed_properties": []
+    },
+    "header": {
+      "boot_cpuid_phys": 0,
+      "file_sha256": "33e261e6895cb986a9edaceb751f7eb707c3bfde2d73e063bf57a4e547c1132d",
+      "file_size": 572341,
+      "last_comp_version": 16,
+      "magic": "0xd00dfeed",
+      "off_dt_strings": 520284,
+      "off_dt_struct": 56,
+      "off_mem_rsvmap": 40,
+      "size_dt_strings": 52057,
+      "size_dt_struct": 520228,
+      "struct_trailing_bytes": "00000009",
+      "totalsize": 572341,
+      "version": 17
+    },
+    "node_count": 3543,
+    "property_count": 17169,
+    "qcom_scm_node_present": true,
+    "ssusb": {
+      "dwc3_child_present": true,
+      "dwc3_dr_mode": "otg",
+      "iommus_args_match_cells": true,
+      "iommus_cells": [
+        71,
+        0,
+        0
+      ],
+      "iommus_hex": "000000470000000000000000",
+      "iommus_phandle": "0x47",
+      "iommus_present": true,
+      "node_present": true,
+      "phandle_target_path": "/soc/apps-smmu@15000000",
+      "target_compatible": "qcom,qsmmu-v500",
+      "target_iommu_cells": 2,
+      "target_skip_init": true
+    }
+  },
+  "dtb_sha256": "33e261e6895cb986a9edaceb751f7eb707c3bfde2d73e063bf57a4e547c1132d",
+  "early_arm_smmu_block": "\tloadrep_params(\"/modules/qcom-scm.ko\",\"download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1\");\n\tloadrep(\"/modules/secure_buffer.ko\");\n\tloadrep(\"/modules/iommu-logger.ko\");\n\tloadrep(\"/modules/qcom_iommu_util.ko\");\n\tloadrep_params(\"/modules/arm_smmu.ko\",\"disable_bypass=0\");\n\tklog(\"FX3S1: early_arm_smmu before_gcc=1\");\n",
+  "early_arm_smmu_block_sha256": "3d94affd3c237e1632d6cfe2dde5bf31125c591ce4f5cfc5ba5b76f37cde9e97",
+  "host_probe_sha256": "bb6d6f72e9251815c1f56b80978ccf2889f29d1ed6c8a83ad482be17915f9b61",
+  "init_binary_sha256": "906e8f8f06c23ff1310d8e6eebfa765bb96932514ff1cd245a16ce8793b65541",
+  "init_source_sha256": "eabe620ac7c0b1ecdd1a41dbbe729a42da4a9ea08bbee81549133373edf7768b",
+  "init_source_stats": {
+    "d3_lines": 177,
+    "fragment_lines": 437,
+    "m5_fragment_lines": 437,
+    "m5_insert_lines": 105,
+    "merged_lines": 616,
+    "replaced_line": "nsleep(6) -> if(bind_ok)m5_acm_run()/skip log",
+    "s2_missing_lines": [
+      "\tklog(\"FX3ISO: phase=msm-dwc3-s2-iommus; ssphy_load=1 arm_smmu_load=early-skip-init dwc3_load=1 gdsc_only=0 phy_init=allowed dt_ssusb_iommus=present iommu_dma=atomic gadget_pullup=real udc=observed gadget=configfs-acm\\n\");",
+      "\tnsleep(6);"
+    ],
+    "scm_block_lines": 222,
+    "ssphy_block_lines": 60,
+    "stage_a_lines": 1338
+  },
+  "initramfs_cpio_gz_sha256": "d4e416de439968dd0f925280c8a42d6818312be67ae70e81be9ea15ad5defbab",
+  "initramfs_cpio_sha256": "b99a48371182499eed507d624d4c3ef7b15d06d624d1578c51538d8a336b7c8f",
+  "inputs": {
+    "arm_b_package": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-controlled-pair-20261129/packages/arm-b-patched",
+    "arm_smmu_module": "/home/bruce/kernel_build/fx3_device_analysis/arm_smmu-breadcrumb-20261129/kernel/drivers/iommu/arm/arm-smmu/arm_smmu.ko",
+    "d3_gadget_helpers": "/home/bruce/kernel_build/fx3_device_analysis/msm-dwc3-consumer-stage-d1-20261129/builder/d3_gadget_helpers.c",
+    "dtb_source": "/home/bruce/kernel_build/fx3_device_analysis/msm-dwc3-consumer-stage-d1-20261129/d1e/dtb-v3e.dtb",
+    "host_probe": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/acm_probe.py",
+    "m5_acm_helpers": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/builder/m5_acm_helpers.c",
+    "m5_insert": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/builder/m5_insert.c",
+    "m5_insert_origin": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/builder/s2_insert.c",
+    "s2_image": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/s2_iommus/s2-iommus.img",
+    "scm_r1_package": "/home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/candidate",
+    "stage_a_package": "/home/bruce/kernel_build/fx3_device_analysis/iommu-cma-provider-stage-a-r1-20261129/candidate"
+  },
+  "kernel_config_facts": {
+    "arm_smmu_selftest": false,
+    "debug_fs": true,
+    "devtmpfs_disabled": true,
+    "devtmpfs_enabled": false,
+    "ikconfig_tool": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/scripts/extract-ikconfig",
+    "iommu_debugfs": false,
+    "log_buf_shift_17": true,
+    "msm_tz_smmu": false,
+    "source": "/home/bruce/kernel_build/fx3_device_analysis/usb-phy-core-controlled-pair-20261129/packages/arm-b-patched/kernel.Image",
+    "usb_configfs_acm": true,
+    "usb_f_acm": true,
+    "usb_u_serial": true
+  },
+  "kernel_image_sha256": "5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4",
+  "m5_helper_stats": {
+    "d3_lines": 177,
+    "fragment_lines": 437,
+    "merged_lines": 616,
+    "replaced_line": "nsleep(6) -> if(bind_ok)m5_acm_run()/skip log"
+  },
+  "module_count": 39,
+  "module_overlays": {
+    "modules/qcom-scm.ko": {
+      "sha256": "8eefb6e0332de34f04f2bd20c831e03646d9460e9e9bdec137a061675cbae445",
+      "source": "/home/bruce/kernel_build/fx3_device_analysis/scm-readiness-candidate-r1-20261129/candidate/initramfs-kcap.cpio.gz"
+    }
+  },
+  "modules": [
+    "arm_smmu.ko",
+    "clk-qcom.ko",
+    "clk-rpmh.ko",
+    "cmd-db.ko",
+    "dwc3-msm.ko",
+    "eud.ko",
+    "gcc-sm8250.ko",
+    "gdsc-regulator.ko",
+    "icc-bcm-voter.ko",
+    "icc-debug.ko",
+    "icc-rpmh.ko",
+    "iommu-logger.ko",
+    "phy-generic.ko",
+    "phy-msm-snps-hs.ko",
+    "phy-msm-ssusb-qmp.ko",
+    "pinctrl-kona.ko",
+    "pinctrl-msm.ko",
+    "pinctrl-spmi-gpio.ko",
+    "qcom-pdc.ko",
+    "qcom-scm.ko",
+    "qcom-spmi-adc5.ko",
+    "qcom-spmi-pmic.ko",
+    "qcom-vadc-common.ko",
+    "qcom_hwspinlock.ko",
+    "qcom_iommu_util.ko",
+    "qcom_ipc_logging.ko",
+    "qcom_rpmh.ko",
+    "qpnp-pdphy.ko",
+    "qpnp-smb5-main.ko",
+    "qti-regmap-debugfs.ko",
+    "redriver.ko",
+    "regmap-spmi.ko",
+    "rpmh-regulator.ko",
+    "rtc-pm8xxx.ko",
+    "secure_buffer.ko",
+    "smem.ko",
+    "socinfo.ko",
+    "spmi-pmic-arb.ko",
+    "usbpd.ko"
+  ],
+  "package": "msm-dwc3-m5-acm",
+  "s1_dtb_sha256": "44056c1710b3bcc8bf905ef60fd63dab35306d080f7e4ea4dd8f47de950ea7ec",
+  "s2_missing_lines": [
+    "\tklog(\"FX3ISO: phase=msm-dwc3-s2-iommus; ssphy_load=1 arm_smmu_load=early-skip-init dwc3_load=1 gdsc_only=0 phy_init=allowed dt_ssusb_iommus=present iommu_dma=atomic gadget_pullup=real udc=observed gadget=configfs-acm\\n\");",
+    "\tnsleep(6);"
+  ],
+  "stage": "M5"
+}

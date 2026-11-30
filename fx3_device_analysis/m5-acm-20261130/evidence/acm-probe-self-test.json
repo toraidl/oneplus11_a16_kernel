@@ -1,0 +1,76 @@
+{
+  "all_pass": true,
+  "device_operations_performed": false,
+  "host_only": true,
+  "no_device_skip": {
+    "pass": true,
+    "result": {
+      "baseline_ttys": [],
+      "errors": [],
+      "expected": "FX3ACM:FX3-ACM-PING",
+      "gadget": {
+        "seen": false,
+        "vidpid": "ffff:ffff"
+      },
+      "hint": "lsusb/sysfs did not show ffff:ffff within 0.5s. Check the device reached 'FX3DIAG: GADGET result=BOUND', that the host sees 1d6b:0104 in lsusb, and that the initramfs ACM window has not already ended.",
+      "match": false,
+      "mode": "usb-wait",
+      "reason": "gadget_not_seen",
+      "received_ascii": "",
+      "received_hex": "",
+      "schema": "fx3-m5-acm-probe/1",
+      "sent_ascii": "FX3-ACM-PING",
+      "sent_hex": "4658332d41434d2d50494e470a",
+      "status": "skip",
+      "timings": {
+        "total_s": 0.519
+      },
+      "tty": {}
+    },
+    "returncode": 2,
+    "stderr": "",
+    "stdout": "{\n  \"schema\": \"fx3-m5-acm-probe/1\",\n  \"status\": \"skip\",\n  \"reason\": \"gadget_not_seen\",\n  \"match\": false,\n  \"mode\": \"usb-wait\",\n  \"gadget\": {\n    \"vidpid\": \"ffff:ffff\",\n    \"seen\": false\n  },\n  \"tty\": {},\n  \"sent_ascii\": \"FX3-ACM-PING\",\n  \"sent_hex\": \"4658332d41434d2d50494e470a\",\n  \"expected\": \"FX3ACM:FX3-ACM-PING\",\n  \"received_ascii\": \"\",\n  \"received_hex\": \"\",\n  \"timings\": {\n    \"total_s\": 0.519\n  },\n  \"errors\": [],\n  \"hint\": \"lsusb/sysfs did not show ffff:ffff within 0.5s. Check the device reached 'FX3DIAG: GADGET result=BOUND', that the host sees 1d6b:0104 in lsusb, and that the initramfs ACM window has not already ended.\",\n  \"baseline_ttys\": []\n}\n"
+  },
+  "package": "msm-dwc3-m5-acm",
+  "pty_echo": {
+    "pass": true,
+    "result": {
+      "baseline_ttys": [],
+      "errors": [],
+      "expected": "FX3ACM:FX3-ACM-PING",
+      "gadget": {
+        "seen": false,
+        "vidpid": "1d6b:0104"
+      },
+      "hint": "ACM echo verified: host TX reached ttyGS0 and the device reply reached the host.",
+      "match": true,
+      "mode": "explicit-tty",
+      "reason": "echo_match",
+      "received_ascii": "FX3ACM:FX3-ACM-PING\n",
+      "received_hex": "46583341434d3a4658332d41434d2d50494e470a",
+      "schema": "fx3-m5-acm-probe/1",
+      "sent_ascii": "FX3-ACM-PING",
+      "sent_hex": "4658332d41434d2d50494e470a",
+      "status": "pass",
+      "timings": {
+        "gadget_after_s": null,
+        "read_s": 0.0,
+        "send_s": 0.0,
+        "total_s": 0.001
+      },
+      "tty": {
+        "baseline": [],
+        "dev": null,
+        "new_ttys": [],
+        "path": "/dev/pts/3",
+        "sysfs": "/sys/class/tty/3",
+        "termios_ok": true,
+        "usb_ids": null,
+        "usb_matches": []
+      }
+    },
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "{\n  \"schema\": \"fx3-m5-acm-probe/1\",\n  \"status\": \"pass\",\n  \"reason\": \"echo_match\",\n  \"match\": true,\n  \"mode\": \"explicit-tty\",\n  \"gadget\": {\n    \"vidpid\": \"1d6b:0104\",\n    \"seen\": false\n  },\n  \"tty\": {\n    \"path\": \"/dev/pts/3\",\n    \"sysfs\": \"/sys/class/tty/3\",\n    \"dev\": null,\n    \"usb_ids\": null,\n    \"baseline\": [],\n    \"usb_matches\": [],\n    \"new_ttys\": [],\n    \"termios_ok\": true\n  },\n  \"sent_ascii\": \"FX3-ACM-PING\",\n  \"sent_hex\": \"4658332d41434d2d50494e470a\",\n  \"expected\": \"FX3ACM:FX3-ACM-PING\",\n  \"received_ascii\": \"FX3ACM:FX3-ACM-PING\\n\",\n  \"received_hex\": \"46583341434d3a4658332d41434d2d50494e470a\",\n  \"timings\": {\n    \"send_s\": 0.0,\n    \"gadget_after_s\": null,\n    \"read_s\": 0.0,\n    \"total_s\": 0.001\n  },\n  \"errors\": [],\n  \"hint\": \"ACM echo verified: host TX reached ttyGS0 and the device reply reached the host.\",\n  \"baseline_ttys\": []\n}\n"
+  }
+}

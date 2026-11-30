@@ -1,0 +1,168 @@
+{
+  "acm": {
+    "acm_block_max_s": 40,
+    "device_tty": "/dev/ttyGS0",
+    "devtmpfs_in_controlled_kernel": false,
+    "echo_format": "FX3ACM:<host bytes>",
+    "echo_window_s": 30,
+    "host_expect": "FX3ACM:FX3-ACM-PING",
+    "host_ping": "FX3-ACM-PING\\n",
+    "host_probe": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/acm_probe.py",
+    "host_probe_defaults": {
+      "read_timeout_s": 5,
+      "tty_wait_s": 15,
+      "wait_s": 120
+    },
+    "host_probe_self_test": true,
+    "tty_wait_limit_s": 10,
+    "ttygs0_node": "mknodat from /sys/class/tty/ttyGS0/dev"
+  },
+  "artifacts": {
+    "boot_image": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/m5_acm/m5-acm.img",
+      "sha256": "10cc2b2ff5aaa220aeb1155ea0d95f51d79afb4504ee975b359dcad998f80a83",
+      "size": 77504512
+    },
+    "dtb": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/m5_acm/dtb-v3e.dtb",
+      "sha256": "33e261e6895cb986a9edaceb751f7eb707c3bfde2d73e063bf57a4e547c1132d"
+    },
+    "host_probe": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/acm_probe.py",
+      "sha256": "bb6d6f72e9251815c1f56b80978ccf2889f29d1ed6c8a83ad482be17915f9b61"
+    },
+    "init_binary": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/m5_acm/init_kexecfull",
+      "sha256": "906e8f8f06c23ff1310d8e6eebfa765bb96932514ff1cd245a16ce8793b65541"
+    },
+    "init_source": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/m5_acm/init_kexecfull.c",
+      "sha256": "eabe620ac7c0b1ecdd1a41dbbe729a42da4a9ea08bbee81549133373edf7768b"
+    },
+    "initramfs_cpio": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/m5_acm/initramfs-kcap.cpio",
+      "sha256": "b99a48371182499eed507d624d4c3ef7b15d06d624d1578c51538d8a336b7c8f"
+    },
+    "initramfs_cpio_gz": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/m5_acm/initramfs-kcap.cpio.gz",
+      "sha256": "d4e416de439968dd0f925280c8a42d6818312be67ae70e81be9ea15ad5defbab"
+    },
+    "kernel": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/m5_acm/kernel.Image",
+      "sha256": "5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4"
+    },
+    "s2_fallback_image": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/s2-iommus-20261130/s2_iommus/s2-iommus.img",
+      "sha256": "3aacacb2c6323a596da96300d505ba1e3ad4520a82ed44ca138782eade901a6d"
+    }
+  },
+  "boot_authorized": false,
+  "checks": {
+    "all_pass": true,
+    "failed": 0,
+    "failures": [],
+    "total": 120
+  },
+  "derived_from": "s2-iommus-20261130 (S2 image 3aacacb2c6323a596da96300d505ba1e3ad4520a82ed44ca138782eade901a6d)",
+  "device_operations_performed": false,
+  "dtb_facts": {
+    "diff_vs_s1": {
+      "added": [
+        [
+          "/soc/ssusb@a600000",
+          "iommus"
+        ]
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "ssusb": {
+      "dwc3_child_present": true,
+      "dwc3_dr_mode": "otg",
+      "iommus_args_match_cells": true,
+      "iommus_cells": [
+        71,
+        0,
+        0
+      ],
+      "iommus_hex": "000000470000000000000000",
+      "iommus_phandle": "0x47",
+      "iommus_present": true,
+      "node_present": true,
+      "phandle_target_path": "/soc/apps-smmu@15000000",
+      "target_compatible": "qcom,qsmmu-v500",
+      "target_iommu_cells": 2,
+      "target_skip_init": true
+    }
+  },
+  "evidence_files": {
+    "build_provenance": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/m5_acm/build-provenance.json",
+    "host_probe_self_test": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/m5_acm/evidence/acm-probe-self-test.json",
+    "module_abi_audit": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/m5_acm/evidence/module-abi-audit.json",
+    "repro_build": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/m5_acm/evidence/repro-build.json",
+    "static_checks": "/home/bruce/kernel_build/fx3_device_analysis/m5-acm-20261130/m5_acm/evidence/static-checks.json"
+  },
+  "host_only": true,
+  "iommu_observation": {
+    "anchors": [
+      "Adding to iommu group 0",
+      "dwc3 msm iommu domain not available"
+    ],
+    "classification": [
+      "rx=0, fault_delta=0 -> host/tty layer, not SMMU DMA",
+      "rx=0, fault_delta>0 -> SMMU DMA fault during the window",
+      "rx>0, tx=0 -> tty output or IN-DMA problem",
+      "rx>0, tx>0 -> echo data path seen"
+    ],
+    "dmesg_snapshot": true,
+    "group0_sysfs": "/sys/kernel/iommu_groups/0/devices",
+    "iommu_debugfs_compiled": false
+  },
+  "module_abi": {
+    "all_import_crcs_match": true,
+    "kernel_imports_checked": 1973,
+    "kernel_symvers_sha256": "b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f",
+    "module_count": 39,
+    "module_layout_crc": "0x0222dd63",
+    "module_layout_present_in": 39,
+    "peer_imports_checked": 94,
+    "peer_symvers_sha256": "925ddca2c4bde9d8c9b1e902e74e3119194cc33036a1dfe2164204394b1512ae",
+    "total_imports": 2067
+  },
+  "module_abi_mismatches": [],
+  "module_abi_untracked": [],
+  "not_proven": [
+    "runtime ACM data path on the device (no device operation was performed)",
+    "ttyGS0 read/write under the skip-init apps-SMMU (SMR0/S2CR may be invalid)",
+    "host cdc_acm binding and /dev/ttyACM creation on the test host",
+    "that the 30 s window is enough for a slow host / udev"
+  ],
+  "objective": "S2 + device ttyGS0 ACM echo + host ACM probe",
+  "package": "msm-dwc3-m5-acm",
+  "reproducibility": {
+    "artifacts": [
+      "m5-acm.img",
+      "init_kexecfull",
+      "init_kexecfull.c",
+      "initramfs-kcap.cpio",
+      "initramfs-kcap.cpio.gz",
+      "dtb-v3e.dtb",
+      "kernel.Image",
+      "cmdline.txt",
+      "m5_gadget_helpers.c",
+      "build-provenance.json"
+    ],
+    "deterministic": true
+  },
+  "s1_analysis_incorporated": {
+    "arm_smmu_probe_after_gcc": true,
+    "arm_smmu_selftest_compiled": false,
+    "disabling_translation_is_kexec_shutdown": true,
+    "dwc3_private_domain_missing_is_not_dma_domain_absence": true,
+    "early_load_only_defers_at_tbu": true,
+    "m5_does_not_change_smmu_dt_or_pullup": true,
+    "skip_init_leaves_software_smrs_and_context_map_empty": true,
+    "smr_mask_test_writes_smr0_valid_zero": true
+  },
+  "stage": "M5"
+}
