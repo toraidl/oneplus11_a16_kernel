@@ -5,6 +5,12 @@
 性质：从 stock 4.19 root ADB 只读采集；未挂载、未格式化、未写任何设备分区。
 镜像文件因体积被 `.gitignore` 排除，哈希固定在 `SHA256SUMS`，文本证据入库。
 
+> **独立复核修正（2026-11-30）**：`review-e3-verify-20261130/VERIFY.md`
+> 重算确认三个 vbmeta 的 **auth 签名是 OEM 原件**，唯一改动是 flags
+> 0→3；此前“签名失效”的表述已在本文件修正。另：LP geometry/metadata
+> 的 checksum 字段不可用标准 CRC32 复现，有效性改以结构自洽为准；
+> LP 实际有 2 个 group，不是 1 个。
+
 ## 1. 备份清单
 
 | 分区 | 设备节点 | 采集长度 | 说明 |
@@ -23,7 +29,7 @@
 
 ## 2. AVB 结论（CONFIRMED）
 
-### 2.1 三个 vbmeta 都是 flags=3，且签名哈希不匹配
+### 2.1 三个 vbmeta 都是 flags=3：当前 hash 不匹配，auth 签名是 OEM 原件
 
 `avbtool info_image` 均报告 `Flags: 3`（HASHTREE_DISABLED |
 VERIFICATION_DISABLED）。但按 AVB 头重算
@@ -32,13 +38,18 @@ VERIFICATION_DISABLED）。但按 AVB 头重算
 
 | 分区 | 算法 | rollback | 存储 hash（前 8 字节） | 重算 hash（前 8 字节） | 结论 |
 |---|---|---:|---|---|---|
-| vbmeta | SHA256_RSA4096 | 0 | `7e0832e3…` | `4444b342…` | 签名/哈希失效 |
-| vbmeta_system | SHA256_RSA2048 | 1782864000 | `3e2f76aa…` | `e7135688…` | 签名/哈希失效 |
-| vbmeta_vendor | SHA256_RSA2048 | 1782864000 | `e73ca6db…` | `2525f4d2…` | 签名/哈希失效 |
+| vbmeta | SHA256_RSA4096 | 0 | `7e0832e3…` | `4444b342…` | flags 0→3 就地篡改；当前 hash 不匹配；auth 签名对 flags=0 内容有效 |
+| vbmeta_system | SHA256_RSA2048 | 1782864000 | `3e2f76aa…` | `e7135688…` | 同上 |
+| vbmeta_vendor | SHA256_RSA2048 | 1782864000 | `e73ca6db…` | `2525f4d2…` | 同上 |
 
-这说明三个 vbmeta 分区在当前设备上已被改过（典型目的就是关闭
-verification/hashtree），且没有重新签名。对一台已经解锁并刷过第三方
-内核/ROM 的设备而言，这是预期基线，不是新故障。**我们不修改 vbmeta。**
+独立复核（`review-e3-verify-20261130/VERIFY.md`）进一步定位到：三个
+vbmeta 的唯一改动是 header 偏移 120 的 flags 字段 0→3；auth block 仍是
+OEM 原始签名，对 flags=0 的 header‖aux 做 SHA256/RSA 验证均通过，且
+`SHA256(header flags=0‖aux)` 正好等于存储 hash。因此准确表述是：
+**flags 被就地改成 3、未重签；当前字节无法通过 avbtool/libavb 的 hash
+校验，但签名块本身不是伪造的**。这也反证 stock 出厂时
+verification/hashtree 是开启的。对一台已经解锁并刷过第三方内核/ROM
+的设备而言，这是既有基线，不是新故障。**我们不修改 vbmeta。**
 
 顶层 vbmeta 的 descriptor：
 
@@ -52,7 +63,8 @@ verification/hashtree），且没有重新签名。对一台已经解锁并刷�
 顶层公钥 SHA1 `1a38638478d682b11e32cdb80c6a78b6eacbce91`；
 system/vendor 公钥 SHA1 `1a130f9ac8720d5c66e8b62c92505173633166f6`。
 chain descriptor 中的 key 哈希与子 vbmeta 内嵌公钥一致，链的“身份”
-关系自洽，但子 vbmeta 自身签名已失效。
+关系自洽；子 vbmeta 的当前 header 因 flags 就地修改而无法通过自身 hash
+校验，但 auth 签名块仍是 OEM 原件（对 flags=0 内容有效）。
 
 ### 2.2 boot 内嵌 vbmeta 有效，但 boot 数据与 hash descriptor 不符
 
@@ -123,10 +135,16 @@ Mount count:              797
 
 - geometry @4096：magic `0x616c4467`，struct 52，
   `metadata_max_size=65536`，`metadata_slot_count=2`，
-  `logical_block_size=4096`，geometry checksum OK。
+  `logical_block_size=4096`。geometry 的 checksum 字段为全零/OPPO
+  变体格式，无法用标准 CRC32 复现；有效性以结构字段和后续 metadata
+  表自洽为准，不再声称 “checksum OK”。
 - primary metadata @12288：magic `0x414c5030`，version 10.0，
-  header_size 128，tables_size 1196，header/table checksum 均 OK。
-- 13 个 logical partition，1 个 group `qti_dynamic_partitions`
+  header_size 128，tables_size 1196。header/table 的 checksum 字段是
+  OPPO 变体/不可复现，不能作为有效性依据；4 组表描述符
+  partitions(0,13,52)、extents(676,15,24)、groups(1036,2,48)、
+  block_devices(1132,1,64) 严格连续且求和等于 tables_size。
+- 13 个 logical partition，2 个 group：`default`（max 0）+
+  `qti_dynamic_partitions`（max 11,190,403,072 B）
   （max 11,190,403,072 B），1 个 block device `super`
   （size 11,190,403,072 B）。
 
@@ -146,16 +164,21 @@ Mount count:              797
 | my_engineering | 12,288 |
 | odm | 1,261,981,696 |
 
-这与 `fstab.qcom` / `oplus.fstab` 的 logical 名称一致。`system` 的
-LP 分区容量大于 `vbmeta_system` 中 hashtree descriptor 的 image_size，
-说明分区曾扩容/重用；在 flags=3 下不构成 first-stage 阻塞。
+这与 `fstab.qcom` 的 logical 名称一致（`oplus.fstab` 本地证据目录未
+单独保留，该半句不作本地断言）。`system`（1,106,223,104）和
+`product`（194,502,656）的 LP 容量大于对应 hashtree descriptor 的
+image_size；但 `system_ext`（1,038,856,192 < 1,140,670,464）和
+`vendor`（374,333,440 < 403,673,088）相反，不能把“扩容/重用”推广到
+全部分区。在 flags=3 下均不构成 first-stage 阻塞。
 
 ## 5. 结论
 
 - E2/E3 的只读 magic 探测已闭环；E3 现在有完整的 vbmeta header /
   descriptor / key 链 / rollback 值。
-- AVB 链的密码学校验在当前设备上本来就不成立（既有解锁基线），
-  这不是 E4 引入的，也不应通过修改 vbmeta 去“修复”。
+- 当前 vbmeta 字节因 flags 0→3 无法通过 hash 校验；但 auth 签名块
+  仍是 OEM 原件，对 flags=0 内容有效。准确说法是“当前字节验不过”，
+  不是“签名被伪造”。这不是 E4 引入的，也不应通过修改 vbmeta 去
+  “修复”。
 - metadata 与 super LP 结构有效；E4 可以做 stock ramdisk + 49 模块
   （排除自制 `fx3kmsg.ko`）的 first-stage 实验，但必须：
   1. 不写 vbmeta/super/metadata；

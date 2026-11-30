@@ -6124,3 +6124,30 @@ disappear before treating a fastboot sighting as recovery.  A retry
 requires a fixed harness (fastboot grace period, only re-appearance
 after an absent poll triggers reboot, su pstore capture) and separate
 user approval.  No automatic retry; STOP remains absent.
+
+
+## E3_INDEPENDENT_VERIFY_CORRECTION_20261130
+
+GLM-5.3 MAX independently re-parsed the E3 backups.  Most values match,
+but two E3 claims need correction:
+
+1. The three vbmeta auth blocks are OEM-original signatures, not
+   invalid signatures.  The only change is the header flags field at
+   offset 120, 0 -> 3.  RSA verification over the stored hash passes,
+   and SHA256(header with flags=0 || aux) equals the stored hash; the
+   current flags=3 bytes therefore fail hash verification, but the
+   signature itself is not forged.  This also proves the factory
+   verification/hashtree state was enabled.
+2. The LP geometry/metadata checksum claims are not reproducible:
+   geometry checksum is all zero and the metadata checksum fields are
+   an OPPO variant/opaque, not standard CRC32.  Validity rests on
+   structural self-consistency instead.  The LP has 2 groups (default
+   + qti_dynamic_partitions), not 1.  The LP-capacity > hashtree-size
+   relation holds for system/product but is reversed for
+   system_ext/vendor.
+
+E3-AVB-BACKUP.md now carries the correction note and precise wording.
+The boot/dtbo/metadata findings are unchanged: boot data still does not
+match its signed descriptor, dtbo still has no AVB footer, metadata is
+clean ext4.  E4 must still report mount success separately from
+cryptographic AVB verification.
