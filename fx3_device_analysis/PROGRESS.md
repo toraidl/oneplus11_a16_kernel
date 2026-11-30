@@ -6151,3 +6151,18 @@ The boot/dtbo/metadata findings are unchanged: boot data still does not
 match its signed descriptor, dtbo still has no AVB footer, metadata is
 clean ext4.  E4 must still report mount success separately from
 cryptographic AVB verification.
+
+
+## E4_IMAGE_INDEPENDENT_AUDIT_20261130
+
+Luna MAX independently audited the E4 image and returned conditional GO:
+no must-fix.  Image SHA256 92b7126d..., boot header v2/page 4096,
+kernel/DTB/cmdline pins, stock /init/fstab/oplus.fstab/AVB keys and
+all 50 module hashes match.  The pinned cpio has 50 non-fx3kmsg
+modules, so 50 is correct.  modules.load starts with qcom-scm.ko and
+ends with the four UFS modules; every modules.dep target resolves with
+no missing files or cycles.  Android 12 libmodprobe parses
+qcom-scm.* options and treats EEXIST as loaded; absent
+virt-arm-smmu-v3 softdep is non-strict.  Remaining risk is runtime
+strict-load/probe success and the bootloader-merged cmdline, both
+explicitly deferred to the device run.
