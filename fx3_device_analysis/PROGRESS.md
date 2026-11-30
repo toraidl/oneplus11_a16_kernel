@@ -5767,3 +5767,16 @@ merged kona config has them as modules; that P0 is a GKI-only artifact.
 Remaining config questions are REGULATOR_QCOM_SPMI, GENI I2C/SPI and
 QMP/QUSB2 (not UFS), to be checked against real consumers.  UFS P0 remains
 module packaging/ramdisk.
+
+
+## ANDROID_SECONDSTAGE_PLAN_20261130
+
+Luna MAX produced the second-stage repair plan (android-secondstage-20261130/report.md,
+matrix.tsv): UFS/first-stage gate first, then ION vs dma-heaps, zram/zsmalloc,
+f2fs Oplus options, 41 vendor module rebuild, spunvm SELinux context and
+vendor-qti-testscripts domain, binder/binderfs acceptance.  98/98 input
+hashes pass; the plan keeps SELinux enforcing and forbids ABI bypass.
+
+The vendor-ABI extraction summary declared an old module-matrix.tsv hash
+(0cfcb6...) while the final matrix is 8fe8e3cd...; the summary has been
+corrected to the actual hash and artifact-sha256.txt already matches.
