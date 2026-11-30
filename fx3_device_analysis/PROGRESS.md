@@ -5603,3 +5603,21 @@ Evidence hygiene for the corrected plan:
 
 Next P0: stock + USB3 cable should appear on Bus 006 at 5000M; then M5c SS
 with the same cable.  R4' trace build is in progress.
+
+
+## M5C_SS_ATTEMPT_PHYSICAL_BLOCK_20261130
+
+Ran the unchanged M5c ACM image (48633892...) with the alternative/flipped
+cables.  Host: 1d6b:0104 on 5-1 at speed=480 version=2.10; no Bus 006
+device.  ACM echo passes (FX3-ACM-PING -> FX3ACM:FX3-ACM-PING), capture_ok=1,
+stock restored.  Device: TYPEC CTRL(3) lane B, SSPHY bound, no QMP/PLL
+timeout, no NO SW PORTSELECT, no regulator error.
+
+M5c is SS-capable: no max_speed write, f_acm has SS endpoints/companion
+descriptors, and composite.c reports bcdUSB=0x0210 at HS / 0x0320 at SS.
+The 480M/2.10 result therefore means the physical link did not train SS,
+not that the 5.15 gadget is HS-limited.  With the two available cables the
+SS result is UNKNOWN; stock also stayed 480M and one cable orientation did
+not enumerate at all.  Stop SS/adb-SS work until a known USB3 5Gbps cable
+(or a known USB3 device control) is available.  Continue R4' trace, SMMU
+read-only logging and build gates.
