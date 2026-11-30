@@ -5796,3 +5796,22 @@ SMR0 and DWC3 idx4/cb4 remain HYPOTHESIS because this module has no
 FX3SMRTEST/FX3SMR/FX3SME hooks.  Before replacing the S2 baseline, build a
 handoff+readonly combined image to read post-test SMR0 and DWC3 idx/cbndx,
 then add multi-consumer/detach-runtime-PM stress.
+
+
+## UFS_FIRSTSTAGE_MODULES_20261130
+
+Rebuilt the UFS chain against the controlled 5.15 kernel: 10 modules in
+ufs-firststage-20261130/out/modules, all vermagic
+5.15.197-o-g5f6c469e916c-dirty and module_layout 0x0222dd63; 531 versioned
+imports, 0 mismatch, 0 untracked.  Donor modules g8b939bbf6d30 were not
+used or string-patched.  ufs_qcom imports match donor 228/228; phy 46/46;
+crypto 13/13.  boot_mode is optional and has a 2 vs 6 import delta
+(boot_command_line export gap); exclude from the minimal chain.  minidump
+is 115 vs 116 imports but dependency closure holds.
+
+Order: device_info, minidump, crypto-qti-tz, crypto-qti-common,
+ufshcd-crypto-qti, phy-qcom-ufs, qmp-v4, qmp-v4-kona, ufs_qcom, after
+smem/qcom-scm/qcom_ipc_logging/clk-qcom and before qnoc/DWC3/ADB.  The
+module .ko files are local-only; SHA256SUMS/load/dep/report are tracked.
+Next: build a first-stage image that inserts this chain and a bounded UFS
+wait, then test UFS probe/partitions with ADB coexistence.
