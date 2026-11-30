@@ -5750,3 +5750,20 @@ UFS/display/GPU consumers may be affected later.
 Next: evaluate the handoff-scan 6d00a28b module as a single-variable A/B
 to preserve SMR0/SID0x4a0 while keeping DWC3/ADB.  Do not replace the
 tested S2 92618390 baseline without that A/B.
+
+
+## VENDOR_ABI_AUDIT_20261130
+
+The vendor ABI line completed: 41 stock .ko plus 4 module metadata files
+(not 45 .ko).  All 41 have 4.19.157 vermagic/module_layout 0xd17e7f2f,
+all 41 have CRC mismatches, 40/41 have missing symbols; none is
+first-stage-required.  The matrix also found the fx3 loader CRC/vermagic
+bypass in kernel/module.c, but that does not fix missing symbols or
+structural ABI mismatch.
+
+Correction: the report's first P0 used the GKI-only dist-kernel.config and
+claimed UFS host/PHY/clock/pinctrl/SPMI/RPMH were missing.  The actual
+merged kona config has them as modules; that P0 is a GKI-only artifact.
+Remaining config questions are REGULATOR_QCOM_SPMI, GENI I2C/SPI and
+QMP/QUSB2 (not UFS), to be checked against real consumers.  UFS P0 remains
+module packaging/ramdisk.

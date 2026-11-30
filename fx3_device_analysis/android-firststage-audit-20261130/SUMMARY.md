@@ -75,6 +75,12 @@ UNKNOWN and must be frozen before claiming first-stage is ready.
   P2/P3/P4 second-stage audio/WLAN/rmnet/diagnostics modules and must be
   rebuilt against 5.15 if stock Android userspace is kept. UFS is built into
   stock, so it is not in this vendor module set.
+  **Correction:** the vendor report's first P0 used the GKI-only
+  `dist-kernel.config`; the actual merged kona config has UFS host/PHY,
+  clock, pinctrl, SPMI, MFD, RPMH and SDHCI as modules. Remaining real config
+  questions are `REGULATOR_QCOM_SPMI`, GENI I2C/SPI and QMP/QUSB2 (not UFS),
+  to be checked against actual consumers. See
+  `vendor-abi/CONFIG-BASELINE-CORRECTION.md`.
 - **ION:** stock `CONFIG_ION=y`; merged 5.15 has no ION, but
   `CONFIG_QCOM_DMABUF_HEAPS=m` and `QCOM_DMABUF_HEAPS_SYSTEM=y`. Stock
   `debug.c2.use_dmabufheaps=0` means at least codec2 used ION; verify

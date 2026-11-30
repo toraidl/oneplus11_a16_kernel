@@ -137,7 +137,8 @@ def parse_readelf_symbols(text: str, sections):
         value, typ, bind, vis, ndx, name = m.groups()
         if name.startswith('__crc_'):
             crcs[name[len('__crc_'):]] = norm_crc(value)
-        elif name.startswith('__ksymtab_') and ndx != 'UND':
+        elif (name.startswith('__ksymtab_') and ndx != 'UND'
+              and typ != 'SECTION' and name not in {'__ksymtab_strings', '__ksymtab_gpl'}):
             sym = name[len('__ksymtab_'):]
             sec = sections.get(ndx, {}).get('name', 'UNKNOWN_NDX_' + ndx)
             exports[sym] = {
@@ -446,6 +447,7 @@ def main():
     }
 
     for mod in modules:
+        summary_totals['imports_total'] += len(mod['imports'])
         licenses = mod['licenses']
         gplok = license_gpl_compatible(licenses)
         cmp_rows = []

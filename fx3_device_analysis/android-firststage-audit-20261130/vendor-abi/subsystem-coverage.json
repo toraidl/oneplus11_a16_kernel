@@ -1,0 +1,107 @@
+[
+  {
+    "rank": 1,
+    "subsystem": "UFS host/storage",
+    "severity": "P0-first-stage-blocking",
+    "status": "FAIL_GAP_CONFIRMED",
+    "evidence": [
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:2029 CONFIG_SCSI_UFSHCD=y",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:2032 CONFIG_SCSI_UFSHCD_PLATFORM=y",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:2035 # CONFIG_SCSI_UFS_QCOM is not set",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:4805 # CONFIG_MMC_SDHCI_MSM is not set",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/meta/fstab.qcom:87",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/meta/stock-getprop.txt:1028"
+    ],
+    "assessment": "UFS framework is built-in, but Qualcomm UFS glue is disabled; stock boot device is soc/1d84000.ufshc. No vendor .ko supplies this driver."
+  },
+  {
+    "rank": 2,
+    "subsystem": "UFS PHY / QMP PHY",
+    "severity": "P0-first-stage-blocking",
+    "status": "FAIL_GAP_CONFIRMED",
+    "evidence": [
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:5976 # CONFIG_PHY_QCOM_QMP is not set",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:5977 # CONFIG_PHY_QCOM_QUSB2 is not set"
+    ],
+    "assessment": "No Qualcomm QMP PHY driver is enabled. Device-tree binding/runtime probing is UNKNOWN because vendor_boot/devicetree runtime evidence is outside this freeze."
+  },
+  {
+    "rank": 3,
+    "subsystem": "clock / pinctrl",
+    "severity": "P0-first-stage-blocking",
+    "status": "FAIL_GAP_CONFIRMED",
+    "evidence": [
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:5242 # CONFIG_COMMON_CLK_QCOM is not set",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:5241 CONFIG_QCOM_GDSC=y",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:3015 # CONFIG_PINCTRL_MSM is not set",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:3016 # CONFIG_PINCTRL_QCOM_SPMI_PMIC is not set"
+    ],
+    "assessment": "QCOM clock controller and MSM/PMIC pinctrl drivers are disabled; only generic framework/GDSC pieces are present."
+  },
+  {
+    "rank": 4,
+    "subsystem": "PMIC / regulator / SPMI",
+    "severity": "P0-first-stage-blocking",
+    "status": "FAIL_GAP_CONFIRMED",
+    "evidence": [
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:2972 # CONFIG_SPMI_MSM_PMIC_ARB is not set",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:3330 # CONFIG_MFD_SPMI_PMIC is not set",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:3436 # CONFIG_REGULATOR_QCOM_SPMI is not set",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:5371 # CONFIG_QCOM_RPMH is not set"
+    ],
+    "assessment": "SPMI PMIC arbiter, SPMI PMIC MFD/regulator and RPMh control are disabled; power rail control for storage/PHY is absent in this static config."
+  },
+  {
+    "rank": 5,
+    "subsystem": "I2C / SPI",
+    "severity": "P1-platform-peripheral-blocking",
+    "status": "FAIL_GAP_CONFIRMED",
+    "evidence": [
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:2835 CONFIG_I2C=y",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:2889 # CONFIG_I2C_QCOM_GENI is not set",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:2923 CONFIG_SPI=y",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:2946 # CONFIG_SPI_QCOM_GENI is not set",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:5366 CONFIG_QCOM_GENI_SE=y"
+    ],
+    "assessment": "I2C/SPI cores and GENI SE core exist, but the Qualcomm GENI bus drivers are disabled."
+  },
+  {
+    "rank": 6,
+    "subsystem": "USB DWC3 / xHCI / PHY",
+    "severity": "P1-boot-service-gap-not-normal-first-stage-storage",
+    "status": "PARTIAL_GAP_CONFIRMED",
+    "evidence": [
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:4540 CONFIG_USB_XHCI_HCD=y",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:4544 CONFIG_USB_XHCI_PLATFORM=y",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:4602 CONFIG_USB_DWC3=y",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:4612 CONFIG_USB_DWC3_QCOM=y",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:5976 # CONFIG_PHY_QCOM_QMP is not set",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:5977 # CONFIG_PHY_QCOM_QUSB2 is not set",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/meta/init.target.rc:204"
+    ],
+    "assessment": "DWC3/xHCI glue is built-in, but Qualcomm USB PHY/clock/regulator dependencies are absent. This can break adb/recovery USB even if normal UFS boot were repaired."
+  },
+  {
+    "rank": 7,
+    "subsystem": "firmware loader",
+    "severity": "P1-userspace-driver-blocking",
+    "status": "FRAMEWORK_PRESENT_CONTENT_UNKNOWN",
+    "evidence": [
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:1747 CONFIG_FW_LOADER=y",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/configs/dist-kernel.config:1750 CONFIG_FW_LOADER_USER_HELPER=y",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/meta/vendor-file-list.txt:46"
+    ],
+    "assessment": "request_firmware framework exists. Firmware binaries themselves are only listed, not frozen/verified here; actual availability in the target image is UNKNOWN."
+  },
+  {
+    "rank": 8,
+    "subsystem": "vendor .ko set",
+    "severity": "P2/P4-late-userspace",
+    "status": "NO_FIRST_STAGE_VENDOR_KO_CONFIRMED",
+    "evidence": [
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/vendor/lib/modules/modules.load:1",
+      "/home/bruce/kernel_build/fx3_device_analysis/android-firststage-inputs-20261130/meta/init.target.rc:43"
+    ],
+    "assessment": "All 41 .ko files are audio/Wi-Fi/rmnet/media/diagnostic peripherals, not UFS/PMIC/clock/pinctrl bootstrap drivers. None is required-for-first-stage-storage in this matrix."
+  }
+]
