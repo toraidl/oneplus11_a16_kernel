@@ -5521,3 +5521,46 @@ summary was read.  UDC sampled current=high-speed maximum=super-speed
 state=default on Bus 005 (480M root hub); ADB then configured and moved
 data.  SS remains untested until the cable is on a Bus 006/008 10000M port
 with a USB 3 cable.
+
+
+## OPUS_PROJECT_AUDIT_20261130
+
+Opus 5.5 independently rechecked the boot images, cpio contents, ramoops
+captures and source.  It confirms the functional results (M5c ACM echo,
+ADB R2, ICC R2/R3 core requests, M4) but corrects several overstatements.
+
+Corrections:
+- usb5 (480M) and usb6 (10000M) are the USB2 and USB3 halves of the same
+  xHCI 0000:c8:00.3 and the same physical USB-C port.  The phone falling
+  back to Bus 005 is not a different "HS-only port"; the likely cause is a
+  USB2-only cable (or stock USB mode), not the host connector.
+- The Phase2 ADB R2/R3/R4 init writes configfs max_speed=high-speed and
+  the FFS descriptor has no SS descriptors.  These images can never train
+  SS even on a USB3 cable.  M5c configfs ACM does not write max_speed and
+  f_acm has SS descriptors, so M5c is the correct SS cable test image.
+- R3 proves icc_set_bw at the interconnect core, not hardware bandwidth:
+  before sync_state, keepalive BCMs MC0/SH0/SN0/CN0 are voted 16000
+  (0x3e80) unconditionally, masking DWC3's votes on those BCMs.  Only
+  SN7/SN11/SH4 are not keepalive.  sync_state also needs every consumer
+  (GPU/display/camera) to bind; it will not trigger in this project.
+- R4 trace started at 19.517 s, after the real votes at 15.81 s
+  (apps-SMMU) and 16.50 s (DWC3); it captured lines=0/total_bytes=503.
+  It says nothing about TCS submission.  The next image must start trace
+  between icc-rpmh and qnoc-kona, not at write_UDC.
+- R2 was not single-variable: besides the phandle fix it added the
+  apps-SMMU ICC consumer and replaced ACM with ADB.  The gate causality is
+  closed at the PDPHY level, but the overall pass is not attributable to
+  the phandle alone; apps-SMMU probe moved from 9.67 s to 15.80 s.
+- M5c's "returned to stock" is a HYPOTHESIS: runner rc=99, final=timeout,
+  no post-identity.  PS_HOLD is also non-discriminating: the successful
+  post-stock dmesg records PS_HOLD as part of the normal reader reboot.
+- The SMMU skip-init structural risk is not covered by small ACM/ADB DMA:
+  the 4 MiB capture is from the 4.19 reader, not 5.15.  SMR0's original
+  content, multi-match and CB conflicts have never been read out.
+
+Opus plan: P0-M7.0 stock + USB3 cable control and runner/build gates;
+P0-M7.1 R4' trace from qnoc-kona with cmd-db dump; P0-M7.2 SS test with
+unmodified M5c and cable flip matrix; P1-M7.3 SS ADB + 64 MiB DMA stress;
+P1-M7.4 read-only SMR/S2CR/CB logging before any handoff pin; P2 USB PM,
+ADB sync/static adbd, host mode, passive PS_HOLD.  Report:
+fx3_device_analysis/opus-project-plan-20261130/report.md.
