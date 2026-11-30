@@ -5347,3 +5347,27 @@ stands (host enumerated 1d6b:0104, no reset), but the data plane and any
 multi-consumer SMMU use must be treated as the next risk.
 
 Evidence: s1-early3-analysis-20261130/report.md.
+
+
+## S2_RUNTIME_AUDIT_20261130
+
+Luna MAX audit (gpt-6-luna, reasoningEffort=max) of the S2 run:
+
+- CONFIRMED M4: a600000.ssusb joins IOMMU group 0, DWC3 UDC binds, the host
+  enumerates 1d6b:0104, and the 4 MiB DBGC/ramoops capture is returned.
+- CONFIRMED the "dwc3 msm iommu domain not available" message comes from
+  dwc3_msm_iommu_get_domain() querying the DWC3 child (a600000.dwc3) while
+  only the parent (a600000.ssusb) has the iommus/group.  linux,sysdev_is_parent
+  makes the DWC3 DMA use the parent.  The message is a private fault-handler
+  lookup miss, not evidence that the DMA has no domain.
+- CONFIRMED "disabling translation" is the apps-SMMU shutdown/remove path at
+  kexec handoff, after BOUND and host enumeration, not a runtime S2CR change.
+- HYPOTHESIS (strong): the real DWC3 DMA uses the parent's IOMMU DMA ops/
+  default translated domain; no runtime dma_ops/IOVA/SMMU snapshot was taken.
+- UNKNOWN: whether the 4 MiB capture stream is produced through the standard
+  host cdc_acm + device ttyGS0 userspace path; no evidence of ttyACM/ttyGS0
+  openers or endpoint ownership yet.
+
+M5 should first prove ACM tty bidirectional data; do not change ICC or the
+SMMU DMA config based on the two log lines.  Evidence:
+s2-runtime-audit-20261130/report.md.
