@@ -5675,3 +5675,23 @@ fails.  The fault scanner checks the full 4 MiB capture and separates the
 known display RSC af20000.rsc -22 from USB/apps RSC faults; R3/R4/R4P have
 0 SMMU faults and 0 real RPMh faults.  This closes the build-time
 single-variable and full-capture scan gaps from the Opus audit.
+
+
+## M7_SS_READINESS_AND_CABLE_TRIALS_20261130
+
+Luna MAX completed the static SS readiness audit: M5c does not write a low
+max_speed, configfs in this tree defaults to SuperSpeedPlus, f_acm has SS
+bulk companion descriptors, DWC3/stock DT capability is SuperSpeed, and
+CTRL(3)/CTRL(2) mean lane B/A.  The remaining physical variables are cable,
+stock USB mode, CC/extcon polarity, then pipe/ref clocks and vdd/core LDO.
+The QMP PHY GDSC is optional and absent in stock live DT; no redriver node
+was found.  Report: m7-ss-readiness-20261130/report.md.
+
+Cable trials: three cables/two xHCI controllers all enumerated stock at
+480M/2.00; one flipped orientation produced no device at all.  The
+unchanged M5c run also stayed 480M/2.10 with no QMP timeout.  M5c is
+SS-capable (no max_speed cap, f_acm SS descriptors, composite reports
+bcdUSB=0x0210 at HS and 0x0320 at SS), so this is a physical-link limit,
+not a 5.15 SS failure.  SS/SS-ADB work is parked until a known 5Gbps USB3
+cable or a known USB3 device control is available.  Stock speed snapshots
+are kept under exp-boot1/device-logs/stock-usb-speed-20261130*.txt.
