@@ -55,6 +55,8 @@ EXPECTED_MODEL = "PEDM00"
 EXPECTED_DEVICE = "OP4E5D"
 EXPECTED_SOC = "kona"
 EXPECTED_BUILD = "C.3601857-f47121-f4775e"
+EXPECTED_KERNEL_VERSION_MARKER = "#155"
+FASTBOOT_HANDOFF_GRACE_S = 10.0
 
 BOOT_MAGIC = b"ANDROID!"
 SUPPORTED_HEADER_VERSIONS = (0, 1, 2, 3, 4)
@@ -664,7 +666,9 @@ def preflight(runner: Runner, cfg: Config) -> dict:
     checks = {
         "sole_usb_target": True,
         "state_device": info["state"] == "device",
+        "stock_identity": stock_identity_matches(info, cfg),
         "kernel_stock": info["kernel_release"] == cfg.expected_kernel,
+        "kernel_version_stock": EXPECTED_KERNEL_VERSION_MARKER in info["kernel_version"],
         "boot_completed": info["boot_completed"] == "1",
         "not_recovery": info["recovery"].strip().lower() == "no",
         "battery_sufficient": (
@@ -832,6 +836,13 @@ class Capture:
             "serial": SERIAL_PLACEHOLDER[0],
             "adb_devices": self.runner.run(["adb", "devices", "-l"], timeout=20).text,
             "kernel_release": self._run_text("uname-r", ["shell", "uname", "-r"], 15),
+            "kernel_version": self._run_text("uname-v", ["shell", "uname", "-v"], 15),
+            "model": self._run_text("model", ["shell", "getprop", "ro.product.model"], 15),
+            "device": self._run_text("device", ["shell", "getprop", "ro.product.device"], 15),
+            "soc": self._run_text("soc", ["shell", "getprop", "ro.board.platform"], 15),
+            "build": self._run_text(
+                "build", ["shell", "getprop", "ro.build.version.incremental"], 15
+            ),
             "boot_completed": self._run_text(
                 "boot_completed", ["shell", "getprop", "sys.boot_completed"], 15
             ),
@@ -848,15 +859,23 @@ class Capture:
             ),
         }
         self._run_text("uname-a", ["shell", "uname", "-a"])
-        self._run_text("cmdline", ["shell", "cat", "/proc/cmdline"])
-        self._run_text("proc-partitions", ["shell", "cat", "/proc/partitions"])
-        self._run_text("proc-mounts", ["shell", "cat", "/proc/mounts"])
+        self._run_text("cmdline", [
+            "shell", "cat /proc/cmdline 2>/dev/null || su -c 'cat /proc/cmdline'"
+        ])
+        self._run_text("proc-partitions", [
+            "shell", "cat /proc/partitions 2>/dev/null || su -c 'cat /proc/partitions'"
+        ])
+        self._run_text("proc-mounts", [
+            "shell", "cat /proc/mounts 2>/dev/null || su -c 'cat /proc/mounts'"
+        ])
         self._run_text("getprop-boot", [
             "shell",
             "getprop | grep -E 'ro.boot.(verifiedbootstate|flash.locked|vbmeta.device_state|bootmode|bootreason)'",
         ], 20)
         self._run_text("id", ["shell", "id"])
-        self._run_text("pstore-ls", ["shell", "ls", "-la", "/sys/fs/pstore"], 20)
+        self._run_text("pstore-ls", [
+            "shell", "ls -la /sys/fs/pstore 2>/dev/null || su -c 'ls -la /sys/fs/pstore'"
+        ], 20)
 
         # /proc/boot_dmesg is an OEM channel used by earlier runs.  It is
         # best-effort and may need root; failures are evidence, not fatal.
@@ -875,6 +894,7 @@ class Capture:
         pstore_dir = self.directory / "pstore"
         pstore_dir.mkdir(exist_ok=True)
         names = []
+        name_sizes: dict[str, int] = {}
         for line in listing.splitlines():
             if not line.startswith("-") or line.startswith("---"):
                 continue
@@ -885,6 +905,10 @@ class Capture:
             if name in {".", ".."} or not re.fullmatch(r"[A-Za-z0-9._-]+", name):
                 continue
             names.append(name)
+            try:
+                name_sizes[name] = int(parts[4])
+            except (IndexError, ValueError):
+                pass
         pstore_records = []
         for name in sorted(dict.fromkeys(names))[:MAX_PSTORE_FILES]:
             left = self._time_left()
@@ -892,13 +916,9 @@ class Capture:
                 pstore_records.append({"name": name, "skipped": "capture deadline reached"})
                 continue
             remote = f"/sys/fs/pstore/{name}"
-            size_text = self.runner.adb_text(
-                ["shell", "stat", "-c", "%s", remote], timeout=min(15, left)
-            )
-            try:
-                size = int(size_text)
-            except ValueError:
-                size = None
+            # The ls line already carries the size; avoid a separate stat
+            # that may fail under the stock shell's SELinux policy.
+            size = name_sizes.get(name)
             if size is not None and size > MAX_CAPTURE_BYTES:
                 pstore_records.append({"name": name, "skipped": "too-large", "size": size})
                 continue
@@ -964,12 +984,31 @@ class Capture:
         return identity
 
 
+def stock_identity_matches(identity: dict, cfg: Config) -> bool:
+    """Require the full known stock identity, not just uname -r.
+
+    A candidate kernel could reuse the same release string; the version
+    build marker plus model/device/soc/build make the stock classification
+    independent of a single field.  The E4 candidate uses a 5.15 release and
+    is therefore classified as experiment even if it reaches Android.
+    """
+    return (
+        (identity.get("kernel_release") or "").strip() == cfg.expected_kernel
+        and EXPECTED_KERNEL_VERSION_MARKER
+        in (identity.get("kernel_version") or "")
+        and (identity.get("model") or "").strip() == EXPECTED_MODEL
+        and (identity.get("device") or "").strip() == EXPECTED_DEVICE
+        and (identity.get("soc") or "").strip() == EXPECTED_SOC
+        and (identity.get("build") or "").strip() == EXPECTED_BUILD
+    )
+
+
 def classify_capture(identity: dict, cfg: Config) -> str:
     kernel = (identity.get("kernel_release") or "").strip()
     recovery = (identity.get("recovery") or "").strip().lower() == "yes"
-    if kernel == cfg.expected_kernel and recovery:
+    if stock_identity_matches(identity, cfg) and recovery:
         return "stock-recovery"
-    if kernel == cfg.expected_kernel:
+    if stock_identity_matches(identity, cfg):
         return "stock-normal"
     if kernel:
         return "experiment"
@@ -1051,6 +1090,46 @@ def _current_boot_id(runner: Runner) -> str:
     ).strip()
 
 
+def fastboot_poll_decision(
+    state: dict,
+    in_fastboot: bool,
+    elapsed: float,
+    grace_s: float = FASTBOOT_HANDOFF_GRACE_S,
+) -> str | None:
+    """Decide whether a fastboot sighting is the initial post-boot transition.
+
+    `fastboot boot` can leave the fastboot interface enumerated after the
+    command returns, and USB handoff can make it briefly reappear.  The
+    harness first requires a continuous fastboot-absent window of at least
+    `grace_s`; only a reappearance after that window is a recovery event.
+    A bootloader still in fastboot after 30 s gets one bounded fallback.
+    """
+    if in_fastboot:
+        state["fastboot_seen"] = True
+        since = state.get("fastboot_absent_since")
+        if since is None:
+            state["fastboot_initial_seen"] = True
+            if elapsed > 30 and not state["fastboot_reboot_requested"]:
+                state["fastboot_reboot_requested"] = True
+                return "initial-stuck"
+            return None
+        if elapsed - since < grace_s:
+            # Brief handoff reappearance: still the initial transition.
+            state["fastboot_grace_reappearance"] = True
+            state["fastboot_absent_since"] = None
+            return None
+        state["fastboot_reappeared"] = True
+        if not state["fastboot_reboot_requested"]:
+            state["fastboot_reboot_requested"] = True
+            return "reappeared"
+        return None
+    state["fastboot_absent_after_boot"] = True
+    if state.get("fastboot_absent_since") is None:
+        state["fastboot_absent_since"] = elapsed
+    return None
+
+
+
 def poll_and_capture(runner: Runner, cfg: Config, evidence: Path) -> dict:
     timeline = evidence / "usb-timeline.log"
     deadline = time.monotonic() + cfg.boot_timeout_s
@@ -1061,6 +1140,11 @@ def poll_and_capture(runner: Runner, cfg: Config, evidence: Path) -> dict:
         "stock_normal_seen": False,
         "stock_recovery_seen": False,
         "fastboot_seen": False,
+        "fastboot_initial_seen": False,
+        "fastboot_absent_after_boot": False,
+        "fastboot_absent_since": None,
+        "fastboot_grace_reappearance": False,
+        "fastboot_reappeared": False,
         "edl_seen": False,
         "ffs_seen": False,
         "captures": [],
@@ -1165,11 +1249,16 @@ def poll_and_capture(runner: Runner, cfg: Config, evidence: Path) -> dict:
                         f"{now_iso()} requested adb reboot from experiment Android "
                         "(completion observed after capture)",
                     )
-        if in_fastboot and not state["fastboot_reboot_requested"]:
-            state["fastboot_seen"] = True
-            state["fastboot_reboot_requested"] = True
+        # The fastboot interface can still enumerate for a short time
+        # immediately after `fastboot boot` returns.  fastboot_poll_decision
+        # ignores that transition and only reboots on a genuine reappearance.
+        action = fastboot_poll_decision(state, in_fastboot, elapsed)
+        if action:
             runner.fastboot(["reboot"], timeout=30)
-            append_timeline(timeline, f"{now_iso()} requested fastboot reboot to stock")
+            append_timeline(
+                timeline,
+                f"{now_iso()} {action}: requested one fastboot reboot",
+            )
         if state["stock_normal_seen"]:
             boot_completed = runner.adb_text(
                 ["shell", "getprop", "sys.boot_completed"], timeout=15
@@ -1182,8 +1271,18 @@ def poll_and_capture(runner: Runner, cfg: Config, evidence: Path) -> dict:
     return state
 
 
-def wait_for_stock(runner: Runner, cfg: Config, evidence: Path) -> dict:
-    """Bounded post-run wait; used after a single recovery reboot."""
+def wait_for_stock(
+    runner: Runner,
+    cfg: Config,
+    evidence: Path,
+    fastboot_reboot_used: bool = False,
+) -> dict:
+    """Bounded post-run wait; used after a single recovery reboot.
+
+    `fastboot_reboot_used` carries the poll-phase fastboot-reboot latch into
+    the restore phase so the whole run can request at most one fastboot
+    reboot (poll and restore counters are not independent).
+    """
     deadline = time.monotonic() + cfg.restore_timeout_s
     timeline = evidence / "usb-timeline.log"
     captured_boot_ids: set[str] = set()
@@ -1191,7 +1290,7 @@ def wait_for_stock(runner: Runner, cfg: Config, evidence: Path) -> dict:
     unknown_captures = 0
     last_kind = ""
     last_boot_id = ""
-    fastboot_rebooted = False
+    fastboot_rebooted = fastboot_reboot_used
     while time.monotonic() < deadline:
         adb_state = adb_target_state(runner, cfg.serial, timeout=5)
         in_fastboot = fastboot_target_present(runner, cfg.serial, timeout=10)
@@ -1266,6 +1365,13 @@ def post_check(runner: Runner, cfg: Config) -> dict:
         result["error"] = f"target ADB state is {state!r}"
         return result
     result["kernel_release"] = runner.adb_text(["shell", "uname", "-r"], timeout=15)
+    result["kernel_version"] = runner.adb_text(["shell", "uname", "-v"], timeout=15)
+    result["model"] = runner.adb_text(["shell", "getprop", "ro.product.model"], timeout=15)
+    result["device"] = runner.adb_text(["shell", "getprop", "ro.product.device"], timeout=15)
+    result["soc"] = runner.adb_text(["shell", "getprop", "ro.board.platform"], timeout=15)
+    result["build"] = runner.adb_text(
+        ["shell", "getprop", "ro.build.version.incremental"], timeout=15
+    )
     result["boot_completed"] = runner.adb_text(
         ["shell", "getprop", "sys.boot_completed"], timeout=15
     )
@@ -1277,12 +1383,12 @@ def post_check(runner: Runner, cfg: Config) -> dict:
     )
     battery = runner.adb_text(["shell", "dumpsys", "battery"], timeout=25)
     result["battery_level"] = parse_battery_level(battery)
-    result["stock_kernel_ok"] = result["kernel_release"] == cfg.expected_kernel
+    result["stock_identity_ok"] = stock_identity_matches(result, cfg)
     result["boot_completed_ok"] = result["boot_completed"] == "1"
     result["not_recovery"] = result["recovery"].strip().lower() == "no"
     result["stop_present"] = stop_present()
     result["ok"] = (
-        result["stock_kernel_ok"]
+        result["stock_identity_ok"]
         and result["boot_completed_ok"]
         and result["not_recovery"]
         and not result["stop_present"]
@@ -1611,10 +1717,10 @@ def self_test() -> int:
                     ("shell", "getprop", "ro.boot.slot_suffix"): "_a",
                     ("shell", "cat", "/proc/sys/kernel/random/boot_id"): "stock-boot-1",
                     ("shell", "dumpsys", "battery"): "  level: 88\n  scale: 100\n",
-                    ("shell", "ls", "-la", "/sys/fs/pstore"): "total 0\n",
-                    ("shell", "cat", "/proc/partitions"): "major minor #blocks name\n",
-                    ("shell", "cat", "/proc/mounts"): "",
-                    ("shell", "cat", "/proc/cmdline"): (
+                    ("shell", "ls -la /sys/fs/pstore 2>/dev/null || su -c 'ls -la /sys/fs/pstore'"): "total 0\n",
+                    ("shell", "cat /proc/partitions 2>/dev/null || su -c 'cat /proc/partitions'"): "major minor #blocks name\n",
+                    ("shell", "cat /proc/mounts 2>/dev/null || su -c 'cat /proc/mounts'"): "",
+                    ("shell", "cat /proc/cmdline 2>/dev/null || su -c 'cat /proc/cmdline'"): (
                         "androidboot.hardware=qcom androidboot.serialno=7f95dee9"
                     ),
                     ("shell", "test -f /init.recovery.qcom.rc && echo yes || echo no"): "no",
@@ -1667,6 +1773,88 @@ def self_test() -> int:
             finally:
                 STOP_FILE = fake_stop
             ok("offline fake poll/capture/post-check")
+
+    # 27: the initial fastboot transition must not trigger a reboot; only a
+    # reappearance after an absent poll does.
+    st = {
+        "fastboot_seen": False,
+        "fastboot_initial_seen": False,
+        "fastboot_absent_after_boot": False,
+        "fastboot_absent_since": None,
+        "fastboot_grace_reappearance": False,
+        "fastboot_reappeared": False,
+        "fastboot_reboot_requested": False,
+    }
+    assert fastboot_poll_decision(st, True, 0.0) is None
+    assert st["fastboot_initial_seen"] is True
+    assert st["fastboot_reboot_requested"] is False
+    assert fastboot_poll_decision(st, False, 2.0) is None
+    assert st["fastboot_absent_after_boot"] is True
+    assert st["fastboot_absent_since"] == 2.0
+    # Brief handoff reappearance inside the grace window: no reboot.
+    assert fastboot_poll_decision(st, True, 4.0) is None
+    assert st["fastboot_grace_reappearance"] is True
+    assert st["fastboot_reboot_requested"] is False
+    assert st["fastboot_absent_since"] is None
+    # Continuous absence for > grace, then a real reappearance.
+    assert fastboot_poll_decision(st, False, 6.0) is None
+    assert st["fastboot_absent_since"] == 6.0
+    assert fastboot_poll_decision(st, True, 18.0) == "reappeared"
+    assert st["fastboot_reboot_requested"] is True
+    assert fastboot_poll_decision(st, True, 20.0) is None
+    ok("fastboot handoff grace: brief reappearance ignored, real one reboots once")
+
+    # 28: stock identity must not be satisfied by uname -r alone.
+    cfg_stock = Config(expected_kernel=DEFAULT_KERNEL)
+    stock = {
+        "kernel_release": DEFAULT_KERNEL,
+        "kernel_version": "#155 SMP PREEMPT Tue Nov 10 11:31:45 CST 2026",
+        "model": EXPECTED_MODEL,
+        "device": EXPECTED_DEVICE,
+        "soc": EXPECTED_SOC,
+        "build": EXPECTED_BUILD,
+    }
+    assert stock_identity_matches(stock, cfg_stock)
+    for field, bad in (
+        ("kernel_version", "#154 SMP PREEMPT"),
+        ("build", "OTHER-BUILD"),
+        ("model", "OTHER-MODEL"),
+        ("soc", "other-soc"),
+    ):
+        mutated = dict(stock)
+        mutated[field] = bad
+        assert not stock_identity_matches(mutated, cfg_stock), field
+    ok("stock identity requires release + #155 + model/device/soc/build")
+
+    # 29: the poll-phase fastboot-reboot latch must carry into restore, so
+    # the whole run cannot request a second fastboot reboot.
+    class FastbootFake:
+        def __init__(self):
+            self.calls = []
+
+        def _log(self, message):
+            pass
+
+        def run(self, argv, timeout=20):
+            if argv[:2] == ["adb", "devices"]:
+                return Result(argv, 0, b"List of devices attached\n", b"")
+            if argv[:2] == ["fastboot", "devices"]:
+                return Result(argv, 0, b"7f95dee9\tfastboot\n", b"")
+            return Result(argv, 0, b"", b"")
+
+        def fastboot(self, args, timeout=20):
+            self.calls.append(list(args))
+            return Result(["fastboot", *args], 0, b"", b"")
+
+    with tempfile.TemporaryDirectory() as temporary:
+        cfg_restore = Config(restore_timeout_s=1, poll_interval_s=1)
+        used = FastbootFake()
+        wait_for_stock(used, cfg_restore, Path(temporary), fastboot_reboot_used=True)
+        assert used.calls == [], used.calls
+        unused = FastbootFake()
+        wait_for_stock(unused, cfg_restore, Path(temporary), fastboot_reboot_used=False)
+        assert len(unused.calls) == 1 and unused.calls[0] == ["reboot"], unused.calls
+    ok("cross-phase fastboot reboot latch allows at most one reboot")
 
     print(f"SELF_TEST_OK checks={len(checks)}")
     return 0
@@ -1775,7 +1963,9 @@ def main(argv: list[str] | None = None) -> int:
                     entry_recovery["fastboot_reboot"] = "requested"
                 except Exception as reboot_error:  # noqa: BLE001 - record only
                     entry_recovery["fastboot_reboot_error"] = str(reboot_error)
-                restore = wait_for_stock(runner, cfg, evidence)
+                restore = wait_for_stock(
+                    runner, cfg, evidence, fastboot_reboot_used=True
+                )
             else:
                 restore = {"stock_restored": False, "note": "not in fastboot"}
             trip_stop(f"fastboot entry failed: {error}", cfg.tag)
@@ -1793,7 +1983,9 @@ def main(argv: list[str] | None = None) -> int:
                 runner.fastboot(["reboot"], timeout=30)
             except Exception as error:  # noqa: BLE001 - record only
                 stop_reboot["stop_reboot_error"] = str(error)
-            restore = wait_for_stock(runner, cfg, evidence)
+            restore = wait_for_stock(
+                runner, cfg, evidence, fastboot_reboot_used=True
+            )
             post = post_check(runner, cfg)
             return emit_summary(
                 "FAIL",
@@ -1820,7 +2012,9 @@ def main(argv: list[str] | None = None) -> int:
                 runner.fastboot(["reboot"], timeout=30)
             except Exception:  # noqa: BLE001 - best effort only
                 pass
-            restore = wait_for_stock(runner, cfg, evidence)
+            restore = wait_for_stock(
+                runner, cfg, evidence, fastboot_reboot_used=True
+            )
             post = post_check(runner, cfg)
             return emit_summary(
                 "FAIL", f"fastboot boot failed: {error}", evidence, cfg,
@@ -1836,7 +2030,9 @@ def main(argv: list[str] | None = None) -> int:
                 runner.fastboot(["reboot"], timeout=30)
             except Exception:  # noqa: BLE001 - best effort only
                 pass
-            restore = wait_for_stock(runner, cfg, evidence)
+            restore = wait_for_stock(
+                runner, cfg, evidence, fastboot_reboot_used=True
+            )
             post = post_check(runner, cfg)
             return emit_summary(
                 "FAIL",
@@ -1872,12 +2068,18 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 except Exception as error:  # noqa: BLE001 - record only
                     extra["final_reboot_error"] = str(error)
-            restore = wait_for_stock(runner, cfg, evidence)
+            restore = wait_for_stock(
+                runner, cfg, evidence,
+                fastboot_reboot_used=bool(poll.get("fastboot_reboot_requested")),
+            )
 
         elif poll.get("timeout") or not poll.get("stock_restored"):
             # Fastboot may have returned after the window; one bounded reboot.
             if poll.get("fastboot_seen"):
-                restore = wait_for_stock(runner, cfg, evidence)
+                restore = wait_for_stock(
+                    runner, cfg, evidence,
+                    fastboot_reboot_used=bool(poll.get("fastboot_reboot_requested")),
+                )
             else:
                 restore = {"stock_restored": False, "timeout": True}
 

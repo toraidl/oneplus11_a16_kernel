@@ -24,6 +24,18 @@ unlock/lock the bootloader, or run EDL recovery. It does not prove AVB or
 first-stage success; it captures evidence and judges only harness safety and
 stock restoration.
 
+## 1.1 Run1 harness fix (2026-11-30)
+
+Run 1 exposed a race: the poll still saw the initial fastboot interface
+immediately after `fastboot boot` and requested `fastboot reboot`.  The
+fixed harness requires a continuous fastboot-absent window of at least
+10 s before a reappearance can trigger a recovery reboot; a brief
+handoff reappearance is ignored.  The whole run now shares one
+fastboot-reboot latch across poll and restore, so at most one fastboot
+reboot is requested.  Stock classification requires the full identity
+(release + `uname -v #155` + PEDM00/OP4E5D/kona/build), not just
+`uname -r`.  Self-test is 29/29.
+
 ## 2. Hard safety invariants
 
 1. `STOP_ALL_TESTS` at
@@ -82,7 +94,7 @@ python3 reviewed_run_ufs_e4.py --self-test
 Expected final line:
 
 ```text
-SELF_TEST_OK checks=26
+SELF_TEST_OK checks=29
 ```
 
 The self-test uses temporary files and a fake ADB responder. It does not run

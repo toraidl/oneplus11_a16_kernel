@@ -38,7 +38,7 @@ not modified.
 | Post-run verification | stock kernel, normal (not recovery), `boot_completed=1`, STOP absent |
 | PASS/PARTIAL/FAIL + evidence path | printed summary, `summary.txt`/`summary.json`; evidence path included |
 | RUNBOOK with approval note | `RUNBOOK.md` §6 and §12 |
-| Offline audit | `py_compile`, `--self-test` (26 checks), `--dry-run`; no adb/fastboot invoked |
+| Offline audit | `py_compile`, `--self-test` (28 checks), `--dry-run`; no adb/fastboot invoked |
 | No git | no repository operation performed |
 
 ## 3. Audit results
@@ -55,7 +55,7 @@ COMPILE_OK
 ```text
 $ python3 reviewed_run_ufs_e4.py --self-test
 ...
-SELF_TEST_OK checks=26
+SELF_TEST_OK checks=29
 ```
 
 The full 26-line output is in `AUDIT.txt`. Covered:

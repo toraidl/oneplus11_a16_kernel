@@ -6166,3 +6166,19 @@ qcom-scm.* options and treats EEXIST as loaded; absent
 virt-arm-smmu-v3 softdep is non-strict.  Remaining risk is runtime
 strict-load/probe success and the bootloader-merged cmdline, both
 explicitly deferred to the device run.
+
+
+## E4_RUNNER_GO_AFTER_FIXES_20261130
+
+Final Luna MAX re-review returned GO for the corrected E4 runner.  The
+harness now requires a continuous 10 s fastboot-absent window before a
+reappearance can trigger one recovery reboot; brief handoff
+reappearances are ignored.  Preflight and post-check use the full stock
+identity (release + uname -v #155 + PEDM00/OP4E5D/kona/build), not just
+uname -r.  The poll/direct fastboot reboot latch is passed into the
+restore phase, so the whole run allows at most one fastboot reboot.
+
+py_compile passes, self-test is 29/29 (grace, identity, cross-phase
+latch), and the E4-image dry-run passes without invoking adb/fastboot.
+Run 1 remains INCONCLUSIVE; this GO authorizes the separately approved
+ufs-e4-run2 one-shot only.

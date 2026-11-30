@@ -1,0 +1,20 @@
+$ python3 -m py_compile reviewed_run_ufs_e4.py
+COMPILE_OK
+$ python3 reviewed_run_ufs_e4.py --self-test
+ok 21 fastboot allowlist rejects oem unlock
+ok 22 ADB and battery parsers
+ok 23 offline runner blocks adb
+ok 24 offline mode never invokes device commands
+ok 25 offline fake preflight accepts stock identity
+ok 26 offline fake poll/capture/post-check
+ok 27 fastboot handoff grace: brief reappearance ignored, real one reboots once
+ok 28 stock identity requires release + #155 + model/device/soc/build
+ok 29 cross-phase fastboot reboot latch allows at most one reboot
+SELF_TEST_OK checks=29
+$ python3 reviewed_run_ufs_e4.py --image .../phase2-ufs-e4.img --sha256 92b7126d... --tag ufs-e4-run2 --dry-run
+planned_commands:
+  adb devices -l
+  adb -s 7f95dee9 reboot bootloader
+  fastboot -s 7f95dee9 boot /home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4-20261130/candidate/phase2-ufs-e4.img
+  (bounded polling, fastboot -s 7f95dee9 reboot only if fastboot returns)
+guard: STOP_ALL_TESTS absent; fastboot allowlist={boot,devices,reboot,getvar,version}
