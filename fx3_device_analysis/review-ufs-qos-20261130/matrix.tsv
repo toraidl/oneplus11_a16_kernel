@@ -1,0 +1,19 @@
+ID	类别	观测/日志证据	精确根因（代码定位）	修正选项	是否单变量	风险	优先级	推荐动作
+M01	总线票值	ufs_qcom_get_bus_scale_data: "ERROR: Error: (-22) Bus name missing!"（ufs-probe.txt L15）	ufs-qcom.c:2053 of_property_read_string("qcom,ufs-bus-bw,name") 属性不存在返回 -EINVAL=-22；custom DTB 只有 4.19 的 qcom,msm-bus,name	A-full/A-lite	是（仅加 DT 属性）	低	P1	加 qcom,ufs-bus-bw,name = "ufshc_mem"
+M02	总线票值	"ERROR: Failed: getting bus_scale data"（L16）	ufs-qcom.c:2141-2150 ufs_qcom_bus_register() 拿不到 qbsd 后 return 0 继续 probe，host->qbsd 保持 NULL	A	是	低	P1	同 M01；注意此路径不失败 probe，属"静默降级"
+M03	总线票值	"ERROR: Error: failed (-22) to get ib/ab"（L18/20/26/72/75/77/84/86/88/91，贯穿 suspend/resume/shutdown）	ufs-qcom.c:1881-1882 ufs_qcom_get_ib_ab() 检测 !host->qbsd 直接 return -EINVAL；-22 的最终来源不是 ICC/AHB 读取，而是 qbsd==NULL	A	是	低	P1	使 qbsd 有效后此行消失
+M04	总线票值	"ERROR: ufs_qcom_update_bus_bw_vote: failed -22"（L19/27/76/87）	ufs-qcom.c:1955-1973；注意 qcom,bus-vector-names 在 custom DTB 已存在且含 MIN（index 0 命中），故 vote>=0 走 __set_bus_vote 后才 -22	A	是	低	P1	同 M03
+M05	总线票值	"ERROR: ufs_qcom_set_bus_vote: set bus vote failed -22"（L21/73/78/85/89/92）	ufs-qcom.c:1976-2001 + 4694 init/suspend(resume) 全路径调用；update_bus_bw_vote 的失败码不向上传播，之后仍用旧 vote 再 set 一次，故日志成对出现	A	是	低	P1	同 M03
+M06	QoS	"ERROR: QoS groups undefined"（L22）	ufs-qcom.c:3478-3484 of_get_available_child_count(np)==0；custom DTB 的 ufshc 节点无任何子节点（4.19 用扁平属性 qcom,pm-qos-cpu-groups，5.15 已不读）	A-qos	是（仅加子节点）	低	P2	加 qos0/qos1 子节点（vote=<44>，可选 perf 标志不加）
+M07	死数据	custom DTB 存在 qcom,msm-bus,name/num-cases/num-paths/vectors-KBps(832B)	5.15 ufs-qcom.c/h 全文 grep 无任何 msm-bus/msm_bus 引用；legacy 属性是死数据，不参与也不阻断任何路径	保留或删除	是	无	P3	可保留（与修正无关）；删除需 FDT 结构改动，非必需
+M08	ICC	ufshc 节点无 interconnects/interconnect-names	ufs-qcom.c:2154/2163 of_icc_get("ufs-ddr"/"cpu-ufs")；vendor 5.15 drivers/interconnect/core.c 缺 interconnects 时返回 NULL（非 -EINVAL），icc_set_bw(NULL)=0，即当前票值被静默丢弃	A-full	是	低	P1	加两条 interconnects 路径（见报告 §5）
+M09	ICC	DTB 已含 5 个 qnoc provider 节点（config 0x667/aggre1 0x668/system 0x669/gem 0x66a/mc_virt 0x66b，#interconnect-cells=<1>）	R3 实测 5/5 provider bind；ufshc 所需 4 个端点（45/512/2/546）都在 kona.c 对应 provider 表中	已满足	—	无	—	仅需正确引用 phandle+ID
+M10	加载顺序	FX3UFS chain(core9) 在 init_kexecfull.c:3066-3086，socinfo/icc-rpmh/qnoc-qos/qnoc-kona 在 3087-3094，UFS 先于 qnoc 加载	当前 -22 与加载顺序无关（qbsd==NULL 在 of_icc_get 之前失败）；加 interconnects 后首 probe 返回 -EPROBE_DEFER(-517)，qnoc-kona bind 触发 deferred probe 重试自动成功	保持顺序或调序	调序是第 2 变量	低	P2	默认依赖内核 deferred-probe 自动重试；如日志要绝对干净可后续把 FX3UFS 移到 qnoc-kona 之后（独立实验）
+M11	残留	WARN: Failed to get reset control -2（L14）+ "ufs_qcom_host_reset: reset control not set"（L24）	custom DTB reset-names="core_reset"；5.15 vendor kona.dtsi 用 reset-names="rst"	改名 reset-names	是	低	P3	独立小修，勿混入本单变量实验
+M12	观测	FX3UFS: wait result=TIMEOUT block_count=0（L11）	3 秒观测窗口结束时 SCSI scan 未完成；ADB 建立后已枚举 sda-sdf，属软观测时序问题	加大窗口/事件等待	是	无	P3	不参与 bus vote 判定
+M13	驱动潜在缺陷	ufs-qcom.c:1936-1938/1946-1948 "Error: failed setting (%s) bus vote\n", err, ... 把 int err 按 %s 打印	若 icc_set_bw 真失败（如 ID 错误）会以 int 冒充指针打印，可能产生 garbage/panic	保证 ICC master/slave ID 精确匹配 vendor 表	—	中	P1	采用报告 §5 的 vendor 精确 ID（45/512/2/546）
+M14	噪音	"unable to find vdd-hba-max-microamp"（L13）	可选 max-microamp 属性缺失，驱动按默认值	无	—	无	—	不修
+M15	噪音	"Unable to find qcom,vccq2-parent-supply / qcom,vccq-shutdown-supply"（L90）	可选 parent/shutdown regulator 缺失，假定已启用	无	—	无	—	不修
+M16	预期修正收益	修复后 FX3ICC interconnect_summary 应出现 1d84000.ufshc 的 request 行	A-full 后 HS gear 票值（如 HS_RA_G4_L2: 8388608/409600 KBps）落到 xm_ufs_mem→ebi 与 qhs_ufs_mem_cfg	验证项	—	无	P1	作为修复成功的第二证据（除日志无 -22 外）
+M17	方案否决	选项 B"移除 legacy 属性让驱动跳过"	5.15 ufs-qcom 无任何"检测到 legacy 缺失就跳过投票"的分支：qbsd==NULL 时 init/suspend 照样调用 __set_bus_vote 并 -EINVAL，删除 legacy 属性后 -22 日志不变	B	—	—	否决	B 不是可行修正
+M18	方案降级	选项 A-lite（仅加 qcom,ufs-bus-bw,* 不加 interconnects）	qbsd 有效消除 -22，但 of_icc_get 返回 NULL、icc_set_bw(NULL)=0，票值静默丢弃，仅消除日志、无性能收益	A-lite	是	最低	P2	仅可作为中间验证步；不应作为终态

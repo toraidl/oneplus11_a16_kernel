@@ -5891,3 +5891,26 @@ IOMMU group.  So current UFS is not a Linux IOMMU consumer and must not be
 attributed to a pinned CB.  Order: read-only metadata/super/AVB first, then
 bus/QoS single-variable fix, then UFS+ADB+ACM stress with handoff/readonly
 (and explicitly record UFS has no fwspec/group if it stays absent).
+
+
+## UFS_QOS_A_FULL_PASS_20261130
+
+GLM-5.3 (opencode-go) found the -22 root cause: the 5.15 UFS driver
+reads qcom,ufs-bus-bw,name, but the custom DT only had the 4.19
+qcom,msm-bus,* properties, so host->qbsd stayed NULL and
+ufs_qcom_get_ib_ab() always returned -EINVAL.  The QoS groups error is a
+separate missing qos0/qos1 child-node issue.
+
+Built a single-variable DTB fix on the UFS clockfix image: add
+interconnects (aggre1 MASTER_UFS_MEM 45 -> mc_virt SLAVE_EBI1 512;
+gem MASTER_APPSS_PROC 2 -> config SLAVE_UFS_MEM_CFG 546),
+interconnect-names, and qcom,ufs-bus-bw name/26/2/104-cell table
+converted from the existing 4.19 832-byte 4-cell table.  Only six
+properties added; max phandle stays 0x704.
+
+Image 3a5a8c8ef49b40533a8af1ba99dcf182535972d3d721301f6b4ee76520ba76a6.
+Device: Bus name missing/-22/set bus vote/update_bus_bw_vote all count 0;
+UFS still enumerates sda 126GB/sda1-11 plus sdb-sdf; ADB works; FX3ICC
+shows 1d84000.ufshc request rows (values 0 at initial MIN).  QoS groups
+undefined remains 1, as expected for a separate A-qos variable.  Next:
+A-qos qos0/qos1, E2 magic, then bounded I/O to see nonzero votes.
