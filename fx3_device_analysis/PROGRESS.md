@@ -6291,3 +6291,24 @@ deterministic rebuilds match.  Preimage 2f07fb4e... shows 62 MiB zero
 and only old experiment text at 63 MiB.  No device run; pre-UFS failure
 has no persistent channel, and the userspace logger is not
 panic/watchdog-safe.
+
+
+## E4F_LOG_MATRIX_20261130
+
+SWE-2.1 MAX produced the stock-init failure classification matrix:
+review-e4f-log-matrix-20261130/MATRIX.md + matrix.tsv (11 stages,
+AOSP android-12.1.0_r27 line references).
+
+Key rules: the E4f reserve5 record starts with raw kmsg and FX3E4P/L
+control events; LOGGER_READY, SDF17_SEEN and RESV5_OPEN_OK establish
+the persistent channel.  The module stage expects qcom-scm first with
+the three parameters, 50 strict entries, EEXIST treated as loaded, and
+any real Failed-to-insmod as fatal.  UFS/by-name, super LP/dm-linear,
+metadata check, AVB flags=3, dynamic mounts and switch_root each have
+PASS/PARTIAL/FAIL signatures.  The highest-priority rule is that no
+sdf17/RESV5_OPEN_OK record means "no persistent channel", never "no
+error"; pre-UFS failures leave only a volatile RAM ring and the 120 s
+SDF17_TIMEOUT is not expected on a ~28 s reset.
+
+No device operation.  AOSP source mirror is local-only; the committed
+matrix cites upstream tags and local paths.
