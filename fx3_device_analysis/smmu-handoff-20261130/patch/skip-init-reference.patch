@@ -1,0 +1,50 @@
+--- a/arm-smmu.h
++++ b/arm-smmu.h
+@@ -402,6 +402,7 @@
+ #define ARM_SMMU_OPT_CONTEXT_FAULT_RETRY	(1 << 5)
+ #define ARM_SMMU_OPT_MULTI_MATCH_HANDOFF_SMR	(1 << 6)
+ #define ARM_SMMU_OPT_STATIC_CB		(1 << 7)
++#define ARM_SMMU_OPT_SKIP_INIT		(1 << 1)
+ 	u32				options;
+ 	enum arm_smmu_arch_version	version;
+ 	enum arm_smmu_implementation	model;
+--- a/arm-smmu.c
++++ b/arm-smmu.c
+@@ -99,6 +99,7 @@
+ 	{ ARM_SMMU_OPT_CONTEXT_FAULT_RETRY, "qcom,context-fault-retry" },
+ 	{ ARM_SMMU_OPT_MULTI_MATCH_HANDOFF_SMR, "qcom,multi-match-handoff-smr" },
+ 	{ ARM_SMMU_OPT_STATIC_CB, "qcom,enable-static-cb"},
++	{ ARM_SMMU_OPT_SKIP_INIT, "qcom,skip-init" },
+ 	{ 0, NULL},
+ };
+ 
+@@ -3176,17 +3177,19 @@
+ 			arm_smmu_cb_write(smmu, i, ARM_SMMU_CB_FSR, ARM_SMMU_FSR_FAULT);
+ 		}
+ #else
+-	/*
+-	 * Reset stream mapping groups: Initial values mark all SMRn as
+-	 * invalid and all S2CRn as bypass unless overridden.
+-	 */
+-	for (i = 0; i < smmu->num_mapping_groups; ++i)
+-		arm_smmu_write_sme(smmu, i);
++	if (!(smmu->options & ARM_SMMU_OPT_SKIP_INIT)) {
++		/*
++		 * Reset stream mapping groups: Initial values mark all SMRn as
++		 * invalid and all S2CRn as bypass unless overridden.
++		 */
++		for (i = 0; i < smmu->num_mapping_groups; ++i)
++			arm_smmu_write_sme(smmu, i);
+ 
+-	/* Make sure all context banks are disabled and clear CB_FSR  */
+-	for (i = 0; i < smmu->num_context_banks; ++i) {
+-		arm_smmu_write_context_bank(smmu, i);
+-		arm_smmu_cb_write(smmu, i, ARM_SMMU_CB_FSR, ARM_SMMU_FSR_FAULT);
++		/* Make sure all context banks are disabled and clear CB_FSR  */
++		for (i = 0; i < smmu->num_context_banks; ++i) {
++			arm_smmu_write_context_bank(smmu, i);
++			arm_smmu_cb_write(smmu, i, ARM_SMMU_CB_FSR, ARM_SMMU_FSR_FAULT);
++		}
+ 	}
+ #endif
+ 	dev_info(smmu->dev,

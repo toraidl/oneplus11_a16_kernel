@@ -1,0 +1,118 @@
+{
+  "task": "arm_smmu skip-init hardware handoff scan offline implementation",
+  "date": "2026-11-30",
+  "device_operations_performed": false,
+  "git_commits_created": false,
+  "workspace": "/home/bruce/kernel_build/fx3_device_analysis/smmu-handoff-20261130",
+  "design": {
+    "trigger": "qcom,skip-init present and qcom,handoff-smrs absent",
+    "read_only_probe_time_scan": "SMR/S2CR hardware state imported before arm_smmu_device_reset() and arm_smmu_test_smr_masks()",
+    "pin_rule": "only valid SMRs with S2CR TYPE=TRANS and cbndx < num_context_banks become pinned context handoffs",
+    "valid_nonhandoff_rule": "other valid SMRs remain marked valid so smr_mask probing cannot clobber them, but count remains zero",
+    "write_avoidance": "pinned handoff SMRs are not rewritten by arm_smmu_master_alloc_smes(); later S2CR writes occur only if domain type/cbndx actually changes"
+  },
+  "source_lines": {
+    "if (!smmu->s2crs[idx].pinned)": 2015,
+    "static int arm_smmu_scan_handoff_hw": 3334,
+    "use_cb = s2cr.type": 3370,
+    "bitmap_set(smmu->context_map": 3316,
+    "handoff-scan summary": 3395,
+    "cell = of_get_property": 3409,
+    "return arm_smmu_scan_handoff_hw": 3417,
+    "err = arm_smmu_handoff_cbs": 4175,
+    "arm_smmu_device_reset(smmu);": 4199,
+    "arm_smmu_test_smr_masks(smmu);": 4204
+  },
+  "config": {
+    "MSM_TZ_SMMU": "absent",
+    "ARM_SMMU_SELFTEST": "absent",
+    "ARM_SMMU": "m",
+    "ARM_SMMU_QCOM": "m",
+    "ARM_SMMU_DISABLE_BYPASS_BY_DEFAULT": "y",
+    "QTI_QUIN_GVM": "absent"
+  },
+  "artifacts": {
+    "patch": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-handoff-20261130/patch/arm-smmu-handoff-scan.patch",
+      "sha256": "631e01ca35973d566a592df51d4d795e4c3decb08f837f7178afb49637a81808",
+      "lines": 123
+    },
+    "module": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-handoff-20261130/module/arm_smmu.handoff.ko",
+      "sha256": "6d00a28bbb9b45f3c130c4b9c4180adaa286af4b8344e8a47d8a3e7d0ecab423",
+      "size": 2230992,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "depends": "qcom-scm,qcom_iommu_util,iommu-logger",
+      "import_audit": {
+        "modprobe_rc": 0,
+        "total_imports": 162,
+        "kernel_imports": 147,
+        "peer_imports": 15,
+        "untracked_count": 0,
+        "mismatch_count": 0,
+        "mismatches": [],
+        "untracked": [],
+        "module_layout_crc": "0x0222dd63",
+        "module_layout_expected": "0x0222dd63",
+        "module_layout_match": true
+      }
+    },
+    "s2_reference_module": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/arm_smmu-breadcrumb-20261129/kernel/drivers/iommu/arm/arm-smmu/arm_smmu.ko",
+      "sha256": "926183900bf8cb83bd56f807644aa60a27546a7086eda1be4b1735241cf04b86",
+      "size": 2223232,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "import_audit": {
+        "modprobe_rc": 0,
+        "total_imports": 162,
+        "kernel_imports": 147,
+        "peer_imports": 15,
+        "untracked_count": 0,
+        "mismatch_count": 0,
+        "mismatches": [],
+        "untracked": [],
+        "module_layout_crc": "0x0222dd63",
+        "module_layout_expected": "0x0222dd63",
+        "module_layout_match": true
+      }
+    },
+    "build_log": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-handoff-20261130/logs/build-arm-smmu.log",
+      "sha256": "a95b3c64e98601cadaa09ff4d6c5957d6b01979297f82c5538802f67dc9722ac"
+    },
+    "build_script": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-handoff-20261130/build-arm-smmu.sh",
+      "sha256": "c8d15bce4abb9890e8e36d4dc41f79451c0dd38972c48f44407be8c0ed75eb7d"
+    },
+    "kernel_module_symvers": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-handoff-20261130/build/kernel/Module.symvers",
+      "sha256": "b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f"
+    },
+    "peer_module_symvers": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-handoff-20261130/evidence/peer-Module.symvers",
+      "sha256": "925ddca2c4bde9d8c9b1e902e74e3119194cc33036a1dfe2164204394b1512ae"
+    }
+  },
+  "checks": {
+    "patch_contains_scan_function": true,
+    "patch_contains_skip_pinned_write": true,
+    "scan_gated_by_skip_init": true,
+    "dt_allowlist_preserved": true,
+    "exids_decode_present": true,
+    "cb_bounds_check_present": true,
+    "handoff_strings_embedded": true,
+    "build_log_has_no_error": true,
+    "s2_module_hash_unchanged": true,
+    "new_module_differs_from_s2": true,
+    "module_layout_0222dd63": true,
+    "zero_crc_mismatch": true,
+    "zero_untracked_imports": true,
+    "patch_apply_dry_run": true
+  },
+  "checks_pass": true,
+  "patch_apply_dry_run": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/smmu-handoff-20261130/evidence/patch-dry-run.txt",
+    "sha256": "675dda9986aa928a8594f892ed4c6843fa8bd64c8488a10f774b4f4c74e407c0",
+    "pass": true
+  }
+}

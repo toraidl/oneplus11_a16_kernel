@@ -5465,3 +5465,27 @@ and the stock device negotiates 480M there; the UDC speed marker fires
 before attach.  Next: an instrumented read-only image that dumps
 /sys/kernel/debug/interconnect/interconnect_summary after DWC3/ADB bind,
 and an SS-port retest on Bus 006/008.
+
+
+## SMMU_HANDOFF_SCAN_OFFLINE_20261130
+
+Built an offline arm-smmu handoff-scan module on the S1 skip-init tree.
+The 5.15 source already has two handoff paths, but neither runs on this
+device: CONFIG_MSM_TZ_SMMU is absent, and the qcom,handoff-smrs allowlist
+is absent from the apps-SMMU DT.  qsmmuv500_cfg_probe() also skips the
+generic valid-SMR scan, so software smrs[]/context_map stay empty and
+arm_smmu_test_smr_masks() writes SMR0.
+
+The patch adds a read-only scan of live SMR/S2CR after
+arm_smmu_device_reset() and before arm_smmu_test_smr_masks().  Valid
+translation entries with a legal CB become pinned handoffs; other valid
+entries are marked valid so the mask test cannot clobber them.  Pinned
+entries are not rewritten by arm_smmu_master_alloc_smes(), and later
+S2CR writes happen only if a domain really changes type/cbndx.
+
+Patch 631e01ca..., module 6d00a28b... (2,230,992 B), vermagic
+5.15.197-o-g5f6c469e916c-dirty, module_layout 0x0222dd63, 162 imports
+(147 kernel + 15 peer), 0 mismatch, 0 untracked.  The S2 skip-init module
+92618390... remains the tested baseline and is not replaced.  This module
+is offline-only and NOT device-tested; use it only if multi-consumer/ADB
+DMA shows SMR0 handoff damage.
