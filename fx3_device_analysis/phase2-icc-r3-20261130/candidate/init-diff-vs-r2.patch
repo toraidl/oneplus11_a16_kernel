@@ -1,0 +1,350 @@
+--- r2/init_kexecfull.c
++++ r3/init_kexecfull.c
+@@ -1547,6 +1547,245 @@
+ 	return ts.sec * 1000 + ts.nsec / 1000000;
+ }
+ 
++
++#define ICC_DUMP_CAP 65536
++#define ICC_LINE_CAP 4096
++#define ICC_SUMMARY_PATH "/sys/kernel/debug/interconnect/interconnect_summary"
++static unsigned char icc_dump_buf[ICC_DUMP_CAP];
++static int icc_dump_done;
++
++static int phase2_addnum(char *out, int p, int cap, long v)
++{
++	char nb[24];
++	num2str(v, nb);
++	return addstr(out, p, cap, nb);
++}
++
++static void phase2_copy_cstr(char *dst, int cap, const char *src)
++{
++	int i = 0;
++	if (cap <= 0)
++		return;
++	while (src[i] && i < cap - 1) {
++		dst[i] = src[i];
++		i++;
++	}
++	dst[i] = 0;
++}
++
++static void phase2_lower_cstr(char *s)
++{
++	int i;
++	for (i = 0; s[i]; i++)
++		if (s[i] >= 'A' && s[i] <= 'Z')
++			s[i] = s[i] - 'A' + 'a';
++}
++
++static void icc_dump_error(long rc)
++{
++	char line[128];
++	int p = 0;
++	p = addstr(line, p, sizeof(line), "FX3ICC: dump rc=");
++	p = phase2_addnum(line, p, sizeof(line), rc);
++	p = addstr(line, p, sizeof(line), "\n");
++	klog(line);
++}
++
++static int icc_lower_char(int c)
++{
++	if (c >= 'A' && c <= 'Z')
++		return c - 'A' + 'a';
++	return c;
++}
++
++static int icc_has_token_ci(const unsigned char *s, int n, const char *tok)
++{
++	int i, j;
++	for (i = 0; i < n; i++) {
++		for (j = 0; tok[j] && i + j < n; j++)
++			if (icc_lower_char(s[i + j]) != icc_lower_char(tok[j]))
++				break;
++		if (!tok[j])
++			return 1;
++	}
++	return 0;
++}
++
++static int icc_line_relevant(const unsigned char *s, int n)
++{
++	static const char *const tokens[] = { "usb", "dwc3", "smmu", "mem", "ebi", "ipa" };
++	int i;
++	for (i = 0; i < (int)(sizeof(tokens) / sizeof(tokens[0])); i++)
++		if (icc_has_token_ci(s, n, tokens[i]))
++			return 1;
++	return 0;
++}
++
++static void icc_emit_line(const unsigned char *s, int n, int *lines)
++{
++	char line[1100];
++	int p = 0, i, trunc = 0;
++	p = addstr(line, p, sizeof(line), "FX3ICC: ");
++	for (i = 0; i < n; i++) {
++		unsigned char c = s[i];
++		if (c == '\r')
++			continue;
++		if (p >= (int)sizeof(line) - 6) {
++			trunc = 1;
++			break;
++		}
++		if (c == '\t')
++			c = ' ';
++		if (c >= 32 && c < 127)
++			line[p++] = (char)c;
++		else
++			line[p++] = '?';
++	}
++	if (trunc)
++		p = addstr(line, p, sizeof(line), "...");
++	line[p++] = '\n';
++	line[p] = 0;
++	klog(line);
++	(*lines)++;
++}
++
++static int icc_emit_buffer(long len, int filtered)
++{
++	long start = 0, i;
++	int lines = 0;
++	for (i = 0; i < len; i++) {
++		if (icc_dump_buf[i] == '\n') {
++			int n = (int)(i - start);
++			if (!filtered || icc_line_relevant(icc_dump_buf + start, n))
++				icc_emit_line(icc_dump_buf + start, n, &lines);
++			start = i + 1;
++		}
++	}
++	if (start < len) {
++		int n = (int)(len - start);
++		if (!filtered || icc_line_relevant(icc_dump_buf + start, n))
++			icc_emit_line(icc_dump_buf + start, n, &lines);
++	}
++	return lines;
++}
++
++static long icc_read_summary(long *total, long *stored, int *total_lines)
++{
++	char chunk[2048];
++	long fd, n, i;
++	int last_nl = 1;
++
++	fd = sc4(SYS_openat, AT_FDCWD, (long)ICC_SUMMARY_PATH, O_RDONLY, 0);
++	if (fd < 0)
++		return fd;
++	*total = 0;
++	*stored = 0;
++	*total_lines = 0;
++	for (;;) {
++		n = sc3(SYS_read, fd, (long)chunk, sizeof(chunk));
++		if (n < 0) {
++			sc3(SYS_close, fd, 0, 0);
++			return n;
++		}
++		if (n == 0)
++			break;
++		for (i = 0; i < n; i++) {
++			unsigned char c = (unsigned char)chunk[i];
++			if (c == '\n') {
++				(*total_lines)++;
++				last_nl = 1;
++			} else {
++				last_nl = 0;
++			}
++			if (*stored < ICC_DUMP_CAP)
++				icc_dump_buf[(*stored)++] = c;
++		}
++		*total += n;
++	}
++	sc3(SYS_close, fd, 0, 0);
++	if (*total > 0 && !last_nl)
++		(*total_lines)++;
++	return 0;
++}
++
++static long icc_emit_filtered_stream(int *lines)
++{
++	char chunk[2048];
++	unsigned char linebuf[ICC_LINE_CAP];
++	long fd, n, i;
++	int ll = 0;
++
++	fd = sc4(SYS_openat, AT_FDCWD, (long)ICC_SUMMARY_PATH, O_RDONLY, 0);
++	if (fd < 0)
++		return fd;
++	for (;;) {
++		n = sc3(SYS_read, fd, (long)chunk, sizeof(chunk));
++		if (n < 0) {
++			sc3(SYS_close, fd, 0, 0);
++			return n;
++		}
++		if (n == 0)
++			break;
++		for (i = 0; i < n; i++) {
++			unsigned char c = (unsigned char)chunk[i];
++			if (c == '\n') {
++				if (icc_line_relevant(linebuf, ll))
++					icc_emit_line(linebuf, ll, lines);
++				ll = 0;
++			} else if (ll < ICC_LINE_CAP) {
++				linebuf[ll++] = c;
++			}
++		}
++	}
++	sc3(SYS_close, fd, 0, 0);
++	if (ll && icc_line_relevant(linebuf, ll))
++		icc_emit_line(linebuf, ll, lines);
++	return 0;
++}
++
++static void phase2_icc_dump_summary(void)
++{
++	long total = 0, stored = 0, rc;
++	int total_lines = 0, emitted = 0, filtered;
++	char line[192];
++	int p;
++
++	if (icc_dump_done)
++		return;
++	icc_dump_done = 1;
++	if (!exists(ICC_SUMMARY_PATH))
++		sc5(SYS_mount, (long)"debugfs", (long)"/sys/kernel/debug", (long)"debugfs", 0, 0);
++	rc = icc_read_summary(&total, &stored, &total_lines);
++	if (rc < 0) {
++		icc_dump_error(rc);
++		return;
++	}
++	filtered = total > ICC_DUMP_CAP;
++	p = addstr(line, 0, sizeof(line), "FX3ICC: dump mode=");
++	p = addstr(line, p, sizeof(line), filtered ? "filtered" : "full");
++	p = addstr(line, p, sizeof(line), " bytes=");
++	p = phase2_addnum(line, p, sizeof(line), total);
++	p = addstr(line, p, sizeof(line), " total_lines=");
++	p = phase2_addnum(line, p, sizeof(line), total_lines);
++	p = addstr(line, p, sizeof(line), "\n");
++	klog(line);
++	if (!filtered) {
++		emitted = icc_emit_buffer(stored, 0);
++	} else {
++		rc = icc_emit_filtered_stream(&emitted);
++		if (rc < 0)
++			icc_dump_error(rc);
++	}
++	p = addstr(line, 0, sizeof(line), "FX3ICC: lines=");
++	p = phase2_addnum(line, p, sizeof(line), emitted);
++	p = addstr(line, p, sizeof(line), " total_lines=");
++	p = phase2_addnum(line, p, sizeof(line), total_lines);
++	p = addstr(line, p, sizeof(line), " bytes=");
++	p = phase2_addnum(line, p, sizeof(line), total);
++	p = addstr(line, p, sizeof(line), "\n");
++	klog(line);
++}
++
+ static void adb_serve(int seconds)
+ {
+ 	struct adb_pollfd {
+@@ -1555,6 +1794,7 @@
+ 		short revents;
+ 	} pfd;
+ 	long deadline;
++	long cnxn_ms = -1;
+ 	int guard = seconds * 10 + 600;
+ 
+ 	adb_init(&adb_ctx, &adb_io_dev);
+@@ -1573,7 +1813,13 @@
+ 		if (r > 0 && (pfd.revents & 1))
+ 			adb_drain_events();
+ 		adb_pump_rx();
++		if (adb_ctx.saw_cnxn && cnxn_ms < 0)
++			cnxn_ms = adb_now_ms();
++		if (adb_ctx.saw_cnxn && cnxn_ms >= 0 && adb_now_ms() - cnxn_ms >= 2000)
++			phase2_icc_dump_summary();
+ 		if (adb_ctx.want_exit) {
++			if (adb_ctx.saw_cnxn)
++				phase2_icc_dump_summary();
+ 			klog("FX3ADB: window exit=requested\n");
+ 			break;
+ 		}
+@@ -1712,23 +1958,59 @@
+ 	return 1;
+ }
+ 
+-static void phase2_icc_log_udc_speed(void)
+-{
+-	char sl[224];int sp=0;sl[0]=0;
+-	sp=addstr(sl,sp,sizeof(sl),"FX3P2: udc_speed current=");
+-	sp=addfile(sl,sp,sizeof(sl),"","/sys/class/udc/a600000.dwc3/current_speed",0);
+-	sp=addstr(sl,sp,sizeof(sl)," maximum=");
+-	sp=addfile(sl,sp,sizeof(sl),"","/sys/class/udc/a600000.dwc3/maximum_speed",0);
+-	sp=addstr(sl,sp,sizeof(sl)," state=");
+-	sp=addfile(sl,sp,sizeof(sl),"","/sys/class/udc/a600000.dwc3/state",0);
+-	sp=addstr(sl,sp,sizeof(sl),"\n");klog(sl);
++static void phase2_icc_udc_sample(char *speed, int spcap, char *maximum, int mxcap, char *state, int stcap)
++{
++	int rr;
++	rr = read_text_value("/sys/class/udc/a600000.dwc3/current_speed", speed, spcap);
++	if (rr != 1 || !speed[0])
++		phase2_copy_cstr(speed, spcap, "unknown");
++	rr = read_text_value("/sys/class/udc/a600000.dwc3/maximum_speed", maximum, mxcap);
++	if (rr != 1 || !maximum[0])
++		phase2_copy_cstr(maximum, mxcap, "unknown");
++	rr = read_text_value("/sys/class/udc/a600000.dwc3/state", state, stcap);
++	if (rr != 1 || !state[0])
++		phase2_copy_cstr(state, stcap, "unknown");
++	phase2_lower_cstr(speed);
++	phase2_lower_cstr(maximum);
++	phase2_lower_cstr(state);
++}
++
++static void phase2_icc_log_udc_speed_after(void)
++{
++	char speed[64], maximum[64], state[64];
++	char sl[256];
++	int poll, sp = 0;
++	int detached, attached = 0;
++
++	for (poll = 0; poll < 40; poll++) {
++		phase2_icc_udc_sample(speed, sizeof(speed), maximum, sizeof(maximum), state, sizeof(state));
++		detached = str_eq(state, "not attached") || str_eq(state, "not-attached") || str_eq(state, "unknown");
++		attached = !detached;
++		if (attached && (str_eq(state, "configured") || !str_eq(speed, "unknown")))
++			break;
++		adb_sleep_ms(250);
++	}
++	phase2_icc_udc_sample(speed, sizeof(speed), maximum, sizeof(maximum), state, sizeof(state));
++	detached = str_eq(state, "not attached") || str_eq(state, "not-attached") || str_eq(state, "unknown");
++	attached = !detached;
++	if (!attached)
++		phase2_copy_cstr(speed, sizeof(speed), "unknown");
++	sl[0] = 0;
++	sp = addstr(sl, sp, sizeof(sl), "FX3P2: udc_speed_after current=");
++	sp = addstr(sl, sp, sizeof(sl), speed);
++	sp = addstr(sl, sp, sizeof(sl), " maximum=");
++	sp = addstr(sl, sp, sizeof(sl), maximum);
++	sp = addstr(sl, sp, sizeof(sl), " state=");
++	sp = addstr(sl, sp, sizeof(sl), state);
++	sp = addstr(sl, sp, sizeof(sl), "\n");
++	klog(sl);
+ }
+ 
+ static void phase2_adb_start(void)
+ {
+ 	if (adb_setup_gadget()) {
+ 		klog("FX3ADB: gadget result=BOUND\n");
+-		phase2_icc_log_udc_speed();
++		phase2_icc_log_udc_speed_after();
+ 		adb_serve(ADB_WINDOW_SECONDS);
+ 	} else {
+ 		klog("FX3ADB: gadget result=FAIL fallback=configfs-acm\n");
+@@ -2907,7 +3189,7 @@
+ 		gadget_log_step("udc_present",-2);
+ 		klog("FX3DIAG: GADGET result=FAIL\n");
+ 	}
+-	klog("FX3ISO: phase=msm-dwc3-phase2-adb; ssphy_load=1 arm_smmu_load=early-skip-init dwc3_load=1 gdsc_only=0 phy_init=allowed dt_ssusb_iommus=present iommu_dma=atomic gadget_pullup=real udc=observed gadget=functionfs-adb+icc-r2 window_s=60\n");
++	klog("FX3ISO: phase=msm-dwc3-phase2-adb; ssphy_load=1 arm_smmu_load=early-skip-init dwc3_load=1 gdsc_only=0 phy_init=allowed dt_ssusb_iommus=present iommu_dma=atomic gadget_pullup=real udc=observed gadget=functionfs-adb+icc-r3 window_s=60\n");
+ 
+ 
+ scm_capture_and_handoff:

@@ -5489,3 +5489,35 @@ Patch 631e01ca..., module 6d00a28b... (2,230,992 B), vermagic
 92618390... remains the tested baseline and is not replaced.  This module
 is offline-only and NOT device-tested; use it only if multi-consumer/ADB
 DMA shows SMR0 handoff damage.
+
+
+## PHASE2_ICC_R3_VOTE_PASS_20261130
+
+R3 image 2c75576bd04ee6a01111e95005c320bb05aae6dc3a827b608ba2fc0c0a58967e
+replaces only initramfs /init on R2; kernel, DTB, cmdline and all 41 modules
+are byte-identical.  It adds a one-shot interconnect_summary dump after the
+first ADB CNXN and moves UDC speed sampling after gadget bind.
+
+Device run: FX3ICC dump mode=full bytes=9591 total_lines=139; five qnoc
+providers and 5/5 probe; PDPHY gate PASS; SSPHY BOUND; DWC3 bound; ADB
+write_descs rc=66, cnxn, open, shell, hello, phase2-exit; capture_ok=1 and
+stock restored.  No dump error, No interconnects, SMMU/IOMMU fault, lookup
+error or oops.
+
+ICC core votes are CONFIRMED, with consumer rows:
+- usb-ddr xm_usb3_0/EBi path: a600000.ssusb avg=1,000,000 peak=1,250,000
+  (xm_usb3_0, qns_a1noc_snoc, qnm_aggre1_noc, qns_gemnoc_sf, qnm_snoc_sf,
+  qns_llcc, llcc_mc, ebi all aggregate 1,000,000/1,250,000);
+- usb-ipa: qhs_ipa 0/2400;
+- ddr-usb: qhs_usb3_0 0/40000 (qnm_gemnoc, qns_gem_noc_snoc, qns_cnoc,
+  acm_apps 0/40000);
+- apps-SMMU: qhs_imem_cfg 0/1000, tag=3 active-only request from
+  15000000.apps-smmu.
+
+So icc_set_bw() really populated consumer requests; this is stronger than
+provider registration or the disappearance of "No interconnects".  The
+last-level RPMh/BCM TCS value is still UNKNOWN because only the core
+summary was read.  UDC sampled current=high-speed maximum=super-speed
+state=default on Bus 005 (480M root hub); ADB then configured and moved
+data.  SS remains untested until the cable is on a Bus 006/008 10000M port
+with a USB 3 cable.

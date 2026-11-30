@@ -108,3 +108,12 @@ trace，因此“票值实际下发”仍是 UNKNOWN，不能仅凭绑定成功�
 - **M6 ICC vote UNKNOWN**：缺 debugfs/trace 证据。
 - **M6 SS BLOCKED BY HOST PORT**：HS-only 端口，需换 SS 口后复测。
 - 回退基线不变：S2/M4 `3aacacb2…`、ADB R2 `b182e2fb…`、M5c `48633892…`。
+
+## 7. R3 更新（2026-11-30）
+
+R3 只读仪表镜像 `2c75576b…` 已闭环 ICC 票值：`interconnect_summary` 中
+usb-ddr 为 1,000,000/1,250,000、usb-ipa 0/2400、ddr-usb 0/40000、
+apps-SMMU 0/1000（tag 3），均带 `a600000.ssusb` / `15000000.apps-smmu`
+consumer 行。ICC core 投票 CONFIRMED；RPMh/BCM TCS 最后一级仍 UNKNOWN。
+UDC 在当前 Bus 005 口为 `current=high-speed maximum=super-speed`；SS 仍
+需要 10000M 主机口。详见 `../phase2-icc-r3-20261130/R3-ICC-VOTE-PASS.md`。
