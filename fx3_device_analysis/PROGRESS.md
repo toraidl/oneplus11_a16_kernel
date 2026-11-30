@@ -6466,3 +6466,35 @@ parser/diff self-tests and deterministic rebuild pass.
 Run1 tested the old 27a2... image and never executed stock init; the
 new 2b0a... image has not been booted.  The device still needs a
 physical power-cycle; no device action was performed.
+
+
+## NEXT_PHASE_PLAN_ASTRA_20261201
+
+Codex Astra 6.2 (high) produced an offline follow-up plan in
+fx3_device_analysis/plan-astra-20261201/PLAN.md.  No device action was
+taken; STOP remains.
+
+Key recommendation: run the host wrapper execution gate first, preserve
+the run1 post-recovery scene before anything else, then prefer an
+ADB-visible isolated single-page write test in the E2c environment;
+E4g is conditional (only after the stock-fstab write-boundary issue is
+resolved), and E4f-r2 is last.  Do not boot the fixed 2b0a... image
+until the execution/ABI gate and the pre-boot checklist pass.
+
+Astra also re-checked the evidence base and found: (a) the E4 run2
+28 s return to stock does not prove 5.15 ran stock init, only that it
+returned; (b) E2c's raw FFS log shows sdf1..sdf18 enumerating at
+18.977 s, contradicting an earlier "sdf is one 8 MB LUN" summary, so
+target identity must be bound in the same boot; (c) evidence.json still
+records 21/21, old CPIO/source hashes and the old wrapper size, and
+RUNBOOK line 97 has a parser path missing the date suffix.  These are
+documentation/form issues to fix under H3, not boot evidence.
+
+The plan defines H0-H5 hard gates (host behaviour, timeout/fd handling,
+write behaviour, artifacts/forms, field authorization/rollback, stock
+init write boundary), a recovery observation decision tree (A-E) with
+narrowed byte acceptance, and a conditional ladder U/G/F.  Critical
+blocker: the stock fstab can write metadata (check,formattable), which
+exceeds the current no-metadata write boundary; E4g/E4f-r2 must not run
+the stock first stage without a verified block-layer write guard or an
+explicit user-approved change of that boundary.
