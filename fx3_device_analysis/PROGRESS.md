@@ -6538,3 +6538,31 @@ A normal stock reboot must still mount metadata rw; the recovery
 contract must include those natural writes.  No device action or commit
 was performed by the delegate; the /tmp ikconfig helper file was
 transient and the result was re-read in memory.
+
+
+## E2C_SINGLE_PAGE_PROBE_DESIGN_20261201
+
+Luna Max delivered the offline PLAN rung U package in
+fx3_device_analysis/e2c-probe-design-20261201/ (DESIGN, RUNBOOK, GAPS,
+page generator, same-boot full-image validator, fake-disk tests,
+pre-registered nonce, manifest).  No device action.
+
+Identity: E2c's raw FFS shows sdf as 420 MiB with sdf1..sdf18 at
+18.977 s, while E1's summary says 8 MB with no partitions.  These are
+different runs and do not prove sdf17 is oplusreserve5; the future run
+must bind PARTNAME, parent path/major:minor/DISKSEQ, start sector,
+exact 64 MiB size and boot ID in the same boot, or zero-write abort.
+
+Tooling: make_probe_page.py builds the 4 KiB page at 0x3fff000;
+validate_same_boot.py accepts only that one page changed and equal to
+expected.  The fake-disk suite initially failed its "correct" case
+because a sentinel at PAGE_END==IMAGE_SIZE extended the fixture to
+67,108,865 B; the sentinel was removed (page is the last page) and the
+suite now passes 10/10.  Manifest hashes were refreshed.
+
+Gaps: E2c ADB caps cat at 3,000 B and has no push/sync, and the E2c
+image has no block write path, so U needs a streaming plus guarded
+pwrite extension.  The probe page is E4f ring block 510; combining it
+with the logger requires reserving that block and updating header
+count/writer/parser.  Persistence across a stock return and exclusive
+ownership remain unproven.
