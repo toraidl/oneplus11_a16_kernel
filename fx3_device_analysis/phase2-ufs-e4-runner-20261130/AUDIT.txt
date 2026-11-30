@@ -1,0 +1,62 @@
+$ python3 -m py_compile reviewed_run_ufs_e4.py
+COMPILE_OK
+
+$ python3 reviewed_run_ufs_e4.py --self-test
+ok 01 parse v2 boot header
+ok 02 parse v3 boot header
+ok 03 reject bad boot magic
+ok 04 reject unsupported boot version
+ok 05 reject truncated header
+ok 06 verify_image accepts matching SHA/header
+ok 07 verify_image rejects wrong SHA
+ok 08 verify_image rejects wrong header version
+ok 09 verify_image rejects layout shorter than header
+ok 10 load config and resolve relative image
+ok 11 reject unknown config key
+ok 12 validate config rules
+ok 13 reject unsafe tag
+ok 14 reject leading-dot tag
+ok 15 reject STOP_ALL_TESTS tag collision
+ok 16 STOP presence helper
+ok 17 fastboot allowlist accepts read-only/boot verbs
+ok 18 fastboot allowlist rejects flash boot x.img
+ok 19 fastboot allowlist rejects erase boot
+ok 20 fastboot allowlist rejects -s s format userdata
+ok 21 fastboot allowlist rejects oem unlock
+ok 22 ADB and battery parsers
+ok 23 offline runner blocks adb
+ok 24 offline mode never invokes device commands
+ok 25 offline fake preflight accepts stock identity
+ok 26 offline fake poll/capture/post-check
+SELF_TEST_OK checks=26
+
+$ python3 reviewed_run_ufs_e4.py --image <E2c-stand-in> --sha256 <actual> --tag dryrun-e4-harness --dry-run
+DRY_RUN_OK (no adb/fastboot was invoked)
+image=/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e2c-20261130/candidate/phase2-ufs-e2c.img
+image_sha256=48ea0ccb5564e572c5438b8dbcd11c3ef3d248a416c5e0a3c2e5f3c1d5be156f
+header=magic:ANDROID! version:2 page_size:4096 kernel:41875968B ramdisk:36925629B
+tag=dryrun-e4-harness
+evidence_dir=/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/device-logs/dryrun-e4-harness
+serial=7f95dee9 expected_kernel=4.19.325-perf+
+min_battery=40
+boot_timeout_s=300 restore_timeout_s=180
+planned_commands:
+  adb devices -l
+  adb -s 7f95dee9 reboot bootloader
+  fastboot -s 7f95dee9 boot /home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e2c-20261130/candidate/phase2-ufs-e2c.img
+  (bounded polling, fastboot -s 7f95dee9 reboot only if fastboot returns)
+guard: STOP_ALL_TESTS absent; fastboot allowlist={boot,devices,reboot,getvar,version}
+
+$ python3 reviewed_run_ufs_e4.py --image <E2c-stand-in> --sha256 <actual> --tag dryrun-no-execute
+RESULT: FAIL
+REASON: real execution requires --execute and separate explicit approval; use --dry-run for local checks
+IMAGE: /home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e2c-20261130/candidate/phase2-ufs-e2c.img
+IMAGE_SHA256: 48ea0ccb5564e572c5438b8dbcd11c3ef3d248a416c5e0a3c2e5f3c1d5be156f
+STOP: absent
+
+$ python3 reviewed_run_ufs_e4.py --image <E2c-stand-in> --sha256 000... --tag dryrun-bad --dry-run
+RESULT: FAIL
+REASON: image SHA256 mismatch: actual 48ea0ccb5564e572c5438b8dbcd11c3ef3d248a416c5e0a3c2e5f3c1d5be156f expected 0000000000000000000000000000000000000000000000000000000000000000
+IMAGE: /home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e2c-20261130/candidate/phase2-ufs-e2c.img
+IMAGE_SHA256: 0000000000000000000000000000000000000000000000000000000000000000
+STOP: absent

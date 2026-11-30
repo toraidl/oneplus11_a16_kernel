@@ -6080,3 +6080,24 @@ and ignore_loglevel.  Static audit is 46/46 with deterministic rebuild.
 This is offline byte/structure evidence only.  Independent image audit,
 E3 cross-check and runtime module/mount/switch_root behavior remain
 unproven; no E4 boot has been performed.
+
+
+## E4_RUNNER_HARNESS_20261130
+
+DeepSeek V4.1 Flash built the parameterized E4 harness
+phase2-ufs-e4-runner-20261130/reviewed_run_ufs_e4.py.  It is
+fastboot-boot-only with an allowlist that rejects flash/erase/format/
+wipe/oem/unlock/lock; checks STOP before preflight, before fastboot
+entry and before the single boot; verifies image SHA256 and ANDROID!
+header twice; requires explicit --execute; and bounds every wait.
+Post-run PASS requires stock 4.19.325-perf+ #155 with boot_completed=1
+and no STOP.  Failures/timeouts append STOP and never auto-retry.
+
+Offline: py_compile OK, self-test 26/26, wrong-hash refusal, no-device
+guard and fake-runner scenarios pass.  A dry-run with the actual E4
+image 92b7126d... also passed (kernel 41,875,968 B; ramdisk
+11,157,849 B; header v2/page 4096).  No device command was run.
+
+Execution still requires a fresh tag, pinned image hash, STOP gate and
+the independent image audit.  Guest-side metadata/data writes remain
+possible; the harness does not claim AVB success.
