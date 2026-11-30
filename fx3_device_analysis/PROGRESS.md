@@ -6058,3 +6058,25 @@ write data partitions.  The metadata backup remains evidence only.
 Execution still requires: E4 image hash pinned by an independent audit,
 runner self-test, STOP gate clear, stock preflight (4.19.325-perf+ #155,
 boot_completed=1), and separate reporting of mount success vs AVB.
+
+
+## E4_STOCK_RAMDISK_BUILD_20261130
+
+Devin SWE-2.1 Max built the offline E4 image:
+phase2-ufs-e4-20261130/candidate/phase2-ufs-e4.img,
+SHA256 92b7126d507fcca16eda5a138f0165c729526a410f0fb16afcb1a2665a11237b,
+size 53,620,736 B.
+
+Stock Android 12 first-stage ramdisk entries /init, /fstab.qcom,
+/oplus.fstab and /avb keys are byte-identical; no custom init.  The
+pinned firststage cpio contains 50 non-fx3kmsg modules (fx3kmsg.ko is
+absent), so the earlier 49-module expectation was wrong.  All 50 are
+placed under /lib/modules/5.15/; modules.load starts with qcom-scm.ko
+and ends with the four UFS modules; modules.dep has 50 entries and the
+closure resolves.  Cmdline is 824 B and adds the Android boot state,
+boot_devices/bootdevice, fstab suffix, QCOM SCM diagnostics parameters
+and ignore_loglevel.  Static audit is 46/46 with deterministic rebuild.
+
+This is offline byte/structure evidence only.  Independent image audit,
+E3 cross-check and runtime module/mount/switch_root behavior remain
+unproven; no E4 boot has been performed.

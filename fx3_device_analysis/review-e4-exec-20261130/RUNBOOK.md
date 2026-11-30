@@ -16,7 +16,7 @@ The archived 16 MiB `metadata.img` is **evidence only**. It is not a restoration
 | Item | Known value / interpretation |
 |---|---|
 | Expected stock state | `uname -r` = `4.19.325-perf+`; `uname -v` contains `#155`; `sys.boot_completed=1` before E4 and after rollback |
-| E4 payload | Stock Android 12 first-stage ramdisk + 5.15 kernel + 49 modules; exact image path and SHA-256 are not supplied here and must be pinned from the reviewed E4 artifact before proceeding |
+| E4 payload | Stock Android 12 first-stage ramdisk + 5.15 kernel + 50 modules; exact image path and SHA-256 are not supplied here and must be pinned from the reviewed E4 artifact before proceeding |
 | Stock boot backup | `/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4-backup-20261130/boot.img`; SHA-256 `edc59e6afe62bfc2f98576b59d996b6a57226ae5afb3ca9804ac72911fdecb67` |
 | Metadata evidence | `phase2-ufs-e4-backup-20261130/metadata.img`, 16,777,216 bytes, SHA-256 `2f672a580d2f6718b02bab529dc6d1ec12c0420bb4b473f2318de86279228477`; evidence only, not for writeback |
 | E3 storage facts | `sda7=metadata`, `sda10=super`; primary LP metadata geometry/checksums passed; metadata is clean ext4 in the archived read-only capture |
@@ -81,7 +81,7 @@ printf '%s  %s\n' edc59e6afe62bfc2f98576b59d996b6a57226ae5afb3ca9804ac72911fdecb
 sha256sum -c "$BACKUP_DIR/SHA256SUMS" | tee "$RUN_DIR/backup-sha256-check.txt"
 ```
 
-Abort if any check fails, if the E4 digest is not pinned by its reviewed manifest, or if E4's manifest does not establish exactly 49 intended modules and explicitly exclude `fx3kmsg.ko`. Do not substitute another artifact.
+Abort if any check fails, if the E4 digest is not pinned by its reviewed manifest, or if E4's manifest does not establish exactly 50 intended modules with `fx3kmsg.ko` absent. Do not substitute another artifact.
 
 G5. Confirm the host fastboot binary is available while still in stock Android:
 
@@ -193,7 +193,7 @@ Record each milestone independently; a later milestone does not retroactively pr
 
 | Milestone | PASS evidence | PARTIAL / UNKNOWN | FAIL / immediate STOP |
 |---|---|---|---|
-| Modules | Exactly 49 expected module-load requests from the pinned manifest; no `Failed to insmod`, invalid format, unknown symbol, or required dependency error; `fx3kmsg.ko` absent. Separately record loaded module names/count from `/proc/modules` or `/sys/module` where available | Some load lines inaccessible/truncated; requests logged but module registration not confirmed | Request count differs from 49, expected module missing, any required `insmod` error, oops/reset during loading |
+| Modules | Exactly 50 expected module-load requests from the pinned manifest; no `Failed to insmod`, invalid format, unknown symbol, or required dependency error; `fx3kmsg.ko` absent. Separately record loaded module names/count from `/proc/modules` or `/sys/module` where available | Some load lines inaccessible/truncated; requests logged but module registration not confirmed | Request count differs from 50, expected module missing, any required `insmod` error, oops/reset during loading |
 | UFS | `ufs_qcom` driver binds, SCSI host appears, and expected block devices/uevents are enumerated | Only host or partial LUN enumeration | No host/block devices by first-stage deadline, UFS probe error, panic/oops |
 | by-name and super | Expected block paths exist; super LP metadata is read and 13 dm-linear logical partitions are created | Devices visible but mapping not proven | LP parse/checksum failure, missing super, dm-linear creation error |
 | metadata | `/metadata` mount is explicitly logged and mount table confirms it | Mount failed but init continued, or no readable mount evidence | `e2fsck`, repair, format, wipe, or `formattable` action evidence is an immediate metadata-risk STOP; post-image mismatch or unavailable post-image is STOP/unknown-write |
@@ -201,7 +201,7 @@ Record each milestone independently; a later milestone does not retroactively pr
 | AVB | Report only `SKIPPED`, `TOLERATED/verification-error`, `UNKNOWN`, or `FAILED` based on same-boot cmdline/logs and E3 baseline | Any successful mount without decisive AVB status remains UNKNOWN | Required AVB setup error blocks mount; preserve exact error. Never describe this as cryptographic PASS |
 | SwitchRoot/second stage | `SwitchRoot("/system")` and `init second stage started!` appear in order | Mounts pass but second-stage marker is absent | PID1 fatal/exit, panic, oops, watchdog reset, or bootloop |
 
-Overall `FIRST_STAGE_PASS` requires all 49 module attempts, UFS/partition enumeration, logical mapping, metadata outcome recorded, required system/vendor mounts, and switch-root/second-stage marker. `FIRST_STAGE_PARTIAL` means some milestones passed but evidence or second-stage completion is missing without a confirmed fatal. `FIRST_STAGE_FAIL` means any fatal error, panic/oops/reset, required mount failure, or explicit abort. Separately record Android `boot_completed` as yes/no; it is not required to claim first-stage success.
+Overall `FIRST_STAGE_PASS` requires all 50 module attempts, UFS/partition enumeration, logical mapping, metadata outcome recorded, required system/vendor mounts, and switch-root/second-stage marker. `FIRST_STAGE_PARTIAL` means some milestones passed but evidence or second-stage completion is missing without a confirmed fatal. `FIRST_STAGE_FAIL` means any fatal error, panic/oops/reset, required mount failure, or explicit abort. Separately record Android `boot_completed` as yes/no; it is not required to claim first-stage success.
 
 Treat a module request/load result, module registration, and driver probe/bind as separate evidence: a zero return or a `Loading module` line alone does not prove the expected device bound.
 
