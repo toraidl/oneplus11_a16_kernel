@@ -5914,3 +5914,21 @@ UFS still enumerates sda 126GB/sda1-11 plus sdb-sdf; ADB works; FX3ICC
 shows 1d84000.ufshc request rows (values 0 at initial MIN).  QoS groups
 undefined remains 1, as expected for a separate A-qos variable.  Next:
 A-qos qos0/qos1, E2 magic, then bounded I/O to see nonzero votes.
+
+
+## UFS_SMMU_HANDOFF_COEXIST_PASS_20261130
+
+Built and ran phase2-ufs-smmu.img 01641c21... on the UFS clockfix base
+(only arm_smmu.ko replaced with handoff 6d00a28b; 41+9=50 modules,
+ABI 0 mismatch/untracked, 71/71 audit).  Device: UFS still enumerates
+sda 126GB/sda1-11 plus sdb-sdf; handoff-scan summary valid=5/cb_handoff=5/
+unpinned=0/bad_trans_cb=0; DWC3 BOUND, UDC PRESENT, ADB echo/exit and stock
+return pass; no SMMU context/global fault or oops.
+
+This proves UFS storage enumeration and the SMMU handoff/DWC3/ADB path
+coexist in one boot.  It does NOT prove UFS is an IOMMU consumer: UFS has
+no iommus and no UFS IOMMU group was observed.  The image uses the clockfix
+DTB without UFS QoS, so the known bus vote -22 logs are still expected;
+they are not a regression from the SMMU handoff.  Exact DWC3 idx4/CB4 is
+still inferred because this handoff module lacks readonly hooks (the
+combined handoff+readonly pass already proved it separately).
