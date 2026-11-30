@@ -93,6 +93,16 @@ def main():
         "no_pid1_stdio_calls": not re.search(r"\b(?:printf|puts|fprintf)\s*\(", csrc),
     }
     checks.append(check("wrapper_syscall_contract", all(calls.values()), calls))
+    pipe_fix = all(x in csrc for x in [
+        "int syncpipe[2]", "_Static_assert(sizeof(int) == 4",
+        "ensure_std_fds", "SYS_dup3", "LOGGER_SYNC_TIMEOUT", "SYS_reboot",
+    ]) and "long syncpipe[2]" not in csrc
+    checks.append(check("pid1_pipe_ack_fd_and_exec_safety", pipe_fix,
+                        {"int_pipe_array": "int syncpipe[2]" in csrc,
+                         "static_assert": "_Static_assert(sizeof(int) == 4" in csrc,
+                         "std_fds_null": "ensure_std_fds" in csrc,
+                         "bounded_ack": "LOGGER_SYNC_TIMEOUT" in csrc,
+                         "exec_failure_reboot": "SYS_reboot" in csrc}))
     node_open_idx = csrc.find('fd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/sdf17"')
     node_precheck_idx = csrc.find("if (!ensure_sdf17_node(maj, min))")
     safe_node = all(x in csrc for x in [

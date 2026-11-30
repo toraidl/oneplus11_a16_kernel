@@ -27,7 +27,7 @@ python3 tools/audit_e4f.py
 sha256sum -c SHA256SUMS
 ```
 
-审计会比对 stock CPIO 中所有原始条目、fstab、AVB 与 50 个模块；解析 boot v2 header 和嵌入组件；检查 sdf17 节点验证、`/proc/partitions` EOF 读取、logger idle backoff、loss accounting、parent ack markers 与 postimage runbook；执行 parser/diff 合成自测；并连续重建两次以验证确定性。`candidate/evidence/static-checks.json` 保存逐项结果，当前 21/21 通过。
+审计会比对 stock CPIO 中所有原始条目、fstab、AVB 与 50 个模块；解析 boot v2 header 和嵌入组件；检查 sdf17 节点验证、`/proc/partitions` EOF 读取、logger idle backoff、loss accounting、parent ack markers 与 postimage runbook；执行 parser/diff 合成自测；并连续重建两次以验证确定性。`candidate/evidence/static-checks.json` 保存逐项结果，当前 22/22 通过。
 
 `tools/parse_reserve5_log.py IMAGE_OR_TAIL -o OUTPUT_DIR` 解析 64 MiB reserve5 镜像或抽出的 2 MiB 尾区。`tools/check_reserve5_diff.py PREIMAGE POSTIMAGE` 检查只有 `[62 MiB,64 MiB)` 有差异。两个工具均为只读输入。
 

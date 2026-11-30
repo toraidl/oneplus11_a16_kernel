@@ -6446,3 +6446,23 @@ Consequences: run1 never tested the E4f logger/UFS idea; reserve5
 should contain no E4f data; physical power-cycle is the recovery.  The
 wrapper must be fixed to int[2], bounded/nonblocking ack, fd 0-2
 initialized, and exec-failure reset instead of an infinite loop.
+
+
+## E4F_PID1_PIPE_FIX_REBUILD_20261130
+
+Fixed the E4f wrapper PID1 deadlock identified by Opus 5.5 and rebuilt
+offline.  New image SHA256
+2b0a0255061df1613b1ae667cd56b3c2375c17e0e749f48985b6f24561b9cba6,
+size 53,633,024 B; wrapper/logger ELF
+a65d825b542df42f05c5b05f4036cef44227709829e2291675ded18e4d63de9f;
+/init.stock still 8773fd85....
+
+Changes: int syncpipe[2] plus static assert; fd 0-2 bound to
+/dev/null; nonblocking ack with 1 s timeout; LOGGER_SYNC_TIMEOUT;
+EXEC_FAIL followed by explicit reboot/exit; logger fd cannot land on
+0-2.  audit_e4f.py adds pid1_pipe_ack_fd_and_exec_safety; 22/22 checks,
+parser/diff self-tests and deterministic rebuild pass.
+
+Run1 tested the old 27a2... image and never executed stock init; the
+new 2b0a... image has not been booted.  The device still needs a
+physical power-cycle; no device action was performed.

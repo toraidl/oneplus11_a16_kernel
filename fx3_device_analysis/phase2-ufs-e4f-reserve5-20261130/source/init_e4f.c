@@ -4,6 +4,8 @@ typedef unsigned char u8;
 typedef int s32;
 typedef long s64;
 
+_Static_assert(sizeof(int) == 4, "pipe2 writes two 32-bit ints");
+
 #define AT_FDCWD (-100)
 #define O_RDONLY 0
 #define O_WRONLY 1
@@ -35,6 +37,13 @@ typedef long s64;
 #define SYS_fstat 80
 #define SYS_clone 220
 #define SYS_execve 221
+#define SYS_dup3 24
+#define SYS_fcntl 25
+#define SYS_reboot 142
+#define F_SETFL 4
+#define LINUX_REBOOT_MAGIC1 0xfee1dead
+#define LINUX_REBOOT_MAGIC2 672274793
+#define LINUX_REBOOT_CMD_RESTART 0x1234567
 
 #define EINTR 4
 #define EAGAIN 11
@@ -1048,6 +1057,21 @@ static void child_entry(int syncfd)
 		nsleep_ms(1000);
 }
 
+static void ensure_std_fds(void)
+{
+	long nfd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/null", O_RDWR, 0);
+	int i;
+	if (nfd < 0)
+		return;
+	for (i = 0; i < 3; i++) {
+		if (nfd == i)
+			continue;
+		(void)sc3(SYS_dup3, nfd, i, 0);
+	}
+	if (nfd > 2)
+		(void)sc3(SYS_close, nfd, 0, 0);
+}
+
 static long mknod_one(const char *path, long mode, unsigned int maj, unsigned int min)
 {
 	long r = sc4(SYS_mknodat, AT_FDCWD, (long)path, mode, (long)encode_dev(maj, min));
@@ -1101,7 +1125,7 @@ void _start(void)
 	long err_console_node;
 	long err_null_node;
 	long wfd;
-	long syncpipe[2];
+	int syncpipe[2] = {-1, -1};
 	long pr = -1;
 	long pid;
 	long exr;
@@ -1113,6 +1137,7 @@ void _start(void)
 	err_kmsg_node = mknod_one("/dev/kmsg", S_IFCHR | 0600, 1, 11);
 	err_console_node = mknod_one("/dev/console", S_IFCHR | 0600, 5, 1);
 	err_null_node = mknod_one("/dev/null", S_IFCHR | 0666, 1, 3);
+	ensure_std_fds();
 
 	wfd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/kmsg", O_WRONLY | O_NONBLOCK, 0);
 	kmsg_write_fd = wfd;
@@ -1124,19 +1149,30 @@ void _start(void)
 	pid = sc5(SYS_clone, SIGCHLD, 0, 0, 0, 0);
 	if (pid == 0) {
 		if (syncpipe[0] >= 0)
-			parent_close(wfd, syncpipe[0], "LOGGER_PIPE_CLOSE");
-		child_entry(syncpipe[1]);
+			parent_close(wfd, (long)syncpipe[0], "LOGGER_PIPE_CLOSE");
+		child_entry((long)syncpipe[1]);
 	}
 
 	if (syncpipe[1] >= 0)
-		parent_close(wfd, syncpipe[1], "LOGGER_PIPE_CLOSE");
+		parent_close(wfd, (long)syncpipe[1], "LOGGER_PIPE_CLOSE");
 	if (pid > 0 && syncpipe[0] >= 0) {
 		char c = 0;
-		do {
+		u64 ack_start = now_ms();
+		(void)sc3(SYS_fcntl, syncpipe[0], F_SETFL, O_NONBLOCK);
+		for (;;) {
 			rr = sc3(SYS_read, syncpipe[0], (long)&c, 1);
-		} while (rr == -EINTR);
+			if (rr == -EINTR)
+				continue;
+			if (rr >= 0)
+				break;
+			if (rr == -EAGAIN && now_ms() - ack_start < 1000) {
+				nsleep_ms(10);
+				continue;
+			}
+			break;
+		}
 		if (rr < 0)
-			parent_emit(wfd, "LOGGER_SYNC", rr, 0, 0);
+			parent_emit(wfd, rr == -EAGAIN ? "LOGGER_SYNC_TIMEOUT" : "LOGGER_SYNC", rr, 0, 0);
 		else if (rr == 0)
 			parent_emit(wfd, "LOGGER_SYNC_EOF", 0, 0, 0);
 		else if (c != 'R')
@@ -1145,7 +1181,7 @@ void _start(void)
 			logger_ack = 1;
 	}
 	if (syncpipe[0] >= 0)
-		parent_close(wfd, syncpipe[0], "LOGGER_PIPE_CLOSE");
+		parent_close(wfd, (long)syncpipe[0], "LOGGER_PIPE_CLOSE");
 	if (err_kmsg_node)
 		parent_emit(wfd, "MKNOD_KMSG", err_kmsg_node, 0, 0);
 	if (err_console_node)
@@ -1174,8 +1210,12 @@ void _start(void)
 	{
 		long efd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/kmsg", O_WRONLY | O_NONBLOCK, 0);
 		parent_emit(efd, "EXEC_FAIL", exr, 0, 0);
-		for (;;) {
+		if (efd >= 0)
+			(void)sc3(SYS_close, efd, 0, 0);
+		(void)sc4(SYS_reboot, LINUX_REBOOT_MAGIC1, LINUX_REBOOT_MAGIC2,
+			  LINUX_REBOOT_CMD_RESTART, 0);
+		(void)sc3(SYS_exit, 1, 0, 0);
+		for (;;)
 			nsleep_ms(1000);
-		}
 	}
 }
