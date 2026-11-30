@@ -1,0 +1,21 @@
+ID	主题	结论	等级	评审要点	证据（路径:行）	哈希/限制
+M01	内部模块依赖闭合	闭合（按前置模块已加载）	CONFIRMED	minidump<-smem; crypto-tz<-SCM; common<-tz; ufshcd-crypto<-common; PHY base<-minidump; QMP variant<-PHY base; ufs_qcom 最后	out/modules.dep.ufs-firststage:3-10; evidence/module-abi-audit.json:46-104	modules.dep SHA256 c175dcf3c4c7eba9b46d2ad7a6c219a2018df8b811fb476ba6e7abd94d5ec2db
+M02	候选加载顺序	满足 ELF 依赖；只验证静态次序	CONFIRMED	modules.load 假定 smem/SCM/IPC logging/GDSC/clk-qcom 已预载	out/modules.load.ufs-firststage:1-11; REPORT.md:25-36	modules.load SHA256 f86ec4d29d40a095a3a87e17d6a22fda5eaac56e6da2afb33b431306e0a8e3ff
+M03	boot_mode 排除 UFS 链	安全作为 UFS 最小链裁剪	CONFIRMED	ufs_qcom.depends 不含 boot_mode；不代表其它 stock init/产品模块永不使用它	REPORT.md:19,25-35; evidence/module-abi-audit.json:6-14	全产品用途 UNKNOWN
+M04	minidump 115/116 import	未见 UFS 装载阻塞	CONFIRMED	ABI 审计 0 mismatch/0 untracked；donor 多 jiffies 引用，新模块无该 import；影响其他 dump 行为未定	evidence/module-abi-audit.json:46-54; report.md:19	minidump SHA256 858ce5212e07b601ebc16916dd77f042b4acaf7516cee934bf355deacabf98b2
+M05	crypto-qti 顺序	SCM -> TZ -> common -> ufshcd crypto -> UFS host	CONFIRMED	不可倒置；device_info、PHY、minidump 也需早于 UFS host	out/modules.dep.ufs-firststage:3-10; evidence/module-abi-audit.json:16-34,86-104	静态依赖不等于运行时 ICE/SCM 成功
+M06	PHY compatible	目标节点匹配 generic QMP-v4，不匹配 Kona-only	CONFIRMED	DT compatible qcom,ufs-phy-qmp-v4；Kona driver 要求 qcom,ufs-phy-qmp-v4-kona	effective DTS:6101-6115; phy-qcom-ufs-qmp-v4.c:316-320; phy-qcom-ufs-qmp-v4-kona.c:303-307	DT有效文件 SHA256 32eeb2ce81ea687bb6503126e257d2b7357cd854851c068af5d7e27a6a4ffef9
+M07	live host/PHY status	节点 status=ok	CONFIRMED	仅 DT enable；不代表模块 bind/link/block	live log:5-8; G1-LIVE-DT-CORRECTION.md:15-23	live evidence SHA256 a7d872c6cf9155225478f3031fa779f04c466869f5205703b608ba9b6181d7b4
+M08	供应者后的 init 插入窗口	SCM gate 成功后、qnoc 前可用	CONFIRMED	R3 中基础 SPMI/RPMh/GDSC/clk/SCM/IPC/smem/GCC 均在此窗口之前	init_kexecfull.c:2919-2963,2990-2996	须位于 SCM 成功分支，失败跳 handoff
+M09	qnoc 是否必须先于 UFS	当前 DT/source 未证明必须	CONFIRMED	UFS 驱动只在 qcom,ufs-bus-bw 数据存在时 of_icc_get；有效 DT 仅见 legacy msm-bus 属性	ufs-qcom.c:2032-2181; effective DTS:6118-6158	不同 live DT/property 组合须重审；频宽投票未知
+M10	Provider 未就绪的 deferred probe	可能且源码明确支持	CONFIRMED	devm_phy_get 和 PHY revision 路径返回 EPROBE_DEFER	ufs-qcom.c:4568-4620	还需看实机 devices_deferred
+M11	3-5秒等待	可作软超时，不足以证明枚举完成	HYPOTHESIS	计时无实机 UFS 冷启动数据；模块调用自身可能同步耗时；扫描可能晚于超时	REPORT.md:42; init_kexecfull.c:3117-3123,3185-3192	超时记录后继续，不无限阻塞
+M12	Regulator/GDSC/RPMh	首要风险	HYPOTHESIS	DT 列 vdd-hba、vcc/vccq/vccq2、vdda-phy/pll；加载 provider 不证明 regulator ready	effective DTS:3843-3849,6101-6158; R3 init:2920-2936	检查 provider symlink/enable errno
+M13	Clock/reset/PHY PLL	首要风险	HYPOTHESIS	PHY init 获取 clock/regulator/reset 并启 SerDes/检查 PCS	effective DTS:6101-6129; phy-qcom-ufs-qmp-v4.c:120-145	需 runtime log/link 状态
+M14	ICE/crypto/SCM	中等风险	HYPOTHESIS	模块闭合不等于 SCM key op/ICE runtime 正常	evidence/module-abi-audit.json:16-34,86-104	查 ICE/SCM errno
+M15	TCSR	非首要项，仍未知	UNKNOWN	UFS host/PHY node 未见 TCSR 属性/依赖	effective DTS:6101-6158	需 live DT 发现直接引用才升级
+M16	SCSI/block node	尚未证明	HYPOTHESIS	UFS binding、SCSI scan、block node、ueventd/fs_mgr 是不同阶段	init-fstab/report.md:31-72; SUMMARY.md:63-68,vendor_boot 未冻结	观察 sysfs host/block，再判 /dev node
+M17	完整 first-stage 可用性	未就绪	UNKNOWN	vendor_boot/ueventd/vbmeta、metadata/super/AVB 挂载仍未冻结或验证	SUMMARY.md:63-68,129-133; init-fstab/report.md:199-204	需独立完整 candidate 与 boot evidence
+M18	phase2 UFS candidate	不存在	CONFIRMED	没有 init diff/report 可供评审	phase2-ufs-firststage-20261130/	本轮未生成
+M19	上机通过条件	分层验证	module + driver bind + SCSI/block + metadata/super mount	建议	sysfs bind、link/SCSI、block/partition major:minor、fstab/AVB mount 各自记录	init-fstab/report.md:31-54	仅 loadrep rc=0 不算通过
+M20	回退	恢复原 R3/DTB+stock DTBO	建议	独立候选回退，不改 DTBO，不强制 probe	phase2-icc-r3-20261130/report.md:13-18; G1-LIVE-DT-CORRECTION.md:34-48	R3 SHA256 2c75576bd04ee6a01111e95005c320bb05aae6dc3a827b608ba2fc0c0a58967e
