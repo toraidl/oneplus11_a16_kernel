@@ -6043,3 +6043,18 @@ No device operation was performed.  E4 execution needs a separate
 policy decision: keep absolute no-write (defer E4), authorize incidental
 stock-init writes, or build a deliberately non-stock read-only-metadata
 variant.  Do not clear or rename STOP markers.
+
+
+## E4_ONE_SHOT_AUTHORIZED_20261130
+
+User authorized one conditional E4 one-shot boot under the Luna
+runbook.  Allowed: a single `fastboot boot` of the reviewed E4 image,
+bounded observation, read-only metadata pre/post capture, and a
+stock-boot RAM rollback.  Still forbidden: flash, erase, format, dd to
+a device, or any deliberate partition write.  Accepted side effects:
+stock fs_mgr may run e2fsck/mount /metadata, and Android startup may
+write data partitions.  The metadata backup remains evidence only.
+
+Execution still requires: E4 image hash pinned by an independent audit,
+runner self-test, STOP gate clear, stock preflight (4.19.325-perf+ #155,
+boot_completed=1), and separate reporting of mount success vs AVB.
