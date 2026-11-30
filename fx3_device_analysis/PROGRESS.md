@@ -6225,3 +6225,23 @@ init panic should leave a dump that the existing reader-only 4 MiB
 Static build checks 12/12; no device operation.  The E4d boot and the
 reader-only harvest still need separate execution approval and an
 independent review.
+
+
+## E4D_PANIC_HARVEST_NO_GO_20261130
+
+Luna MAX reviewed E4d and returned NO-GO.  The static image, stock bytes
+and fx3kmsg ABI all pass, but the fx3kmsg target is wrong: ramoops
+dmesg records occupy 0x000000-0x180000, console 0x180000-0x1C0000,
+ftrace 0x1C0000-0x200000, and pmsg 0x200000-0x400000.  0xB00C0000 is
+inside dmesg, not pmsg.  The correct pmsg base is 0xB0200000.
+
+More importantly, ramoops initializes the pmsg zone with PRZ_FLAG_ZAP_OLD;
+the automatic stock 4.19 boot after an E4 reset can zap the pmsg zone
+before the reader-only image runs.  The xamoops patch only protects the
+reader boot itself, not the preceding stock boot.  The pmsg-survival
+assumption in PROGRESS 4362-4363 is therefore unproven and cannot be
+used as the E4d harvest path.
+
+Remaining deterministic options require a non-ramoops persistent region
+(e.g. a stock-reserved region such as removed_region) or intercepting
+fastboot before the stock boot.  No extra boot was performed.
