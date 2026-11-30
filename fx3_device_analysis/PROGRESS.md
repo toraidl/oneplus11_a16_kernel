@@ -5621,3 +5621,29 @@ SS result is UNKNOWN; stock also stayed 480M and one cable orientation did
 not enumerate at all.  Stop SS/adb-SS work until a known USB3 5Gbps cable
 (or a known USB3 device control) is available.  Continue R4' trace, SMMU
 read-only logging and build gates.
+
+
+## PHASE2_ICC_R4P_RPMH_PASS_20261130
+
+R4' image 41b177932f1f82ed43eade604bb841d21cc0884c0a6dfc72a7fcc44c10b7ceea
+moves fx3_trace_start() from write_UDC to between icc-rpmh and qnoc-kona,
+and dumps cmd-db.  Kernel/DTB/cmdline/41 modules are unchanged from R4.
+
+Device: FX3TRACE lines=127 bytes=20563; FX3CMDB lines=145 bytes=6904.
+Counts: icc_set_bw=33, bcm_voter_commit=15, rpmh_send_msg=49,
+rpmh_tx_done=34.  ADB, ICC summary, capture_ok=1 and stock return all pass.
+
+DWC3 icc_set_bw: xm_usb3_0-ebi 1,000,000/1,250,000; xm_usb3_0-qhs_ipa
+0/2400; acm_apps-qhs_usb3_0 0/40000.  apps-SMMU qnm_gemnoc-qhs_imem_cfg
+0/1000.  R3 core summary is now confirmed by per-node tracepoints.
+
+BCM/RPMh mapping from cmd-db: MC0 0x50000, SH0 0x50004, SN0 0x50028,
+SN1 0x5002c, CN0 0x50074, QUP0 0x50078 all carry 0x6fa03e80 (keepalive
+16000 + commit).  Non-keepalive: SN7 0x50044 = 0x21d78936, SH4 0x50014 =
+0x60000014, SN11 0x500a4 = 0x60000001/0x60000004/0x6000004b, SLEEP
+0x40000000.  Each send has tx_done; no AMC RPMH errors.
+
+So ICC is CONFIRMED through consumer -> qnoc -> BCM voter -> RPMh send/ack.
+The keepalive masking hypothesis is confirmed; exact BCM data-to-bandwidth
+decode remains HYPOTHESIS.  R4's empty trace is explained and superseded.
+SS remains parked (physical cable), independent of this result.

@@ -1,0 +1,217 @@
+--- r4/init_kexecfull.c
++++ r4p/init_kexecfull.c
+@@ -1883,7 +1883,7 @@
+ 
+ static void fx3_trace_start(void)
+ {
+-	long buf_rc, clear_rc, on_rc;
++	long buf_rc, off_rc, clear_rc, on_rc;
+ 	long ev_icc, ev_icc_end, ev_bcm, ev_rpmh_send, ev_rpmh_done;
+ 	long rc = 0;
+ 	char line[420];
+@@ -1898,18 +1898,19 @@
+ 	fx3_trace_available = 1;
+ 
+ 	buf_rc = fx3_trace_write_leaf("buffer_size_kb", "8192");
++	off_rc = fx3_trace_write_leaf("tracing_on", "0");
+ 	clear_rc = fx3_trace_clear();
+-	on_rc = fx3_trace_write_leaf("tracing_on", "1");
+ 	ev_icc = fx3_trace_write_leaf("events/interconnect/icc_set_bw/enable", "1");
+ 	ev_icc_end = fx3_trace_write_leaf("events/interconnect/icc_set_bw_end/enable", "1");
+ 	ev_bcm = fx3_trace_write_leaf("events/interconnect_qcom/bcm_voter_commit/enable", "1");
+ 	ev_rpmh_send = fx3_trace_write_leaf("events/rpmh/rpmh_send_msg/enable", "1");
+ 	ev_rpmh_done = fx3_trace_write_leaf("events/rpmh/rpmh_tx_done/enable", "1");
+-
+-	if (clear_rc < 0)
++	on_rc = fx3_trace_write_leaf("tracing_on", "1");
++
++	if (off_rc < 0)
++		rc = off_rc;
++	else if (clear_rc < 0)
+ 		rc = clear_rc;
+-	else if (on_rc < 0)
+-		rc = on_rc;
+ 	else if (ev_icc < 0)
+ 		rc = ev_icc;
+ 	else if (ev_icc_end < 0)
+@@ -1920,6 +1921,8 @@
+ 		rc = ev_rpmh_send;
+ 	else if (ev_rpmh_done < 0)
+ 		rc = ev_rpmh_done;
++	else if (on_rc < 0)
++		rc = on_rc;
+ 
+ 	p = addstr(line, p, sizeof(line), "FX3TRACE: start rc=");
+ 	p = phase2_addnum(line, p, sizeof(line), rc);
+@@ -1927,6 +1930,8 @@
+ 	p = addstr(line, p, sizeof(line), fx3_trace_root);
+ 	p = addstr(line, p, sizeof(line), " buffer_rc=");
+ 	p = phase2_addnum(line, p, sizeof(line), buf_rc);
++	p = addstr(line, p, sizeof(line), " off_rc=");
++	p = phase2_addnum(line, p, sizeof(line), off_rc);
+ 	p = addstr(line, p, sizeof(line), " clear_rc=");
+ 	p = phase2_addnum(line, p, sizeof(line), clear_rc);
+ 	p = addstr(line, p, sizeof(line), " on_rc=");
+@@ -2110,10 +2115,137 @@
+ 	fx3_trace_final(lines, out_bytes, total_bytes);
+ }
+ 
++
++#define FX3_CMDB_DUMP_CAP 32768
++#define FX3_CMDB_TRAILER_RESERVE 192
++#define FX3_CMDB_LINE_BUDGET (FX3_CMDB_DUMP_CAP - FX3_CMDB_TRAILER_RESERVE)
++#define FX3_CMDB_LINE_KEEP 960
++#define FX3_CMDB_PATH "/sys/kernel/debug/cmd-db"
++static int fx3_cmddb_dump_done;
++
++static int fx3_cmddb_emit_line(const unsigned char *s, int n, int line_long, long *out_bytes)
++{
++	char line[1024];
++	int p = 0, i, trunc = 0;
++
++	p = addstr(line, p, sizeof(line), "FX3CMDB: ");
++	for (i = 0; i < n; i++) {
++		unsigned char c = s[i];
++		if (c == '\r')
++			continue;
++		if (p >= (int)sizeof(line) - 6) {
++			trunc = 1;
++			break;
++		}
++		if (c == '\t')
++			c = ' ';
++		if (c >= 32 && c < 127)
++			line[p++] = (char)c;
++		else
++			line[p++] = '?';
++	}
++	if (line_long || trunc)
++		p = addstr(line, p, sizeof(line), "...");
++	line[p++] = '\n';
++	line[p] = 0;
++	if (*out_bytes + p > FX3_CMDB_LINE_BUDGET)
++		return 0;
++	klog(line);
++	*out_bytes += p;
++	return 1;
++}
++
++static void fx3_cmddb_counted_log(const char *m, long *out_bytes)
++{
++	int len = 0;
++	while (m[len])
++		len++;
++	klog(m);
++	*out_bytes += len;
++}
++
++static void fx3_cmddb_final(long lines, long bytes, long total_bytes)
++{
++	char line[192];
++	int p = 0;
++
++	p = addstr(line, p, sizeof(line), "FX3CMDB: lines=");
++	p = phase2_addnum(line, p, sizeof(line), lines);
++	p = addstr(line, p, sizeof(line), " bytes=");
++	p = phase2_addnum(line, p, sizeof(line), bytes);
++	p = addstr(line, p, sizeof(line), " total_bytes=");
++	p = phase2_addnum(line, p, sizeof(line), total_bytes);
++	p = addstr(line, p, sizeof(line), "\n");
++	klog(line);
++}
++
++static void fx3_cmddb_dump(void)
++{
++	char chunk[2048];
++	unsigned char linebuf[FX3_CMDB_LINE_KEEP];
++	long fd, n, i;
++	long total_bytes = 0, out_bytes = 0;
++	int ll = 0, line_long = 0;
++	int lines = 0, truncated = 0, stop = 0;
++
++	if (fx3_cmddb_dump_done)
++		return;
++	fx3_cmddb_dump_done = 1;
++
++	fd = sc4(SYS_openat, AT_FDCWD, (long)FX3_CMDB_PATH, O_RDONLY, 0);
++	if (fd < 0) {
++		klog("FX3CMDB: unavailable\n");
++		fx3_cmddb_final(0, 0, 0);
++		return;
++	}
++
++	for (;;) {
++		n = sc3(SYS_read, fd, (long)chunk, sizeof(chunk));
++		if (n < 0)
++			break;
++		if (n == 0)
++			break;
++		total_bytes += n;
++		for (i = 0; i < n; i++) {
++			unsigned char c = (unsigned char)chunk[i];
++			if (c == '\n') {
++				if (fx3_cmddb_emit_line(linebuf, ll, line_long, &out_bytes))
++					lines++;
++				else
++					truncated = 1;
++				ll = 0;
++				line_long = 0;
++				if (truncated) {
++					stop = 1;
++					break;
++				}
++			} else {
++				if (ll < FX3_CMDB_LINE_KEEP)
++					linebuf[ll++] = c;
++				else
++					line_long = 1;
++			}
++		}
++		if (stop)
++			break;
++	}
++	if (!stop && ll) {
++		if (fx3_cmddb_emit_line(linebuf, ll, line_long, &out_bytes))
++			lines++;
++		else
++			truncated = 1;
++	}
++	sc3(SYS_close, fd, 0, 0);
++	if (truncated)
++		fx3_cmddb_counted_log("FX3CMDB: truncated\n", &out_bytes);
++	fx3_cmddb_final(lines, out_bytes, total_bytes);
++}
++
+ static void phase2_icc_and_trace_dump(void)
+ {
+ 	phase2_icc_dump_summary();
+ 	fx3_trace_dump();
++	fx3_cmddb_dump();
+ }
+ 
+ static void adb_serve(int seconds)
+@@ -2270,7 +2402,6 @@
+ 		return 0;
+ 	}
+ 
+-	fx3_trace_start();
+ 	rc = adb_write_str(ADB_GADGET "/UDC", ADB_UDC_NAME "\n");
+ 	adb_step("write_UDC", rc);
+ 	if (rc < 0) {
+@@ -3321,6 +3452,7 @@
+ 	loadrep("/modules/icc-debug.ko");
+ 	loadrep("/modules/icc-bcm-voter.ko");
+ 	loadrep("/modules/icc-rpmh.ko");
++	fx3_trace_start();
+ 	/* Phase2 ICC R2: real qnoc providers after GCC/icc-rpmh and before DWC3.
+ 	 * qnoc-qos must precede qnoc-kona because it exports the qnoc ops. */
+ 	loadrep("/modules/qnoc-qos.ko");
+@@ -3520,7 +3652,7 @@
+ 		gadget_log_step("udc_present",-2);
+ 		klog("FX3DIAG: GADGET result=FAIL\n");
+ 	}
+-	klog("FX3ISO: phase=msm-dwc3-phase2-adb; ssphy_load=1 arm_smmu_load=early-skip-init dwc3_load=1 gdsc_only=0 phy_init=allowed dt_ssusb_iommus=present iommu_dma=atomic gadget_pullup=real udc=observed gadget=functionfs-adb+icc-r4 window_s=60\n");
++	klog("FX3ISO: phase=msm-dwc3-phase2-adb; ssphy_load=1 arm_smmu_load=early-skip-init dwc3_load=1 gdsc_only=0 phy_init=allowed dt_ssusb_iommus=present iommu_dma=atomic gadget_pullup=real udc=observed gadget=functionfs-adb+icc-r4p window_s=60\n");
+ 
+ 
+ scm_capture_and_handoff:
