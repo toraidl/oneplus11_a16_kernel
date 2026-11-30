@@ -1,0 +1,84 @@
+--- s2-iommus-20261130/dtb/decompiled/d1e.dts	2026-11-30 09:29:13.525071012 +0800
++++ phase2-ss-icc-20261130/dtb/phase2-icc.dts	2026-11-30 10:49:20.823337877 +0800
+@@ -5583,6 +5583,7 @@
+ 
+ 				bcm_voter {
+ 					compatible = "qcom,bcm-voter";
++					phandle = <0x705>;
+ 				};
+ 
+ 				rpmh-regulator-mxlvl {
+@@ -17163,11 +17164,73 @@
+ 			};
+ 		};
+ 
++		interconnect@1500000 {
++			reg = <0x1500000 0x28000>;
++			compatible = "qcom,kona-config_noc";
++			#interconnect-cells = <0x01>;
++			qcom,skip-qos;
++			qcom,bcm-voter-names = "hlos";
++			qcom,bcm-voters = <0x705>;
++			phandle = <0x706>;
++		};
++
++		interconnect@16e0000 {
++			reg = <0x16e0000 0x1f180>;
++			compatible = "qcom,kona-aggre1_noc";
++			#interconnect-cells = <0x01>;
++			qcom,skip-qos;
++			clocks = <0x16 0x6>, <0x16 0x7>, <0x16 0x8>;
++			qcom,bcm-voter-names = "hlos";
++			qcom,bcm-voters = <0x705>;
++			phandle = <0x707>;
++		};
++
++		interconnect@1620000 {
++			reg = <0x1620000 0x1c200>;
++			compatible = "qcom,kona-system_noc";
++			#interconnect-cells = <0x01>;
++			qcom,skip-qos;
++			qcom,bcm-voter-names = "hlos";
++			qcom,bcm-voters = <0x705>;
++			phandle = <0x708>;
++		};
++
++		interconnect@9100000 {
++			reg = <0x9100000 0xae200>;
++			compatible = "qcom,kona-gem_noc";
++			#interconnect-cells = <0x01>;
++			qcom,skip-qos;
++			qcom,bcm-voter-names = "hlos", "disp";
++			qcom,bcm-voters = <0x705>, <0x705>;
++			phandle = <0x709>;
++		};
++
++		interconnect@2 {
++			compatible = "qcom,kona-mc_virt";
++			#interconnect-cells = <0x01>;
++			qcom,skip-qos;
++			qcom,bcm-voter-names = "hlos", "disp";
++			qcom,bcm-voters = <0x705>, <0x705>;
++			phandle = <0x70a>;
++		};
++
+ 		ssusb@a600000 {
+ 			compatible = "qcom,dwc-usb3-msm";
+ 			reg = <0xa600000 0x100000>;
+ 			reg-names = "core_base";
+ 			iommus = <0x47 0x00 0x00>;
++			interconnect-names = "usb-ddr", "usb-ipa", "ddr-usb";
++			interconnects = <0x707 0x2e 0x70a 0x200>,
++				<0x707 0x2e 0x706 0x211>,
++				<0x709 0x2 0x706 0x223>;
++			/* 4.19 stock legacy vectors-KBps ab/ib, identical to the
++			 * dwc3-msm built-in table: NOMINAL 1000000/1250000,
++			 * 0/2400, 0/40000; SVS 240000/700000, 0/2400, 0/40000.
++			 */
++			qcom,interconnect-values-nom = <0xf4240 0x1312d0>,
++				<0x0 0x960>, <0x0 0x9c40>;
++			qcom,interconnect-values-svs = <0x3a980 0xaae60>,
++				<0x0 0x960>, <0x0 0x9c40>;
+ 			qcom,iommu-dma = "atomic";
+ 			qcom,iommu-dma-addr-pool = <0x90000000 0x60000000>;
+ 			#address-cells = <0x01>;

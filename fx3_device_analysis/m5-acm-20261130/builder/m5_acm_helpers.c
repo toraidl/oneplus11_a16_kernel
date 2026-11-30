@@ -18,7 +18,7 @@
 
 #define M5_SYS_mknodat 33
 #define M5_SYS_mmap 222
-#define M5_SYS_poll 7
+#define M5_SYS_ppoll 73
 #define M5_SYS_ioctl 29
 #define M5_SYS_exit_group 94
 #define M5_SYS_wait4 260
@@ -35,7 +35,7 @@
 #define M5_MAP_ANONYMOUS 0x20
 #define M5_WNOHANG 1
 #define M5_TTY_WAIT_S 10
-#define M5_ACM_SECONDS 30
+#define M5_ACM_SECONDS 120
 #define M5_SYSLOG_ACTION_READ_ALL 3
 #define M5_DMESG_CAP 131072
 
@@ -324,7 +324,7 @@ static void m5_acm_verdict(int fault_delta,int syslog_ok){
 static void m5_acm_child(int fd){
 	char buf[128],out[200],line[320],nb[24];
 	int i,p,n,k;long rc;
-	klog("FX3DIAG: ACM-ECHO child=start duration_s=30\n");
+	klog("FX3DIAG: ACM-ECHO child=start duration_s=120\n");
 	rc=m5_tty_raw(fd);
 	{
 		p=addstr(line,0,sizeof(line),"FX3DIAG: ACM-ECHO child=termios rc=");
@@ -334,7 +334,8 @@ static void m5_acm_child(int fd){
 	for(i=0;i<M5_ACM_SECONDS;i++){
 		struct m5_pollfd pfd;
 		pfd.fd=fd;pfd.events=M5_POLLIN;pfd.revents=0;
-		rc=sc4(M5_SYS_poll,(long)&pfd,1,1000,0);
+		struct timespec ts={1,0};
+		rc=sc4(M5_SYS_ppoll,(long)&pfd,1,(long)&ts,0);
 		if(rc<=0)continue;
 		if(!(pfd.revents&M5_POLLIN))continue;
 		n=(int)sc3(SYS_read,(long)fd,(long)buf,sizeof(buf));
@@ -433,5 +434,5 @@ static void m5_acm_run(void){
 		m5_acm_verdict(delta,start.dmesg_bytes>0&&end.dmesg_bytes>0);
 	}
 	sc4(M5_SYS_wait4,pid,(long)&status,M5_WNOHANG,0);
-	klog("FX3DIAG: ACM-ECHO parent=done wait_s=30\n");
+	klog("FX3DIAG: ACM-ECHO parent=done wait_s=120\n");
 }

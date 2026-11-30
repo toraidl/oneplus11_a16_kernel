@@ -5371,3 +5371,29 @@ Luna MAX audit (gpt-6-luna, reasoningEffort=max) of the S2 run:
 M5 should first prove ACM tty bidirectional data; do not change ICC or the
 SMMU DMA config based on the two log lines.  Evidence:
 s2-runtime-audit-20261130/report.md.
+
+
+## M5C_ACM_BIDIRECTIONAL_PASS_20261130
+
+Opus 5.5 found the M5 failure: M5_SYS_poll was 7 (x86_64 poll) but arm64
+has ppoll at 73 (7 is fsetxattr).  The echo child exited ~0.5 s after
+termios, ttyGS0 closed, gserial_connect saw an open count of 0, ep1out
+had no request, and host bulk OUT was NAKed.  It was not a host tty,
+DWC3 or SMMU fault.
+
+M5c changes only the syscall to ppoll(73) with a 1 s timespec.  Image
+4863389271b18f4e8813741b79cde790088a458c50e28ad2ad398885e0cb66d3.
+Device capture: ACM-ECHO rx=13 tx=20, verdict=ECHO-DATA-SEEN, faults=0,
+smmu_bound=1.  Host tty probe: status=pass, received FX3ACM:FX3-ACM-PING,
+read_s=0.002.  M5 ACM bidirectional data is CONFIRMED, and the ACM bulk
+DMA through the current apps-SMMU path works; skip-init SMR0 did not
+block it.  The handoff-SMR variant is deferred to multi-consumer/M6.
+
+The runner's post snapshot timed out because the 120 s echo window plus
+the FFS reader exceeded the 300 s runner budget, but capture_ok=1 and the
+device returned to stock.  The host probe is the M5 acceptance.
+
+Phase2 candidates are ready: phase2-adb.img 77bba92b (f_fs is built-in;
+minimal userspace ADB server; 83/83 audit) and phase2-icc.img dafa7e69
+(qnoc-kona five-provider closure).  Next: Phase2 ADB on device, then M6
+ICC/SS; fallback S2.
