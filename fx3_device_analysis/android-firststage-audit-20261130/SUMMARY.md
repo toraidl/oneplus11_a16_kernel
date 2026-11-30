@@ -43,22 +43,23 @@ the stock DTBO. Do not blindly edit the base DTB or merge a duplicate
 overlay. Keep the stock DTBO and re-check live status on every future
 image. The actual UFS P0 is module packaging/ramdisk, not DT status.
 
-### P0.2 UFS module chain is not in the current first-stage image
+### P0.2 UFS module chain: resolved for block enumeration
 
 Merged kona config (`out/kona-thinlto/msm-kernel/.config`, SHA256
-`1be9c51b…`) correctly has:
+`1be9c51b…`) has UFS host/PHY/crypto as modules.  The chain was rebuilt
+against the controlled kernel (531 imports, 0 mismatch), packaged into
+`phase2-ufs-firststage`, and after correcting the custom DTB's 4.19 GCC
+clock IDs, UFS enumerated on hardware:
 
 ```
-CONFIG_SCSI_UFS_QCOM=m            (2171)
-CONFIG_PHY_QCOM_UFS=m             (6769)
-CONFIG_PHY_QCOM_UFS_V4=m          (6770)
-CONFIG_SCSI_UFS_CRYPTO_QTI=m      (2175)
+ufshcd-qcom 1d84000.ufshc -> scsi host0
+sda 126 GB: sda1..sda11
+sdb/sdc/sdd/sde/sdf LUNs attached
 ```
 
-`modules.list.msm.kona` expects `ufs_qcom.ko`, `phy-qcom-ufs*.ko`,
-`ufshcd-crypto-qti.ko`. The current 41-module USB image does not contain the
-UFS chain, and the target vendor_boot/first-stage ramdisk is not frozen.
-P0 is packaging/ramdisk, not Kconfig.
+So UFS module packaging is no longer a P0.  The remaining first-stage P0 is
+metadata/super/AVB mount and switch_root, which is not yet tested.  UFS bus
+vote/QoS -22 (legacy msm-bus vs 5.15 ICC) is P1.
 
 ### P0.3 First-stage ramdisk/ueventd/vbmeta still unknown
 
