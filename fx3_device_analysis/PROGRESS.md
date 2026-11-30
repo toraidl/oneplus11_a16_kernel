@@ -6331,3 +6331,23 @@ read-only harvest environment or from inside E4f.  A follow-up asks
 whether allowing only the known OPLUS region [0,0x1401000) plus our
 tail is acceptable; otherwise the E4f run cannot pass the strict
 pre/post diff after auto-reset to stock.
+
+
+## RESERVE5_RELAXED_DIFF_20261130
+
+SWE-2.1 MAX defined the postimage acceptance for E4f when the device
+auto-boots stock Android.  Broad allowance of [0,0x1401000) is NO-GO
+because it would hide UEFI/header-padding/other-slot or active-end
+writes.  Narrowed conditional GO allows only:
+- the 40-byte PHOENIX2.0 header at 0x400000..0x400028;
+- the current stock-boot slot, bounded before the same-boot
+  /proc/boot_dmesg writer upper bound;
+- the E4f tail [0x03e00000,0x04000000).
+For the current preimage and one stock boot the expected transition is
+bootcount 1650 -> 1651, slot 3 [0x00a01000,0x00c01000); UEFI, header
+padding, the other seven slots, bytes after slot3's active end, and
+[0x1401000,0x3e00000) must be byte-identical.  A validator script and
+synthetic smoke test are in review-reserve5-ownership-20261130.
+
+Strict tail-only diff remains NO-GO after stock Android; it would need
+a separately built/reviewed no-OPLUS-writer 5.15 harvester.
