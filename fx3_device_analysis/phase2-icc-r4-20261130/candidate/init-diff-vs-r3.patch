@@ -1,0 +1,369 @@
+--- r3/init_kexecfull.c
++++ r4/init_kexecfull.c
+@@ -1786,6 +1786,336 @@
+ 	klog(line);
+ }
+ 
++
++#define FX3_TRACE_DUMP_CAP 65536
++#define FX3_TRACE_TRAILER_RESERVE 192
++#define FX3_TRACE_LINE_BUDGET (FX3_TRACE_DUMP_CAP - FX3_TRACE_TRAILER_RESERVE)
++#define FX3_TRACE_LINE_KEEP 960
++#define FX3_TRACE_TAIL_CAP 24
++#define FX3_TRACING_ROOT "/sys/kernel/tracing"
++#define FX3_DEBUG_TRACING_ROOT "/sys/kernel/debug/tracing"
++static char fx3_trace_root[80];
++static int fx3_trace_available;
++static int fx3_trace_dump_done;
++
++static void fx3_trace_join(char *out, int cap, const char *root, const char *leaf)
++{
++	int p = 0;
++	out[0] = 0;
++	p = addstr(out, p, cap, root);
++	p = addstr(out, p, cap, "/");
++	p = addstr(out, p, cap, leaf);
++}
++
++static int fx3_trace_ready(const char *root)
++{
++	char path[160];
++	fx3_trace_join(path, sizeof(path), root, "events");
++	return exists(path);
++}
++
++static int fx3_trace_select_root(void)
++{
++	if (fx3_trace_ready(FX3_TRACING_ROOT)) {
++		phase2_copy_cstr(fx3_trace_root, sizeof(fx3_trace_root), FX3_TRACING_ROOT);
++		return 1;
++	}
++	sc3(SYS_mkdirat, AT_FDCWD, (long)FX3_TRACING_ROOT, 0755);
++	sc5(SYS_mount, (long)"tracefs", (long)FX3_TRACING_ROOT, (long)"tracefs", 0, 0);
++	if (fx3_trace_ready(FX3_TRACING_ROOT)) {
++		phase2_copy_cstr(fx3_trace_root, sizeof(fx3_trace_root), FX3_TRACING_ROOT);
++		return 1;
++	}
++
++	sc3(SYS_mkdirat, AT_FDCWD, (long)"/sys/kernel/debug", 0755);
++	sc5(SYS_mount, (long)"debugfs", (long)"/sys/kernel/debug", (long)"debugfs", 0, 0);
++	if (fx3_trace_ready(FX3_DEBUG_TRACING_ROOT)) {
++		phase2_copy_cstr(fx3_trace_root, sizeof(fx3_trace_root), FX3_DEBUG_TRACING_ROOT);
++		return 1;
++	}
++	sc3(SYS_mkdirat, AT_FDCWD, (long)FX3_DEBUG_TRACING_ROOT, 0755);
++	sc5(SYS_mount, (long)"tracefs", (long)FX3_DEBUG_TRACING_ROOT, (long)"tracefs", 0, 0);
++	if (fx3_trace_ready(FX3_DEBUG_TRACING_ROOT)) {
++		phase2_copy_cstr(fx3_trace_root, sizeof(fx3_trace_root), FX3_DEBUG_TRACING_ROOT);
++		return 1;
++	}
++	return 0;
++}
++
++static long fx3_write_text(const char *path, const char *value)
++{
++	long fd, n;
++	int len = 0;
++
++	while (value[len])
++		len++;
++	fd = sc4(SYS_openat, AT_FDCWD, (long)path, 1, 0);
++	if (fd < 0)
++		return fd;
++	n = sc3(SYS_write, fd, (long)value, len);
++	sc3(SYS_close, fd, 0, 0);
++	if (n < 0)
++		return n;
++	if (n != len)
++		return -5;
++	return 0;
++}
++
++static long fx3_trace_write_leaf(const char *leaf, const char *value)
++{
++	char path[160];
++	fx3_trace_join(path, sizeof(path), fx3_trace_root, leaf);
++	return fx3_write_text(path, value);
++}
++
++static long fx3_trace_clear(void)
++{
++	char path[160];
++	long fd;
++
++	fx3_trace_join(path, sizeof(path), fx3_trace_root, "trace");
++	fd = sc4(SYS_openat, AT_FDCWD, (long)path, 1 | 01000, 0);
++	if (fd < 0)
++		return fd;
++	sc3(SYS_close, fd, 0, 0);
++	return 0;
++}
++
++static void fx3_trace_start(void)
++{
++	long buf_rc, clear_rc, on_rc;
++	long ev_icc, ev_icc_end, ev_bcm, ev_rpmh_send, ev_rpmh_done;
++	long rc = 0;
++	char line[420];
++	int p = 0;
++
++	fx3_trace_available = 0;
++	fx3_trace_root[0] = 0;
++	if (!fx3_trace_select_root()) {
++		klog("FX3TRACE: unavailable\n");
++		return;
++	}
++	fx3_trace_available = 1;
++
++	buf_rc = fx3_trace_write_leaf("buffer_size_kb", "8192");
++	clear_rc = fx3_trace_clear();
++	on_rc = fx3_trace_write_leaf("tracing_on", "1");
++	ev_icc = fx3_trace_write_leaf("events/interconnect/icc_set_bw/enable", "1");
++	ev_icc_end = fx3_trace_write_leaf("events/interconnect/icc_set_bw_end/enable", "1");
++	ev_bcm = fx3_trace_write_leaf("events/interconnect_qcom/bcm_voter_commit/enable", "1");
++	ev_rpmh_send = fx3_trace_write_leaf("events/rpmh/rpmh_send_msg/enable", "1");
++	ev_rpmh_done = fx3_trace_write_leaf("events/rpmh/rpmh_tx_done/enable", "1");
++
++	if (clear_rc < 0)
++		rc = clear_rc;
++	else if (on_rc < 0)
++		rc = on_rc;
++	else if (ev_icc < 0)
++		rc = ev_icc;
++	else if (ev_icc_end < 0)
++		rc = ev_icc_end;
++	else if (ev_bcm < 0)
++		rc = ev_bcm;
++	else if (ev_rpmh_send < 0)
++		rc = ev_rpmh_send;
++	else if (ev_rpmh_done < 0)
++		rc = ev_rpmh_done;
++
++	p = addstr(line, p, sizeof(line), "FX3TRACE: start rc=");
++	p = phase2_addnum(line, p, sizeof(line), rc);
++	p = addstr(line, p, sizeof(line), " root=");
++	p = addstr(line, p, sizeof(line), fx3_trace_root);
++	p = addstr(line, p, sizeof(line), " buffer_rc=");
++	p = phase2_addnum(line, p, sizeof(line), buf_rc);
++	p = addstr(line, p, sizeof(line), " clear_rc=");
++	p = phase2_addnum(line, p, sizeof(line), clear_rc);
++	p = addstr(line, p, sizeof(line), " on_rc=");
++	p = phase2_addnum(line, p, sizeof(line), on_rc);
++	p = addstr(line, p, sizeof(line), " ev_icc_set_bw=");
++	p = phase2_addnum(line, p, sizeof(line), ev_icc);
++	p = addstr(line, p, sizeof(line), " ev_icc_set_bw_end=");
++	p = phase2_addnum(line, p, sizeof(line), ev_icc_end);
++	p = addstr(line, p, sizeof(line), " ev_bcm_voter_commit=");
++	p = phase2_addnum(line, p, sizeof(line), ev_bcm);
++	p = addstr(line, p, sizeof(line), " ev_rpmh_send_msg=");
++	p = phase2_addnum(line, p, sizeof(line), ev_rpmh_send);
++	p = addstr(line, p, sizeof(line), " ev_rpmh_tx_done=");
++	p = phase2_addnum(line, p, sizeof(line), ev_rpmh_done);
++	p = addstr(line, p, sizeof(line), "\n");
++	klog(line);
++}
++
++static int fx3_tail_has_token(const char *tail, int tail_len, const char *tok)
++{
++	int tl = 0, i;
++
++	while (tok[tl])
++		tl++;
++	if (tl > tail_len)
++		return 0;
++	for (i = 0; i < tl; i++)
++		if (tail[tail_len - tl + i] != tok[i])
++			return 0;
++	return 1;
++}
++
++static int fx3_trace_feed_tail(char *tail, int *tail_len, unsigned char c)
++{
++	static const char *const tokens[] = {
++		"icc_set_bw", "bcm_voter_commit", "rpmh_send_msg", "rpmh_tx_done"
++	};
++	int i, hit = 0;
++
++	if (*tail_len >= FX3_TRACE_TAIL_CAP) {
++		for (i = 1; i < *tail_len; i++)
++			tail[i - 1] = tail[i];
++		*tail_len = *tail_len - 1;
++	}
++	tail[(*tail_len)++] = (char)c;
++	for (i = 0; i < (int)(sizeof(tokens) / sizeof(tokens[0])); i++)
++		if (fx3_tail_has_token(tail, *tail_len, tokens[i]))
++			hit = 1;
++	return hit;
++}
++
++static int fx3_trace_emit_line(const unsigned char *s, int n, int line_long, long *out_bytes)
++{
++	char line[1024];
++	int p = 0, i, trunc = 0;
++
++	p = addstr(line, p, sizeof(line), "FX3TRACE: ");
++	for (i = 0; i < n; i++) {
++		unsigned char c = s[i];
++		if (c == '\r')
++			continue;
++		if (p >= (int)sizeof(line) - 6) {
++			trunc = 1;
++			break;
++		}
++		if (c == '\t')
++			c = ' ';
++		if (c >= 32 && c < 127)
++			line[p++] = (char)c;
++		else
++			line[p++] = '?';
++	}
++	if (line_long || trunc)
++		p = addstr(line, p, sizeof(line), "...");
++	line[p++] = '\n';
++	line[p] = 0;
++	if (*out_bytes + p > FX3_TRACE_LINE_BUDGET)
++		return 0;
++	klog(line);
++	*out_bytes += p;
++	return 1;
++}
++
++static void fx3_trace_counted_log(const char *m, long *out_bytes)
++{
++	int len = 0;
++	while (m[len])
++		len++;
++	klog(m);
++	*out_bytes += len;
++}
++
++static void fx3_trace_final(long lines, long bytes, long total_bytes)
++{
++	char line[192];
++	int p = 0;
++
++	p = addstr(line, p, sizeof(line), "FX3TRACE: lines=");
++	p = phase2_addnum(line, p, sizeof(line), lines);
++	p = addstr(line, p, sizeof(line), " bytes=");
++	p = phase2_addnum(line, p, sizeof(line), bytes);
++	p = addstr(line, p, sizeof(line), " total_bytes=");
++	p = phase2_addnum(line, p, sizeof(line), total_bytes);
++	p = addstr(line, p, sizeof(line), "\n");
++	klog(line);
++}
++
++static void fx3_trace_dump(void)
++{
++	char path[160];
++	char chunk[2048];
++	char tail[FX3_TRACE_TAIL_CAP];
++	unsigned char linebuf[FX3_TRACE_LINE_KEEP];
++	long fd = -1, n, i;
++	long total_bytes = 0, out_bytes = 0;
++	int tail_len = 0, ll = 0, line_long = 0, relevant = 0;
++	int lines = 0, truncated = 0, stop = 0;
++
++	if (fx3_trace_dump_done)
++		return;
++	fx3_trace_dump_done = 1;
++	if (!fx3_trace_available) {
++		fx3_trace_final(0, 0, 0);
++		return;
++	}
++
++	fx3_trace_join(path, sizeof(path), fx3_trace_root, "tracing_on");
++	fx3_write_text(path, "0");
++	fx3_trace_join(path, sizeof(path), fx3_trace_root, "trace");
++	fd = sc4(SYS_openat, AT_FDCWD, (long)path, O_RDONLY, 0);
++	if (fd < 0) {
++		fx3_trace_final(0, 0, 0);
++		return;
++	}
++
++	for (;;) {
++		n = sc3(SYS_read, fd, (long)chunk, sizeof(chunk));
++		if (n < 0)
++			break;
++		if (n == 0)
++			break;
++		total_bytes += n;
++		for (i = 0; i < n; i++) {
++			unsigned char c = (unsigned char)chunk[i];
++			if (c == '\n') {
++				if (relevant) {
++					if (fx3_trace_emit_line(linebuf, ll, line_long, &out_bytes))
++						lines++;
++					else
++						truncated = 1;
++				}
++				tail_len = 0;
++				ll = 0;
++				line_long = 0;
++				relevant = 0;
++				if (truncated) {
++					stop = 1;
++					break;
++				}
++			} else {
++				if (fx3_trace_feed_tail(tail, &tail_len, c))
++					relevant = 1;
++				if (ll < FX3_TRACE_LINE_KEEP)
++					linebuf[ll++] = c;
++				else
++					line_long = 1;
++			}
++		}
++		if (stop)
++			break;
++	}
++	if (!stop && ll && relevant) {
++		if (fx3_trace_emit_line(linebuf, ll, line_long, &out_bytes))
++			lines++;
++		else
++			truncated = 1;
++	}
++	sc3(SYS_close, fd, 0, 0);
++	if (truncated)
++		fx3_trace_counted_log("FX3TRACE: truncated\n", &out_bytes);
++	fx3_trace_final(lines, out_bytes, total_bytes);
++}
++
++static void phase2_icc_and_trace_dump(void)
++{
++	phase2_icc_dump_summary();
++	fx3_trace_dump();
++}
++
+ static void adb_serve(int seconds)
+ {
+ 	struct adb_pollfd {
+@@ -1816,10 +2146,10 @@
+ 		if (adb_ctx.saw_cnxn && cnxn_ms < 0)
+ 			cnxn_ms = adb_now_ms();
+ 		if (adb_ctx.saw_cnxn && cnxn_ms >= 0 && adb_now_ms() - cnxn_ms >= 2000)
+-			phase2_icc_dump_summary();
++			phase2_icc_and_trace_dump();
+ 		if (adb_ctx.want_exit) {
+ 			if (adb_ctx.saw_cnxn)
+-				phase2_icc_dump_summary();
++				phase2_icc_and_trace_dump();
+ 			klog("FX3ADB: window exit=requested\n");
+ 			break;
+ 		}
+@@ -1940,6 +2270,7 @@
+ 		return 0;
+ 	}
+ 
++	fx3_trace_start();
+ 	rc = adb_write_str(ADB_GADGET "/UDC", ADB_UDC_NAME "\n");
+ 	adb_step("write_UDC", rc);
+ 	if (rc < 0) {
+@@ -3189,7 +3520,7 @@
+ 		gadget_log_step("udc_present",-2);
+ 		klog("FX3DIAG: GADGET result=FAIL\n");
+ 	}
+-	klog("FX3ISO: phase=msm-dwc3-phase2-adb; ssphy_load=1 arm_smmu_load=early-skip-init dwc3_load=1 gdsc_only=0 phy_init=allowed dt_ssusb_iommus=present iommu_dma=atomic gadget_pullup=real udc=observed gadget=functionfs-adb+icc-r3 window_s=60\n");
++	klog("FX3ISO: phase=msm-dwc3-phase2-adb; ssphy_load=1 arm_smmu_load=early-skip-init dwc3_load=1 gdsc_only=0 phy_init=allowed dt_ssusb_iommus=present iommu_dma=atomic gadget_pullup=real udc=observed gadget=functionfs-adb+icc-r4 window_s=60\n");
+ 
+ 
+ scm_capture_and_handoff:

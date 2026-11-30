@@ -5564,3 +5564,24 @@ unmodified M5c and cable flip matrix; P1-M7.3 SS ADB + 64 MiB DMA stress;
 P1-M7.4 read-only SMR/S2CR/CB logging before any handoff pin; P2 USB PM,
 ADB sync/static adbd, host mode, passive PS_HOLD.  Report:
 fx3_device_analysis/opus-project-plan-20261130/report.md.
+
+
+## PHASE2_ICC_R4_TRACE_EMPTY_20261130
+
+R4 image 3f7e1d6f03b044953a1607793030dd6e1c20ddabaec586cdf38911841e879b76
+(95/95 offline audit) ran on device: ADB and ICC summary passed, capture_ok=1,
+stock restored.  But FX3TRACE started at 19.517 s while apps-SMMU voted at
+15.810 s and DWC3 at 16.497 s; write_UDC at 19.581 s did not re-vote.
+Trace result: lines=0 bytes=0 total_bytes=503 (header only).  All five
+events enabled rc=0, so the window was simply too late.
+
+R4 therefore says nothing about BCM/RPMh TCS submission; it must not be
+read as "no votes".  Also, qcom_icc_bcm_log() passes only cmd[0] to
+bcm_voter_commit, and WAKE/SLEEP are cached under sleep_disabled=1, so only
+AMC send_msg should be expected.  Next: R4' moves fx3_trace_start() between
+icc-rpmh and qnoc-kona and also dumps /sys/kernel/debug/cmd-db.
+
+Corrections from the Opus audit: usb5/usb6 are one physical USB-C port;
+ADB images cap max_speed=high-speed; R3 core votes are partly masked by
+keepalive BCM init votes; R2 changed more than the phandle.  See
+opus-project-plan-20261130/report.md and phase2-icc-r4-20261130/R4-TRACE-ZERO.md.

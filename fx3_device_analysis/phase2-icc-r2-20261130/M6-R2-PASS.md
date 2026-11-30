@@ -96,11 +96,18 @@ trace，因此“票值实际下发”仍是 UNKNOWN，不能仅凭绑定成功�
 
 `maximum-speed=super-speed`、SSPHY/供电/时钟/复位契约均保留，SSPHY 驱动已 bound；
 但主机当前连接在 Bus 005（480M 根 hub，`5-1` 协商 480M/2.00）。stock 设备在同一
-端口也只跑 HS，说明**该端口本身不是 SS 口**，本轮无法验证 SS 训练。
+端口也只跑 HS。
+
+**2026-11-30 更正（Opus 审计）**：Bus 005 和 Bus 006 是同一个 xHCI
+`0000:c8:00.3` 的 USB2/USB3 两半，也就是同一个物理 USB-C 口；不是“换到另一个
+SS 口”的问题，最可能是线缆为 USB2-only（或 stock USB 模式未走 SS）。更重要的
+是，Phase2 ADB R2/R3/R4 的 init 写死了 configfs `max_speed=high-speed`，且 FFS
+没有 SS 描述符，所以这些镜像即使接 USB3 线也只能跑 HS。
 
 `FX3P2: udc_speed current=UNKNOWN maximum=super-speed state=not attached` 是在主机
-连接前打印的，不能作为枚举速度证据。要闭环 SS，需要把线移到 Bus 006/008 的
-10000M 根 hub 端口，并在 gadget attach 后读取 `current_speed` 与主机 `lsusb -t`。
+连接前打印的，不能作为枚举速度证据。SS 控制实验应先用 stock + USB3 线确认主机
+Bus 006 上出现 5000M，再用不写 `max_speed` 的 M5c configfs ACM 测试；详见
+`../opus-project-plan-20261130/report.md`。
 
 ## 6. 结论
 

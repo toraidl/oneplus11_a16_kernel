@@ -104,9 +104,16 @@ qns_cnoc                                              0        40000
 - **UNKNOWN：RPMh/BCM TCS 的最后一级硬件提交值**。本次只读
   `interconnect_summary`，没有 RPMh TCS 或 BCM voter trace；`qnoc` provider
   `set()` 已无错误执行，但不能把 core 聚合值直接等同于硬件 TCS。
-- **SS 仍未验证**：主机 Bus 005 根 hub 为 480M，`current=high-speed` 是该端口
-  的正确结果。SS 需要 Bus 006/008 的 10000M 口 + USB 3 线，届时复测
-  `udc_speed_after` 与主机 `lsusb -t`。
+- **2026-11-30 更正（Opus 审计）**：sync_state 之前，keepalive BCM
+  MC0/SH0/SN0/CN0 会被无条件投 16000，DWC3/apps-SMMU 在这些 BCM 上的票在
+  硬件层被掩盖；只有 SN7/SN11/SH4 不是 keepalive。因此本报告的 core 层
+  结论仍成立，但不能表述为“USB 带宽已由 5.15 控制”。
+- **SS 仍未验证**：主机 Bus 005 根 hub 为 480M，`current=high-speed` 是该链路
+  的正确结果。**Bus 005 和 Bus 006 是同一个物理 USB-C 口**（同一 xHCI
+  `0000:c8:00.3`），并不是换到另一个 SS 口；更可能是线缆为 USB2-only。且
+  R2/R3/R4 ADB init 写死 `max_speed=high-speed` 且 FFS 无 SS 描述符，不能用于
+  SS 测试；SS 应先用 stock + USB3 线确认 Bus 006 5000M，再用未写
+  `max_speed` 的 M5c ACM 测试。
 
 ## 4. 备注
 
