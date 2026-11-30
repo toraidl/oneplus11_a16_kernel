@@ -6020,3 +6020,26 @@ E4 must therefore not claim cryptographic AVB success; it tests the
 stock first-stage mount/switch_root path in the existing
 verification-disabled environment.  The metadata backup is for evidence,
 not for write-back (no metadata writes allowed).
+
+
+## E4_EXEC_RUNBOOK_REVIEW_20261130
+
+Luna MAX produced the E4 execution/capture/rollback runbook and matrix.
+Disposition: E4 is NO-GO under an absolute no-partition-writes rule.
+`fastboot boot` is RAM-only and does not write boot, but the stock
+`/metadata` fstab entry carries `check,formattable,first_stage_mount`;
+stock init/fs_mgr can run e2fsck and Android startup can write data.
+The 16 MiB metadata image remains evidence only, never a write-back
+source.
+
+The runbook defines G0-G8 preflight gates, a single 60 s fastboot
+handoff plus 300 s passive observation, a separate controlled
+SysRq/ramoops validation, a stock-boot RAM rollback using backup
+edc59e6a..., and explicit PASS/PARTIAL/FAIL criteria.  AVB must be
+reported separately from mount success because the three vbmeta
+partitions are flags=3 with invalid authentication hashes.
+
+No device operation was performed.  E4 execution needs a separate
+policy decision: keep absolute no-write (defer E4), authorize incidental
+stock-init writes, or build a deliberately non-stock read-only-metadata
+variant.  Do not clear or rename STOP markers.
