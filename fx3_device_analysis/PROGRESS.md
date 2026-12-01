@@ -6693,3 +6693,28 @@ after 4 fsync errors and leaves raw unchanged.  Remaining H2 gaps:
 virtio-blk absent, short write/pwrite EINTR/node replacement untested,
 and PARTNAME/parent/start are still not verified by the wrapper.  U and
 device UFS remain NO-GO.  No device action; STOP unchanged.
+
+
+## NEXT_STAGE_PREP_20261201
+
+Added two offline hand-off documents while the phone is still down.
+
+recovery-automation-20261201/RECOVERY-CHECKLIST.md gives the exact
+10-minute sequence after the physical power cycle: host/STOP/preimage
+preflight, power-cycle rules, the capture command, a manual read-only
+fallback if the identity gate aborts, the A-E analysis table and the
+prohibited actions.  Preflight confirmed adb/fastboot/python/space,
+preimage 2f07fb4e... and STOP hash 5f681ba0..., and the recovery scripts
+pass bash -n/py_compile.
+
+write-guard-eval-20261201/DECISION.md turns H5 into a one-page decision:
+keep strict boundary and build a RAM-only fail-closed kernel guard
+(recommended), explicitly widen one experiment to metadata-only, or
+change fstab (not recommended).  It lists exactly what the user must
+approve.
+
+Started an offline E2c U candidate implementation task (dynamic
+PARTNAME/GPT identity gate, 64 MiB streaming, one-shot 4 KiB write,
+fake tests, offline image build).  U remains NO-GO until the same-boot
+identity run and explicit authorization.  No device action; STOP
+unchanged.
