@@ -108,10 +108,10 @@ def parse_block(block, index):
         errors.append("block reserved word nonzero")
     payload = block[PAYLOAD_OFF:PAYLOAD_OFF + min(payload_len, PAYLOAD_CAP)]
     pos = 0
-    while pos < payload_len and pos + RECORD_STRUCT.size <= payload_len:
+    while pos + RECORD_STRUCT.size <= len(payload):
         seq, rflag, rlen = RECORD_STRUCT.unpack_from(payload, pos)
         pos += RECORD_STRUCT.size
-        if pos + rlen > payload_len:
+        if pos + rlen > len(payload):
             errors.append(f"record at payload+{pos - RECORD_STRUCT.size} overruns payload")
             break
         raw = payload[pos:pos + rlen]

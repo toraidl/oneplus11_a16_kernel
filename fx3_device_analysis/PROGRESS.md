@@ -6872,3 +6872,38 @@ This proves the 5.15 E2c custom-init path can perform a single bounded
 reboot.  It is not full U: no runtime 64 MiB preimage hash, no GPT
 parse, no boot_id/DISKSEQ binding, no same-boot external post capture.
 No other partition was written.
+
+
+## E4F_R2_SMMU_SCR0_FAILURE_AND_R4_20261201
+
+E4f-r2 (image 7aea45bd...) ran under the one-shot H5 option B
+(metadata-only) authorization.  It returned stock with boot_id
+72dc129b-83ca-4ac7-b7c9-8079b5003085 and reset reason "PM: HARD RESET
+by PS_HOLD", PonReason 0x1, startupmode=hard_reset.
+
+The reserve5 tail contains a valid E4f log: 34 blocks, 614 records,
+no seq gaps, lost_count=0.  It includes stock init first stage and
+module loading up to qti-regmap-debugfs dependencies.  The last record
+is:
+
+  SMMU-PROBE-BREADCRUMB step=reset_scr0_write_before ret=0
+
+with no reset_scr0_write_after, then hard reset.  This is the first
+concrete failure point: the final arm_smmu_gr0_write(sCR0) in
+arm_smmu_device_reset().
+
+Metadata pre/post changed by 40,325 bytes, but the 5.15 log stops at
+~1 s before metadata mount; the stock 4.19 return boot also mounts and
+writes metadata.  The change cannot be attributed to 5.15, so H5-B was
+not actually exercised by the failing 5.15 path.
+
+The parser crashed on an out-of-range payload_len in a foreign block;
+it now bounds the payload loop and records a block error instead of
+raising.  Block 510 (U-lite probe page) is correctly classified as
+stale/foreign.
+
+Prepared E4f-r4: when ARM_SMMU_OPT_SKIP_INIT is set, skip only the
+final sCR0 write; all other reset writes and breadcrumbs remain.
+Module 81a5ff47..., image
+c3c9a2e08606f635ef5d0164600c2610a76a62f2cd4a0b77d3e3ec4b7c76d04a.
+Not booted: the device went off USB.  STOP restored as ed4ae124....

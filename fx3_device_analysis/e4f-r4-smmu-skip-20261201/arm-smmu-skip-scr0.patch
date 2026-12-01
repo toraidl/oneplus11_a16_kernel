@@ -1,0 +1,13 @@
+--- arm-smmu.c.orig	2026-12-01 10:19:52.464360508 +0800
++++ patched-tmp.c	2026-12-01 10:23:59.560664868 +0800
+@@ -3248,7 +3248,9 @@
+ 			"SMMU-PROBE-BREADCRUMB step=reset_tlb_sync_after ret=0\n");
+ 	dev_info(smmu->dev,
+ 			"SMMU-PROBE-BREADCRUMB step=reset_scr0_write_before ret=0\n");
+-	arm_smmu_gr0_write(smmu, ARM_SMMU_GR0_sCR0, reg);
++	/* FX3R4: skip only the final sCR0 write when firmware owns the SMMU. */
++	if (!(smmu->options & ARM_SMMU_OPT_SKIP_INIT))
++		arm_smmu_gr0_write(smmu, ARM_SMMU_GR0_sCR0, reg);
+ 	dev_info(smmu->dev,
+ 			"SMMU-PROBE-BREADCRUMB step=reset_scr0_write_after ret=0\n");
+ 	dev_info(smmu->dev,
