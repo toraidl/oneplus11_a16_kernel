@@ -1,0 +1,222 @@
+--- a/security/selinux/hooks.c
++++ b/security/selinux/hooks.c
+@@ -546,13 +546,42 @@
+ 	return 0;
+ }
+ 
++static bool fx3sel_is_bdev_sb(struct super_block *sb)
++{
++	return !strcmp(sb->s_type->name, "bdev");
++}
++
++static void fx3sel_bdev_inode_log(const char *tag, struct inode *inode,
++				  unsigned int iter, int aux)
++{
++	struct inode_security_struct *isec;
++
++	if (!fx3sel_is_bdev_sb(inode->i_sb))
++		return;
++
++	isec = selinux_inode(inode);
++	pr_info("FX3SEL bdev %s iter=%u ino=%lu rdev=%u:%u state=%lx count=%d mode=%o sclass=%u sid=%u init=%u aux=%d\n",
++		tag, iter, inode->i_ino, MAJOR(inode->i_rdev),
++		MINOR(inode->i_rdev), inode->i_state,
++		atomic_read(&inode->i_count), inode->i_mode,
++		isec ? isec->sclass : 0, isec ? isec->sid : 0,
++		isec ? isec->initialized : 255, aux);
++}
++
+ static int sb_finish_set_opts(struct super_block *sb)
+ {
+ 	struct superblock_security_struct *sbsec = selinux_superblock(sb);
+ 	struct dentry *root = sb->s_root;
+ 	struct inode *root_inode = d_backing_inode(root);
++	bool fx3_bdev = fx3sel_is_bdev_sb(sb);
++	unsigned int fx3_iter = 0;
+ 	int rc = 0;
+ 
++	if (fx3_bdev)
++		pr_info("FX3SEL bdev finish_enter behavior=%u flags=%x sid=%u def=%u root_ino=%lu\n",
++			sbsec->behavior, sbsec->flags, sbsec->sid,
++			sbsec->def_sid, root_inode->i_ino);
++
+ 	if (sbsec->behavior == SECURITY_FS_USE_XATTR) {
+ 		rc = sb_check_xattr_support(sb);
+ 		if (rc)
+@@ -572,29 +601,55 @@
+ 		sbsec->flags &= ~SBLABEL_MNT;
+ 
+ 	/* Initialize the root inode. */
++	fx3sel_bdev_inode_log("root_doinit_begin", root_inode, 0, 0);
+ 	rc = inode_doinit_with_dentry(root_inode, root);
++	fx3sel_bdev_inode_log("root_doinit_end", root_inode, 0, rc);
+ 
+ 	/* Initialize any other inodes associated with the superblock, e.g.
+ 	   inodes created prior to initial policy load or inodes created
+ 	   during get_sb by a pseudo filesystem that directly
+ 	   populates itself. */
++	if (fx3_bdev)
++		pr_info("FX3SEL bdev list_begin empty=%d\n",
++			list_empty_careful(&sbsec->isec_head));
+ 	spin_lock(&sbsec->isec_lock);
+ 	while (!list_empty(&sbsec->isec_head)) {
+ 		struct inode_security_struct *isec =
+ 				list_first_entry(&sbsec->isec_head,
+ 					   struct inode_security_struct, list);
+ 		struct inode *inode = isec->inode;
++		unsigned long fx3_ino = inode->i_ino;
++		dev_t fx3_rdev = inode->i_rdev;
++		int fx3_doinit_rc = -1;
++
+ 		list_del_init(&isec->list);
+ 		spin_unlock(&sbsec->isec_lock);
++		fx3_iter++;
++		fx3sel_bdev_inode_log("iter_pop", inode, fx3_iter, 0);
+ 		inode = igrab(inode);
+-		if (inode) {
++		if (!inode) {
++			if (fx3_bdev)
++				pr_info("FX3SEL bdev iter_igrab_null iter=%u ino=%lu rdev=%u:%u\n",
++					fx3_iter, fx3_ino, MAJOR(fx3_rdev),
++					MINOR(fx3_rdev));
++		} else {
++			fx3sel_bdev_inode_log("iter_doinit_begin", inode,
++					      fx3_iter, IS_PRIVATE(inode));
+ 			if (!IS_PRIVATE(inode))
+-				inode_doinit_with_dentry(inode, NULL);
++				fx3_doinit_rc = inode_doinit_with_dentry(inode, NULL);
++			fx3sel_bdev_inode_log("iter_iput_begin", inode,
++					      fx3_iter, fx3_doinit_rc);
+ 			iput(inode);
++			if (fx3_bdev)
++				pr_info("FX3SEL bdev iter_iput_end iter=%u ino=%lu rdev=%u:%u rc=%d\n",
++					fx3_iter, fx3_ino, MAJOR(fx3_rdev),
++					MINOR(fx3_rdev), fx3_doinit_rc);
+ 		}
+ 		spin_lock(&sbsec->isec_lock);
+ 	}
+ 	spin_unlock(&sbsec->isec_lock);
++	if (fx3_bdev)
++		pr_info("FX3SEL bdev list_end iter=%u rc=%d\n", fx3_iter, rc);
+ 	return rc;
+ }
+ 
+@@ -645,9 +700,16 @@
+ 	struct inode_security_struct *root_isec;
+ 	u32 fscontext_sid = 0, context_sid = 0, rootcontext_sid = 0;
+ 	u32 defcontext_sid = 0;
++	bool fx3_bdev = fx3sel_is_bdev_sb(sb);
+ 	int rc = 0;
+ 
++	if (fx3_bdev)
++		pr_info("FX3SEL bdev mnt_enter opts=%d initialized=%d\n",
++			opts != NULL, selinux_initialized(&selinux_state));
+ 	mutex_lock(&sbsec->lock);
++	if (fx3_bdev)
++		pr_info("FX3SEL bdev mnt_lock flags=%x behavior=%u sid=%u\n",
++			sbsec->flags, sbsec->behavior, sbsec->sid);
+ 
+ 	if (!selinux_initialized(&selinux_state)) {
+ 		if (!opts) {
+@@ -761,7 +823,12 @@
+ 		 * Determine the labeling behavior to use for this
+ 		 * filesystem type.
+ 		 */
++		if (fx3_bdev)
++			pr_info("FX3SEL bdev fsuse_begin\n");
+ 		rc = security_fs_use(&selinux_state, sb);
++		if (fx3_bdev)
++			pr_info("FX3SEL bdev fsuse_end rc=%d behavior=%u sid=%u flags=%x\n",
++				rc, sbsec->behavior, sbsec->sid, sbsec->flags);
+ 		if (rc) {
+ 			pr_warn("%s: security_fs_use(%s) returned %d\n",
+ 					__func__, sb->s_type->name, rc);
+@@ -866,7 +933,12 @@
+ 	}
+ 
+ out_set_opts:
++	if (fx3_bdev)
++		pr_info("FX3SEL bdev finish_begin behavior=%u flags=%x sid=%u\n",
++			sbsec->behavior, sbsec->flags, sbsec->sid);
+ 	rc = sb_finish_set_opts(sb);
++	if (fx3_bdev)
++		pr_info("FX3SEL bdev finish_end rc=%d\n", rc);
+ out:
+ 	mutex_unlock(&sbsec->lock);
+ 	return rc;
+@@ -1457,6 +1529,7 @@
+ 	if (isec->initialized == LABEL_INITIALIZED)
+ 		return 0;
+ 
++	fx3sel_bdev_inode_log("doinit_entry", inode, 0, opt_dentry != NULL);
+ 	spin_lock(&isec->lock);
+ 	if (isec->initialized == LABEL_INITIALIZED)
+ 		goto out_unlock;
+@@ -1481,6 +1554,7 @@
+ 	sid = isec->sid;
+ 	isec->initialized = LABEL_PENDING;
+ 	spin_unlock(&isec->lock);
++	fx3sel_bdev_inode_log("doinit_unlock", inode, 0, sbsec->behavior);
+ 
+ 	switch (sbsec->behavior) {
+ 	case SECURITY_FS_USE_NATIVE:
+@@ -1506,6 +1580,13 @@
+ 			if (!dentry)
+ 				dentry = d_find_any_alias(inode);
+ 		}
++		if (fx3sel_is_bdev_sb(inode->i_sb)) {
++			fx3sel_bdev_inode_log("doinit_xattr_dentry", inode, 0,
++					      dentry != NULL);
++			if (dentry)
++				pr_info("FX3SEL bdev doinit_dentry_name ino=%lu dentry=%pd\n",
++					inode->i_ino, dentry);
++		}
+ 		if (!dentry) {
+ 			/*
+ 			 * this is can be hit on boot when a file is accessed
+@@ -1521,6 +1602,7 @@
+ 
+ 		rc = inode_doinit_use_xattr(inode, dentry, sbsec->def_sid,
+ 					    &sid);
++		fx3sel_bdev_inode_log("doinit_xattr_end", inode, 0, rc);
+ 		dput(dentry);
+ 		if (rc)
+ 			goto out;
+@@ -1563,6 +1645,13 @@
+ 				if (!dentry)
+ 					dentry = d_find_any_alias(inode);
+ 			}
++			if (fx3sel_is_bdev_sb(inode->i_sb)) {
++				fx3sel_bdev_inode_log("doinit_genfs_dentry", inode, 0,
++						      dentry != NULL);
++				if (dentry)
++					pr_info("FX3SEL bdev doinit_dentry_name ino=%lu dentry=%pd\n",
++						inode->i_ino, dentry);
++			}
+ 			/*
+ 			 * This can be hit on boot when a file is accessed
+ 			 * before the policy is loaded.  When we load policy we
+@@ -1576,6 +1665,7 @@
+ 				goto out_invalid;
+ 			rc = selinux_genfs_get_sid(dentry, sclass,
+ 						   sbsec->flags, &sid);
++			fx3sel_bdev_inode_log("doinit_genfs_sid", inode, 0, rc);
+ 			if (rc) {
+ 				dput(dentry);
+ 				goto out;
+@@ -1596,6 +1686,7 @@
+ 	}
+ 
+ out:
++	fx3sel_bdev_inode_log("doinit_out", inode, 0, rc);
+ 	spin_lock(&isec->lock);
+ 	if (isec->initialized == LABEL_PENDING) {
+ 		if (rc) {
+@@ -1611,6 +1702,7 @@
+ 	return rc;
+ 
+ out_invalid:
++	fx3sel_bdev_inode_log("doinit_invalid", inode, 0, rc);
+ 	spin_lock(&isec->lock);
+ 	if (isec->initialized == LABEL_PENDING) {
+ 		isec->initialized = LABEL_INVALID;
