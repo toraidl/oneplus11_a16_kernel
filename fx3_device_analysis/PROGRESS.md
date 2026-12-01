@@ -7775,3 +7775,26 @@ to stock; the 5.15 pre-image is ab2a2f5f.  No further device run until
 recovery.  Next safe approach: skip the secondary connector for a
 primary-only first light, or share the panel object (single reset owner)
 rather than a second panel object; do not repeat the reset-sharing hunk.
+
+
+## E4F_E5L_PRIMARY_ONLY_HANG_20261202
+
+The X3 recovered to stock 4.19 #155 (boot_id 983e6cf7, USB 22d9:2765),
+and E5l was built as the safe primary-only test: E5d DTB + E5c 69-module
+initramfs with a new msm_drm.ko (ac1714f3) that returns -ENODEV for the
+secondary display before any panel/ctrl parse and skips the
+qcom,dsi-display-secondary connector.  All E5f-E5k secondary panel
+sharing edits were reverted first.  Image 12d59d98; payload and ABI
+gates PASS.
+
+E5l hung the X3: 5.15 enumerated as 18d1:d00d for ~9 s, then USB
+disconnected and never re-enumerated; no 5.15 ADB, no post tail.  This
+shows the first real DRM master bind/display init with the primary
+DSI/panel is the hazard, not the secondary reset sharing.  The boot was
+a temporary fastboot boot; stock partitions/slot/vbmeta/userdata are
+untouched.  STOP is set (e5l-primary-only-hang) and ALLOW_RUN removed;
+the X3 needs another physical power-cycle.  E5l is rejected for runtime.
+Next safe isolation: bind the DRM master with the MDP only (skip both
+DSI connectors and panel/DSI components) to get /dev/dri without any
+DSI PHY/PLL/panel access, then add the primary DSI without panel power.
+E5d (MDP + primary platform bind, no master) remains the safe state.

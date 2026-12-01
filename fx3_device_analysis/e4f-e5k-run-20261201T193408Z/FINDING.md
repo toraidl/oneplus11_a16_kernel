@@ -28,6 +28,10 @@ bug, not a display success.
   4.19 #155 partitions, slot, vbmeta/verity and userdata are untouched.
 - The X3 is not on the 8T USB bus; a physical power-cycle/long-press is
   required to return to stock.
+- **Recovery confirmed 2026-12-02 07:2x local:** X3 stock
+  `4.19.325-perf+`, `sys.boot_completed=1`, boot_id
+  `983e6cf7-f25d-440c-b0d2-bc284bf2723e`, USB `22d9:2765`.  E5l was
+  then attempted and hung again (see its own FINDING).
 - `STOP_ALL_TESTS` is set on the 8T (`e5k-display-reset-hang`) and
   `ALLOW_RUN` is removed. No further run until the X3 is back on stock.
 
