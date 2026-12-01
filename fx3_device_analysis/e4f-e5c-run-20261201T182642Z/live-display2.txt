@@ -1,0 +1,74 @@
+===modules===
+msm_kgsl 1900544 1 - Live 0x0000000000000000 (OE)
+msm_drm 2293760 0 - Live 0x0000000000000000 (OE)
+qcom_va_minidump 24576 2 msm_kgsl,msm_drm, Live 0x0000000000000000 (OE)
+msm_performance 57344 1 msm_kgsl,[permanent], Live 0x0000000000000000 (OE)
+mdt_loader 16384 1 msm_kgsl, Live 0x0000000000000000 (E)
+qcom_dcvs 86016 1 msm_kgsl, Live 0x0000000000000000 (E)
+msm_dma_iommu_mapping 28672 1 msm_drm, Live 0x0000000000000000 (E)
+mem_buf_dev 61440 2 msm_kgsl,msm_drm, Live 0x0000000000000000 (E)
+llcc_qcom 45056 2 msm_kgsl,msm_drm, Live 0x0000000000000000 (E)
+mdss_pll 57344 0 - Live 0x0000000000000000 (OE)
+gpucc_sm8250 24576 0 - Live 0x0000000000000000 (OE)
+dispcc_sm8250 61440 5 - Live 0x0000000000000000 (OE)
+pinctrl_msm 65536 6 msm_drm,pinctrl_kona, Live 0x0000000000000000 (OE)
+socinfo 73728 2 msm_kgsl,icc_rpmh, Live 0x0000000000000000 (E)
+minidump 1155072 4 msm_kgsl,qcom_va_minidump,ufs_qcom,phy_qcom_ufs, Live 0x0000000000000000 (OE)
+arm_smmu 192512 1 - Live 0x0000000000000000 (OE)
+qcom_iommu_util 94208 3 msm_kgsl,msm_drm,arm_smmu,[permanent], Live 0x0000000000000000 (OE)
+iommu_logger 16384 1 arm_smmu, Live 0x0000000000000000 (OE)
+secure_buffer 40960 3 msm_kgsl,mem_buf_dev,qcom_iommu_util, Live 0x0000000000000000 (E)
+qcom_scm 135168 13 msm_kgsl,msm_drm,mdt_loader,llcc_qcom,qseecom,eud,phy_msm_snps_hs,pinctrl_msm,ufs_qcom,crypto_qti_tz,qcom_pdc,arm_smmu,secure_buffer, Live 0x0000000000000000 (OE)
+clk_qcom 266240 7 msm_kgsl,mdss_pll,gpucc_sm8250,dispcc_sm8250,dwc3_msm,ufs_qcom,gcc_sm8250, Live 0x0000000000000000 (E)
+qcom_rpmh 73728 4 msm_drm,icc_bcm_voter,rpmh_regulator,clk_rpmh,[permanent], Live 0x0000000000000000 (E)
+cmd_db 20480 5 msm_kgsl,icc_rpmh,rpmh_regulator,clk_rpmh,qcom_rpmh,[permanent], Live 0x0000000000000000 (E)
+spmi_pmic_arb 57344 1 msm_drm, Live 0x0000000000000000 (E)
+===drivers===
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 disp_cc-sm8250
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 drm_dsi_ctrl
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 dsi_phy
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 mdss_pll
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 msm-dsi-display
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 msm-dwc3
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 msm-eud
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 msm-usb-hsphy
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 msm-usb-ssphy-qmp
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 msm_drm
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 msmdrm_smmu
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 sde_rsc
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 sde_rsc_rpmh
+drwxr-xr-x 2 root root 0 1970-04-10 22:19 sde_wb
+===mdp-uevent===
+OF_NAME=qcom,mdss_mdp
+OF_FULLNAME=/soc/qcom,mdss_mdp@ae00000
+OF_COMPATIBLE_0=qcom,sde-kms
+OF_COMPATIBLE_N=1
+MODALIAS=of:Nqcom,mdss_mdpT(null)Cqcom,sde-kms
+consumer:platform:ae90000.qcom,dp_display
+consumer:platform:ae94000.qcom,mdss_dsi_ctrl0
+consumer:platform:ae96000.qcom,mdss_dsi_ctrl1
+driver_override
+modalias
+of_node
+power
+subsystem
+supplier:platform:100000.qcom,gcc
+supplier:platform:1500000.interconnect
+supplier:platform:15000000.apps-smmu
+supplier:platform:1740000.interconnect
+supplier:platform:18200000.rsc:drv@2:rpmh-regulator-mmcxlvl
+supplier:platform:9100000.interconnect
+supplier:platform:af00000.qcom,dispcc
+supplier:platform:f000000.pinctrl
+supplier:platform:soc:interconnect@2
+uevent
+waiting_for_supplier
+===rsc===
+ls: /sys/bus/platform/devices/af20000.qcom,rsc: No such file or directory
+ae94000.qcom,mdss_dsi_ctrl0	platform: supplier ae00000.qcom,mdss_mdp not ready
+ae96000.qcom,mdss_dsi_ctrl1	platform: supplier ae00000.qcom,mdss_mdp not ready
+soc:qcom,dsi-display-primary	
+soc:qcom,dsi-display-secondary	
+===dmesg-err===
+[   81.101464] [  T368] servicemanager: BinderStats initBinderStats mBinderStatsFd failed
+===done===

@@ -7686,3 +7686,24 @@ The E5c initramfs uses the r47m-sg helper f8506cdb, so it does not set
 null-display; the run must leave vendor.display.enable_null_display
 unset. Known P0: this image still has the old qseecom /dev/ion (no heap
 25) and the 4.19 GPU kgsl DT; GPU/ION stay for the next step.
+
+
+## E4F_E5C_RUN_20261202
+
+E5c display image 6f5e6a8c booted once with vendor.display.enable_null_display
+unset. dispcc registered, mdss-pll registered DSI PLL 0/1, both DSI
+PHYs probed with the external PLL path, and the 5.15 RSC probe succeeded.
+The panel argument was passed: dsi_display0=qcom,mdss_dsi_oplus20061_
+samsung_1440_3216_dsc_cmd_dvt_id07. But msm_drm did not bind: the MDP
+device has waiting_for_supplier=0 and no driver, because
+sde_power_resource_init failed with "'gcc_iface' is not available" and
+msm_drm probe returned -1. Root cause is the E5c DT patch's MDP clock
+hunk: it shifted 0x18/0x19/0x1a to 0x17/0x18/0x19, but the 5.15
+gcc-sm8250 header already has GCC_DISP_HF_AXI_CLK=24 (0x18),
+GCC_DISP_SF_AXI_CLK=25, GCC_DISP_XO_CLK=26; 0x17 (DISP_AHB) has no
+clock entry in the shipped table. The DSI display devices then defer
+with -517. TEE gate intact (qseecomd/qseecom-service/vold/keystore2);
+composer service started, SurfaceFlinger restarting; no kernel crash.
+Stock 4.19 #155 restored (boot_id 8c5d7199, boot_completed=1); tail
+9567 records valid, 0 lost. Next: revert only that MDP hunk, rebuild
+the DTB/image as E5d with the same 69 modules and rerun.
