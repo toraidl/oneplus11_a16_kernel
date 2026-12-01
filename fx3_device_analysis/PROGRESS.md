@@ -7115,3 +7115,20 @@ ineffective because SELINUX_BOOTPARAM is off.
 Recommended r22: non-functional `pr_info` breadcrumbs only, exact
 kernel tree/config/toolchain, no cmdline/wrapper/SELinux semantics
 change.
+
+
+## E4F_R22_BDEV_LABEL_20261201
+
+r22 rebuilt the exact controlled kernel (identical .config and
+Module.symvers) with only the SWE-2.1 Max FX3SEL breadcrumbs.  The log
+runs through install_policy, policycaps, mark_initialized and
+complete_init; tmpfs and rootfs get sb_begin/sb_end, then
+
+  FX3SEL complete_init sb_begin type=bdev id=bdev
+
+arrives with no sb_end.  So the hang is inside the bdev superblock's
+selinux_set_mnt_opts/sb_finish_set_opts during deferred labeling, not
+in parsing, capabilities, mark_initialized or RCU.  Image 827dce35...
+kernel 0f5d33d7...; device hung and returned to stock via PS_HOLD
+(boot_id 15dc7613...).  STOP restored.  Next: per-inode bdev
+breadcrumbs or a gated skip of bdev labeling.
