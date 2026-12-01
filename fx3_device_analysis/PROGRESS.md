@@ -7451,3 +7451,21 @@ matches.  First runtime checkpoint: /dev/qseecom at 6/13/25 s, qseecomd
 stable by 13 s, first listener dispatch by 25 s; bridge acceptance and
 Keymaster remain unverified.  Opus 5.5 high (Devin) is independently
 analyzing the precise reset; no device run until that cross-check.
+
+
+## E4F_R47_SCM_CORRECTION_20261201
+
+Opus 5.5 (Devin) corrected the r47 SCM attribution.  post2 is the r46
+control boot (#5 kernel, original DTB), not the r47-scmnomatch boot; the
+r47 Image 87eb3703 is #11 and never reached userspace.  The real cause is
+the first r47 build with CONFIG_QCOM_SCM=y: patch 0002's select plus
+patch 0001's built-in qtee_shmbridge export 36 symbols that the initramfs
+qcom-scm.ko already exports.  The module load fails at ~0.94 s, before
+UFS/sdf17 appears at ~1.34 s, and stock first-stage init fatal-reboots, so
+reserve5 is zero.  This is DTB-independent; the mainline INFO SMC is valid
+(the module issues the same registers), and patch 0001 did not change the
+core SCM path.  The 64.6 s reboot was a host adb reboot from the r46
+control.  Sol's CONFIG_QCOM_SCM=y candidate is superseded; the fix is
+module-based: CONFIG_QCOM_SCM=n, QSEECOM/ION loaded after qcom-scm.ko on
+its exported qcom_scm_qseecom_call()/qtee_shmbridge_* with the original
+DTB.  Devin Opus 5.5 high is implementing it.
