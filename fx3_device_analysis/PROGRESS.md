@@ -7153,3 +7153,23 @@ deferred list had only the root inode, further weakening the sdf17
 inode-lock model.  Image 5b4eeff7...; device hung and returned to stock
 (boot_id e181b8fd...).  STOP restored.  Next: SWE-2.1 Max race analysis
 and a parallel single-variable audit=0 run.
+
+
+## E4F_R24_R27_R24B_RACE_20261201
+
+r24a (audit=0) was inconclusive (ring tail only reached bdev
+finish_end).  r25 added a synchronous FX3MKR01 marker page so the last
+FX3SEL does not depend on 4 KB block flushing; it ended at tracefs
+sb_begin.  r26 raised audit_backlog_limit to 8192 and still ended at
+tracefs, so the audit backlog is not decisive.  r27 removed the logger
+entirely (no /dev/kmsg read, no sdf17 write) and the device still hung
+before 5.15 userspace, so the logger's UFS I/O is not necessary.
+r24b removed the serial console (console=ttyMSM0/earlycon) and the
+marker moved to sysfs sb_begin, so the serial path is not necessary
+either.
+
+The hang moves bdev -> aio -> tracefs -> sysfs with timing and is
+independent of logger, serial console and audit backlog.  It is a
+timing-sensitive race inside the kernel policy commit / deferred
+superblock labeling.  STOP restored.  Escalating root-cause and
+solution work to Devin Opus 5.5 High per user request.
