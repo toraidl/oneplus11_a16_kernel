@@ -7212,3 +7212,21 @@ blk_freeze_queue and the last init action is starting the audio
 modprobe service.  Image dfc15495...; device returned to stock.
 STOP restored.  Next: Neon r36 on the apexd blk_freeze_queue /
 vendor-modprobe stage.
+
+
+## E2C_ADB_MODLOAD_NO_GO_20261201
+
+The requested E2c ADB-first module-load diagnostic is NO-GO on current
+evidence.  E2c's only proven host channel is FunctionFS ADB, and that
+channel is created only after `dwc3-msm`, UDC, configfs/FFS and the ADB
+handshake; the DT path also crosses apps-SMMU and qnoc/ICC.  Therefore
+it cannot provide a reliable pre-risk-module observation window, and
+configfs ACM uses the same UDC path rather than an independent early
+channel.
+
+Delivered only an offline host fake protocol model and tests under
+`e2c-adb-modload-20261201/`: exact `loadnext`/`loadall` semantics, E4
+50-item order, SCM/SMMU parameters, BEGIN/RET markers, EEXIST/error
+handling, no retry, and explicit rejection of `phase2-exit`.  No
+candidate image was built and no device was accessed.  Host tests are
+recorded in `HOST-TESTS.txt`; hashes are in `SHA256SUMS`.
