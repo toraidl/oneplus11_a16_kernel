@@ -7518,3 +7518,19 @@ collisions, 2813 CRC entries 0 mismatches, 0 unresolved/load-order/option
 errors; payload readback matches; r47m-sg.img 39f2523e.  Next run checks
 /dev/sg*, RPMB/SSD init, listener registration, daemon survival and
 Keymaster/keystore2 progress.
+
+
+## E4F_R47MSG_TEE_OK_DISPLAY_20261202
+
+The r47m-sg candidate fixed qseecomd's RPMB prerequisite with sg.ko and
+reached the real TEE milestone on 5.15: /dev/sg0/sg1, qseecomd running,
+QSEE TA app id 20 loaded, keystore2 AIDL found, f2fs /data mounted, vold,
+zygote, SurfaceFlinger and system_server started.  The vendor SDM/HWC
+display composer then SIGSEGV'd in sdm::HWCSession::Init at ~12.1 s; init
+killed zygote/zygote_secondary and the framework restarted, so
+sys.boot_completed was never set on the 5.15.  The user force-rebooted to
+stock; the later boot_completed=1/composer running was the stock 4.19
+#155, not the 5.15 (earlier misattribution corrected).  The tail is valid
+with 9494 records.  The next blocker is the vendor SDM/HWC versus the
+5.15 display/DRM kernel ABI; Opus 5.5 and Sol 6.2 are analyzing it in
+parallel.
