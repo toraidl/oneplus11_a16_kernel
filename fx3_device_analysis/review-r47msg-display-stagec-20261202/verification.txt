@@ -1,0 +1,118 @@
+# E5c display Stage C offline verification (2026-12-01T18:20:24Z)
+
+## DTB build (tools/build-dtb.sh)
+/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-qos-20261130/candidate/dtb-v3e-qos.dtb: OK
+/home/bruce/kernel_build/fx3_device_analysis/dtbo/dtbo.0: OK
+Version: DTC 1.6.0-Android-build
+ROUNDTRIP base dtb -> dts -> dtb byte-identical
+ufdt_apply_overlay: took 0.006138000 secs
+ufdt_apply_overlay: took 0.006857000 secs
+
+## DT gate (tools/dt-gate.py)
+  DIFF add /soc/qcom,gpucc@3d90000 clock-names
+  DIFF add /soc/qcom,gpucc@3d90000 clocks
+  DIFF add /soc/qcom,mdss_mdp@ae00000 interconnect-names
+  DIFF add /soc/qcom,mdss_mdp@ae00000 interconnects
+  DIFF add /soc/qcom,mdss_mdp@ae00000 qcom,sde-reg-bus,vectors-KBps
+  DIFF add /soc/rsc@af20000 clocks
+  DIFF add /soc/rsc@af20000 qcom,drv-count
+  DIFF addnode /soc/interconnect@1740000
+  DIFF addnode /soc/rsc@af20000/drv@0
+  DIFF addnode /soc/rsc@af20000/drv@0/channel@0
+  DIFF addnode /soc/rsc@af20000/drv@0/sde_rsc_rpmh
+  DIFF delnode /soc/rsc@af20000/sde_rsc_rpmh
+  DIFF mod /soc/kgsl-smmu@3da0000 clocks
+  DIFF mod /soc/qcom,dispcc@af00000 clock-names
+  DIFF mod /soc/qcom,dispcc@af00000 clocks
+  DIFF mod /soc/qcom,gmu@3d6a000 clocks
+  DIFF mod /soc/qcom,kgsl-3d0@3d00000 clocks
+  DIFF mod /soc/qcom,kgsl-iommu@3da0000 clocks
+  DIFF mod /soc/qcom,mdss_mdp@ae00000 clocks
+PASS D1 base->patched semantic diff is exactly the 19 reviewed edits
+PASS D1 FDT version/last_comp/boot_cpuid unchanged (17, 16, 0)
+PASS D1 memreserve map unchanged (first entry)
+PASS D1 relative order of all pre-existing nodes unchanged
+PASS D2 phandle table: only 0x66c (mmss_noc) added, all existing phandles keep their node
+PASS D2 max phandle unchanged 0x704: stock DTBO is rebased identically
+PASS D3 stock DTBO merges cleanly; merged diff == D1 (no DTBO override of any edit)
+PASS D3 merged phandle table identical except 0x66c
+PASS D4 qcom,dispcc@af00000 cfg_ahb_clk: gcc:None
+PASS D4 qcom,dispcc@af00000 bi_tcxo: rpmh:0
+PASS D4 qcom,dispcc@af00000 bi_tcxo_ao: rpmh:1
+PASS D4 qcom,gpucc@3d90000 bi_tcxo: rpmh:0
+PASS D4 qcom,gpucc@3d90000 gcc_gpu_gpll0_clk_src: gcc:gcc_gpu_gpll0_clk_src
+PASS D4 qcom,gpucc@3d90000 gcc_gpu_gpll0_div_clk_src: gcc:gcc_gpu_gpll0_div_clk_src
+PASS D4 qcom,mdss_mdp@ae00000 gcc_iface: gcc:None
+PASS D4 qcom,mdss_mdp@ae00000 gcc_bus: gcc:gcc_disp_hf_axi_clk
+PASS D4 qcom,mdss_mdp@ae00000 gcc_nrt_bus: gcc:gcc_disp_sf_axi_clk
+PASS D4 qcom,mdss_mdp@ae00000 iface_clk: dispcc:disp_cc_mdss_ahb_clk
+PASS D4 qcom,mdss_mdp@ae00000 core_clk: dispcc:disp_cc_mdss_mdp_clk
+PASS D4 qcom,mdss_mdp@ae00000 vsync_clk: dispcc:disp_cc_mdss_vsync_clk
+PASS D4 qcom,mdss_mdp@ae00000 lut_clk: dispcc:disp_cc_mdss_mdp_lut_clk
+PASS D4 qcom,mdss_mdp@ae00000 rot_clk: dispcc:disp_cc_mdss_rot_clk
+PASS D4 rsc@af20000 None: dispcc:disp_cc_mdss_rscc_ahb_clk
+PASS D4 kgsl-smmu@3da0000 gcc_gpu_memnoc_gfx: gcc:gcc_gpu_memnoc_gfx_clk
+PASS D4 kgsl-smmu@3da0000 gcc_gpu_snoc_dvm_gfx: gcc:gcc_gpu_snoc_dvm_gfx_clk
+PASS D4 qcom,kgsl-iommu@3da0000 gcc_gpu_memnoc_gfx: gcc:gcc_gpu_memnoc_gfx_clk
+PASS D4 qcom,kgsl-iommu@3da0000 gcc_gpu_snoc_dvm_gfx: gcc:gcc_gpu_snoc_dvm_gfx_clk
+PASS D4 qcom,kgsl-3d0@3d00000 mem_clk: gcc:gcc_ddrss_gpu_axi_clk
+PASS D4 qcom,kgsl-3d0@3d00000 mem_iface_clk: gcc:gcc_gpu_memnoc_gfx_clk
+PASS D4 qcom,gmu@3d6a000 axi_clk: gcc:gcc_ddrss_gpu_axi_clk
+PASS D4 qcom,gmu@3d6a000 memnoc_clk: gcc:gcc_gpu_memnoc_gfx_clk
+PASS D4 qcom,sde-data-bus0: ('qcom,kona-mmss_noc', 33, 'qcom,kona-mc_virt', 512)
+PASS D4 qcom,sde-data-bus1: ('qcom,kona-mmss_noc', 34, 'qcom,kona-mc_virt', 512)
+PASS D4 qcom,sde-reg-bus: ('qcom,kona-gem_noc', 2, 'qcom,kona-config_noc', 526)
+PASS D4 qcom,sde-reg-bus,vectors-KBps has VOTE_INDEX_MAX*2=8 cells [0, 0, 0, 76800, 0, 150000, 0, 300000]
+PASS D4 mmss_noc provider phandle 0x66c, qcom,skip-qos like the other providers
+PASS D4 disp_rsc 5.15 layout: drv-count 1, drv@0 id 0 tcs-offset 0x1c00
+PASS D4 disp_rsc channel@0 tcs-config ACTIVE0 SLEEP1 WAKE1 CONTROL0 FAST_PATH0
+PASS D4 exactly one qcom,sde-rsc-rpmh (cell-index 0), parented by drv@0
+INFO D5 connectors (DTBO-owned): ['/soc/qcom,dp_display@ae90000', '/soc/qcom,wb-display@0', '/soc/qcom,dsi-display-primary', '/soc/qcom,dsi-display-secondary', '/soc/qcom,sde_rscc@af20000']
+INFO D5 primary clock-names: ['mux_byte_clk0', 'mux_pixel_clk0', 'src_byte_clk0', 'src_pixel_clk0'] ...
+INFO D5 dvt_id07 qcom,dsi-select-clocks: ['mux_byte_clk0', 'mux_pixel_clk0']
+INFO D5 dvt_id07 dsi-ctrl-num/phy-num: [0] [0]
+RESULT PASS
+
+## msm_drm rebuild
+build rc=0 compiler warnings/errors=0
+d72cc0c0acb9a94803c029a590d975d0d51c041f18c2403e894938e03c0e0275 39785416 ../review-r47msg-display-stageb-20261202/msm_drm.ko this_module=960 vermagic='5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64' depends=qcom_iommu_util,msm_dma_iommu_mapping,mem_buf_dev,qcom_rpmh,llcc-qcom,spmi-pmic-arb,pinctrl-msm,qcom_va_minidump,qcom-scm
+0a608d6c8136edb0406f1112d98e830fd6597176199a1c7cb0f70f8836478895 39786896 msm_drm.ko this_module=960 vermagic='5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64' depends=qcom_iommu_util,msm_dma_iommu_mapping,mem_buf_dev,qcom_rpmh,llcc-qcom,spmi-pmic-arb,pinctrl-msm,qcom_va_minidump,qcom-scm
+import delta stageB->stageC: +of_machine_is_compatible (Codex sde_kms splash fallback, absent from packaged d72cc0c0)
+string 'skip connector': stageB=0 stageC=1
+string 'external DSI PLL': stageB=0 stageC=1
+string 'mux_pixel': stageB=0 stageC=1
+string 'cont_splash_region': stageB=0 stageC=1
+
+## Payload readback
+header: magic=ANDROID! page=4096 version=2 cmdline_len=498 cmdline_sha256=737a83ca75a1599df0fe4fe19705448ded1c117a4b9453fd01993d9bb8872c7f
+header: identical to r47m-sg.img except kernel/ramdisk/dtb size fields
+kernel: offset=4096 size=41875968 sha256=e1b813fd902f1cde815ce3f2371e150c5e46968bb15d09c3718194d7764dec56 == Image-r47m (byte-for-byte), padding zero
+kernel banner: Linux version 5.15.197-o-g5f6c469e916c-dirty (bruce@bruce-GEM12) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #8 SMP PREEMPT Tue Dec 1 23:40:48 CST 2026
+ramdisk: offset=41881600 size=36512575 sha256=7d14ed96ddb3fd359f74c4c6ac024f1db40990f286e83393dff438291e95dca7 == initramfs-e5c-display.cpio.gz (byte-for-byte), padding zero
+dtb: offset=78397440 size=574911 sha256=9bb1f2e6299c3119dc7a3cfe65b6a8dd5f0d97fb7c26f7cc8c73d72b2078c77e == dtb-e5c-display.dtb (byte-for-byte), padding zero
+total: 78974976 bytes, sha256=6f5e6a8c06fc118ac95563960b98e2543c4a42faf5222e3a2d383170ea2bf203
+ramdisk: 93 cpio entries, order identical to Stage B initramfs-e5c (aff94d92)
+ramdisk: only lib/modules/5.15/msm_drm.ko differs: d72cc0c0acb9a948 -> 0a608d6c8136edb0406f1112d98e830fd6597176199a1c7cb0f70f8836478895
+ramdisk: 69 .ko files, modules.load 69 entries, last 3: ['qcom_va_minidump.ko', 'msm_drm.ko', 'msm_kgsl.ko']
+55a3cfd9fa5a13ef04938c16b8692ddb1f83ad3fe6f474c4916cf2407eb9da7a lib/modules/5.15/qcom-scm.ko (unchanged)
+d8f9b6ee9941513759a1251244cf4a7c0de86a7fe1d04e37277d92c33cf4d199 lib/modules/5.15/qseecom.ko (unchanged)
+e507b5fceb859f45ec3e9d7dc49c9955d8c5f1ad60c9dcd4c61db65032c5aa44 lib/modules/5.15/sg.ko (unchanged)
+031e057dc42fcbf0e0779b61f291f4a4433c0a7506aa4d309cca21c33277bcd6 lib/modules/5.15/mdss-pll.ko (unchanged)
+85991c6c4a54a289b7c6a2aa45549724bcc24246f1185636588748fb1627f83b lib/modules/5.15/dispcc-sm8250.ko (unchanged)
+270e710e1a8346d0fd5b6fe1425b9d681f4cb8f70477631a982eccbe325c8f0e lib/modules/5.15/gpucc-sm8250.ko (unchanged)
+
+## Offline ABI/load gate
+vmlinux: /home/bruce/kernel_build/fx3_device_analysis/review-r47-qseecom-module-20261201/kernel/vmlinux
+vmlinux __ksymtab exports: 8638; __crc entries: 13717; __param entries: 388; built-in param prefixes: 127; modules.builtin entries: 669
+kernel vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+ramdisk modules: 69; modules.load entries: 69
+GATE1 export collision vmlinux∩modules = 0; module∩module = 0
+GATE2 module name ∈ modules.builtin ∪ built-in param prefixes = 0 []
+GATE3 this_module!=960 or vermagic-flag mismatch = 0
+GATE4 __versions entries=4766 crc_mismatch=0 unresolved=0
+GATE5 unresolved_undefined=0 provider_not_in_dep_closure=0 load_order_errors=0
+options arm_smmu: disable_bypass=0
+options qcom-scm: download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1 fx3_shmbridge_nodt=1
+options pinctrl-msm: fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1
+GATE6 unknown module options = 0
+RESULT PASS

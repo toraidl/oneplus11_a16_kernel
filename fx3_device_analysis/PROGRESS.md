@@ -7665,3 +7665,24 @@ ION probe PASS, no /dev/kgsl-3d0, boot_completed empty. Stock 4.19 #155
 restored (boot_id 31aa5cef, boot_completed=1); tail 9366 records valid,
 1 lost. Next GPU step: add qcom,iova-width to both TBUs, then resolve
 l3_vote/cpucc and the AOP mbox. This does not block E5c display.
+
+
+## E4F_E5C_DISPLAY_BUILD_20261202
+
+Devin Opus 5.5 finished the display Stage C and produced a probe-ready
+E5c image (6f5e6a8c, 78,974,976 B): the r47m kernel #8, the Stage B
+69-module initramfs with msm_drm.ko replaced (0a608d6c), a patched base
+DTB (9bb1f2e6) and the r38 cmdline. The base DTB patch adds dispcc
+bi_tcxo/bi_tcxo_ao and gpucc parents, fixes the GCC clock numbers to the
+shipped gcc-sm8250 module, adds the mmss_noc provider and MDP bus paths,
+converts the display RSC to the 5.15 RPMh layout, and fixes the GPU clock
+numbers. The msm_drm patch (+25/-7) skips absent connectors (dp), makes a
+missing DSI PLL label use mdss-pll.ko, accepts the legacy panel clock
+names, and includes the cont-splash fallback. The stock DTBO is applied
+at boot and overrides none of the 19 edits; 39/39 DT checks pass. Offline
+ABI gate: 69 modules, 4766 versions, 0 CRC/unresolved/load-order.
+TEE stack (qcom-scm, qseecom, sg) and the qcom_scm DT node are unchanged.
+The E5c initramfs uses the r47m-sg helper f8506cdb, so it does not set
+null-display; the run must leave vendor.display.enable_null_display
+unset. Known P0: this image still has the old qseecom /dev/ion (no heap
+25) and the 4.19 GPU kgsl DT; GPU/ION stay for the next step.

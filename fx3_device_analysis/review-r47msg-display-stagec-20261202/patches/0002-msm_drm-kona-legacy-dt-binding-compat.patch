@@ -1,0 +1,88 @@
+--- a/msm/msm_drv.c
++++ b/msm/msm_drv.c
+@@ -2075,6 +2075,15 @@
+ 			if (!node)
+ 				break;
+ 
++			/* No component can bind a connector this build lacks. */
++			if (!of_device_is_available(node) ||
++			    (!IS_ENABLED(CONFIG_DRM_MSM_DP) &&
++			     of_device_is_compatible(node, "qcom,dp-display"))) {
++				dev_info(dev, "skip connector %pOF\n", node);
++				of_node_put(node);
++				continue;
++			}
++
+ 			component_match_add(dev, matchptr, compare_of, node);
+ 		}
+ 
+--- a/msm/dsi/dsi_display.c
++++ b/msm/dsi/dsi_display.c
+@@ -3848,6 +3848,8 @@
+ 	int i, rc = 0, num_clk = 0;
+ 	const char *clk_name;
+ 	const char *pll_byte = "pll_byte", *pll_dsi = "pll_dsi";
++	/* Kona 4.19 DT names the external PLL outputs mux_*_clkN. */
++	const char *mux_byte = "mux_byte", *mux_dsi = "mux_pixel";
+ 	struct clk *dsi_clk;
+ 	struct dsi_clk_link_set *pll = &display->clock_info.pll_clks;
+ 	char *dsi_clock_name;
+@@ -3871,22 +3873,26 @@
+ 
+ 			DSI_ERR("failed to get %s, rc=%d\n", clk_name, rc);
+ 
+-			if (dsi_display_check_prefix(pll_byte, clk_name)) {
++			if (dsi_display_check_prefix(pll_byte, clk_name) ||
++			    dsi_display_check_prefix(mux_byte, clk_name)) {
+ 				pll->byte_clk = NULL;
+ 				goto error;
+ 			}
+ 
+-			if (dsi_display_check_prefix(pll_dsi, clk_name)) {
++			if (dsi_display_check_prefix(pll_dsi, clk_name) ||
++			    dsi_display_check_prefix(mux_dsi, clk_name)) {
+ 				pll->pixel_clk = NULL;
+ 				goto error;
+ 			}
+ 		}
+ 
+-		if (dsi_display_check_prefix(pll_byte, clk_name)) {
++		if (dsi_display_check_prefix(pll_byte, clk_name) ||
++		    dsi_display_check_prefix(mux_byte, clk_name)) {
+ 			pll->byte_clk = dsi_clk;
+ 			continue;
+ 		}
+-		if (dsi_display_check_prefix(pll_dsi, clk_name)) {
++		if (dsi_display_check_prefix(pll_dsi, clk_name) ||
++		    dsi_display_check_prefix(mux_dsi, clk_name)) {
+ 			pll->pixel_clk = dsi_clk;
+ 			continue;
+ 		}
+--- a/msm/dsi/dsi_phy.c
++++ b/msm/dsi/dsi_phy.c
+@@ -444,8 +444,10 @@
+ 		goto fail_settings;
+ 	}
+ 
+-	rc = dsi_catalog_phy_pll_setup(&dsi_phy->hw,
+-			dsi_phy->pll->pll_revision);
++	/* An external PLL provider leaves configure/pll_toggle unset. */
++	if (dsi_phy->pll->pll_revision != DSI_UNKNOWN_PLL)
++		rc = dsi_catalog_phy_pll_setup(&dsi_phy->hw,
++				dsi_phy->pll->pll_revision);
+ 	if (rc) {
+ 		DSI_PHY_ERR(dsi_phy, "Catalog does not support PLL version (%d)\n",
+ 		       dsi_phy->pll->pll_revision);
+--- a/msm/dsi/dsi_pll.c
++++ b/msm/dsi/dsi_pll.c
+@@ -265,7 +265,9 @@
+ 
+ 	label = of_get_property(pdev->dev.of_node, "pll-label", NULL);
+ 	if (!label) {
+-		DSI_PLL_ERR(pll_res, "DSI pll label not specified\n");
++		/* The PLL is a separate clock provider (Kona mdss-pll). */
++		pll_res->pll_revision = DSI_UNKNOWN_PLL;
++		DSI_PLL_INFO(pll_res, "no pll-label: external DSI PLL provider\n");
+ 		return 0;
+ 	}
+ 
