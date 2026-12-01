@@ -1,0 +1,63 @@
+  DIFF add /soc/qcom,gpucc@3d90000 clock-names
+  DIFF add /soc/qcom,gpucc@3d90000 clocks
+  DIFF add /soc/qcom,mdss_mdp@ae00000 interconnect-names
+  DIFF add /soc/qcom,mdss_mdp@ae00000 interconnects
+  DIFF add /soc/qcom,mdss_mdp@ae00000 qcom,sde-reg-bus,vectors-KBps
+  DIFF add /soc/rsc@af20000 clocks
+  DIFF add /soc/rsc@af20000 qcom,drv-count
+  DIFF addnode /soc/interconnect@1740000
+  DIFF addnode /soc/rsc@af20000/drv@0
+  DIFF addnode /soc/rsc@af20000/drv@0/channel@0
+  DIFF addnode /soc/rsc@af20000/drv@0/sde_rsc_rpmh
+  DIFF delnode /soc/rsc@af20000/sde_rsc_rpmh
+  DIFF mod /soc/kgsl-smmu@3da0000 clocks
+  DIFF mod /soc/qcom,dispcc@af00000 clock-names
+  DIFF mod /soc/qcom,dispcc@af00000 clocks
+  DIFF mod /soc/qcom,gmu@3d6a000 clocks
+  DIFF mod /soc/qcom,kgsl-3d0@3d00000 clocks
+  DIFF mod /soc/qcom,kgsl-iommu@3da0000 clocks
+  DIFF mod /soc/qcom,mdss_mdp@ae00000 clocks
+PASS D1 base->patched semantic diff is exactly the 19 reviewed edits
+PASS D1 FDT version/last_comp/boot_cpuid unchanged (17, 16, 0)
+PASS D1 memreserve map unchanged (first entry)
+PASS D1 relative order of all pre-existing nodes unchanged
+PASS D2 phandle table: only 0x66c (mmss_noc) added, all existing phandles keep their node
+PASS D2 max phandle unchanged 0x704: stock DTBO is rebased identically
+PASS D3 stock DTBO merges cleanly; merged diff == D1 (no DTBO override of any edit)
+PASS D3 merged phandle table identical except 0x66c
+PASS D4 qcom,dispcc@af00000 cfg_ahb_clk: gcc:None
+PASS D4 qcom,dispcc@af00000 bi_tcxo: rpmh:0
+PASS D4 qcom,dispcc@af00000 bi_tcxo_ao: rpmh:1
+PASS D4 qcom,gpucc@3d90000 bi_tcxo: rpmh:0
+PASS D4 qcom,gpucc@3d90000 gcc_gpu_gpll0_clk_src: gcc:gcc_gpu_gpll0_clk_src
+PASS D4 qcom,gpucc@3d90000 gcc_gpu_gpll0_div_clk_src: gcc:gcc_gpu_gpll0_div_clk_src
+PASS D4 qcom,mdss_mdp@ae00000 gcc_iface: gcc:gcc_disp_hf_axi_clk
+PASS D4 qcom,mdss_mdp@ae00000 gcc_bus: gcc:gcc_disp_hf_axi_clk
+PASS D4 qcom,mdss_mdp@ae00000 gcc_nrt_bus: gcc:gcc_disp_sf_axi_clk
+PASS D4 qcom,mdss_mdp@ae00000 iface_clk: dispcc:disp_cc_mdss_ahb_clk
+PASS D4 qcom,mdss_mdp@ae00000 core_clk: dispcc:disp_cc_mdss_mdp_clk
+PASS D4 qcom,mdss_mdp@ae00000 vsync_clk: dispcc:disp_cc_mdss_vsync_clk
+PASS D4 qcom,mdss_mdp@ae00000 lut_clk: dispcc:disp_cc_mdss_mdp_lut_clk
+PASS D4 qcom,mdss_mdp@ae00000 rot_clk: dispcc:disp_cc_mdss_rot_clk
+PASS D4 rsc@af20000 None: dispcc:disp_cc_mdss_rscc_ahb_clk
+PASS D4 kgsl-smmu@3da0000 gcc_gpu_memnoc_gfx: gcc:gcc_gpu_memnoc_gfx_clk
+PASS D4 kgsl-smmu@3da0000 gcc_gpu_snoc_dvm_gfx: gcc:gcc_gpu_snoc_dvm_gfx_clk
+PASS D4 qcom,kgsl-iommu@3da0000 gcc_gpu_memnoc_gfx: gcc:gcc_gpu_memnoc_gfx_clk
+PASS D4 qcom,kgsl-iommu@3da0000 gcc_gpu_snoc_dvm_gfx: gcc:gcc_gpu_snoc_dvm_gfx_clk
+PASS D4 qcom,kgsl-3d0@3d00000 mem_clk: gcc:gcc_ddrss_gpu_axi_clk
+PASS D4 qcom,kgsl-3d0@3d00000 mem_iface_clk: gcc:gcc_gpu_memnoc_gfx_clk
+PASS D4 qcom,gmu@3d6a000 axi_clk: gcc:gcc_ddrss_gpu_axi_clk
+PASS D4 qcom,gmu@3d6a000 memnoc_clk: gcc:gcc_gpu_memnoc_gfx_clk
+PASS D4 qcom,sde-data-bus0: ('qcom,kona-mmss_noc', 33, 'qcom,kona-mc_virt', 512)
+PASS D4 qcom,sde-data-bus1: ('qcom,kona-mmss_noc', 34, 'qcom,kona-mc_virt', 512)
+PASS D4 qcom,sde-reg-bus: ('qcom,kona-gem_noc', 2, 'qcom,kona-config_noc', 526)
+PASS D4 qcom,sde-reg-bus,vectors-KBps has VOTE_INDEX_MAX*2=8 cells [0, 0, 0, 76800, 0, 150000, 0, 300000]
+PASS D4 mmss_noc provider phandle 0x66c, qcom,skip-qos like the other providers
+PASS D4 disp_rsc 5.15 layout: drv-count 1, drv@0 id 0 tcs-offset 0x1c00
+PASS D4 disp_rsc channel@0 tcs-config ACTIVE0 SLEEP1 WAKE1 CONTROL0 FAST_PATH0
+PASS D4 exactly one qcom,sde-rsc-rpmh (cell-index 0), parented by drv@0
+INFO D5 connectors (DTBO-owned): ['/soc/qcom,dp_display@ae90000', '/soc/qcom,wb-display@0', '/soc/qcom,dsi-display-primary', '/soc/qcom,dsi-display-secondary', '/soc/qcom,sde_rscc@af20000']
+INFO D5 primary clock-names: ['mux_byte_clk0', 'mux_pixel_clk0', 'src_byte_clk0', 'src_pixel_clk0'] ...
+INFO D5 dvt_id07 qcom,dsi-select-clocks: ['mux_byte_clk0', 'mux_pixel_clk0']
+INFO D5 dvt_id07 dsi-ctrl-num/phy-num: [0] [0]
+RESULT PASS

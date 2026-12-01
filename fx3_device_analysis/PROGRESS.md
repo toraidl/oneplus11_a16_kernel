@@ -7707,3 +7707,21 @@ composer service started, SurfaceFlinger restarting; no kernel crash.
 Stock 4.19 #155 restored (boot_id 8c5d7199, boot_completed=1); tail
 9567 records valid, 0 lost. Next: revert only that MDP hunk, rebuild
 the DTB/image as E5d with the same 69 modules and rerun.
+
+
+## E4F_E5D_DISPLAY_CLOCK_FIX_20261202
+
+Built E5d (image b23741e6, 78,974,976 B) as E5c plus one MDP clock
+mapping fix. E5c probe failed with "'gcc_iface' is not available"; the
+E5c patch had shifted the MDP GCC indices to 0x17/0x18/0x19, but 0x17
+(GCC_DISP_AHB_CLK=23) is not registered in gcc-sm8250 (the driver keeps
+AHB/XO on via MISC registers), so devm_clk_get returned NULL. E5d uses
+0x18/0x18/0x19: gcc_iface and gcc_bus -> GCC_DISP_HF_AXI_CLK (24),
+gcc_nrt_bus -> GCC_DISP_SF_AXI_CLK (25), all registered. The DT gate was
+tightened to require registered clocks; 19/19 edits, D4 all MDP GCC and
+dispcc clocks resolve, stock DTBO merges without override. ABI gate:
+69 modules, 4766 versions, 0 CRC/unresolved/load-order. Payload
+readback byte-identical (kernel/ramdisk/DTB). The run is pending: the
+8T host dropped off 192.168.144.228 right before the image push; a scan
+of the subnet found only an unrelated PJZ110 at .243. Resume when the
+8T is reachable.
