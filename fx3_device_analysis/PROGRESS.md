@@ -6963,3 +6963,19 @@ unknown.
 Image 42a3d8ae...; tail 37 blocks / 647 records.  STOP restored.
 Next: an ADB-first E2c-derived module-load diagnostic, so the reset edge
 can be observed independently of UFS/stock init.
+
+
+## E4F_R10_R11_UFS_FIRST_ORDER_20261201
+
+r10 moved the nine UFS modules before socinfo/ICC/qnoc in modules.load.
+This fixed the early SMMU hard reset: the log now completes reset_exit,
+smr_mask_test_after and interrupt_selftest_after.  The failure moved to
+pinctrl/TLMM gpio init.
+
+r11 added the E2c pinctrl-msm diagnostic options; gpio init progressed
+through gpio0..gpio7 before the persisted tail ended and the device still
+returned via PS_HOLD.  The tail is a truncated prefix, so the exact edge
+is not proven.  Images r10 9cfb095c..., r11 93a92fc8....  STOP restored.
+
+Next: a full E2c module-order/parameter image (r12) to move the remaining
+stock-init ordering closer to the known-good E2c sequence.
