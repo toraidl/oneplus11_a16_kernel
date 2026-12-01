@@ -7274,3 +7274,18 @@ The port tree confirms telephony_manifest.xml ->
 /proc/oplusVersion/telephony_manifest ->
 /odm/etc/vintf/telephony_manifest_dsds.xml.  r39 adds that second
 symlink.  Image 63b7635e...; STOP restored.
+
+
+## E4F_R39_VINTF_FIXED_KEYSTORE_20261201
+
+r39 created both /proc/oplusVersion symlinks (manifest and
+telephony_manifest); the ODM VINTF ENOENTs are gone and the system
+stays alive for 101.6 s.  The next blocker is userspace: keystore2
+starts (pid 423) but never registers
+android.system.keystore2.IKeystoreService/default; vold waits in
+late-fs and the init control queue floods.  The vendor provides HIDL
+keymaster 4.1 while the framework also asks for 4.0, consistent with an
+Android 16 AIDL KeyMint mismatch.  The vendor USB on-boot action
+(g1/ffs.adb/adbd/UDC) never runs, so there is no ADB.  Image
+983e52d0...; STOP restored.  Next: early ADB-only FunctionFS via a
+wrapper helper, designed by Sol 6.2 Medium.
