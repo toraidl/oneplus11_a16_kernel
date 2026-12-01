@@ -7725,3 +7725,21 @@ readback byte-identical (kernel/ramdisk/DTB). The run is pending: the
 8T host dropped off 192.168.144.228 right before the image push; a scan
 of the subnet found only an unrelated PJZ110 at .243. Resume when the
 8T is reachable.
+
+
+## E4F_E5E_GPU_BUILD_20261202
+
+Codex Sol built the GPU E5e candidate (image 48606862, 65,138,688 B;
+DTB e6208227). It is full E5b with only the GPU DT changes: both GPU
+TBUs get qcom,iova-width = <49> (the 5.15 TBU probe no longer returns
+-EINVAL), the unused kgsl l3_vote clock name and specifier are removed
+(5 clocks; the graphics driver's clock table never contained l3_vote
+and L3 voting is via DCVS), and the GMU optional AOP mailbox is removed
+(AOP-backed adaptive clock distribution is unavailable in this
+candidate). Kernel and 56-module initramfs are byte-identical to E5b,
+including the E5b helper and the TEE modules. Payload readback PASS;
+module gate: 56 modules, 3365 versions, 0 CRC/unresolved/load-order,
+this_module 960. Not run yet: the 8T host is still offline. Expected:
+arm-smmu 3da0000 TBU register, kgsl-smmu/iommu bind, /dev/kgsl-3d0,
+GMU probe/firmware. If those work, the next GPU items are the
+CPUCC/l3_vote performance path and AOP ACD.

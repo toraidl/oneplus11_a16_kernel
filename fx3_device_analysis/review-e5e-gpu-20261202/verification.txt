@@ -1,0 +1,51 @@
+/home/bruce/kernel_build/fx3_device_analysis/review-e5b-20261202/e5b.img: OK
+/home/bruce/kernel_build/fx3_device_analysis/review-e5b-20261202/initramfs-e5b.cpio.gz: OK
+/home/bruce/kernel_build/fx3_device_analysis/review-r47m-qseecomd-20261202/Image-r47m: OK
+/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-qos-20261130/candidate/dtb-v3e-qos.dtb: OK
+/home/bruce/kernel_build/fx3_device_analysis/review-dwc3-iommu-sol-20261201/r38-build/cmdline.txt: OK
+/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4-20261130/tools/pack_boot.py: OK
+/home/bruce/kernel_build/fx3_device_analysis/review-r47-qseecom-module-20261201/kernel/vmlinux: OK
+/home/bruce/kernel_build/fx3_device_analysis/review-r47-qseecom-module-20261201/kernel/modules.builtin: OK
+gpucc: + clocks/clock-names (bi_tcxo, gcc_gpu_gpll0{,_div}_clk_src)
+kgsl-3d0: clocks gcc kona->sm8250 remapped 2
+kgsl-3d0: removed l3_vote clock <0x1ad 3>
+kgsl-3d0: - nvmem-cells (speed_bin -> 0; all 4 bins identical), + bus-table-ddr7 [0, 781250, 1171875, 1761718, 2136718, 2660156, 3000000, 3972656, 5285156, 6074218, 7046875, 8171875], ddr8/generic [0, 781250, 1171875, 1761718, 2136718, 2660156, 3000000, 3972656, 6074218, 7046875, 8171875, 10687500], cnoc [0, 100], gpu_icc_path
+kgsl-3d0: + zap-shader { memory-region = <pil_gpu_region@8e21a000> }
+pwrlevel bins: - 683 MHz level, - throttle-pwrlevel (LM off), - acd-level, + qcom,level {587000000: 256, 510000000: 224, 400000000: 128, 330000000: 128, 205000000: 64, 150000000: 64}, + generic bus-freq/min/max (=ddr8), initial-pwrlevel 6->5 (150 MHz)
+gmu: clocks gcc remapped 2
+gmu: + iommus <kgsl_smmu 0x5 0x400>, qcom,iommu-dma = disabled
+gmu: removed optional AOP/ACD mailbox reference
+kgsl-smmu: clocks gcc remapped 2
+gfx_0_tbu@3dc5000: qcom,iova-width = <49>
+gfx_1_tbu@3dc9000: qcom,iova-width = <49>
+kgsl-iommu: clocks gcc remapped 2
+kgsl-iommu: + vddcx-supply <gpu_cx_gdsc>
+dtb-e5e-gpu.dtb: 575115 bytes sha256=e62082270c856b6887e72063d5ebb172d667fcb0cd8042945f3a5ae497a8d2fd
+/home/bruce/kernel_build/fx3_device_analysis/review-e5e-gpu-20261202/E5e-gpu.img 65138688 486068624a56618c41720abbcedd189d26d03c6aecf7a257e860f157dcab8936
+Packed DTB /soc/kgsl-smmu@3da0000/gfx_0_tbu@3dc5000: qcom,iova-width = <49>
+Packed DTB /soc/kgsl-smmu@3da0000/gfx_1_tbu@3dc9000: qcom,iova-width = <49>
+Packed kernel and ramdisk identical to E5b. DTB matches only the four expected node edits.
+header: ANDROID! page=4096 version=2 cmdline_len=498 cmdline_sha256=737a83ca75a1599df0fe4fe19705448ded1c117a4b9453fd01993d9bb8872c7f
+header: identical to reference except kernel/ramdisk/dtb size fields
+kernel: offset=4096 size=41875968 sha256=e1b813fd902f1cde815ce3f2371e150c5e46968bb15d09c3718194d7764dec56 == Image-r47m (byte-for-byte), padding zero
+kernel banner: Linux version 5.15.197-o-g5f6c469e916c-dirty (bruce@bruce-GEM12) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #8 SMP PREEMPT Tue Dec 1 23:40:48 CST 2026
+ramdisk: offset=41881600 size=22676882 sha256=0a6e6df33fd597e6e2d0431ab3e999c58b94037c437e370032e810f680717590 == initramfs-e5b.cpio.gz (byte-for-byte), padding zero
+dtb: offset=64561152 size=575115 sha256=e62082270c856b6887e72063d5ebb172d667fcb0cd8042945f3a5ae497a8d2fd == dtb-e5e-gpu.dtb (byte-for-byte), padding zero
+total: 65138688 bytes, sha256=486068624a56618c41720abbcedd189d26d03c6aecf7a257e860f157dcab8936
+cpio delta vs initramfs-e5b.cpio.gz: 80 records identical, changed=[], added=[], removed=[]
+load order: ufs_qcom.ko=33, qcom-scm.ko=18, fx3-ion.ko=51, qseecom.ko=52, sg.ko=53, mdt_loader.ko=54, gpucc-sm8250.ko=55, msm_kgsl.ko=56
+RESULT PASS
+vmlinux: /home/bruce/kernel_build/fx3_device_analysis/review-r47-qseecom-module-20261201/kernel/vmlinux
+vmlinux __ksymtab exports: 8638; __crc entries: 13717; __param entries: 388; built-in param prefixes: 127; modules.builtin entries: 669
+kernel vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+ramdisk modules: 56; modules.load entries: 56
+GATE1 export collision vmlinux∩modules = 0; module∩module = 0
+GATE2 module name ∈ modules.builtin ∪ built-in param prefixes = 0 []
+GATE3 this_module!=960 or vermagic-flag mismatch = 0
+GATE4 __versions entries=3365 crc_mismatch=0 unresolved=0
+GATE5 unresolved_undefined=0 provider_not_in_dep_closure=0 load_order_errors=0
+options arm_smmu: disable_bypass=0
+options qcom-scm: download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1 fx3_shmbridge_nodt=1
+options pinctrl-msm: fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1
+GATE6 unknown module options = 0
+RESULT PASS

@@ -1,0 +1,57 @@
+--- make-dtb-e5b.py
++++ make-dtb-e5e.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python3
+-"""E5b GPU-only DT delta on the r38 DTB f7686af1 (5.15 graphics-kernel binding).
++"""E5e GPU-only DT delta on the r38 DTB f7686af1 (5.15 graphics-kernel binding).
+ 
+-usage: make-dtb-e5b.py IN.dtb OUT.dtb
++usage: make-dtb-e5e.py IN.dtb OUT.dtb
+ 
+ Only these nodes change: gpucc, kgsl-3d0 (+ new zap-shader child), gmu,
+ kgsl-smmu and kgsl-iommu.  Every value is derived from the 4.19 DT or from
+@@ -12,7 +12,7 @@
+ import sys
+ from pathlib import Path
+ 
+-sys.path.insert(0, str(Path(__file__).resolve().parent))
++sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "review-e5b-20261202/scripts"))
+ from fdtlib import Fdt, Node, strs, u32s  # noqa: E402
+ 
+ ORIG_SHA = "f7686af17a972b6d91ce7e6ef84457fe879d3985b72184067c2c1f7e4ef05786"
+@@ -75,6 +75,16 @@
+ 
+     gpu = find(fdt, "/soc/qcom,kgsl-3d0@3d00000")
+     log.append(f"kgsl-3d0: clocks gcc kona->sm8250 remapped {remap_gcc(gpu)}")
++    names = gpu.get("clock-names").rstrip(b"\0").decode().split("\0")
++    clocks = gpu.cells("clocks")
++    assert len(clocks) == 2 * len(names)
++    index = names.index("l3_vote")
++    assert clocks[2 * index:2 * index + 2] == [0x1ad, 3]
++    del names[index]
++    del clocks[2 * index:2 * index + 2]
++    gpu.set("clock-names", strs(*names))
++    gpu.set("clocks", u32s(*clocks))
++    log.append("kgsl-3d0: removed l3_vote clock <0x1ad 3>")
+     tables = {c.get("compatible").split(b"\0")[1].decode(): bus_ib(c)
+               for c in gpu.children if c.name.startswith("qcom,gpu-bus-table-")}
+     ddr7, ddr8 = tables["qcom,gpu-bus-table-ddr7"], tables["qcom,gpu-bus-table-ddr8"]
+@@ -121,8 +131,18 @@
+     gmu.set("qcom,iommu-dma", strs("disabled"), after="iommus")
+     log.append("gmu: + iommus <kgsl_smmu 0x5 0x400>, qcom,iommu-dma = disabled")
+ 
++    assert gmu.get("mbox-names") == strs("aop")
++    assert gmu.cells("mboxes") == [2, 0]
++    gmu.props = [p for p in gmu.props if p[0] not in ("mboxes", "mbox-names")]
++    log.append("gmu: removed optional AOP/ACD mailbox reference")
++
+     smmu = find(fdt, "/soc/kgsl-smmu@3da0000")
+     log.append(f"kgsl-smmu: clocks gcc remapped {remap_gcc(smmu)}")
++    for name in ("gfx_0_tbu@3dc5000", "gfx_1_tbu@3dc9000"):
++        tbu = smmu.child(name)
++        assert tbu.get("qcom,iova-width") is None
++        tbu.set("qcom,iova-width", u32s(49), after="qcom,stream-id-range")
++        log.append(f"{name}: qcom,iova-width = <49>")
+     iommu = find(fdt, "/soc/qcom,kgsl-iommu@3da0000")
+     log.append(f"kgsl-iommu: clocks gcc remapped {remap_gcc(iommu)}")
+     iommu.set("vddcx-supply", u32s(PH_GPU_CX_GDSC), after="reg")
