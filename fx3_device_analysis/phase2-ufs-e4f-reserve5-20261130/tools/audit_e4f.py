@@ -110,6 +110,16 @@ def main():
                         {"arm64_nofollow": "#define O_NOFOLLOW 0100000" in csrc,
                          "asm_generic_value_rejected": "#define O_NOFOLLOW 00400000" not in csrc,
                          "static_assert": "O_NOFOLLOW == 0100000" in csrc}))
+    freeze_ok = all(x in csrc for x in [
+        "RESERVE_SIZE", "RESERVE_BLOCKS_1K", "RESV5_PROC_GEOMETRY",
+        "bytes != RESERVE_SIZE", "DISK_FROZEN_FULL", "DISK_FROZEN_EIO",
+        "disk_frozen",
+    ]) and "bytes < RESERVE_MIN_SIZE" not in csrc
+    checks.append(check("capacity_exact_and_freeze", freeze_ok,
+                        {"exact_size": "bytes != RESERVE_SIZE" in csrc,
+                         "proc_size_crosscheck": "RESV5_PROC_GEOMETRY" in csrc,
+                         "freeze_full": "DISK_FROZEN_FULL" in csrc,
+                         "freeze_eio": "DISK_FROZEN_EIO" in csrc}))
     node_open_idx = csrc.find('fd = sc4(SYS_openat, AT_FDCWD, (long)"/dev/sdf17"')
     node_precheck_idx = csrc.find("if (!ensure_sdf17_node(maj, min))")
     safe_node = all(x in csrc for x in [

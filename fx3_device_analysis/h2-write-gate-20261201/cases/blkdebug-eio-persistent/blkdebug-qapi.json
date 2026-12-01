@@ -1,0 +1,19 @@
+{
+  "driver": "blkdebug",
+  "node-name": "disk",
+  "image": {
+    "driver": "raw",
+    "file": {
+      "driver": "file",
+      "filename": "/home/bruce/kernel_build/fx3_device_analysis/h2-write-gate-20261201/cases/blkdebug-eio-persistent/disk.raw"
+    }
+  },
+  "inject-error": [
+    {
+      "event": "pwritev",
+      "errno": 5,
+      "once": false,
+      "immediately": true
+    }
+  ]
+}

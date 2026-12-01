@@ -70,7 +70,8 @@ _Static_assert(O_NOFOLLOW == 0100000, "arm64 O_NOFOLLOW ABI");
 #define DISK_BLOCK_COUNT 511U
 #define DISK_PAYLOAD_OFF 64U
 #define DISK_PAYLOAD_CAP (DISK_BLOCK_SIZE - DISK_PAYLOAD_OFF)
-#define RESERVE_MIN_SIZE (64ULL * 1024ULL * 1024ULL)
+#define RESERVE_SIZE (64ULL * 1024ULL * 1024ULL)
+#define RESERVE_BLOCKS_1K (RESERVE_SIZE / 1024ULL)
 #define BLOCK_COMMIT 0xc0ffee01U
 
 #define RECF_TRUNCATED 1U
@@ -591,7 +592,7 @@ static int drain_kmsg(int kfd, int max_records)
 	return got;
 }
 
-static int parse_partitions_for_sdf17(char *txt, unsigned int *maj, unsigned int *min)
+static int parse_partitions_for_sdf17(char *txt, unsigned int *maj, unsigned int *min, u64 *blocks)
 {
 	char *s = txt;
 	while (*s) {
@@ -623,13 +624,14 @@ static int parse_partitions_for_sdf17(char *txt, unsigned int *maj, unsigned int
 		if (seqstr(name, "sdf17")) {
 			*maj = a;
 			*min = b;
+			*blocks = z;
 			return 1;
 		}
 	}
 	return 0;
 }
 
-static int scan_sdf17(unsigned int *maj, unsigned int *min)
+static int scan_sdf17(unsigned int *maj, unsigned int *min, u64 *blocks)
 {
 	static char buf[16384];
 	long fd = sc4(SYS_openat, AT_FDCWD, (long)"/proc/partitions", O_RDONLY | O_NONBLOCK, 0);
@@ -661,7 +663,7 @@ static int scan_sdf17(unsigned int *maj, unsigned int *min)
 	}
 	close_logger_fd(fd, "PROC_PART_CLOSE", 0);
 	buf[used] = 0;
-	return parse_partitions_for_sdf17(buf, maj, min);
+	return parse_partitions_for_sdf17(buf, maj, min, blocks);
 }
 
 static long disk_fd = -1;
@@ -672,6 +674,8 @@ static int overwrite_pending;
 static int overwrite_counted;
 static u32 overwrite_records;
 static u64 disk_retry_after_ms;
+static int disk_frozen;
+static int disk_io_fail_count;
 static int sdf17_geometry_bad;
 static int sdf17_timeout_reported;
 static int sdf17_seen_reported;
@@ -765,6 +769,18 @@ static void account_overwrite_touched(u32 target, u64 block_off)
 	(void)target;
 }
 
+static int disk_note_io_failure(void)
+{
+	if (disk_frozen)
+		return 0;
+	if (++disk_io_fail_count >= 4) {
+		disk_frozen = 1;
+		emit_event("DISK_FROZEN_EIO", -EIO, 0, (u64)disk_io_fail_count,
+			   RECF_ERROR);
+	}
+	return 0;
+}
+
 static int flush_disk_block(void)
 {
 	u32 target;
@@ -774,6 +790,13 @@ static int flush_disk_block(void)
 	int partial_write = 0;
 	if (!block_dirty)
 		return 1;
+	if (disk_frozen)
+		return 0;
+	if (disk_blocks_written >= DISK_BLOCK_COUNT) {
+		disk_frozen = 1;
+		emit_event("DISK_FROZEN_FULL", 0, 0, disk_blocks_written, RECF_CONTROL);
+		return 0;
+	}
 	if (disk_write_index >= DISK_BLOCK_COUNT) {
 		emit_event("DISK_INDEX", -EINVAL, 0, disk_write_index, RECF_ERROR);
 		return 0;
@@ -787,16 +810,16 @@ static int flush_disk_block(void)
 	if (!write_exact_block(disk_fd, blockbuf, boff, "RESV5_PWRITE_BLOCK", &partial_write)) {
 		if (partial_write)
 			account_overwrite_touched(target, boff);
-		return 0;
+		return disk_note_io_failure();
 	}
 	account_overwrite_touched(target, boff);
 	if (!fsync_logger_fd(disk_fd, boff, "RESV5_FSYNC_BLOCK"))
-		return 0;
+		return disk_note_io_failure();
 	make_header(headerbuf, next_head, next_blocks);
 	if (!write_exact_block(disk_fd, headerbuf, DISK_BASE_OFF, "RESV5_PWRITE_HEADER", 0))
-		return 0;
+		return disk_note_io_failure();
 	if (!fsync_logger_fd(disk_fd, DISK_BASE_OFF, "RESV5_FSYNC_HEADER"))
-		return 0;
+		return disk_note_io_failure();
 	disk_slot_records[target] = block_record_count;
 	disk_write_index = next_head;
 	disk_blocks_written = next_blocks;
@@ -809,6 +832,7 @@ static int flush_disk_block(void)
 	overwrite_pending = 0;
 	overwrite_counted = 0;
 	overwrite_records = 0;
+	disk_io_fail_count = 0;
 	return 1;
 }
 
@@ -858,7 +882,7 @@ static int process_disk(int max_records)
 	int done = 0;
 	u64 now = now_ms();
 	u64 oldest;
-	if (!disk_opened || now < disk_retry_after_ms)
+	if (!disk_opened || disk_frozen || now < disk_retry_after_ms)
 		return 0;
 	oldest = oldest_valid_seq();
 	if (disk_next_seq < oldest)
@@ -970,13 +994,20 @@ static void unlink_invalid_sdf17(unsigned int maj, unsigned int min)
 static void try_open_sdf17(void)
 {
 	unsigned int maj = 0, min = 0;
-	int sr = scan_sdf17(&maj, &min);
+	u64 proc_blocks = 0;
+	int sr = scan_sdf17(&maj, &min, &proc_blocks);
 	u64 dev;
 	long fd;
 	long r;
 	u64 bytes = 0;
 	if (sr <= 0)
 		return;
+	if (proc_blocks != RESERVE_BLOCKS_1K) {
+		emit_event("RESV5_PROC_GEOMETRY", 0, proc_blocks, ((u64)maj << 32) | min,
+			   RECF_ERROR);
+		sdf17_geometry_bad = 1;
+		return;
+	}
 	if (!sdf17_seen_reported) {
 		sdf17_seen_reported = 1;
 		emit_event("SDF17_SEEN", 0, 0, ((u64)maj << 32) | min, RECF_CONTROL);
@@ -1003,7 +1034,7 @@ static void try_open_sdf17(void)
 		close_logger_fd(fd, "RESV5_CLOSE_IOCTL_FAIL", 0);
 		return;
 	}
-	if (bytes < RESERVE_MIN_SIZE) {
+	if (bytes != RESERVE_SIZE) {
 		emit_event("RESV5_GEOMETRY", 0, bytes, dev, RECF_ERROR);
 		close_logger_fd(fd, "RESV5_CLOSE_BAD_GEOMETRY", 0);
 		sdf17_geometry_bad = 1;

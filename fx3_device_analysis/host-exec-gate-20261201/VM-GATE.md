@@ -8,7 +8,7 @@
 
 - **已观察**：用真实 E4 内核（`5.15.197-o-g5f6c469e916c-dirty #4`）在 `qemu-system-aarch64 -M virt` 中启动，最终镜像解出的 wrapper 作为 **PID 1** 执行了 `/init.stock`；token 报告 `pid=1`，fd 0/1/2 全部为 `/dev/null`（char 1:3），exec 后无 fd 3–31 泄漏。
 - **已观察**：旧版（`long syncpipe[2]`）wrapper 在同一夹具中超时挂起，无 token；红/绿对照成立。
-- **已观察**：最终 wrapper（`320dd915…`）的 13 个场景全部通过，包括 fd 全开/全闭/部分关闭、kmsg 不可打开、exec 失败、`/dev/null` 不可打开、dup3 失败、ack 延迟/丢弃/EINTR/时钟失败/fcntl 失败。
+- **已观察**：最终 wrapper（`c2af00bd…`）的 13 个场景全部通过，包括 fd 全开/全闭/部分关闭、kmsg 不可打开、exec 失败、`/dev/null` 不可打开、dup3 失败、ack 延迟/丢弃/EINTR/时钟失败/fcntl 失败。
 - **已观察**：ack 延迟 1.04 s、时钟失败 1.34 s、fcntl 失败 1.04 s 均在上限 1.5 s 内转入 exec；正常路径 0.008 s。
 - **边界**：这是 QEMU `virt` + E4 内核的模拟环境，不是手机；没有 UFS、没有 50 个模块、没有 stock init 的真实首阶段，也没有块写入。H2 的盘上行为、reserve5 标签/几何/故障注入仍未测。
 
@@ -18,8 +18,8 @@
 |---|---|
 | QEMU | `qemu-system-aarch64` 10.2.1（Ubuntu 包下载后解压到 `/tmp`，未安装到系统） |
 | guest 内核 | E4 `kernel.Image`，SHA-256 `5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4`，41,875,968 B |
-| 最终 boot image | `c9598b3cfe4dff58c68e3a8715665aa87164f8f1143a1f82d76dbbbb045cd813`，53,633,024 B |
-| 解出的 wrapper | `320dd9156b91f6742c75a8ecb17a9631610c3d28d83fc704493f7dac4aa06d9b`，21,856 B |
+| 最终 boot image | `7aea45bdb2f7c55e2d0b2132952d41071cfeda3cdcc91356632ddd6f08edcdad`，53,633,024 B |
+| 解出的 wrapper | `c2af00bd3572d25ab3deabad841fdf1eb5b0aab8c787a64bb5891f5979a4a204`，22,464 B |
 | 旧版 red control | `6c10ae540a884189ce39b30b19385e3378403d6a4b0630bd48063dadb9cbf47a`，20,584 B（git `dacbe127b` 的旧源重编） |
 | boot 夹具 | `build/boot-init` `920191a08cfd915ea3cade8718ab474cc3deba929472f15423074f3f3c632239` |
 | 编译 | Android clang 14.0.7 / r450784e，`--target=aarch64-linux-android21 -nostdlib -static` |
@@ -61,7 +61,7 @@
 - **seccomp 注入器 EINVAL**：`SECCOMP_IOCTL_NOTIF_RECV` 要求用户缓冲区全零（`check_zeroed_user`），`struct seccomp_notif n` 未初始化导致 supervisor 永远拿不到通知。已改为 `= {0}`；否则 ack-eintr/clock 会被误判为 wrapper 挂起。
 - **dup3 模式映射**：`build_initramfs.py` 写 `dup3`，`boot_init` 只认 `u`，导致该场景根本没注入。已映射为 `u`；修正后 `STD_FDS_FAIL` 按预期出现。
 - **假 init 自身 fd 误报**：fixture 先打开 ttyAMA0 再检查泄漏，会把自身 fd 3 当成 wrapper 泄漏。已改为先检查、后打开输出。
-- **extract 常量**：更新到最终镜像 `c9598b3c…` / wrapper `320dd915…`，避免继续验证旧 `a65d…`。
+- **extract 常量**：更新到最终镜像 `7aea45bd…` / wrapper `c2af00bd…`，避免继续验证旧 `a65d…`。
 
 ## 5.1 独立复审补充：arm64 O_NOFOLLOW
 
@@ -69,7 +69,7 @@ Sol High 的独立复审被内容策略拦截，但其最后一条消息指出�
 `O_NOFOLLOW` 是 `0100000`，而源码使用了 asm-generic 的 `00400000`；在 arm64 上后者
 对应 `O_LARGEFILE`，因此 `/dev/sdf17` 的 open 实际上会跟随符号链接。已核实
 `arch/arm64/include/uapi/asm/fcntl.h`，修正为 `0100000`，加静态断言，并在审计中新增
-`arm64_open_flag_abi`（当前 23/23）。最终 wrapper `320dd915…` 重新跑完 13/13。
+`arm64_open_flag_abi`（当前 24/24）。最终 wrapper `c2af00bd…` 重新跑完 13/13。
 这不是 VM 门失败，而是源码/审计漏掉的打开标志问题；H2 需要在新镜像上重跑写路径。
 
 ## 6. 仍未覆盖（H1/H2 缺口）

@@ -3,7 +3,7 @@
   "artifacts": {
     "image": {
       "path": "candidate/phase2-ufs-e4f.img",
-      "sha256": "c9598b3cfe4dff58c68e3a8715665aa87164f8f1143a1f82d76dbbbb045cd813",
+      "sha256": "7aea45bdb2f7c55e2d0b2132952d41071cfeda3cdcc91356632ddd6f08edcdad",
       "size_bytes": 53633024
     },
     "init_stock": {
@@ -18,23 +18,23 @@
     },
     "stock_initramfs_gzip": {
       "path": "candidate/initramfs-stock-e4f.cpio.gz",
-      "sha256": "d98e661119edd596d04327ac93aba4414a83adcfa83717681f0ad8b9682ea483",
-      "size_bytes": 11170121
+      "sha256": "79adc569f73dbe79baee795cdbed992f9435c12eccbabde1788fad2e5f76ac41",
+      "size_bytes": 11170420
     },
     "stock_initramfs_newc": {
       "path": "candidate/initramfs-stock-e4f.cpio",
-      "sha256": "9a98d4342d50e33ae2aea03baef2000cf355f1bbec6bc6f2f0e1b1f097d77a19",
-      "size_bytes": 38694652
+      "sha256": "0b998e07d4c78df29df62adbe905ffb798f391b1d7503d79272dd0437034c143",
+      "size_bytes": 38695260
     },
     "wrapper_logger_elf": {
       "path": "candidate/init",
-      "sha256": "320dd9156b91f6742c75a8ecb17a9631610c3d28d83fc704493f7dac4aa06d9b",
-      "size_bytes": 21856
+      "sha256": "c2af00bd3572d25ab3deabad841fdf1eb5b0aab8c787a64bb5891f5979a4a204",
+      "size_bytes": 22464
     },
     "wrapper_logger_source": {
       "path": "source/init_e4f.c",
-      "sha256": "150090db90feff1f9bc9f6d86e92ae6c5fa5d06f8f8648197899ad48c4c6840f",
-      "size_bytes": 30951
+      "sha256": "553121d56a15a6b425b59a4f8652d5502001bcae34bb358744252ab2b1589d4d",
+      "size_bytes": 31847
     }
   },
   "boot_header": {
@@ -52,21 +52,23 @@
     "Add the narrowed postimage RUNBOOK and acceptance matrix.",
     "Fix PID1 pipe deadlock with int syncpipe[2] + static assert, fd 0-2 bound to /dev/null, nonblocking 1 s ack with LOGGER_SYNC_TIMEOUT, and EXEC_FAIL followed by explicit reboot/exit.",
     "Harden H1: ensure_std_fds validates fd 0-2; pipe2(O_NONBLOCK|O_CLOEXEC); bounded EINTR/EAGAIN with checked monotonic clock; O_CLOEXEC on kmsg/sdf17; fatal_reboot on exec failure.",
-    "Fix arm64 O_NOFOLLOW ABI (0100000, not asm-generic 00400000 which is O_LARGEFILE on arm64); add a static assert and the arm64_open_flag_abi audit check."
+    "Fix arm64 O_NOFOLLOW ABI (0100000, not asm-generic 00400000 which is O_LARGEFILE on arm64); add a static assert and the arm64_open_flag_abi audit check.",
+    "Require exact 64 MiB from /proc/partitions and BLKGETSIZE64; freeze the ring at 511 blocks and after 4 persistent write/fsync failures."
   ],
   "checks": {
     "all_modules_unchanged": true,
     "all_pass": true,
     "arm64_open_flag_abi": true,
+    "capacity_exact_and_freeze": true,
     "deterministic_rebuild_twice": true,
     "diff_self_test": true,
     "fstab_and_avb_unchanged": true,
     "module_count": 50,
     "parser_self_test": true,
-    "passed": 23,
+    "passed": 24,
     "pid1_pipe_ack_fd_and_exec_safety": true,
     "stock_init_unchanged": true,
-    "total": 23
+    "total": 24
   },
   "date": "2026-11-30",
   "device_accessed": false,
@@ -111,7 +113,7 @@
     "requires_validate_relaxed_diff": true
   },
   "previous_image_sha256": "27a2eb7ac140265ade26f62aaaed5df9f25b2dc0e5fc0f677810b80b2545bcf0",
-  "previous_offline_image_sha256": "8355c971e781c9d49642bc0fee45dd15db2f734795753d020312fe1bdfac39af",
+  "previous_offline_image_sha256": "c9598b3cfe4dff58c68e3a8715665aa87164f8f1143a1f82d76dbbbb045cd813",
   "reserve5_geometry": {
     "block_size_bytes": 4096,
     "data_blocks": 511,
@@ -133,6 +135,6 @@
     "E4f run1 booted 27a2eb7a..., not the current c9598b3c...; the wrapper passed H0/H1 in QEMU virt but the reserve5 logger and stock-init/UFS behavior remain unproven on device."
   ],
   "scope_directory": "/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130",
-  "status": "offline rebuild with PID1/H1 and arm64 O_NOFOLLOW fixes; H0/H1 passed in QEMU virt; image not booted on the phone",
+  "status": "offline rebuild with PID1/H1, arm64 O_NOFOLLOW and H2 capacity/freeze fixes; H0/H1 and H2 (USB/SCSI) pass; image not booted on the phone",
   "toolchain": "Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)"
 }

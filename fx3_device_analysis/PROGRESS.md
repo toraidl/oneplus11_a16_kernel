@@ -6662,3 +6662,34 @@ wrong size, shifted bootcount, missing sdf17, extra writer); the STOP
 copy's hash is unchanged in every case and the frozen preimage is never
 modified.  bash -n and py_compile pass; no real adb or device access was
 used.  This is ready for the user's physical recovery.
+
+
+## E4F_H2_CAPACITY_AND_FREEZE_FIX_20261201
+
+The H2 write gate found three safety defects: the logger ignored the
+/proc/partitions block count and accepted a fake 32 MiB partition on a
+64 MiB backend, it wrapped and overwrote the ring when full, and it
+retried persistent fsync EIO indefinitely.  Fixed all three in the
+production source:
+
+- /proc/partitions sdf17 must report exactly 65,536 1 KiB blocks
+  (64 MiB), else RESV5_PROC_GEOMETRY and zero write.
+- BLKGETSIZE64 must equal exactly 64 MiB, not >= 64 MiB.
+- after 511 committed data blocks the logger sets disk_frozen and emits
+  DISK_FROZEN_FULL instead of overwriting first-stage records.
+- after 4 block/header pwrite/fsync failures it sets disk_frozen and
+  emits DISK_FROZEN_EIO instead of retrying forever.
+
+Final image 7aea45bdb2f7c55e2d0b2132952d41071cfeda3cdcc91356632ddd6f08edcdad
+(53,633,024 B), wrapper
+c2af00bd3572d25ab3deabad841fdf1eb5b0aab8c787a64bb5891f5979a4a204
+(22,464 B); /init.stock unchanged; audit 24/24.  H0/H1 rerun: 13/13.
+
+H2 rerun (E4 kernel, QEMU virt, USB/SCSI backend because the E4 kernel
+has no virtio-blk): normal write parses valid; fake-low now zero-writes;
+32 MiB backend zero-writes; ring freezes at blocks_written=511, head=0,
+lost_count=0 and parser valid with no ring wrap; persistent EIO freezes
+after 4 fsync errors and leaves raw unchanged.  Remaining H2 gaps:
+virtio-blk absent, short write/pwrite EINTR/node replacement untested,
+and PARTNAME/parent/start are still not verified by the wrapper.  U and
+device UFS remain NO-GO.  No device action; STOP unchanged.
