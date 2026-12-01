@@ -35,6 +35,12 @@
 
 ### Mandatory same-boot identity gate
 
+> **2026-12-01 实测：** stock 4.19 暴露 `PARTNAME=oplusreserve5`，5.15
+> custom kernel 暴露 `PARTNAME=opporeserve5`；GPT 原始名称是
+> `opporeserve5`。gate 必须接受两种 PARTNAME 与 GPT 名称别名，但仍按
+> PARTN、sysfs start/size、父子 dev_t、GPT GUID 和 boot_id 绑定。不要
+> 只匹配 `oplusreserve5`，也不要只依赖 `sdf17` 字母。
+
 - **[ASSUMED]** A future candidate must enumerate the live block tree and find exactly one child whose uevent has the exact line `PARTNAME=oplusreserve5`. Zero or multiple matches mean **zero writes**.
 - **[ASSUMED]** Before reading the preimage and immediately before writing, bind and compare this tuple from the same boot: partition `PARTNAME`; parent canonical sysfs path; parent `MAJOR:MINOR` and `DISKSEQ` (when exported); parent device name; partition `MAJOR:MINOR`; `start` sector; `size` sector count; parent logical block size; and boot ID. Reject missing or changed fields.
 - **[ASSUMED]** Linux sysfs partition `start` and `size` are in 512-byte sectors. Require `size * 512 == 67,108,864` bytes exactly and require the target path to resolve to the same block major:minor as the matched sysfs node. Do not assume `sdf17`; record it only if the current tuple resolves there.

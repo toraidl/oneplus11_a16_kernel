@@ -132,13 +132,14 @@ def identify(sys_root: Path, boot_id: str, node_rdev: dict[str, tuple[int, int]]
         if not evpath.exists():
             raise StopError(f"missing uevent for enumerated block entry {entry}")
         ev = _uevent(evpath)
-        if ev.get("DEVTYPE") == "partition" and ev.get("PARTNAME") == "oplusreserve5":
+        if ev.get("DEVTYPE") == "partition" and ev.get("PARTNAME") in (
+                "oplusreserve5", "opporeserve5"):
             matches.append((entry, ev))
     if len(matches) != 1:
         raise StopError(f"expected exactly one reserve5 PARTNAME match, got {len(matches)}")
 
     entry, ev = matches[0]
-    if ev.get("PARTNAME") != "oplusreserve5" or ev.get("DEVTYPE") != "partition":
+    if ev.get("PARTNAME") not in ("oplusreserve5", "opporeserve5") or ev.get("DEVTYPE") != "partition":
         raise StopError("target uevent identity mismatch")
     try:
         partn = int(ev["PARTN"], 10)

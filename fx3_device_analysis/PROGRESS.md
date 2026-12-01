@@ -6803,3 +6803,38 @@ recovery postimage, so stock did not rewrite reserve5 between capture
 and this check.  No write was performed; STOP unchanged.  The U host
 model was updated to accept the alias (22/22 tests) and still fails
 closed on missing/bad GPT, PARTN/geometry mismatch and boot-id change.
+
+
+## E2C_515_IDENTITY_AND_EXIT_HANG_20261201
+
+One temporary fastboot boot of the existing E2c image (read-only
+queries, no partition write) confirmed the 5.15 identity:
+
+- kernel 5.15.197-o-g5f6c469e916c-dirty, boot_id
+  c4cb272c-3378-44bb-8d3f-6f1f231da6a0;
+- sdf17 259:30, PARTN 17, start 586248, size 131072, parent sdf 8:80,
+  DISKSEQ 38, logical block size 4096;
+- 5.15 PARTNAME is opporeserve5, while stock 4.19 exposes
+  oplusreserve5; GPT raw name is opporeserve5.  Geometry is identical
+  (300,158,976 B start, exactly 67,108,864 B size).
+
+The U gate was updated to accept both PARTNAME values while still
+binding by PARTN, sysfs geometry, parent/child dev_t, GPT GUID/geometry
+and boot_id; 23/23 host tests pass.  A gate that only matches
+oplusreserve5 would false-fail in 5.15.
+
+phase2-exit hung after the queries; USB stayed at 22d9:2767 and there
+was no ADB/fastboot.  The user physically force-restarted.  Stock
+returned with boot_id b27de2ac-0653-4589-9dfd-c42ff579d133,
+boot_completed=1, same build.  A new STOP was written (hash
+2261eb0c...) with reason "phase2-exit hung after read-only 5.15
+identity; user force-restarted; no partition write issued".  The
+archived original STOP is preserved in the run directory.
+
+Post-stock reserve5 is 582c8d11...; the [62,64) MiB tail is byte-
+identical to the pre-5.15 live image 4876e4fd..., so there is no E4f
+data.  The stock boot wrote slot 4/bootcount 1652 (expected stock
+writer step).  No pwrite/mount/EDL/flash was issued by the 5.15 run.
+E2c phase2-exit is not a reliable return path; future runs must plan
+for physical recovery.  U remains NO-GO pending device-side GPT reader,
+binary ADB streaming, real pwrite/readback and authorization.

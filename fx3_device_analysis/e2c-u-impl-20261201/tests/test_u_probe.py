@@ -49,7 +49,7 @@ def make_sysfs(root: Path, *, names=("oplusreserve5",), sizes=None,
             encoding="ascii")
         (cls / parent_name).symlink_to(pdir)
         (cls / f"{parent_name}{index + 1}").symlink_to(cdir)
-        if partname == "oplusreserve5":
+        if partname in ("oplusreserve5", "opporeserve5"):
             nodes[f"{parent_name}{index + 1}"] = (259, index * 20 + 1)
     return root / "sys", nodes
 
@@ -96,6 +96,14 @@ class IdentityTests(unittest.TestCase):
             self.assertEqual(got.logical_block_size, 4096)
             self.assertEqual(got.boot_id, BOOT)
             self.assertTrue(got.parent_path.endswith("/sda"))
+
+    def test_oppo_kernel_partname_accepted(self):
+        with tempfile.TemporaryDirectory() as td:
+            sysroot, nodes = make_sysfs(Path(td), names=("opporeserve5",))
+            got = identify(sysroot, BOOT, nodes,
+                           gpt_for(sysroot, name_utf16="opporeserve5"))
+            self.assertEqual(got.partname, "opporeserve5")
+            self.assertEqual(got.size_512 * 512, SIZE)
 
     def test_oppo_gpt_name_alias_accepted(self):
         with tempfile.TemporaryDirectory() as td:

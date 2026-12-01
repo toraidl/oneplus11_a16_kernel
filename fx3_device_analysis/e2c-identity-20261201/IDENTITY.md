@@ -1,5 +1,13 @@
 # E2c `sdf` 身份冲突与 U 写入就绪判定
 
+> **2026-12-01 实测更新：** 同 boot 只读采集已证明 `sdf17` 是
+> `oplusreserve5`（stock 4.19）；5.15 custom kernel 暴露的 PARTNAME 是
+> `opporeserve5`，GPT 原始名称也是 `opporeserve5`。stock 的
+> `oplusreserve5` 是内核/Android 别名。U gate 必须接受两种 PARTNAME，
+> 并继续按 PARTN、几何、父子 dev_t、GPT GUID 和 boot_id 绑定。详见
+> `../e2c-identity-live-20261201/RESULT.md` 与
+> `../e2c-identity-515-20261201/RESULT.md`。
+
 日期：2026-12-01  
 范围：离线核对指定计划、设计、日志、快照与静态构建证据。没有访问设备、运行 adb/fastboot/EDL、启动、写入或修改 E2c 镜像。本文仅新增在 `e2c-identity-20261201/`。
 
