@@ -7173,3 +7173,26 @@ independent of logger, serial console and audit backlog.  It is a
 timing-sensitive race inside the kernel policy commit / deferred
 superblock labeling.  STOP restored.  Escalating root-cause and
 solution work to Devin Opus 5.5 High per user request.
+
+
+## E4F_R30_R34_DWC3_UFS_AVB_20261201
+
+Early heartbeat (late_initcall) finally showed the ~1.8 s system death:
+T1 was in the dwc3-msm module init and a kworker was stuck in
+dwc3_core_soft_reset <- dwc3_core_init <- dwc3_core_init_for_resume
+<- dwc3_resume_common.  This is the DWC3 core runtime PM/resume path,
+not SELinux; the policy load was only the next init step.
+
+A gated patch (fx3.dwc3_no_autoresume=, -EBUSY in
+dwc3_runtime_suspend) removed the death.  The r33 image then reached a
+new userspace blocker: /vendor AVB/verity failed with
+PUBLIC_KEY_REJECTED / Failed to open AvbHandle, and init did
+InitFatalReboot (signal 6).  A shortened cmdline run (r34) instead hit
+a UFS/block-layer flush hang: the logger's fsync on sdf17 was stuck in
+blkdev_issue_flush -> submit_bio_wait, and the init reboot may block in
+blk_freeze_queue.  r31 (remove dwc3-msm) and r32 (skip_phy_runtime)
+were negative/inconclusive.
+
+Images: r30 eb568611..., r33 19a95612... (kernel b5d2ba47...),
+r34 fd429d42....  STOP restored.  Antigravity Gemini 4 Neon (high) is
+handling the DWC3/UFS-flush/vendor-AVB root cause and r35 plan.

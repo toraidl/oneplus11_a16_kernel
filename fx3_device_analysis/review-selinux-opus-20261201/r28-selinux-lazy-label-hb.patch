@@ -1,0 +1,516 @@
+diff -ruN a/security/selinux/hooks.c b/security/selinux/hooks.c
+--- a/security/selinux/hooks.c	2026-12-01 14:40:48.312002994 +0800
++++ b/security/selinux/hooks.c	2026-12-01 14:40:48.320159270 +0800
+@@ -92,6 +92,11 @@
+ #include <uapi/linux/mount.h>
+ #include <linux/fsnotify.h>
+ #include <linux/fanotify.h>
++#include <linux/kthread.h>
++#include <linux/delay.h>
++#include <linux/stacktrace.h>
++#include <linux/kernel_stat.h>
++#include <linux/sched/stat.h>
+ 
+ #include "avc.h"
+ #include "objsec.h"
+@@ -568,6 +573,262 @@
+ 		isec ? isec->initialized : 255, aux);
+ }
+ 
++/*
++ * FX3 r28 bring-up gates.  Both are off unless set on the kernel command
++ * line; with neither set the only difference from r23 is a few plain
++ * stores of static strings/counters.
++ *
++ *   fx3sel.lazy_label=1  During the first-policy selinux_complete_init()
++ *                        only, sb_finish_set_opts() detaches the deferred
++ *                        isec list instead of labeling every inode.  The
++ *                        inodes stay LABEL_INVALID and are labeled on first
++ *                        use by __inode_security_revalidate() (the same
++ *                        state upstream leaves for dentry-less inodes).
++ *   fx3sel.hb_ms=N       100..5000: from the first policy commit on, two
++ *                        CPU-bound kthreads alternately print one
++ *                        "FX3SEL hb" line every N ms for fx3sel.hb_s
++ *                        seconds (1..600, default 120).
++ */
++static bool fx3sel_lazy_label __ro_after_init;
++static unsigned int fx3sel_hb_ms __ro_after_init;
++static unsigned int fx3sel_hb_s __ro_after_init = 120;
++
++static int __init fx3sel_lazy_label_setup(char *str)
++{
++	fx3sel_lazy_label = !strcmp(str, "1");
++	return 1;
++}
++__setup("fx3sel.lazy_label=", fx3sel_lazy_label_setup);
++
++static int __init fx3sel_hb_ms_setup(char *str)
++{
++	unsigned int v;
++
++	if (!kstrtouint(str, 10, &v) && v >= 100 && v <= 5000)
++		fx3sel_hb_ms = v;
++	return 1;
++}
++__setup("fx3sel.hb_ms=", fx3sel_hb_ms_setup);
++
++static int __init fx3sel_hb_s_setup(char *str)
++{
++	unsigned int v;
++
++	if (!kstrtouint(str, 10, &v) && v >= 1 && v <= 600)
++		fx3sel_hb_s = v;
++	return 1;
++}
++__setup("fx3sel.hb_s=", fx3sel_hb_s_setup);
++
++#define FX3SEL_HB_BUF		960
++#define FX3SEL_HB_NCPU		8
++#define FX3SEL_HB_T1_FRAMES	10
++#define FX3SEL_HB_D_FRAMES	6
++
++static struct {
++	struct task_struct *task;
++	const char *phase;
++	const char *sb_type;
++	unsigned long progress;
++	unsigned long sb_iter;
++	u64 t0_ns;
++	bool started;
++} fx3sel_hb;
++
++struct fx3sel_hb_worker {
++	int cpu;
++	unsigned long irqs[FX3SEL_HB_NCPU];
++};
++
++static struct fx3sel_hb_worker fx3sel_hb_workers[2] = {
++	{ .cpu = 1 }, { .cpu = 5 },
++};
++static DECLARE_WAIT_QUEUE_HEAD(fx3sel_hb_wq);
++static struct task_struct *fx3sel_ci_task;
++static unsigned int fx3sel_lazy_sbs;
++static unsigned long fx3sel_lazy_inodes;
++
++void fx3sel_hb_mark(const char *phase)
++{
++	WRITE_ONCE(fx3sel_hb.phase, phase);
++	WRITE_ONCE(fx3sel_hb.progress, fx3sel_hb.progress + 1);
++}
++
++/* Phase updates from the deferred-labeling task only. */
++static void fx3sel_ci_mark(const char *phase)
++{
++	if (READ_ONCE(fx3sel_ci_task) == current)
++		fx3sel_hb_mark(phase);
++}
++
++static bool fx3sel_lazy_active(void)
++{
++	return fx3sel_lazy_label && READ_ONCE(fx3sel_ci_task) == current;
++}
++
++void fx3sel_hb_start(void)
++{
++	if (!fx3sel_lazy_label && !fx3sel_hb_ms)
++		return;
++	if (fx3sel_hb.task)
++		return;
++	get_task_struct(current);
++	fx3sel_hb.t0_ns = ktime_get_ns();
++	fx3sel_hb.task = current;
++	pr_info("FX3SEL r28 gates lazy_label=%d hb_ms=%u hb_s=%u pid=%d\n",
++		fx3sel_lazy_label, fx3sel_hb_ms, fx3sel_hb_s,
++		task_pid_nr(current));
++	if (fx3sel_hb_ms) {
++		smp_store_release(&fx3sel_hb.started, true);
++		wake_up_all(&fx3sel_hb_wq);
++	}
++}
++
++static void fx3sel_hb_emit(struct fx3sel_hb_worker *w, char *buf,
++			   unsigned int n, unsigned long *last_prog,
++			   unsigned int *same)
++{
++	struct task_struct *t = fx3sel_hb.task, *g, *p, *dtask = NULL;
++	unsigned long prog = READ_ONCE(fx3sel_hb.progress);
++	unsigned long entries[FX3SEL_HB_T1_FRAMES];
++	unsigned int i, nent, nd = 0;
++	const char *ph = READ_ONCE(fx3sel_hb.phase);
++	const char *sbt = READ_ONCE(fx3sel_hb.sb_type);
++	int len = 0, cpu;
++
++	*same = prog == *last_prog ? *same + 1 : 0;
++	*last_prog = prog;
++
++	len += scnprintf(buf + len, FX3SEL_HB_BUF - len,
++			 "FX3SEL hb n=%u c=%d dt=%llu ph=%s sb=%s it=%lu pr=%lu st=%u t1=%c/%d/%d sw=%lu thr=%d irq=",
++			 n, raw_smp_processor_id(),
++			 div_u64(ktime_get_ns() - fx3sel_hb.t0_ns, NSEC_PER_MSEC),
++			 ph ? ph : "-", sbt ? sbt : "-",
++			 READ_ONCE(fx3sel_hb.sb_iter), prog, *same,
++			 task_state_to_char(t), task_cpu(t),
++			 READ_ONCE(t->on_cpu), t->nvcsw + t->nivcsw, nr_threads);
++	for_each_online_cpu(cpu) {
++		unsigned long s;
++
++		if (cpu >= FX3SEL_HB_NCPU)
++			break;
++		s = kstat_cpu_irqs_sum(cpu);
++		len += scnprintf(buf + len, FX3SEL_HB_BUF - len, "%s%lu%s",
++				 cpu ? "," : "", s - w->irqs[cpu],
++				 idle_cpu(cpu) ? "i" : "");
++		w->irqs[cpu] = s;
++	}
++
++	rcu_read_lock();
++	for_each_process_thread(g, p) {
++		unsigned int state = READ_ONCE(p->__state);
++
++		if (!(state & TASK_UNINTERRUPTIBLE) || (state & TASK_NOLOAD))
++			continue;
++		if (nd < 2)
++			len += scnprintf(buf + len, FX3SEL_HB_BUF - len,
++					 " D%u=%d:%s:%ps", nd, task_pid_nr(p),
++					 p->comm, (void *)get_wchan(p));
++		if (!dtask && p != t) {
++			get_task_struct(p);
++			dtask = p;
++		}
++		nd++;
++	}
++	rcu_read_unlock();
++	len += scnprintf(buf + len, FX3SEL_HB_BUF - len, " nD=%u", nd);
++
++	if (*same >= 2) {
++		nent = stack_trace_save_tsk(t, entries, FX3SEL_HB_T1_FRAMES, 0);
++		len += scnprintf(buf + len, FX3SEL_HB_BUF - len, " t1stk=");
++		for (i = 0; i < nent; i++)
++			len += scnprintf(buf + len, FX3SEL_HB_BUF - len, "%s%ps",
++					 i ? "<" : "", (void *)entries[i]);
++		if (dtask) {
++			nent = stack_trace_save_tsk(dtask, entries,
++						    FX3SEL_HB_D_FRAMES, 0);
++			len += scnprintf(buf + len, FX3SEL_HB_BUF - len,
++					 " dstk=%d:", task_pid_nr(dtask));
++			for (i = 0; i < nent; i++)
++				len += scnprintf(buf + len, FX3SEL_HB_BUF - len,
++						 "%s%ps", i ? "<" : "",
++						 (void *)entries[i]);
++		}
++	}
++	if (dtask)
++		put_task_struct(dtask);
++	pr_info("%s\n", buf);
++}
++
++static int fx3sel_hb_fn(void *arg)
++{
++	struct fx3sel_hb_worker *w = arg;
++	unsigned long last_prog = ~0UL;
++	unsigned int same = 0, n = 0;
++	u64 end_ns;
++	char *buf;
++
++	wait_event_interruptible(fx3sel_hb_wq,
++				 smp_load_acquire(&fx3sel_hb.started));
++	buf = kmalloc(FX3SEL_HB_BUF, GFP_KERNEL);
++	if (!buf)
++		return 0;
++	if (w != &fx3sel_hb_workers[0])
++		msleep_interruptible(fx3sel_hb_ms);
++	end_ns = fx3sel_hb.t0_ns + (u64)fx3sel_hb_s * NSEC_PER_SEC;
++	while (!kthread_should_stop() && ktime_get_ns() < end_ns) {
++		fx3sel_hb_emit(w, buf, ++n, &last_prog, &same);
++		msleep_interruptible(2 * fx3sel_hb_ms);
++	}
++	pr_info("FX3SEL hb done c=%d n=%u\n", raw_smp_processor_id(), n);
++	kfree(buf);
++	return 0;
++}
++
++static int __init fx3sel_hb_init(void)
++{
++	unsigned int i;
++
++	if (!fx3sel_hb_ms)
++		return 0;
++	for (i = 0; i < ARRAY_SIZE(fx3sel_hb_workers); i++) {
++		struct fx3sel_hb_worker *w = &fx3sel_hb_workers[i];
++		struct task_struct *k;
++
++		if (!cpu_online(w->cpu))
++			w->cpu = i;
++		k = kthread_create(fx3sel_hb_fn, w, "fx3sel_hb/%d", w->cpu);
++		if (IS_ERR(k)) {
++			pr_info("FX3SEL r28 hb create_fail cpu=%d err=%ld\n",
++				w->cpu, PTR_ERR(k));
++			continue;
++		}
++		kthread_bind(k, w->cpu);
++		wake_up_process(k);
++	}
++	pr_info("FX3SEL r28 hb armed ms=%u s=%u lazy=%d\n", fx3sel_hb_ms,
++		fx3sel_hb_s, fx3sel_lazy_label);
++	return 0;
++}
++late_initcall(fx3sel_hb_init);
++
++static unsigned long fx3sel_lazy_detach(struct superblock_security_struct *sbsec)
++{
++	unsigned long n = 0;
++
++	spin_lock(&sbsec->isec_lock);
++	while (!list_empty(&sbsec->isec_head)) {
++		list_del_init(sbsec->isec_head.next);
++		if (!(++n & 1023)) {
++			spin_unlock(&sbsec->isec_lock);
++			cond_resched();
++			spin_lock(&sbsec->isec_lock);
++		}
++	}
++	spin_unlock(&sbsec->isec_lock);
++	return n;
++}
++
+ static int sb_finish_set_opts(struct super_block *sb)
+ {
+ 	struct superblock_security_struct *sbsec = selinux_superblock(sb);
+@@ -601,10 +862,24 @@
+ 		sbsec->flags &= ~SBLABEL_MNT;
+ 
+ 	/* Initialize the root inode. */
++	fx3sel_ci_mark("sb:root_doinit");
+ 	fx3sel_bdev_inode_log("root_doinit_begin", root_inode, 0, 0);
+ 	rc = inode_doinit_with_dentry(root_inode, root);
+ 	fx3sel_bdev_inode_log("root_doinit_end", root_inode, 0, rc);
+ 
++	if (fx3sel_lazy_active()) {
++		unsigned long n;
++
++		fx3sel_ci_mark("sb:lazy_detach");
++		n = fx3sel_lazy_detach(sbsec);
++		fx3sel_lazy_sbs++;
++		fx3sel_lazy_inodes += n;
++		pr_info("FX3SEL lazy sb=%s id=%s detached=%lu root_rc=%d\n",
++			sb->s_type->name, sb->s_id, n, rc);
++		return rc;
++	}
++	fx3sel_ci_mark("sb:list");
++
+ 	/* Initialize any other inodes associated with the superblock, e.g.
+ 	   inodes created prior to initial policy load or inodes created
+ 	   during get_sb by a pseudo filesystem that directly
+@@ -625,6 +900,9 @@
+ 		list_del_init(&isec->list);
+ 		spin_unlock(&sbsec->isec_lock);
+ 		fx3_iter++;
++		if (READ_ONCE(fx3sel_ci_task) == current)
++			WRITE_ONCE(fx3sel_hb.sb_iter, fx3_iter);
++		fx3sel_ci_mark("sb:igrab");
+ 		fx3sel_bdev_inode_log("iter_pop", inode, fx3_iter, 0);
+ 		inode = igrab(inode);
+ 		if (!inode) {
+@@ -635,19 +913,23 @@
+ 		} else {
+ 			fx3sel_bdev_inode_log("iter_doinit_begin", inode,
+ 					      fx3_iter, IS_PRIVATE(inode));
++			fx3sel_ci_mark("sb:doinit");
+ 			if (!IS_PRIVATE(inode))
+ 				fx3_doinit_rc = inode_doinit_with_dentry(inode, NULL);
+ 			fx3sel_bdev_inode_log("iter_iput_begin", inode,
+ 					      fx3_iter, fx3_doinit_rc);
++			fx3sel_ci_mark("sb:iput");
+ 			iput(inode);
+ 			if (fx3_bdev)
+ 				pr_info("FX3SEL bdev iter_iput_end iter=%u ino=%lu rdev=%u:%u rc=%d\n",
+ 					fx3_iter, fx3_ino, MAJOR(fx3_rdev),
+ 					MINOR(fx3_rdev), fx3_doinit_rc);
+ 		}
++		fx3sel_ci_mark("sb:relock");
+ 		spin_lock(&sbsec->isec_lock);
+ 	}
+ 	spin_unlock(&sbsec->isec_lock);
++	fx3sel_ci_mark("sb:list_end");
+ 	if (fx3_bdev)
+ 		pr_info("FX3SEL bdev list_end iter=%u rc=%d\n", fx3_iter, rc);
+ 	return rc;
+@@ -706,7 +988,9 @@
+ 	if (fx3_bdev)
+ 		pr_info("FX3SEL bdev mnt_enter opts=%d initialized=%d\n",
+ 			opts != NULL, selinux_initialized(&selinux_state));
++	fx3sel_ci_mark("sb:mnt_lock");
+ 	mutex_lock(&sbsec->lock);
++	fx3sel_ci_mark("sb:mnt_locked");
+ 	if (fx3_bdev)
+ 		pr_info("FX3SEL bdev mnt_lock flags=%x behavior=%u sid=%u\n",
+ 			sbsec->flags, sbsec->behavior, sbsec->sid);
+@@ -825,6 +1109,7 @@
+ 		 */
+ 		if (fx3_bdev)
+ 			pr_info("FX3SEL bdev fsuse_begin\n");
++		fx3sel_ci_mark("sb:fs_use");
+ 		rc = security_fs_use(&selinux_state, sb);
+ 		if (fx3_bdev)
+ 			pr_info("FX3SEL bdev fsuse_end rc=%d behavior=%u sid=%u flags=%x\n",
+@@ -936,10 +1221,12 @@
+ 	if (fx3_bdev)
+ 		pr_info("FX3SEL bdev finish_begin behavior=%u flags=%x sid=%u\n",
+ 			sbsec->behavior, sbsec->flags, sbsec->sid);
++	fx3sel_ci_mark("sb:finish");
+ 	rc = sb_finish_set_opts(sb);
+ 	if (fx3_bdev)
+ 		pr_info("FX3SEL bdev finish_end rc=%d\n", rc);
+ out:
++	fx3sel_ci_mark("sb:mnt_unlock");
+ 	mutex_unlock(&sbsec->lock);
+ 	return rc;
+ out_double_mount:
+@@ -7585,11 +7872,16 @@
+ 
+ static void delayed_superblock_init(struct super_block *sb, void *unused)
+ {
++	WRITE_ONCE(fx3sel_hb.sb_type, sb->s_type->name);
++	WRITE_ONCE(fx3sel_hb.sb_iter, 0);
++	fx3sel_ci_mark("sb:begin");
+ 	pr_info("FX3SEL complete_init sb_begin type=%s id=%s\n",
+ 		sb->s_type->name, sb->s_id);
+ 	selinux_set_mnt_opts(sb, NULL, 0, NULL);
++	fx3sel_ci_mark("sb:end");
+ 	pr_info("FX3SEL complete_init sb_end type=%s id=%s\n",
+ 		sb->s_type->name, sb->s_id);
++	fx3sel_ci_mark("sb:next");
+ }
+ 
+ void selinux_complete_init(void)
+@@ -7599,8 +7891,15 @@
+ 
+ 	/* Set up any superblocks initialized prior to the policy load. */
+ 	pr_debug("SELinux:  Setting up existing superblocks.\n");
++	WRITE_ONCE(fx3sel_ci_task, current);
++	fx3sel_ci_mark("ci:iterate_supers");
+ 	iterate_supers(delayed_superblock_init, NULL);
++	fx3sel_ci_mark("ci:iterate_supers_end");
++	WRITE_ONCE(fx3sel_ci_task, NULL);
+ 	pr_info("FX3SEL complete_init iterate_supers_end\n");
++	if (fx3sel_lazy_label)
++		pr_info("FX3SEL lazy summary sbs=%u inodes=%lu\n",
++			fx3sel_lazy_sbs, fx3sel_lazy_inodes);
+ }
+ 
+ /* SELinux requires early initialization in order to label
+diff -ruN a/security/selinux/include/security.h b/security/selinux/include/security.h
+--- a/security/selinux/include/security.h	2026-12-01 14:40:48.315262328 +0800
++++ b/security/selinux/include/security.h	2026-12-01 14:40:48.322393418 +0800
+@@ -464,6 +464,8 @@
+ extern void selinux_status_update_policyload(struct selinux_state *state,
+ 					     int seqno);
+ extern void selinux_complete_init(void);
++extern void fx3sel_hb_start(void);
++extern void fx3sel_hb_mark(const char *phase);
+ extern int selinux_disable(struct selinux_state *state);
+ extern void exit_sel_fs(void);
+ extern struct path selinux_null;
+diff -ruN a/security/selinux/ss/services.c b/security/selinux/ss/services.c
+--- a/security/selinux/ss/services.c	2026-12-01 14:40:48.313393544 +0800
++++ b/security/selinux/ss/services.c	2026-12-01 14:40:48.320979246 +0800
+@@ -2216,23 +2216,35 @@
+ {
+ 	/* Flush external caches and notify userspace of policy load */
+ 	pr_info("FX3SEL notify avc_ss_reset_begin\n");
++	fx3sel_hb_mark("n:avc_ss_reset_begin");
+ 	avc_ss_reset(state->avc, seqno);
+ 	pr_info("FX3SEL notify avc_ss_reset_end\n");
++	fx3sel_hb_mark("n:avc_ss_reset_end");
+ 	pr_info("FX3SEL notify selnl_begin\n");
++	fx3sel_hb_mark("n:selnl_begin");
+ 	selnl_notify_policyload(seqno);
+ 	pr_info("FX3SEL notify selnl_end\n");
++	fx3sel_hb_mark("n:selnl_end");
+ 	pr_info("FX3SEL notify status_update_begin\n");
++	fx3sel_hb_mark("n:status_update_begin");
+ 	selinux_status_update_policyload(state, seqno);
+ 	pr_info("FX3SEL notify status_update_end\n");
++	fx3sel_hb_mark("n:status_update_end");
+ 	pr_info("FX3SEL notify netlbl_begin\n");
++	fx3sel_hb_mark("n:netlbl_begin");
+ 	selinux_netlbl_cache_invalidate();
+ 	pr_info("FX3SEL notify netlbl_end\n");
++	fx3sel_hb_mark("n:netlbl_end");
+ 	pr_info("FX3SEL notify xfrm_begin\n");
++	fx3sel_hb_mark("n:xfrm_begin");
+ 	selinux_xfrm_notify_policyload();
+ 	pr_info("FX3SEL notify xfrm_end\n");
++	fx3sel_hb_mark("n:xfrm_end");
+ 	pr_info("FX3SEL notify ima_begin\n");
++	fx3sel_hb_mark("n:ima_begin");
+ 	selinux_ima_measure_state_locked(state);
+ 	pr_info("FX3SEL notify ima_end\n");
++	fx3sel_hb_mark("n:ima_end");
+ }
+ 
+ void selinux_policy_commit(struct selinux_state *state,
+@@ -2260,8 +2272,11 @@
+ 		newpolicy->latest_granting = 1;
+ 	seqno = newpolicy->latest_granting;
+ 
++	if (!selinux_initialized(state))
++		fx3sel_hb_start();
+ 	pr_info("FX3SEL commit install_policy_begin seqno=%u old=%d\n",
+ 		seqno, oldpolicy != NULL);
++	fx3sel_hb_mark("c:install_policy_begin");
+ 	/* Install the new policy. */
+ 	if (oldpolicy) {
+ 		sidtab_freeze_begin(oldpolicy->sidtab, &flags);
+@@ -2272,9 +2287,11 @@
+ 	}
+ 
+ 	pr_info("FX3SEL commit install_policy_end\n");
++	fx3sel_hb_mark("c:install_policy_end");
+ 	/* Load the policycaps from the new policy */
+ 	security_load_policycaps(state, newpolicy);
+ 	pr_info("FX3SEL commit policycaps_end\n");
++	fx3sel_hb_mark("c:policycaps_end");
+ 
+ 	if (!selinux_initialized(state)) {
+ 		/*
+@@ -2283,28 +2300,39 @@
+ 		 * any objects created prior to policy load are then labeled.
+ 		 */
+ 		pr_info("FX3SEL commit mark_initialized_begin\n");
++		fx3sel_hb_mark("c:mark_initialized_begin");
+ 		selinux_mark_initialized(state);
+ 		pr_info("FX3SEL commit mark_initialized_end\n");
++		fx3sel_hb_mark("c:mark_initialized_end");
+ 		pr_info("FX3SEL commit complete_init_begin\n");
++		fx3sel_hb_mark("c:complete_init_begin");
+ 		selinux_complete_init();
+ 		pr_info("FX3SEL commit complete_init_end\n");
++		fx3sel_hb_mark("c:complete_init_end");
+ 		pr_info("FX3SEL commit vendor_hook_begin\n");
++		fx3sel_hb_mark("c:vendor_hook_begin");
+ 		trace_android_rvh_selinux_is_initialized(state);
+ 		pr_info("FX3SEL commit vendor_hook_end\n");
++		fx3sel_hb_mark("c:vendor_hook_end");
+ 	}
+ 
+ 	/* Free the old policy */
+ 	pr_info("FX3SEL commit synchronize_rcu_begin\n");
++	fx3sel_hb_mark("c:synchronize_rcu_begin");
+ 	synchronize_rcu();
+ 	pr_info("FX3SEL commit synchronize_rcu_end\n");
++	fx3sel_hb_mark("c:synchronize_rcu_end");
+ 	selinux_policy_free(oldpolicy);
+ 	kfree(load_state->convert_data);
+ 	pr_info("FX3SEL commit oldpolicy_free_end\n");
++	fx3sel_hb_mark("c:oldpolicy_free_end");
+ 
+ 	/* Notify others of the policy change */
+ 	pr_info("FX3SEL commit notify_begin\n");
++	fx3sel_hb_mark("c:notify_begin");
+ 	selinux_notify_policy_change(state, seqno);
+ 	pr_info("FX3SEL commit exit\n");
++	fx3sel_hb_mark("c:exit");
+ }
+ 
+ /**
