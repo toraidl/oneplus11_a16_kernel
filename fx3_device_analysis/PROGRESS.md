@@ -6934,3 +6934,17 @@ r7 10d93429....  STOP restored as b5250f20....
 Next recommended diagnostic: E2c custom-init ADB module-load bisection
 (load modules in stock order, print a result per module over ADB), which
 does not depend on stock init or reserve5.
+
+
+## E4F_R8_MODULES_OPTIONS_20261201
+
+E4f-r8b added modules.options with the E2c parameters
+(`arm_smmu disable_bypass=0`, qcom-scm download/diag options).  The
+stock-init log now reaches `reset_scr0_write_after` (absent in r2/r4),
+so the options change behavior, but there is no reset_exit/smr_mask
+record and the device still hard-resets by PS_HOLD.
+
+Image 6cbf9f5370f473c7987c1bc6655284038f0406cb99593e497b20307ceee9ed59.
+Next candidate: preload the E2c module sequence/parameters in the wrapper
+before exec stock init, making stock init's later loads no-ops.  STOP
+restored.
