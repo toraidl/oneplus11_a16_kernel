@@ -1,0 +1,180 @@
+--- evidence/early-adb-r44.c	2026-12-01 18:19:35.569561031 +0800
++++ r45/early-adb-r45.c	2026-12-01 18:35:52.697025510 +0800
+@@ -41,6 +41,8 @@
+ 
+ static int kmsg = 17;
+ static pid_t daemon_pid = -1;
++static int daemon_out = -1;
++static unsigned relayed;
+ static bool bound, linked, own_gadget;
+ 
+ static void note(const char *event, int error, const char *detail)
+@@ -48,6 +50,43 @@
+     dprintf(kmsg, "<5>FX3ADB ev=%s errno=%d detail=%s\n", event, error, detail);
+ }
+ 
++static void relay_line(const char *event, char *line, size_t *used)
++{
++    line[*used] = 0;
++    *used = 0;
++    if (relayed < 64) {
++        ++relayed;
++        note(event, 0, line);
++    }
++}
++
++static void relay(int fd, const char *event)
++{
++    unsigned char buf[256];
++    char line[160];
++    size_t used = 0;
++    ssize_t n;
++    if (fd < 0)
++        return;
++    while ((n = read(fd, buf, sizeof(buf))) > 0) {
++        for (ssize_t i = 0; i < n; ++i) {
++            if (buf[i] != '\n')
++                line[used++] = buf[i] >= 0x20 && buf[i] < 0x7f ? (char)buf[i] : '?';
++            if (used && (buf[i] == '\n' || used == sizeof(line) - 1))
++                relay_line(event, line, &used);
++        }
++    }
++    if (used)
++        relay_line(event, line, &used);
++}
++
++static void describe_status(char *detail, size_t size, int status)
++{
++    snprintf(detail, size, "wait_status=0x%x exited=%d code=%d signal=%d", status,
++             WIFEXITED(status), WIFEXITED(status) ? WEXITSTATUS(status) : -1,
++             WIFSIGNALED(status) ? WTERMSIG(status) : 0);
++}
++
+ static int put(const char *path, const char *buf, size_t len, int flags)
+ {
+     int fd = open(path, O_WRONLY | O_CLOEXEC | flags, 0644);
+@@ -263,6 +302,9 @@
+     {ADBD, X_OK},
+     {"/apex/com.android.runtime/bin/linker64", X_OK},
+     {"/linkerconfig/ld.config.txt", R_OK},
++    /* Written by perform_apex_config after apexd-bootstrap; the last file linkerconfig writes. */
++    {"/linkerconfig/com.android.adbd/ld.config.txt", R_OK},
++    {"/linkerconfig/apex.libraries.config.txt", R_OK},
+     {UDC_STATE, R_OK},
+     {"/dev/__properties__/property_info", R_OK},
+ };
+@@ -361,7 +403,55 @@
+     if (!check_readiness(NULL, "private_path"))
+         stop("namespace_visibility", EIO, "see private_path");
+     checked(__system_properties_init(), "property_init", "/dev/__properties__");
+-    note("android_ready", 0, "PID1 root, APEX, linkerconfig and UDC");
++    note("android_ready", 0, "PID1 root, APEX, generated adbd linkerconfig and UDC");
++}
++
++static void preflight(void)
++{
++    int out[2];
++    checked(pipe2(out, O_CLOEXEC | O_NONBLOCK), "preflight_pipe", ADBD " --version");
++    pid_t pid = fork();
++    if (pid < 0)
++        stop("preflight_fork", errno, ADBD);
++    if (pid == 0) {
++        char *const argv[] = {ADBD, "--version", NULL};
++        char *const env[] = {"PATH=/system/bin:/system/xbin", "ANDROID_ROOT=/system",
++                             "ANDROID_DATA=/data", NULL};
++        const char *stage = "preflight_stdio";
++        if (setpgid(0, 0) == 0 && dup2(out[1], 1) == 1 && dup2(out[1], 2) == 2) {
++            stage = "preflight_setexeccon";
++            if (!put("/proc/self/attr/exec", "u:r:adbd:s0", strlen("u:r:adbd:s0") + 1, 0)) {
++                stage = "preflight_exec";
++                execve(ADBD, argv, env);
++            }
++        }
++        note(stage, errno ? errno : ESRCH, ADBD);
++        _exit(127);
++    }
++    close(out[1]);
++    note("preflight_begin", 0, ADBD " --version");
++    int status = 0;
++    pid_t rc = 0;
++    for (int i = 0; i < 30 && !rc; ++i) {
++        poll_delay();
++        rc = waitpid(pid, &status, WNOHANG);
++        relay(out[0], "preflight_out");
++    }
++    if (rc <= 0) {
++        int error = rc < 0 ? errno : ETIMEDOUT;
++        kill(-pid, SIGKILL);
++        kill(pid, SIGKILL);
++        TEMP_FAILURE_RETRY(waitpid(pid, NULL, 0));
++        relay(out[0], "preflight_out");
++        stop("preflight_timeout", error, ADBD " --version");
++    }
++    relay(out[0], "preflight_out");
++    close(out[0]);
++    char detail[96];
++    describe_status(detail, sizeof(detail), status);
++    if (!WIFEXITED(status) || WEXITSTATUS(status))
++        stop("preflight_failed", ENOEXEC, detail);
++    note("preflight_status", 0, detail);
+ }
+ 
+ static void node(const char *path, const char *value)
+@@ -437,10 +527,13 @@
+     checked(chmod("/data/misc/adb/adb_keys", 0644), "public_key_mode", "0644");
+ }
+ 
+-static void run_daemon(void)
++static void run_daemon(int out)
+ {
+     /* The fork inherited cleanup handlers and kmsg. Report through kmsg, then _exit. */
+-    const char *stage = "daemon_pgid";
++    const char *stage = "daemon_stdio";
++    if (dup2(out, 1) != 1 || dup2(out, 2) != 2)
++        goto fail;
++    stage = "daemon_pgid";
+     if (setpgid(0, 0))
+         goto fail;
+     stage = "daemon_parent_death";
+@@ -489,12 +582,14 @@
+ {
+     int status;
+     pid_t rc = waitpid(daemon_pid, &status, WNOHANG);
++    relay(daemon_out, "adbd_stderr");
+     if (rc < 0)
+         stop("adbd_waitpid", errno, ADBD);
+     if (rc) {
+-        char detail[48];
++        char detail[96];
+         daemon_pid = -1;
+-        snprintf(detail, sizeof(detail), "wait_status=0x%x", status);
++        relay(daemon_out, "adbd_stderr");
++        describe_status(detail, sizeof(detail), status);
+         stop("adbd_exit", ECHILD, detail);
+     }
+ }
+@@ -518,16 +613,23 @@
+     property("sys.usb.ffs.ready", prop);
+     if (*prop && strcmp(prop, "0"))
+         stop("ffs_stale", EBUSY, "sys.usb.ffs.ready");
++    property("persist.adb.tradeinmode", prop);
++    note("tradeinmode_prop", 0, *prop ? prop : "(unset)");
++    preflight();
+ 
+     if (atexit(cleanup))
+         stop("cleanup_registration", ENOMEM, "atexit");
+     provision_key();
+     build_gadget();
++    int out[2];
++    checked(pipe2(out, O_CLOEXEC | O_NONBLOCK), "adbd_pipe", "stdout/stderr relay");
+     daemon_pid = fork();
+     if (daemon_pid < 0)
+         stop("adbd_fork", errno, ADBD);
+     if (daemon_pid == 0)
+-        run_daemon();
++        run_daemon(out[1]);
++    close(out[1]);
++    daemon_out = out[0];
+     note("adbd_fork", 0, ADBD);
+ 
+     long deadline = seconds() + 8;

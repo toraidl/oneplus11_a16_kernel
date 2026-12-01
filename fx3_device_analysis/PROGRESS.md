@@ -7289,3 +7289,26 @@ Android 16 AIDL KeyMint mismatch.  The vendor USB on-boot action
 (g1/ffs.adb/adbd/UDC) never runs, so there is no ADB.  Image
 983e52d0...; STOP restored.  Next: early ADB-only FunctionFS via a
 wrapper helper, designed by Sol 6.2 Medium.
+
+
+## E4F_R44_ADBD_LINKERCONFIG_20261201
+
+r44 (image 97483eae...) reached android_ready, built the gadget and
+exec'd the stock adbd, but adbd exited cleanly with status 1
+(wait_status=0x100) after ~93 ms, so no UDC bind and no host ADB.
+Offline review against AOSP main: the userspace is Android 17
+(OP4E5D:17/CP2A.260605.016, vendor API 30), not Android 12.  The
+helper unshared at 3.153 s and exec'd adbd at 3.164 s, before
+apexd-bootstrap exited (3.188 s) and before perform_apex_config
+generated the APEX linker config (3.237-3.291 s).  The gate's
+/linkerconfig/ld.config.txt was init.rc's '#' placeholder from 2.448 s,
+so bionic had no /linkerconfig/com.android.adbd/ld.config.txt and no
+APEX library namespace; __linker_error() calls _exit(EXIT_FAILURE)=1.
+minijail (abort), getopt, SEQPACKET (stock adbd.rc uses seqpacket),
+FFS/ep0 and adb_keys were refuted.  r45 (image 5a068c91..., helper
+52caed6b...) adds /linkerconfig/com.android.adbd/ld.config.txt and
+apex.libraries.config.txt to the readiness gate before the private
+unshare, relays adbd stdout/stderr to kmsg, runs an adbd --version
+preflight before touching USB, and logs persist.adb.tradeinmode.
+Kernel/DTB/cmdline are unchanged from r39; built offline, not run yet.
+STOP restored.  Next: one r45 boot on the second PEDM00 via USB.
