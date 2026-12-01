@@ -7002,3 +7002,18 @@ before the UFS/logger path.  The next visible stage remains pinctrl/TLMM
 gpio_init in r11/r12.  Image 9be18d14....  STOP restored.
 
 Next: targeted pinctrl/TLMM analysis, not further blind module removal.
+
+
+## E4F_R14_R15_UFS_ICC_20261201
+
+r14 fixed the logger backlog policy (no 150 ms sleep when process_disk
+makes progress) and committed 1353 records / 118 blocks.  The real
+downstream error is now visible: ufshcd-qcom repeatedly fails
+`-22 failed to get ib/ab`, i.e. UFS probes before qnoc/ICC providers are
+bound.  r15 moved qnoc before UFS and arm_smmu after UFS, but the same
+-22 errors persist; module order alone does not wait for provider bind.
+E2c succeeds because its custom init waits/polls qnoc ICC providers.
+
+Images r14 e9575922..., r15 7127806f....  STOP restored.
+Next: wrapper qnoc/ICC preload+wait before UFS/stock init, or a UFS
+bus-vote retry/fail-soft policy.
