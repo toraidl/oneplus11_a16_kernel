@@ -1,0 +1,161 @@
+--- a/security/selinux/include/security.h
++++ b/security/selinux/include/security.h
+@@ -464,6 +464,7 @@
+ extern void selinux_status_update_policyload(struct selinux_state *state,
+ 					     int seqno);
+ extern void selinux_complete_init(void);
++extern bool fx3sel_force_permissive;
+ extern void fx3sel_hb_start(void);
+ extern void fx3sel_hb_mark(const char *phase);
+ extern int selinux_disable(struct selinux_state *state);
+--- a/security/selinux/hooks.c
++++ b/security/selinux/hooks.c
+@@ -588,11 +588,22 @@
+  *                        CPU-bound kthreads alternately print one
+  *                        "FX3SEL hb" line every N ms for fx3sel.hb_s
+  *                        seconds (1..600, default 120).
++ *   fx3sel.permissive=1  Block userspace sel_write_enforce(1) so SELinux stays
++ *                        permissive across second-stage bring-up (prevents
++ *                        -EACCES from blinding the u:r:kernel logger).
+  */
++bool fx3sel_force_permissive __ro_after_init;
+ static bool fx3sel_lazy_label __ro_after_init;
+ static unsigned int fx3sel_hb_ms __ro_after_init;
+ static unsigned int fx3sel_hb_s __ro_after_init = 120;
+ 
++static int __init fx3sel_permissive_setup(char *str)
++{
++	fx3sel_force_permissive = !strcmp(str, "1");
++	return 1;
++}
++__setup("fx3sel.permissive=", fx3sel_permissive_setup);
++
+ static int __init fx3sel_lazy_label_setup(char *str)
+ {
+ 	fx3sel_lazy_label = !strcmp(str, "1");
+@@ -668,16 +679,16 @@
+ 
+ void fx3sel_hb_start(void)
+ {
+-	if (!fx3sel_lazy_label && !fx3sel_hb_ms)
++	if (!fx3sel_lazy_label && !fx3sel_hb_ms && !fx3sel_force_permissive)
+ 		return;
++	pr_info("FX3SEL commit gates lazy_label=%d perm=%d hb_ms=%u hb_s=%u pid=%d\n",
++		fx3sel_lazy_label, fx3sel_force_permissive, fx3sel_hb_ms,
++		fx3sel_hb_s, task_pid_nr(current));
+ 	if (fx3sel_hb.task)
+ 		return;
+ 	get_task_struct(current);
+ 	fx3sel_hb.t0_ns = ktime_get_ns();
+ 	fx3sel_hb.task = current;
+-	pr_info("FX3SEL r28 gates lazy_label=%d hb_ms=%u hb_s=%u pid=%d\n",
+-		fx3sel_lazy_label, fx3sel_hb_ms, fx3sel_hb_s,
+-		task_pid_nr(current));
+ 	if (fx3sel_hb_ms) {
+ 		smp_store_release(&fx3sel_hb.started, true);
+ 		wake_up_all(&fx3sel_hb_wq);
+@@ -739,11 +750,15 @@
+ 	len += scnprintf(buf + len, FX3SEL_HB_BUF - len, " nD=%u", nd);
+ 
+ 	if (*same >= 2) {
+-		nent = stack_trace_save_tsk(t, entries, FX3SEL_HB_T1_FRAMES, 0);
+ 		len += scnprintf(buf + len, FX3SEL_HB_BUF - len, " t1stk=");
+-		for (i = 0; i < nent; i++)
+-			len += scnprintf(buf + len, FX3SEL_HB_BUF - len, "%s%ps",
+-					 i ? "<" : "", (void *)entries[i]);
++		if (READ_ONCE(t->on_cpu)) {
++			len += scnprintf(buf + len, FX3SEL_HB_BUF - len, "running");
++		} else {
++			nent = stack_trace_save_tsk(t, entries, FX3SEL_HB_T1_FRAMES, 0);
++			for (i = 0; i < nent; i++)
++				len += scnprintf(buf + len, FX3SEL_HB_BUF - len, "%s%ps",
++						 i ? "<" : "", (void *)entries[i]);
++		}
+ 		if (dtask) {
+ 			nent = stack_trace_save_tsk(dtask, entries,
+ 						    FX3SEL_HB_D_FRAMES, 0);
+@@ -806,8 +821,8 @@
+ 		kthread_bind(k, w->cpu);
+ 		wake_up_process(k);
+ 	}
+-	pr_info("FX3SEL r28 hb armed ms=%u s=%u lazy=%d\n", fx3sel_hb_ms,
+-		fx3sel_hb_s, fx3sel_lazy_label);
++	pr_info("FX3SEL r35 hb armed ms=%u s=%u lazy=%d perm=%d\n", fx3sel_hb_ms,
++		fx3sel_hb_s, fx3sel_lazy_label, fx3sel_force_permissive);
+ 	/*
+ 	 * r30: start the heartbeat at late_initcall, not only at the first
+ 	 * policy commit.  The r29 evidence dies at ~1.816 s before
+--- a/security/selinux/selinuxfs.c
++++ b/security/selinux/selinuxfs.c
+@@ -163,6 +163,13 @@
+ 	new_value = !!new_value;
+ 
+ 	old_value = enforcing_enabled(state);
++	if (fx3sel_force_permissive && new_value) {
++		pr_info("FX3SEL enforce_blocked req=%d old=%d pid=%d comm=%s keeping_permissive=1\n",
++			new_value, old_value, task_pid_nr(current),
++			current->comm);
++		length = count;
++		goto out;
++	}
+ 	if (new_value != old_value) {
+ 		length = avc_has_perm(&selinux_state,
+ 				      current_sid(), SECINITSID_SECURITY,
+--- a/drivers/scsi/ufs/ufshcd.c
++++ b/drivers/scsi/ufs/ufshcd.c
+@@ -9672,6 +9672,15 @@
+  * @irq: Interrupt line of device
+  * Returns 0 on success, non-zero value on failure
+  */
++static bool fx3_ufs_no_pm __ro_after_init;
++
++static int __init fx3_ufs_no_pm_setup(char *str)
++{
++	fx3_ufs_no_pm = !strcmp(str, "1");
++	return 1;
++}
++__setup("fx3.ufs_no_pm=", fx3_ufs_no_pm_setup);
++
+ int ufshcd_init(struct ufs_hba *hba, void __iomem *mmio_base, unsigned int irq)
+ {
+ 	int err;
+@@ -9770,6 +9779,15 @@
+ 
+ 	init_rwsem(&hba->clk_scaling_lock);
+ 
++	if (fx3_ufs_no_pm) {
++		hba->caps &= ~(UFSHCD_CAP_CLK_GATING |
++			       UFSHCD_CAP_HIBERN8_WITH_CLK_GATING |
++			       UFSHCD_CAP_AGGR_POWER_COLLAPSE);
++		dev_info(hba->dev,
++			 "FX3UFS ufs_no_pm=1: disabled clk_gating/hibern8/aggr_pc caps=0x%x\n",
++			 hba->caps);
++	}
++
+ 	ufshcd_init_clk_gating(hba);
+ 
+ 	ufshcd_init_clk_scaling(hba);
+@@ -9849,7 +9867,11 @@
+ 	 * Default power saving mode is to keep UFS link in Hibern8 state
+ 	 * and UFS device in sleep state.
+ 	 */
+-	hba->rpm_lvl = ufs_get_desired_pm_lvl_for_dev_link_state(
++	hba->rpm_lvl = fx3_ufs_no_pm ?
++		ufs_get_desired_pm_lvl_for_dev_link_state(
++						UFS_ACTIVE_PWR_MODE,
++						UIC_LINK_ACTIVE_STATE) :
++		ufs_get_desired_pm_lvl_for_dev_link_state(
+ 						UFS_SLEEP_PWR_MODE,
+ 						UIC_LINK_HIBERN8_STATE);
+ 	hba->spm_lvl = ufs_get_desired_pm_lvl_for_dev_link_state(
+@@ -9860,7 +9882,9 @@
+ 			  ufshcd_rpm_dev_flush_recheck_work);
+ 
+ 	/* Set the default auto-hiberate idle timer value to 150 ms */
+-	if (ufshcd_is_auto_hibern8_supported(hba) && !hba->ahit) {
++	if (fx3_ufs_no_pm) {
++		hba->ahit = 0;
++	} else if (ufshcd_is_auto_hibern8_supported(hba) && !hba->ahit) {
+ 		hba->ahit = FIELD_PREP(UFSHCI_AHIBERN8_TIMER_MASK, 150) |
+ 			    FIELD_PREP(UFSHCI_AHIBERN8_SCALE_MASK, 3);
+ 	}

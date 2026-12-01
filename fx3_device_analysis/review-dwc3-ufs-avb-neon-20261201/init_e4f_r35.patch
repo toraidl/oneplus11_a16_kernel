@@ -1,0 +1,44 @@
+--- a/init_e4f.c
++++ b/init_e4f.c
+@@ -49,6 +49,7 @@
+ 
+ #define EINTR 4
+ #define EAGAIN 11
++#define EACCES 13
+ #define EEXIST 17
+ #define EINVAL 22
+ #define EIO 5
+@@ -605,6 +606,13 @@
+ 			emit_event("KMSG_EPIPE", n, 0, 0, RECF_SEQGAP | RECF_ERROR);
+ 			continue;
+ 		}
++		if (n == -EACCES) {
++			static u64 eacces_count;
++			eacces_count++;
++			if (eacces_count <= 3 || (eacces_count % 256) == 0)
++				emit_event("KMSG_READ_EACCES", n, 0, eacces_count, RECF_ERROR);
++			break;
++		}
+ 		if (n == 0) {
+ 			emit_event("KMSG_EOF", 0, 0, 0, RECF_ERROR);
+ 			return -1;
+@@ -836,8 +844,8 @@
+ 		return disk_note_io_failure();
+ 	}
+ 	account_overwrite_touched(target, boff);
+-	if (!fsync_logger_fd(disk_fd, boff, "RESV5_FSYNC_BLOCK"))
+-		return disk_note_io_failure();
++	/* r35: single fsync after header commit cuts SYNCHRONIZE_CACHE flushes in half;
++	 * block CRC32 + BLOCK_COMMIT + header CRC32 preserve crash consistency. */
+ 	make_header(headerbuf, next_head, next_blocks);
+ 	if (!write_exact_block(disk_fd, headerbuf, DISK_BASE_OFF, "RESV5_PWRITE_HEADER", 0))
+ 		return disk_note_io_failure();
+@@ -1127,7 +1135,7 @@
+ 		if (got)
+ 			progressed = 1;
+ 		if (!progressed)
+-			nsleep_ms(150);
++			nsleep_ms(15);
+ 	}
+ }
+ 

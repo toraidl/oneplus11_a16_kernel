@@ -7196,3 +7196,19 @@ were negative/inconclusive.
 Images: r30 eb568611..., r33 19a95612... (kernel b5d2ba47...),
 r34 fd429d42....  STOP restored.  Antigravity Gemini 4 Neon (high) is
 handling the DWC3/UFS-flush/vendor-AVB root cause and r35 plan.
+
+
+## E4F_R35_SECOND_STAGE_20261201
+
+Antigravity Gemini 4 Neon's r35 combination (fx3.dwc3_no_autoresume=1,
+fx3.ufs_no_pm=1, fx3sel.permissive=1, fx3sel.lazy_label=1,
+fx3sel.hb_ms=250, trimmed cmdline, wrapper without per-block fsync)
+crossed the old blockers: the SELinux policy commit completed
+(ph=c:exit, pr=388), /vendor mounted, and stock init entered
+second-stage (ueventd, apexd-bootstrap, /vendor/etc/init/hw/init.qcom.rc
+early-init).  The new hang is at ~3.2 s during the vendor early-init /
+apexd / vendor modprobe stage; heartbeats show apexd D-state in
+blk_freeze_queue and the last init action is starting the audio
+modprobe service.  Image dfc15495...; device returned to stock.
+STOP restored.  Next: Neon r36 on the apexd blk_freeze_queue /
+vendor-modprobe stage.
