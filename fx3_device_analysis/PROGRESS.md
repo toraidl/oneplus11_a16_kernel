@@ -6992,3 +6992,13 @@ PS_HOLD.  Image bca21087....
 The SMMU fix from r10 is retained; the next blocker is pinctrl/TLMM GPIO
 initialization (or a later concurrent stage hidden by the truncated
 prefix).  STOP restored.
+
+
+## E4F_R13_NO_PINCTRL_20261201
+
+Removing pinctrl-msm/kona from modules.load and modules.dep produced an
+all-zero reserve5 tail (no logger header), confirming pinctrl is needed
+before the UFS/logger path.  The next visible stage remains pinctrl/TLMM
+gpio_init in r11/r12.  Image 9be18d14....  STOP restored.
+
+Next: targeted pinctrl/TLMM analysis, not further blind module removal.
