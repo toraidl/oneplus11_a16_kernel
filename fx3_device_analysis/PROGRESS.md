@@ -7553,3 +7553,18 @@ composer's null-display property vendor.display.enable_null_display=1 is
 the no-kernel-change staging step (E5a) that gets past Init and exposes
 the next GPU/ION blocker while gating the TEE path.  Next: E5a and/or
 display-drivers stage A.
+
+
+## E4F_E5A_NULL_DISPLAY_20261202
+
+E5a set vendor.display.enable_null_display=1 at the first 5.15 ADB (~14 s).
+The composer's first start at 10.25 s had already crashed, but the init
+restart read the property and survived: composer running, IComposer 2.1-2.4
+and IQtiComposer 3.0 registered, SurfaceFlinger and zygote running.  The
+TEE gate passes: qseecomd, qseecom-service, keymaster 4.1, keystore2 and
+vold running, keystore2 AIDL found, /dev/qseecom, /dev/sg0 and /dev/ion
+present.  The next blockers are confirmed: no /dev/dri, no /dev/kgsl-3d0,
+and /dev/ion lacks the system heap 25 that cdsprpcd/gralloc need;
+sys.boot_completed is empty.  The runner's fastboot tab parsing and the
+8T-emulator fallback were fixed, and the 8T SELinux restored.  Stage A of
+the 5.15 display/graphics module import gate is running in parallel.

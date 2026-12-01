@@ -23,12 +23,12 @@ log "adb=$ADB fastboot=$FB"
 
 [ -f "$BASE/ALLOW_RUN" ] || die "ALLOW_RUN missing: workstation must archive STOP and push it first"
 [ -f "$IMG" ] || die "image missing: $IMG"
-GOT=$(sha256sum "$IMG" | cut -d' ' -f1)
+GOT=$(sha256sum "$IMG" | awk '{print $1}')
 [ "$GOT" = "$IMG_SHA" ] || die "image sha mismatch: $GOT"
 [ -f "$HOME/.android/adbkey" ] || die "host key missing: $HOME/.android/adbkey"
 [ -f "$HOME/.android/adbkey.pub" ] || die "host public key missing: $HOME/.android/adbkey.pub"
 [ -f "$BASE/host-public-key.sha256" ] || die "image host-public-key.sha256 missing on the 8T"
-KEY_SHA=$(cut -d' ' -f1 "$HOME/.android/adbkey.pub" | base64 -d 2>/dev/null | sha256sum | cut -d' ' -f1)
+KEY_SHA=$(awk '{print $1}' "$HOME/.android/adbkey.pub" | base64 -d 2>/dev/null | sha256sum | awk '{print $1}')
 [ "$KEY_SHA" = "$(cat "$BASE/host-public-key.sha256")" ] || die "8T host key does not match the r46 image ($KEY_SHA)"
 log "host key sha=$KEY_SHA (matches image)"
 
@@ -36,9 +36,11 @@ $ADB kill-server >/dev/null 2>&1
 $ADB start-server >/dev/null 2>&1 || die "adb start-server failed (SELinux? run as root)"
 log "host key pub: $(cut -c1-40 "$HOME/.android/adbkey.pub" 2>/dev/null)..."
 
-S=$($ADB devices -l | sed -n '2,$p' | while read -r s rest; do case "$rest" in *usb:*) echo "$s"; break;; esac; done)
-[ -n "$S" ] || S=$($ADB devices | sed -n '2,$p' | while read -r s st; do [ "$st" = device ] && { echo "$s"; break; }; done)
-[ -n "$S" ] || die "no authorized Find X3 on the 8T USB host port"
+S=$($ADB devices -l | awk 'NR>1 && /usb:/ {print $1; exit}')
+[ -n "$S" ] || die "no Find X3 USB device on the 8T host port (OTG down?)"
+MODEL=$($ADB -s "$S" shell getprop ro.product.model 2>/dev/null | tr -d '\r')
+DEVICE=$($ADB -s "$S" shell getprop ro.product.device 2>/dev/null | tr -d '\r')
+[ "$MODEL" = PEDM00 ] && [ "$DEVICE" = OP4E5D ] || die "unexpected USB device $S model=$MODEL device=$DEVICE (not the Find X3)"
 log "findx3 serial=$S"
 
 KERNEL=$($ADB -s "$S" shell uname -r | tr -d '\r')
@@ -71,7 +73,7 @@ log "pre $(cat "$RUN/pre.sha256")"
 $ADB -s "$S" reboot bootloader || die "reboot bootloader failed"
 FS=""
 for _ in $(seq 1 40); do
-    FS=$($FB devices 2>/dev/null | sed -n '1p' | cut -d' ' -f1)
+    FS=$($FB devices 2>/dev/null | sed -n '1p' | awk '{print $1}')
     [ -n "$FS" ] && break
     sleep 1
 done
@@ -91,7 +93,7 @@ if ! boot_once; then
     log "fastboot boot attempt 1 did not finish in 20 s; resetting client"
     pkill -9 fastboot.bin 2>/dev/null
     sleep 2
-    FS=$($FB devices 2>/dev/null | sed -n '1p' | cut -d' ' -f1)
+    FS=$($FB devices 2>/dev/null | sed -n '1p' | awk '{print $1}')
     [ -n "$FS" ] || die "Find X3 left fastboot after attempt 1"
     boot_once || die "fastboot boot failed after retry"
 fi
