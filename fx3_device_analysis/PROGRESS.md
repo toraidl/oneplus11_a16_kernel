@@ -7819,3 +7819,29 @@ the first runtime resume, catalog version, MMU enable and IRQ install.
 TEST-PLAN.md covers the 09:00 workstation/8T host, the 8T key
 (d0b8bb1d) reuse, one temporary boot, the 120 s STOP rule and the stock
 reserve5 capture.  E5e GPU stays on hold.
+
+
+## E4F_DISPLAY_NEXT_PLAN_20261202
+
+Codex Sol 6.2 high produced review-display-next-plan-20261202/PLAN.md.
+Phase 0: after the physical power-cycle and reconnection, verify stock
+#155/USB 7f95dee9/su, then read and hash the E5l reserve5 tail (last
+2 MiB) BEFORE any clear or new boot, plus pstore and USB provenance.
+Parse it and bind the records to E5l with the pre-state hash 0db9a02e
+(zeroed tail) and the single boot since the clear. The E5l tail is the
+pending evidence; the local pre-image is the zeroed pre-state. Decide
+from the last attributable stage: plain E5m if it is conclusive or the
+failure is not on E5m's path; a breadcrumb-only MDP variant if the
+tail is silent or E5m would repeat the path; a transport diagnosis if
+the tail shows ADB/USB loss without a kernel fault.
+Phase 1: one reviewed E5m boot (70a082bb), 120 s limit, classify a
+zero-connector owned card / clean bind error / hang / no-ADB, one
+candidate boot, stock return and post tail. Phase 2: MDP-only,
+primary DSI bind without panel power, DSI ctrl/PHY, PLL first rate,
+panel power/reset, splash/TE/commands, real SF/composer, one boundary
+per image. Phase 3: E5e GPU 48606862 with the E5b fx3-ion/heap-25
+initramfs, then converge with the display initramfs and keep the TEE
+gate. STOP remains active until the cause is recorded and the named
+isolation is authorized; E5e stays on hold. The plan also covers the
+workstation 8T key d0b8bb1d staged at /tmp/fx3-8t-host-key, the 8T OTG
+alternative, and the exact reserve5/tail commands.
