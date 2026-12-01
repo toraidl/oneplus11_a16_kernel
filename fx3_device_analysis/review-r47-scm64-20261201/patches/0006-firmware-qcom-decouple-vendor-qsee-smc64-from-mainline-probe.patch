@@ -1,0 +1,328 @@
+--- a/drivers/firmware/qcom_scm.c
++++ b/drivers/firmware/qcom_scm.c
+@@ -16,7 +16,6 @@
+ #include <linux/clk.h>
+ #include <linux/reset-controller.h>
+ #include <linux/arm-smccc.h>
+-#include <soc/qcom/scm-qsee.h>
+ 
+ #include "qcom_scm.h"
+ 
+@@ -1233,81 +1232,6 @@
+ 	return 0;
+ }
+ 
+-
+-#define QSEE_SCM_ERROR		-1
+-#define QSEE_SCM_EINVAL_ARG	-2
+-#define QSEE_SCM_EINVAL_ADDR	-3
+-#define QSEE_SCM_ENOMEM		-9
+-#define QSEE_SCM_V2_EBUSY	-12
+-
+-static int qcom_scm_qsee_remap_error(long err)
+-{
+-	switch (err) {
+-	case QSEE_SCM_ERROR:
+-		return -EOPNOTSUPP;
+-	case QSEE_SCM_EINVAL_ADDR:
+-	case QSEE_SCM_EINVAL_ARG:
+-		return -EINVAL;
+-	case QSEE_SCM_ENOMEM:
+-		return -ENOMEM;
+-	case QSEE_SCM_V2_EBUSY:
+-		return -EBUSY;
+-	default:
+-		return err < 0 ? -EINVAL : 0;
+-	}
+-}
+-
+-static int qcom_scm_qsee_call(u32 fnid, struct scm_desc *qdesc, bool retry)
+-{
+-	struct qcom_scm_desc desc = {0};
+-	struct qcom_scm_res res = {0};
+-	u32 owner = (fnid >> 24) & 0x3f;
+-	long ret;
+-	int i;
+-
+-	if (!qcom_scm_is_available())
+-		return -ENODEV;
+-	if (!qdesc || (qdesc->arginfo & 0xf) > MAX_SCM_ARGS)
+-		return -EINVAL;
+-
+-	/* QSEE uses SIP, trusted-app and QSEE OS owners. */
+-	if (owner != ARM_SMCCC_OWNER_SIP && owner != 48 && owner != 50)
+-		return -EINVAL;
+-
+-	desc.svc = (fnid >> 8) & 0xff;
+-	desc.cmd = fnid & 0xff;
+-	desc.owner = owner;
+-	desc.arginfo = qdesc->arginfo;
+-	for (i = 0; i < MAX_SCM_ARGS; i++)
+-		desc.args[i] = qdesc->args[i];
+-
+-	ret = qcom_scm_qsee_smc_call(&desc, __get_convention(), &res, retry);
+-	qdesc->ret[0] = res.result[0];
+-	qdesc->ret[1] = res.result[1];
+-	qdesc->ret[2] = res.result[2];
+-	if (ret < 0)
+-		return qcom_scm_qsee_remap_error(ret);
+-	return 0;
+-}
+-
+-int scm_call2(u32 fnid, struct scm_desc *desc)
+-{
+-	return qcom_scm_qsee_call(fnid, desc, true);
+-}
+-EXPORT_SYMBOL(scm_call2);
+-
+-int scm_call2_noretry(u32 fnid, struct scm_desc *desc)
+-{
+-	return qcom_scm_qsee_call(fnid, desc, false);
+-}
+-EXPORT_SYMBOL(scm_call2_noretry);
+-
+-bool qcom_scm_qsee_is_available(void)
+-{
+-	return qcom_scm_is_available() &&
+-		__get_convention() == SMC_CONVENTION_ARM_64;
+-}
+-EXPORT_SYMBOL(qcom_scm_qsee_is_available);
+ 
+ /**
+  * qcom_scm_is_available() - Checks if SCM is available
+--- a/drivers/firmware/qcom_scm-smc.c
++++ b/drivers/firmware/qcom_scm-smc.c
+@@ -6,6 +6,7 @@
+ #include <linux/errno.h>
+ #include <linux/delay.h>
+ #include <linux/mutex.h>
++#include <linux/of.h>
+ #include <linux/slab.h>
+ #include <linux/types.h>
+ #include <linux/qcom_scm.h>
+@@ -13,7 +14,7 @@
+ #include <linux/dma-mapping.h>
+ #include <asm/cacheflush.h>
+ #include <asm/compiler.h>
+-#include <soc/qcom/qtee_shmbridge.h>
++#include <soc/qcom/scm-qsee.h>
+ 
+ #include "qcom_scm.h"
+ 
+@@ -155,26 +156,34 @@
+ 
+ }
+ 
++#ifdef CONFIG_QSEE_SHM_BRIDGE
++#define QSEE_SMC64_MASK		BIT(30)
++#define QSEE_SMC_EBUSY_MAX_RETRY	67
++#define QSEE_SMC_ENOMEM		-9
++
+ /*
+- * QSEE scoped vendor-compatible SMC64 transport.
+- *
+- * Unlike the generic SCM helper this preserves the Qualcomm x0-x5 register
+- * contract across interrupted re-entry, returns the raw transport status to
+- * the QSEE adapter, and uses the qtee shared-memory bridge for the extended
+- * argument block.  It is deliberately limited to the ARM64 SMC convention.
++ * The Find X3 vendor transport uses SMC64 with x6 continuation. The patched
++ * vendor SCM node opts in to that ABI and leaves the generic driver unbound.
++ * Readiness here is a platform check. Bridge setup validates firmware support
++ * before qseecom can publish its userspace interface.
+  */
+-#define QSEE_SMC64_MASK		0x40000000
+-#define QSEE_SMC_N_REG_ARGS	4
+-#define QSEE_SMC_FIRST_EXT_IDX	3
+-#define QSEE_SMC_N_EXT_ARGS	(MAX_QCOM_SCM_ARGS - QSEE_SMC_FIRST_EXT_IDX)
+-
+-struct qsee_scm_extra_arg {
+-	u64 args64[QSEE_SMC_N_EXT_ARGS];
+-};
+-
+-#ifdef CONFIG_ARM64
+-static void __scm_qsee_smc_do(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4,
+-			      u64 x5, u64 *ret0, u64 *ret1, u64 *ret2, u64 *ret3)
++bool qcom_scm_qsee_is_available(void)
++{
++	struct device_node *np;
++	bool available;
++
++	np = of_find_node_by_path("/firmware/qcom_scm");
++	available = np && of_device_is_available(np) &&
++		    of_device_is_compatible(np, "qcom,scx") &&
++		    !of_device_is_compatible(np, "qcom,scm");
++	of_node_put(np);
++	return available;
++}
++EXPORT_SYMBOL(qcom_scm_qsee_is_available);
++
++/* Keep the returned x0-x6 for every interrupted re-entry. */
++static s32 __scm_qsee_smc_do(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4,
++			      u64 x5, u64 *ret)
+ {
+ 	register u64 r0 asm("x0") = x0;
+ 	register u64 r1 asm("x1") = x1;
+@@ -192,75 +201,91 @@
+ 			: "r" (r0), "r" (r1), "r" (r2), "r" (r3),
+ 			  "r" (r4), "r" (r5), "r" (r6)
+ 			: "x7", "x8", "x9", "x10", "x11", "x12", "x13",
+-			  "x14", "x15", "x16", "x17");
+-	} while (r0 == QCOM_SCM_INTERRUPTED);
+-
+-	*ret0 = r0;
+-	*ret1 = r1;
+-	*ret2 = r2;
+-	*ret3 = r3;
+-}
+-#endif
+-
+-long qcom_scm_qsee_smc_call(const struct qcom_scm_desc *desc,
+-			   enum qcom_scm_convention qcom_convention,
+-			   struct qcom_scm_res *res, bool retry)
+-{
+-#ifdef CONFIG_ARM64
+-	struct qtee_shm shm = {0};
+-	struct qsee_scm_extra_arg *argbuf = NULL;
+-	u64 x0, x1, x2, x3, x4, x5;
+-	u64 ret0 = 0, ret1 = 0, ret2 = 0, ret3 = 0;
+-	int arglen = desc->arginfo & 0xf;
+-	int i, retry_count = 0;
+-	long err;
+-
+-	if (qcom_convention != SMC_CONVENTION_ARM_64)
++			  "x14", "x15", "x16", "x17", "cc", "memory");
++	} while ((s32)r0 == QCOM_SCM_INTERRUPTED);
++
++	ret[0] = r1;
++	ret[1] = r2;
++	ret[2] = r3;
++	return (s32)r0;
++}
++
++static int qsee_scm_remap_error(s32 status)
++{
++	switch (status) {
++	case QCOM_SCM_ERROR:
+ 		return -EOPNOTSUPP;
+-	if (arglen > MAX_QCOM_SCM_ARGS)
++	case QSEE_SMC_ENOMEM:
++		return -ENOMEM;
++	case QCOM_SCM_V2_EBUSY:
++		return -EBUSY;
++	default:
+ 		return -EINVAL;
+-
+-	x0 = ((u64)(desc->owner & 0x3f) << 24) |
+-	     ((u64)(desc->svc & 0xff) << 8) | (desc->cmd & 0xff) |
+-	     QSEE_SMC64_MASK;
+-	x1 = desc->arginfo;
+-	x2 = desc->args[0];
+-	x3 = desc->args[1];
+-	x4 = desc->args[2];
+-	x5 = desc->args[3];
+-
+-	if (arglen > QSEE_SMC_N_REG_ARGS) {
+-		err = qtee_shmbridge_allocate_shm(PAGE_ALIGN(sizeof(*argbuf)), &shm);
+-		if (err)
+-			return err;
+-		argbuf = shm.vaddr;
+-		for (i = 0; i < QSEE_SMC_N_EXT_ARGS; i++)
+-			argbuf->args64[i] = desc->args[i + QSEE_SMC_FIRST_EXT_IDX];
+-		__dma_flush_area(argbuf, PAGE_ALIGN(sizeof(*argbuf)));
++	}
++}
++
++static int qcom_scm_qsee_smc_call(u32 fnid, struct scm_desc *desc, bool retry)
++{
++	struct qtee_shm shm = {};
++	u32 owner = ARM_SMCCC_OWNER_NUM(fnid);
++	u64 x5;
++	s32 status;
++	int attempt = 0;
++	int i, ret;
++
++	if (!desc)
++		return -EINVAL;
++	memset(desc->ret, 0, sizeof(desc->ret));
++	if (!qcom_scm_qsee_is_available())
++		return -ENODEV;
++
++	/* Standard calls from the SIP, trusted-app and QSEE OS owners. */
++	if ((fnid & ~0x3f00ffffU) ||
++	    (owner != ARM_SMCCC_OWNER_SIP && owner != 48 && owner != 50) ||
++	    (desc->arginfo & 0xf) > MAX_SCM_ARGS)
++		return -EINVAL;
++
++	x5 = desc->args[SCM_SMC_FIRST_EXT_IDX];
++	if ((desc->arginfo & 0xf) > SCM_SMC_N_REG_ARGS) {
++		__le64 *args;
++
++		ret = qtee_shmbridge_allocate_shm(PAGE_SIZE, &shm);
++		if (ret)
++			return ret;
++		args = shm.vaddr;
++		for (i = 0; i < SCM_SMC_N_EXT_ARGS; i++)
++			args[i] = cpu_to_le64(desc->args[i + SCM_SMC_FIRST_EXT_IDX]);
++		__dma_flush_area(args, PAGE_SIZE);
+ 		x5 = shm.paddr;
+ 	}
+ 
+ 	do {
+ 		mutex_lock(&qcom_scm_lock);
+-		__scm_qsee_smc_do(x0, x1, x2, x3, x4, x5,
+-				  &ret0, &ret1, &ret2, &ret3);
++		status = __scm_qsee_smc_do(fnid | QSEE_SMC64_MASK,
++					  desc->arginfo, desc->args[0],
++					  desc->args[1], desc->args[2],
++					  x5, desc->ret);
+ 		mutex_unlock(&qcom_scm_lock);
+-		if (!retry || (long)ret0 != QCOM_SCM_V2_EBUSY)
+-			break;
+-		if (retry_count++ >= QCOM_SCM_EBUSY_MAX_RETRY)
++		if (!retry || status != QCOM_SCM_V2_EBUSY ||
++		    attempt++ >= QSEE_SMC_EBUSY_MAX_RETRY)
+ 			break;
+ 		msleep(QCOM_SCM_EBUSY_WAIT_MS);
+-	} while ((long)ret0 == QCOM_SCM_V2_EBUSY);
+-
+-	if (argbuf)
++	} while (true);
++
++	if (shm.vaddr)
+ 		qtee_shmbridge_free_shm(&shm);
+-	if (res) {
+-		res->result[0] = ret1;
+-		res->result[1] = ret2;
+-		res->result[2] = ret3;
+-	}
+-	return (long)ret0;
+-#else
+-	return -EOPNOTSUPP;
++	return status < 0 ? qsee_scm_remap_error(status) : 0;
++}
++
++int scm_call2(u32 fnid, struct scm_desc *desc)
++{
++	return qcom_scm_qsee_smc_call(fnid, desc, true);
++}
++EXPORT_SYMBOL(scm_call2);
++
++int scm_call2_noretry(u32 fnid, struct scm_desc *desc)
++{
++	return qcom_scm_qsee_smc_call(fnid, desc, false);
++}
++EXPORT_SYMBOL(scm_call2_noretry);
+ #endif
+-}
+--- a/drivers/firmware/qcom_scm.h
++++ b/drivers/firmware/qcom_scm.h
+@@ -64,9 +64,6 @@
+ extern int __scm_smc_call(struct device *dev, const struct qcom_scm_desc *desc,
+ 			  enum qcom_scm_convention qcom_convention,
+ 			  struct qcom_scm_res *res, bool atomic);
+-extern long qcom_scm_qsee_smc_call(const struct qcom_scm_desc *desc,
+-			   enum qcom_scm_convention qcom_convention,
+-			   struct qcom_scm_res *res, bool retry);
+ #define scm_smc_call(dev, desc, res, atomic) \
+ 	__scm_smc_call((dev), (desc), qcom_scm_convention, (res), (atomic))
+ 

@@ -1,0 +1,632 @@
+--- a/drivers/firmware/Makefile
++++ b/drivers/firmware/Makefile
+@@ -19,6 +19,7 @@
+ obj-$(CONFIG_FW_CFG_SYSFS)	+= qemu_fw_cfg.o
+ obj-$(CONFIG_QCOM_SCM)		+= qcom-scm.o
+ qcom-scm-objs += qcom_scm.o qcom_scm-smc.o qcom_scm-legacy.o
++qcom-scm-$(CONFIG_QSEE_SHM_BRIDGE) += qtee_shmbridge.o
+ obj-$(CONFIG_SYSFB)		+= sysfb.o
+ obj-$(CONFIG_SYSFB_SIMPLEFB)	+= sysfb_simplefb.o
+ obj-$(CONFIG_TI_SCI_PROTOCOL)	+= ti_sci.o
+--- a/drivers/firmware/qcom_scm.c
++++ b/drivers/firmware/qcom_scm.c
+@@ -16,6 +16,7 @@
+ #include <linux/clk.h>
+ #include <linux/reset-controller.h>
+ #include <linux/arm-smccc.h>
++#include <soc/qcom/scm-qsee.h>
+ 
+ #include "qcom_scm.h"
+ 
+@@ -1232,6 +1233,82 @@
+ 	return 0;
+ }
+ 
++
++#define QSEE_SCM_ERROR		-1
++#define QSEE_SCM_EINVAL_ARG	-2
++#define QSEE_SCM_EINVAL_ADDR	-3
++#define QSEE_SCM_ENOMEM		-9
++#define QSEE_SCM_V2_EBUSY	-12
++
++static int qcom_scm_qsee_remap_error(long err)
++{
++	switch (err) {
++	case QSEE_SCM_ERROR:
++		return -EOPNOTSUPP;
++	case QSEE_SCM_EINVAL_ADDR:
++	case QSEE_SCM_EINVAL_ARG:
++		return -EINVAL;
++	case QSEE_SCM_ENOMEM:
++		return -ENOMEM;
++	case QSEE_SCM_V2_EBUSY:
++		return -EBUSY;
++	default:
++		return err < 0 ? -EINVAL : 0;
++	}
++}
++
++static int qcom_scm_qsee_call(u32 fnid, struct scm_desc *qdesc, bool retry)
++{
++	struct qcom_scm_desc desc = {0};
++	struct qcom_scm_res res = {0};
++	u32 owner = (fnid >> 24) & 0x3f;
++	long ret;
++	int i;
++
++	if (!qcom_scm_is_available())
++		return -ENODEV;
++	if (!qdesc || (qdesc->arginfo & 0xf) > MAX_SCM_ARGS)
++		return -EINVAL;
++
++	/* QSEE uses SIP, trusted-app and QSEE OS owners. */
++	if (owner != ARM_SMCCC_OWNER_SIP && owner != 48 && owner != 50)
++		return -EINVAL;
++
++	desc.svc = (fnid >> 8) & 0xff;
++	desc.cmd = fnid & 0xff;
++	desc.owner = owner;
++	desc.arginfo = qdesc->arginfo;
++	for (i = 0; i < MAX_SCM_ARGS; i++)
++		desc.args[i] = qdesc->args[i];
++
++	ret = qcom_scm_qsee_smc_call(&desc, __get_convention(), &res, retry);
++	qdesc->ret[0] = res.result[0];
++	qdesc->ret[1] = res.result[1];
++	qdesc->ret[2] = res.result[2];
++	if (ret < 0)
++		return qcom_scm_qsee_remap_error(ret);
++	return 0;
++}
++
++int scm_call2(u32 fnid, struct scm_desc *desc)
++{
++	return qcom_scm_qsee_call(fnid, desc, true);
++}
++EXPORT_SYMBOL(scm_call2);
++
++int scm_call2_noretry(u32 fnid, struct scm_desc *desc)
++{
++	return qcom_scm_qsee_call(fnid, desc, false);
++}
++EXPORT_SYMBOL(scm_call2_noretry);
++
++bool qcom_scm_qsee_is_available(void)
++{
++	return qcom_scm_is_available() &&
++		__get_convention() == SMC_CONVENTION_ARM_64;
++}
++EXPORT_SYMBOL(qcom_scm_qsee_is_available);
++
+ /**
+  * qcom_scm_is_available() - Checks if SCM is available
+  */
+--- a/drivers/firmware/qcom_scm.h
++++ b/drivers/firmware/qcom_scm.h
+@@ -64,6 +64,9 @@
+ extern int __scm_smc_call(struct device *dev, const struct qcom_scm_desc *desc,
+ 			  enum qcom_scm_convention qcom_convention,
+ 			  struct qcom_scm_res *res, bool atomic);
++extern long qcom_scm_qsee_smc_call(const struct qcom_scm_desc *desc,
++			   enum qcom_scm_convention qcom_convention,
++			   struct qcom_scm_res *res, bool retry);
+ #define scm_smc_call(dev, desc, res, atomic) \
+ 	__scm_smc_call((dev), (desc), qcom_scm_convention, (res), (atomic))
+ 
+--- a/drivers/firmware/qcom_scm-smc.c
++++ b/drivers/firmware/qcom_scm-smc.c
+@@ -11,6 +11,9 @@
+ #include <linux/qcom_scm.h>
+ #include <linux/arm-smccc.h>
+ #include <linux/dma-mapping.h>
++#include <asm/cacheflush.h>
++#include <asm/compiler.h>
++#include <soc/qcom/qtee_shmbridge.h>
+ 
+ #include "qcom_scm.h"
+ 
+@@ -151,3 +154,113 @@
+ 	return (long)smc_res.a0 ? qcom_scm_remap_error(smc_res.a0) : 0;
+ 
+ }
++
++/*
++ * QSEE scoped vendor-compatible SMC64 transport.
++ *
++ * Unlike the generic SCM helper this preserves the Qualcomm x0-x5 register
++ * contract across interrupted re-entry, returns the raw transport status to
++ * the QSEE adapter, and uses the qtee shared-memory bridge for the extended
++ * argument block.  It is deliberately limited to the ARM64 SMC convention.
++ */
++#define QSEE_SMC64_MASK		0x40000000
++#define QSEE_SMC_N_REG_ARGS	4
++#define QSEE_SMC_FIRST_EXT_IDX	3
++#define QSEE_SMC_N_EXT_ARGS	(MAX_QCOM_SCM_ARGS - QSEE_SMC_FIRST_EXT_IDX)
++
++struct qsee_scm_extra_arg {
++	u64 args64[QSEE_SMC_N_EXT_ARGS];
++};
++
++#ifdef CONFIG_ARM64
++static void __scm_qsee_smc_do(u64 x0, u64 x1, u64 x2, u64 x3, u64 x4,
++			      u64 x5, u64 *ret0, u64 *ret1, u64 *ret2, u64 *ret3)
++{
++	register u64 r0 asm("x0") = x0;
++	register u64 r1 asm("x1") = x1;
++	register u64 r2 asm("x2") = x2;
++	register u64 r3 asm("x3") = x3;
++	register u64 r4 asm("x4") = x4;
++	register u64 r5 asm("x5") = x5;
++	register u64 r6 asm("x6") = 0;
++
++	do {
++		asm volatile(
++			"smc	#0\n"
++			: "=r" (r0), "=r" (r1), "=r" (r2), "=r" (r3),
++			  "=r" (r4), "=r" (r5), "=r" (r6)
++			: "r" (r0), "r" (r1), "r" (r2), "r" (r3),
++			  "r" (r4), "r" (r5), "r" (r6)
++			: "x7", "x8", "x9", "x10", "x11", "x12", "x13",
++			  "x14", "x15", "x16", "x17");
++	} while (r0 == QCOM_SCM_INTERRUPTED);
++
++	*ret0 = r0;
++	*ret1 = r1;
++	*ret2 = r2;
++	*ret3 = r3;
++}
++#endif
++
++long qcom_scm_qsee_smc_call(const struct qcom_scm_desc *desc,
++			   enum qcom_scm_convention qcom_convention,
++			   struct qcom_scm_res *res, bool retry)
++{
++#ifdef CONFIG_ARM64
++	struct qtee_shm shm = {0};
++	struct qsee_scm_extra_arg *argbuf = NULL;
++	u64 x0, x1, x2, x3, x4, x5;
++	u64 ret0 = 0, ret1 = 0, ret2 = 0, ret3 = 0;
++	int arglen = desc->arginfo & 0xf;
++	int i, retry_count = 0;
++	long err;
++
++	if (qcom_convention != SMC_CONVENTION_ARM_64)
++		return -EOPNOTSUPP;
++	if (arglen > MAX_QCOM_SCM_ARGS)
++		return -EINVAL;
++
++	x0 = ((u64)(desc->owner & 0x3f) << 24) |
++	     ((u64)(desc->svc & 0xff) << 8) | (desc->cmd & 0xff) |
++	     QSEE_SMC64_MASK;
++	x1 = desc->arginfo;
++	x2 = desc->args[0];
++	x3 = desc->args[1];
++	x4 = desc->args[2];
++	x5 = desc->args[3];
++
++	if (arglen > QSEE_SMC_N_REG_ARGS) {
++		err = qtee_shmbridge_allocate_shm(PAGE_ALIGN(sizeof(*argbuf)), &shm);
++		if (err)
++			return err;
++		argbuf = shm.vaddr;
++		for (i = 0; i < QSEE_SMC_N_EXT_ARGS; i++)
++			argbuf->args64[i] = desc->args[i + QSEE_SMC_FIRST_EXT_IDX];
++		__dma_flush_area(argbuf, PAGE_ALIGN(sizeof(*argbuf)));
++		x5 = shm.paddr;
++	}
++
++	do {
++		mutex_lock(&qcom_scm_lock);
++		__scm_qsee_smc_do(x0, x1, x2, x3, x4, x5,
++				  &ret0, &ret1, &ret2, &ret3);
++		mutex_unlock(&qcom_scm_lock);
++		if (!retry || (long)ret0 != QCOM_SCM_V2_EBUSY)
++			break;
++		if (retry_count++ >= QCOM_SCM_EBUSY_MAX_RETRY)
++			break;
++		msleep(QCOM_SCM_EBUSY_WAIT_MS);
++	} while ((long)ret0 == QCOM_SCM_V2_EBUSY);
++
++	if (argbuf)
++		qtee_shmbridge_free_shm(&shm);
++	if (res) {
++		res->result[0] = ret1;
++		res->result[1] = ret2;
++		res->result[2] = ret3;
++	}
++	return (long)ret0;
++#else
++	return -EOPNOTSUPP;
++#endif
++}
+--- /dev/null
++++ b/drivers/firmware/qtee_shmbridge.c
+@@ -0,0 +1,301 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * QSEE scoped shared memory bridge, ported from the Qualcomm 4.19 driver.
++ */
++#define pr_fmt(fmt) "qtee_shmbridge: " fmt
++
++#include <linux/err.h>
++#include <linux/export.h>
++#include <linux/genalloc.h>
++#include <linux/gfp.h>
++#include <linux/init.h>
++#include <linux/list.h>
++#include <linux/mm.h>
++#include <linux/module.h>
++#include <linux/mutex.h>
++#include <linux/slab.h>
++#include <linux/sizes.h>
++
++#include <soc/qcom/scm-qsee.h>
++#include <soc/qcom/qseecomi.h>
++#include <soc/qcom/qtee_shmbridge.h>
++
++#define DEFAULT_BRIDGE_SIZE	SZ_4M
++#define TZ_SVC_MEMORY_PROTECTION	12
++#define TZ_SHM_BRIDGE_ENABLE \
++	TZ_SYSCALL_CREATE_SMC_ID(TZ_OWNER_SIP, TZ_SVC_MEMORY_PROTECTION, 0x1c)
++#define TZ_SHM_BRIDGE_ENABLE_PARAM_ID TZ_SYSCALL_CREATE_PARAM_ID_0
++#define TZ_SHM_BRIDGE_CREATE \
++	TZ_SYSCALL_CREATE_SMC_ID(TZ_OWNER_SIP, TZ_SVC_MEMORY_PROTECTION, 0x1e)
++#define TZ_SHM_BRIDGE_CREATE_PARAM_ID \
++	TZ_SYSCALL_CREATE_PARAM_ID_4(TZ_SYSCALL_PARAM_TYPE_VAL, \
++		TZ_SYSCALL_PARAM_TYPE_VAL, TZ_SYSCALL_PARAM_TYPE_VAL, \
++		TZ_SYSCALL_PARAM_TYPE_VAL)
++#define TZ_SHM_BRIDGE_DELETE \
++	TZ_SYSCALL_CREATE_SMC_ID(TZ_OWNER_SIP, TZ_SVC_MEMORY_PROTECTION, 0x1d)
++#define TZ_SHM_BRIDGE_DELETE_PARAM_ID \
++	TZ_SYSCALL_CREATE_PARAM_ID_1(TZ_SYSCALL_PARAM_TYPE_VAL)
++
++#define MAXSHMVMS 4
++#define PERM_BITS 3
++#define VM_BITS 16
++#define SHM_NUM_VM_SHIFT 9
++#define SHM_VM_MASK 0xffff
++#define SHM_PERM_MASK 0x7
++#define VM_PERM_R PERM_READ
++#define VM_PERM_W PERM_WRITE
++
++#define UPDATE_NS_VMIDS(ns_vmids, id) \
++	(((u64)(ns_vmids) << VM_BITS) | ((u64)(id) & SHM_VM_MASK))
++#define UPDATE_NS_PERMS(ns_perms, perm) \
++	(((u64)(ns_perms) << PERM_BITS) | ((u64)(perm) & SHM_PERM_MASK))
++#define UPDATE_PFN_AND_NS_PERM_FLAGS(paddr, ns_perms) ((u64)(paddr) | (ns_perms))
++#define UPDATE_IPFN_AND_S_PERM_FLAGS(ipaddr, tz_perm) ((u64)(ipaddr) | (u64)(tz_perm))
++#define UPDATE_SIZE_AND_FLAGS(size, destnum) ((size) | (u64)(destnum) << SHM_NUM_VM_SHIFT)
++
++struct bridge_info {
++	phys_addr_t paddr;
++	void *vaddr;
++	size_t size;
++	u64 handle;
++	int min_alloc_order;
++	struct gen_pool *genpool;
++};
++
++struct bridge_list_entry {
++	struct list_head list;
++	phys_addr_t paddr;
++	u64 handle;
++};
++
++static struct bridge_info default_bridge;
++static LIST_HEAD(bridge_list);
++static DEFINE_MUTEX(bridge_list_lock);
++static DEFINE_MUTEX(bridge_init_lock);
++static bool qtee_shmbridge_enabled;
++static int qtee_shmbridge_init_result;
++
++static int qtee_shmbridge_enable(bool enable)
++{
++	struct scm_desc desc = {0};
++	int ret;
++
++	if (!enable)
++		return -EOPNOTSUPP;
++
++	desc.arginfo = TZ_SHM_BRIDGE_ENABLE_PARAM_ID;
++	ret = scm_call2(TZ_SHM_BRIDGE_ENABLE, &desc);
++	if (ret || desc.ret[0]) {
++		pr_err("enable failed, transport=%d status=%lld\n", ret, desc.ret[0]);
++		return ret ?: (desc.ret[0] == 4 ? -EOPNOTSUPP : -EINVAL);
++	}
++	qtee_shmbridge_enabled = true;
++	return 0;
++}
++
++bool qtee_shmbridge_is_enabled(void)
++{
++	return qtee_shmbridge_enabled;
++}
++EXPORT_SYMBOL(qtee_shmbridge_is_enabled);
++
++static int qtee_shmbridge_query_nolock(phys_addr_t paddr)
++{
++	struct bridge_list_entry *entry;
++
++	list_for_each_entry(entry, &bridge_list, list)
++		if (entry->paddr == paddr)
++			return -EEXIST;
++	return 0;
++}
++
++int qtee_shmbridge_query(phys_addr_t paddr)
++{
++	int ret;
++
++	mutex_lock(&bridge_list_lock);
++	ret = qtee_shmbridge_query_nolock(paddr);
++	mutex_unlock(&bridge_list_lock);
++	return ret;
++}
++EXPORT_SYMBOL(qtee_shmbridge_query);
++
++int qtee_shmbridge_register(phys_addr_t paddr, size_t size,
++	u32 *ns_vmid_list, u32 *ns_vm_perm_list, u32 ns_vmid_num,
++	u32 tz_perm, u64 *handle)
++{
++	struct bridge_list_entry *entry;
++	struct scm_desc desc = {0};
++	u64 ns_perms = 0, ns_vmids = 0;
++	int ret, i;
++
++	if (!qtee_shmbridge_enabled)
++		return -ENODEV;
++	if (!handle || !ns_vmid_list || !ns_vm_perm_list ||
++	    !ns_vmid_num || ns_vmid_num > MAXSHMVMS || !size)
++		return -EINVAL;
++
++	mutex_lock(&bridge_list_lock);
++	ret = qtee_shmbridge_query_nolock(paddr);
++	if (ret)
++		goto out;
++
++	for (i = 0; i < ns_vmid_num; i++) {
++		ns_perms = UPDATE_NS_PERMS(ns_perms, ns_vm_perm_list[i]);
++		ns_vmids = UPDATE_NS_VMIDS(ns_vmids, ns_vmid_list[i]);
++	}
++
++	desc.arginfo = TZ_SHM_BRIDGE_CREATE_PARAM_ID;
++	desc.args[0] = UPDATE_PFN_AND_NS_PERM_FLAGS(paddr, ns_perms);
++	desc.args[1] = UPDATE_IPFN_AND_S_PERM_FLAGS(paddr, tz_perm);
++	desc.args[2] = UPDATE_SIZE_AND_FLAGS(size, ns_vmid_num);
++	desc.args[3] = ns_vmids;
++	ret = scm_call2(TZ_SHM_BRIDGE_CREATE, &desc);
++	if (ret || desc.ret[0]) {
++		pr_err("create failed paddr=%pa transport=%d status=%lld\n",
++		       &paddr, ret, desc.ret[0]);
++		ret = ret ?: -EINVAL;
++		goto out;
++	}
++
++	entry = kzalloc(sizeof(*entry), GFP_KERNEL);
++	if (!entry) {
++		ret = -ENOMEM;
++		goto out;
++	}
++	entry->paddr = paddr;
++	entry->handle = desc.ret[1];
++	list_add_tail(&entry->list, &bridge_list);
++	*handle = desc.ret[1];
++out:
++	mutex_unlock(&bridge_list_lock);
++	return ret;
++}
++EXPORT_SYMBOL(qtee_shmbridge_register);
++
++int qtee_shmbridge_deregister(u64 handle)
++{
++	struct bridge_list_entry *entry, *tmp;
++	struct scm_desc desc = {0};
++	int ret;
++
++	if (!qtee_shmbridge_enabled)
++		return -ENODEV;
++
++	mutex_lock(&bridge_list_lock);
++	desc.arginfo = TZ_SHM_BRIDGE_DELETE_PARAM_ID;
++	desc.args[0] = handle;
++	ret = scm_call2(TZ_SHM_BRIDGE_DELETE, &desc);
++	if (ret || desc.ret[0]) {
++		pr_err("delete handle=%llu failed transport=%d status=%lld\n",
++		       handle, ret, desc.ret[0]);
++		ret = ret ?: -EINVAL;
++		goto out;
++	}
++	list_for_each_entry_safe(entry, tmp, &bridge_list, list) {
++		if (entry->handle == handle) {
++			list_del(&entry->list);
++			kfree(entry);
++			break;
++		}
++	}
++out:
++	mutex_unlock(&bridge_list_lock);
++	return ret;
++}
++EXPORT_SYMBOL(qtee_shmbridge_deregister);
++
++int qtee_shmbridge_allocate_shm(size_t size, struct qtee_shm *shm)
++{
++	unsigned long va;
++
++	if (!shm || !qtee_shmbridge_enabled || !default_bridge.genpool)
++		return -ENODEV;
++	if (!size || size > DEFAULT_BRIDGE_SIZE)
++		return -EINVAL;
++
++	size = roundup(size, 1UL << default_bridge.min_alloc_order);
++	va = gen_pool_alloc(default_bridge.genpool, size);
++	if (!va)
++		return -ENOMEM;
++	memset((void *)va, 0, size);
++	shm->vaddr = (void *)va;
++	shm->paddr = gen_pool_virt_to_phys(default_bridge.genpool, va);
++	shm->size = size;
++	return 0;
++}
++EXPORT_SYMBOL(qtee_shmbridge_allocate_shm);
++
++void qtee_shmbridge_free_shm(struct qtee_shm *shm)
++{
++	if (!shm || !shm->vaddr)
++		return;
++	gen_pool_free(default_bridge.genpool, (unsigned long)shm->vaddr, shm->size);
++	shm->vaddr = NULL;
++	shm->paddr = 0;
++	shm->size = 0;
++}
++EXPORT_SYMBOL(qtee_shmbridge_free_shm);
++
++int qtee_shmbridge_init_once(void)
++{
++	u32 ns_vmids[] = { VMID_HLOS };
++	u32 ns_perms[] = { VM_PERM_R | VM_PERM_W };
++	int ret = 0;
++
++	mutex_lock(&bridge_init_lock);
++	if (qtee_shmbridge_enabled)
++		goto out;
++	if (qtee_shmbridge_init_result) {
++		ret = qtee_shmbridge_init_result;
++		goto out;
++	}
++	if (!qcom_scm_qsee_is_available()) {
++		ret = -EPROBE_DEFER;
++		goto out;
++	}
++
++	default_bridge.size = DEFAULT_BRIDGE_SIZE;
++	default_bridge.vaddr = (void *)__get_free_pages(GFP_KERNEL | __GFP_COMP,
++						get_order(default_bridge.size));
++	if (!default_bridge.vaddr) {
++		ret = -ENOMEM;
++		goto cache_err;
++	}
++	default_bridge.paddr = virt_to_phys(default_bridge.vaddr);
++	default_bridge.min_alloc_order = PAGE_SHIFT;
++	default_bridge.genpool = gen_pool_create(default_bridge.min_alloc_order, -1);
++	if (!default_bridge.genpool) {
++		ret = -ENOMEM;
++		goto free_pages;
++	}
++	gen_pool_set_algo(default_bridge.genpool, gen_pool_best_fit, NULL);
++	ret = gen_pool_add_virt(default_bridge.genpool,
++			(unsigned long)default_bridge.vaddr, default_bridge.paddr,
++			default_bridge.size, -1);
++	if (ret)
++		goto destroy_pool;
++
++	ret = qtee_shmbridge_enable(true);
++	if (ret)
++		goto destroy_pool;
++	ret = qtee_shmbridge_register(default_bridge.paddr, default_bridge.size,
++			ns_vmids, ns_perms, 1, VM_PERM_R | VM_PERM_W,
++			&default_bridge.handle);
++	if (ret)
++		goto destroy_pool;
++	goto out;
++
++destroy_pool:
++	gen_pool_destroy(default_bridge.genpool);
++	default_bridge.genpool = NULL;
++free_pages:
++	free_pages((unsigned long)default_bridge.vaddr, get_order(default_bridge.size));
++	default_bridge.vaddr = NULL;
++cache_err:
++	qtee_shmbridge_init_result = ret;
++out:
++	mutex_unlock(&bridge_init_lock);
++	return ret;
++}
++EXPORT_SYMBOL(qtee_shmbridge_init_once);
+--- /dev/null
++++ b/include/soc/qcom/scm-qsee.h
+@@ -0,0 +1,49 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/*
++ * QSEE-private vendor-compatible SCM adapter interface.
++ */
++#ifndef __QCOM_SCM_QSEE_H__
++#define __QCOM_SCM_QSEE_H__
++
++#include <linux/types.h>
++#include <soc/qcom/qtee_shmbridge.h>
++
++#define SCM_SVC_BOOT		0x1
++#define SCM_SVC_INFO		0x6
++#define SCM_SVC_ES		0x10
++#define SCM_SVC_TZSCHEDULER	0xfc
++
++#define SCM_SIP_FNID(s, c) ((((s) & 0xff) << 8) | ((c) & 0xff) | 0x02000000)
++#define SCM_QSEEOS_FNID(s, c) ((((s) & 0xff) << 8) | ((c) & 0xff) | 0x32000000)
++
++#define MAX_SCM_ARGS 10
++#define MAX_SCM_RETS 3
++
++enum scm_arg_types {
++	SCM_VAL,
++	SCM_RO,
++	SCM_RW,
++	SCM_BUFVAL,
++};
++
++#define SCM_ARGS_IMPL(num, a, b, c, d, e, f, g, h, i, j, ...) (\
++	(((a) & 0x3) << 4) | (((b) & 0x3) << 6) | \
++	(((c) & 0x3) << 8) | (((d) & 0x3) << 10) | \
++	(((e) & 0x3) << 12) | (((f) & 0x3) << 14) | \
++	(((g) & 0x3) << 16) | (((h) & 0x3) << 18) | \
++	(((i) & 0x3) << 20) | (((j) & 0x3) << 22) | ((num) & 0xf))
++#define SCM_ARGS(...) SCM_ARGS_IMPL(__VA_ARGS__, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
++
++struct scm_desc {
++	u32 arginfo;
++	u64 args[MAX_SCM_ARGS];
++	u64 ret[MAX_SCM_RETS];
++	struct qtee_shm shm;
++	u64 x5;
++};
++
++int scm_call2(u32 fnid, struct scm_desc *desc);
++int scm_call2_noretry(u32 fnid, struct scm_desc *desc);
++bool qcom_scm_qsee_is_available(void);
++
++#endif
+--- /dev/null
++++ b/include/soc/qcom/qtee_shmbridge.h
+@@ -0,0 +1,32 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/*
++ * QSEE scoped shared-memory bridge interface.
++ * Copyright (c) 2019,2021, The Linux Foundation. All rights reserved.
++ */
++#ifndef __QTEE_SHMBRIDGE_H__
++#define __QTEE_SHMBRIDGE_H__
++
++#include <linux/types.h>
++
++#define VMID_HLOS		0x3
++#define PERM_READ		0x4
++#define PERM_WRITE		0x2
++#define PERM_EXEC		0x1
++
++struct qtee_shm {
++	phys_addr_t paddr;
++	void *vaddr;
++	size_t size;
++};
++
++int qtee_shmbridge_init_once(void);
++bool qtee_shmbridge_is_enabled(void);
++int qtee_shmbridge_query(phys_addr_t paddr);
++int qtee_shmbridge_register(phys_addr_t paddr, size_t size,
++	u32 *ns_vmid_list, u32 *ns_vm_perm_list, u32 ns_vmid_num,
++	u32 tz_perm, u64 *handle);
++int qtee_shmbridge_deregister(u64 handle);
++int qtee_shmbridge_allocate_shm(size_t size, struct qtee_shm *shm);
++void qtee_shmbridge_free_shm(struct qtee_shm *shm);
++
++#endif

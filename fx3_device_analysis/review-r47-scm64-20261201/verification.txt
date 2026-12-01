@@ -1,0 +1,57 @@
+Android boot v2, page=4096, cmdline bytes=498 sha256=737a83ca75a1599df0fe4fe19705448ded1c117a4b9453fd01993d9bb8872c7f
+Image: offset=4096 size=42007040 sha256=9f47906f7065aa229ecd42f782af043f2d7c9ca4eaf60bfcf36c66a8d3bb3750
+initramfs-r46.cpio.gz: offset=42012672 size=12079038 sha256=d1a753c329cf13371798d919ef6b39a6e8a81b5ad250515d07d01214433120f9
+dtb-r47-scm64.dtb: offset=54091776 size=574241 sha256=d4843adb956eb8880aa2e531429fe99f6a1adae2976eaead022d027b2b54ea9b
+r47-scm64.img: size=54669312 sha256=d08ea4a119d3b6b26f46a068b2907ce56ce7bbe830b7f0bfc91adca9a5fc093f
+
+DTB structural readback and binary checks
+Original /firmware/qcom_scm compatible = qcom,scm (single value).
+Patched /firmware/qcom_scm compatible = qcom,scx (single value). Node enabled.
+Copied bytes differ at zero-based offset 0x68843 only (m -> x).
+Patched DTB cmp against prior booted no-match DTB: identical.
+Candidate header, ramdisk, DTB and padding cmp against no-match boot image: identical.
+Control kernel SHA-256: 87eb370378de0b73a21ce782b0e6833ae71d563b36e3846004f6c13fc85fb20f.
+QSEE node /soc/qseecom@82400000, compatible qcom,qseecom, enabled.
+Vendor qcom,appsbl-qseecom-support and secapp-region present.
+
+Source and linked transport checks
+Series 0001–0007 applied in order with --fuzz=0. All 14 touched files byte-identical to the build tree.
+No changes to .config. make olddefconfig and make -j12 Image returned 0.
+vmlinux disassembly: bit 30 set on the FNID, x6 cleared at the start of an attempt, and the interrupted branch re-enters smc #0 with x1–x6 untouched and x0 restored from the SMC response.
+Vendor signed status maps after the SMC, and bridge allocation failures keep their Linux errno.
+The QSEE backend makes no calls to mainline SCM availability or convention detection.
+ffffffc008cfccf4 T qcom_scm_qsee_is_available
+ffffffc008cfcdf8 t qcom_scm_qsee_smc_call.llvm.16880716955068935209
+ffffffc008a259cc t qsee_ion_ioctl
+ffffffc008a259cc t qsee_ion_ioctl.e77d194ac02da24d0684c143c166a75a
+ffffffc0092367c8 t qsee_ion_ioctl.e77d194ac02da24d0684c143c166a75a.cfi_jt
+ffffffc008a21b1c t qseecom_ioctl
+ffffffc008a21b1c t qseecom_ioctl.8d03709e8a8931e123369f88d8d19497
+ffffffc009236828 t qseecom_ioctl.8d03709e8a8931e123369f88d8d19497.cfi_jt
+ffffffc008a24cc8 T qseecom_mem_init
+ffffffc008a20cd4 t qseecom_probe
+ffffffc008a20cd4 t qseecom_probe.8d03709e8a8931e123369f88d8d19497
+ffffffc00923ad00 t qseecom_probe.8d03709e8a8931e123369f88d8d19497.cfi_jt
+ffffffc008cfd91c T qtee_shmbridge_allocate_shm
+ffffffc008cfda50 T qtee_shmbridge_init_once
+ffffffc008cfd554 T qtee_shmbridge_register
+ffffffc008cfcdd0 T scm_call2
+ffffffc008cfd0a4 T scm_call2_noretry
+
+Build warnings
+WARN: multiple IDs found for 'file': 301, 17162 - using 301
+WARN: multiple IDs found for 'path': 304, 17163 - using 304
+WARN: multiple IDs found for 'vm_area_struct': 73, 17203 - using 73
+WARN: multiple IDs found for 'task_struct': 465, 17238 - using 465
+WARN: multiple IDs found for 'seq_file': 434, 17269 - using 434
+WARN: resolve_btfids: unresolved symbol vfs_getattr
+WARN: resolve_btfids: unresolved symbol tcp_slow_start
+WARN: resolve_btfids: unresolved symbol tcp_reno_undo_cwnd
+WARN: resolve_btfids: unresolved symbol tcp_reno_ssthresh
+WARN: resolve_btfids: unresolved symbol tcp_reno_cong_avoid
+WARN: resolve_btfids: unresolved symbol tcp_cong_avoid_ai
+WARN: resolve_btfids: unresolved symbol should_failslab
+WARN: resolve_btfids: unresolved symbol should_fail_alloc_page
+WARN: resolve_btfids: unresolved symbol filp_close
+WARN: resolve_btfids: unresolved symbol dentry_open
+WARN: resolve_btfids: unresolved symbol __add_to_page_cache_locked

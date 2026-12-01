@@ -7434,3 +7434,20 @@ known-good r46 kernel, so the original DTB must be kept.  The 64.6 s
 sys.powerctl=reboot,bootloader is the userspace boot-failure policy, not
 a kernel crash.  Sol 6.2 is fixing the SCM backend; Opus 5.5 high is doing
 an independent read-only root-cause analysis.
+
+
+## E4F_R47_SCM64_CANDIDATE_20261201
+
+Sol's option A candidate decouples QSEE from the mainline qcom_scm probe.
+Patch 0006 routes legacy QSEE through the vendor Find X3 4.19 SMC64 ABI
+(FNID owner/service/command, x1 arginfo, x2-x5, x6 zero, interrupted
+re-entry, signed status), requires the one-byte DTB marker qcom,scx so the
+mainline driver does not bind, and removes the dependency on
+qcom_scm_is_available()/__get_convention(); 0007 adds first-dispatch
+breadcrumbs for listener/TA lookup/TA send.  Image 9f47906f, DTB
+d4843adb, r47-scm64.img d08ea4a1 (54,669,312 bytes), built with clang
+14.0.7; all seven patches replay with zero fuzz and the payload readback
+matches.  First runtime checkpoint: /dev/qseecom at 6/13/25 s, qseecomd
+stable by 13 s, first listener dispatch by 25 s; bridge acceptance and
+Keymaster remain unverified.  Opus 5.5 high (Devin) is independently
+analyzing the precise reset; no device run until that cross-check.

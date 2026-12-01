@@ -1,0 +1,57 @@
+--- a/drivers/misc/qseecom.c
++++ b/drivers/misc/qseecom.c
+@@ -158,6 +158,22 @@
+ 				    bool yield_lock)
+ {
+ 	int ret, retry_count = 0;
++
++	switch (smc_id) {
++	case TZ_OS_REGISTER_LISTENER_SMCINVOKE_ID:
++		pr_info_once("first listener registration SCM attempt comm=%s fnid=%#x\n",
++			     current->comm, smc_id);
++		break;
++	case TZ_OS_APP_LOOKUP_ID:
++		pr_info_once("first TA lookup SCM attempt comm=%s fnid=%#x\n",
++			     current->comm, smc_id);
++		break;
++	case TZ_APP_QSAPP_SEND_DATA_ID:
++	case TZ_APP_QSAPP_SEND_DATA_WITH_WHITELIST_ID:
++		pr_info_once("first TA send SCM attempt comm=%s fnid=%#x\n",
++			     current->comm, smc_id);
++		break;
++	}
+ 
+ 	do {
+ 		ret = scm_call2_noretry(smc_id, desc);
+@@ -1739,18 +1755,27 @@
+ 		ret = -EPROBE_DEFER;
+ 		goto out;
+ 	}
++	dev_info(&pdev->dev, "initializing vendor SMC64 QSEE bridge\n");
+ 	ret = qtee_shmbridge_init_once();
+-	if (ret)
++	if (ret) {
++		dev_err_probe(&pdev->dev, ret, "QSEE bridge setup failed\n");
+ 		goto out;
++	}
+ 	ret = qseecom_mem_init();
+-	if (ret)
++	if (ret) {
++		dev_err_probe(&pdev->dev, ret, "QSEE memory setup failed\n");
+ 		goto out;
++	}
+ 	ret = qseecom_init_control(pdev);
+-	if (ret)
++	if (ret) {
++		dev_err_probe(&pdev->dev, ret, "QSEE feature query failed\n");
+ 		goto out;
++	}
+ 	ret = qseecom_register_memory_bridges();
+-	if (ret)
++	if (ret) {
++		dev_err_probe(&pdev->dev, ret, "QSEE reserved memory registration failed\n");
+ 		goto err_bridge;
++	}
+ 	ret = qseecom_ion_register();
+ 	if (ret)
+ 		goto err_bridge;

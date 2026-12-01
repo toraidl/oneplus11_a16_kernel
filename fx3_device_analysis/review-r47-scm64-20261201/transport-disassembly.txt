@@ -1,0 +1,201 @@
+
+../kernel/vmlinux:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+ffffffc008cfcdd0 <scm_call2>:
+ffffffc008cfcdd0: 3f 23 03 d5  	hint	#25
+ffffffc008cfcdd4: 5e 86 00 f8  	str	x30, [x18], #8
+ffffffc008cfcdd8: fd 7b bf a9  	stp	x29, x30, [sp, #-16]!
+ffffffc008cfcddc: fd 03 00 91  	mov	x29, sp
+ffffffc008cfcde0: 22 00 80 52  	mov	w2, #1
+ffffffc008cfcde4: 05 00 00 94  	bl	0xffffffc008cfcdf8 <qcom_scm_qsee_smc_call.llvm.16880716955068935209>
+ffffffc008cfcde8: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+ffffffc008cfcdec: 5e 8e 5f f8  	ldr	x30, [x18, #-8]!
+ffffffc008cfcdf0: bf 23 03 d5  	hint	#29
+ffffffc008cfcdf4: c0 03 5f d6  	ret
+
+ffffffc008cfcdf8 <qcom_scm_qsee_smc_call.llvm.16880716955068935209>:
+ffffffc008cfcdf8: 3f 23 03 d5  	hint	#25
+ffffffc008cfcdfc: ff c3 01 d1  	sub	sp, sp, #112
+ffffffc008cfce00: 5e 86 00 f8  	str	x30, [x18], #8
+ffffffc008cfce04: fd 7b 02 a9  	stp	x29, x30, [sp, #32]
+ffffffc008cfce08: fd 83 00 91  	add	x29, sp, #32
+ffffffc008cfce0c: f9 1b 00 f9  	str	x25, [sp, #48]
+ffffffc008cfce10: f8 5f 04 a9  	stp	x24, x23, [sp, #64]
+ffffffc008cfce14: f6 57 05 a9  	stp	x22, x21, [sp, #80]
+ffffffc008cfce18: f4 4f 06 a9  	stp	x20, x19, [sp, #96]
+ffffffc008cfce1c: 08 41 38 d5  	mrs	x8, SP_EL0
+ffffffc008cfce20: 08 f1 42 f9  	ldr	x8, [x8, #1504]
+ffffffc008cfce24: a8 83 1f f8  	stur	x8, [x29, #-8]
+ffffffc008cfce28: ff ff 00 a9  	stp	xzr, xzr, [sp, #8]
+ffffffc008cfce2c: ff 03 00 f9  	str	xzr, [sp]
+ffffffc008cfce30: 01 08 00 b4  	cbz	x1, 0xffffffc008cfcf30 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x138>
+ffffffc008cfce34: f5 03 00 2a  	mov	w21, w0
+ffffffc008cfce38: a0 78 00 d0  	adrp	x0, 0xffffffc009c12000 <$x.164+0x1c0>
+ffffffc008cfce3c: f3 03 01 aa  	mov	x19, x1
+ffffffc008cfce40: 3f 7c 06 a9  	stp	xzr, xzr, [x1, #96]
+ffffffc008cfce44: 3f 2c 00 f9  	str	xzr, [x1, #88]
+ffffffc008cfce48: 00 e0 23 91  	add	x0, x0, #2296
+ffffffc008cfce4c: e1 03 1f aa  	mov	x1, xzr
+ffffffc008cfce50: f4 03 02 2a  	mov	w20, w2
+ffffffc008cfce54: 55 c1 01 94  	bl	0xffffffc008d6d3a8 <of_find_node_opts_by_path>
+ffffffc008cfce58: 80 04 00 b4  	cbz	x0, 0xffffffc008cfcee8 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0xf0>
+ffffffc008cfce5c: f6 03 00 aa  	mov	x22, x0
+ffffffc008cfce60: 97 bf 01 94  	bl	0xffffffc008d6ccbc <of_device_is_available>
+ffffffc008cfce64: 20 04 00 36  	tbz	w0, #0, 0xffffffc008cfcee8 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0xf0>
+ffffffc008cfce68: d7 e4 00 b0  	adrp	x23, 0xffffffc00a995000 <scmi_base_set_notify_enabled.71ae003379bc749d494489666e7d85ca+0x18>
+ffffffc008cfce6c: f7 c2 3d 91  	add	x23, x23, #3952
+ffffffc008cfce70: e0 03 17 aa  	mov	x0, x23
+ffffffc008cfce74: 20 80 15 94  	bl	0xffffffc00925cef4 <_raw_spin_lock_irqsave>
+ffffffc008cfce78: a1 79 00 d0  	adrp	x1, 0xffffffc009c32000 <$x.166+0x5c>
+ffffffc008cfce7c: f8 03 00 aa  	mov	x24, x0
+ffffffc008cfce80: 21 38 1a 91  	add	x1, x1, #1678
+ffffffc008cfce84: e0 03 16 aa  	mov	x0, x22
+ffffffc008cfce88: e2 03 1f aa  	mov	x2, xzr
+ffffffc008cfce8c: e3 03 1f aa  	mov	x3, xzr
+ffffffc008cfce90: d6 be 01 94  	bl	0xffffffc008d6c9e8 <__of_device_is_compatible.llvm.12637449416573481655>
+ffffffc008cfce94: f9 03 00 2a  	mov	w25, w0
+ffffffc008cfce98: e0 03 17 aa  	mov	x0, x23
+ffffffc008cfce9c: e1 03 18 aa  	mov	x1, x24
+ffffffc008cfcea0: aa 80 15 94  	bl	0xffffffc00925d148 <_raw_spin_unlock_irqrestore>
+ffffffc008cfcea4: 39 02 00 34  	cbz	w25, 0xffffffc008cfcee8 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0xf0>
+ffffffc008cfcea8: d7 e4 00 b0  	adrp	x23, 0xffffffc00a995000 <scmi_base_set_notify_enabled.71ae003379bc749d494489666e7d85ca+0x58>
+ffffffc008cfceac: f7 c2 3d 91  	add	x23, x23, #3952
+ffffffc008cfceb0: e0 03 17 aa  	mov	x0, x23
+ffffffc008cfceb4: 10 80 15 94  	bl	0xffffffc00925cef4 <_raw_spin_lock_irqsave>
+ffffffc008cfceb8: 21 7c 00 d0  	adrp	x1, 0xffffffc009c82000 <$x.166+0x1dc>
+ffffffc008cfcebc: f8 03 00 aa  	mov	x24, x0
+ffffffc008cfcec0: 21 ac 07 91  	add	x1, x1, #491
+ffffffc008cfcec4: e0 03 16 aa  	mov	x0, x22
+ffffffc008cfcec8: e2 03 1f aa  	mov	x2, xzr
+ffffffc008cfcecc: e3 03 1f aa  	mov	x3, xzr
+ffffffc008cfced0: c6 be 01 94  	bl	0xffffffc008d6c9e8 <__of_device_is_compatible.llvm.12637449416573481655>
+ffffffc008cfced4: f6 03 00 2a  	mov	w22, w0
+ffffffc008cfced8: e0 03 17 aa  	mov	x0, x23
+ffffffc008cfcedc: e1 03 18 aa  	mov	x1, x24
+ffffffc008cfcee0: 9a 80 15 94  	bl	0xffffffc00925d148 <_raw_spin_unlock_irqrestore>
+ffffffc008cfcee4: 76 00 00 34  	cbz	w22, 0xffffffc008cfcef0 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0xf8>
+ffffffc008cfcee8: 40 02 80 12  	mov	w0, #-19
+ffffffc008cfceec: 12 00 00 14  	b	0xffffffc008cfcf34 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x13c>
+ffffffc008cfcef0: e8 1f b8 52  	mov	w8, #-1057030144
+ffffffc008cfcef4: bf 02 08 6a  	tst	w21, w8
+ffffffc008cfcef8: c1 01 00 54  	b.ne	0xffffffc008cfcf30 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x138>
+ffffffc008cfcefc: 08 a0 a7 52  	mov	w8, #1023410176
+ffffffc008cfcf00: 09 00 a6 52  	mov	w9, #805306368
+ffffffc008cfcf04: a8 02 08 0a  	and	w8, w21, w8
+ffffffc008cfcf08: 1f 01 09 6b  	cmp	w8, w9
+ffffffc008cfcf0c: a0 00 00 54  	b.eq	0xffffffc008cfcf20 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x128>
+ffffffc008cfcf10: a8 16 08 12  	and	w8, w21, #0x3f000000
+ffffffc008cfcf14: 09 40 a0 52  	mov	w9, #33554432
+ffffffc008cfcf18: 1f 01 09 6b  	cmp	w8, w9
+ffffffc008cfcf1c: a1 00 00 54  	b.ne	0xffffffc008cfcf30 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x138>
+ffffffc008cfcf20: 68 02 40 b9  	ldr	w8, [x19]
+ffffffc008cfcf24: 08 0d 00 12  	and	w8, w8, #0xf
+ffffffc008cfcf28: 1f 29 00 71  	cmp	w8, #10
+ffffffc008cfcf2c: 09 02 00 54  	b.ls	0xffffffc008cfcf6c <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x174>
+ffffffc008cfcf30: a0 02 80 12  	mov	w0, #-22
+ffffffc008cfcf34: 08 41 38 d5  	mrs	x8, SP_EL0
+ffffffc008cfcf38: 08 f1 42 f9  	ldr	x8, [x8, #1504]
+ffffffc008cfcf3c: a9 83 5f f8  	ldur	x9, [x29, #-8]
+ffffffc008cfcf40: 1f 01 09 eb  	cmp	x8, x9
+ffffffc008cfcf44: e1 0a 00 54  	b.ne	0xffffffc008cfd0a0 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x2a8>
+ffffffc008cfcf48: f4 4f 46 a9  	ldp	x20, x19, [sp, #96]
+ffffffc008cfcf4c: f6 57 45 a9  	ldp	x22, x21, [sp, #80]
+ffffffc008cfcf50: f8 5f 44 a9  	ldp	x24, x23, [sp, #64]
+ffffffc008cfcf54: fd 7b 42 a9  	ldp	x29, x30, [sp, #32]
+ffffffc008cfcf58: f9 1b 40 f9  	ldr	x25, [sp, #48]
+ffffffc008cfcf5c: 5e 8e 5f f8  	ldr	x30, [x18, #-8]!
+ffffffc008cfcf60: ff c3 01 91  	add	sp, sp, #112
+ffffffc008cfcf64: bf 23 03 d5  	hint	#29
+ffffffc008cfcf68: c0 03 5f d6  	ret
+ffffffc008cfcf6c: 1f 15 00 71  	cmp	w8, #5
+ffffffc008cfcf70: 03 03 00 54  	b.lo	0xffffffc008cfcfd0 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x1d8>
+ffffffc008cfcf74: e1 03 00 91  	mov	x1, sp
+ffffffc008cfcf78: 00 00 82 52  	mov	w0, #4096
+ffffffc008cfcf7c: 68 02 00 94  	bl	0xffffffc008cfd91c <qtee_shmbridge_allocate_shm>
+ffffffc008cfcf80: a0 fd ff 35  	cbnz	w0, 0xffffffc008cfcf34 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x13c>
+ffffffc008cfcf84: e0 07 40 f9  	ldr	x0, [sp, #8]
+ffffffc008cfcf88: 01 00 82 52  	mov	w1, #4096
+ffffffc008cfcf8c: 68 12 40 f9  	ldr	x8, [x19, #32]
+ffffffc008cfcf90: 08 00 00 f9  	str	x8, [x0]
+ffffffc008cfcf94: 68 16 40 f9  	ldr	x8, [x19, #40]
+ffffffc008cfcf98: 08 04 00 f9  	str	x8, [x0, #8]
+ffffffc008cfcf9c: 68 1a 40 f9  	ldr	x8, [x19, #48]
+ffffffc008cfcfa0: 08 08 00 f9  	str	x8, [x0, #16]
+ffffffc008cfcfa4: 68 1e 40 f9  	ldr	x8, [x19, #56]
+ffffffc008cfcfa8: 08 0c 00 f9  	str	x8, [x0, #24]
+ffffffc008cfcfac: 68 22 40 f9  	ldr	x8, [x19, #64]
+ffffffc008cfcfb0: 08 10 00 f9  	str	x8, [x0, #32]
+ffffffc008cfcfb4: 68 26 40 f9  	ldr	x8, [x19, #72]
+ffffffc008cfcfb8: 08 14 00 f9  	str	x8, [x0, #40]
+ffffffc008cfcfbc: 68 2a 40 f9  	ldr	x8, [x19, #80]
+ffffffc008cfcfc0: 08 18 00 f9  	str	x8, [x0, #48]
+ffffffc008cfcfc4: 8c 65 cc 97  	bl	0xffffffc0080165f4 <__pi___dma_flush_area>
+ffffffc008cfcfc8: f6 03 40 f9  	ldr	x22, [sp]
+ffffffc008cfcfcc: 02 00 00 14  	b	0xffffffc008cfcfd4 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x1dc>
+ffffffc008cfcfd0: 76 12 40 f9  	ldr	x22, [x19, #32]
+ffffffc008cfcfd4: 99 02 00 52  	eor	w25, w20, #0x1
+ffffffc008cfcfd8: 74 d3 00 b0  	adrp	x20, 0xffffffc00a769000 <scmi_base_protocol_init.71ae003379bc749d494489666e7d85ca+0x204>
+ffffffc008cfcfdc: f7 03 1f 2a  	mov	w23, wzr
+ffffffc008cfcfe0: b8 02 02 32  	orr	w24, w21, #0x40000000
+ffffffc008cfcfe4: 94 02 19 91  	add	x20, x20, #1600
+ffffffc008cfcfe8: e0 03 14 aa  	mov	x0, x20
+ffffffc008cfcfec: 4c 5d 15 94  	bl	0xffffffc00925451c <mutex_lock>
+ffffffc008cfcff0: 62 8e 40 a9  	ldp	x2, x3, [x19, #8]
+ffffffc008cfcff4: e6 03 1f aa  	mov	x6, xzr
+ffffffc008cfcff8: f5 03 18 aa  	mov	x21, x24
+ffffffc008cfcffc: 61 02 40 b9  	ldr	w1, [x19]
+ffffffc008cfd000: e5 03 16 aa  	mov	x5, x22
+ffffffc008cfd004: 64 0e 40 f9  	ldr	x4, [x19, #24]
+ffffffc008cfd008: e0 03 15 aa  	mov	x0, x21
+ffffffc008cfd00c: 03 00 00 d4  	smc	#0
+ffffffc008cfd010: f5 03 00 aa  	mov	x21, x0
+ffffffc008cfd014: bf 06 00 71  	cmp	w21, #1
+ffffffc008cfd018: 80 ff ff 54  	b.eq	0xffffffc008cfd008 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x210>
+ffffffc008cfd01c: e0 03 14 aa  	mov	x0, x20
+ffffffc008cfd020: 61 8a 05 a9  	stp	x1, x2, [x19, #88]
+ffffffc008cfd024: 63 36 00 f9  	str	x3, [x19, #104]
+ffffffc008cfd028: 87 5d 15 94  	bl	0xffffffc009254644 <mutex_unlock>
+ffffffc008cfd02c: bf 32 00 31  	cmn	w21, #12
+ffffffc008cfd030: e8 07 9f 1a  	cset	w8, ne
+ffffffc008cfd034: 28 03 08 2a  	orr	w8, w25, w8
+ffffffc008cfd038: e8 00 00 37  	tbnz	w8, #0, 0xffffffc008cfd054 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x25c>
+ffffffc008cfd03c: ff 0a 01 71  	cmp	w23, #66
+ffffffc008cfd040: a8 00 00 54  	b.hi	0xffffffc008cfd054 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x25c>
+ffffffc008cfd044: c0 03 80 52  	mov	w0, #30
+ffffffc008cfd048: f7 06 00 11  	add	w23, w23, #1
+ffffffc008cfd04c: 71 98 d4 97  	bl	0xffffffc008223210 <msleep>
+ffffffc008cfd050: e6 ff ff 17  	b	0xffffffc008cfcfe8 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x1f0>
+ffffffc008cfd054: e8 07 40 f9  	ldr	x8, [sp, #8]
+ffffffc008cfd058: 68 00 00 b4  	cbz	x8, 0xffffffc008cfd064 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x26c>
+ffffffc008cfd05c: e0 03 00 91  	mov	x0, sp
+ffffffc008cfd060: 67 02 00 94  	bl	0xffffffc008cfd9fc <qtee_shmbridge_free_shm>
+ffffffc008cfd064: 75 00 f8 37  	tbnz	w21, #31, 0xffffffc008cfd070 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x278>
+ffffffc008cfd068: e0 03 1f 2a  	mov	w0, wzr
+ffffffc008cfd06c: b2 ff ff 17  	b	0xffffffc008cfcf34 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x13c>
+ffffffc008cfd070: bf 32 00 31  	cmn	w21, #12
+ffffffc008cfd074: e0 00 00 54  	b.eq	0xffffffc008cfd090 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x298>
+ffffffc008cfd078: bf 06 00 31  	cmn	w21, #1
+ffffffc008cfd07c: e0 00 00 54  	b.eq	0xffffffc008cfd098 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x2a0>
+ffffffc008cfd080: bf 26 00 31  	cmn	w21, #9
+ffffffc008cfd084: 61 f5 ff 54  	b.ne	0xffffffc008cfcf30 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x138>
+ffffffc008cfd088: 60 01 80 12  	mov	w0, #-12
+ffffffc008cfd08c: aa ff ff 17  	b	0xffffffc008cfcf34 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x13c>
+ffffffc008cfd090: e0 01 80 12  	mov	w0, #-16
+ffffffc008cfd094: a8 ff ff 17  	b	0xffffffc008cfcf34 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x13c>
+ffffffc008cfd098: c0 0b 80 12  	mov	w0, #-95
+ffffffc008cfd09c: a6 ff ff 17  	b	0xffffffc008cfcf34 <qcom_scm_qsee_smc_call.llvm.16880716955068935209+0x13c>
+ffffffc008cfd0a0: f8 33 14 94  	bl	0xffffffc00920a080 <__stack_chk_fail>
+
+ffffffc008cfd0a4 <scm_call2_noretry>:
+ffffffc008cfd0a4: 3f 23 03 d5  	hint	#25
+ffffffc008cfd0a8: 5e 86 00 f8  	str	x30, [x18], #8
+ffffffc008cfd0ac: fd 7b bf a9  	stp	x29, x30, [sp, #-16]!
+ffffffc008cfd0b0: fd 03 00 91  	mov	x29, sp
+ffffffc008cfd0b4: e2 03 1f 2a  	mov	w2, wzr
+ffffffc008cfd0b8: 50 ff ff 97  	bl	0xffffffc008cfcdf8 <qcom_scm_qsee_smc_call.llvm.16880716955068935209>
+ffffffc008cfd0bc: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+ffffffc008cfd0c0: 5e 8e 5f f8  	ldr	x30, [x18, #-8]!
+ffffffc008cfd0c4: bf 23 03 d5  	hint	#29
+ffffffc008cfd0c8: c0 03 5f d6  	ret
