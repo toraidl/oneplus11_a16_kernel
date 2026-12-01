@@ -1,0 +1,47 @@
+===kgsl-driver===
+===modules===
+msm_kgsl 1892352 1 - Live 0x0000000000000000 (OE)
+gpucc_sm8250 24576 0 - Live 0x0000000000000000 (OE)
+mdt_loader 16384 1 msm_kgsl, Live 0x0000000000000000 (E)
+fx3_ion 40960 55 qseecom,[permanent], Live 0x0000000000000000 (OE)
+socinfo 73728 2 msm_kgsl,icc_rpmh, Live 0x0000000000000000 (E)
+qcom_iommu_util 94208 2 msm_kgsl,arm_smmu,[permanent], Live 0x0000000000000000 (OE)
+secure_buffer 40960 2 msm_kgsl,qcom_iommu_util, Live 0x0000000000000000 (E)
+qcom_scm 135168 11 msm_kgsl,mdt_loader,qseecom,eud,phy_msm_snps_hs,pinctrl_msm,ufs_qcom,crypto_qti_tz,qcom_pdc,arm_smmu,secure_buffer, Live 0x0000000000000000 (OE)
+clk_qcom 266240 5 msm_kgsl,gpucc_sm8250,dwc3_msm,ufs_qcom,gcc_sm8250, Live 0x0000000000000000 (E)
+cmd_db 20480 5 msm_kgsl,icc_rpmh,rpmh_regulator,clk_rpmh,qcom_rpmh,[permanent], Live 0x0000000000000000 (E)
+===clk-summary===
+ gpu_cc_hlos1_vote_gpu_smmu_clk       0        0        0           0          0     0  50000         N
+ gpu_cc_sleep_clk                     0        0        0           0          0     0  50000         N
+ gpu_cc_gx_vsense_clk                 0        0        0           0          0     0  50000         N
+ gpu_cc_cxo_clk                       0        0        0           0          0     0  50000         Y
+ gpu_cc_cxo_aon_clk                   0        0        0           0          0     0  50000         N
+ gpu_cc_cx_snoc_dvm_clk               0        0        0           0          0     0  50000         N
+ gpu_cc_crc_ahb_clk                   0        0        0           0          0     0  50000         N
+ gpu_cc_ahb_clk                       2        2        0           0          0     0  50000         Y
+ gcc_gpu_snoc_dvm_gfx_clk             0        0        0           0          0     0  50000         Y
+ gcc_gpu_memnoc_gfx_clk               0        0        0           0          0     0  50000         Y
+ gcc_gpu_iref_en                      0        0        0           0          0     0  50000         N
+ gcc_ddrss_gpu_axi_clk                0        0        0           0          0     0  50000         N
+       gpu_cc_pll1                    0        0        0   500000000          0     0  50000         N
+       gpu_cc_gmu_clk_src             0        0        0    19200000          0     0  50000         N
+          gpu_cc_gx_gmu_clk           0        0        0    19200000          0     0  50000         N
+          gpu_cc_cx_gmu_clk           0        0        0    19200000          0     0  50000         N
+          gcc_gpu_gpll0_clk_src       0        0        0   600000000          0     0  50000         N
+             gcc_gpu_gpll0_div_clk_src       0        0        0   300000000          0     0  50000         N
+===platform-devices===
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 3d00000.qcom,kgsl-3d0 -> ../../../devices/platform/soc/3d00000.qcom,kgsl-3d0
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 3d6a000.qcom,gmu -> ../../../devices/platform/soc/3d6a000.qcom,gmu
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 3d90000.qcom,gpucc -> ../../../devices/platform/soc/3d90000.qcom,gpucc
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 3da0000.kgsl-smmu -> ../../../devices/platform/soc/3da0000.kgsl-smmu
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 3da0000.qcom,kgsl-iommu -> ../../../devices/platform/soc/3da0000.qcom,kgsl-iommu
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 3da0000.qcom,kgsl-iommu:gfx3d_secure -> ../../../devices/platform/soc/3da0000.qcom,kgsl-iommu/3da0000.qcom,kgsl-iommu:gfx3d_secure
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 3da0000.qcom,kgsl-iommu:gfx3d_user -> ../../../devices/platform/soc/3da0000.qcom,kgsl-iommu/3da0000.qcom,kgsl-iommu:gfx3d_user
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 3dc5000.gfx_0_tbu -> ../../../devices/platform/soc/3da0000.kgsl-smmu/3dc5000.gfx_0_tbu
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 3dc9000.gfx_1_tbu -> ../../../devices/platform/soc/3da0000.kgsl-smmu/3dc9000.gfx_1_tbu
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 c440000.qcom,spmi:qcom,pm8150l@4:bcl@3d00 -> ../../../devices/platform/soc/c440000.qcom,spmi/spmi-0/0-04/c440000.qcom,spmi:qcom,pm8150l@4:bcl@3d00
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 soc:kgsl_iommu_test_device -> ../../../devices/platform/soc/soc:kgsl_iommu_test_device
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 soc:qcom,gpubw -> ../../../devices/platform/soc/soc:qcom,gpubw
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 soc:qcom,kgsl-busmon -> ../../../devices/platform/soc/soc:qcom,kgsl-busmon
+lrwxrwxrwx 1 root root 0 1970-04-10 22:07 soc:qcom,kgsl-hyp -> ../../../devices/platform/soc/soc:qcom,kgsl-hyp
+===done===

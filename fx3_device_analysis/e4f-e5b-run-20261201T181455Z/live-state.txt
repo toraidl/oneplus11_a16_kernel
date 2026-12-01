@@ -1,0 +1,44 @@
+===props===
+
+1
+running
+running
+running
+running
+running
+===ps===
+system         415     1 qseecomd
+system         416     1 vendor.qti.hardware.qseecom@1.0-service
+root           419     1 vold
+keystore       457     1 keystore2
+root           739     1 zygote64
+root           740     1 zygote
+system         832     1 vendor.qti.hardware.display.composer-service
+system         988     1 surfaceflinger
+system        1448     1 cdsprpcd
+===nodes===
+ls: /dev/dri: No such file or directory
+ls: /dev/kgsl-3d0: No such file or directory
+crw-rw-r-- 1 system system  10, 124 1970-04-10 22:07 /dev/ion
+crw-rw---- 1 system drmrpc 506,   0 1970-04-10 22:07 /dev/qseecom
+crw------- 1 root   root    21,   0 1970-04-10 22:07 /dev/sg0
+===lshal-composer===
+DM,FC Y android.hardware.graphics.composer@2.1::IComposer/default                                              N/A        N/A    
+DM,FC Y android.hardware.graphics.composer@2.2::IComposer/default                                              N/A        N/A    
+DM,FC Y android.hardware.graphics.composer@2.3::IComposer/default                                              N/A        N/A    
+DM,FC Y android.hardware.graphics.composer@2.4::IComposer/default                                              N/A        N/A    
+DC,FM Y android.system.wifi.keystore@1.0::IKeystore/default                                                    0/1        1405   
+DM,FC Y vendor.qti.hardware.display.composer@3.0::IQtiComposer/default                                         N/A        N/A    
+DC,FM Y vendor.qti.hardware.wifi.keystore@1.0::IKeystoreExt/default                                            0/1        1405   
+===dmesg-tail===
+[  114.057826] [  T378] type=1400 audit(1796149056.709:139561): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:provisioned_prop:s0" dev="tmpfs" ino=397 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:provisioned_prop:s0 tclass=file permissive=1
+[  114.057879] [  T378] type=1400 audit(1796149056.709:139562): avc:  denied  { getattr } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:provisioned_prop:s0" dev="tmpfs" ino=397 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:provisioned_prop:s0 tclass=file permissive=1
+[  114.057928] [  T378] type=1400 audit(1796149056.709:139563): avc:  denied  { map } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:provisioned_prop:s0" dev="tmpfs" ino=397 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:provisioned_prop:s0 tclass=file permissive=1
+[  114.065569] [  T378] type=1400 audit(1796149056.713:139679): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:traced_oome_heap_session_count_prop:s0" dev="tmpfs" ino=473 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:traced_oome_heap_session_count_prop:s0 tclass=file permissive=1
+[  114.065620] [  T378] type=1400 audit(1796149056.713:139680): avc:  denied  { getattr } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:traced_oome_heap_session_count_prop:s0" dev="tmpfs" ino=473 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:traced_oome_heap_session_count_prop:s0 tclass=file permissive=1
+[  114.065670] [  T378] type=1400 audit(1796149056.713:139681): avc:  denied  { map } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:traced_oome_heap_session_count_prop:s0" dev="tmpfs" ino=473 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:traced_oome_heap_session_count_prop:s0 tclass=file permissive=1
+[  114.069923] [  T378] type=1400 audit(1796149056.717:139766): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:vendor_location_prop:s0" dev="tmpfs" ino=553 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:vendor_location_prop:s0 tclass=file permissive=1
+[  114.071238] [  T378] type=1400 audit(1796149056.717:139777): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:vendor_oplus_bsp_face_version:s0" dev="tmpfs" ino=568 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:vendor_oplus_bsp_face_version:s0 tclass=file permissive=1
+[  114.095739] [  T378] type=1400 audit(1796149056.757:139822): avc:  denied  { call } for  comm="lshal" scontext=u:r:shell:s0 tcontext=u:r:hal_graphics_composer_default:s0 tclass=binder permissive=1
+[  114.218150] [  T378] type=1400 audit(1796149056.877:139843): avc:  denied  { call } for  comm="lshal" scontext=u:r:shell:s0 tcontext=u:r:vendor_hal_qseecom_default:s0 tclass=binder permissive=1
+===done===

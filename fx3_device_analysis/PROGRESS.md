@@ -7648,3 +7648,20 @@ crash-looping because there is no ADSP remoteproc. Stock 4.19 #155 was
 restored by adb reboot (boot_id 035878bb, boot_completed=1); reserve5
 tail parsed 9409 records, 0 lost. SELinux restored. Next: full E5b
 (KGSL/GMU) as the single-variable GPU step, then E5c display.
+
+
+## E4F_E5B_FULL_GPU_DEFERRED_20261202
+
+Full E5b (image 84acfd0a, 65,138,688 B) booted once safely. gpucc
+registered its clocks and msm_kgsl loaded, but the GPU never came up:
+qsmmuv500-tbu probe of gfx_0_tbu/gfx_1_tbu failed with error -22,
+because the stock 4.19 TBU nodes lack qcom,iova-width (the kona 5.15 DT
+uses <49>). The SMMU then returns -EPROBE_DEFER (-517), so kgsl-smmu,
+both kgsl-iommu children, the GMU and kgsl-3d0 stay deferred. The live
+deferred list also names soc:qcom,cpucc (kgsl l3_vote clock; no 5.15
+CPUCC driver) and c300000.qcom,qmp-aop (GMU aop mbox; CONFIG_MSM_QMP is
+qcom,qmp-mbox, not qmp-aop). Composer pid 832, SF 988, TEE gate intact,
+ION probe PASS, no /dev/kgsl-3d0, boot_completed empty. Stock 4.19 #155
+restored (boot_id 31aa5cef, boot_completed=1); tail 9366 records valid,
+1 lost. Next GPU step: add qcom,iova-width to both TBUs, then resolve
+l3_vote/cpucc and the AOP mbox. This does not block E5c display.

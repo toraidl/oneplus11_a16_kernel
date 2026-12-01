@@ -1,0 +1,54 @@
+===props===
+
+1
+running
+running
+running
+running
+===nodes===
+ls: /dev/kgsl-3d0: No such file or directory
+ls: /dev/dri: No such file or directory
+crw-rw-r-- 1 system system  10, 124 1970-04-10 22:07 /dev/ion
+crw-rw---- 1 system drmrpc 506,   0 1970-04-10 22:07 /dev/qseecom
+crw------- 1 root   root    21,   0 1970-04-10 22:07 /dev/sg0
+===ps===
+root           194     2 [kgsl-workqueue]
+root           195     2 [kgsl-lockless-w]
+system         415     1 qseecomd
+system         416     1 vendor.qti.hardware.qseecom@1.0-service
+root           419     1 vold
+keystore       457     1 keystore2
+root           739     1 zygote64
+root           740     1 zygote
+system         832     1 vendor.qti.hardware.display.composer-service
+system         988     1 surfaceflinger
+system        1448     1 cdsprpcd
+===dmesg-gpu===
+[   46.230300] [  T378] type=1400 audit(1796148988.881:23560): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:debugfs_restriction_prop:s0" dev="tmpfs" ino=204 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:debugfs_restriction_prop:s0 tclass=file permissive=1
+[   46.230364] [  T378] type=1400 audit(1796148988.881:23561): avc:  denied  { getattr } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:debugfs_restriction_prop:s0" dev="tmpfs" ino=204 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:debugfs_restriction_prop:s0 tclass=file permissive=1
+[   46.230424] [  T378] type=1400 audit(1796148988.881:23562): avc:  denied  { map } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:debugfs_restriction_prop:s0" dev="tmpfs" ino=204 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:debugfs_restriction_prop:s0 tclass=file permissive=1
+[   46.232180] [  T378] type=1400 audit(1796148988.881:23578): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:dumpstate_options_prop:s0" dev="tmpfs" ino=248 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:dumpstate_options_prop:s0 tclass=file permissive=1
+[   46.232251] [  T378] type=1400 audit(1796148988.881:23579): avc:  denied  { getattr } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:dumpstate_options_prop:s0" dev="tmpfs" ino=248 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:dumpstate_options_prop:s0 tclass=file permissive=1
+[   46.232312] [  T378] type=1400 audit(1796148988.881:23580): avc:  denied  { map } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:dumpstate_options_prop:s0" dev="tmpfs" ino=248 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:dumpstate_options_prop:s0 tclass=file permissive=1
+[   46.236384] [  T378] type=1400 audit(1796148988.885:23650): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:hypervisor_virtualizationmanager_prop:s0" dev="tmpfs" ino=291 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:hypervisor_virtualizationmanager_prop:s0 tclass=file permissive=1
+[   46.236440] [  T378] type=1400 audit(1796148988.885:23651): avc:  denied  { getattr } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:hypervisor_virtualizationmanager_prop:s0" dev="tmpfs" ino=291 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:hypervisor_virtualizationmanager_prop:s0 tclass=file permissive=1
+[   46.236497] [  T378] type=1400 audit(1796148988.885:23652): avc:  denied  { map } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:hypervisor_virtualizationmanager_prop:s0" dev="tmpfs" ino=291 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:hypervisor_virtualizationmanager_prop:s0 tclass=file permissive=1
+[   46.239751] [    T1] init: processing action (sys.init.updatable_crashing=1) from (/system/etc/init/flags_health_check.rc:10)
+[   46.241653] [  T378] type=1400 audit(1796148988.885:23716): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:mem_corruption_check_prop:s0" dev="tmpfs" ino=325 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:mem_corruption_check_prop:s0 tclass=file permissive=1
+[   46.241711] [  T378] type=1400 audit(1796148988.885:23717): avc:  denied  { getattr } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:mem_corruption_check_prop:s0" dev="tmpfs" ino=325 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:mem_corruption_check_prop:s0 tclass=file permissive=1
+[   46.241869] [  T378] type=1400 audit(1796148988.885:23718): avc:  denied  { map } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:mem_corruption_check_prop:s0" dev="tmpfs" ino=325 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:mem_corruption_check_prop:s0 tclass=file permissive=1
+[   46.244361] [  T378] type=1400 audit(1796148988.889:23754): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:provisioned_prop:s0" dev="tmpfs" ino=397 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:provisioned_prop:s0 tclass=file permissive=1
+[   46.247781] [  T378] type=1400 audit(1796148988.889:23799): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:traced_oome_heap_session_count_prop:s0" dev="tmpfs" ino=473 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:traced_oome_heap_session_count_prop:s0 tclass=file permissive=1
+[   46.249467] [  T378] type=1400 audit(1796148988.893:23827): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:vendor_km_strongbox_version_prop:s0" dev="tmpfs" ino=552 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:vendor_km_strongbox_version_prop:s0 tclass=file permissive=1
+[   46.251504] [  T378] type=1400 audit(1796148988.893:23862): avc:  denied  { map } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:vendor_sys_location_prop:s0" dev="tmpfs" ino=610 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:vendor_sys_location_prop:s0 tclass=file permissive=1
+[   46.252358] [  T378] type=1400 audit(1796148988.897:23876): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:virtualizationservice_prop:s0" dev="tmpfs" ino=633 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:virtualizationservice_prop:s0 tclass=file permissive=1
+===firmware-files===
+ls: /vendor/firmware_mnt/image/a650*: No such file or directory
+-rw-r--r-- 1 root root 41548 2022-03-30 18:21 /vendor/firmware/a650_gmu.bin
+-rw-r--r-- 1 root root 31632 2022-03-30 18:21 /vendor/firmware/a650_sqe.fw
+-rw-r--r-- 1 root root   148 2022-03-30 18:21 /vendor/firmware/a650_zap.b00
+-rw-r--r-- 1 root root  6712 2022-03-30 18:21 /vendor/firmware/a650_zap.b01
+-rw-r--r-- 1 root root  1676 2022-03-30 18:21 /vendor/firmware/a650_zap.b02
+-rw-r--r-- 1 root root 13964 2022-03-30 18:21 /vendor/firmware/a650_zap.elf
+-rw-r--r-- 1 root root  6860 2022-03-30 18:21 /vendor/firmware/a650_zap.mdt
+===done===
