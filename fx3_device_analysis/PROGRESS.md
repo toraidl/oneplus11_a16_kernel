@@ -7418,3 +7418,19 @@ apply, the DTB round-trips, and the packed payloads match byte-for-byte.
 Compat remains -ENOTTY (the first-ladder qseecomd/QSEE HAL/keymaster
 services are AArch64); runtime probe and the first Keymaster transaction
 remain unverified.
+
+
+## E4F_R47_SCM_ISOLATION_20261201
+
+The r47 boot failure is isolated to the mainline qcom_scm probe on the
+vendor /firmware/qcom_scm node.  With the original DTB and the matching
+"qcom,scm" compatible the r47 kernel resets in under ~2 s (zero reserve5
+records).  With the same DTB and only a same-length binary replacement
+qcom,scm->qcom,scx, the same r47 Image boots fully to the Android 17
+userspace: 5102 parser-valid tail records, 266 FX3ADB/FX3COL, collector
+samples 1/2/3 and collector_done, /dev/qseecom absent (qseecom defers),
+qseecomd restarting.  A dtc-recompiled DTB is invalid: it hangs even the
+known-good r46 kernel, so the original DTB must be kept.  The 64.6 s
+sys.powerctl=reboot,bootloader is the userspace boot-failure policy, not
+a kernel crash.  Sol 6.2 is fixing the SCM backend; Opus 5.5 high is doing
+an independent read-only root-cause analysis.
