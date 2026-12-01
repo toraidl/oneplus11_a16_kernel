@@ -7623,3 +7623,28 @@ overlay supplies the display nodes, but the clock names and panel
 selection differ, so a separate DT patch is needed before probe.  Devin
 Opus 5.5 is finishing the DT patch and the E5c image (E5c-finish task);
 the modules/initramfs are reused.  Opus E5b (headless) is still running.
+
+
+## E4F_E5B_NOGPU_20261202
+
+Built and booted E5b-noGPU (image 0efe9cd3, 55,963,648 B): the r47m
+kernel, the original DTB f7686af1, the E5b early-helper, fx3-ion.ko and
+the split qseecom.ko, 53 modules, no GPU modules and no GPU DT change.
+The offline gate passes (2855 versions, 0 CRC/unresolved/load-order).
+
+One reviewed run: the helper set vendor.display.enable_null_display=1 at
+3.713 s, before the composer's first start at 10.327 s. The composer
+started once (pid 816) and stayed running; IComposer 2.1-2.4 and
+IQtiComposer 3.0 registered. fx3-ion registered heaps 27,26,25,19 and
+the probe passed in all three heap-25 allocations; the kernel logged the
+first real 8,417,280-byte uncached heap-25 allocation at 11.987 s.
+cdsprpcd now sees the system heap (0x2000000). The TEE gate passes:
+qseecomd, qseecom-service, keymaster 4.1, keystore2 and vold running,
+IKeystoreService/default found, /dev/qseecom, /dev/sg0, /dev/ion.
+
+Still missing: /dev/dri, /dev/kgsl-3d0; sys.boot_completed is empty at
+13 s and ~2 min, with the ADSP/audio/sensors/subsys vendor services
+crash-looping because there is no ADSP remoteproc. Stock 4.19 #155 was
+restored by adb reboot (boot_id 035878bb, boot_completed=1); reserve5
+tail parsed 9409 records, 0 lost. SELinux restored. Next: full E5b
+(KGSL/GMU) as the single-variable GPU step, then E5c display.

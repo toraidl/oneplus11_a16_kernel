@@ -1,0 +1,58 @@
+=== Inputs ===
+e1b813fd902f1cde815ce3f2371e150c5e46968bb15d09c3718194d7764dec56  ../review-r47m-qseecomd-20261202/Image-r47m
+dd761e97a061d6d7913c96d2ac0b4b87eaa853bf8ef40805b291c7c31f54640a  ../review-r47m-qseecomd-20261202/initramfs-r47m-sg.cpio.gz
+39f2523ea6bc136aab05ae2f2640ce2509f7e0400ad3ba0efa4878f4ed816de3  ../review-r47m-qseecomd-20261202/r47m-sg.img
+f7686af17a972b6d91ce7e6ef84457fe879d3985b72184067c2c1f7e4ef05786  ../phase2-ufs-qos-20261130/candidate/dtb-v3e-qos.dtb
+7c6b20a43286f381bbb3f7cea218df958cb7999fddf484b065887ea69ce57827  ../review-dwc3-iommu-sol-20261201/r38-build/cmdline.txt
+
+=== Outputs ===
+0efe9cd3c3cdd6f72c02e71d48e94058fadd1b1b301aa5c02cb0f334b7b125c4  e5b-nogpu.img
+6d12cc58579fe60b829647864d3d4edeb823872ad7147b460801e151cc170c8f  initramfs-nogpu.cpio.gz
+f7686af17a972b6d91ce7e6ef84457fe879d3985b72184067c2c1f7e4ef05786  dtb-nogpu.dtb
+aa79957c103b767731f7d36ad092920877d03aa82c48ade9d6d9cde230478a44  fx3-early-adb
+1440c7388f770ea64857e9d7893d01f76b9d40ee2d2ee694dac7740451c77f38  fx3-ion.ko
+dab0584139607455711f1c3d4b353292add0985789a2e4897fa15d43643523c0  qseecom.ko
+95f24e22242190711810ca109b2c5bd974b294e5ed5b83300fc6f87582c1ccda  fx3-ion-probe
+
+=== Module metadata ===
+fx3-ion.ko
+  vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+  this_module=960 depends=
+qseecom.ko
+  vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+  this_module=960 depends=qcom-scm,fx3-ion
+
+=== Payload readback ===
+header: ANDROID! page=4096 version=2 cmdline_len=498 cmdline_sha256=737a83ca75a1599df0fe4fe19705448ded1c117a4b9453fd01993d9bb8872c7f
+header: identical to reference except kernel/ramdisk/dtb size fields
+kernel: offset=4096 size=41875968 sha256=e1b813fd902f1cde815ce3f2371e150c5e46968bb15d09c3718194d7764dec56 == Image-r47m (byte-for-byte), padding zero
+kernel banner: Linux version 5.15.197-o-g5f6c469e916c-dirty (bruce@bruce-GEM12) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #8 SMP PREEMPT Tue Dec 1 23:40:48 CST 2026
+ramdisk: offset=41881600 size=13502709 sha256=6d12cc58579fe60b829647864d3d4edeb823872ad7147b460801e151cc170c8f == initramfs-nogpu.cpio.gz (byte-for-byte), padding zero
+dtb: offset=55386112 size=574241 sha256=f7686af17a972b6d91ce7e6ef84457fe879d3985b72184067c2c1f7e4ef05786 == dtb-nogpu.dtb (byte-for-byte), padding zero
+total: 55963648 bytes, sha256=0efe9cd3c3cdd6f72c02e71d48e94058fadd1b1b301aa5c02cb0f334b7b125c4
+cpio delta vs initramfs-r47m-sg.cpio.gz: 72 records identical, changed=['fx3-early-adb', 'lib/modules/5.15/modules.dep', 'lib/modules/5.15/modules.load', 'lib/modules/5.15/qseecom.ko'], added=['fx3-ion-probe', 'lib/modules/5.15/fx3-ion.ko'], removed=[]
+  fx3-early-adb: aa79957c103b767731f7d36ad092920877d03aa82c48ade9d6d9cde230478a44 mode=100755 uid=0 gid=0
+  lib/modules/5.15/modules.dep: 260c7c2f7ad44d22562bd9d394df0ecd8786e8370b649f430fd22776f7c9cb57 mode=100644 uid=0 gid=0
+  lib/modules/5.15/modules.load: 718bae977ce46ca70643604c4820c447e79deb87384f76f8b3faa49fff241b3d mode=100644 uid=0 gid=0
+  lib/modules/5.15/qseecom.ko: dab0584139607455711f1c3d4b353292add0985789a2e4897fa15d43643523c0 mode=100644 uid=0 gid=0
+  fx3-ion-probe: 95f24e22242190711810ca109b2c5bd974b294e5ed5b83300fc6f87582c1ccda mode=100755 uid=0 gid=0
+  lib/modules/5.15/fx3-ion.ko: 1440c7388f770ea64857e9d7893d01f76b9d40ee2d2ee694dac7740451c77f38 mode=100644 uid=0 gid=0
+load order: ufs_qcom.ko=33, qcom-scm.ko=18, fx3-ion.ko=51, qseecom.ko=52, sg.ko=53
+modules.load entries: 53; no GPU modules
+RESULT PASS
+
+=== Offline module gate ===
+vmlinux: /home/bruce/kernel_build/fx3_device_analysis/review-r47-qseecom-module-20261201/kernel/vmlinux
+vmlinux __ksymtab exports: 8638; __crc entries: 13717; __param entries: 388; built-in param prefixes: 127; modules.builtin entries: 669
+kernel vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+ramdisk modules: 53; modules.load entries: 53
+GATE1 export collision vmlinux∩modules = 0; module∩module = 0
+GATE2 module name ∈ modules.builtin ∪ built-in param prefixes = 0 []
+GATE3 this_module!=960 or vermagic-flag mismatch = 0
+GATE4 __versions entries=2855 crc_mismatch=0 unresolved=0
+GATE5 unresolved_undefined=0 provider_not_in_dep_closure=0 load_order_errors=0
+options arm_smmu: disable_bypass=0
+options qcom-scm: download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1 fx3_shmbridge_nodt=1
+options pinctrl-msm: fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1
+GATE6 unknown module options = 0
+RESULT PASS

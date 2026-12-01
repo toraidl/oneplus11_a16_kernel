@@ -1,0 +1,55 @@
+===props===
+
+1
+running
+running
+running
+running
+running
+===ps===
+system         401     1 qseecomd
+system         402     1 vendor.qti.hardware.qseecom@1.0-service
+root           403     1 vold
+keystore       444     1 keystore2
+root           726     1 zygote64
+root           727     1 zygote
+system         816     1 vendor.qti.hardware.display.composer-service
+system         975     1 surfaceflinger
+system        1419     1 cdsprpcd
+===nodes===
+ls: /dev/dri: No such file or directory
+ls: /dev/kgsl-3d0: No such file or directory
+crw-rw-r-- 1 system system  10, 124 1970-04-10 21:57 /dev/ion
+crw-rw---- 1 system drmrpc 506,   0 1970-04-10 21:57 /dev/qseecom
+crw------- 1 root   root    21,   0 1970-04-10 21:57 /dev/sg0
+===lshal-composer===
+DM,FC Y android.hardware.graphics.composer@2.1::IComposer/default                                              N/A        N/A    
+DM,FC Y android.hardware.graphics.composer@2.2::IComposer/default                                              N/A        N/A    
+DM,FC Y android.hardware.graphics.composer@2.3::IComposer/default                                              N/A        N/A    
+DM,FC Y android.hardware.graphics.composer@2.4::IComposer/default                                              N/A        N/A    
+DC,FM Y android.system.wifi.keystore@1.0::IKeystore/default                                                    0/1        1387   
+DM,FC Y vendor.qti.hardware.display.composer@3.0::IQtiComposer/default                                         N/A        N/A    
+DC,FM Y vendor.qti.hardware.wifi.keystore@1.0::IKeystoreExt/default                                            0/1        1387   
+===dmesg-tail===
+[   88.224013] [  T360] type=1400 audit(1796148456.105:95290): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:debugfs_restriction_prop:s0" dev="tmpfs" ino=204 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:debugfs_restriction_prop:s0 tclass=file permissive=1
+[   88.224131] [  T360] type=1400 audit(1796148456.105:95291): avc:  denied  { getattr } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:debugfs_restriction_prop:s0" dev="tmpfs" ino=204 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:debugfs_restriction_prop:s0 tclass=file permissive=1
+[   88.224253] [  T360] type=1400 audit(1796148456.105:95292): avc:  denied  { map } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:debugfs_restriction_prop:s0" dev="tmpfs" ino=204 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:debugfs_restriction_prop:s0 tclass=file permissive=1
+[   88.238300] [  T360] type=1400 audit(1796148456.109:95377): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:hypervisor_virtualizationmanager_prop:s0" dev="tmpfs" ino=291 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:hypervisor_virtualizationmanager_prop:s0 tclass=file permissive=1
+[   88.238389] [  T360] type=1400 audit(1796148456.109:95378): avc:  denied  { getattr } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:hypervisor_virtualizationmanager_prop:s0" dev="tmpfs" ino=291 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:hypervisor_virtualizationmanager_prop:s0 tclass=file permissive=1
+[   88.238481] [  T360] type=1400 audit(1796148456.109:95379): avc:  denied  { map } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:hypervisor_virtualizationmanager_prop:s0" dev="tmpfs" ino=291 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:hypervisor_virtualizationmanager_prop:s0 tclass=file permissive=1
+[   88.243960] [  T360] type=1400 audit(1796148456.113:95441): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:provisioned_prop:s0" dev="tmpfs" ino=397 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:provisioned_prop:s0 tclass=file permissive=1
+[   88.246790] [  T360] type=1400 audit(1796148456.117:95472): avc:  denied  { open } for  comm="flags_health_ch" path="/dev/__properties__/u:object_r:vendor_km_strongbox_version_prop:s0" dev="tmpfs" ino=552 scontext=u:r:flags_health_check:s0 tcontext=u:object_r:vendor_km_strongbox_version_prop:s0 tclass=file permissive=1
+[   88.249463] [  T360] type=1400 audit(1796148456.125:95500): avc:  denied  { read } for  comm="watchdog" name="transactions" dev="binder" ino=1048587 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[   88.249556] [  T360] type=1400 audit(1796148456.125:95501): avc:  denied  { open } for  comm="watchdog" path="/dev/binderfs/binder_logs/transactions" dev="binder" ino=1048587 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[   88.249642] [  T360] type=1400 audit(1796148456.125:95502): avc:  denied  { getattr } for  comm="watchdog" path="/dev/binderfs/binder_logs/transactions" dev="binder" ino=1048587 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[   88.338232] [  T360] type=1400 audit(1796148456.237:95518): avc:  denied  { read } for  comm="watchdog" name="transactions" dev="binder" ino=1048587 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[   88.338358] [  T360] type=1400 audit(1796148456.237:95519): avc:  denied  { open } for  comm="watchdog" path="/dev/binderfs/binder_logs/transactions" dev="binder" ino=1048587 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[   88.338454] [  T360] type=1400 audit(1796148456.237:95520): avc:  denied  { getattr } for  comm="watchdog" path="/dev/binderfs/binder_logs/transactions" dev="binder" ino=1048587 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[   88.347855] [  T360] type=1400 audit(1796148456.245:95521): avc:  denied  { call } for  comm="lshal" scontext=u:r:shell:s0 tcontext=u:r:hal_graphics_composer_default:s0 tclass=binder permissive=1
+[   88.502816] [  T360] type=1400 audit(1796148456.401:95540): avc:  denied  { call } for  comm="lshal" scontext=u:r:shell:s0 tcontext=u:r:vendor_hal_qseecom_default:s0 tclass=binder permissive=1
+[   88.642993] [    T1] init: Untracked process (pid: 5712 name: (composer-servic) ppid: 1 pgrp: 5712 state: Z) exited with status 0
+[   88.643012] [    T1] init: Untracked process (pid: 5712 name: (composer-servic) ppid: 1 pgrp: 5712 state: Z) did not have an associated service entry and will not be reaped
+[   88.728076] [  T360] type=1400 audit(1796148456.625:95555): avc:  denied  { read } for  comm="watchdog" name="transactions" dev="binder" ino=1048587 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[   88.728337] [  T360] type=1400 audit(1796148456.625:95556): avc:  denied  { open } for  comm="watchdog" path="/dev/binderfs/binder_logs/transactions" dev="binder" ino=1048587 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+[   88.728436] [  T360] type=1400 audit(1796148456.625:95557): avc:  denied  { getattr } for  comm="watchdog" path="/dev/binderfs/binder_logs/transactions" dev="binder" ino=1048587 scontext=u:r:system_server:s0 tcontext=u:object_r:binderfs_logs_transactions:s0 tclass=file permissive=1
+===done===
