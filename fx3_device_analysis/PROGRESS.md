@@ -7259,3 +7259,18 @@ UDC/adbd enumerates.  /odm/etc/vintf/manifest/manifest_telephony_nfc.xml
 is missing and keystore2 does not start.  Image b1a21bd3...
 STOP restored.  Neon Medium and Sol 6.2 Medium are analyzing the DWC3
 IOMMU/UDC and /odm paths for r38.
+
+
+## E4F_R38_VINTF_PARTIAL_20261201
+
+Sol's r38 added a gated /proc/oplusVersion/manifest ->
+/odm/etc/vintf/manifest_dsds.xml symlink.  The kernel log confirms
+FX3VINTF: DSDS proc symlink created and the original
+manifest_telephony_nfc.xml ENOENT disappears; servicemanager now
+reports the second missing entry
+/odm/etc/vintf/manifest/telephony_manifest.xml.  The system stays alive
+(heartbeats to 37.6 s) but keystore2/vold/USB still do not progress.
+The port tree confirms telephony_manifest.xml ->
+/proc/oplusVersion/telephony_manifest ->
+/odm/etc/vintf/telephony_manifest_dsds.xml.  r39 adds that second
+symlink.  Image 63b7635e...; STOP restored.
