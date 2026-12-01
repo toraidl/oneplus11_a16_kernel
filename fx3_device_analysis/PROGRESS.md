@@ -7367,3 +7367,18 @@ system lived past the 85 s window.  init still drops keymaster@4.0 and
 keystore2 interface_start requests while the perf@2.2 queue is full.
 The runner no longer probes getvar.  STOP restored.  Next: r47 SCM +
 qtee_shmbridge + qseecomd listener milestone.
+
+
+## E4F_R46_QUEUE_ANALYSIS_20261201
+
+Sol's queue review confirms the perf@2.2 HAL binary, rc and VINTF match the
+official PEDM00/portrom/device vendor, and the HAL registers on stock.  The
+rc has no interface mapping, so the early lmkd/libqti-perfd-client probe
+cannot route an interface_start to it, while the normal class start waits
+behind the blocked late-fs.  The OEM init FIFO holds 101 entries; r46
+dropped 13 keymaster@4.0 and 13 keystore2 AIDL requests between 60 and 72 s,
+but both daemons had already launched, so those drops are fallback noise,
+not the root failure.  The missing /dev/qseecom, qseecomd status 255 and
+vold's mountFstab wait remain the primary blocker.  Ranked fixes: restore
+the TEE transport first; bound the lmkd perf probe or add the rc interface
+mapping; leave the Keymaster names unchanged; keep the 101-entry bound.
