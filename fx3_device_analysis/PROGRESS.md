@@ -7230,3 +7230,17 @@ Delivered only an offline host fake protocol model and tests under
 handling, no retry, and explicit rejection of `phase2-exit`.  No
 candidate image was built and no device was accessed.  Host tests are
 recorded in `HOST-TESTS.txt`; hashes are in `SHA256SUMS`.
+
+
+## E4F_R36_ANDROID_USERSPACE_20261201
+
+Neon's r36 added fx3.mod_strict_abi=1 (reject modules whose
+this_module size/vermagic do not match) and hardened the wrapper.  The
+5.15 kernel then ran heartbeats for 60+ s (ph=c:exit, T1 in ppoll,
+nD=0) and reached Android userspace: servicemanager loaded APEX infos,
+binder waited for keystore2, VINTF reported the missing
+/odm/etc/vintf/manifest/manifest_telephony_nfc.xml.  No ADB because
+fx3.dwc3_no_autoresume=1 also blocks the USB controller resume, so the
+gadget cannot enumerate.  The device was restarted to stock only
+because there was no ADB.  Image 6e091d91...; STOP restored.
+Next r37 removes only the DWC3 gate to test USB/ADB.

@@ -1,0 +1,84 @@
+--- a/init_e4f.c
++++ b/init_e4f.c
+@@ -538,25 +538,34 @@
+ 	return v;
+ }
+ 
+-static int contains_fx3sel(const u8 *buf, u32 len)
++static int contains_tag(const u8 *buf, u32 len, const char *tag, u32 tlen)
+ {
+-	static const char tag[] = "FX3SEL";
+ 	u32 i;
+ 
+-	if (len < sizeof(tag) - 1)
++	if (len < tlen)
+ 		return 0;
+-	for (i = 0; i + sizeof(tag) - 1 <= len; i++) {
++	for (i = 0; i + tlen <= len; i++) {
+ 		u32 j;
+ 
+-		for (j = 0; j < sizeof(tag) - 1; j++)
++		for (j = 0; j < tlen; j++)
+ 			if (buf[i + j] != (u8)tag[j])
+ 				break;
+-		if (j == sizeof(tag) - 1)
++		if (j == tlen)
+ 			return 1;
+ 	}
+ 	return 0;
+ }
+ 
++static int contains_fx3sel(const u8 *buf, u32 len)
++{
++	return contains_tag(buf, len, "FX3SEL", 6);
++}
++
++static int is_apexd_loop_retry(const u8 *buf, u32 len)
++{
++	return contains_tag(buf, len, "Failed to create a new loop device", 34);
++}
++
+ static void persist_marker(const u8 *line, u32 len);
+ 
+ static int drain_kmsg(int kfd, int max_records)
+@@ -564,6 +573,7 @@
+ 	static u8 rbuf[8192];
+ 	static int have_kernel_seq;
+ 	static u64 last_kernel_seq;
++	static u64 apexd_loop_spam_count;
+ 	int got = 0;
+ 	while (got < max_records) {
+ 		long n = sc3(SYS_read, kfd, (long)rbuf, sizeof(rbuf));
+@@ -584,6 +594,14 @@
+ 				fl |= RECF_TRUNCATED;
+ 			if ((u32)n < sizeof(rbuf))
+ 				short_read_count++;
++			if (is_apexd_loop_retry(rbuf, (u32)n)) {
++				apexd_loop_spam_count++;
++				if (apexd_loop_spam_count > 3 &&
++				    (apexd_loop_spam_count % 500) != 0) {
++					got++;
++					continue;
++				}
++			}
+ 			append_mem_record(fl, rbuf, (u32)n);
+ 			if (contains_fx3sel(rbuf, (u32)n))
+ 				persist_marker(rbuf, (u32)n);
+@@ -947,7 +965,7 @@
+ 			break;
+ 		}
+ 		done++;
+-		if (block_payload_len + 16 + MEM_REC_CAP > DISK_PAYLOAD_CAP) {
++		if (block_payload_len + 256 > DISK_PAYLOAD_CAP) {
+ 			if (!flush_disk_block()) {
+ 				disk_retry_after_ms = now_ms() + 250;
+ 				break;
+@@ -956,7 +974,7 @@
+ 	}
+ 	if (block_dirty) {
+ 		u64 age = now_ms() - block_last_append_ms;
+-		if (block_payload_len + 16 + MEM_REC_CAP > DISK_PAYLOAD_CAP || age >= 250 ||
++		if (block_payload_len + 256 > DISK_PAYLOAD_CAP || age >= 250 ||
+ 		    (disk_next_seq >= mem_next_seq && age >= 50)) {
+ 			if (!flush_disk_block())
+ 				disk_retry_after_ms = now_ms() + 250;

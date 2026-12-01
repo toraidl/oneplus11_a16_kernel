@@ -1,0 +1,92 @@
+  DESCEND bpf/resolve_btfids
+clang   -o /home/bruce/kernel_build/fx3_device_analysis/review-vendor-stage-neon-20261201/kernel-tmp/tools/bpf/resolve_btfids/fixdep /home/bruce/kernel_build/fx3_device_analysis/review-vendor-stage-neon-20261201/kernel-tmp/tools/bpf/resolve_btfids/fixdep-in.o
+  CALL    scripts/atomic/check-atomics.sh
+  CALL    scripts/checksyscalls.sh
+rm -f /home/bruce/kernel_build/fx3_device_analysis/review-vendor-stage-neon-20261201/kernel-tmp/tools/bpf/resolve_btfids/libsubcmd/libsubcmd.a && llvm-ar rcs /home/bruce/kernel_build/fx3_device_analysis/review-vendor-stage-neon-20261201/kernel-tmp/tools/bpf/resolve_btfids/libsubcmd/libsubcmd.a /home/bruce/kernel_build/fx3_device_analysis/review-vendor-stage-neon-20261201/kernel-tmp/tools/bpf/resolve_btfids/libsubcmd/libsubcmd-in.o
+  CC      arch/arm64/kernel/vdso/vgettimeofday.o
+  LD      arch/arm64/kernel/vdso/vdso.so.dbg
+  VDSOSYM include/generated/vdso-offsets.h
+  OBJCOPY arch/arm64/kernel/vdso/vdso.so
+  CC32    arch/arm64/kernel/vdso32/vgettimeofday.o
+  LD32    arch/arm64/kernel/vdso32/vdso.so.raw
+  MUNGE   arch/arm64/kernel/vdso32/vdso.so.dbg
+  VDSOSYM include/generated/vdso32-offsets.h
+  OBJCOPY arch/arm64/kernel/vdso32/vdso.so
+  CHK     include/generated/compile.h
+  CC      arch/arm64/kernel/signal.o
+  CC      arch/arm64/kernel/vdso.o
+  CC      arch/arm64/kernel/signal32.o
+  AS      arch/arm64/kernel/vdso-wrap.o
+  AS      arch/arm64/kernel/vdso32-wrap.o
+  CC      kernel/module.o
+  CHK     kernel/kheaders_data.tar.xz
+  GEN     kernel/kheaders_data.tar.xz
+  CC      security/selinux/avc.o
+  CC      security/selinux/hooks.o
+  CC      security/selinux/selinuxfs.o
+  CC      security/selinux/netlink.o
+  CC      security/selinux/nlmsgtab.o
+  CC      security/selinux/netif.o
+  CC      security/selinux/netnode.o
+  CC      security/selinux/netport.o
+  CC      security/selinux/status.o
+  CC      security/selinux/ss/ebitmap.o
+  AR      arch/arm64/kernel/built-in.a
+  AR      arch/arm64/built-in.a
+  CC      security/selinux/ss/sidtab.o
+  CC      security/selinux/ss/avtab.o
+  CC      security/selinux/ss/policydb.o
+  CC      security/selinux/ss/services.o
+  CC      security/selinux/ss/conditional.o
+  CC      security/selinux/ss/mls.o
+  CC      security/selinux/ss/context.o
+  CC      security/selinux/vendor_hooks.o
+  CC      drivers/scsi/ufs/ufshcd.o
+  AR      security/selinux/built-in.a
+  AR      security/built-in.a
+  AR      drivers/scsi/ufs/built-in.a
+  AR      drivers/scsi/built-in.a
+  AR      drivers/built-in.a
+  CC      kernel/kheaders.o
+  AR      kernel/built-in.a
+  CHK     include/generated/autoksyms.h
+  GEN     .version
+  CHK     include/generated/compile.h
+  UPD     include/generated/compile.h
+  CC      init/version.o
+  AR      init/built-in.a
+  GEN     .tmp_initcalls.lds
+  GEN     .tmp_symversions.lds
+  LTO     vmlinux.o
+  MODPOST vmlinux.symvers
+  MODINFO modules.builtin.modinfo
+  GEN     modules.builtin
+  LD      .tmp_vmlinux.btf
+  BTF     .btf.vmlinux.bin.o
+  LD      .tmp_vmlinux.kallsyms1
+  KSYMS   .tmp_vmlinux.kallsyms1.S
+  AS      .tmp_vmlinux.kallsyms1.o
+  LD      .tmp_vmlinux.kallsyms2
+  KSYMS   .tmp_vmlinux.kallsyms2.S
+  AS      .tmp_vmlinux.kallsyms2.o
+  LD      vmlinux
+  BTFIDS  vmlinux
+WARN: multiple IDs found for 'file': 301, 17162 - using 301
+WARN: multiple IDs found for 'path': 304, 17163 - using 304
+WARN: multiple IDs found for 'vm_area_struct': 73, 17203 - using 73
+WARN: multiple IDs found for 'task_struct': 465, 17238 - using 465
+WARN: multiple IDs found for 'seq_file': 434, 17269 - using 434
+WARN: resolve_btfids: unresolved symbol vfs_getattr
+WARN: resolve_btfids: unresolved symbol tcp_slow_start
+WARN: resolve_btfids: unresolved symbol tcp_reno_undo_cwnd
+WARN: resolve_btfids: unresolved symbol tcp_reno_ssthresh
+WARN: resolve_btfids: unresolved symbol tcp_reno_cong_avoid
+WARN: resolve_btfids: unresolved symbol tcp_cong_avoid_ai
+WARN: resolve_btfids: unresolved symbol should_failslab
+WARN: resolve_btfids: unresolved symbol should_fail_alloc_page
+WARN: resolve_btfids: unresolved symbol filp_close
+WARN: resolve_btfids: unresolved symbol dentry_open
+WARN: resolve_btfids: unresolved symbol __add_to_page_cache_locked
+  SORTTAB vmlinux
+  SYSMAP  System.map
+  OBJCOPY arch/arm64/boot/Image
