@@ -16,8 +16,9 @@
  * 2. bind canonical parent path, parent/child st_rdev major:minor, start,
  *    size in 512-byte sectors, parent logical_block_size, boot_id and exact
  *    byte size 67108864; reject unreadable/missing fields;
- * 3. verify primary+backup GPT headers/arrays, CRC32, GPT name and GUIDs, or
- *    remain fail-closed if GPT bytes are unavailable;
+ * 3. verify primary+backup GPT headers/arrays, CRC32, GPT GUIDs and geometry;
+ *    accept the OPPO alias opporeserve5 for kernel PARTNAME=oplusreserve5,
+ *    still binding by PARTN/start/size, or remain fail-closed;
  * 4. add a binary ADB stream service with one in-flight WRTE, ACK-driven
  *    continuation, explicit BEGIN/DATA/END framing, contiguous offsets,
  *    CRC32+SHA-256 and exact EOF; no temp file, push or sync service;

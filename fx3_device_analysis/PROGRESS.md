@@ -6772,3 +6772,34 @@ cmdline 7180654b..., pstore 79c7a5bb....  STOP hash unchanged
 5f681ba0....  Raw images stay out of git and are hash-pinned in the
 capture SHA256SUMS.  No further reboot; STOP remains until the user
 decides.  Next: user H5 decision and U device-side identity/write work.
+
+
+## RESERVE5_LIVE_IDENTITY_PROVEN_20261201
+
+While the phone was on stock (same boot 3ce31b77-7bc4-4440-87f9-
+34e4ed52148f as the run1 recovery capture), a read-only capture proved
+the reserve5 identity end to end:
+
+- sdf17 = 259:30, PARTN 17, kernel PARTNAME=oplusreserve5, by-name
+  oplusreserve5 -> /dev/block/sdf17;
+- parent sdf = 8:80, SCSI 0:0:0:5, 420 MiB, logical block size 4096;
+- sysfs start 586248 / size 131072 (512-byte sectors) = byte start
+  300,158,976 and exactly 67,108,864 bytes;
+- GPT primary and backup are both CRC-valid and identical; disk GUID
+  2ec1c65a-881a-3ca1-569e-9acbf828adbc; entry 17 type GUID
+  56ff8b14-4a2e-4f8d-9d49-ddb4990961b3, unique GUID
+  30751469-f4a9-da0c-83d0-8b926d8865be, LBA 73281..89664,
+  raw GPT name opporeserve5.
+
+The key correction: OPPO's raw GPT name is "opporeserve5", while the
+kernel exposes "oplusreserve5" (and similar for reserve1..4).  A gate
+that requires the GPT UTF-16 name to equal oplusreserve5 would
+false-fail.  Bind by PARTNAME/PARTN, parent/child dev_t, sysfs
+start/size, GPT unique GUID/geometry and boot_id, and accept the OPPO
+alias.
+
+The live 64 MiB image hash is 4876e4fd..., identical to the run1
+recovery postimage, so stock did not rewrite reserve5 between capture
+and this check.  No write was performed; STOP unchanged.  The U host
+model was updated to accept the alias (22/22 tests) and still fails
+closed on missing/bad GPT, PARTN/geometry mismatch and boot-id change.

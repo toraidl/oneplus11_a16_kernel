@@ -97,6 +97,14 @@ class IdentityTests(unittest.TestCase):
             self.assertEqual(got.boot_id, BOOT)
             self.assertTrue(got.parent_path.endswith("/sda"))
 
+    def test_oppo_gpt_name_alias_accepted(self):
+        with tempfile.TemporaryDirectory() as td:
+            sysroot, nodes = make_sysfs(Path(td))
+            got = identify(sysroot, BOOT, nodes,
+                           gpt_for(sysroot, name_utf16="opporeserve5"))
+            self.assertEqual(got.partname, "oplusreserve5")
+            self.assertEqual(got.size_512 * 512, SIZE)
+
     def test_zero_match_and_wrong_partname(self):
         for name in ((), ("reserve5",)):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as td:

@@ -193,7 +193,10 @@ def identify(sys_root: Path, boot_id: str, node_rdev: dict[str, tuple[int, int]]
     if not (gpt_evidence.primary_crc_ok and gpt_evidence.backup_crc_ok and
             gpt_evidence.entry_copies_match):
         raise StopError("primary/backup GPT CRC or copy-consistency check failed")
-    if gpt_evidence.name_utf16 != "oplusreserve5":
+    # OPPO stock GPT uses "opporeserve5" while the kernel exposes
+    # PARTNAME=oplusreserve5 (and by-name oplusreserve5).  Accept the
+    # platform alias but still bind by PARTN/geometry/GUID.
+    if gpt_evidence.name_utf16 not in ("oplusreserve5", "opporeserve5"):
         raise StopError("GPT UTF-16 partition name mismatch")
     if (gpt_evidence.parent_path != str(parent) or
             not gpt_evidence.disk_guid or not gpt_evidence.partition_type_guid or
