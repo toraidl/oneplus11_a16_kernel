@@ -7132,3 +7132,24 @@ in parsing, capabilities, mark_initialized or RCU.  Image 827dce35...
 kernel 0f5d33d7...; device hung and returned to stock via PS_HOLD
 (boot_id 15dc7613...).  STOP restored.  Next: per-inode bdev
 breadcrumbs or a gated skip of bdev labeling.
+
+
+## E4F_R23_MOVING_HANG_20261201
+
+r23 added per-inode bdev breadcrumbs on top of r22.  The bdev
+superblock now completes (fsuse behavior=5, root inode, one-item
+deferred list with iput rc=0, sb_end), and the commit continues through
+nsfs/securityfs/debugfs/sockfs/dax/dmabuf/iomem/tracefs/pipefs/
+anon_inodefs before stopping at
+
+  FX3SEL complete_init sb_begin type=aio id=aio
+
+with no sb_end.  debugfs took 66 ms and tracefs 346 ms, and the tracefs
+window overlaps an AVC audit record at 2.082 s.  So the r22 bdev hang
+is timing-sensitive and moved with the added printk/I/O; this is not a
+bdev-only bug but a race in deferred superblock labeling against a
+concurrent path (logger UFS writes, audit/AVC, workqueues).  The bdev
+deferred list had only the root inode, further weakening the sdf17
+inode-lock model.  Image 5b4eeff7...; device hung and returned to stock
+(boot_id e181b8fd...).  STOP restored.  Next: SWE-2.1 Max race analysis
+and a parallel single-variable audit=0 run.
