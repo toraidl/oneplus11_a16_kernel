@@ -7503,3 +7503,18 @@ The qseecomd stderr is not in kmsg and the live logcat was flooded by
 sscrpcd ADSP errors, so the first failing ioctl/TA requires the binary
 table plus the module. The runner was shortened to 20 s + 20 s retry.
 Sol 6.2 is handling the qseecomd first-transaction fix.
+
+
+## E4F_R47M_SG_20261202
+
+Sol located the qseecomd exit 255: its fatal RPMB init scans /dev/sg0..15
+for the UFS RPMB LUN and returns -2 when none exists, before opening
+/dev/qseecom.  The r47m kernel has CONFIG_CHR_DEV_SG disabled and its
+first-stage ramdisk had no sg.ko; the QSEE module itself is healthy.
+The r47m-sg candidate adds the vendor sg.ko as first-stage module 52
+(after ufs_qcom/qseecom) and leaves the kernel Image, qseecom.ko and
+qcom-scm.ko byte-identical.  Offline gate: 52 modules, 0 export
+collisions, 2813 CRC entries 0 mismatches, 0 unresolved/load-order/option
+errors; payload readback matches; r47m-sg.img 39f2523e.  Next run checks
+/dev/sg*, RPMB/SSD init, listener registration, daemon survival and
+Keymaster/keystore2 progress.

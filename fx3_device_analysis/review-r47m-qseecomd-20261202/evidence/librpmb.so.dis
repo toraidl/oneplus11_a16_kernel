@@ -1,0 +1,4119 @@
+
+/home/bruce/coloros_port/build/portrom/images/vendor/lib64/librpmb.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000005000 <.text>:
+    5000: 20 00 00 90  	adrp	x0, 0x9000 <.text+0x10>
+    5004: 00 00 00 91  	add	x0, x0, #0
+    5008: 0a 0e 00 14  	b	0x8830 <__cxa_finalize@plt>
+    500c: c0 03 5f d6  	ret
+    5010: ff ff ff 17  	b	0x500c <.text+0xc>
+
+0000000000005014 <rpmb_emmc_init>:
+    5014: ff 83 03 d1  	sub	sp, sp, #224
+    5018: fd 7b 0a a9  	stp	x29, x30, [sp, #160]
+    501c: f8 5f 0b a9  	stp	x24, x23, [sp, #176]
+    5020: f6 57 0c a9  	stp	x22, x21, [sp, #192]
+    5024: f4 4f 0d a9  	stp	x20, x19, [sp, #208]
+    5028: fd 83 02 91  	add	x29, sp, #160
+    502c: 57 d0 3b d5  	mrs	x23, TPIDR_EL0
+    5030: e8 16 40 f9  	ldr	x8, [x23, #40]
+    5034: f4 ff ff b0  	adrp	x20, 0x2000 <rpmb_emmc_init+0x14>
+    5038: 94 0a 15 91  	add	x20, x20, #1346
+    503c: f3 03 00 aa  	mov	x19, x0
+    5040: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    5044: e1 03 00 91  	mov	x1, sp
+    5048: e0 03 14 aa  	mov	x0, x20
+    504c: a8 83 1f f8  	stur	x8, [x29, #-8]
+    5050: e0 03 03 ad  	stp	q0, q0, [sp, #96]
+    5054: e0 03 02 ad  	stp	q0, q0, [sp, #64]
+    5058: e0 03 01 ad  	stp	q0, q0, [sp, #32]
+    505c: e0 03 00 ad  	stp	q0, q0, [sp]
+    5060: f8 0d 00 94  	bl	0x8840 <stat@plt>
+    5064: 20 02 00 34  	cbz	w0, 0x50a8 <rpmb_emmc_init+0x94>
+    5068: f4 ff ff d0  	adrp	x20, 0x3000 <rpmb_emmc_init+0x4c>
+    506c: 94 42 14 91  	add	x20, x20, #1296
+    5070: e1 03 00 91  	mov	x1, sp
+    5074: e0 03 14 aa  	mov	x0, x20
+    5078: f2 0d 00 94  	bl	0x8840 <stat@plt>
+    507c: 60 01 00 34  	cbz	w0, 0x50a8 <rpmb_emmc_init+0x94>
+    5080: f4 0d 00 94  	bl	0x8850 <__errno@plt>
+    5084: 03 00 40 b9  	ldr	w3, [x0]
+    5088: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_init+0x68>
+    508c: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_emmc_init+0x6c>
+    5090: f3 03 00 aa  	mov	x19, x0
+    5094: 21 d0 20 91  	add	x1, x1, #2100
+    5098: 42 d0 33 91  	add	x2, x2, #3316
+    509c: c0 00 80 52  	mov	w0, #6
+    50a0: f0 0d 00 94  	bl	0x8860 <__android_log_print@plt>
+    50a4: 27 00 00 14  	b	0x5140 <rpmb_emmc_init+0x12c>
+    50a8: e8 13 40 b9  	ldr	w8, [sp, #16]
+    50ac: 08 0d 14 12  	and	w8, w8, #0xf000
+    50b0: 1f 19 40 71  	cmp	w8, #6, lsl #12         // =24576
+    50b4: 81 00 00 54  	b.ne	0x50c4 <rpmb_emmc_init+0xb0>
+    50b8: 28 00 00 b0  	adrp	x8, 0xa000 <rpmb_emmc_init+0xb8>
+    50bc: 29 00 80 52  	mov	w9, #1
+    50c0: 09 01 25 39  	strb	w9, [x8, #2368]
+    50c4: e0 ff ff b0  	adrp	x0, 0x2000 <rpmb_emmc_init+0xa4>
+    50c8: 00 a0 2a 91  	add	x0, x0, #2728
+    50cc: e1 03 00 91  	mov	x1, sp
+    50d0: dc 0d 00 94  	bl	0x8840 <stat@plt>
+    50d4: 60 01 00 34  	cbz	w0, 0x5100 <rpmb_emmc_init+0xec>
+    50d8: de 0d 00 94  	bl	0x8850 <__errno@plt>
+    50dc: 04 00 40 b9  	ldr	w4, [x0]
+    50e0: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_init+0xc0>
+    50e4: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_emmc_init+0xc4>
+    50e8: e3 ff ff b0  	adrp	x3, 0x2000 <rpmb_emmc_init+0xc8>
+    50ec: f3 03 00 aa  	mov	x19, x0
+    50f0: 21 d0 20 91  	add	x1, x1, #2100
+    50f4: 42 14 18 91  	add	x2, x2, #1541
+    50f8: 63 a0 2a 91  	add	x3, x3, #2728
+    50fc: 0f 00 00 14  	b	0x5138 <rpmb_emmc_init+0x124>
+    5100: e0 ff ff b0  	adrp	x0, 0x2000 <rpmb_emmc_init+0xe0>
+    5104: 00 f0 3b 91  	add	x0, x0, #3836
+    5108: e1 03 00 91  	mov	x1, sp
+    510c: cd 0d 00 94  	bl	0x8840 <stat@plt>
+    5110: e0 02 00 34  	cbz	w0, 0x516c <rpmb_emmc_init+0x158>
+    5114: cf 0d 00 94  	bl	0x8850 <__errno@plt>
+    5118: 04 00 40 b9  	ldr	w4, [x0]
+    511c: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_init+0xfc>
+    5120: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_emmc_init+0x100>
+    5124: e3 ff ff b0  	adrp	x3, 0x2000 <rpmb_emmc_init+0x104>
+    5128: f3 03 00 aa  	mov	x19, x0
+    512c: 21 d0 20 91  	add	x1, x1, #2100
+    5130: 42 14 18 91  	add	x2, x2, #1541
+    5134: 63 f0 3b 91  	add	x3, x3, #3836
+    5138: c0 00 80 52  	mov	w0, #6
+    513c: c9 0d 00 94  	bl	0x8860 <__android_log_print@plt>
+    5140: 60 02 40 b9  	ldr	w0, [x19]
+    5144: e8 16 40 f9  	ldr	x8, [x23, #40]
+    5148: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    514c: 1f 01 09 eb  	cmp	x8, x9
+    5150: 41 1b 00 54  	b.ne	0x54b8 <rpmb_emmc_init+0x4a4>
+    5154: f4 4f 4d a9  	ldp	x20, x19, [sp, #208]
+    5158: f6 57 4c a9  	ldp	x22, x21, [sp, #192]
+    515c: f8 5f 4b a9  	ldp	x24, x23, [sp, #176]
+    5160: fd 7b 4a a9  	ldp	x29, x30, [sp, #160]
+    5164: ff 83 03 91  	add	sp, sp, #224
+    5168: c0 03 5f d6  	ret
+    516c: e0 ff ff b0  	adrp	x0, 0x2000 <rpmb_emmc_init+0x14c>
+    5170: 00 a0 2a 91  	add	x0, x0, #2728
+    5174: e1 03 1f 2a  	mov	w1, wzr
+    5178: bf 43 1e b8  	stur	wzr, [x29, #-28]
+    517c: bf ff 3e a9  	stp	xzr, xzr, [x29, #-24]
+    5180: bc 0d 00 94  	bl	0x8870 <__open_2@plt>
+    5184: f5 03 00 2a  	mov	w21, w0
+    5188: 60 03 f8 37  	tbnz	w0, #31, 0x51f4 <rpmb_emmc_init+0x1e0>
+    518c: a1 63 00 d1  	sub	x1, x29, #24
+    5190: 02 02 80 52  	mov	w2, #16
+    5194: e0 03 15 2a  	mov	w0, w21
+    5198: ba 0d 00 94  	bl	0x8880 <read@plt>
+    519c: f6 03 00 aa  	mov	x22, x0
+    51a0: 56 0a f8 37  	tbnz	w22, #31, 0x52e8 <rpmb_emmc_init+0x2d4>
+    51a4: e0 03 15 2a  	mov	w0, w21
+    51a8: ba 0d 00 94  	bl	0x8890 <close@plt>
+    51ac: e1 ff ff d0  	adrp	x1, 0x3000 <rpmb_emmc_init+0x190>
+    51b0: 21 48 04 91  	add	x1, x1, #274
+    51b4: a0 63 00 d1  	sub	x0, x29, #24
+    51b8: a2 73 00 d1  	sub	x2, x29, #28
+    51bc: b9 0d 00 94  	bl	0x88a0 <sscanf@plt>
+    51c0: b5 43 5e b8  	ldur	w21, [x29, #-28]
+    51c4: a8 06 00 51  	sub	w8, w21, #1
+    51c8: 1f fd 03 71  	cmp	w8, #255
+    51cc: e3 02 00 54  	b.lo	0x5228 <rpmb_emmc_init+0x214>
+    51d0: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_init+0x1b0>
+    51d4: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_emmc_init+0x1b4>
+    51d8: e4 ff ff b0  	adrp	x4, 0x2000 <rpmb_emmc_init+0x1b8>
+    51dc: 21 d0 20 91  	add	x1, x1, #2100
+    51e0: 42 98 25 91  	add	x2, x2, #2406
+    51e4: 84 a0 2a 91  	add	x4, x4, #2728
+    51e8: c0 00 80 52  	mov	w0, #6
+    51ec: e3 03 15 2a  	mov	w3, w21
+    51f0: a5 00 00 14  	b	0x5484 <rpmb_emmc_init+0x470>
+    51f4: 97 0d 00 94  	bl	0x8850 <__errno@plt>
+    51f8: 04 00 40 b9  	ldr	w4, [x0]
+    51fc: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_init+0x1dc>
+    5200: e2 ff ff d0  	adrp	x2, 0x3000 <rpmb_emmc_init+0x1e4>
+    5204: e3 ff ff b0  	adrp	x3, 0x2000 <rpmb_emmc_init+0x1e4>
+    5208: 21 d0 20 91  	add	x1, x1, #2100
+    520c: 42 78 0b 91  	add	x2, x2, #734
+    5210: 63 a0 2a 91  	add	x3, x3, #2728
+    5214: c0 00 80 52  	mov	w0, #6
+    5218: 92 0d 00 94  	bl	0x8860 <__android_log_print@plt>
+    521c: a8 06 00 51  	sub	w8, w21, #1
+    5220: 1f fd 03 71  	cmp	w8, #255
+    5224: 62 fd ff 54  	b.hs	0x51d0 <rpmb_emmc_init+0x1bc>
+    5228: 38 00 00 90  	adrp	x24, 0x9000 <rpmb_emmc_init+0x224>
+    522c: 18 27 41 f9  	ldr	x24, [x24, #584]
+    5230: e0 ff ff b0  	adrp	x0, 0x2000 <rpmb_emmc_init+0x210>
+    5234: a8 5e 18 53  	lsl	w8, w21, #8
+    5238: 00 f0 3b 91  	add	x0, x0, #3836
+    523c: e1 03 1f 2a  	mov	w1, wzr
+    5240: bf 7f 3e a9  	stp	xzr, xzr, [x29, #-32]
+    5244: 08 0f 00 b9  	str	w8, [x24, #12]
+    5248: bf 03 1f f8  	stur	xzr, [x29, #-16]
+    524c: 89 0d 00 94  	bl	0x8870 <__open_2@plt>
+    5250: f5 03 00 2a  	mov	w21, w0
+    5254: c0 06 f8 37  	tbnz	w0, #31, 0x532c <rpmb_emmc_init+0x318>
+    5258: a1 63 00 d1  	sub	x1, x29, #24
+    525c: 02 02 80 52  	mov	w2, #16
+    5260: e0 03 15 2a  	mov	w0, w21
+    5264: 87 0d 00 94  	bl	0x8880 <read@plt>
+    5268: f6 03 00 aa  	mov	x22, x0
+    526c: 76 07 f8 37  	tbnz	w22, #31, 0x5358 <rpmb_emmc_init+0x344>
+    5270: e0 03 15 2a  	mov	w0, w21
+    5274: 87 0d 00 94  	bl	0x8890 <close@plt>
+    5278: e1 ff ff d0  	adrp	x1, 0x3000 <rpmb_emmc_init+0x25c>
+    527c: 21 48 04 91  	add	x1, x1, #274
+    5280: a0 63 00 d1  	sub	x0, x29, #24
+    5284: a2 73 00 d1  	sub	x2, x29, #28
+    5288: 86 0d 00 94  	bl	0x88a0 <sscanf@plt>
+    528c: e0 ff ff b0  	adrp	x0, 0x2000 <rpmb_emmc_init+0x26c>
+    5290: 00 f4 23 91  	add	x0, x0, #2301
+    5294: e1 03 1f 2a  	mov	w1, wzr
+    5298: 76 0d 00 94  	bl	0x8870 <__open_2@plt>
+    529c: a0 07 f8 37  	tbnz	w0, #31, 0x5390 <rpmb_emmc_init+0x37c>
+    52a0: a1 63 00 d1  	sub	x1, x29, #24
+    52a4: 02 02 80 52  	mov	w2, #16
+    52a8: f6 03 00 2a  	mov	w22, w0
+    52ac: 75 0d 00 94  	bl	0x8880 <read@plt>
+    52b0: f5 03 00 aa  	mov	x21, x0
+    52b4: 75 08 f8 37  	tbnz	w21, #31, 0x53c0 <rpmb_emmc_init+0x3ac>
+    52b8: e0 03 16 2a  	mov	w0, w22
+    52bc: 75 0d 00 94  	bl	0x8890 <close@plt>
+    52c0: e1 ff ff d0  	adrp	x1, 0x3000 <rpmb_emmc_init+0x2a4>
+    52c4: 21 48 04 91  	add	x1, x1, #274
+    52c8: a0 63 00 d1  	sub	x0, x29, #24
+    52cc: a2 83 00 d1  	sub	x2, x29, #32
+    52d0: 74 0d 00 94  	bl	0x88a0 <sscanf@plt>
+    52d4: a8 03 5e b8  	ldur	w8, [x29, #-32]
+    52d8: 08 07 00 34  	cbz	w8, 0x53b8 <rpmb_emmc_init+0x3a4>
+    52dc: 08 04 80 52  	mov	w8, #32
+    52e0: a8 43 1e b8  	stur	w8, [x29, #-28]
+    52e4: 35 00 00 14  	b	0x53b8 <rpmb_emmc_init+0x3a4>
+    52e8: 5a 0d 00 94  	bl	0x8850 <__errno@plt>
+    52ec: 04 00 40 b9  	ldr	w4, [x0]
+    52f0: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_init+0x2d0>
+    52f4: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_emmc_init+0x2d4>
+    52f8: e3 ff ff b0  	adrp	x3, 0x2000 <rpmb_emmc_init+0x2d8>
+    52fc: 21 d0 20 91  	add	x1, x1, #2100
+    5300: 42 90 11 91  	add	x2, x2, #1124
+    5304: 63 a0 2a 91  	add	x3, x3, #2728
+    5308: c0 00 80 52  	mov	w0, #6
+    530c: 55 0d 00 94  	bl	0x8860 <__android_log_print@plt>
+    5310: e0 03 15 2a  	mov	w0, w21
+    5314: 5f 0d 00 94  	bl	0x8890 <close@plt>
+    5318: f5 03 16 2a  	mov	w21, w22
+    531c: a8 06 00 51  	sub	w8, w21, #1
+    5320: 1f fd 03 71  	cmp	w8, #255
+    5324: 62 f5 ff 54  	b.hs	0x51d0 <rpmb_emmc_init+0x1bc>
+    5328: c0 ff ff 17  	b	0x5228 <rpmb_emmc_init+0x214>
+    532c: 49 0d 00 94  	bl	0x8850 <__errno@plt>
+    5330: 04 00 40 b9  	ldr	w4, [x0]
+    5334: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_init+0x314>
+    5338: e2 ff ff d0  	adrp	x2, 0x3000 <rpmb_emmc_init+0x31c>
+    533c: e3 ff ff b0  	adrp	x3, 0x2000 <rpmb_emmc_init+0x31c>
+    5340: 21 d0 20 91  	add	x1, x1, #2100
+    5344: 42 78 0b 91  	add	x2, x2, #734
+    5348: 63 f0 3b 91  	add	x3, x3, #3836
+    534c: c0 00 80 52  	mov	w0, #6
+    5350: 44 0d 00 94  	bl	0x8860 <__android_log_print@plt>
+    5354: 27 00 00 14  	b	0x53f0 <rpmb_emmc_init+0x3dc>
+    5358: 3e 0d 00 94  	bl	0x8850 <__errno@plt>
+    535c: 04 00 40 b9  	ldr	w4, [x0]
+    5360: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_init+0x340>
+    5364: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_emmc_init+0x344>
+    5368: e3 ff ff b0  	adrp	x3, 0x2000 <rpmb_emmc_init+0x348>
+    536c: 21 d0 20 91  	add	x1, x1, #2100
+    5370: 42 90 11 91  	add	x2, x2, #1124
+    5374: 63 f0 3b 91  	add	x3, x3, #3836
+    5378: c0 00 80 52  	mov	w0, #6
+    537c: 39 0d 00 94  	bl	0x8860 <__android_log_print@plt>
+    5380: e0 03 15 2a  	mov	w0, w21
+    5384: 43 0d 00 94  	bl	0x8890 <close@plt>
+    5388: f5 03 16 2a  	mov	w21, w22
+    538c: 19 00 00 14  	b	0x53f0 <rpmb_emmc_init+0x3dc>
+    5390: 30 0d 00 94  	bl	0x8850 <__errno@plt>
+    5394: 04 00 40 b9  	ldr	w4, [x0]
+    5398: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_init+0x378>
+    539c: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_emmc_init+0x37c>
+    53a0: e3 ff ff b0  	adrp	x3, 0x2000 <rpmb_emmc_init+0x380>
+    53a4: 21 d0 20 91  	add	x1, x1, #2100
+    53a8: 42 98 18 91  	add	x2, x2, #1574
+    53ac: 63 f4 23 91  	add	x3, x3, #2301
+    53b0: c0 00 80 52  	mov	w0, #6
+    53b4: 2b 0d 00 94  	bl	0x8860 <__android_log_print@plt>
+    53b8: b5 43 5e b8  	ldur	w21, [x29, #-28]
+    53bc: 0d 00 00 14  	b	0x53f0 <rpmb_emmc_init+0x3dc>
+    53c0: 24 0d 00 94  	bl	0x8850 <__errno@plt>
+    53c4: 04 00 40 b9  	ldr	w4, [x0]
+    53c8: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_init+0x3a8>
+    53cc: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_emmc_init+0x3ac>
+    53d0: e3 ff ff b0  	adrp	x3, 0x2000 <rpmb_emmc_init+0x3b0>
+    53d4: 21 d0 20 91  	add	x1, x1, #2100
+    53d8: 42 90 11 91  	add	x2, x2, #1124
+    53dc: 63 f4 23 91  	add	x3, x3, #2301
+    53e0: c0 00 80 52  	mov	w0, #6
+    53e4: 1f 0d 00 94  	bl	0x8860 <__android_log_print@plt>
+    53e8: e0 03 16 2a  	mov	w0, w22
+    53ec: 29 0d 00 94  	bl	0x8890 <close@plt>
+    53f0: bf 02 00 71  	cmp	w21, #0
+    53f4: 8d 03 00 54  	b.le	0x5464 <rpmb_emmc_init+0x450>
+    53f8: 03 0f 40 b9  	ldr	w3, [x24, #12]
+    53fc: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_init+0x3dc>
+    5400: e2 ff ff d0  	adrp	x2, 0x3000 <rpmb_emmc_init+0x3e4>
+    5404: 21 d0 20 91  	add	x1, x1, #2100
+    5408: 42 a4 0a 91  	add	x2, x2, #681
+    540c: 80 00 80 52  	mov	w0, #4
+    5410: e4 03 15 2a  	mov	w4, w21
+    5414: 15 13 00 b9  	str	w21, [x24, #16]
+    5418: 12 0d 00 94  	bl	0x8860 <__android_log_print@plt>
+    541c: 41 00 80 52  	mov	w1, #2
+    5420: e0 03 14 aa  	mov	x0, x20
+    5424: 13 0d 00 94  	bl	0x8870 <__open_2@plt>
+    5428: 00 03 00 b9  	str	w0, [x24]
+    542c: 20 03 f8 37  	tbnz	w0, #31, 0x5490 <rpmb_emmc_init+0x47c>
+    5430: 09 0f 40 b9  	ldr	w9, [x24, #12]
+    5434: 68 00 80 52  	mov	w8, #3
+    5438: 08 17 00 b9  	str	w8, [x24, #20]
+    543c: 28 00 80 52  	mov	w8, #1
+    5440: 08 0b 00 b9  	str	w8, [x24, #8]
+    5444: 69 02 00 b9  	str	w9, [x19]
+    5448: 08 13 40 b9  	ldr	w8, [x24, #16]
+    544c: 68 06 00 b9  	str	w8, [x19, #4]
+    5450: 08 17 40 b9  	ldr	w8, [x24, #20]
+    5454: 68 0a 00 b9  	str	w8, [x19, #8]
+    5458: 16 0d 00 94  	bl	0x88b0 <rpmb_init_wakelock@plt>
+    545c: e0 03 1f 2a  	mov	w0, wzr
+    5460: 39 ff ff 17  	b	0x5144 <rpmb_emmc_init+0x130>
+    5464: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_init+0x444>
+    5468: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_emmc_init+0x448>
+    546c: e4 ff ff b0  	adrp	x4, 0x2000 <rpmb_emmc_init+0x44c>
+    5470: 21 d0 20 91  	add	x1, x1, #2100
+    5474: 42 80 1c 91  	add	x2, x2, #1824
+    5478: 84 f0 3b 91  	add	x4, x4, #3836
+    547c: c0 00 80 52  	mov	w0, #6
+    5480: e3 03 15 2a  	mov	w3, w21
+    5484: f7 0c 00 94  	bl	0x8860 <__android_log_print@plt>
+    5488: 00 00 80 12  	mov	w0, #-1
+    548c: 2e ff ff 17  	b	0x5144 <rpmb_emmc_init+0x130>
+    5490: f0 0c 00 94  	bl	0x8850 <__errno@plt>
+    5494: 04 00 40 b9  	ldr	w4, [x0]
+    5498: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_init+0x478>
+    549c: e2 ff ff d0  	adrp	x2, 0x3000 <rpmb_emmc_init+0x480>
+    54a0: f3 03 00 aa  	mov	x19, x0
+    54a4: 21 d0 20 91  	add	x1, x1, #2100
+    54a8: 42 44 01 91  	add	x2, x2, #81
+    54ac: c0 00 80 52  	mov	w0, #6
+    54b0: e3 03 14 aa  	mov	x3, x20
+    54b4: 22 ff ff 17  	b	0x513c <rpmb_emmc_init+0x128>
+    54b8: 02 0d 00 94  	bl	0x88c0 <__stack_chk_fail@plt>
+
+00000000000054bc <rpmb_emmc_read>:
+    54bc: ff c3 02 d1  	sub	sp, sp, #176
+    54c0: fd 7b 06 a9  	stp	x29, x30, [sp, #96]
+    54c4: f9 3b 00 f9  	str	x25, [sp, #112]
+    54c8: f8 5f 08 a9  	stp	x24, x23, [sp, #128]
+    54cc: f6 57 09 a9  	stp	x22, x21, [sp, #144]
+    54d0: f4 4f 0a a9  	stp	x20, x19, [sp, #160]
+    54d4: fd 83 01 91  	add	x29, sp, #96
+    54d8: 59 d0 3b d5  	mrs	x25, TPIDR_EL0
+    54dc: 28 17 40 f9  	ldr	x8, [x25, #40]
+    54e0: f3 03 03 aa  	mov	x19, x3
+    54e4: f6 03 02 aa  	mov	x22, x2
+    54e8: f4 03 01 2a  	mov	w20, w1
+    54ec: f7 03 00 aa  	mov	x23, x0
+    54f0: a8 83 1f f8  	stur	x8, [x29, #-8]
+    54f4: f7 0c 00 94  	bl	0x88d0 <rpmb_wakelock@plt>
+    54f8: 28 00 00 b0  	adrp	x8, 0xa000 <rpmb_emmc_read+0x50>
+    54fc: 08 01 65 39  	ldrb	w8, [x8, #2368]
+    5500: f5 03 1f 2a  	mov	w21, wzr
+    5504: bf ff 3e a9  	stp	xzr, xzr, [x29, #-24]
+    5508: ff 7f 02 a9  	stp	xzr, xzr, [sp, #32]
+    550c: ff 33 00 b9  	str	wzr, [sp, #48]
+    5510: bf ff 3d a9  	stp	xzr, xzr, [x29, #-40]
+    5514: ff ff 00 a9  	stp	xzr, xzr, [sp, #8]
+    5518: ff 1b 00 b9  	str	wzr, [sp, #24]
+    551c: e8 06 00 37  	tbnz	w8, #0, 0x55f8 <rpmb_emmc_read+0x13c>
+    5520: 00 13 80 52  	mov	w0, #152
+    5524: ef 0c 00 94  	bl	0x88e0 <malloc@plt>
+    5528: c0 08 00 b4  	cbz	x0, 0x5640 <rpmb_emmc_read+0x184>
+    552c: a0 83 de 3c  	ldur	q0, [x29, #-24]
+    5530: e8 ff ff b0  	adrp	x8, 0x2000 <rpmb_emmc_read+0x68>
+    5534: e1 0b c0 3d  	ldr	q1, [sp, #32]
+    5538: 02 89 c0 3d  	ldr	q2, [x8, #544]
+    553c: e8 33 40 b9  	ldr	w8, [sp, #48]
+    5540: 00 80 81 3c  	stur	q0, [x0, #24]
+    5544: e0 83 c0 3c  	ldur	q0, [sp, #8]
+    5548: 2a 00 80 52  	mov	w10, #1
+    554c: 17 24 00 f9  	str	x23, [x0, #72]
+    5550: 16 48 00 f9  	str	x22, [x0, #144]
+    5554: 01 40 83 3c  	stur	q1, [x0, #52]
+    5558: 00 c0 87 3c  	stur	q0, [x0, #124]
+    555c: 14 78 00 b9  	str	w20, [x0, #120]
+    5560: 0a 30 00 b9  	str	w10, [x0, #48]
+    5564: 02 80 80 3c  	stur	q2, [x0, #8]
+    5568: 08 44 00 b9  	str	w8, [x0, #68]
+    556c: 28 00 00 90  	adrp	x8, 0x9000 <rpmb_emmc_read+0xc0>
+    5570: a0 83 dd 3c  	ldur	q0, [x29, #-40]
+    5574: ea 1b 40 b9  	ldr	w10, [sp, #24]
+    5578: 08 25 41 f9  	ldr	x8, [x8, #584]
+    557c: e9 ff ff b0  	adrp	x9, 0x2000 <rpmb_emmc_read+0xb4>
+    5580: 21 39 41 fd  	ldr	d1, [x9, #624]
+    5584: e9 ff ff b0  	adrp	x9, 0x2000 <rpmb_emmc_read+0xbc>
+    5588: f8 03 00 aa  	mov	x24, x0
+    558c: 22 91 c0 3d  	ldr	q2, [x9, #576]
+    5590: 00 01 40 b9  	ldr	w0, [x8]
+    5594: 21 60 96 52  	mov	w1, #45825
+    5598: 49 00 80 52  	mov	w9, #2
+    559c: 01 01 b8 72  	movk	w1, #49160, lsl #16
+    55a0: e2 03 18 aa  	mov	x2, x24
+    55a4: 0a 8f 00 b9  	str	w10, [x24, #140]
+    55a8: 01 17 00 fd  	str	d1, [x24, #40]
+    55ac: 02 83 02 ad  	stp	q2, q0, [x24, #80]
+    55b0: 01 3b 00 fd  	str	d1, [x24, #112]
+    55b4: 09 03 00 f9  	str	x9, [x24]
+    55b8: ce 0c 00 94  	bl	0x88f0 <ioctl@plt>
+    55bc: f5 03 00 2a  	mov	w21, w0
+    55c0: e0 03 18 aa  	mov	x0, x24
+    55c4: cf 0c 00 94  	bl	0x8900 <free@plt>
+    55c8: 95 01 00 34  	cbz	w21, 0x55f8 <rpmb_emmc_read+0x13c>
+    55cc: a1 0c 00 94  	bl	0x8850 <__errno@plt>
+    55d0: 05 00 40 b9  	ldr	w5, [x0]
+    55d4: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_read+0x10c>
+    55d8: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_emmc_read+0x110>
+    55dc: e3 ff ff b0  	adrp	x3, 0x2000 <rpmb_emmc_read+0x114>
+    55e0: 21 d0 20 91  	add	x1, x1, #2100
+    55e4: 42 54 2b 91  	add	x2, x2, #2773
+    55e8: 63 34 23 91  	add	x3, x3, #2253
+    55ec: c0 00 80 52  	mov	w0, #6
+    55f0: e4 03 15 2a  	mov	w4, w21
+    55f4: 9b 0c 00 94  	bl	0x8860 <__android_log_print@plt>
+    55f8: e8 03 14 2a  	mov	w8, w20
+    55fc: 08 d9 77 d3  	lsl	x8, x8, #9
+    5600: ff 83 48 eb  	cmp	xzr, x8, lsr #32
+    5604: 41 02 00 54  	b.ne	0x564c <rpmb_emmc_read+0x190>
+    5608: 68 02 00 b9  	str	w8, [x19]
+    560c: c1 0c 00 94  	bl	0x8910 <rpmb_wakeunlock@plt>
+    5610: 28 17 40 f9  	ldr	x8, [x25, #40]
+    5614: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    5618: 1f 01 09 eb  	cmp	x8, x9
+    561c: 61 01 00 54  	b.ne	0x5648 <rpmb_emmc_read+0x18c>
+    5620: e0 03 15 2a  	mov	w0, w21
+    5624: f4 4f 4a a9  	ldp	x20, x19, [sp, #160]
+    5628: f6 57 49 a9  	ldp	x22, x21, [sp, #144]
+    562c: f8 5f 48 a9  	ldp	x24, x23, [sp, #128]
+    5630: f9 3b 40 f9  	ldr	x25, [sp, #112]
+    5634: fd 7b 46 a9  	ldp	x29, x30, [sp, #96]
+    5638: ff c3 02 91  	add	sp, sp, #176
+    563c: c0 03 5f d6  	ret
+    5640: 75 01 80 12  	mov	w21, #-12
+    5644: f2 ff ff 17  	b	0x560c <rpmb_emmc_read+0x150>
+    5648: 9e 0c 00 94  	bl	0x88c0 <__stack_chk_fail@plt>
+    564c: b5 0c 00 94  	bl	0x8920 <__ubsan_handle_mul_overflow_minimal_abort@plt>
+
+0000000000005650 <rpmb_emmc_write>:
+    5650: ff 03 05 d1  	sub	sp, sp, #320
+    5654: e8 6b 00 fd  	str	d8, [sp, #208]
+    5658: fd 7b 0e a9  	stp	x29, x30, [sp, #224]
+    565c: fc 6f 0f a9  	stp	x28, x27, [sp, #240]
+    5660: fa 67 10 a9  	stp	x26, x25, [sp, #256]
+    5664: f8 5f 11 a9  	stp	x24, x23, [sp, #272]
+    5668: f6 57 12 a9  	stp	x22, x21, [sp, #288]
+    566c: f4 4f 13 a9  	stp	x20, x19, [sp, #304]
+    5670: fd 43 03 91  	add	x29, sp, #208
+    5674: 53 d0 3b d5  	mrs	x19, TPIDR_EL0
+    5678: 68 16 40 f9  	ldr	x8, [x19, #40]
+    567c: f6 03 04 2a  	mov	w22, w4
+    5680: f9 03 03 aa  	mov	x25, x3
+    5684: f4 03 02 aa  	mov	x20, x2
+    5688: f8 03 01 2a  	mov	w24, w1
+    568c: f5 03 00 aa  	mov	x21, x0
+    5690: a8 03 1f f8  	stur	x8, [x29, #-16]
+    5694: 8f 0c 00 94  	bl	0x88d0 <rpmb_wakelock@plt>
+    5698: 28 00 00 90  	adrp	x8, 0x9000 <rpmb_emmc_write+0x58>
+    569c: 08 25 41 f9  	ldr	x8, [x8, #584]
+    56a0: 17 0b d6 1a  	udiv	w23, w24, w22
+    56a4: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_write+0x48>
+    56a8: e2 ff ff d0  	adrp	x2, 0x3000 <rpmb_emmc_write+0x50>
+    56ac: 07 11 40 b9  	ldr	w7, [x8, #16]
+    56b0: e3 ff ff d0  	adrp	x3, 0x3000 <rpmb_emmc_write+0x58>
+    56b4: 21 d0 20 91  	add	x1, x1, #2100
+    56b8: 42 f0 0c 91  	add	x2, x2, #828
+    56bc: 63 9c 14 91  	add	x3, x3, #1319
+    56c0: 80 00 80 52  	mov	w0, #4
+    56c4: e4 03 18 2a  	mov	w4, w24
+    56c8: e5 03 17 2a  	mov	w5, w23
+    56cc: e6 03 16 2a  	mov	w6, w22
+    56d0: 64 0c 00 94  	bl	0x8860 <__android_log_print@plt>
+    56d4: ff 06 00 71  	cmp	w23, #1
+    56d8: bf 7f 3e a9  	stp	xzr, xzr, [x29, #-32]
+    56dc: bf ff 3a a9  	stp	xzr, xzr, [x29, #-88]
+    56e0: bf 83 1b b8  	stur	wzr, [x29, #-72]
+    56e4: bf 7f 3d a9  	stp	xzr, xzr, [x29, #-48]
+    56e8: ff 7f 06 a9  	stp	xzr, xzr, [sp, #96]
+    56ec: ff 73 00 b9  	str	wzr, [sp, #112]
+    56f0: bf 7f 3c a9  	stp	xzr, xzr, [x29, #-64]
+    56f4: ff ff 04 a9  	stp	xzr, xzr, [sp, #72]
+    56f8: ff 5b 00 b9  	str	wzr, [sp, #88]
+    56fc: 8b 0a 00 54  	b.lt	0x584c <rpmb_emmc_write+0x1fc>
+    5700: e8 03 16 2a  	mov	w8, w22
+    5704: 08 d9 77 d3  	lsl	x8, x8, #9
+    5708: ff 83 48 eb  	cmp	xzr, x8, lsr #32
+    570c: f9 4f 00 a9  	stp	x25, x19, [sp]
+    5710: 21 0a 00 54  	b.ne	0x5854 <rpmb_emmc_write+0x204>
+    5714: 13 59 77 92  	and	x19, x8, #0xfffffe00
+    5718: e8 ff ff b0  	adrp	x8, 0x2000 <rpmb_emmc_write+0xbc>
+    571c: 00 81 c0 3d  	ldr	q0, [x8, #512]
+    5720: ea ff ff b0  	adrp	x10, 0x2000 <rpmb_emmc_write+0xc4>
+    5724: e9 ff ff b0  	adrp	x9, 0x2000 <rpmb_emmc_write+0xc8>
+    5728: eb ff ff b0  	adrp	x11, 0x2000 <rpmb_emmc_write+0xcc>
+    572c: e0 0f 80 3d  	str	q0, [sp, #48]
+    5730: 40 89 c0 3d  	ldr	q0, [x10, #544]
+    5734: 28 39 41 fd  	ldr	d8, [x9, #624]
+    5738: fc 03 1f 2a  	mov	w28, wzr
+    573c: 3a 00 00 b0  	adrp	x26, 0xa000 <rpmb_emmc_write+0x100>
+    5740: e0 0b 80 3d  	str	q0, [sp, #32]
+    5744: 60 91 c0 3d  	ldr	q0, [x11, #576]
+    5748: 3b 00 80 52  	mov	w27, #1
+    574c: e0 07 80 3d  	str	q0, [sp, #16]
+    5750: 48 03 65 39  	ldrb	w8, [x26, #2368]
+    5754: 88 06 00 37  	tbnz	w8, #0, 0x5824 <rpmb_emmc_write+0x1d4>
+    5758: 00 1c 80 52  	mov	w0, #224
+    575c: 61 0c 00 94  	bl	0x88e0 <malloc@plt>
+    5760: 60 14 00 b4  	cbz	x0, 0x59ec <rpmb_emmc_write+0x39c>
+    5764: a0 03 de 3c  	ldur	q0, [x29, #-32]
+    5768: e1 0f c0 3d  	ldr	q1, [sp, #48]
+    576c: a8 83 5b b8  	ldur	w8, [x29, #-72]
+    5770: 29 00 00 b0  	adrp	x9, 0xa000 <rpmb_emmc_write+0x134>
+    5774: 00 80 81 3c  	stur	q0, [x0, #24]
+    5778: a0 83 da 3c  	ldur	q0, [x29, #-88]
+    577c: 01 80 80 3c  	stur	q1, [x0, #8]
+    5780: e1 0b c0 3d  	ldr	q1, [sp, #32]
+    5784: 08 44 00 b9  	str	w8, [x0, #68]
+    5788: 00 40 83 3c  	stur	q0, [x0, #52]
+    578c: a0 03 dd 3c  	ldur	q0, [x29, #-48]
+    5790: e8 73 40 b9  	ldr	w8, [sp, #112]
+    5794: 29 e1 11 91  	add	x9, x9, #1144
+    5798: 08 14 00 fd  	str	d8, [x0, #40]
+    579c: 01 80 02 ad  	stp	q1, q0, [x0, #80]
+    57a0: e0 1b c0 3d  	ldr	q0, [sp, #96]
+    57a4: e1 07 c0 3d  	ldr	q1, [sp, #16]
+    57a8: 08 8c 00 b9  	str	w8, [x0, #140]
+    57ac: e8 5b 40 b9  	ldr	w8, [sp, #88]
+    57b0: 00 c0 87 3c  	stur	q0, [x0, #124]
+    57b4: a0 03 dc 3c  	ldur	q0, [x29, #-64]
+    57b8: 16 30 00 b9  	str	w22, [x0, #48]
+    57bc: 15 24 00 f9  	str	x21, [x0, #72]
+    57c0: 08 38 00 fd  	str	d8, [x0, #112]
+    57c4: 1b 78 00 b9  	str	w27, [x0, #120]
+    57c8: 09 48 00 f9  	str	x9, [x0, #144]
+    57cc: 01 80 89 3c  	stur	q1, [x0, #152]
+    57d0: 08 5c 00 fd  	str	d8, [x0, #184]
+    57d4: 1b c0 00 b9  	str	w27, [x0, #192]
+    57d8: 00 80 8a 3c  	stur	q0, [x0, #168]
+    57dc: 08 d4 00 b9  	str	w8, [x0, #212]
+    57e0: 28 00 00 90  	adrp	x8, 0x9000 <rpmb_emmc_write+0x1a0>
+    57e4: e0 83 c4 3c  	ldur	q0, [sp, #72]
+    57e8: 08 25 41 f9  	ldr	x8, [x8, #584]
+    57ec: f9 03 00 aa  	mov	x25, x0
+    57f0: 21 60 96 52  	mov	w1, #45825
+    57f4: 01 01 b8 72  	movk	w1, #49160, lsl #16
+    57f8: 00 01 40 b9  	ldr	w0, [x8]
+    57fc: 68 00 80 52  	mov	w8, #3
+    5800: e2 03 19 aa  	mov	x2, x25
+    5804: 34 6f 00 f9  	str	x20, [x25, #216]
+    5808: 20 43 8c 3c  	stur	q0, [x25, #196]
+    580c: 28 03 00 f9  	str	x8, [x25]
+    5810: 38 0c 00 94  	bl	0x88f0 <ioctl@plt>
+    5814: f8 03 00 2a  	mov	w24, w0
+    5818: e0 03 19 aa  	mov	x0, x25
+    581c: 39 0c 00 94  	bl	0x8900 <free@plt>
+    5820: d8 0a 00 35  	cbnz	w24, 0x5978 <rpmb_emmc_write+0x328>
+    5824: 88 f2 47 39  	ldrb	w8, [x20, #508]
+    5828: 1f 01 02 71  	cmp	w8, #128
+    582c: 00 02 00 54  	b.eq	0x586c <rpmb_emmc_write+0x21c>
+    5830: 88 f6 47 39  	ldrb	w8, [x20, #509]
+    5834: 68 0e 00 35  	cbnz	w8, 0x5a00 <rpmb_emmc_write+0x3b0>
+    5838: 9c 07 00 11  	add	w28, w28, #1
+    583c: 9f 03 17 6b  	cmp	w28, w23
+    5840: b5 02 13 8b  	add	x21, x21, x19
+    5844: 6b f8 ff 54  	b.lt	0x5750 <rpmb_emmc_write+0x100>
+    5848: 11 00 00 14  	b	0x588c <rpmb_emmc_write+0x23c>
+    584c: f8 03 1f 2a  	mov	w24, wzr
+    5850: 56 00 00 14  	b	0x59a8 <rpmb_emmc_write+0x358>
+    5854: 28 00 00 b0  	adrp	x8, 0xa000 <rpmb_emmc_write+0x218>
+    5858: 08 01 65 39  	ldrb	w8, [x8, #2368]
+    585c: c8 01 00 36  	tbz	w8, #0, 0x5894 <rpmb_emmc_write+0x244>
+    5860: 88 f2 47 39  	ldrb	w8, [x20, #508]
+    5864: 1f 01 02 71  	cmp	w8, #128
+    5868: 81 0c 00 54  	b.ne	0x59f8 <rpmb_emmc_write+0x3a8>
+    586c: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_write+0x210>
+    5870: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_emmc_write+0x214>
+    5874: e3 ff ff d0  	adrp	x3, 0x3000 <rpmb_emmc_write+0x21c>
+    5878: 21 d0 20 91  	add	x1, x1, #2100
+    587c: 42 80 34 91  	add	x2, x2, #3360
+    5880: 63 9c 14 91  	add	x3, x3, #1319
+    5884: c0 00 80 52  	mov	w0, #6
+    5888: f6 0b 00 94  	bl	0x8860 <__android_log_print@plt>
+    588c: f8 03 1f 2a  	mov	w24, wzr
+    5890: 45 00 00 14  	b	0x59a4 <rpmb_emmc_write+0x354>
+    5894: 00 1c 80 52  	mov	w0, #224
+    5898: 12 0c 00 94  	bl	0x88e0 <malloc@plt>
+    589c: 80 0a 00 b4  	cbz	x0, 0x59ec <rpmb_emmc_write+0x39c>
+    58a0: a0 03 de 3c  	ldur	q0, [x29, #-32]
+    58a4: e2 1b c0 3d  	ldr	q2, [sp, #96]
+    58a8: e8 ff ff b0  	adrp	x8, 0x2000 <rpmb_emmc_write+0x24c>
+    58ac: a1 83 da 3c  	ldur	q1, [x29, #-88]
+    58b0: 00 80 81 3c  	stur	q0, [x0, #24]
+    58b4: a0 03 dc 3c  	ldur	q0, [x29, #-64]
+    58b8: 02 c0 87 3c  	stur	q2, [x0, #124]
+    58bc: 02 81 c0 3d  	ldr	q2, [x8, #512]
+    58c0: 01 40 83 3c  	stur	q1, [x0, #52]
+    58c4: e1 83 c4 3c  	ldur	q1, [sp, #72]
+    58c8: e8 ff ff b0  	adrp	x8, 0x2000 <rpmb_emmc_write+0x26c>
+    58cc: aa 83 5b b8  	ldur	w10, [x29, #-72]
+    58d0: 00 80 8a 3c  	stur	q0, [x0, #168]
+    58d4: a0 03 dd 3c  	ldur	q0, [x29, #-48]
+    58d8: 02 80 80 3c  	stur	q2, [x0, #8]
+    58dc: 02 89 c0 3d  	ldr	q2, [x8, #544]
+    58e0: e9 ff ff b0  	adrp	x9, 0x2000 <rpmb_emmc_write+0x284>
+    58e4: 28 00 00 b0  	adrp	x8, 0xa000 <rpmb_emmc_write+0x2a8>
+    58e8: 01 40 8c 3c  	stur	q1, [x0, #196]
+    58ec: 21 39 41 fd  	ldr	d1, [x9, #624]
+    58f0: 29 00 80 52  	mov	w9, #1
+    58f4: 08 e1 11 91  	add	x8, x8, #1144
+    58f8: 16 30 00 b9  	str	w22, [x0, #48]
+    58fc: 15 24 00 f9  	str	x21, [x0, #72]
+    5900: 08 48 00 f9  	str	x8, [x0, #144]
+    5904: e8 ff ff b0  	adrp	x8, 0x2000 <rpmb_emmc_write+0x2a8>
+    5908: 02 80 02 ad  	stp	q2, q0, [x0, #80]
+    590c: 09 78 00 b9  	str	w9, [x0, #120]
+    5910: 09 c0 00 b9  	str	w9, [x0, #192]
+    5914: 14 6c 00 f9  	str	x20, [x0, #216]
+    5918: 0a 44 00 b9  	str	w10, [x0, #68]
+    591c: 2b 00 00 90  	adrp	x11, 0x9000 <rpmb_emmc_write+0x2dc>
+    5920: 00 91 c0 3d  	ldr	q0, [x8, #576]
+    5924: e8 73 40 b9  	ldr	w8, [sp, #112]
+    5928: e9 5b 40 b9  	ldr	w9, [sp, #88]
+    592c: 6b 25 41 f9  	ldr	x11, [x11, #584]
+    5930: f7 03 00 aa  	mov	x23, x0
+    5934: 21 60 96 52  	mov	w1, #45825
+    5938: 6a 00 80 52  	mov	w10, #3
+    593c: 60 01 40 b9  	ldr	w0, [x11]
+    5940: 01 01 b8 72  	movk	w1, #49160, lsl #16
+    5944: e2 03 17 aa  	mov	x2, x23
+    5948: e8 8e 00 b9  	str	w8, [x23, #140]
+    594c: e9 d6 00 b9  	str	w9, [x23, #212]
+    5950: e1 16 00 fd  	str	d1, [x23, #40]
+    5954: e1 3a 00 fd  	str	d1, [x23, #112]
+    5958: e0 82 89 3c  	stur	q0, [x23, #152]
+    595c: e1 5e 00 fd  	str	d1, [x23, #184]
+    5960: ea 02 00 f9  	str	x10, [x23]
+    5964: e3 0b 00 94  	bl	0x88f0 <ioctl@plt>
+    5968: f8 03 00 2a  	mov	w24, w0
+    596c: e0 03 17 aa  	mov	x0, x23
+    5970: e4 0b 00 94  	bl	0x8900 <free@plt>
+    5974: 78 f7 ff 34  	cbz	w24, 0x5860 <rpmb_emmc_write+0x210>
+    5978: b6 0b 00 94  	bl	0x8850 <__errno@plt>
+    597c: 05 00 40 b9  	ldr	w5, [x0]
+    5980: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_write+0x324>
+    5984: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_emmc_write+0x328>
+    5988: e3 ff ff d0  	adrp	x3, 0x3000 <rpmb_emmc_write+0x330>
+    598c: 21 d0 20 91  	add	x1, x1, #2100
+    5990: 42 54 2b 91  	add	x2, x2, #2773
+    5994: 63 9c 14 91  	add	x3, x3, #1319
+    5998: c0 00 80 52  	mov	w0, #6
+    599c: e4 03 18 2a  	mov	w4, w24
+    59a0: b0 0b 00 94  	bl	0x8860 <__android_log_print@plt>
+    59a4: f9 4f 40 a9  	ldp	x25, x19, [sp]
+    59a8: 08 40 80 52  	mov	w8, #512
+    59ac: 28 03 00 b9  	str	w8, [x25]
+    59b0: d8 0b 00 94  	bl	0x8910 <rpmb_wakeunlock@plt>
+    59b4: 68 16 40 f9  	ldr	x8, [x19, #40]
+    59b8: a9 03 5f f8  	ldur	x9, [x29, #-16]
+    59bc: 1f 01 09 eb  	cmp	x8, x9
+    59c0: 41 05 00 54  	b.ne	0x5a68 <rpmb_emmc_write+0x418>
+    59c4: e0 03 18 2a  	mov	w0, w24
+    59c8: f4 4f 53 a9  	ldp	x20, x19, [sp, #304]
+    59cc: f6 57 52 a9  	ldp	x22, x21, [sp, #288]
+    59d0: f8 5f 51 a9  	ldp	x24, x23, [sp, #272]
+    59d4: fa 67 50 a9  	ldp	x26, x25, [sp, #256]
+    59d8: fc 6f 4f a9  	ldp	x28, x27, [sp, #240]
+    59dc: fd 7b 4e a9  	ldp	x29, x30, [sp, #224]
+    59e0: e8 6b 40 fd  	ldr	d8, [sp, #208]
+    59e4: ff 03 05 91  	add	sp, sp, #320
+    59e8: c0 03 5f d6  	ret
+    59ec: f3 07 40 f9  	ldr	x19, [sp, #8]
+    59f0: 78 01 80 12  	mov	w24, #-12
+    59f4: ef ff ff 17  	b	0x59b0 <rpmb_emmc_write+0x360>
+    59f8: 88 f6 47 39  	ldrb	w8, [x20, #509]
+    59fc: 88 03 00 34  	cbz	w8, 0x5a6c <rpmb_emmc_write+0x41c>
+    5a00: f9 4f 40 a9  	ldp	x25, x19, [sp]
+    5a04: 1f 1d 00 71  	cmp	w8, #7
+    5a08: c8 01 00 54  	b.hi	0x5a40 <rpmb_emmc_write+0x3f0>
+    5a0c: 29 00 00 90  	adrp	x9, 0x9000 <rpmb_emmc_write+0x3cc>
+    5a10: 29 21 00 91  	add	x9, x9, #8
+    5a14: 24 59 68 f8  	ldr	x4, [x9, w8, uxtw #3]
+    5a18: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_write+0x3bc>
+    5a1c: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_emmc_write+0x3c0>
+    5a20: e3 ff ff d0  	adrp	x3, 0x3000 <rpmb_emmc_write+0x3c8>
+    5a24: 21 d0 20 91  	add	x1, x1, #2100
+    5a28: 42 70 23 91  	add	x2, x2, #2268
+    5a2c: 63 9c 14 91  	add	x3, x3, #1319
+    5a30: c0 00 80 52  	mov	w0, #6
+    5a34: 8b 0b 00 94  	bl	0x8860 <__android_log_print@plt>
+    5a38: f8 03 1f 2a  	mov	w24, wzr
+    5a3c: db ff ff 17  	b	0x59a8 <rpmb_emmc_write+0x358>
+    5a40: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_emmc_write+0x3e4>
+    5a44: e2 ff ff d0  	adrp	x2, 0x3000 <rpmb_emmc_write+0x3ec>
+    5a48: e3 ff ff d0  	adrp	x3, 0x3000 <rpmb_emmc_write+0x3f0>
+    5a4c: 21 d0 20 91  	add	x1, x1, #2100
+    5a50: 42 b0 15 91  	add	x2, x2, #1388
+    5a54: 63 9c 14 91  	add	x3, x3, #1319
+    5a58: c0 00 80 52  	mov	w0, #6
+    5a5c: 81 0b 00 94  	bl	0x8860 <__android_log_print@plt>
+    5a60: f8 03 1f 2a  	mov	w24, wzr
+    5a64: d1 ff ff 17  	b	0x59a8 <rpmb_emmc_write+0x358>
+    5a68: 96 0b 00 94  	bl	0x88c0 <__stack_chk_fail@plt>
+    5a6c: ad 0b 00 94  	bl	0x8920 <__ubsan_handle_mul_overflow_minimal_abort@plt>
+
+0000000000005a70 <rpmb_init_service>:
+    5a70: ff 03 01 d1  	sub	sp, sp, #64
+    5a74: fd 7b 02 a9  	stp	x29, x30, [sp, #32]
+    5a78: f4 4f 03 a9  	stp	x20, x19, [sp, #48]
+    5a7c: fd 83 00 91  	add	x29, sp, #32
+    5a80: 54 d0 3b d5  	mrs	x20, TPIDR_EL0
+    5a84: 88 16 40 f9  	ldr	x8, [x20, #40]
+    5a88: e0 23 00 91  	add	x0, sp, #8
+    5a8c: a8 83 1f f8  	stur	x8, [x29, #-8]
+    5a90: ff ff 00 a9  	stp	xzr, xzr, [sp, #8]
+    5a94: a7 0b 00 94  	bl	0x8930 <rpmb_init@plt>
+    5a98: e1 ff ff d0  	adrp	x1, 0x3000 <rpmb_init_service+0x20>
+    5a9c: f3 03 00 2a  	mov	w19, w0
+    5aa0: 21 b4 0f 91  	add	x1, x1, #1005
+    5aa4: c0 00 00 34  	cbz	w0, 0x5abc <rpmb_init_service+0x4c>
+    5aa8: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_init_service+0x2c>
+    5aac: 42 e0 09 91  	add	x2, x2, #632
+    5ab0: c0 00 80 52  	mov	w0, #6
+    5ab4: e3 03 13 2a  	mov	w3, w19
+    5ab8: 05 00 00 14  	b	0x5acc <rpmb_init_service+0x5c>
+    5abc: e2 ff ff d0  	adrp	x2, 0x3000 <rpmb_init_service+0x44>
+    5ac0: 42 dc 14 91  	add	x2, x2, #1335
+    5ac4: c0 00 80 52  	mov	w0, #6
+    5ac8: e3 03 1f 2a  	mov	w3, wzr
+    5acc: 65 0b 00 94  	bl	0x8860 <__android_log_print@plt>
+    5ad0: 88 16 40 f9  	ldr	x8, [x20, #40]
+    5ad4: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    5ad8: 1f 01 09 eb  	cmp	x8, x9
+    5adc: c1 00 00 54  	b.ne	0x5af4 <rpmb_init_service+0x84>
+    5ae0: e0 03 13 2a  	mov	w0, w19
+    5ae4: f4 4f 43 a9  	ldp	x20, x19, [sp, #48]
+    5ae8: fd 7b 42 a9  	ldp	x29, x30, [sp, #32]
+    5aec: ff 03 01 91  	add	sp, sp, #64
+    5af0: c0 03 5f d6  	ret
+    5af4: 73 0b 00 94  	bl	0x88c0 <__stack_chk_fail@plt>
+
+0000000000005af8 <rpmb_start>:
+    5af8: fd 7b be a9  	stp	x29, x30, [sp, #-32]!
+    5afc: f3 0b 00 f9  	str	x19, [sp, #16]
+    5b00: fd 03 00 91  	mov	x29, sp
+    5b04: 33 00 00 b0  	adrp	x19, 0xa000 <rpmb_start+0x20>
+    5b08: 73 22 25 91  	add	x19, x19, #2376
+    5b0c: e1 03 00 2a  	mov	w1, w0
+    5b10: 02 80 8c 52  	mov	w2, #25600
+    5b14: e0 03 13 aa  	mov	x0, x19
+    5b18: e3 03 1f 2a  	mov	w3, wzr
+    5b1c: 89 0b 00 94  	bl	0x8940 <QSEECom_register_listener@plt>
+    5b20: 1f 08 00 31  	cmn	w0, #2
+    5b24: 20 04 00 54  	b.eq	0x5ba8 <rpmb_start+0xb0>
+    5b28: 1f 04 00 31  	cmn	w0, #1
+    5b2c: a1 01 00 54  	b.ne	0x5b60 <rpmb_start+0x68>
+    5b30: e1 ff ff d0  	adrp	x1, 0x3000 <rpmb_start+0x30>
+    5b34: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_start+0x30>
+    5b38: 21 b4 0f 91  	add	x1, x1, #1005
+    5b3c: 42 94 1d 91  	add	x2, x2, #1893
+    5b40: c0 00 80 52  	mov	w0, #6
+    5b44: 03 00 80 12  	mov	w3, #-1
+    5b48: 13 00 80 12  	mov	w19, #-1
+    5b4c: 45 0b 00 94  	bl	0x8860 <__android_log_print@plt>
+    5b50: e0 03 13 2a  	mov	w0, w19
+    5b54: f3 0b 40 f9  	ldr	x19, [sp, #16]
+    5b58: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    5b5c: c0 03 5f d6  	ret
+    5b60: 02 00 00 90  	adrp	x2, 0x5000 <rpmb_start+0x68>
+    5b64: 60 22 00 91  	add	x0, x19, #8
+    5b68: 42 f0 2e 91  	add	x2, x2, #3004
+    5b6c: e1 03 1f aa  	mov	x1, xzr
+    5b70: e3 03 1f aa  	mov	x3, xzr
+    5b74: 77 0b 00 94  	bl	0x8950 <pthread_create@plt>
+    5b78: 80 01 00 34  	cbz	w0, 0x5ba8 <rpmb_start+0xb0>
+    5b7c: e1 ff ff d0  	adrp	x1, 0x3000 <rpmb_start+0x7c>
+    5b80: e2 ff ff d0  	adrp	x2, 0x3000 <rpmb_start+0x80>
+    5b84: 21 b4 0f 91  	add	x1, x1, #1005
+    5b88: 42 c8 01 91  	add	x2, x2, #114
+    5b8c: c0 00 80 52  	mov	w0, #6
+    5b90: 34 0b 00 94  	bl	0x8860 <__android_log_print@plt>
+    5b94: 13 00 80 12  	mov	w19, #-1
+    5b98: e0 03 13 2a  	mov	w0, w19
+    5b9c: f3 0b 40 f9  	ldr	x19, [sp, #16]
+    5ba0: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    5ba4: c0 03 5f d6  	ret
+    5ba8: f3 03 1f 2a  	mov	w19, wzr
+    5bac: e0 03 13 2a  	mov	w0, w19
+    5bb0: f3 0b 40 f9  	ldr	x19, [sp, #16]
+    5bb4: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    5bb8: c0 03 5f d6  	ret
+    5bbc: ff 83 03 d1  	sub	sp, sp, #224
+    5bc0: e8 3b 00 fd  	str	d8, [sp, #112]
+    5bc4: fd 7b 08 a9  	stp	x29, x30, [sp, #128]
+    5bc8: fc 6f 09 a9  	stp	x28, x27, [sp, #144]
+    5bcc: fa 67 0a a9  	stp	x26, x25, [sp, #160]
+    5bd0: f8 5f 0b a9  	stp	x24, x23, [sp, #176]
+    5bd4: f6 57 0c a9  	stp	x22, x21, [sp, #192]
+    5bd8: f4 4f 0d a9  	stp	x20, x19, [sp, #208]
+    5bdc: fd c3 01 91  	add	x29, sp, #112
+    5be0: e8 ff ff b0  	adrp	x8, 0x2000 <rpmb_start+0xdc>
+    5be4: 00 8d c0 3d  	ldr	q0, [x8, #560]
+    5be8: e9 ff ff b0  	adrp	x9, 0x2000 <rpmb_start+0xe4>
+    5bec: ea ff ff b0  	adrp	x10, 0x2000 <rpmb_start+0xe8>
+    5bf0: 48 29 41 fd  	ldr	d8, [x10, #592]
+    5bf4: e0 03 80 3d  	str	q0, [sp]
+    5bf8: 20 85 c0 3d  	ldr	q0, [x9, #528]
+    5bfc: f3 ff ff d0  	adrp	x19, 0x3000 <rpmb_start+0xfc>
+    5c00: f4 ff ff b0  	adrp	x20, 0x2000 <rpmb_start+0xfc>
+    5c04: fa ff ff b0  	adrp	x26, 0x2000 <rpmb_start+0x100>
+    5c08: fc ff ff b0  	adrp	x28, 0x2000 <rpmb_start+0x104>
+    5c0c: f6 ff ff b0  	adrp	x22, 0x2000 <rpmb_start+0x108>
+    5c10: 38 00 00 b0  	adrp	x24, 0xa000 <rpmb_start+0x12c>
+    5c14: 99 02 80 52  	mov	w25, #20
+    5c18: 73 b6 0f 91  	add	x19, x19, #1005
+    5c1c: 94 4e 15 91  	add	x20, x20, #1363
+    5c20: 5a 7f 0a 91  	add	x26, x26, #671
+    5c24: 9c 3b 3d 91  	add	x28, x28, #3918
+    5c28: 9b 20 80 52  	mov	w27, #260
+    5c2c: 15 02 80 52  	mov	w21, #16
+    5c30: d6 8a 3c 91  	add	x22, x22, #3874
+    5c34: e0 07 80 3d  	str	q0, [sp, #16]
+    5c38: 00 a7 44 f9  	ldr	x0, [x24, #2376]
+    5c3c: 02 80 8c 52  	mov	w2, #25600
+    5c40: 01 00 40 f9  	ldr	x1, [x0]
+    5c44: 47 0b 00 94  	bl	0x8960 <QSEECom_receive_req@plt>
+    5c48: 1f 00 08 31  	cmn	w0, #512
+    5c4c: 60 ff ff 54  	b.eq	0x5c38 <rpmb_start+0x140>
+    5c50: e3 03 00 2a  	mov	w3, w0
+    5c54: a0 10 00 35  	cbnz	w0, 0x5e68 <rpmb_start+0x370>
+    5c58: 08 a7 44 f9  	ldr	x8, [x24, #2376]
+    5c5c: 17 01 40 f9  	ldr	x23, [x8]
+    5c60: e3 02 40 b9  	ldr	w3, [x23]
+    5c64: 69 08 04 51  	sub	w9, w3, #258
+    5c68: 3f 09 00 71  	cmp	w9, #2
+    5c6c: 43 03 00 54  	b.lo	0x5cd4 <rpmb_start+0x1dc>
+    5c70: 7f 04 04 71  	cmp	w3, #257
+    5c74: 60 04 00 54  	b.eq	0x5d00 <rpmb_start+0x208>
+    5c78: 7f 10 04 71  	cmp	w3, #260
+    5c7c: 01 07 00 54  	b.ne	0x5d5c <rpmb_start+0x264>
+    5c80: ff 33 00 b9  	str	wzr, [sp, #48]
+    5c84: e8 02 40 b9  	ldr	w8, [x23]
+    5c88: e2 03 1c aa  	mov	x2, x28
+    5c8c: 1f 11 04 71  	cmp	w8, #260
+    5c90: 41 0e 00 54  	b.ne	0x5e58 <rpmb_start+0x360>
+    5c94: e8 06 40 b9  	ldr	w8, [x23, #4]
+    5c98: 1f 01 08 71  	cmp	w8, #512
+    5c9c: 03 0b 00 54  	b.lo	0x5dfc <rpmb_start+0x304>
+    5ca0: e2 0a 40 b9  	ldr	w2, [x23, #8]
+    5ca4: 20 00 00 b0  	adrp	x0, 0xa000 <rpmb_start+0x1c0>
+    5ca8: e4 42 00 91  	add	x4, x23, #16
+    5cac: e3 c3 00 91  	add	x3, sp, #48
+    5cb0: 21 00 80 52  	mov	w1, #1
+    5cb4: 00 e0 19 91  	add	x0, x0, #1656
+    5cb8: 2e 0b 00 94  	bl	0x8970 <rpmb_parti_cfg_parse_file@plt>
+    5cbc: 1f 04 00 71  	cmp	w0, #1
+    5cc0: e8 03 9f 5a  	csetm	w8, ne
+    5cc4: fb 22 00 29  	stp	w27, w8, [x23]
+    5cc8: e8 33 40 b9  	ldr	w8, [sp, #48]
+    5ccc: e8 56 01 29  	stp	w8, w21, [x23, #8]
+    5cd0: 4d 00 00 14  	b	0x5e04 <rpmb_start+0x30c>
+    5cd4: e8 0e 40 b9  	ldr	w8, [x23, #12]
+    5cd8: 7f 0c 04 71  	cmp	w3, #259
+    5cdc: e2 52 00 91  	add	x2, x23, #20
+    5ce0: e0 02 08 8b  	add	x0, x23, x8
+    5ce4: 40 05 00 54  	b.eq	0x5d8c <rpmb_start+0x294>
+    5ce8: 7f 08 04 71  	cmp	w3, #258
+    5cec: a1 05 00 54  	b.ne	0x5da0 <rpmb_start+0x2a8>
+    5cf0: e1 06 40 b9  	ldr	w1, [x23, #4]
+    5cf4: e3 22 00 91  	add	x3, x23, #8
+    5cf8: 22 0b 00 94  	bl	0x8980 <rpmb_read@plt>
+    5cfc: 28 00 00 14  	b	0x5d9c <rpmb_start+0x2a4>
+    5d00: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    5d04: ff 2b 00 f9  	str	xzr, [sp, #80]
+    5d08: e0 83 01 ad  	stp	q0, q0, [sp, #48]
+    5d0c: ff 7f 02 a9  	stp	xzr, xzr, [sp, #32]
+    5d10: bf ff 3e a9  	stp	xzr, xzr, [x29, #-24]
+    5d14: bf 83 1f b8  	stur	wzr, [x29, #-8]
+    5d18: 17 01 40 f9  	ldr	x23, [x8]
+    5d1c: e2 03 1a aa  	mov	x2, x26
+    5d20: d7 09 00 b4  	cbz	x23, 0x5e58 <rpmb_start+0x360>
+    5d24: e0 83 00 91  	add	x0, sp, #32
+    5d28: 02 0b 00 94  	bl	0x8930 <rpmb_init@plt>
+    5d2c: a0 03 1f b8  	stur	w0, [x29, #-16]
+    5d30: e9 06 40 b9  	ldr	w9, [x23, #4]
+    5d34: 3f 05 00 71  	cmp	w9, #1
+    5d38: a1 04 00 54  	b.ne	0x5dcc <rpmb_start+0x2d4>
+    5d3c: e8 02 40 b9  	ldr	w8, [x23]
+    5d40: e9 13 40 f9  	ldr	x9, [sp, #32]
+    5d44: 00 a7 44 f9  	ldr	x0, [x24, #2376]
+    5d48: a8 83 1e b8  	stur	w8, [x29, #-24]
+    5d4c: 28 00 80 52  	mov	w8, #1
+    5d50: a8 c3 1e b8  	stur	w8, [x29, #-20]
+    5d54: a9 43 1f f8  	stur	x9, [x29, #-12]
+    5d58: 23 00 00 14  	b	0x5de4 <rpmb_start+0x2ec>
+    5d5c: c0 00 80 52  	mov	w0, #6
+    5d60: e1 03 13 aa  	mov	x1, x19
+    5d64: e2 03 16 aa  	mov	x2, x22
+    5d68: be 0a 00 94  	bl	0x8860 <__android_log_print@plt>
+    5d6c: 08 a7 44 f9  	ldr	x8, [x24, #2376]
+    5d70: 82 02 80 52  	mov	w2, #20
+    5d74: 01 01 40 f9  	ldr	x1, [x8]
+    5d78: 28 40 00 fc  	stur	d8, [x1, #4]
+    5d7c: 39 0c 00 b9  	str	w25, [x1, #12]
+    5d80: 00 a7 44 f9  	ldr	x0, [x24, #2376]
+    5d84: 03 0b 00 94  	bl	0x8990 <QSEECom_send_resp@plt>
+    5d88: ac ff ff 17  	b	0x5c38 <rpmb_start+0x140>
+    5d8c: e1 06 40 b9  	ldr	w1, [x23, #4]
+    5d90: e4 16 40 b9  	ldr	w4, [x23, #20]
+    5d94: e3 22 00 91  	add	x3, x23, #8
+    5d98: 02 0b 00 94  	bl	0x89a0 <rpmb_write@plt>
+    5d9c: e0 06 00 b9  	str	w0, [x23, #4]
+    5da0: f9 0e 00 b9  	str	w25, [x23, #12]
+    5da4: 00 a7 44 f9  	ldr	x0, [x24, #2376]
+    5da8: 82 02 80 52  	mov	w2, #20
+    5dac: e1 03 17 aa  	mov	x1, x23
+    5db0: f8 0a 00 94  	bl	0x8990 <QSEECom_send_resp@plt>
+    5db4: 20 f4 ff 34  	cbz	w0, 0x5c38 <rpmb_start+0x140>
+    5db8: c0 00 80 52  	mov	w0, #6
+    5dbc: e1 03 13 aa  	mov	x1, x19
+    5dc0: e2 03 14 aa  	mov	x2, x20
+    5dc4: a7 0a 00 94  	bl	0x8860 <__android_log_print@plt>
+    5dc8: 9c ff ff 17  	b	0x5c38 <rpmb_start+0x140>
+    5dcc: e8 02 40 b9  	ldr	w8, [x23]
+    5dd0: 89 02 00 35  	cbnz	w9, 0x5e20 <rpmb_start+0x328>
+    5dd4: 00 a7 44 f9  	ldr	x0, [x24, #2376]
+    5dd8: e0 03 c0 3d  	ldr	q0, [sp]
+    5ddc: a8 83 1e b8  	stur	w8, [x29, #-24]
+    5de0: a0 c3 9e 3c  	stur	q0, [x29, #-20]
+    5de4: a1 63 00 d1  	sub	x1, x29, #24
+    5de8: 82 02 80 52  	mov	w2, #20
+    5dec: e9 0a 00 94  	bl	0x8990 <QSEECom_send_resp@plt>
+    5df0: e2 03 14 aa  	mov	x2, x20
+    5df4: 20 f2 ff 34  	cbz	w0, 0x5c38 <rpmb_start+0x140>
+    5df8: 18 00 00 14  	b	0x5e58 <rpmb_start+0x360>
+    5dfc: e0 07 c0 3d  	ldr	q0, [sp, #16]
+    5e00: e0 02 80 3d  	str	q0, [x23]
+    5e04: 00 a7 44 f9  	ldr	x0, [x24, #2376]
+    5e08: 02 02 80 52  	mov	w2, #16
+    5e0c: e1 03 17 aa  	mov	x1, x23
+    5e10: e0 0a 00 94  	bl	0x8990 <QSEECom_send_resp@plt>
+    5e14: e2 03 14 aa  	mov	x2, x20
+    5e18: 00 f1 ff 34  	cbz	w0, 0x5c38 <rpmb_start+0x140>
+    5e1c: 0f 00 00 14  	b	0x5e58 <rpmb_start+0x360>
+    5e20: e8 33 00 b9  	str	w8, [sp, #48]
+    5e24: 48 00 80 52  	mov	w8, #2
+    5e28: e9 13 40 f9  	ldr	x9, [sp, #32]
+    5e2c: ea 2b 40 b9  	ldr	w10, [sp, #40]
+    5e30: e8 83 06 29  	stp	w8, w0, [sp, #52]
+    5e34: 08 a7 44 f9  	ldr	x8, [x24, #2376]
+    5e38: e9 c3 03 f8  	stur	x9, [sp, #60]
+    5e3c: ea 47 00 b9  	str	w10, [sp, #68]
+    5e40: e1 c3 00 91  	add	x1, sp, #48
+    5e44: 02 05 80 52  	mov	w2, #40
+    5e48: e0 03 08 aa  	mov	x0, x8
+    5e4c: d1 0a 00 94  	bl	0x8990 <QSEECom_send_resp@plt>
+    5e50: e2 03 14 aa  	mov	x2, x20
+    5e54: 20 ef ff 34  	cbz	w0, 0x5c38 <rpmb_start+0x140>
+    5e58: c0 00 80 52  	mov	w0, #6
+    5e5c: e1 03 13 aa  	mov	x1, x19
+    5e60: 80 0a 00 94  	bl	0x8860 <__android_log_print@plt>
+    5e64: 75 ff ff 17  	b	0x5c38 <rpmb_start+0x140>
+    5e68: e1 ff ff d0  	adrp	x1, 0x3000 <rpmb_start+0x368>
+    5e6c: e2 ff ff d0  	adrp	x2, 0x3000 <rpmb_start+0x36c>
+    5e70: 21 b4 0f 91  	add	x1, x1, #1005
+    5e74: 42 94 02 91  	add	x2, x2, #165
+    5e78: c0 00 80 52  	mov	w0, #6
+    5e7c: 79 0a 00 94  	bl	0x8860 <__android_log_print@plt>
+    5e80: e0 03 1f aa  	mov	x0, xzr
+    5e84: cb 0a 00 94  	bl	0x89b0 <pthread_exit@plt>
+
+0000000000005e88 <rpmb_close>:
+    5e88: fd 7b be a9  	stp	x29, x30, [sp, #-32]!
+    5e8c: f3 0b 00 f9  	str	x19, [sp, #16]
+    5e90: fd 03 00 91  	mov	x29, sp
+    5e94: 28 00 00 b0  	adrp	x8, 0xa000 <rpmb_close+0x20>
+    5e98: 00 a5 44 f9  	ldr	x0, [x8, #2376]
+    5e9c: c9 0a 00 94  	bl	0x89c0 <QSEECom_unregister_listener@plt>
+    5ea0: f3 03 00 2a  	mov	w19, w0
+    5ea4: 1f 04 00 31  	cmn	w0, #1
+    5ea8: 40 01 00 54  	b.eq	0x5ed0 <rpmb_close+0x48>
+    5eac: 28 00 00 b0  	adrp	x8, 0xa000 <rpmb_close+0x38>
+    5eb0: 08 21 25 91  	add	x8, x8, #2376
+    5eb4: 00 05 40 f9  	ldr	x0, [x8, #8]
+    5eb8: e1 03 1f aa  	mov	x1, xzr
+    5ebc: c5 0a 00 94  	bl	0x89d0 <pthread_join@plt>
+    5ec0: e0 03 13 2a  	mov	w0, w19
+    5ec4: f3 0b 40 f9  	ldr	x19, [sp, #16]
+    5ec8: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    5ecc: c0 03 5f d6  	ret
+    5ed0: e1 ff ff d0  	adrp	x1, 0x3000 <rpmb_close+0x40>
+    5ed4: e2 ff ff b0  	adrp	x2, 0x2000 <rpmb_close+0x40>
+    5ed8: 21 b4 0f 91  	add	x1, x1, #1005
+    5edc: 42 c4 27 91  	add	x2, x2, #2545
+    5ee0: c0 00 80 52  	mov	w0, #6
+    5ee4: 5f 0a 00 94  	bl	0x8860 <__android_log_print@plt>
+    5ee8: e0 03 13 2a  	mov	w0, w19
+    5eec: f3 0b 40 f9  	ldr	x19, [sp, #16]
+    5ef0: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    5ef4: c0 03 5f d6  	ret
+
+0000000000005ef8 <rpmb_parti_cfg_parse_file>:
+    5ef8: fd 7b ba a9  	stp	x29, x30, [sp, #-96]!
+    5efc: fc 6f 01 a9  	stp	x28, x27, [sp, #16]
+    5f00: fa 67 02 a9  	stp	x26, x25, [sp, #32]
+    5f04: f8 5f 03 a9  	stp	x24, x23, [sp, #48]
+    5f08: f6 57 04 a9  	stp	x22, x21, [sp, #64]
+    5f0c: f4 4f 05 a9  	stp	x20, x19, [sp, #80]
+    5f10: fd 03 00 91  	mov	x29, sp
+    5f14: ff c3 07 d1  	sub	sp, sp, #496
+    5f18: 5b d0 3b d5  	mrs	x27, TPIDR_EL0
+    5f1c: 68 17 40 f9  	ldr	x8, [x27, #40]
+    5f20: f5 03 00 aa  	mov	x21, x0
+    5f24: e0 03 1f 2a  	mov	w0, wzr
+    5f28: a8 03 1f f8  	stur	x8, [x29, #-16]
+    5f2c: 7f 00 00 b9  	str	wzr, [x3]
+    5f30: d5 2c 00 b4  	cbz	x21, 0x64c8 <rpmb_parti_cfg_parse_file+0x5d0>
+    5f34: f8 03 01 2a  	mov	w24, w1
+    5f38: 3f 0c 00 71  	cmp	w1, #3
+    5f3c: 68 2c 00 54  	b.hi	0x64c8 <rpmb_parti_cfg_parse_file+0x5d0>
+    5f40: e1 ff ff b0  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x3c>
+    5f44: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    5f48: 28 00 00 b0  	adrp	x8, 0xa000 <rpmb_parti_cfg_parse_file+0x64>
+    5f4c: 21 28 36 91  	add	x1, x1, #3466
+    5f50: e0 03 15 aa  	mov	x0, x21
+    5f54: f3 03 04 aa  	mov	x19, x4
+    5f58: f4 03 03 aa  	mov	x20, x3
+    5f5c: f7 03 02 2a  	mov	w23, w2
+    5f60: ff 03 05 39  	strb	wzr, [sp, #320]
+    5f64: ff c3 02 39  	strb	wzr, [sp, #176]
+    5f68: e0 03 09 ad  	stp	q0, q0, [sp, #288]
+    5f6c: e0 03 08 ad  	stp	q0, q0, [sp, #256]
+    5f70: e0 03 07 ad  	stp	q0, q0, [sp, #224]
+    5f74: e0 03 06 ad  	stp	q0, q0, [sp, #192]
+    5f78: e0 83 04 ad  	stp	q0, q0, [sp, #144]
+    5f7c: e0 83 03 ad  	stp	q0, q0, [sp, #112]
+    5f80: e0 83 02 ad  	stp	q0, q0, [sp, #80]
+    5f84: e0 83 01 ad  	stp	q0, q0, [sp, #48]
+    5f88: 1f 59 09 b9  	str	wzr, [x8, #2392]
+    5f8c: 95 0a 00 94  	bl	0x89e0 <fopen@plt>
+    5f90: e0 20 00 b4  	cbz	x0, 0x63ac <rpmb_parti_cfg_parse_file+0x4b4>
+    5f94: e8 03 18 2a  	mov	w8, w24
+    5f98: 29 00 00 b0  	adrp	x9, 0xa000 <rpmb_parti_cfg_parse_file+0xb4>
+    5f9c: e8 0b 00 f9  	str	x8, [sp, #16]
+    5fa0: 29 61 1a 91  	add	x9, x9, #1688
+    5fa4: 88 04 80 52  	mov	w8, #36
+    5fa8: 35 00 00 b0  	adrp	x21, 0xa000 <rpmb_parti_cfg_parse_file+0xc4>
+    5fac: b5 62 25 91  	add	x21, x21, #2392
+    5fb0: 08 27 a8 9b  	umaddl	x8, w24, w8, x9
+    5fb4: f9 ff ff d0  	adrp	x25, 0x3000 <rpmb_parti_cfg_parse_file+0xb4>
+    5fb8: e8 0f 00 f9  	str	x8, [sp, #24]
+    5fbc: a8 22 00 91  	add	x8, x21, #8
+    5fc0: f6 03 00 aa  	mov	x22, x0
+    5fc4: ff 17 00 f9  	str	xzr, [sp, #40]
+    5fc8: fc 03 1f 2a  	mov	w28, wzr
+    5fcc: ea 03 1f 2a  	mov	w10, wzr
+    5fd0: ff 27 00 b9  	str	wzr, [sp, #36]
+    5fd4: 39 2b 12 91  	add	x25, x25, #1162
+    5fd8: e8 07 00 f9  	str	x8, [sp, #8]
+    5fdc: f8 03 0a 2a  	mov	w24, w10
+    5fe0: fa 03 1c 2a  	mov	w26, w28
+    5fe4: e0 03 16 aa  	mov	x0, x22
+    5fe8: 82 0a 00 94  	bl	0x89f0 <feof@plt>
+    5fec: 00 1f 00 35  	cbnz	w0, 0x63cc <rpmb_parti_cfg_parse_file+0x4d4>
+    5ff0: e0 03 03 91  	add	x0, sp, #192
+    5ff4: 21 10 80 52  	mov	w1, #129
+    5ff8: e2 03 16 aa  	mov	x2, x22
+    5ffc: 81 0a 00 94  	bl	0x8a00 <fgets_unlocked@plt>
+    6000: 5c 07 00 31  	adds	w28, w26, #1
+    6004: 06 2d 00 54  	b.vs	0x65a4 <rpmb_parti_cfg_parse_file+0x6ac>
+    6008: e0 03 03 91  	add	x0, sp, #192
+    600c: 21 10 80 52  	mov	w1, #129
+    6010: 80 0a 00 94  	bl	0x8a10 <__strlen_chk@plt>
+    6014: e3 03 00 aa  	mov	x3, x0
+    6018: 7f 00 02 71  	cmp	w3, #128
+    601c: 2a 1e 00 54  	b.ge	0x63e0 <rpmb_parti_cfg_parse_file+0x4e8>
+    6020: e0 c3 00 91  	add	x0, sp, #48
+    6024: e1 03 03 91  	add	x1, sp, #192
+    6028: 02 10 80 52  	mov	w2, #128
+    602c: 23 10 80 52  	mov	w3, #129
+    6030: 7c 0a 00 94  	bl	0x8a20 <__strlcpy_chk@plt>
+    6034: e0 c3 00 91  	add	x0, sp, #48
+    6038: a2 83 02 d1  	sub	x2, x29, #160
+    603c: e1 03 19 aa  	mov	x1, x25
+    6040: bf 03 16 f8  	stur	xzr, [x29, #-160]
+    6044: 7b 0a 00 94  	bl	0x8a30 <strtok_r@plt>
+    6048: 00 01 00 b4  	cbz	x0, 0x6068 <rpmb_parti_cfg_parse_file+0x170>
+    604c: 08 00 40 39  	ldrb	w8, [x0]
+    6050: 1f 8d 00 71  	cmp	w8, #35
+    6054: a1 00 00 54  	b.ne	0x6068 <rpmb_parti_cfg_parse_file+0x170>
+    6058: 28 00 80 52  	mov	w8, #1
+    605c: 5a 07 00 11  	add	w26, w26, #1
+    6060: a0 00 00 b5  	cbnz	x0, 0x6074 <rpmb_parti_cfg_parse_file+0x17c>
+    6064: e0 ff ff 17  	b	0x5fe4 <rpmb_parti_cfg_parse_file+0xec>
+    6068: e8 03 1f 2a  	mov	w8, wzr
+    606c: 5a 07 00 11  	add	w26, w26, #1
+    6070: a0 fb ff b4  	cbz	x0, 0x5fe4 <rpmb_parti_cfg_parse_file+0xec>
+    6074: 88 fb 07 37  	tbnz	w8, #0, 0x5fe4 <rpmb_parti_cfg_parse_file+0xec>
+    6078: e0 c3 00 91  	add	x0, sp, #48
+    607c: e1 03 03 91  	add	x1, sp, #192
+    6080: 02 10 80 52  	mov	w2, #128
+    6084: 23 10 80 52  	mov	w3, #129
+    6088: 66 0a 00 94  	bl	0x8a20 <__strlcpy_chk@plt>
+    608c: e0 c3 00 91  	add	x0, sp, #48
+    6090: a2 83 02 d1  	sub	x2, x29, #160
+    6094: e1 03 19 aa  	mov	x1, x25
+    6098: bf 03 16 f8  	stur	xzr, [x29, #-160]
+    609c: 65 0a 00 94  	bl	0x8a30 <strtok_r@plt>
+    60a0: e0 01 00 b4  	cbz	x0, 0x60dc <rpmb_parti_cfg_parse_file+0x1e4>
+    60a4: 08 00 40 39  	ldrb	w8, [x0]
+    60a8: 1f 6d 01 71  	cmp	w8, #91
+    60ac: 41 02 00 54  	b.ne	0x60f4 <rpmb_parti_cfg_parse_file+0x1fc>
+    60b0: e8 2b 40 b9  	ldr	w8, [sp, #40]
+    60b4: 1f 05 00 71  	cmp	w8, #1
+    60b8: a0 23 00 54  	b.eq	0x652c <rpmb_parti_cfg_parse_file+0x634>
+    60bc: e0 c3 00 91  	add	x0, sp, #48
+    60c0: e1 03 03 91  	add	x1, sp, #192
+    60c4: 02 10 80 52  	mov	w2, #128
+    60c8: 23 10 80 52  	mov	w3, #129
+    60cc: 55 0a 00 94  	bl	0x8a20 <__strlcpy_chk@plt>
+    60d0: 28 00 80 52  	mov	w8, #1
+    60d4: e8 27 00 b9  	str	w8, [sp, #36]
+    60d8: 0e 00 00 14  	b	0x6110 <rpmb_parti_cfg_parse_file+0x218>
+    60dc: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x1d4>
+    60e0: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_parti_cfg_parse_file+0x1d8>
+    60e4: c0 00 80 52  	mov	w0, #6
+    60e8: 21 54 3a 91  	add	x1, x1, #3733
+    60ec: 42 14 35 91  	add	x2, x2, #3397
+    60f0: dc 09 00 94  	bl	0x8860 <__android_log_print@plt>
+    60f4: e0 c3 00 91  	add	x0, sp, #48
+    60f8: e1 03 03 91  	add	x1, sp, #192
+    60fc: 02 10 80 52  	mov	w2, #128
+    6100: 23 10 80 52  	mov	w3, #129
+    6104: 47 0a 00 94  	bl	0x8a20 <__strlcpy_chk@plt>
+    6108: e8 27 40 b9  	ldr	w8, [sp, #36]
+    610c: a8 02 00 34  	cbz	w8, 0x6160 <rpmb_parti_cfg_parse_file+0x268>
+    6110: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x208>
+    6114: e0 c3 00 91  	add	x0, sp, #48
+    6118: a2 83 02 d1  	sub	x2, x29, #160
+    611c: 21 04 0b 91  	add	x1, x1, #705
+    6120: bf 03 16 f8  	stur	xzr, [x29, #-160]
+    6124: 43 0a 00 94  	bl	0x8a30 <strtok_r@plt>
+    6128: a0 00 00 b4  	cbz	x0, 0x613c <rpmb_parti_cfg_parse_file+0x244>
+    612c: e1 0f 40 f9  	ldr	x1, [sp, #24]
+    6130: 44 0a 00 94  	bl	0x8a40 <strcmp@plt>
+    6134: 00 01 00 35  	cbnz	w0, 0x6154 <rpmb_parti_cfg_parse_file+0x25c>
+    6138: 28 00 00 14  	b	0x61d8 <rpmb_parti_cfg_parse_file+0x2e0>
+    613c: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x234>
+    6140: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_parti_cfg_parse_file+0x238>
+    6144: c0 00 80 52  	mov	w0, #6
+    6148: 21 54 3a 91  	add	x1, x1, #3733
+    614c: 42 14 35 91  	add	x2, x2, #3397
+    6150: c4 09 00 94  	bl	0x8860 <__android_log_print@plt>
+    6154: e8 2b 40 b9  	ldr	w8, [sp, #40]
+    6158: 48 f4 ff 34  	cbz	w8, 0x5fe0 <rpmb_parti_cfg_parse_file+0xe8>
+    615c: 04 00 00 14  	b	0x616c <rpmb_parti_cfg_parse_file+0x274>
+    6160: ff 27 00 b9  	str	wzr, [sp, #36]
+    6164: e8 2b 40 b9  	ldr	w8, [sp, #40]
+    6168: c8 f3 ff 34  	cbz	w8, 0x5fe0 <rpmb_parti_cfg_parse_file+0xe8>
+    616c: ea 03 18 2a  	mov	w10, w24
+    6170: 1f 13 00 71  	cmp	w24, #4
+    6174: 88 0f 00 54  	b.hi	0x6364 <rpmb_parti_cfg_parse_file+0x46c>
+    6178: eb ff ff b0  	adrp	x11, 0x3000 <rpmb_parti_cfg_parse_file+0x274>
+    617c: e8 03 0a 2a  	mov	w8, w10
+    6180: 6b 49 17 91  	add	x11, x11, #1490
+    6184: 89 00 00 10  	adr	x9, #16
+    6188: 6a 69 68 38  	ldrb	w10, [x11, x8]
+    618c: 29 09 0a 8b  	add	x9, x9, x10, lsl #2
+    6190: 20 01 1f d6  	br	x9
+    6194: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x28c>
+    6198: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    619c: e0 c3 00 91  	add	x0, sp, #48
+    61a0: a2 83 02 d1  	sub	x2, x29, #160
+    61a4: 21 c4 15 91  	add	x1, x1, #1393
+    61a8: bf 03 1e 38  	sturb	wzr, [x29, #-32]
+    61ac: a0 03 3e ad  	stp	q0, q0, [x29, #-64]
+    61b0: a0 03 3d ad  	stp	q0, q0, [x29, #-96]
+    61b4: a0 03 3c ad  	stp	q0, q0, [x29, #-128]
+    61b8: a0 03 3b ad  	stp	q0, q0, [x29, #-160]
+    61bc: fc 00 00 94  	bl	0x65ac <rpmb_parti_cfg_parse_file+0x6b4>
+    61c0: 1f 04 00 71  	cmp	w0, #1
+    61c4: 61 0c 00 54  	b.ne	0x6350 <rpmb_parti_cfg_parse_file+0x458>
+    61c8: a0 83 02 d1  	sub	x0, x29, #160
+    61cc: 21 0a 00 94  	bl	0x8a50 <atoi@plt>
+    61d0: a0 06 00 b9  	str	w0, [x21, #4]
+    61d4: 61 00 00 14  	b	0x6358 <rpmb_parti_cfg_parse_file+0x460>
+    61d8: 28 00 80 52  	mov	w8, #1
+    61dc: ea 03 1f 2a  	mov	w10, wzr
+    61e0: ff a3 04 29  	stp	wzr, w8, [sp, #36]
+    61e4: 7e ff ff 17  	b	0x5fdc <rpmb_parti_cfg_parse_file+0xe4>
+    61e8: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x2e0>
+    61ec: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    61f0: e0 c3 00 91  	add	x0, sp, #48
+    61f4: a2 83 02 d1  	sub	x2, x29, #160
+    61f8: 21 30 36 91  	add	x1, x1, #3468
+    61fc: bf 03 1e 38  	sturb	wzr, [x29, #-32]
+    6200: a0 03 3e ad  	stp	q0, q0, [x29, #-64]
+    6204: a0 03 3d ad  	stp	q0, q0, [x29, #-96]
+    6208: a0 03 3c ad  	stp	q0, q0, [x29, #-128]
+    620c: a0 03 3b ad  	stp	q0, q0, [x29, #-160]
+    6210: e7 00 00 94  	bl	0x65ac <rpmb_parti_cfg_parse_file+0x6b4>
+    6214: 1f 04 00 71  	cmp	w0, #1
+    6218: 61 09 00 54  	b.ne	0x6344 <rpmb_parti_cfg_parse_file+0x44c>
+    621c: a0 83 02 d1  	sub	x0, x29, #160
+    6220: 21 10 80 52  	mov	w1, #129
+    6224: fb 09 00 94  	bl	0x8a10 <__strlen_chk@plt>
+    6228: 1f 80 00 f1  	cmp	x0, #32
+    622c: 42 19 00 54  	b.hs	0x6554 <rpmb_parti_cfg_parse_file+0x65c>
+    6230: e0 07 40 f9  	ldr	x0, [sp, #8]
+    6234: a1 83 02 d1  	sub	x1, x29, #160
+    6238: 02 04 80 52  	mov	w2, #32
+    623c: 03 04 80 52  	mov	w3, #32
+    6240: f8 09 00 94  	bl	0x8a20 <__strlcpy_chk@plt>
+    6244: 2b 00 00 14  	b	0x62f0 <rpmb_parti_cfg_parse_file+0x3f8>
+    6248: e1 ff ff b0  	adrp	x1, 0x3000 <rpmb_parti_cfg_parse_file+0x344>
+    624c: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    6250: e0 c3 00 91  	add	x0, sp, #48
+    6254: a2 83 02 d1  	sub	x2, x29, #160
+    6258: 21 38 0e 91  	add	x1, x1, #910
+    625c: bf 03 1e 38  	sturb	wzr, [x29, #-32]
+    6260: a0 03 3e ad  	stp	q0, q0, [x29, #-64]
+    6264: a0 03 3d ad  	stp	q0, q0, [x29, #-96]
+    6268: a0 03 3c ad  	stp	q0, q0, [x29, #-128]
+    626c: a0 03 3b ad  	stp	q0, q0, [x29, #-160]
+    6270: cf 00 00 94  	bl	0x65ac <rpmb_parti_cfg_parse_file+0x6b4>
+    6274: 1f 04 00 71  	cmp	w0, #1
+    6278: 61 06 00 54  	b.ne	0x6344 <rpmb_parti_cfg_parse_file+0x44c>
+    627c: a0 83 02 d1  	sub	x0, x29, #160
+    6280: 21 10 80 52  	mov	w1, #129
+    6284: e3 09 00 94  	bl	0x8a10 <__strlen_chk@plt>
+    6288: 1f 50 00 f1  	cmp	x0, #20
+    628c: 02 16 00 54  	b.hs	0x654c <rpmb_parti_cfg_parse_file+0x654>
+    6290: a0 83 02 d1  	sub	x0, x29, #160
+    6294: e1 03 1f aa  	mov	x1, xzr
+    6298: e2 03 1f 2a  	mov	w2, wzr
+    629c: f1 09 00 94  	bl	0x8a60 <strtol@plt>
+    62a0: e8 07 40 f9  	ldr	x8, [sp, #8]
+    62a4: 00 15 00 f9  	str	x0, [x8, #40]
+    62a8: 12 00 00 14  	b	0x62f0 <rpmb_parti_cfg_parse_file+0x3f8>
+    62ac: e1 ff ff b0  	adrp	x1, 0x3000 <rpmb_parti_cfg_parse_file+0x3a8>
+    62b0: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    62b4: e0 c3 00 91  	add	x0, sp, #48
+    62b8: a2 83 02 d1  	sub	x2, x29, #160
+    62bc: 21 68 15 91  	add	x1, x1, #1370
+    62c0: bf 03 1e 38  	sturb	wzr, [x29, #-32]
+    62c4: a0 03 3e ad  	stp	q0, q0, [x29, #-64]
+    62c8: a0 03 3d ad  	stp	q0, q0, [x29, #-96]
+    62cc: a0 03 3c ad  	stp	q0, q0, [x29, #-128]
+    62d0: a0 03 3b ad  	stp	q0, q0, [x29, #-160]
+    62d4: b6 00 00 94  	bl	0x65ac <rpmb_parti_cfg_parse_file+0x6b4>
+    62d8: 1f 04 00 71  	cmp	w0, #1
+    62dc: 41 03 00 54  	b.ne	0x6344 <rpmb_parti_cfg_parse_file+0x44c>
+    62e0: a0 83 02 d1  	sub	x0, x29, #160
+    62e4: db 09 00 94  	bl	0x8a50 <atoi@plt>
+    62e8: e8 07 40 f9  	ldr	x8, [sp, #8]
+    62ec: 00 21 00 b9  	str	w0, [x8, #32]
+    62f0: ea 03 18 2a  	mov	w10, w24
+    62f4: 1c 00 00 14  	b	0x6364 <rpmb_parti_cfg_parse_file+0x46c>
+    62f8: e1 ff ff b0  	adrp	x1, 0x3000 <rpmb_parti_cfg_parse_file+0x3f4>
+    62fc: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    6300: e0 c3 00 91  	add	x0, sp, #48
+    6304: a2 83 02 d1  	sub	x2, x29, #160
+    6308: 21 34 03 91  	add	x1, x1, #205
+    630c: bf 03 1e 38  	sturb	wzr, [x29, #-32]
+    6310: a0 03 3e ad  	stp	q0, q0, [x29, #-64]
+    6314: a0 03 3d ad  	stp	q0, q0, [x29, #-96]
+    6318: a0 03 3c ad  	stp	q0, q0, [x29, #-128]
+    631c: a0 03 3b ad  	stp	q0, q0, [x29, #-160]
+    6320: a3 00 00 94  	bl	0x65ac <rpmb_parti_cfg_parse_file+0x6b4>
+    6324: 1f 04 00 71  	cmp	w0, #1
+    6328: e1 00 00 54  	b.ne	0x6344 <rpmb_parti_cfg_parse_file+0x44c>
+    632c: a0 83 02 d1  	sub	x0, x29, #160
+    6330: c8 09 00 94  	bl	0x8a50 <atoi@plt>
+    6334: e8 07 40 f9  	ldr	x8, [sp, #8]
+    6338: 1f 00 00 71  	cmp	w0, #0
+    633c: 00 25 00 b9  	str	w0, [x8, #36]
+    6340: e0 07 9f 1a  	cset	w0, ne
+    6344: ea 03 18 2a  	mov	w10, w24
+    6348: e0 00 00 35  	cbnz	w0, 0x6364 <rpmb_parti_cfg_parse_file+0x46c>
+    634c: 80 00 00 14  	b	0x654c <rpmb_parti_cfg_parse_file+0x654>
+    6350: 80 0f 00 34  	cbz	w0, 0x6540 <rpmb_parti_cfg_parse_file+0x648>
+    6354: a0 06 40 b9  	ldr	w0, [x21, #4]
+    6358: 1f 00 17 6b  	cmp	w0, w23
+    635c: ea 03 18 2a  	mov	w10, w24
+    6360: 01 02 00 54  	b.ne	0x63a0 <rpmb_parti_cfg_parse_file+0x4a8>
+    6364: 4a 05 00 31  	adds	w10, w10, #1
+    6368: e6 11 00 54  	b.vs	0x65a4 <rpmb_parti_cfg_parse_file+0x6ac>
+    636c: 5f 15 00 71  	cmp	w10, #5
+    6370: 61 e3 ff 54  	b.ne	0x5fdc <rpmb_parti_cfg_parse_file+0xe4>
+    6374: e8 2f 40 b9  	ldr	w8, [sp, #44]
+    6378: 08 05 00 31  	adds	w8, w8, #1
+    637c: 46 11 00 54  	b.vs	0x65a4 <rpmb_parti_cfg_parse_file+0x6ac>
+    6380: 1f 3d 00 71  	cmp	w8, #15
+    6384: e8 2f 00 b9  	str	w8, [sp, #44]
+    6388: 8c 0f 00 54  	b.gt	0x6578 <rpmb_parti_cfg_parse_file+0x680>
+    638c: e8 07 40 f9  	ldr	x8, [sp, #8]
+    6390: 2a 00 80 52  	mov	w10, #1
+    6394: 08 c1 00 91  	add	x8, x8, #48
+    6398: e8 07 00 f9  	str	x8, [sp, #8]
+    639c: 10 ff ff 17  	b	0x5fdc <rpmb_parti_cfg_parse_file+0xe4>
+    63a0: ea 03 1f 2a  	mov	w10, wzr
+    63a4: ff ff 04 29  	stp	wzr, wzr, [sp, #36]
+    63a8: 0d ff ff 17  	b	0x5fdc <rpmb_parti_cfg_parse_file+0xe4>
+    63ac: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x4a4>
+    63b0: e2 ff ff b0  	adrp	x2, 0x3000 <rpmb_parti_cfg_parse_file+0x4ac>
+    63b4: 21 54 3a 91  	add	x1, x1, #3733
+    63b8: 42 80 11 91  	add	x2, x2, #1120
+    63bc: c0 00 80 52  	mov	w0, #6
+    63c0: e3 03 15 aa  	mov	x3, x21
+    63c4: 27 09 00 94  	bl	0x8860 <__android_log_print@plt>
+    63c8: 39 00 00 14  	b	0x64ac <rpmb_parti_cfg_parse_file+0x5b4>
+    63cc: 39 00 80 52  	mov	w25, #1
+    63d0: fc 2f 40 b9  	ldr	w28, [sp, #44]
+    63d4: 3a 00 00 90  	adrp	x26, 0xa000 <rpmb_parti_cfg_parse_file+0x4ec>
+    63d8: b8 02 00 35  	cbnz	w24, 0x642c <rpmb_parti_cfg_parse_file+0x534>
+    63dc: 0b 00 00 14  	b	0x6408 <rpmb_parti_cfg_parse_file+0x510>
+    63e0: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x4d8>
+    63e4: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_parti_cfg_parse_file+0x4dc>
+    63e8: 21 54 3a 91  	add	x1, x1, #3733
+    63ec: 42 90 3a 91  	add	x2, x2, #3748
+    63f0: c0 00 80 52  	mov	w0, #6
+    63f4: 1b 09 00 94  	bl	0x8860 <__android_log_print@plt>
+    63f8: f9 03 1f 2a  	mov	w25, wzr
+    63fc: fc 2f 40 b9  	ldr	w28, [sp, #44]
+    6400: 3a 00 00 90  	adrp	x26, 0xa000 <rpmb_parti_cfg_parse_file+0x518>
+    6404: 58 01 00 35  	cbnz	w24, 0x642c <rpmb_parti_cfg_parse_file+0x534>
+    6408: e3 0f 40 f9  	ldr	x3, [sp, #24]
+    640c: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x504>
+    6410: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_parti_cfg_parse_file+0x508>
+    6414: 21 54 3a 91  	add	x1, x1, #3733
+    6418: 42 e8 19 91  	add	x2, x2, #1658
+    641c: c0 00 80 52  	mov	w0, #6
+    6420: e4 03 17 2a  	mov	w4, w23
+    6424: 0f 09 00 94  	bl	0x8860 <__android_log_print@plt>
+    6428: f9 03 1f 2a  	mov	w25, wzr
+    642c: e0 03 16 aa  	mov	x0, x22
+    6430: 5c 5b 09 b9  	str	w28, [x26, #2392]
+    6434: 8f 09 00 94  	bl	0x8a70 <fclose@plt>
+    6438: b9 03 00 34  	cbz	w25, 0x64ac <rpmb_parti_cfg_parse_file+0x5b4>
+    643c: e9 0b 40 f9  	ldr	x9, [sp, #16]
+    6440: 2a 00 00 90  	adrp	x10, 0xa000 <rpmb_parti_cfg_parse_file+0x558>
+    6444: 88 04 80 52  	mov	w8, #36
+    6448: 4a 61 1a 91  	add	x10, x10, #1688
+    644c: 29 29 08 9b  	madd	x9, x9, x8, x10
+    6450: 48 5b 49 b9  	ldr	w8, [x26, #2392]
+    6454: 29 21 80 b9  	ldrsw	x9, [x9, #32]
+    6458: ea 03 1f aa  	mov	x10, xzr
+    645c: 48 01 00 34  	cbz	w8, 0x6484 <rpmb_parti_cfg_parse_file+0x58c>
+    6460: eb 03 1f aa  	mov	x11, xzr
+    6464: ac b2 00 91  	add	x12, x21, #44
+    6468: 8d 01 40 b9  	ldr	w13, [x12]
+    646c: 4a 01 0d ab  	adds	x10, x10, x13
+    6470: a6 09 00 54  	b.vs	0x65a4 <rpmb_parti_cfg_parse_file+0x6ac>
+    6474: 6b 05 00 91  	add	x11, x11, #1
+    6478: 7f 01 08 eb  	cmp	x11, x8
+    647c: 8c c1 00 91  	add	x12, x12, #48
+    6480: 41 ff ff 54  	b.ne	0x6468 <rpmb_parti_cfg_parse_file+0x570>
+    6484: 0b 40 80 52  	mov	w11, #512
+    6488: 4b 7d 4b 9b  	smulh	x11, x10, x11
+    648c: 4a d9 77 d3  	lsl	x10, x10, #9
+    6490: 7f fd 8a eb  	cmp	x11, x10, asr #63
+    6494: a1 08 00 54  	b.ne	0x65a8 <rpmb_parti_cfg_parse_file+0x6b0>
+    6498: 4b fd 0f 91  	add	x11, x10, #1023
+    649c: 5f 01 00 f1  	cmp	x10, #0
+    64a0: 6a b1 8a 9a  	csel	x10, x11, x10, lt
+    64a4: 3f 29 8a eb  	cmp	x9, x10, asr #10
+    64a8: 8a 02 00 54  	b.ge	0x64f8 <rpmb_parti_cfg_parse_file+0x600>
+    64ac: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x5a4>
+    64b0: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_parti_cfg_parse_file+0x5a8>
+    64b4: 21 54 3a 91  	add	x1, x1, #3733
+    64b8: 42 98 28 91  	add	x2, x2, #2598
+    64bc: c0 00 80 52  	mov	w0, #6
+    64c0: e8 08 00 94  	bl	0x8860 <__android_log_print@plt>
+    64c4: e0 03 1f 2a  	mov	w0, wzr
+    64c8: 68 17 40 f9  	ldr	x8, [x27, #40]
+    64cc: a9 03 5f f8  	ldur	x9, [x29, #-16]
+    64d0: 1f 01 09 eb  	cmp	x8, x9
+    64d4: a1 02 00 54  	b.ne	0x6528 <rpmb_parti_cfg_parse_file+0x630>
+    64d8: ff c3 07 91  	add	sp, sp, #496
+    64dc: f4 4f 45 a9  	ldp	x20, x19, [sp, #80]
+    64e0: f6 57 44 a9  	ldp	x22, x21, [sp, #64]
+    64e4: f8 5f 43 a9  	ldp	x24, x23, [sp, #48]
+    64e8: fa 67 42 a9  	ldp	x26, x25, [sp, #32]
+    64ec: fc 6f 41 a9  	ldp	x28, x27, [sp, #16]
+    64f0: fd 7b c6 a8  	ldp	x29, x30, [sp], #96
+    64f4: c0 03 5f d6  	ret
+    64f8: 88 02 00 b9  	str	w8, [x20]
+    64fc: a8 86 40 b8  	ldr	w8, [x21], #8
+    6500: e0 03 13 aa  	mov	x0, x19
+    6504: 08 05 08 8b  	add	x8, x8, x8, lsl #1
+    6508: 02 ed 7c d3  	lsl	x2, x8, #4
+    650c: e1 03 15 aa  	mov	x1, x21
+    6510: 5c 09 00 94  	bl	0x8a80 <memcpy@plt>
+    6514: 20 00 80 52  	mov	w0, #1
+    6518: 68 17 40 f9  	ldr	x8, [x27, #40]
+    651c: a9 03 5f f8  	ldur	x9, [x29, #-16]
+    6520: 1f 01 09 eb  	cmp	x8, x9
+    6524: a0 fd ff 54  	b.eq	0x64d8 <rpmb_parti_cfg_parse_file+0x5e0>
+    6528: e6 08 00 94  	bl	0x88c0 <__stack_chk_fail@plt>
+    652c: b8 00 00 34  	cbz	w24, 0x6540 <rpmb_parti_cfg_parse_file+0x648>
+    6530: 39 00 80 52  	mov	w25, #1
+    6534: fc 2f 40 b9  	ldr	w28, [sp, #44]
+    6538: 3a 00 00 90  	adrp	x26, 0xa000 <rpmb_parti_cfg_parse_file+0x650>
+    653c: bc ff ff 17  	b	0x642c <rpmb_parti_cfg_parse_file+0x534>
+    6540: fc 2f 40 b9  	ldr	w28, [sp, #44]
+    6544: 3a 00 00 90  	adrp	x26, 0xa000 <rpmb_parti_cfg_parse_file+0x65c>
+    6548: b0 ff ff 17  	b	0x6408 <rpmb_parti_cfg_parse_file+0x510>
+    654c: f9 03 1f 2a  	mov	w25, wzr
+    6550: f9 ff ff 17  	b	0x6534 <rpmb_parti_cfg_parse_file+0x63c>
+    6554: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x64c>
+    6558: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_parti_cfg_parse_file+0x650>
+    655c: 21 54 3a 91  	add	x1, x1, #3733
+    6560: 42 dc 15 91  	add	x2, x2, #1399
+    6564: a3 83 02 d1  	sub	x3, x29, #160
+    6568: c0 00 80 52  	mov	w0, #6
+    656c: bd 08 00 94  	bl	0x8860 <__android_log_print@plt>
+    6570: f9 03 1f 2a  	mov	w25, wzr
+    6574: f0 ff ff 17  	b	0x6534 <rpmb_parti_cfg_parse_file+0x63c>
+    6578: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x670>
+    657c: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_parti_cfg_parse_file+0x674>
+    6580: 21 54 3a 91  	add	x1, x1, #3733
+    6584: 42 fc 2b 91  	add	x2, x2, #2815
+    6588: c0 00 80 52  	mov	w0, #6
+    658c: e3 01 80 52  	mov	w3, #15
+    6590: b4 08 00 94  	bl	0x8860 <__android_log_print@plt>
+    6594: fc 03 1f 2a  	mov	w28, wzr
+    6598: f9 03 1f 2a  	mov	w25, wzr
+    659c: 3a 00 00 90  	adrp	x26, 0xa000 <rpmb_parti_cfg_parse_file+0x6b4>
+    65a0: a3 ff ff 17  	b	0x642c <rpmb_parti_cfg_parse_file+0x534>
+    65a4: 3b 09 00 94  	bl	0x8a90 <__ubsan_handle_add_overflow_minimal_abort@plt>
+    65a8: de 08 00 94  	bl	0x8920 <__ubsan_handle_mul_overflow_minimal_abort@plt>
+    65ac: ff 03 01 d1  	sub	sp, sp, #64
+    65b0: fd 7b 01 a9  	stp	x29, x30, [sp, #16]
+    65b4: f6 57 02 a9  	stp	x22, x21, [sp, #32]
+    65b8: f4 4f 03 a9  	stp	x20, x19, [sp, #48]
+    65bc: fd 43 00 91  	add	x29, sp, #16
+    65c0: 56 d0 3b d5  	mrs	x22, TPIDR_EL0
+    65c4: c8 16 40 f9  	ldr	x8, [x22, #40]
+    65c8: f4 03 01 aa  	mov	x20, x1
+    65cc: e1 ff ff b0  	adrp	x1, 0x3000 <rpmb_parti_cfg_parse_file+0x6c8>
+    65d0: f3 03 02 aa  	mov	x19, x2
+    65d4: 21 38 16 91  	add	x1, x1, #1422
+    65d8: e2 03 00 91  	mov	x2, sp
+    65dc: e8 07 00 f9  	str	x8, [sp, #8]
+    65e0: ff 03 00 f9  	str	xzr, [sp]
+    65e4: 13 09 00 94  	bl	0x8a30 <strtok_r@plt>
+    65e8: c0 01 00 b4  	cbz	x0, 0x6620 <rpmb_parti_cfg_parse_file+0x728>
+    65ec: e1 03 14 aa  	mov	x1, x20
+    65f0: f5 03 00 aa  	mov	x21, x0
+    65f4: 13 09 00 94  	bl	0x8a40 <strcmp@plt>
+    65f8: 40 03 00 34  	cbz	w0, 0x6660 <rpmb_parti_cfg_parse_file+0x768>
+    65fc: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x6f4>
+    6600: e2 ff ff b0  	adrp	x2, 0x3000 <rpmb_parti_cfg_parse_file+0x6fc>
+    6604: 21 54 3a 91  	add	x1, x1, #3733
+    6608: 42 e0 0f 91  	add	x2, x2, #1016
+    660c: c0 00 80 52  	mov	w0, #6
+    6610: e3 03 14 aa  	mov	x3, x20
+    6614: e4 03 15 aa  	mov	x4, x21
+    6618: 92 08 00 94  	bl	0x8860 <__android_log_print@plt>
+    661c: 07 00 00 14  	b	0x6638 <rpmb_parti_cfg_parse_file+0x740>
+    6620: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x718>
+    6624: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_parti_cfg_parse_file+0x71c>
+    6628: 21 54 3a 91  	add	x1, x1, #3733
+    662c: 42 14 35 91  	add	x2, x2, #3397
+    6630: c0 00 80 52  	mov	w0, #6
+    6634: 8b 08 00 94  	bl	0x8860 <__android_log_print@plt>
+    6638: e0 03 1f 2a  	mov	w0, wzr
+    663c: c8 16 40 f9  	ldr	x8, [x22, #40]
+    6640: e9 07 40 f9  	ldr	x9, [sp, #8]
+    6644: 1f 01 09 eb  	cmp	x8, x9
+    6648: 21 03 00 54  	b.ne	0x66ac <rpmb_parti_cfg_parse_file+0x7b4>
+    664c: f4 4f 43 a9  	ldp	x20, x19, [sp, #48]
+    6650: f6 57 42 a9  	ldp	x22, x21, [sp, #32]
+    6654: fd 7b 41 a9  	ldp	x29, x30, [sp, #16]
+    6658: ff 03 01 91  	add	sp, sp, #64
+    665c: c0 03 5f d6  	ret
+    6660: e1 ff ff b0  	adrp	x1, 0x3000 <rpmb_parti_cfg_parse_file+0x75c>
+    6664: 21 38 16 91  	add	x1, x1, #1422
+    6668: e2 03 00 91  	mov	x2, sp
+    666c: e0 03 1f aa  	mov	x0, xzr
+    6670: f0 08 00 94  	bl	0x8a30 <strtok_r@plt>
+    6674: e0 01 00 b4  	cbz	x0, 0x66b0 <rpmb_parti_cfg_parse_file+0x7b8>
+    6678: 01 00 80 92  	mov	x1, #-1
+    667c: f4 03 00 aa  	mov	x20, x0
+    6680: e4 08 00 94  	bl	0x8a10 <__strlen_chk@plt>
+    6684: 02 04 00 b1  	adds	x2, x0, #1
+    6688: e2 01 00 54  	b.hs	0x66c4 <rpmb_parti_cfg_parse_file+0x7cc>
+    668c: e0 03 13 aa  	mov	x0, x19
+    6690: e1 03 14 aa  	mov	x1, x20
+    6694: 03 09 00 94  	bl	0x8aa0 <strlcpy@plt>
+    6698: 20 00 80 52  	mov	w0, #1
+    669c: c8 16 40 f9  	ldr	x8, [x22, #40]
+    66a0: e9 07 40 f9  	ldr	x9, [sp, #8]
+    66a4: 1f 01 09 eb  	cmp	x8, x9
+    66a8: 20 fd ff 54  	b.eq	0x664c <rpmb_parti_cfg_parse_file+0x754>
+    66ac: 85 08 00 94  	bl	0x88c0 <__stack_chk_fail@plt>
+    66b0: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_parti_cfg_parse_file+0x7a8>
+    66b4: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_parti_cfg_parse_file+0x7ac>
+    66b8: 21 54 3a 91  	add	x1, x1, #3733
+    66bc: 42 50 2d 91  	add	x2, x2, #2900
+    66c0: dc ff ff 17  	b	0x6630 <rpmb_parti_cfg_parse_file+0x738>
+    66c4: f3 08 00 94  	bl	0x8a90 <__ubsan_handle_add_overflow_minimal_abort@plt>
+
+00000000000066c8 <rpmb_default_init>:
+    66c8: e8 ff ff 90  	adrp	x8, 0x2000 <rpmb_parti_cfg_parse_file+0x7c0>
+    66cc: 00 7d c0 3d  	ldr	q0, [x8, #496]
+    66d0: 08 00 00 f0  	adrp	x8, 0x9000 <rpmb_default_init+0x14>
+    66d4: 08 25 41 f9  	ldr	x8, [x8, #584]
+    66d8: e0 03 1f 2a  	mov	w0, wzr
+    66dc: 00 81 80 3c  	stur	q0, [x8, #8]
+    66e0: c0 03 5f d6  	ret
+
+00000000000066e4 <rpmb_init>:
+    66e4: fd 7b bd a9  	stp	x29, x30, [sp, #-48]!
+    66e8: fc 57 01 a9  	stp	x28, x21, [sp, #16]
+    66ec: f4 4f 02 a9  	stp	x20, x19, [sp, #32]
+    66f0: fd 03 00 91  	mov	x29, sp
+    66f4: ff 43 12 d1  	sub	sp, sp, #1168
+    66f8: 54 d0 3b d5  	mrs	x20, TPIDR_EL0
+    66fc: 88 16 40 f9  	ldr	x8, [x20, #40]
+    6700: 15 00 00 f0  	adrp	x21, 0x9000 <rpmb_init+0x28>
+    6704: f3 03 00 aa  	mov	x19, x0
+    6708: a8 83 1f f8  	stur	x8, [x29, #-8]
+    670c: b5 26 41 f9  	ldr	x21, [x21, #584]
+    6710: a8 0a 40 b9  	ldr	w8, [x21, #8]
+    6714: 28 01 00 34  	cbz	w8, 0x6738 <rpmb_init+0x54>
+    6718: a8 0e 40 b9  	ldr	w8, [x21, #12]
+    671c: e0 03 1f 2a  	mov	w0, wzr
+    6720: 68 02 00 b9  	str	w8, [x19]
+    6724: a8 12 40 b9  	ldr	w8, [x21, #16]
+    6728: 68 06 00 b9  	str	w8, [x19, #4]
+    672c: a8 16 40 b9  	ldr	w8, [x21, #20]
+    6730: 68 0a 00 b9  	str	w8, [x19, #8]
+    6734: 1d 00 00 14  	b	0x67a8 <rpmb_init+0xc4>
+    6738: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    673c: e0 23 02 91  	add	x0, sp, #136
+    6740: 02 80 80 52  	mov	w2, #1024
+    6744: e1 03 1f 2a  	mov	w1, wzr
+    6748: e0 03 03 ad  	stp	q0, q0, [sp, #96]
+    674c: e0 03 02 ad  	stp	q0, q0, [sp, #64]
+    6750: e0 03 01 ad  	stp	q0, q0, [sp, #32]
+    6754: e0 03 00 ad  	stp	q0, q0, [sp]
+    6758: d6 08 00 94  	bl	0x8ab0 <memset@plt>
+    675c: e0 ff ff 90  	adrp	x0, 0x2000 <rpmb_init+0x68>
+    6760: 00 14 1b 91  	add	x0, x0, #1733
+    6764: e1 03 00 91  	mov	x1, sp
+    6768: 36 08 00 94  	bl	0x8840 <stat@plt>
+    676c: 00 03 00 34  	cbz	w0, 0x67cc <rpmb_init+0xe8>
+    6770: 38 08 00 94  	bl	0x8850 <__errno@plt>
+    6774: 04 00 40 b9  	ldr	w4, [x0]
+    6778: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_init+0x84>
+    677c: e2 ff ff b0  	adrp	x2, 0x3000 <rpmb_init+0x8c>
+    6780: e3 ff ff 90  	adrp	x3, 0x2000 <rpmb_init+0x8c>
+    6784: 21 50 3b 91  	add	x1, x1, #3796
+    6788: 42 9c 08 91  	add	x2, x2, #551
+    678c: 63 14 1b 91  	add	x3, x3, #1733
+    6790: c0 00 80 52  	mov	w0, #6
+    6794: 33 08 00 94  	bl	0x8860 <__android_log_print@plt>
+    6798: e8 ff ff 90  	adrp	x8, 0x2000 <rpmb_init+0xa4>
+    679c: 00 7d c0 3d  	ldr	q0, [x8, #496]
+    67a0: e0 03 1f 2a  	mov	w0, wzr
+    67a4: a0 82 80 3c  	stur	q0, [x21, #8]
+    67a8: 88 16 40 f9  	ldr	x8, [x20, #40]
+    67ac: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    67b0: 1f 01 09 eb  	cmp	x8, x9
+    67b4: 21 06 00 54  	b.ne	0x6878 <rpmb_init+0x194>
+    67b8: ff 43 12 91  	add	sp, sp, #1168
+    67bc: f4 4f 42 a9  	ldp	x20, x19, [sp, #32]
+    67c0: fc 57 41 a9  	ldp	x28, x21, [sp, #16]
+    67c4: fd 7b c3 a8  	ldp	x29, x30, [sp], #48
+    67c8: c0 03 5f d6  	ret
+    67cc: e0 ff ff 90  	adrp	x0, 0x2000 <rpmb_init+0xd8>
+    67d0: 00 14 1b 91  	add	x0, x0, #1733
+    67d4: e1 23 02 91  	add	x1, sp, #136
+    67d8: e2 7f 80 52  	mov	w2, #1023
+    67dc: b9 08 00 94  	bl	0x8ac0 <readlink@plt>
+    67e0: a0 01 f8 b7  	tbnz	x0, #63, 0x6814 <rpmb_init+0x130>
+    67e4: 08 04 00 b1  	adds	x8, x0, #1
+    67e8: a6 04 00 54  	b.vs	0x687c <rpmb_init+0x198>
+    67ec: e1 ff ff b0  	adrp	x1, 0x3000 <rpmb_init+0xfc>
+    67f0: e9 23 02 91  	add	x9, sp, #136
+    67f4: 21 60 0e 91  	add	x1, x1, #920
+    67f8: e0 23 02 91  	add	x0, sp, #136
+    67fc: 3f 69 28 38  	strb	wzr, [x9, x8]
+    6800: b4 08 00 94  	bl	0x8ad0 <strstr@plt>
+    6804: a0 01 00 b4  	cbz	x0, 0x6838 <rpmb_init+0x154>
+    6808: e0 03 13 aa  	mov	x0, x19
+    680c: b5 08 00 94  	bl	0x8ae0 <rpmb_emmc_init@plt>
+    6810: e6 ff ff 17  	b	0x67a8 <rpmb_init+0xc4>
+    6814: 0f 08 00 94  	bl	0x8850 <__errno@plt>
+    6818: 03 00 40 b9  	ldr	w3, [x0]
+    681c: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_init+0x128>
+    6820: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_init+0x12c>
+    6824: 21 50 3b 91  	add	x1, x1, #3796
+    6828: 42 40 37 91  	add	x2, x2, #3536
+    682c: c0 00 80 52  	mov	w0, #6
+    6830: 0c 08 00 94  	bl	0x8860 <__android_log_print@plt>
+    6834: d9 ff ff 17  	b	0x6798 <rpmb_init+0xb4>
+    6838: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_init+0x144>
+    683c: 21 14 13 91  	add	x1, x1, #1221
+    6840: e0 23 02 91  	add	x0, sp, #136
+    6844: a3 08 00 94  	bl	0x8ad0 <strstr@plt>
+    6848: 80 00 00 b4  	cbz	x0, 0x6858 <rpmb_init+0x174>
+    684c: e0 03 13 aa  	mov	x0, x19
+    6850: a8 08 00 94  	bl	0x8af0 <rpmb_ufs_init@plt>
+    6854: d5 ff ff 17  	b	0x67a8 <rpmb_init+0xc4>
+    6858: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_init+0x164>
+    685c: e2 ff ff b0  	adrp	x2, 0x3000 <rpmb_init+0x16c>
+    6860: 21 50 3b 91  	add	x1, x1, #3796
+    6864: 42 6c 03 91  	add	x2, x2, #219
+    6868: e3 23 02 91  	add	x3, sp, #136
+    686c: c0 00 80 52  	mov	w0, #6
+    6870: fc 07 00 94  	bl	0x8860 <__android_log_print@plt>
+    6874: c9 ff ff 17  	b	0x6798 <rpmb_init+0xb4>
+    6878: 12 08 00 94  	bl	0x88c0 <__stack_chk_fail@plt>
+    687c: 85 08 00 94  	bl	0x8a90 <__ubsan_handle_add_overflow_minimal_abort@plt>
+
+0000000000006880 <rpmb_exit>:
+    6880: fd 7b be a9  	stp	x29, x30, [sp, #-32]!
+    6884: f3 0b 00 f9  	str	x19, [sp, #16]
+    6888: fd 03 00 91  	mov	x29, sp
+    688c: 13 00 00 f0  	adrp	x19, 0x9000 <rpmb_exit+0x18>
+    6890: 73 26 41 f9  	ldr	x19, [x19, #584]
+    6894: 68 0a 40 b9  	ldr	w8, [x19, #8]
+    6898: a8 00 00 34  	cbz	w8, 0x68ac <rpmb_exit+0x2c>
+    689c: 60 02 40 b9  	ldr	w0, [x19]
+    68a0: 60 00 00 34  	cbz	w0, 0x68ac <rpmb_exit+0x2c>
+    68a4: fb 07 00 94  	bl	0x8890 <close@plt>
+    68a8: 68 0a 40 b9  	ldr	w8, [x19, #8]
+    68ac: c8 00 00 34  	cbz	w8, 0x68c4 <rpmb_exit+0x44>
+    68b0: 60 06 40 b9  	ldr	w0, [x19, #4]
+    68b4: 80 00 00 34  	cbz	w0, 0x68c4 <rpmb_exit+0x44>
+    68b8: f3 0b 40 f9  	ldr	x19, [sp, #16]
+    68bc: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    68c0: f4 07 00 14  	b	0x8890 <close@plt>
+    68c4: f3 0b 40 f9  	ldr	x19, [sp, #16]
+    68c8: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    68cc: c0 03 5f d6  	ret
+
+00000000000068d0 <rpmb_read>:
+    68d0: fd 7b bf a9  	stp	x29, x30, [sp, #-16]!
+    68d4: fd 03 00 91  	mov	x29, sp
+    68d8: 08 00 00 f0  	adrp	x8, 0x9000 <rpmb_read+0x14>
+    68dc: 08 25 41 f9  	ldr	x8, [x8, #584]
+    68e0: 08 15 40 b9  	ldr	w8, [x8, #20]
+    68e4: 1f 25 00 71  	cmp	w8, #9
+    68e8: a0 00 00 54  	b.eq	0x68fc <rpmb_read+0x2c>
+    68ec: 1f 0d 00 71  	cmp	w8, #3
+    68f0: a1 00 00 54  	b.ne	0x6904 <rpmb_read+0x34>
+    68f4: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+    68f8: 82 08 00 14  	b	0x8b00 <rpmb_emmc_read@plt>
+    68fc: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+    6900: 84 08 00 14  	b	0x8b10 <rpmb_ufs_read@plt>
+    6904: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_read+0x24>
+    6908: e2 ff ff b0  	adrp	x2, 0x3000 <rpmb_read+0x2c>
+    690c: 21 50 3b 91  	add	x1, x1, #3796
+    6910: 42 dc 05 91  	add	x2, x2, #375
+    6914: c0 00 80 52  	mov	w0, #6
+    6918: d2 07 00 94  	bl	0x8860 <__android_log_print@plt>
+    691c: 00 00 80 12  	mov	w0, #-1
+    6920: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+    6924: c0 03 5f d6  	ret
+
+0000000000006928 <rpmb_write>:
+    6928: fd 7b bf a9  	stp	x29, x30, [sp, #-16]!
+    692c: fd 03 00 91  	mov	x29, sp
+    6930: 08 00 00 f0  	adrp	x8, 0x9000 <rpmb_write+0x14>
+    6934: 08 25 41 f9  	ldr	x8, [x8, #584]
+    6938: 08 15 40 b9  	ldr	w8, [x8, #20]
+    693c: 1f 25 00 71  	cmp	w8, #9
+    6940: a0 00 00 54  	b.eq	0x6954 <rpmb_write+0x2c>
+    6944: 1f 0d 00 71  	cmp	w8, #3
+    6948: a1 00 00 54  	b.ne	0x695c <rpmb_write+0x34>
+    694c: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+    6950: 74 08 00 14  	b	0x8b20 <rpmb_emmc_write@plt>
+    6954: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+    6958: 76 08 00 14  	b	0x8b30 <rpmb_ufs_write@plt>
+    695c: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_write+0x24>
+    6960: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_write+0x28>
+    6964: 21 50 3b 91  	add	x1, x1, #3796
+    6968: 42 98 3d 91  	add	x2, x2, #3942
+    696c: c0 00 80 52  	mov	w0, #6
+    6970: bc 07 00 94  	bl	0x8860 <__android_log_print@plt>
+    6974: 00 00 80 12  	mov	w0, #-1
+    6978: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+    697c: c0 03 5f d6  	ret
+
+0000000000006980 <rpmb_init_wakelock>:
+    6980: fd 7b be a9  	stp	x29, x30, [sp, #-32]!
+    6984: f4 4f 01 a9  	stp	x20, x19, [sp, #16]
+    6988: fd 03 00 91  	mov	x29, sp
+    698c: 34 00 00 90  	adrp	x20, 0xa000 <rpmb_init_wakelock+0x1c>
+    6990: e0 ff ff 90  	adrp	x0, 0x2000 <rpmb_init_wakelock>
+    6994: 33 00 00 90  	adrp	x19, 0xa000 <rpmb_init_wakelock+0x24>
+    6998: 94 a2 1c 91  	add	x20, x20, #1832
+    699c: 08 00 80 12  	mov	w8, #-1
+    69a0: 00 7c 20 91  	add	x0, x0, #2079
+    69a4: 21 80 80 52  	mov	w1, #1025
+    69a8: 7f 1a 06 f9  	str	xzr, [x19, #3120]
+    69ac: 88 0a 00 b9  	str	w8, [x20, #8]
+    69b0: 88 02 00 b9  	str	w8, [x20]
+    69b4: af 07 00 94  	bl	0x8870 <__open_2@plt>
+    69b8: 80 02 00 b9  	str	w0, [x20]
+    69bc: 80 02 f8 37  	tbnz	w0, #31, 0x6a0c <rpmb_init_wakelock+0x8c>
+    69c0: e0 ff ff b0  	adrp	x0, 0x3000 <rpmb_init_wakelock+0x34>
+    69c4: 00 3c 0c 91  	add	x0, x0, #783
+    69c8: 21 80 80 52  	mov	w1, #1025
+    69cc: a9 07 00 94  	bl	0x8870 <__open_2@plt>
+    69d0: 80 0a 00 b9  	str	w0, [x20, #8]
+    69d4: 20 01 f8 37  	tbnz	w0, #31, 0x69f8 <rpmb_init_wakelock+0x78>
+    69d8: e0 ff ff b0  	adrp	x0, 0x3000 <rpmb_init_wakelock+0x4c>
+    69dc: 00 58 07 91  	add	x0, x0, #470
+    69e0: a1 02 80 52  	mov	w1, #21
+    69e4: 0b 08 00 94  	bl	0x8a10 <__strlen_chk@plt>
+    69e8: 60 1a 06 f9  	str	x0, [x19, #3120]
+    69ec: f4 4f 41 a9  	ldp	x20, x19, [sp, #16]
+    69f0: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    69f4: c0 03 5f d6  	ret
+    69f8: 33 00 00 90  	adrp	x19, 0xa000 <rpmb_init_wakelock+0x88>
+    69fc: 60 2a 47 b9  	ldr	w0, [x19, #1832]
+    6a00: a4 07 00 94  	bl	0x8890 <close@plt>
+    6a04: 08 00 80 12  	mov	w8, #-1
+    6a08: 68 2a 07 b9  	str	w8, [x19, #1832]
+    6a0c: 91 07 00 94  	bl	0x8850 <__errno@plt>
+    6a10: 04 00 40 b9  	ldr	w4, [x0]
+    6a14: f4 4f 41 a9  	ldp	x20, x19, [sp, #16]
+    6a18: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_init_wakelock+0x88>
+    6a1c: e2 ff ff b0  	adrp	x2, 0x3000 <rpmb_init_wakelock+0x90>
+    6a20: 21 50 3b 91  	add	x1, x1, #3796
+    6a24: 42 90 06 91  	add	x2, x2, #420
+    6a28: c0 00 80 52  	mov	w0, #6
+    6a2c: 03 00 80 12  	mov	w3, #-1
+    6a30: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    6a34: 8b 07 00 14  	b	0x8860 <__android_log_print@plt>
+
+0000000000006a38 <rpmb_wakelock>:
+    6a38: fd 7b be a9  	stp	x29, x30, [sp, #-32]!
+    6a3c: f4 4f 01 a9  	stp	x20, x19, [sp, #16]
+    6a40: fd 03 00 91  	mov	x29, sp
+    6a44: 28 00 00 90  	adrp	x8, 0xa000 <rpmb_wakelock+0x1c>
+    6a48: 00 29 47 b9  	ldr	w0, [x8, #1832]
+    6a4c: a0 01 f8 37  	tbnz	w0, #31, 0x6a80 <rpmb_wakelock+0x48>
+    6a50: 33 00 00 90  	adrp	x19, 0xa000 <rpmb_wakelock+0x28>
+    6a54: 62 1a 46 f9  	ldr	x2, [x19, #3120]
+    6a58: e1 ff ff b0  	adrp	x1, 0x3000 <rpmb_wakelock+0x14>
+    6a5c: 21 58 07 91  	add	x1, x1, #470
+    6a60: a3 02 80 52  	mov	w3, #21
+    6a64: 37 08 00 94  	bl	0x8b40 <__write_chk@plt>
+    6a68: 68 1a 46 f9  	ldr	x8, [x19, #3120]
+    6a6c: 1f 00 08 eb  	cmp	x0, x8
+    6a70: 81 01 00 54  	b.ne	0x6aa0 <rpmb_wakelock+0x68>
+    6a74: f4 4f 41 a9  	ldp	x20, x19, [sp, #16]
+    6a78: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    6a7c: c0 03 5f d6  	ret
+    6a80: f4 4f 41 a9  	ldp	x20, x19, [sp, #16]
+    6a84: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_wakelock+0x3c>
+    6a88: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_wakelock+0x40>
+    6a8c: 21 50 3b 91  	add	x1, x1, #3796
+    6a90: 42 00 30 91  	add	x2, x2, #3072
+    6a94: c0 00 80 52  	mov	w0, #6
+    6a98: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    6a9c: 71 07 00 14  	b	0x8860 <__android_log_print@plt>
+    6aa0: f3 03 00 aa  	mov	x19, x0
+    6aa4: 6b 07 00 94  	bl	0x8850 <__errno@plt>
+    6aa8: 14 00 40 b9  	ldr	w20, [x0]
+    6aac: e0 03 14 2a  	mov	w0, w20
+    6ab0: 28 08 00 94  	bl	0x8b50 <strerror@plt>
+    6ab4: e3 03 13 aa  	mov	x3, x19
+    6ab8: e4 03 14 2a  	mov	w4, w20
+    6abc: f4 4f 41 a9  	ldp	x20, x19, [sp, #16]
+    6ac0: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_wakelock+0x78>
+    6ac4: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_wakelock+0x7c>
+    6ac8: e5 03 00 aa  	mov	x5, x0
+    6acc: 21 50 3b 91  	add	x1, x1, #3796
+    6ad0: 42 58 36 91  	add	x2, x2, #3478
+    6ad4: c0 00 80 52  	mov	w0, #6
+    6ad8: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    6adc: 61 07 00 14  	b	0x8860 <__android_log_print@plt>
+
+0000000000006ae0 <rpmb_wakeunlock>:
+    6ae0: fd 7b be a9  	stp	x29, x30, [sp, #-32]!
+    6ae4: f4 4f 01 a9  	stp	x20, x19, [sp, #16]
+    6ae8: fd 03 00 91  	mov	x29, sp
+    6aec: 28 00 00 90  	adrp	x8, 0xa000 <rpmb_wakeunlock+0x1c>
+    6af0: 08 a1 1c 91  	add	x8, x8, #1832
+    6af4: 00 09 40 b9  	ldr	w0, [x8, #8]
+    6af8: a0 01 f8 37  	tbnz	w0, #31, 0x6b2c <rpmb_wakeunlock+0x4c>
+    6afc: 33 00 00 90  	adrp	x19, 0xa000 <rpmb_wakeunlock+0x2c>
+    6b00: 62 1a 46 f9  	ldr	x2, [x19, #3120]
+    6b04: e1 ff ff b0  	adrp	x1, 0x3000 <rpmb_wakeunlock+0x18>
+    6b08: 21 58 07 91  	add	x1, x1, #470
+    6b0c: a3 02 80 52  	mov	w3, #21
+    6b10: 0c 08 00 94  	bl	0x8b40 <__write_chk@plt>
+    6b14: 68 1a 46 f9  	ldr	x8, [x19, #3120]
+    6b18: 1f 00 08 eb  	cmp	x0, x8
+    6b1c: 81 01 00 54  	b.ne	0x6b4c <rpmb_wakeunlock+0x6c>
+    6b20: f4 4f 41 a9  	ldp	x20, x19, [sp, #16]
+    6b24: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    6b28: c0 03 5f d6  	ret
+    6b2c: f4 4f 41 a9  	ldp	x20, x19, [sp, #16]
+    6b30: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_wakeunlock+0x40>
+    6b34: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_wakeunlock+0x44>
+    6b38: 21 50 3b 91  	add	x1, x1, #3796
+    6b3c: 42 28 0f 91  	add	x2, x2, #970
+    6b40: c0 00 80 52  	mov	w0, #6
+    6b44: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    6b48: 46 07 00 14  	b	0x8860 <__android_log_print@plt>
+    6b4c: f3 03 00 aa  	mov	x19, x0
+    6b50: 40 07 00 94  	bl	0x8850 <__errno@plt>
+    6b54: 14 00 40 b9  	ldr	w20, [x0]
+    6b58: e0 03 14 2a  	mov	w0, w20
+    6b5c: fd 07 00 94  	bl	0x8b50 <strerror@plt>
+    6b60: e3 03 13 aa  	mov	x3, x19
+    6b64: e4 03 14 2a  	mov	w4, w20
+    6b68: f4 4f 41 a9  	ldp	x20, x19, [sp, #16]
+    6b6c: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_wakeunlock+0x7c>
+    6b70: e2 ff ff b0  	adrp	x2, 0x3000 <rpmb_wakeunlock+0x84>
+    6b74: e5 03 00 aa  	mov	x5, x0
+    6b78: 21 50 3b 91  	add	x1, x1, #3796
+    6b7c: 42 ac 07 91  	add	x2, x2, #491
+    6b80: c0 00 80 52  	mov	w0, #6
+    6b84: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    6b88: 36 07 00 14  	b	0x8860 <__android_log_print@plt>
+
+0000000000006b8c <rpmb_ufs_sg_dev_open>:
+    6b8c: fd 7b be a9  	stp	x29, x30, [sp, #-32]!
+    6b90: f4 4f 01 a9  	stp	x20, x19, [sp, #16]
+    6b94: fd 03 00 91  	mov	x29, sp
+    6b98: 14 00 00 f0  	adrp	x20, 0x9000 <rpmb_ufs_sg_dev_open+0x18>
+    6b9c: 94 26 41 f9  	ldr	x20, [x20, #584]
+    6ba0: 88 02 40 b9  	ldr	w8, [x20]
+    6ba4: a8 00 00 34  	cbz	w8, 0x6bb8 <rpmb_ufs_sg_dev_open+0x2c>
+    6ba8: e0 03 1f 2a  	mov	w0, wzr
+    6bac: f4 4f 41 a9  	ldp	x20, x19, [sp, #16]
+    6bb0: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    6bb4: c0 03 5f d6  	ret
+    6bb8: 00 00 00 f0  	adrp	x0, 0x9000 <rpmb_ufs_sg_dev_open+0x38>
+    6bbc: 00 28 41 f9  	ldr	x0, [x0, #592]
+    6bc0: 41 00 80 52  	mov	w1, #2
+    6bc4: 2b 07 00 94  	bl	0x8870 <__open_2@plt>
+    6bc8: 80 02 00 b9  	str	w0, [x20]
+    6bcc: a0 00 f8 37  	tbnz	w0, #31, 0x6be0 <rpmb_ufs_sg_dev_open+0x54>
+    6bd0: e0 03 1f 2a  	mov	w0, wzr
+    6bd4: f4 4f 41 a9  	ldp	x20, x19, [sp, #16]
+    6bd8: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    6bdc: c0 03 5f d6  	ret
+    6be0: 1c 07 00 94  	bl	0x8850 <__errno@plt>
+    6be4: 03 00 00 f0  	adrp	x3, 0x9000 <rpmb_ufs_sg_dev_open+0x64>
+    6be8: 04 00 40 b9  	ldr	w4, [x0]
+    6bec: 63 28 41 f9  	ldr	x3, [x3, #592]
+    6bf0: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_ufs_sg_dev_open+0x54>
+    6bf4: e2 ff ff b0  	adrp	x2, 0x3000 <rpmb_ufs_sg_dev_open+0x5c>
+    6bf8: f3 03 00 aa  	mov	x19, x0
+    6bfc: 21 4c 1e 91  	add	x1, x1, #1939
+    6c00: 42 78 0b 91  	add	x2, x2, #734
+    6c04: c0 00 80 52  	mov	w0, #6
+    6c08: 16 07 00 94  	bl	0x8860 <__android_log_print@plt>
+    6c0c: 9f 02 00 b9  	str	wzr, [x20]
+    6c10: 60 02 40 b9  	ldr	w0, [x19]
+    6c14: f4 4f 41 a9  	ldp	x20, x19, [sp, #16]
+    6c18: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    6c1c: c0 03 5f d6  	ret
+
+0000000000006c20 <rpmb_ufs_sg_dev_close>:
+    6c20: fd 7b be a9  	stp	x29, x30, [sp, #-32]!
+    6c24: f3 0b 00 f9  	str	x19, [sp, #16]
+    6c28: fd 03 00 91  	mov	x29, sp
+    6c2c: 13 00 00 f0  	adrp	x19, 0x9000 <rpmb_ufs_sg_dev_close+0x18>
+    6c30: 73 26 41 f9  	ldr	x19, [x19, #584]
+    6c34: 60 02 40 b9  	ldr	w0, [x19]
+    6c38: 60 00 00 34  	cbz	w0, 0x6c44 <rpmb_ufs_sg_dev_close+0x24>
+    6c3c: 15 07 00 94  	bl	0x8890 <close@plt>
+    6c40: 7f 02 00 b9  	str	wzr, [x19]
+    6c44: f3 0b 40 f9  	ldr	x19, [sp, #16]
+    6c48: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    6c4c: c0 03 5f d6  	ret
+
+0000000000006c50 <rpmb_ufs_send_request_sense>:
+    6c50: ff 83 03 d1  	sub	sp, sp, #224
+    6c54: fd 7b 0a a9  	stp	x29, x30, [sp, #160]
+    6c58: f7 5b 00 f9  	str	x23, [sp, #176]
+    6c5c: f6 57 0c a9  	stp	x22, x21, [sp, #192]
+    6c60: f4 4f 0d a9  	stp	x20, x19, [sp, #208]
+    6c64: fd 83 02 91  	add	x29, sp, #160
+    6c68: 56 d0 3b d5  	mrs	x22, TPIDR_EL0
+    6c6c: c8 16 40 f9  	ldr	x8, [x22, #40]
+    6c70: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    6c74: 69 00 80 52  	mov	w9, #3
+    6c78: 4a 02 80 52  	mov	w10, #18
+    6c7c: a8 83 1f f8  	stur	x8, [x29, #-8]
+    6c80: e8 ff ff 90  	adrp	x8, 0x2000 <rpmb_ufs_send_request_sense+0x20>
+    6c84: e0 03 00 ad  	stp	q0, q0, [sp]
+    6c88: e0 03 01 ad  	stp	q0, q0, [sp, #32]
+    6c8c: e0 13 80 3d  	str	q0, [sp, #64]
+    6c90: 00 35 41 fd  	ldr	d0, [x8, #616]
+    6c94: c8 00 80 52  	mov	w8, #6
+    6c98: bf 03 1c b8  	stur	wzr, [x29, #-64]
+    6c9c: a9 03 1c 38  	sturb	w9, [x29, #-64]
+    6ca0: a9 03 01 d1  	sub	x9, x29, #64
+    6ca4: e8 23 00 39  	strb	w8, [sp, #8]
+    6ca8: a8 e3 00 d1  	sub	x8, x29, #56
+    6cac: bf 43 1c 78  	sturh	wzr, [x29, #-60]
+    6cb0: aa 43 1c 38  	sturb	w10, [x29, #-60]
+    6cb4: ea 0f 00 b9  	str	w10, [sp, #12]
+    6cb8: aa 83 00 d1  	sub	x10, x29, #32
+    6cbc: e8 27 01 a9  	stp	x8, x9, [sp, #16]
+    6cc0: 08 0c 80 52  	mov	w8, #96
+    6cc4: ea 13 00 f9  	str	x10, [sp, #32]
+    6cc8: e8 27 00 39  	strb	w8, [sp, #9]
+    6ccc: 17 00 00 f0  	adrp	x23, 0x9000 <rpmb_ufs_send_request_sense+0x88>
+    6cd0: f7 26 41 f9  	ldr	x23, [x23, #584]
+    6cd4: 09 a6 8e 52  	mov	w9, #30000
+    6cd8: bf ff 3c a9  	stp	xzr, xzr, [x29, #-56]
+    6cdc: bf 83 1d 78  	sturh	wzr, [x29, #-40]
+    6ce0: e0 02 40 b9  	ldr	w0, [x23]
+    6ce4: e9 2b 00 b9  	str	w9, [sp, #40]
+    6ce8: bf 7f 3e a9  	stp	xzr, xzr, [x29, #-32]
+    6cec: bf 03 1f 78  	sturh	wzr, [x29, #-16]
+    6cf0: ff 2b 00 f9  	str	xzr, [sp, #80]
+    6cf4: e0 03 00 fd  	str	d0, [sp]
+    6cf8: e0 00 00 35  	cbnz	w0, 0x6d14 <rpmb_ufs_send_request_sense+0xc4>
+    6cfc: 00 00 00 f0  	adrp	x0, 0x9000 <rpmb_ufs_send_request_sense+0xb8>
+    6d00: 00 28 41 f9  	ldr	x0, [x0, #592]
+    6d04: 41 00 80 52  	mov	w1, #2
+    6d08: da 06 00 94  	bl	0x8870 <__open_2@plt>
+    6d0c: e0 02 00 b9  	str	w0, [x23]
+    6d10: a0 08 f8 37  	tbnz	w0, #31, 0x6e24 <rpmb_ufs_send_request_sense+0x1d4>
+    6d14: e2 03 00 91  	mov	x2, sp
+    6d18: a1 50 84 52  	mov	w1, #8837
+    6d1c: f5 06 00 94  	bl	0x88f0 <ioctl@plt>
+    6d20: f3 03 00 2a  	mov	w19, w0
+    6d24: 40 01 00 34  	cbz	w0, 0x6d4c <rpmb_ufs_send_request_sense+0xfc>
+    6d28: ca 06 00 94  	bl	0x8850 <__errno@plt>
+    6d2c: 04 00 40 b9  	ldr	w4, [x0]
+    6d30: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_ufs_send_request_sense+0xd0>
+    6d34: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_ufs_send_request_sense+0xd4>
+    6d38: 21 4c 1e 91  	add	x1, x1, #1939
+    6d3c: 42 e8 2d 91  	add	x2, x2, #2938
+    6d40: c0 00 80 52  	mov	w0, #6
+    6d44: e3 03 13 2a  	mov	w3, w19
+    6d48: c6 06 00 94  	bl	0x8860 <__android_log_print@plt>
+    6d4c: e8 03 41 39  	ldrb	w8, [sp, #64]
+    6d50: a8 00 00 35  	cbnz	w8, 0x6d64 <rpmb_ufs_send_request_sense+0x114>
+    6d54: e8 8b 40 79  	ldrh	w8, [sp, #68]
+    6d58: 68 00 00 35  	cbnz	w8, 0x6d64 <rpmb_ufs_send_request_sense+0x114>
+    6d5c: e8 8f 40 79  	ldrh	w8, [sp, #70]
+    6d60: 48 04 00 34  	cbz	w8, 0x6de8 <rpmb_ufs_send_request_sense+0x198>
+    6d64: f4 ff ff 90  	adrp	x20, 0x2000 <rpmb_ufs_send_request_sense+0x104>
+    6d68: 94 4e 1e 91  	add	x20, x20, #1939
+    6d6c: e2 ff ff b0  	adrp	x2, 0x3000 <rpmb_ufs_send_request_sense+0x110>
+    6d70: 42 80 10 91  	add	x2, x2, #1056
+    6d74: c0 00 80 52  	mov	w0, #6
+    6d78: e1 03 14 aa  	mov	x1, x20
+    6d7c: b9 06 00 94  	bl	0x8860 <__android_log_print@plt>
+    6d80: f5 ff ff b0  	adrp	x21, 0x3000 <rpmb_ufs_send_request_sense+0x124>
+    6d84: b5 7a 0e 91  	add	x21, x21, #926
+    6d88: c0 00 80 52  	mov	w0, #6
+    6d8c: e1 03 14 aa  	mov	x1, x20
+    6d90: e2 03 15 aa  	mov	x2, x21
+    6d94: b3 06 00 94  	bl	0x8860 <__android_log_print@plt>
+    6d98: e3 03 41 39  	ldrb	w3, [sp, #64]
+    6d9c: e4 07 41 39  	ldrb	w4, [sp, #65]
+    6da0: e5 8b 40 79  	ldrh	w5, [sp, #68]
+    6da4: e6 8f 40 79  	ldrh	w6, [sp, #70]
+    6da8: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_ufs_send_request_sense+0x148>
+    6dac: 42 70 1e 91  	add	x2, x2, #1948
+    6db0: c0 00 80 52  	mov	w0, #6
+    6db4: e1 03 14 aa  	mov	x1, x20
+    6db8: aa 06 00 94  	bl	0x8860 <__android_log_print@plt>
+    6dbc: e3 4b 40 b9  	ldr	w3, [sp, #72]
+    6dc0: e4 53 40 b9  	ldr	w4, [sp, #80]
+    6dc4: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_ufs_send_request_sense+0x164>
+    6dc8: 42 bc 24 91  	add	x2, x2, #2351
+    6dcc: c0 00 80 52  	mov	w0, #6
+    6dd0: e1 03 14 aa  	mov	x1, x20
+    6dd4: a3 06 00 94  	bl	0x8860 <__android_log_print@plt>
+    6dd8: c0 00 80 52  	mov	w0, #6
+    6ddc: e1 03 14 aa  	mov	x1, x20
+    6de0: e2 03 15 aa  	mov	x2, x21
+    6de4: 9f 06 00 94  	bl	0x8860 <__android_log_print@plt>
+    6de8: e0 02 40 b9  	ldr	w0, [x23]
+    6dec: 60 00 00 34  	cbz	w0, 0x6df8 <rpmb_ufs_send_request_sense+0x1a8>
+    6df0: a8 06 00 94  	bl	0x8890 <close@plt>
+    6df4: ff 02 00 b9  	str	wzr, [x23]
+    6df8: c8 16 40 f9  	ldr	x8, [x22, #40]
+    6dfc: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    6e00: 1f 01 09 eb  	cmp	x8, x9
+    6e04: 01 03 00 54  	b.ne	0x6e64 <rpmb_ufs_send_request_sense+0x214>
+    6e08: e0 03 13 2a  	mov	w0, w19
+    6e0c: f4 4f 4d a9  	ldp	x20, x19, [sp, #208]
+    6e10: f6 57 4c a9  	ldp	x22, x21, [sp, #192]
+    6e14: f7 5b 40 f9  	ldr	x23, [sp, #176]
+    6e18: fd 7b 4a a9  	ldp	x29, x30, [sp, #160]
+    6e1c: ff 83 03 91  	add	sp, sp, #224
+    6e20: c0 03 5f d6  	ret
+    6e24: 8b 06 00 94  	bl	0x8850 <__errno@plt>
+    6e28: 03 00 00 f0  	adrp	x3, 0x9000 <rpmb_ufs_send_request_sense+0x1e4>
+    6e2c: 04 00 40 b9  	ldr	w4, [x0]
+    6e30: 63 28 41 f9  	ldr	x3, [x3, #592]
+    6e34: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_ufs_send_request_sense+0x1d4>
+    6e38: e2 ff ff b0  	adrp	x2, 0x3000 <rpmb_ufs_send_request_sense+0x1dc>
+    6e3c: f3 03 00 aa  	mov	x19, x0
+    6e40: 21 4c 1e 91  	add	x1, x1, #1939
+    6e44: 42 78 0b 91  	add	x2, x2, #734
+    6e48: c0 00 80 52  	mov	w0, #6
+    6e4c: 85 06 00 94  	bl	0x8860 <__android_log_print@plt>
+    6e50: ff 02 00 b9  	str	wzr, [x23]
+    6e54: 73 02 40 b9  	ldr	w19, [x19]
+    6e58: 13 fd ff 35  	cbnz	w19, 0x6df8 <rpmb_ufs_send_request_sense+0x1a8>
+    6e5c: e0 03 1f 2a  	mov	w0, wzr
+    6e60: ad ff ff 17  	b	0x6d14 <rpmb_ufs_send_request_sense+0xc4>
+    6e64: 97 06 00 94  	bl	0x88c0 <__stack_chk_fail@plt>
+
+0000000000006e68 <rpmb_ufs_init>:
+    6e68: ff 43 04 d1  	sub	sp, sp, #272
+    6e6c: fd 7b 0b a9  	stp	x29, x30, [sp, #176]
+    6e70: fc 6f 0c a9  	stp	x28, x27, [sp, #192]
+    6e74: fa 67 0d a9  	stp	x26, x25, [sp, #208]
+    6e78: f8 5f 0e a9  	stp	x24, x23, [sp, #224]
+    6e7c: f6 57 0f a9  	stp	x22, x21, [sp, #240]
+    6e80: f4 4f 10 a9  	stp	x20, x19, [sp, #256]
+    6e84: fd c3 02 91  	add	x29, sp, #176
+    6e88: e0 07 00 f9  	str	x0, [sp, #8]
+    6e8c: 59 d0 3b d5  	mrs	x25, TPIDR_EL0
+    6e90: 28 17 40 f9  	ldr	x8, [x25, #40]
+    6e94: e0 ff ff 90  	adrp	x0, 0x2000 <rpmb_ufs_init+0x1c>
+    6e98: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    6e9c: 00 ac 31 91  	add	x0, x0, #3179
+    6ea0: a8 03 1f f8  	stur	x8, [x29, #-16]
+    6ea4: e0 03 02 ad  	stp	q0, q0, [sp, #64]
+    6ea8: e0 03 01 ad  	stp	q0, q0, [sp, #32]
+    6eac: ff 0f 00 f9  	str	xzr, [sp, #24]
+    6eb0: bf 03 1b b8  	stur	wzr, [x29, #-80]
+    6eb4: 2b 07 00 94  	bl	0x8b60 <opendir@plt>
+    6eb8: 3b 00 00 90  	adrp	x27, 0xa000 <rpmb_ufs_init+0x60>
+    6ebc: 7b e3 30 91  	add	x27, x27, #3128
+    6ec0: f9 0b 00 f9  	str	x25, [sp, #16]
+    6ec4: 00 04 00 b4  	cbz	x0, 0x6f44 <rpmb_ufs_init+0xdc>
+    6ec8: f3 03 00 aa  	mov	x19, x0
+    6ecc: 29 07 00 94  	bl	0x8b70 <readdir@plt>
+    6ed0: 40 03 00 b4  	cbz	x0, 0x6f38 <rpmb_ufs_init+0xd0>
+    6ed4: f4 ff ff b0  	adrp	x20, 0x3000 <rpmb_ufs_init+0x60>
+    6ed8: f5 ff ff b0  	adrp	x21, 0x3000 <rpmb_ufs_init+0x64>
+    6edc: f7 03 1f 2a  	mov	w23, wzr
+    6ee0: 94 a6 15 91  	add	x20, x20, #1385
+    6ee4: b5 ca 03 91  	add	x21, x21, #242
+    6ee8: 38 00 80 52  	mov	w24, #1
+    6eec: 04 00 00 14  	b	0x6efc <rpmb_ufs_init+0x94>
+    6ef0: e0 03 13 aa  	mov	x0, x19
+    6ef4: 1f 07 00 94  	bl	0x8b70 <readdir@plt>
+    6ef8: 00 02 00 b4  	cbz	x0, 0x6f38 <rpmb_ufs_init+0xd0>
+    6efc: 16 4c 00 91  	add	x22, x0, #19
+    6f00: 42 00 80 52  	mov	w2, #2
+    6f04: e0 03 16 aa  	mov	x0, x22
+    6f08: e1 03 14 aa  	mov	x1, x20
+    6f0c: 1d 07 00 94  	bl	0x8b80 <strncmp@plt>
+    6f10: 00 ff ff 35  	cbnz	w0, 0x6ef0 <rpmb_ufs_init+0x88>
+    6f14: a2 43 01 d1  	sub	x2, x29, #80
+    6f18: e0 03 16 aa  	mov	x0, x22
+    6f1c: e1 03 15 aa  	mov	x1, x21
+    6f20: 60 06 00 94  	bl	0x88a0 <sscanf@plt>
+    6f24: a8 03 9b b8  	ldursw	x8, [x29, #-80]
+    6f28: f7 06 00 31  	adds	w23, w23, #1
+    6f2c: 78 7b 28 b8  	str	w24, [x27, x8, lsl #2]
+    6f30: 07 fe ff 54  	b.vc	0x6ef0 <rpmb_ufs_init+0x88>
+    6f34: d7 06 00 94  	bl	0x8a90 <__ubsan_handle_add_overflow_minimal_abort@plt>
+    6f38: e0 03 13 aa  	mov	x0, x19
+    6f3c: 15 07 00 94  	bl	0x8b90 <closedir@plt>
+    6f40: 09 00 00 14  	b	0x6f64 <rpmb_ufs_init+0xfc>
+    6f44: 43 06 00 94  	bl	0x8850 <__errno@plt>
+    6f48: 03 00 40 b9  	ldr	w3, [x0]
+    6f4c: e1 ff ff 90  	adrp	x1, 0x2000 <rpmb_ufs_init+0xd4>
+    6f50: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_ufs_init+0xd8>
+    6f54: 21 4c 1e 91  	add	x1, x1, #1939
+    6f58: 42 64 3b 91  	add	x2, x2, #3801
+    6f5c: c0 00 80 52  	mov	w0, #6
+    6f60: 40 06 00 94  	bl	0x8860 <__android_log_print@plt>
+    6f64: f5 ff ff b0  	adrp	x21, 0x3000 <rpmb_ufs_init+0xf0>
+    6f68: f6 ff ff 90  	adrp	x22, 0x2000 <rpmb_ufs_init+0xf0>
+    6f6c: f7 ff ff 90  	adrp	x23, 0x2000 <rpmb_ufs_init+0xf4>
+    6f70: f8 ff ff b0  	adrp	x24, 0x3000 <rpmb_ufs_init+0xfc>
+    6f74: f4 03 1f aa  	mov	x20, xzr
+    6f78: b5 4e 16 91  	add	x21, x21, #1427
+    6f7c: d6 1e 0b 91  	add	x22, x22, #711
+    6f80: f7 4e 1e 91  	add	x23, x23, #1939
+    6f84: 18 57 04 91  	add	x24, x24, #277
+    6f88: 19 80 88 52  	mov	w25, #17408
+    6f8c: 10 00 00 14  	b	0x6fcc <rpmb_ufs_init+0x164>
+    6f90: fa 03 00 2a  	mov	w26, w0
+    6f94: 2f 06 00 94  	bl	0x8850 <__errno@plt>
+    6f98: 05 00 40 b9  	ldr	w5, [x0]
+    6f9c: e2 ff ff 90  	adrp	x2, 0x2000 <rpmb_ufs_init+0x124>
+    6fa0: e3 83 00 91  	add	x3, sp, #32
+    6fa4: c0 00 80 52  	mov	w0, #6
+    6fa8: e1 03 17 aa  	mov	x1, x23
+    6fac: 42 dc 13 91  	add	x2, x2, #1271
+    6fb0: e4 03 1a 2a  	mov	w4, w26
+    6fb4: 2b 06 00 94  	bl	0x8860 <__android_log_print@plt>
+    6fb8: e0 03 13 2a  	mov	w0, w19
+    6fbc: 35 06 00 94  	bl	0x8890 <close@plt>
+    6fc0: 94 06 00 91  	add	x20, x20, #1
+    6fc4: 9f 42 00 f1  	cmp	x20, #16
+    6fc8: 40 13 00 54  	b.eq	0x7230 <rpmb_ufs_init+0x3c8>
+    6fcc: 68 7b 74 b8  	ldr	w8, [x27, x20, lsl #2]
+    6fd0: 88 ff ff 34  	cbz	w8, 0x6fc0 <rpmb_ufs_init+0x158>
+    6fd4: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    6fd8: e0 83 00 91  	add	x0, sp, #32
+    6fdc: 02 08 80 52  	mov	w2, #64
+    6fe0: 03 08 80 52  	mov	w3, #64
+    6fe4: e1 03 15 aa  	mov	x1, x21
+    6fe8: a0 83 3e ad  	stp	q0, q0, [x29, #-48]
+    6fec: a0 83 3d ad  	stp	q0, q0, [x29, #-80]
+    6ff0: 8c 06 00 94  	bl	0x8a20 <__strlcpy_chk@plt>
+    6ff4: a0 43 01 d1  	sub	x0, x29, #80
+    6ff8: 01 08 80 52  	mov	w1, #64
+    6ffc: 02 08 80 52  	mov	w2, #64
+    7000: e3 03 16 aa  	mov	x3, x22
+    7004: e4 03 14 2a  	mov	w4, w20
+    7008: 0b 01 00 94  	bl	0x7434 <rpmb_ufs_init+0x5cc>
+    700c: e0 83 00 91  	add	x0, sp, #32
+    7010: a1 43 01 d1  	sub	x1, x29, #80
+    7014: 02 08 80 52  	mov	w2, #64
+    7018: 03 08 80 52  	mov	w3, #64
+    701c: e1 06 00 94  	bl	0x8ba0 <__strlcat_chk@plt>
+    7020: e0 83 00 91  	add	x0, sp, #32
+    7024: 41 00 81 52  	mov	w1, #2050
+    7028: 12 06 00 94  	bl	0x8870 <__open_2@plt>
+    702c: e0 04 f8 37  	tbnz	w0, #31, 0x70c8 <rpmb_ufs_init+0x260>
+    7030: e2 63 00 91  	add	x2, sp, #24
+    7034: 41 70 8a 52  	mov	w1, #21378
+    7038: f3 03 00 2a  	mov	w19, w0
+    703c: 2d 06 00 94  	bl	0x88f0 <ioctl@plt>
+    7040: 80 fa ff 37  	tbnz	w0, #31, 0x6f90 <rpmb_ufs_init+0x128>
+    7044: e8 67 40 39  	ldrb	w8, [sp, #25]
+    7048: 3f 23 08 6b  	cmp	w25, w8, lsl #8
+    704c: e1 04 00 54  	b.ne	0x70e8 <rpmb_ufs_init+0x280>
+    7050: 00 05 80 52  	mov	w0, #40
+    7054: 23 06 00 94  	bl	0x88e0 <malloc@plt>
+    7058: e0 05 00 b4  	cbz	x0, 0x7114 <rpmb_ufs_init+0x2ac>
+    705c: 28 00 80 52  	mov	w8, #1
+    7060: fa 03 00 aa  	mov	x26, x0
+    7064: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    7068: 08 00 00 b9  	str	w8, [x0]
+    706c: 08 04 80 52  	mov	w8, #32
+    7070: 00 50 80 3c  	stur	q0, [x0, #5]
+    7074: 1f 24 00 b9  	str	wzr, [x0, #36]
+    7078: 00 50 81 3c  	stur	q0, [x0, #21]
+    707c: 1f 10 00 39  	strb	wzr, [x0, #4]
+    7080: 08 0c 00 79  	strh	w8, [x0, #6]
+    7084: 01 71 8a 52  	mov	w1, #21384
+    7088: e0 03 13 2a  	mov	w0, w19
+    708c: e2 03 1a aa  	mov	x2, x26
+    7090: 18 06 00 94  	bl	0x88f0 <ioctl@plt>
+    7094: c0 04 00 34  	cbz	w0, 0x712c <rpmb_ufs_init+0x2c4>
+    7098: fc 03 00 2a  	mov	w28, w0
+    709c: ed 05 00 94  	bl	0x8850 <__errno@plt>
+    70a0: 04 00 40 b9  	ldr	w4, [x0]
+    70a4: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_init+0x228>
+    70a8: c0 00 80 52  	mov	w0, #6
+    70ac: e1 03 17 aa  	mov	x1, x23
+    70b0: 42 28 0b 91  	add	x2, x2, #714
+    70b4: e3 03 1c 2a  	mov	w3, w28
+    70b8: ea 05 00 94  	bl	0x8860 <__android_log_print@plt>
+    70bc: e0 03 1a aa  	mov	x0, x26
+    70c0: 10 06 00 94  	bl	0x8900 <free@plt>
+    70c4: bd ff ff 17  	b	0x6fb8 <rpmb_ufs_init+0x150>
+    70c8: e2 05 00 94  	bl	0x8850 <__errno@plt>
+    70cc: 04 00 40 b9  	ldr	w4, [x0]
+    70d0: e3 83 00 91  	add	x3, sp, #32
+    70d4: c0 00 80 52  	mov	w0, #6
+    70d8: e1 03 17 aa  	mov	x1, x23
+    70dc: e2 03 18 aa  	mov	x2, x24
+    70e0: e0 05 00 94  	bl	0x8860 <__android_log_print@plt>
+    70e4: b7 ff ff 17  	b	0x6fc0 <rpmb_ufs_init+0x158>
+    70e8: e0 03 13 2a  	mov	w0, w19
+    70ec: e9 05 00 94  	bl	0x8890 <close@plt>
+    70f0: 80 f6 ff 36  	tbz	w0, #31, 0x6fc0 <rpmb_ufs_init+0x158>
+    70f4: d7 05 00 94  	bl	0x8850 <__errno@plt>
+    70f8: 04 00 40 b9  	ldr	w4, [x0]
+    70fc: e2 ff ff 90  	adrp	x2, 0x3000 <rpmb_ufs_init+0x284>
+    7100: e3 83 00 91  	add	x3, sp, #32
+    7104: c0 00 80 52  	mov	w0, #6
+    7108: e1 03 17 aa  	mov	x1, x23
+    710c: 42 e8 12 91  	add	x2, x2, #1210
+    7110: f4 ff ff 17  	b	0x70e0 <rpmb_ufs_init+0x278>
+    7114: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_init+0x298>
+    7118: c0 00 80 52  	mov	w0, #6
+    711c: e1 03 17 aa  	mov	x1, x23
+    7120: 42 e8 37 91  	add	x2, x2, #3578
+    7124: cf 05 00 94  	bl	0x8860 <__android_log_print@plt>
+    7128: a4 ff ff 17  	b	0x6fb8 <rpmb_ufs_init+0x150>
+    712c: 5c 33 40 39  	ldrb	w28, [x26, #12]
+    7130: e0 03 1a aa  	mov	x0, x26
+    7134: f3 05 00 94  	bl	0x8900 <free@plt>
+    7138: 1c f4 0f 37  	tbnz	w28, #1, 0x6fb8 <rpmb_ufs_init+0x150>
+    713c: c1 ff ff f0  	adrp	x1, 0x2000 <rpmb_ufs_init+0x2c0>
+    7140: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_init+0x2c4>
+    7144: 21 4c 1e 91  	add	x1, x1, #1939
+    7148: 42 c8 21 91  	add	x2, x2, #2162
+    714c: c0 00 80 52  	mov	w0, #6
+    7150: e3 03 14 2a  	mov	w3, w20
+    7154: c3 05 00 94  	bl	0x8860 <__android_log_print@plt>
+    7158: e0 03 13 2a  	mov	w0, w19
+    715c: cd 05 00 94  	bl	0x8890 <close@plt>
+    7160: b4 06 f8 37  	tbnz	w20, #31, 0x7234 <rpmb_ufs_init+0x3cc>
+    7164: 13 00 00 d0  	adrp	x19, 0x9000 <rpmb_ufs_init+0x304>
+    7168: 73 2a 41 f9  	ldr	x19, [x19, #592]
+    716c: e3 ff ff 90  	adrp	x3, 0x3000 <rpmb_ufs_init+0x2f4>
+    7170: 63 58 11 91  	add	x3, x3, #1110
+    7174: 41 01 80 52  	mov	w1, #10
+    7178: 42 01 80 52  	mov	w2, #10
+    717c: e0 03 13 aa  	mov	x0, x19
+    7180: e4 03 14 2a  	mov	w4, w20
+    7184: ac 00 00 94  	bl	0x7434 <rpmb_ufs_init+0x5cc>
+    7188: 01 7d 80 52  	mov	w1, #1000
+    718c: 02 7d 80 52  	mov	w2, #1000
+    7190: e0 03 13 aa  	mov	x0, x19
+    7194: 87 06 00 94  	bl	0x8bb0 <chown@plt>
+    7198: 00 05 80 52  	mov	w0, #40
+    719c: d1 05 00 94  	bl	0x88e0 <malloc@plt>
+    71a0: f8 0b 40 f9  	ldr	x24, [sp, #16]
+    71a4: 20 07 00 b4  	cbz	x0, 0x7288 <rpmb_ufs_init+0x420>
+    71a8: 1f 24 00 b9  	str	wzr, [x0, #36]
+    71ac: 16 00 00 d0  	adrp	x22, 0x9000 <rpmb_ufs_init+0x34c>
+    71b0: d6 26 41 f9  	ldr	x22, [x22, #584]
+    71b4: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    71b8: f7 03 00 aa  	mov	x23, x0
+    71bc: 28 00 80 52  	mov	w8, #1
+    71c0: f5 03 00 aa  	mov	x21, x0
+    71c4: e0 5e 80 3c  	str	q0, [x23, #5]!
+    71c8: 00 50 81 3c  	stur	q0, [x0, #21]
+    71cc: 08 00 00 b9  	str	w8, [x0]
+    71d0: c0 02 40 b9  	ldr	w0, [x22]
+    71d4: e8 00 80 52  	mov	w8, #7
+    71d8: a8 12 00 39  	strb	w8, [x21, #4]
+    71dc: 08 04 80 52  	mov	w8, #32
+    71e0: a8 0e 00 79  	strh	w8, [x21, #6]
+    71e4: e0 00 00 35  	cbnz	w0, 0x7200 <rpmb_ufs_init+0x398>
+    71e8: 00 00 00 d0  	adrp	x0, 0x9000 <rpmb_ufs_init+0x388>
+    71ec: 00 28 41 f9  	ldr	x0, [x0, #592]
+    71f0: 41 00 80 52  	mov	w1, #2
+    71f4: 9f 05 00 94  	bl	0x8870 <__open_2@plt>
+    71f8: c0 02 00 b9  	str	w0, [x22]
+    71fc: 60 05 f8 37  	tbnz	w0, #31, 0x72a8 <rpmb_ufs_init+0x440>
+    7200: 01 71 8a 52  	mov	w1, #21384
+    7204: e2 03 15 aa  	mov	x2, x21
+    7208: ba 05 00 94  	bl	0x88f0 <ioctl@plt>
+    720c: 40 07 00 34  	cbz	w0, 0x72f4 <rpmb_ufs_init+0x48c>
+    7210: f4 03 00 2a  	mov	w20, w0
+    7214: 8f 05 00 94  	bl	0x8850 <__errno@plt>
+    7218: 04 00 40 b9  	ldr	w4, [x0]
+    721c: c1 ff ff f0  	adrp	x1, 0x2000 <rpmb_ufs_init+0x3a0>
+    7220: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_init+0x3a4>
+    7224: 21 4c 1e 91  	add	x1, x1, #1939
+    7228: 42 90 38 91  	add	x2, x2, #3620
+    722c: 49 00 00 14  	b	0x7350 <rpmb_ufs_init+0x4e8>
+    7230: 34 00 80 12  	mov	w20, #-2
+    7234: f8 0b 40 f9  	ldr	x24, [sp, #16]
+    7238: c1 ff ff f0  	adrp	x1, 0x2000 <rpmb_ufs_init+0x3bc>
+    723c: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_init+0x3c0>
+    7240: 21 4c 1e 91  	add	x1, x1, #1939
+    7244: 42 e0 16 91  	add	x2, x2, #1464
+    7248: c0 00 80 52  	mov	w0, #6
+    724c: e3 03 14 2a  	mov	w3, w20
+    7250: 84 05 00 94  	bl	0x8860 <__android_log_print@plt>
+    7254: 08 17 40 f9  	ldr	x8, [x24, #40]
+    7258: a9 03 5f f8  	ldur	x9, [x29, #-16]
+    725c: 1f 01 09 eb  	cmp	x8, x9
+    7260: 01 0c 00 54  	b.ne	0x73e0 <rpmb_ufs_init+0x578>
+    7264: e0 03 14 2a  	mov	w0, w20
+    7268: f4 4f 50 a9  	ldp	x20, x19, [sp, #256]
+    726c: f6 57 4f a9  	ldp	x22, x21, [sp, #240]
+    7270: f8 5f 4e a9  	ldp	x24, x23, [sp, #224]
+    7274: fa 67 4d a9  	ldp	x26, x25, [sp, #208]
+    7278: fc 6f 4c a9  	ldp	x28, x27, [sp, #192]
+    727c: fd 7b 4b a9  	ldp	x29, x30, [sp, #176]
+    7280: ff 43 04 91  	add	sp, sp, #272
+    7284: c0 03 5f d6  	ret
+    7288: c1 ff ff f0  	adrp	x1, 0x2000 <rpmb_ufs_init+0x40c>
+    728c: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_init+0x410>
+    7290: 21 4c 1e 91  	add	x1, x1, #1939
+    7294: 42 e8 37 91  	add	x2, x2, #3578
+    7298: c0 00 80 52  	mov	w0, #6
+    729c: 71 05 00 94  	bl	0x8860 <__android_log_print@plt>
+    72a0: 14 00 80 12  	mov	w20, #-1
+    72a4: 50 00 00 14  	b	0x73e4 <rpmb_ufs_init+0x57c>
+    72a8: 6a 05 00 94  	bl	0x8850 <__errno@plt>
+    72ac: 03 00 00 d0  	adrp	x3, 0x9000 <rpmb_ufs_init+0x44c>
+    72b0: 04 00 40 b9  	ldr	w4, [x0]
+    72b4: 63 28 41 f9  	ldr	x3, [x3, #592]
+    72b8: c1 ff ff f0  	adrp	x1, 0x2000 <rpmb_ufs_init+0x43c>
+    72bc: e2 ff ff 90  	adrp	x2, 0x3000 <rpmb_ufs_init+0x444>
+    72c0: f3 03 00 aa  	mov	x19, x0
+    72c4: 21 4c 1e 91  	add	x1, x1, #1939
+    72c8: 42 78 0b 91  	add	x2, x2, #734
+    72cc: c0 00 80 52  	mov	w0, #6
+    72d0: 64 05 00 94  	bl	0x8860 <__android_log_print@plt>
+    72d4: df 02 00 b9  	str	wzr, [x22]
+    72d8: 74 02 40 b9  	ldr	w20, [x19]
+    72dc: d4 04 00 35  	cbnz	w20, 0x7374 <rpmb_ufs_init+0x50c>
+    72e0: e0 03 1f 2a  	mov	w0, wzr
+    72e4: 01 71 8a 52  	mov	w1, #21384
+    72e8: e2 03 15 aa  	mov	x2, x21
+    72ec: 81 05 00 94  	bl	0x88f0 <ioctl@plt>
+    72f0: 00 f9 ff 35  	cbnz	w0, 0x7210 <rpmb_ufs_init+0x3a8>
+    72f4: a8 7e 40 39  	ldrb	w8, [x21, #31]
+    72f8: c0 02 40 b9  	ldr	w0, [x22]
+    72fc: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    7300: 29 00 80 52  	mov	w9, #1
+    7304: 4a 00 80 52  	mov	w10, #2
+    7308: 0b 04 80 52  	mov	w11, #32
+    730c: 01 71 8a 52  	mov	w1, #21384
+    7310: e2 03 15 aa  	mov	x2, x21
+    7314: ff f2 01 b8  	stur	wzr, [x23, #31]
+    7318: e0 02 00 ad  	stp	q0, q0, [x23]
+    731c: a9 02 00 b9  	str	w9, [x21]
+    7320: aa 12 00 39  	strb	w10, [x21, #4]
+    7324: c8 12 00 b9  	str	w8, [x22, #16]
+    7328: ab 0e 00 79  	strh	w11, [x21, #6]
+    732c: 71 05 00 94  	bl	0x88f0 <ioctl@plt>
+    7330: f4 03 00 2a  	mov	w20, w0
+    7334: e0 06 00 34  	cbz	w0, 0x7410 <rpmb_ufs_init+0x5a8>
+    7338: 46 05 00 94  	bl	0x8850 <__errno@plt>
+    733c: 04 00 40 b9  	ldr	w4, [x0]
+    7340: c1 ff ff f0  	adrp	x1, 0x2000 <rpmb_ufs_init+0x4c4>
+    7344: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_init+0x4c8>
+    7348: 21 4c 1e 91  	add	x1, x1, #1939
+    734c: 42 00 26 91  	add	x2, x2, #2432
+    7350: c0 00 80 52  	mov	w0, #6
+    7354: e3 03 14 2a  	mov	w3, w20
+    7358: 42 05 00 94  	bl	0x8860 <__android_log_print@plt>
+    735c: e0 03 15 aa  	mov	x0, x21
+    7360: 68 05 00 94  	bl	0x8900 <free@plt>
+    7364: c0 02 40 b9  	ldr	w0, [x22]
+    7368: 60 00 00 34  	cbz	w0, 0x7374 <rpmb_ufs_init+0x50c>
+    736c: 49 05 00 94  	bl	0x8890 <close@plt>
+    7370: df 02 00 b9  	str	wzr, [x22]
+    7374: 94 03 f8 37  	tbnz	w20, #31, 0x73e4 <rpmb_ufs_init+0x57c>
+    7378: c3 92 41 29  	ldp	w3, w4, [x22, #12]
+    737c: c1 ff ff f0  	adrp	x1, 0x2000 <rpmb_ufs_init+0x500>
+    7380: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_init+0x504>
+    7384: 21 4c 1e 91  	add	x1, x1, #1939
+    7388: 42 50 3e 91  	add	x2, x2, #3988
+    738c: 80 00 80 52  	mov	w0, #4
+    7390: 34 05 00 94  	bl	0x8860 <__android_log_print@plt>
+    7394: c9 0e 40 b9  	ldr	w9, [x22, #12]
+    7398: ea 07 40 f9  	ldr	x10, [sp, #8]
+    739c: 28 01 80 52  	mov	w8, #9
+    73a0: c8 16 00 b9  	str	w8, [x22, #20]
+    73a4: 28 00 80 52  	mov	w8, #1
+    73a8: c8 0a 00 b9  	str	w8, [x22, #8]
+    73ac: 49 01 00 b9  	str	w9, [x10]
+    73b0: c8 12 40 b9  	ldr	w8, [x22, #16]
+    73b4: 48 05 00 b9  	str	w8, [x10, #4]
+    73b8: c8 16 40 b9  	ldr	w8, [x22, #20]
+    73bc: 48 09 00 b9  	str	w8, [x10, #8]
+    73c0: 00 06 00 94  	bl	0x8bc0 <rpmb_ufs_send_request_sense@plt>
+    73c4: a0 01 f8 37  	tbnz	w0, #31, 0x73f8 <rpmb_ufs_init+0x590>
+    73c8: 3a 05 00 94  	bl	0x88b0 <rpmb_init_wakelock@plt>
+    73cc: f4 03 1f 2a  	mov	w20, wzr
+    73d0: 08 17 40 f9  	ldr	x8, [x24, #40]
+    73d4: a9 03 5f f8  	ldur	x9, [x29, #-16]
+    73d8: 1f 01 09 eb  	cmp	x8, x9
+    73dc: 40 f4 ff 54  	b.eq	0x7264 <rpmb_ufs_init+0x3fc>
+    73e0: 38 05 00 94  	bl	0x88c0 <__stack_chk_fail@plt>
+    73e4: c1 ff ff f0  	adrp	x1, 0x2000 <rpmb_ufs_init+0x568>
+    73e8: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_init+0x56c>
+    73ec: 21 4c 1e 91  	add	x1, x1, #1939
+    73f0: 42 f8 28 91  	add	x2, x2, #2622
+    73f4: 95 ff ff 17  	b	0x7248 <rpmb_ufs_init+0x3e0>
+    73f8: c1 ff ff f0  	adrp	x1, 0x2000 <rpmb_ufs_init+0x57c>
+    73fc: e2 ff ff 90  	adrp	x2, 0x3000 <rpmb_ufs_init+0x584>
+    7400: f4 03 00 2a  	mov	w20, w0
+    7404: 21 4c 1e 91  	add	x1, x1, #1939
+    7408: 42 38 12 91  	add	x2, x2, #1166
+    740c: 8f ff ff 17  	b	0x7248 <rpmb_ufs_init+0x3e0>
+    7410: a8 72 41 b8  	ldur	w8, [x21, #23]
+    7414: 08 09 c0 5a  	rev	w8, w8
+    7418: 08 7d 01 53  	lsr	w8, w8, #1
+    741c: c8 0e 00 b9  	str	w8, [x22, #12]
+    7420: e0 03 15 aa  	mov	x0, x21
+    7424: 37 05 00 94  	bl	0x8900 <free@plt>
+    7428: c0 02 40 b9  	ldr	w0, [x22]
+    742c: 00 fa ff 35  	cbnz	w0, 0x736c <rpmb_ufs_init+0x504>
+    7430: d1 ff ff 17  	b	0x7374 <rpmb_ufs_init+0x50c>
+    7434: ff 43 04 d1  	sub	sp, sp, #272
+    7438: fd 7b 0f a9  	stp	x29, x30, [sp, #240]
+    743c: fc 4f 10 a9  	stp	x28, x19, [sp, #256]
+    7440: fd c3 03 91  	add	x29, sp, #240
+    7444: a4 17 39 a9  	stp	x4, x5, [x29, #-112]
+    7448: a6 1f 3a a9  	stp	x6, x7, [x29, #-96]
+    744c: e0 07 00 ad  	stp	q0, q1, [sp]
+    7450: e2 0f 01 ad  	stp	q2, q3, [sp, #32]
+    7454: e4 17 02 ad  	stp	q4, q5, [sp, #64]
+    7458: e6 1f 03 ad  	stp	q6, q7, [sp, #96]
+    745c: 53 d0 3b d5  	mrs	x19, TPIDR_EL0
+    7460: 69 16 40 f9  	ldr	x9, [x19, #40]
+    7464: ab c3 01 d1  	sub	x11, x29, #112
+    7468: ec 03 00 91  	mov	x12, sp
+    746c: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    7470: a9 83 1f f8  	stur	x9, [x29, #-8]
+    7474: e9 03 80 92  	mov	x9, #-32
+    7478: aa 83 00 91  	add	x10, x29, #32
+    747c: 09 f0 df f2  	movk	x9, #65408, lsl #32
+    7480: 6b 81 00 91  	add	x11, x11, #32
+    7484: 8c 01 02 91  	add	x12, x12, #128
+    7488: a0 83 3e ad  	stp	q0, q0, [x29, #-48]
+    748c: aa 2f 3d a9  	stp	x10, x11, [x29, #-48]
+    7490: ac 27 3e a9  	stp	x12, x9, [x29, #-32]
+    7494: a0 87 7e ad  	ldp	q0, q1, [x29, #-48]
+    7498: e8 03 03 aa  	mov	x8, x3
+    749c: e3 03 01 aa  	mov	x3, x1
+    74a0: a5 43 01 d1  	sub	x5, x29, #80
+    74a4: e1 03 02 aa  	mov	x1, x2
+    74a8: e2 03 1f 2a  	mov	w2, wzr
+    74ac: e4 03 08 aa  	mov	x4, x8
+    74b0: a0 87 3d ad  	stp	q0, q1, [x29, #-80]
+    74b4: c7 05 00 94  	bl	0x8bd0 <__vsnprintf_chk@plt>
+    74b8: 68 16 40 f9  	ldr	x8, [x19, #40]
+    74bc: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    74c0: 1f 01 09 eb  	cmp	x8, x9
+    74c4: a1 00 00 54  	b.ne	0x74d8 <rpmb_ufs_init+0x670>
+    74c8: fc 4f 50 a9  	ldp	x28, x19, [sp, #256]
+    74cc: fd 7b 4f a9  	ldp	x29, x30, [sp, #240]
+    74d0: ff 43 04 91  	add	sp, sp, #272
+    74d4: c0 03 5f d6  	ret
+    74d8: fa 04 00 94  	bl	0x88c0 <__stack_chk_fail@plt>
+
+00000000000074dc <rpmb_ufs_read>:
+    74dc: ff 03 07 d1  	sub	sp, sp, #448
+    74e0: ea a3 00 fd  	str	d10, [sp, #320]
+    74e4: e9 23 15 6d  	stp	d9, d8, [sp, #336]
+    74e8: fd 7b 16 a9  	stp	x29, x30, [sp, #352]
+    74ec: fc 6f 17 a9  	stp	x28, x27, [sp, #368]
+    74f0: fa 67 18 a9  	stp	x26, x25, [sp, #384]
+    74f4: f8 5f 19 a9  	stp	x24, x23, [sp, #400]
+    74f8: f6 57 1a a9  	stp	x22, x21, [sp, #416]
+    74fc: f4 4f 1b a9  	stp	x20, x19, [sp, #432]
+    7500: fd 03 05 91  	add	x29, sp, #320
+    7504: 54 d0 3b d5  	mrs	x20, TPIDR_EL0
+    7508: 88 16 40 f9  	ldr	x8, [x20, #40]
+    750c: 18 00 00 d0  	adrp	x24, 0x9000 <rpmb_ufs_read+0x38>
+    7510: 18 27 41 f9  	ldr	x24, [x24, #584]
+    7514: f7 03 03 aa  	mov	x23, x3
+    7518: a8 83 1e f8  	stur	x8, [x29, #-24]
+    751c: f5 03 02 aa  	mov	x21, x2
+    7520: 08 13 40 b9  	ldr	w8, [x24, #16]
+    7524: f6 03 00 aa  	mov	x22, x0
+    7528: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    752c: bf 03 1e b8  	stur	wzr, [x29, #-32]
+    7530: 3a 08 c8 1a  	udiv	w26, w1, w8
+    7534: 48 87 08 1b  	msub	w8, w26, w8, w1
+    7538: bf 83 1d f8  	stur	xzr, [x29, #-40]
+    753c: bf 03 1d b8  	stur	wzr, [x29, #-48]
+    7540: bf 83 1c f8  	stur	xzr, [x29, #-56]
+    7544: e0 03 07 ad  	stp	q0, q0, [sp, #224]
+    7548: e0 03 06 ad  	stp	q0, q0, [sp, #192]
+    754c: e0 03 05 ad  	stp	q0, q0, [sp, #160]
+    7550: ff 4b 00 f9  	str	xzr, [sp, #144]
+    7554: e0 83 03 ad  	stp	q0, q0, [sp, #112]
+    7558: e0 83 02 ad  	stp	q0, q0, [sp, #80]
+    755c: e1 1f 00 b9  	str	w1, [sp, #28]
+    7560: e0 13 80 3d  	str	q0, [sp, #64]
+    7564: 68 00 00 34  	cbz	w8, 0x7570 <rpmb_ufs_read+0x94>
+    7568: 5a 07 00 31  	adds	w26, w26, #1
+    756c: c6 25 00 54  	b.vs	0x7a24 <rpmb_ufs_read+0x548>
+    7570: 5f 0b 00 71  	cmp	w26, #2
+    7574: 4b 02 00 54  	b.lt	0x75bc <rpmb_ufs_read+0xe0>
+    7578: 49 7f 40 93  	sxtw	x9, w26
+    757c: 48 7f 77 93  	sbfiz	x8, x26, #9, #32
+    7580: 29 d9 57 d3  	ubfx	x9, x9, #23, #32
+    7584: 3f 7d 88 6b  	cmp	w9, w8, asr #31
+    7588: a1 24 00 54  	b.ne	0x7a1c <rpmb_ufs_read+0x540>
+    758c: 13 7d 40 93  	sxtw	x19, w8
+    7590: e0 03 13 aa  	mov	x0, x19
+    7594: d3 04 00 94  	bl	0x88e0 <malloc@plt>
+    7598: 60 23 00 b4  	cbz	x0, 0x7a04 <rpmb_ufs_read+0x528>
+    759c: e1 03 16 aa  	mov	x1, x22
+    75a0: e2 03 13 aa  	mov	x2, x19
+    75a4: f9 03 00 aa  	mov	x25, x0
+    75a8: f7 d3 00 a9  	stp	x23, x20, [sp, #8]
+    75ac: 35 05 00 94  	bl	0x8a80 <memcpy@plt>
+    75b0: f6 03 19 aa  	mov	x22, x25
+    75b4: f9 03 00 f9  	str	x25, [sp]
+    75b8: 03 00 00 14  	b	0x75c4 <rpmb_ufs_read+0xe8>
+    75bc: f7 d3 00 a9  	stp	x23, x20, [sp, #8]
+    75c0: ff 03 00 f9  	str	xzr, [sp]
+    75c4: bb e3 00 d1  	sub	x27, x29, #56
+    75c8: c2 04 00 94  	bl	0x88d0 <rpmb_wakelock@plt>
+    75cc: c9 ff ff f0  	adrp	x9, 0x2000 <rpmb_ufs_read+0xdc>
+    75d0: ca ff ff f0  	adrp	x10, 0x2000 <rpmb_ufs_read+0xe0>
+    75d4: cb ff ff f0  	adrp	x11, 0x2000 <rpmb_ufs_read+0xe4>
+    75d8: f4 1f 40 b9  	ldr	w20, [sp, #28]
+    75dc: 28 31 41 fd  	ldr	d8, [x9, #608]
+    75e0: 49 2d 41 fd  	ldr	d9, [x10, #600]
+    75e4: 6a 35 41 fd  	ldr	d10, [x11, #616]
+    75e8: 48 07 00 51  	sub	w8, w26, #1
+    75ec: fc 03 1f 2a  	mov	w28, wzr
+    75f0: 77 00 80 52  	mov	w23, #3
+    75f4: 08 d9 77 d3  	lsl	x8, x8, #9
+    75f8: f3 03 14 2a  	mov	w19, w20
+    75fc: e8 13 00 f9  	str	x8, [sp, #32]
+    7600: fa 1f 00 f9  	str	x26, [sp, #56]
+    7604: 5f 07 00 71  	cmp	w26, #1
+    7608: f7 37 00 b9  	str	w23, [sp, #52]
+    760c: ab 1b 00 54  	b.lt	0x7980 <rpmb_ufs_read+0x4a4>
+    7610: e8 13 40 f9  	ldr	x8, [sp, #32]
+    7614: fa 03 1f 2a  	mov	w26, wzr
+    7618: c8 02 08 8b  	add	x8, x22, x8
+    761c: 08 01 08 91  	add	x8, x8, #512
+    7620: e8 17 00 f9  	str	x8, [sp, #40]
+    7624: 08 13 40 b9  	ldr	w8, [x24, #16]
+    7628: 94 00 00 34  	cbz	w20, 0x7638 <rpmb_ufs_read+0x15c>
+    762c: 9f 02 08 6b  	cmp	w20, w8
+    7630: f7 03 14 2a  	mov	w23, w20
+    7634: 89 02 00 54  	b.ls	0x7684 <rpmb_ufs_read+0x1a8>
+    7638: 9f 02 08 6b  	cmp	w20, w8
+    763c: f7 03 08 2a  	mov	w23, w8
+    7640: 28 02 00 54  	b.hi	0x7684 <rpmb_ufs_read+0x1a8>
+    7644: d7 ff ff f0  	adrp	x23, 0x2000 <rpmb_ufs_read+0x154>
+    7648: f7 4e 1e 91  	add	x23, x23, #1939
+    764c: e2 ff ff 90  	adrp	x2, 0x3000 <rpmb_ufs_read+0x160>
+    7650: c0 00 80 52  	mov	w0, #6
+    7654: e1 03 17 aa  	mov	x1, x23
+    7658: 42 1c 09 91  	add	x2, x2, #583
+    765c: 81 04 00 94  	bl	0x8860 <__android_log_print@plt>
+    7660: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_read+0x170>
+    7664: c0 00 80 52  	mov	w0, #6
+    7668: e1 03 17 aa  	mov	x1, x23
+    766c: 42 2c 13 91  	add	x2, x2, #1227
+    7670: e3 03 14 2a  	mov	w3, w20
+    7674: e4 03 13 2a  	mov	w4, w19
+    7678: e5 03 1a 2a  	mov	w5, w26
+    767c: 79 04 00 94  	bl	0x8860 <__android_log_print@plt>
+    7680: f7 03 13 2a  	mov	w23, w19
+    7684: e8 03 17 2a  	mov	w8, w23
+    7688: 19 d9 77 d3  	lsl	x25, x8, #9
+    768c: ff 83 59 eb  	cmp	xzr, x25, lsr #32
+    7690: 61 1c 00 54  	b.ne	0x7a1c <rpmb_ufs_read+0x540>
+    7694: a8 96 9d 52  	mov	w8, #60597
+    7698: 08 20 a0 72  	movk	w8, #256, lsl #16
+    769c: 7f 43 01 f8  	stur	xzr, [x27, #20]
+    76a0: a8 83 1d b8  	stur	w8, [x29, #-40]
+    76a4: 48 00 a0 52  	mov	w8, #131072
+    76a8: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    76ac: 68 63 01 b8  	stur	w8, [x27, #22]
+    76b0: 88 01 8c 52  	mov	w8, #24588
+    76b4: 00 03 40 b9  	ldr	w0, [x24]
+    76b8: e0 03 02 ad  	stp	q0, q0, [sp, #64]
+    76bc: e8 93 00 79  	strh	w8, [sp, #72]
+    76c0: 08 40 80 52  	mov	w8, #512
+    76c4: e8 4f 00 b9  	str	w8, [sp, #76]
+    76c8: a8 a3 00 d1  	sub	x8, x29, #40
+    76cc: f6 23 05 a9  	stp	x22, x8, [sp, #80]
+    76d0: e8 83 02 91  	add	x8, sp, #160
+    76d4: e0 03 07 ad  	stp	q0, q0, [sp, #224]
+    76d8: e0 03 06 ad  	stp	q0, q0, [sp, #192]
+    76dc: e0 03 05 ad  	stp	q0, q0, [sp, #160]
+    76e0: e0 03 03 ad  	stp	q0, q0, [sp, #96]
+    76e4: e0 23 80 3d  	str	q0, [sp, #128]
+    76e8: ff 4b 00 f9  	str	xzr, [sp, #144]
+    76ec: e8 23 00 fd  	str	d8, [sp, #64]
+    76f0: e8 33 00 f9  	str	x8, [sp, #96]
+    76f4: e9 37 00 fd  	str	d9, [sp, #104]
+    76f8: c0 02 00 35  	cbnz	w0, 0x7750 <rpmb_ufs_read+0x274>
+    76fc: 00 00 00 d0  	adrp	x0, 0x9000 <rpmb_ufs_read+0x228>
+    7700: 00 28 41 f9  	ldr	x0, [x0, #592]
+    7704: 41 00 80 52  	mov	w1, #2
+    7708: 5a 04 00 94  	bl	0x8870 <__open_2@plt>
+    770c: 00 03 00 b9  	str	w0, [x24]
+    7710: 00 02 f8 36  	tbz	w0, #31, 0x7750 <rpmb_ufs_read+0x274>
+    7714: 4f 04 00 94  	bl	0x8850 <__errno@plt>
+    7718: 03 00 00 d0  	adrp	x3, 0x9000 <rpmb_ufs_read+0x244>
+    771c: 04 00 40 b9  	ldr	w4, [x0]
+    7720: 63 28 41 f9  	ldr	x3, [x3, #592]
+    7724: c1 ff ff f0  	adrp	x1, 0x2000 <rpmb_ufs_read+0x234>
+    7728: e2 ff ff 90  	adrp	x2, 0x3000 <rpmb_ufs_read+0x23c>
+    772c: f3 03 00 aa  	mov	x19, x0
+    7730: c0 00 80 52  	mov	w0, #6
+    7734: 21 4c 1e 91  	add	x1, x1, #1939
+    7738: 42 78 0b 91  	add	x2, x2, #734
+    773c: 49 04 00 94  	bl	0x8860 <__android_log_print@plt>
+    7740: 1f 03 00 b9  	str	wzr, [x24]
+    7744: 7c 02 40 b9  	ldr	w28, [x19]
+    7748: e0 03 1f 2a  	mov	w0, wzr
+    774c: 3c 12 00 35  	cbnz	w28, 0x7990 <rpmb_ufs_read+0x4b4>
+    7750: e2 03 01 91  	add	x2, sp, #64
+    7754: a1 50 84 52  	mov	w1, #8837
+    7758: 66 04 00 94  	bl	0x88f0 <ioctl@plt>
+    775c: fc 03 00 2a  	mov	w28, w0
+    7760: 40 01 00 34  	cbz	w0, 0x7788 <rpmb_ufs_read+0x2ac>
+    7764: 3b 04 00 94  	bl	0x8850 <__errno@plt>
+    7768: 04 00 40 b9  	ldr	w4, [x0]
+    776c: c1 ff ff f0  	adrp	x1, 0x2000 <rpmb_ufs_read+0x27c>
+    7770: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_read+0x280>
+    7774: c0 00 80 52  	mov	w0, #6
+    7778: 21 4c 1e 91  	add	x1, x1, #1939
+    777c: 42 e8 2d 91  	add	x2, x2, #2938
+    7780: e3 03 1c 2a  	mov	w3, w28
+    7784: 37 04 00 94  	bl	0x8860 <__android_log_print@plt>
+    7788: e8 03 42 39  	ldrb	w8, [sp, #128]
+    778c: 08 09 00 35  	cbnz	w8, 0x78ac <rpmb_ufs_read+0x3d0>
+    7790: e8 0b 41 79  	ldrh	w8, [sp, #132]
+    7794: e9 0f 41 79  	ldrh	w9, [sp, #134]
+    7798: 28 01 08 2a  	orr	w8, w9, w8
+    779c: 1f 3d 00 72  	tst	w8, #0xffff
+    77a0: 61 08 00 54  	b.ne	0x78ac <rpmb_ufs_read+0x3d0>
+    77a4: 48 94 9d 52  	mov	w8, #60578
+    77a8: 08 20 a0 72  	movk	w8, #256, lsl #16
+    77ac: 7f 43 00 f8  	stur	xzr, [x27, #4]
+    77b0: a8 83 1c b8  	stur	w8, [x29, #-56]
+    77b4: 28 7f 18 53  	lsr	w8, w25, #24
+    77b8: a8 e3 1c 38  	sturb	w8, [x29, #-50]
+    77bc: 28 7f 10 53  	lsr	w8, w25, #16
+    77c0: 00 03 40 b9  	ldr	w0, [x24]
+    77c4: a8 f3 1c 38  	sturb	w8, [x29, #-49]
+    77c8: 28 7f 08 53  	lsr	w8, w25, #8
+    77cc: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    77d0: a8 03 1d 38  	sturb	w8, [x29, #-48]
+    77d4: a8 e3 00 d1  	sub	x8, x29, #56
+    77d8: e0 03 02 ad  	stp	q0, q0, [sp, #64]
+    77dc: 89 01 8c 52  	mov	w9, #24588
+    77e0: f5 23 05 a9  	stp	x21, x8, [sp, #80]
+    77e4: e8 83 02 91  	add	x8, sp, #160
+    77e8: e2 03 01 91  	add	x2, sp, #64
+    77ec: a1 50 84 52  	mov	w1, #8837
+    77f0: e0 03 07 ad  	stp	q0, q0, [sp, #224]
+    77f4: e0 03 06 ad  	stp	q0, q0, [sp, #192]
+    77f8: e0 03 05 ad  	stp	q0, q0, [sp, #160]
+    77fc: bf 13 1d 38  	sturb	wzr, [x29, #-47]
+    7800: e0 03 03 ad  	stp	q0, q0, [sp, #96]
+    7804: e0 23 80 3d  	str	q0, [sp, #128]
+    7808: ff 4b 00 f9  	str	xzr, [sp, #144]
+    780c: e9 93 00 79  	strh	w9, [sp, #72]
+    7810: ea 23 00 fd  	str	d10, [sp, #64]
+    7814: f9 4f 00 b9  	str	w25, [sp, #76]
+    7818: e8 33 00 f9  	str	x8, [sp, #96]
+    781c: e9 37 00 fd  	str	d9, [sp, #104]
+    7820: 34 04 00 94  	bl	0x88f0 <ioctl@plt>
+    7824: fc 03 00 2a  	mov	w28, w0
+    7828: 40 01 00 34  	cbz	w0, 0x7850 <rpmb_ufs_read+0x374>
+    782c: 09 04 00 94  	bl	0x8850 <__errno@plt>
+    7830: 04 00 40 b9  	ldr	w4, [x0]
+    7834: c1 ff ff f0  	adrp	x1, 0x2000 <rpmb_ufs_read+0x344>
+    7838: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_read+0x348>
+    783c: c0 00 80 52  	mov	w0, #6
+    7840: 21 4c 1e 91  	add	x1, x1, #1939
+    7844: 42 e8 2d 91  	add	x2, x2, #2938
+    7848: e3 03 1c 2a  	mov	w3, w28
+    784c: 05 04 00 94  	bl	0x8860 <__android_log_print@plt>
+    7850: e8 03 42 39  	ldrb	w8, [sp, #128]
+    7854: c8 02 00 35  	cbnz	w8, 0x78ac <rpmb_ufs_read+0x3d0>
+    7858: e8 0b 41 79  	ldrh	w8, [sp, #132]
+    785c: e9 0f 41 79  	ldrh	w9, [sp, #134]
+    7860: 28 01 08 2a  	orr	w8, w9, w8
+    7864: 1f 3d 00 72  	tst	w8, #0xffff
+    7868: 21 02 00 54  	b.ne	0x78ac <rpmb_ufs_read+0x3d0>
+    786c: 94 02 17 6b  	subs	w20, w20, w23
+    7870: 83 0d 00 54  	b.lo	0x7a20 <rpmb_ufs_read+0x544>
+    7874: e8 1f 40 f9  	ldr	x8, [sp, #56]
+    7878: 5a 07 00 11  	add	w26, w26, #1
+    787c: d6 02 08 91  	add	x22, x22, #512
+    7880: b5 42 39 8b  	add	x21, x21, w25, uxtw
+    7884: 5f 03 08 6b  	cmp	w26, w8
+    7888: f3 03 17 2a  	mov	w19, w23
+    788c: c1 ec ff 54  	b.ne	0x7624 <rpmb_ufs_read+0x148>
+    7890: f6 17 40 f9  	ldr	x22, [sp, #40]
+    7894: f9 03 1f 2a  	mov	w25, wzr
+    7898: fa 1f 40 f9  	ldr	x26, [sp, #56]
+    789c: f3 03 17 2a  	mov	w19, w23
+    78a0: 00 03 40 b9  	ldr	w0, [x24]
+    78a4: c0 05 00 35  	cbnz	w0, 0x795c <rpmb_ufs_read+0x480>
+    78a8: 2f 00 00 14  	b	0x7964 <rpmb_ufs_read+0x488>
+    78ac: d3 ff ff f0  	adrp	x19, 0x2000 <rpmb_ufs_read+0x3bc>
+    78b0: 73 4e 1e 91  	add	x19, x19, #1939
+    78b4: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_read+0x3c4>
+    78b8: c0 00 80 52  	mov	w0, #6
+    78bc: e1 03 13 aa  	mov	x1, x19
+    78c0: 42 80 30 91  	add	x2, x2, #3104
+    78c4: e7 03 00 94  	bl	0x8860 <__android_log_print@plt>
+    78c8: f9 ff ff 90  	adrp	x25, 0x3000 <rpmb_ufs_read+0x3dc>
+    78cc: 39 7b 0e 91  	add	x25, x25, #926
+    78d0: c0 00 80 52  	mov	w0, #6
+    78d4: e1 03 13 aa  	mov	x1, x19
+    78d8: e2 03 19 aa  	mov	x2, x25
+    78dc: e1 03 00 94  	bl	0x8860 <__android_log_print@plt>
+    78e0: e3 03 42 39  	ldrb	w3, [sp, #128]
+    78e4: e4 07 42 39  	ldrb	w4, [sp, #129]
+    78e8: e5 0b 41 79  	ldrh	w5, [sp, #132]
+    78ec: e6 0f 41 79  	ldrh	w6, [sp, #134]
+    78f0: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_read+0x400>
+    78f4: c0 00 80 52  	mov	w0, #6
+    78f8: e1 03 13 aa  	mov	x1, x19
+    78fc: 42 70 1e 91  	add	x2, x2, #1948
+    7900: d8 03 00 94  	bl	0x8860 <__android_log_print@plt>
+    7904: e3 8b 40 b9  	ldr	w3, [sp, #136]
+    7908: e4 93 40 b9  	ldr	w4, [sp, #144]
+    790c: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_read+0x41c>
+    7910: c0 00 80 52  	mov	w0, #6
+    7914: e1 03 13 aa  	mov	x1, x19
+    7918: 42 bc 24 91  	add	x2, x2, #2351
+    791c: d1 03 00 94  	bl	0x8860 <__android_log_print@plt>
+    7920: c0 00 80 52  	mov	w0, #6
+    7924: e1 03 13 aa  	mov	x1, x19
+    7928: e2 03 19 aa  	mov	x2, x25
+    792c: cd 03 00 94  	bl	0x8860 <__android_log_print@plt>
+    7930: e8 37 40 b9  	ldr	w8, [sp, #52]
+    7934: 08 05 00 71  	subs	w8, w8, #1
+    7938: 46 07 00 54  	b.vs	0x7a20 <rpmb_ufs_read+0x544>
+    793c: e8 37 00 b9  	str	w8, [sp, #52]
+    7940: 1f 01 00 71  	cmp	w8, #0
+    7944: 48 01 80 12  	mov	w8, #-11
+    7948: f9 03 88 1a  	csel	w25, wzr, w8, eq
+    794c: fa 1f 40 f9  	ldr	x26, [sp, #56]
+    7950: f3 03 17 2a  	mov	w19, w23
+    7954: 00 03 40 b9  	ldr	w0, [x24]
+    7958: 60 00 00 34  	cbz	w0, 0x7964 <rpmb_ufs_read+0x488>
+    795c: cd 03 00 94  	bl	0x8890 <close@plt>
+    7960: 1f 03 00 b9  	str	wzr, [x24]
+    7964: 99 01 00 34  	cbz	w25, 0x7994 <rpmb_ufs_read+0x4b8>
+    7968: f7 37 40 b9  	ldr	w23, [sp, #52]
+    796c: 57 01 00 34  	cbz	w23, 0x7994 <rpmb_ufs_read+0x4b8>
+    7970: 94 04 00 94  	bl	0x8bc0 <rpmb_ufs_send_request_sense@plt>
+    7974: 5f 07 00 71  	cmp	w26, #1
+    7978: f7 37 00 b9  	str	w23, [sp, #52]
+    797c: aa e4 ff 54  	b.ge	0x7610 <rpmb_ufs_read+0x134>
+    7980: f9 03 1f 2a  	mov	w25, wzr
+    7984: 00 03 40 b9  	ldr	w0, [x24]
+    7988: a0 fe ff 35  	cbnz	w0, 0x795c <rpmb_ufs_read+0x480>
+    798c: f6 ff ff 17  	b	0x7964 <rpmb_ufs_read+0x488>
+    7990: fa 1f 40 f9  	ldr	x26, [sp, #56]
+    7994: f4 0b 40 f9  	ldr	x20, [sp, #16]
+    7998: 5f 0b 00 71  	cmp	w26, #2
+    799c: 6b 00 00 54  	b.lt	0x79a8 <rpmb_ufs_read+0x4cc>
+    79a0: e0 03 40 f9  	ldr	x0, [sp]
+    79a4: d7 03 00 94  	bl	0x8900 <free@plt>
+    79a8: e8 1f 40 b9  	ldr	w8, [sp, #28]
+    79ac: e8 03 08 2a  	mov	w8, w8
+    79b0: 08 d9 77 d3  	lsl	x8, x8, #9
+    79b4: ff 83 48 eb  	cmp	xzr, x8, lsr #32
+    79b8: 21 03 00 54  	b.ne	0x7a1c <rpmb_ufs_read+0x540>
+    79bc: e9 07 40 f9  	ldr	x9, [sp, #8]
+    79c0: 28 01 00 b9  	str	w8, [x9]
+    79c4: d3 03 00 94  	bl	0x8910 <rpmb_wakeunlock@plt>
+    79c8: 88 16 40 f9  	ldr	x8, [x20, #40]
+    79cc: a9 83 5e f8  	ldur	x9, [x29, #-24]
+    79d0: 1f 01 09 eb  	cmp	x8, x9
+    79d4: 21 02 00 54  	b.ne	0x7a18 <rpmb_ufs_read+0x53c>
+    79d8: e0 03 1c 2a  	mov	w0, w28
+    79dc: f4 4f 5b a9  	ldp	x20, x19, [sp, #432]
+    79e0: f6 57 5a a9  	ldp	x22, x21, [sp, #416]
+    79e4: f8 5f 59 a9  	ldp	x24, x23, [sp, #400]
+    79e8: fa 67 58 a9  	ldp	x26, x25, [sp, #384]
+    79ec: fc 6f 57 a9  	ldp	x28, x27, [sp, #368]
+    79f0: fd 7b 56 a9  	ldp	x29, x30, [sp, #352]
+    79f4: e9 23 55 6d  	ldp	d9, d8, [sp, #336]
+    79f8: ea a3 40 fd  	ldr	d10, [sp, #320]
+    79fc: ff 03 07 91  	add	sp, sp, #448
+    7a00: c0 03 5f d6  	ret
+    7a04: 7c 01 80 12  	mov	w28, #-12
+    7a08: 88 16 40 f9  	ldr	x8, [x20, #40]
+    7a0c: a9 83 5e f8  	ldur	x9, [x29, #-24]
+    7a10: 1f 01 09 eb  	cmp	x8, x9
+    7a14: 20 fe ff 54  	b.eq	0x79d8 <rpmb_ufs_read+0x4fc>
+    7a18: aa 03 00 94  	bl	0x88c0 <__stack_chk_fail@plt>
+    7a1c: c1 03 00 94  	bl	0x8920 <__ubsan_handle_mul_overflow_minimal_abort@plt>
+    7a20: 70 04 00 94  	bl	0x8be0 <__ubsan_handle_sub_overflow_minimal_abort@plt>
+    7a24: 1b 04 00 94  	bl	0x8a90 <__ubsan_handle_add_overflow_minimal_abort@plt>
+
+0000000000007a28 <rpmb_ufs_write>:
+    7a28: ff 03 07 d1  	sub	sp, sp, #448
+    7a2c: ea a3 00 fd  	str	d10, [sp, #320]
+    7a30: e9 23 15 6d  	stp	d9, d8, [sp, #336]
+    7a34: fd 7b 16 a9  	stp	x29, x30, [sp, #352]
+    7a38: fc 6f 17 a9  	stp	x28, x27, [sp, #368]
+    7a3c: fa 67 18 a9  	stp	x26, x25, [sp, #384]
+    7a40: f8 5f 19 a9  	stp	x24, x23, [sp, #400]
+    7a44: f6 57 1a a9  	stp	x22, x21, [sp, #416]
+    7a48: f4 4f 1b a9  	stp	x20, x19, [sp, #432]
+    7a4c: fd 03 05 91  	add	x29, sp, #320
+    7a50: e3 07 00 f9  	str	x3, [sp, #8]
+    7a54: e2 1b 00 f9  	str	x2, [sp, #48]
+    7a58: 4a d0 3b d5  	mrs	x10, TPIDR_EL0
+    7a5c: 48 15 40 f9  	ldr	x8, [x10, #40]
+    7a60: e9 03 04 2a  	mov	w9, w4
+    7a64: 33 d9 77 d3  	lsl	x19, x9, #9
+    7a68: ff 83 53 eb  	cmp	xzr, x19, lsr #32
+    7a6c: a8 83 1e f8  	stur	x8, [x29, #-24]
+    7a70: 81 25 00 54  	b.ne	0x7f20 <rpmb_ufs_write+0x4f8>
+    7a74: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    7a78: f4 03 04 2a  	mov	w20, w4
+    7a7c: f9 03 01 2a  	mov	w25, w1
+    7a80: f6 03 00 aa  	mov	x22, x0
+    7a84: ea 0b 00 f9  	str	x10, [sp, #16]
+    7a88: b7 e3 00 d1  	sub	x23, x29, #56
+    7a8c: bf 03 1e b8  	stur	wzr, [x29, #-32]
+    7a90: bf 83 1d f8  	stur	xzr, [x29, #-40]
+    7a94: bf 03 1d b8  	stur	wzr, [x29, #-48]
+    7a98: bf 83 1c f8  	stur	xzr, [x29, #-56]
+    7a9c: ff 4b 00 f9  	str	xzr, [sp, #144]
+    7aa0: e0 03 07 ad  	stp	q0, q0, [sp, #224]
+    7aa4: e0 03 06 ad  	stp	q0, q0, [sp, #192]
+    7aa8: e0 03 05 ad  	stp	q0, q0, [sp, #160]
+    7aac: e0 83 03 ad  	stp	q0, q0, [sp, #112]
+    7ab0: e0 83 02 ad  	stp	q0, q0, [sp, #80]
+    7ab4: e0 13 80 3d  	str	q0, [sp, #64]
+    7ab8: 86 03 00 94  	bl	0x88d0 <rpmb_wakelock@plt>
+    7abc: e8 03 13 2a  	mov	w8, w19
+    7ac0: e8 17 00 f9  	str	x8, [sp, #40]
+    7ac4: 68 00 80 52  	mov	w8, #3
+    7ac8: e8 27 00 b9  	str	w8, [sp, #36]
+    7acc: 1b 00 00 d0  	adrp	x27, 0x9000 <rpmb_ufs_write+0xac>
+    7ad0: 28 0b d4 1a  	udiv	w8, w25, w20
+    7ad4: 7b 27 41 f9  	ldr	x27, [x27, #584]
+    7ad8: e8 23 00 b9  	str	w8, [sp, #32]
+    7adc: 68 7e 08 53  	lsr	w8, w19, #8
+    7ae0: e8 3f 00 b9  	str	w8, [sp, #60]
+    7ae4: 68 7e 10 53  	lsr	w8, w19, #16
+    7ae8: e8 3b 00 b9  	str	w8, [sp, #56]
+    7aec: c8 ff ff f0  	adrp	x8, 0x2000 <rpmb_ufs_write+0xb0>
+    7af0: c9 ff ff f0  	adrp	x9, 0x2000 <rpmb_ufs_write+0xb4>
+    7af4: ca ff ff f0  	adrp	x10, 0x2000 <rpmb_ufs_write+0xb8>
+    7af8: 08 31 41 fd  	ldr	d8, [x8, #608]
+    7afc: 29 2d 41 fd  	ldr	d9, [x9, #600]
+    7b00: 4a 35 41 fd  	ldr	d10, [x10, #616]
+    7b04: d8 ff ff f0  	adrp	x24, 0x2000 <rpmb_ufs_write+0xc8>
+    7b08: 18 4f 1e 91  	add	x24, x24, #1939
+    7b0c: f5 03 13 aa  	mov	x21, x19
+    7b10: 73 7e 18 53  	lsr	w19, w19, #24
+    7b14: 99 01 8c 52  	mov	w25, #24588
+    7b18: fc 83 02 91  	add	x28, sp, #160
+    7b1c: f4 1f 00 b9  	str	w20, [sp, #28]
+    7b20: 60 03 40 b9  	ldr	w0, [x27]
+    7b24: 60 1b 00 35  	cbnz	w0, 0x7e90 <rpmb_ufs_write+0x468>
+    7b28: c6 00 00 14  	b	0x7e40 <rpmb_ufs_write+0x418>
+    7b2c: f4 23 40 b9  	ldr	w20, [sp, #32]
+    7b30: 9f 06 00 71  	cmp	w20, #1
+    7b34: cb 16 00 54  	b.lt	0x7e0c <rpmb_ufs_write+0x3e4>
+    7b38: a8 96 9d 52  	mov	w8, #60597
+    7b3c: 08 20 a0 72  	movk	w8, #256, lsl #16
+    7b40: ff 42 01 f8  	stur	xzr, [x23, #20]
+    7b44: a8 83 1d b8  	stur	w8, [x29, #-40]
+    7b48: e8 3b 40 b9  	ldr	w8, [sp, #56]
+    7b4c: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    7b50: e2 03 01 91  	add	x2, sp, #64
+    7b54: a1 50 84 52  	mov	w1, #8837
+    7b58: a8 f3 1d 38  	sturb	w8, [x29, #-33]
+    7b5c: e8 3f 40 b9  	ldr	w8, [sp, #60]
+    7b60: e0 03 07 ad  	stp	q0, q0, [sp, #224]
+    7b64: e0 03 06 ad  	stp	q0, q0, [sp, #192]
+    7b68: e0 03 05 ad  	stp	q0, q0, [sp, #160]
+    7b6c: a8 03 1e 38  	sturb	w8, [x29, #-32]
+    7b70: a8 a3 00 d1  	sub	x8, x29, #40
+    7b74: b3 e3 1d 38  	sturb	w19, [x29, #-34]
+    7b78: bf 13 1e 38  	sturb	wzr, [x29, #-31]
+    7b7c: e0 03 02 ad  	stp	q0, q0, [sp, #64]
+    7b80: e0 03 03 ad  	stp	q0, q0, [sp, #96]
+    7b84: e0 23 80 3d  	str	q0, [sp, #128]
+    7b88: ff 4b 00 f9  	str	xzr, [sp, #144]
+    7b8c: f9 93 00 79  	strh	w25, [sp, #72]
+    7b90: e8 23 00 fd  	str	d8, [sp, #64]
+    7b94: f5 4f 00 b9  	str	w21, [sp, #76]
+    7b98: f6 23 05 a9  	stp	x22, x8, [sp, #80]
+    7b9c: fc 33 00 f9  	str	x28, [sp, #96]
+    7ba0: e9 37 00 fd  	str	d9, [sp, #104]
+    7ba4: 53 03 00 94  	bl	0x88f0 <ioctl@plt>
+    7ba8: fa 03 00 2a  	mov	w26, w0
+    7bac: 20 01 00 34  	cbz	w0, 0x7bd0 <rpmb_ufs_write+0x1a8>
+    7bb0: 28 03 00 94  	bl	0x8850 <__errno@plt>
+    7bb4: 04 00 40 b9  	ldr	w4, [x0]
+    7bb8: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_write+0x17c>
+    7bbc: c0 00 80 52  	mov	w0, #6
+    7bc0: e1 03 18 aa  	mov	x1, x24
+    7bc4: 42 e8 2d 91  	add	x2, x2, #2938
+    7bc8: e3 03 1a 2a  	mov	w3, w26
+    7bcc: 25 03 00 94  	bl	0x8860 <__android_log_print@plt>
+    7bd0: e8 03 42 39  	ldrb	w8, [sp, #128]
+    7bd4: a8 0c 00 35  	cbnz	w8, 0x7d68 <rpmb_ufs_write+0x340>
+    7bd8: e8 0b 41 79  	ldrh	w8, [sp, #132]
+    7bdc: e9 0f 41 79  	ldrh	w9, [sp, #134]
+    7be0: 28 01 08 2a  	orr	w8, w9, w8
+    7be4: 1f 3d 00 72  	tst	w8, #0xffff
+    7be8: 01 0c 00 54  	b.ne	0x7d68 <rpmb_ufs_write+0x340>
+    7bec: a8 96 9d 52  	mov	w8, #60597
+    7bf0: 08 20 a0 72  	movk	w8, #256, lsl #16
+    7bf4: ff 42 01 f8  	stur	xzr, [x23, #20]
+    7bf8: a8 83 1d b8  	stur	w8, [x29, #-40]
+    7bfc: 48 00 a0 52  	mov	w8, #131072
+    7c00: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    7c04: e8 62 01 b8  	stur	w8, [x23, #22]
+    7c08: 08 40 80 52  	mov	w8, #512
+    7c0c: 60 03 40 b9  	ldr	w0, [x27]
+    7c10: e0 03 02 ad  	stp	q0, q0, [sp, #64]
+    7c14: e8 4f 00 b9  	str	w8, [sp, #76]
+    7c18: a8 a3 00 d1  	sub	x8, x29, #40
+    7c1c: e0 03 03 ad  	stp	q0, q0, [sp, #96]
+    7c20: e8 f3 05 a9  	stp	x8, x28, [sp, #88]
+    7c24: 08 00 00 f0  	adrp	x8, 0xa000 <rpmb_ufs_write+0x208>
+    7c28: 08 f9 1c 91  	add	x8, x8, #1854
+    7c2c: e2 03 01 91  	add	x2, sp, #64
+    7c30: a1 50 84 52  	mov	w1, #8837
+    7c34: e0 03 07 ad  	stp	q0, q0, [sp, #224]
+    7c38: e0 03 06 ad  	stp	q0, q0, [sp, #192]
+    7c3c: e0 03 05 ad  	stp	q0, q0, [sp, #160]
+    7c40: e0 23 80 3d  	str	q0, [sp, #128]
+    7c44: ff 4b 00 f9  	str	xzr, [sp, #144]
+    7c48: f9 93 00 79  	strh	w25, [sp, #72]
+    7c4c: e8 23 00 fd  	str	d8, [sp, #64]
+    7c50: e8 2b 00 f9  	str	x8, [sp, #80]
+    7c54: e9 37 00 fd  	str	d9, [sp, #104]
+    7c58: 26 03 00 94  	bl	0x88f0 <ioctl@plt>
+    7c5c: fa 03 00 2a  	mov	w26, w0
+    7c60: 20 01 00 34  	cbz	w0, 0x7c84 <rpmb_ufs_write+0x25c>
+    7c64: fb 02 00 94  	bl	0x8850 <__errno@plt>
+    7c68: 04 00 40 b9  	ldr	w4, [x0]
+    7c6c: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_write+0x230>
+    7c70: c0 00 80 52  	mov	w0, #6
+    7c74: e1 03 18 aa  	mov	x1, x24
+    7c78: 42 e8 2d 91  	add	x2, x2, #2938
+    7c7c: e3 03 1a 2a  	mov	w3, w26
+    7c80: f8 02 00 94  	bl	0x8860 <__android_log_print@plt>
+    7c84: e8 03 42 39  	ldrb	w8, [sp, #128]
+    7c88: 08 07 00 35  	cbnz	w8, 0x7d68 <rpmb_ufs_write+0x340>
+    7c8c: e8 0b 41 79  	ldrh	w8, [sp, #132]
+    7c90: e9 0f 41 79  	ldrh	w9, [sp, #134]
+    7c94: 28 01 08 2a  	orr	w8, w9, w8
+    7c98: 1f 3d 00 72  	tst	w8, #0xffff
+    7c9c: 61 06 00 54  	b.ne	0x7d68 <rpmb_ufs_write+0x340>
+    7ca0: 48 94 9d 52  	mov	w8, #60578
+    7ca4: 08 20 a0 72  	movk	w8, #256, lsl #16
+    7ca8: ff 42 00 f8  	stur	xzr, [x23, #4]
+    7cac: a8 83 1c b8  	stur	w8, [x29, #-56]
+    7cb0: 48 00 a0 52  	mov	w8, #131072
+    7cb4: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    7cb8: e8 62 00 b8  	stur	w8, [x23, #6]
+    7cbc: 08 40 80 52  	mov	w8, #512
+    7cc0: e0 03 02 ad  	stp	q0, q0, [sp, #64]
+    7cc4: e8 4f 00 b9  	str	w8, [sp, #76]
+    7cc8: 60 03 40 b9  	ldr	w0, [x27]
+    7ccc: e8 1b 40 f9  	ldr	x8, [sp, #48]
+    7cd0: e2 03 01 91  	add	x2, sp, #64
+    7cd4: a1 50 84 52  	mov	w1, #8837
+    7cd8: e0 03 07 ad  	stp	q0, q0, [sp, #224]
+    7cdc: e0 03 06 ad  	stp	q0, q0, [sp, #192]
+    7ce0: e0 03 05 ad  	stp	q0, q0, [sp, #160]
+    7ce4: e0 03 03 ad  	stp	q0, q0, [sp, #96]
+    7ce8: e0 23 80 3d  	str	q0, [sp, #128]
+    7cec: ff 4b 00 f9  	str	xzr, [sp, #144]
+    7cf0: f9 93 00 79  	strh	w25, [sp, #72]
+    7cf4: ea 23 00 fd  	str	d10, [sp, #64]
+    7cf8: e8 5f 05 a9  	stp	x8, x23, [sp, #80]
+    7cfc: fc 33 00 f9  	str	x28, [sp, #96]
+    7d00: e9 37 00 fd  	str	d9, [sp, #104]
+    7d04: fb 02 00 94  	bl	0x88f0 <ioctl@plt>
+    7d08: fa 03 00 2a  	mov	w26, w0
+    7d0c: 20 01 00 34  	cbz	w0, 0x7d30 <rpmb_ufs_write+0x308>
+    7d10: d0 02 00 94  	bl	0x8850 <__errno@plt>
+    7d14: 04 00 40 b9  	ldr	w4, [x0]
+    7d18: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_write+0x2dc>
+    7d1c: c0 00 80 52  	mov	w0, #6
+    7d20: e1 03 18 aa  	mov	x1, x24
+    7d24: 42 e8 2d 91  	add	x2, x2, #2938
+    7d28: e3 03 1a 2a  	mov	w3, w26
+    7d2c: cd 02 00 94  	bl	0x8860 <__android_log_print@plt>
+    7d30: e8 03 42 39  	ldrb	w8, [sp, #128]
+    7d34: a8 01 00 35  	cbnz	w8, 0x7d68 <rpmb_ufs_write+0x340>
+    7d38: e8 0b 41 79  	ldrh	w8, [sp, #132]
+    7d3c: e9 0f 41 79  	ldrh	w9, [sp, #134]
+    7d40: 28 01 08 2a  	orr	w8, w9, w8
+    7d44: 1f 3d 00 72  	tst	w8, #0xffff
+    7d48: 01 01 00 54  	b.ne	0x7d68 <rpmb_ufs_write+0x340>
+    7d4c: e8 17 40 f9  	ldr	x8, [sp, #40]
+    7d50: 9f 0a 00 71  	cmp	w20, #2
+    7d54: d6 02 08 8b  	add	x22, x22, x8
+    7d58: cb 05 00 54  	b.lt	0x7e10 <rpmb_ufs_write+0x3e8>
+    7d5c: 60 03 40 b9  	ldr	w0, [x27]
+    7d60: 94 06 00 51  	sub	w20, w20, #1
+    7d64: 75 ff ff 17  	b	0x7b38 <rpmb_ufs_write+0x110>
+    7d68: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_write+0x32c>
+    7d6c: c0 00 80 52  	mov	w0, #6
+    7d70: e1 03 18 aa  	mov	x1, x24
+    7d74: 42 80 30 91  	add	x2, x2, #3104
+    7d78: ba 02 00 94  	bl	0x8860 <__android_log_print@plt>
+    7d7c: f4 ff ff 90  	adrp	x20, 0x3000 <rpmb_ufs_write+0x344>
+    7d80: 94 7a 0e 91  	add	x20, x20, #926
+    7d84: c0 00 80 52  	mov	w0, #6
+    7d88: e1 03 18 aa  	mov	x1, x24
+    7d8c: e2 03 14 aa  	mov	x2, x20
+    7d90: b4 02 00 94  	bl	0x8860 <__android_log_print@plt>
+    7d94: e3 03 42 39  	ldrb	w3, [sp, #128]
+    7d98: e4 07 42 39  	ldrb	w4, [sp, #129]
+    7d9c: e5 0b 41 79  	ldrh	w5, [sp, #132]
+    7da0: e6 0f 41 79  	ldrh	w6, [sp, #134]
+    7da4: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_write+0x368>
+    7da8: c0 00 80 52  	mov	w0, #6
+    7dac: e1 03 18 aa  	mov	x1, x24
+    7db0: 42 70 1e 91  	add	x2, x2, #1948
+    7db4: ab 02 00 94  	bl	0x8860 <__android_log_print@plt>
+    7db8: e3 8b 40 b9  	ldr	w3, [sp, #136]
+    7dbc: e4 93 40 b9  	ldr	w4, [sp, #144]
+    7dc0: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_write+0x384>
+    7dc4: c0 00 80 52  	mov	w0, #6
+    7dc8: e1 03 18 aa  	mov	x1, x24
+    7dcc: 42 bc 24 91  	add	x2, x2, #2351
+    7dd0: a4 02 00 94  	bl	0x8860 <__android_log_print@plt>
+    7dd4: c0 00 80 52  	mov	w0, #6
+    7dd8: e1 03 18 aa  	mov	x1, x24
+    7ddc: e2 03 14 aa  	mov	x2, x20
+    7de0: a0 02 00 94  	bl	0x8860 <__android_log_print@plt>
+    7de4: e8 27 40 b9  	ldr	w8, [sp, #36]
+    7de8: 08 05 00 71  	subs	w8, w8, #1
+    7dec: 86 09 00 54  	b.vs	0x7f1c <rpmb_ufs_write+0x4f4>
+    7df0: e8 27 00 b9  	str	w8, [sp, #36]
+    7df4: 1f 01 00 71  	cmp	w8, #0
+    7df8: 48 01 80 12  	mov	w8, #-11
+    7dfc: f4 03 88 1a  	csel	w20, wzr, w8, eq
+    7e00: 60 03 40 b9  	ldr	w0, [x27]
+    7e04: c0 00 00 35  	cbnz	w0, 0x7e1c <rpmb_ufs_write+0x3f4>
+    7e08: 07 00 00 14  	b	0x7e24 <rpmb_ufs_write+0x3fc>
+    7e0c: fa 03 1f 2a  	mov	w26, wzr
+    7e10: f4 03 1f 2a  	mov	w20, wzr
+    7e14: 60 03 40 b9  	ldr	w0, [x27]
+    7e18: 60 00 00 34  	cbz	w0, 0x7e24 <rpmb_ufs_write+0x3fc>
+    7e1c: 9d 02 00 94  	bl	0x8890 <close@plt>
+    7e20: 7f 03 00 b9  	str	wzr, [x27]
+    7e24: 54 05 00 34  	cbz	w20, 0x7ecc <rpmb_ufs_write+0x4a4>
+    7e28: e8 27 40 b9  	ldr	w8, [sp, #36]
+    7e2c: 08 05 00 34  	cbz	w8, 0x7ecc <rpmb_ufs_write+0x4a4>
+    7e30: 64 03 00 94  	bl	0x8bc0 <rpmb_ufs_send_request_sense@plt>
+    7e34: f4 1f 40 b9  	ldr	w20, [sp, #28]
+    7e38: 60 03 40 b9  	ldr	w0, [x27]
+    7e3c: a0 02 00 35  	cbnz	w0, 0x7e90 <rpmb_ufs_write+0x468>
+    7e40: 00 00 00 d0  	adrp	x0, 0x9000 <rpmb_ufs_write+0x420>
+    7e44: 00 28 41 f9  	ldr	x0, [x0, #592]
+    7e48: 41 00 80 52  	mov	w1, #2
+    7e4c: 89 02 00 94  	bl	0x8870 <__open_2@plt>
+    7e50: 60 03 00 b9  	str	w0, [x27]
+    7e54: e0 01 f8 36  	tbz	w0, #31, 0x7e90 <rpmb_ufs_write+0x468>
+    7e58: 7e 02 00 94  	bl	0x8850 <__errno@plt>
+    7e5c: 03 00 00 d0  	adrp	x3, 0x9000 <rpmb_ufs_write+0x43c>
+    7e60: 04 00 40 b9  	ldr	w4, [x0]
+    7e64: 63 28 41 f9  	ldr	x3, [x3, #592]
+    7e68: e2 ff ff 90  	adrp	x2, 0x3000 <rpmb_ufs_write+0x430>
+    7e6c: fa 03 00 aa  	mov	x26, x0
+    7e70: c0 00 80 52  	mov	w0, #6
+    7e74: e1 03 18 aa  	mov	x1, x24
+    7e78: 42 78 0b 91  	add	x2, x2, #734
+    7e7c: 79 02 00 94  	bl	0x8860 <__android_log_print@plt>
+    7e80: 7f 03 00 b9  	str	wzr, [x27]
+    7e84: 5a 03 40 b9  	ldr	w26, [x26]
+    7e88: e0 03 1f 2a  	mov	w0, wzr
+    7e8c: 7a 02 00 35  	cbnz	w26, 0x7ed8 <rpmb_ufs_write+0x4b0>
+    7e90: 68 13 40 b9  	ldr	w8, [x27, #16]
+    7e94: 1f 01 14 6b  	cmp	w8, w20
+    7e98: a2 e4 ff 54  	b.hs	0x7b2c <rpmb_ufs_write+0x104>
+    7e9c: c1 ff ff f0  	adrp	x1, 0x2000 <rpmb_ufs_write+0x460>
+    7ea0: c2 ff ff f0  	adrp	x2, 0x2000 <rpmb_ufs_write+0x464>
+    7ea4: 21 4c 1e 91  	add	x1, x1, #1939
+    7ea8: 42 f8 20 91  	add	x2, x2, #2110
+    7eac: c0 00 80 52  	mov	w0, #6
+    7eb0: 6c 02 00 94  	bl	0x8860 <__android_log_print@plt>
+    7eb4: 60 03 40 b9  	ldr	w0, [x27]
+    7eb8: 60 00 00 34  	cbz	w0, 0x7ec4 <rpmb_ufs_write+0x49c>
+    7ebc: 75 02 00 94  	bl	0x8890 <close@plt>
+    7ec0: 7f 03 00 b9  	str	wzr, [x27]
+    7ec4: 1a 00 80 12  	mov	w26, #-1
+    7ec8: 04 00 00 14  	b	0x7ed8 <rpmb_ufs_write+0x4b0>
+    7ecc: e9 07 40 f9  	ldr	x9, [sp, #8]
+    7ed0: 08 40 80 52  	mov	w8, #512
+    7ed4: 28 01 00 b9  	str	w8, [x9]
+    7ed8: 8e 02 00 94  	bl	0x8910 <rpmb_wakeunlock@plt>
+    7edc: e8 0b 40 f9  	ldr	x8, [sp, #16]
+    7ee0: 08 15 40 f9  	ldr	x8, [x8, #40]
+    7ee4: a9 83 5e f8  	ldur	x9, [x29, #-24]
+    7ee8: 1f 01 09 eb  	cmp	x8, x9
+    7eec: c1 01 00 54  	b.ne	0x7f24 <rpmb_ufs_write+0x4fc>
+    7ef0: e0 03 1a 2a  	mov	w0, w26
+    7ef4: f4 4f 5b a9  	ldp	x20, x19, [sp, #432]
+    7ef8: f6 57 5a a9  	ldp	x22, x21, [sp, #416]
+    7efc: f8 5f 59 a9  	ldp	x24, x23, [sp, #400]
+    7f00: fa 67 58 a9  	ldp	x26, x25, [sp, #384]
+    7f04: fc 6f 57 a9  	ldp	x28, x27, [sp, #368]
+    7f08: fd 7b 56 a9  	ldp	x29, x30, [sp, #352]
+    7f0c: e9 23 55 6d  	ldp	d9, d8, [sp, #336]
+    7f10: ea a3 40 fd  	ldr	d10, [sp, #320]
+    7f14: ff 03 07 91  	add	sp, sp, #448
+    7f18: c0 03 5f d6  	ret
+    7f1c: 31 03 00 94  	bl	0x8be0 <__ubsan_handle_sub_overflow_minimal_abort@plt>
+    7f20: 80 02 00 94  	bl	0x8920 <__ubsan_handle_mul_overflow_minimal_abort@plt>
+    7f24: 67 02 00 94  	bl	0x88c0 <__stack_chk_fail@plt>
+
+0000000000007f28 <__ubsan_handle_type_mismatch_minimal>:
+    7f28: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    7f2c: e0 03 1e aa  	mov	x0, x30
+    7f30: 0d 00 00 94  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    7f34: 40 01 00 36  	tbz	w0, #0, 0x7f5c <__ubsan_handle_type_mismatch_minimal+0x34>
+    7f38: f3 ff ff 90  	adrp	x19, 0x3000 <__ubsan_handle_type_mismatch_minimal>
+    7f3c: 73 9a 0c 91  	add	x19, x19, #806
+    7f40: e0 03 13 aa  	mov	x0, x19
+    7f44: 2b 03 00 94  	bl	0x8bf0 <strlen@plt>
+    7f48: e2 03 00 aa  	mov	x2, x0
+    7f4c: 40 00 80 52  	mov	w0, #2
+    7f50: e1 03 13 aa  	mov	x1, x19
+    7f54: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    7f58: 2a 03 00 14  	b	0x8c00 <write@plt>
+    7f5c: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    7f60: c0 03 5f d6  	ret
+    7f64: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    7f68: c0 04 00 b4  	cbz	x0, 0x8000 <__ubsan_handle_type_mismatch_minimal+0xd8>
+    7f6c: 0a 00 00 f0  	adrp	x10, 0xa000 <__ubsan_handle_type_mismatch_minimal+0x50>
+    7f70: 49 79 4c b9  	ldr	w9, [x10, #3192]
+    7f74: 3f 51 00 71  	cmp	w9, #20
+    7f78: a9 00 00 54  	b.ls	0x7f8c <__ubsan_handle_type_mismatch_minimal+0x64>
+    7f7c: e8 03 1f 2a  	mov	w8, wzr
+    7f80: e0 03 08 2a  	mov	w0, w8
+    7f84: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    7f88: c0 03 5f d6  	ret
+    7f8c: 0b 00 00 f0  	adrp	x11, 0xa000 <__ubsan_handle_type_mismatch_minimal+0x70>
+    7f90: 0c 00 00 f0  	adrp	x12, 0xa000 <__ubsan_handle_type_mismatch_minimal+0x74>
+    7f94: 6b e1 31 91  	add	x11, x11, #3192
+    7f98: 8c 01 32 91  	add	x12, x12, #3200
+    7f9c: 89 01 00 34  	cbz	w9, 0x7fcc <__ubsan_handle_type_mismatch_minimal+0xa4>
+    7fa0: 3f 51 00 71  	cmp	w9, #20
+    7fa4: 40 01 00 54  	b.eq	0x7fcc <__ubsan_handle_type_mismatch_minimal+0xa4>
+    7fa8: e8 03 09 2a  	mov	w8, w9
+    7fac: ed 03 0c aa  	mov	x13, x12
+    7fb0: ae 01 40 f9  	ldr	x14, [x13]
+    7fb4: ce 01 00 b4  	cbz	x14, 0x7fec <__ubsan_handle_type_mismatch_minimal+0xc4>
+    7fb8: df 01 00 eb  	cmp	x14, x0
+    7fbc: 20 02 00 54  	b.eq	0x8000 <__ubsan_handle_type_mismatch_minimal+0xd8>
+    7fc0: 08 05 00 f1  	subs	x8, x8, #1
+    7fc4: ad 21 00 91  	add	x13, x13, #8
+    7fc8: 41 ff ff 54  	b.ne	0x7fb0 <__ubsan_handle_type_mismatch_minimal+0x88>
+    7fcc: 28 05 00 11  	add	w8, w9, #1
+    7fd0: 6d fd 5f 88  	ldaxr	w13, [x11]
+    7fd4: bf 01 09 6b  	cmp	w13, w9
+    7fd8: 81 00 00 54  	b.ne	0x7fe8 <__ubsan_handle_type_mismatch_minimal+0xc0>
+    7fdc: 68 fd 0d 88  	stlxr	w13, w8, [x11]
+    7fe0: 8d ff ff 35  	cbnz	w13, 0x7fd0 <__ubsan_handle_type_mismatch_minimal+0xa8>
+    7fe4: 0b 00 00 14  	b	0x8010 <__ubsan_handle_type_mismatch_minimal+0xe8>
+    7fe8: 5f 3f 03 d5  	clrex
+    7fec: 49 79 4c b9  	ldr	w9, [x10, #3192]
+    7ff0: e8 03 1f 2a  	mov	w8, wzr
+    7ff4: 3f 55 00 71  	cmp	w9, #21
+    7ff8: 23 fd ff 54  	b.lo	0x7f9c <__ubsan_handle_type_mismatch_minimal+0x74>
+    7ffc: e1 ff ff 17  	b	0x7f80 <__ubsan_handle_type_mismatch_minimal+0x58>
+    8000: e8 03 1f 2a  	mov	w8, wzr
+    8004: e0 03 08 2a  	mov	w0, w8
+    8008: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    800c: c0 03 5f d6  	ret
+    8010: 3f 51 00 71  	cmp	w9, #20
+    8014: a1 01 00 54  	b.ne	0x8048 <__ubsan_handle_type_mismatch_minimal+0x120>
+    8018: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_type_mismatch_minimal+0xd8>
+    801c: 73 22 1c 91  	add	x19, x19, #1800
+    8020: e0 03 13 aa  	mov	x0, x19
+    8024: f3 02 00 94  	bl	0x8bf0 <strlen@plt>
+    8028: e2 03 00 aa  	mov	x2, x0
+    802c: 40 00 80 52  	mov	w0, #2
+    8030: e1 03 13 aa  	mov	x1, x19
+    8034: f3 02 00 94  	bl	0x8c00 <write@plt>
+    8038: e8 03 1f 2a  	mov	w8, wzr
+    803c: e0 03 08 2a  	mov	w0, w8
+    8040: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    8044: c0 03 5f d6  	ret
+    8048: 68 4d 29 8b  	add	x8, x11, w9, uxtw #3
+    804c: 00 05 00 f9  	str	x0, [x8, #8]
+    8050: 28 00 80 52  	mov	w8, #1
+    8054: e0 03 08 2a  	mov	w0, w8
+    8058: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    805c: c0 03 5f d6  	ret
+    8060: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    8064: f3 03 00 aa  	mov	x19, x0
+    8068: e2 02 00 94  	bl	0x8bf0 <strlen@plt>
+    806c: e2 03 00 aa  	mov	x2, x0
+    8070: 40 00 80 52  	mov	w0, #2
+    8074: e1 03 13 aa  	mov	x1, x19
+    8078: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    807c: e1 02 00 14  	b	0x8c00 <write@plt>
+
+0000000000008080 <__ubsan_handle_type_mismatch_minimal_abort>:
+    8080: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    8084: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_type_mismatch_minimal+0x148>
+    8088: 00 98 0c 91  	add	x0, x0, #806
+    808c: f5 ff ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8090: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_type_mismatch_minimal+0x150>
+    8094: 00 6c 1b 91  	add	x0, x0, #1755
+    8098: 01 00 00 94  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+    809c: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    80a0: 08 00 00 b0  	adrp	x8, 0x9000 <__ubsan_handle_type_mismatch_minimal_abort+0x24>
+    80a4: 08 2d 41 f9  	ldr	x8, [x8, #600]
+    80a8: 48 00 00 b4  	cbz	x8, 0x80b0 <__ubsan_handle_type_mismatch_minimal_abort+0x30>
+    80ac: d9 02 00 94  	bl	0x8c10 <android_set_abort_message@plt>
+    80b0: dc 02 00 94  	bl	0x8c20 <abort@plt>
+
+00000000000080b4 <__ubsan_handle_alignment_assumption_minimal>:
+    80b4: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    80b8: e0 03 1e aa  	mov	x0, x30
+    80bc: aa ff ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    80c0: 40 01 00 36  	tbz	w0, #0, 0x80e8 <__ubsan_handle_alignment_assumption_minimal+0x34>
+    80c4: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_type_mismatch_minimal_abort+0x2c>
+    80c8: 73 e2 39 91  	add	x19, x19, #3704
+    80cc: e0 03 13 aa  	mov	x0, x19
+    80d0: c8 02 00 94  	bl	0x8bf0 <strlen@plt>
+    80d4: e2 03 00 aa  	mov	x2, x0
+    80d8: 40 00 80 52  	mov	w0, #2
+    80dc: e1 03 13 aa  	mov	x1, x19
+    80e0: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    80e4: c7 02 00 14  	b	0x8c00 <write@plt>
+    80e8: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    80ec: c0 03 5f d6  	ret
+
+00000000000080f0 <__ubsan_handle_alignment_assumption_minimal_abort>:
+    80f0: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    80f4: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_alignment_assumption_minimal+0x28>
+    80f8: 00 e0 39 91  	add	x0, x0, #3704
+    80fc: d9 ff ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8100: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_alignment_assumption_minimal+0x34>
+    8104: 00 c8 2e 91  	add	x0, x0, #2994
+    8108: e5 ff ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+000000000000810c <__ubsan_handle_add_overflow_minimal>:
+    810c: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    8110: e0 03 1e aa  	mov	x0, x30
+    8114: 94 ff ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    8118: 40 01 00 36  	tbz	w0, #0, 0x8140 <__ubsan_handle_add_overflow_minimal+0x34>
+    811c: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_alignment_assumption_minimal_abort+0x14>
+    8120: 73 46 28 91  	add	x19, x19, #2577
+    8124: e0 03 13 aa  	mov	x0, x19
+    8128: b2 02 00 94  	bl	0x8bf0 <strlen@plt>
+    812c: e2 03 00 aa  	mov	x2, x0
+    8130: 40 00 80 52  	mov	w0, #2
+    8134: e1 03 13 aa  	mov	x1, x19
+    8138: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    813c: b1 02 00 14  	b	0x8c00 <write@plt>
+    8140: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    8144: c0 03 5f d6  	ret
+
+0000000000008148 <__ubsan_handle_add_overflow_minimal_abort>:
+    8148: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    814c: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_add_overflow_minimal+0x28>
+    8150: 00 44 28 91  	add	x0, x0, #2577
+    8154: c3 ff ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8158: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_add_overflow_minimal+0x34>
+    815c: 00 b0 0f 91  	add	x0, x0, #1004
+    8160: cf ff ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+0000000000008164 <__ubsan_handle_sub_overflow_minimal>:
+    8164: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    8168: e0 03 1e aa  	mov	x0, x30
+    816c: 7e ff ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    8170: 40 01 00 36  	tbz	w0, #0, 0x8198 <__ubsan_handle_sub_overflow_minimal+0x34>
+    8174: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_add_overflow_minimal_abort+0x14>
+    8178: 73 72 27 91  	add	x19, x19, #2524
+    817c: e0 03 13 aa  	mov	x0, x19
+    8180: 9c 02 00 94  	bl	0x8bf0 <strlen@plt>
+    8184: e2 03 00 aa  	mov	x2, x0
+    8188: 40 00 80 52  	mov	w0, #2
+    818c: e1 03 13 aa  	mov	x1, x19
+    8190: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    8194: 9b 02 00 14  	b	0x8c00 <write@plt>
+    8198: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    819c: c0 03 5f d6  	ret
+
+00000000000081a0 <__ubsan_handle_sub_overflow_minimal_abort>:
+    81a0: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    81a4: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_sub_overflow_minimal+0x28>
+    81a8: 00 70 27 91  	add	x0, x0, #2524
+    81ac: ad ff ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    81b0: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_sub_overflow_minimal+0x34>
+    81b4: 00 20 3f 91  	add	x0, x0, #4040
+    81b8: b9 ff ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+00000000000081bc <__ubsan_handle_mul_overflow_minimal>:
+    81bc: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    81c0: e0 03 1e aa  	mov	x0, x30
+    81c4: 68 ff ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    81c8: 40 01 00 36  	tbz	w0, #0, 0x81f0 <__ubsan_handle_mul_overflow_minimal+0x34>
+    81cc: d3 ff ff f0  	adrp	x19, 0x3000 <__ubsan_handle_sub_overflow_minimal_abort+0x18>
+    81d0: 73 d6 04 91  	add	x19, x19, #309
+    81d4: e0 03 13 aa  	mov	x0, x19
+    81d8: 86 02 00 94  	bl	0x8bf0 <strlen@plt>
+    81dc: e2 03 00 aa  	mov	x2, x0
+    81e0: 40 00 80 52  	mov	w0, #2
+    81e4: e1 03 13 aa  	mov	x1, x19
+    81e8: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    81ec: 85 02 00 14  	b	0x8c00 <write@plt>
+    81f0: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    81f4: c0 03 5f d6  	ret
+
+00000000000081f8 <__ubsan_handle_mul_overflow_minimal_abort>:
+    81f8: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    81fc: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_mul_overflow_minimal+0x2c>
+    8200: 00 d4 04 91  	add	x0, x0, #309
+    8204: 97 ff ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8208: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_mul_overflow_minimal+0x34>
+    820c: 00 c4 17 91  	add	x0, x0, #1521
+    8210: a3 ff ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+0000000000008214 <__ubsan_handle_negate_overflow_minimal>:
+    8214: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    8218: e0 03 1e aa  	mov	x0, x30
+    821c: 52 ff ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    8220: 40 01 00 36  	tbz	w0, #0, 0x8248 <__ubsan_handle_negate_overflow_minimal+0x34>
+    8224: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_mul_overflow_minimal_abort+0x14>
+    8228: 73 72 3f 91  	add	x19, x19, #4060
+    822c: e0 03 13 aa  	mov	x0, x19
+    8230: 70 02 00 94  	bl	0x8bf0 <strlen@plt>
+    8234: e2 03 00 aa  	mov	x2, x0
+    8238: 40 00 80 52  	mov	w0, #2
+    823c: e1 03 13 aa  	mov	x1, x19
+    8240: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    8244: 6f 02 00 14  	b	0x8c00 <write@plt>
+    8248: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    824c: c0 03 5f d6  	ret
+
+0000000000008250 <__ubsan_handle_negate_overflow_minimal_abort>:
+    8250: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    8254: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_negate_overflow_minimal+0x28>
+    8258: 00 70 3f 91  	add	x0, x0, #4060
+    825c: 81 ff ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8260: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_negate_overflow_minimal+0x34>
+    8264: 00 38 2f 91  	add	x0, x0, #3022
+    8268: 8d ff ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+000000000000826c <__ubsan_handle_divrem_overflow_minimal>:
+    826c: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    8270: e0 03 1e aa  	mov	x0, x30
+    8274: 3c ff ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    8278: 40 01 00 36  	tbz	w0, #0, 0x82a0 <__ubsan_handle_divrem_overflow_minimal+0x34>
+    827c: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_negate_overflow_minimal_abort+0x14>
+    8280: 73 de 30 91  	add	x19, x19, #3127
+    8284: e0 03 13 aa  	mov	x0, x19
+    8288: 5a 02 00 94  	bl	0x8bf0 <strlen@plt>
+    828c: e2 03 00 aa  	mov	x2, x0
+    8290: 40 00 80 52  	mov	w0, #2
+    8294: e1 03 13 aa  	mov	x1, x19
+    8298: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    829c: 59 02 00 14  	b	0x8c00 <write@plt>
+    82a0: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    82a4: c0 03 5f d6  	ret
+
+00000000000082a8 <__ubsan_handle_divrem_overflow_minimal_abort>:
+    82a8: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    82ac: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_divrem_overflow_minimal+0x28>
+    82b0: 00 dc 30 91  	add	x0, x0, #3127
+    82b4: 6b ff ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    82b8: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_divrem_overflow_minimal+0x38>
+    82bc: 00 68 13 91  	add	x0, x0, #1242
+    82c0: 77 ff ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+00000000000082c4 <__ubsan_handle_shift_out_of_bounds_minimal>:
+    82c4: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    82c8: e0 03 1e aa  	mov	x0, x30
+    82cc: 26 ff ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    82d0: 40 01 00 36  	tbz	w0, #0, 0x82f8 <__ubsan_handle_shift_out_of_bounds_minimal+0x34>
+    82d4: d3 ff ff f0  	adrp	x19, 0x3000 <__ubsan_handle_divrem_overflow_minimal_abort+0x18>
+    82d8: 73 6e 16 91  	add	x19, x19, #1435
+    82dc: e0 03 13 aa  	mov	x0, x19
+    82e0: 44 02 00 94  	bl	0x8bf0 <strlen@plt>
+    82e4: e2 03 00 aa  	mov	x2, x0
+    82e8: 40 00 80 52  	mov	w0, #2
+    82ec: e1 03 13 aa  	mov	x1, x19
+    82f0: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    82f4: 43 02 00 14  	b	0x8c00 <write@plt>
+    82f8: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    82fc: c0 03 5f d6  	ret
+
+0000000000008300 <__ubsan_handle_shift_out_of_bounds_minimal_abort>:
+    8300: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    8304: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_shift_out_of_bounds_minimal+0x2c>
+    8308: 00 6c 16 91  	add	x0, x0, #1435
+    830c: 55 ff ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8310: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_shift_out_of_bounds_minimal+0x38>
+    8314: 00 dc 03 91  	add	x0, x0, #247
+    8318: 61 ff ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+000000000000831c <__ubsan_handle_out_of_bounds_minimal>:
+    831c: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    8320: e0 03 1e aa  	mov	x0, x30
+    8324: 10 ff ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    8328: 40 01 00 36  	tbz	w0, #0, 0x8350 <__ubsan_handle_out_of_bounds_minimal+0x34>
+    832c: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_shift_out_of_bounds_minimal_abort+0x14>
+    8330: 73 02 10 91  	add	x19, x19, #1024
+    8334: e0 03 13 aa  	mov	x0, x19
+    8338: 2e 02 00 94  	bl	0x8bf0 <strlen@plt>
+    833c: e2 03 00 aa  	mov	x2, x0
+    8340: 40 00 80 52  	mov	w0, #2
+    8344: e1 03 13 aa  	mov	x1, x19
+    8348: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    834c: 2d 02 00 14  	b	0x8c00 <write@plt>
+    8350: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    8354: c0 03 5f d6  	ret
+
+0000000000008358 <__ubsan_handle_out_of_bounds_minimal_abort>:
+    8358: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    835c: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_out_of_bounds_minimal+0x28>
+    8360: 00 00 10 91  	add	x0, x0, #1024
+    8364: 3f ff ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8368: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_out_of_bounds_minimal+0x34>
+    836c: 00 d0 3f 91  	add	x0, x0, #4084
+    8370: 4b ff ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+0000000000008374 <__ubsan_handle_builtin_unreachable_minimal>:
+    8374: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    8378: e0 03 1e aa  	mov	x0, x30
+    837c: fa fe ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    8380: 40 01 00 36  	tbz	w0, #0, 0x83a8 <__ubsan_handle_builtin_unreachable_minimal+0x34>
+    8384: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_out_of_bounds_minimal_abort+0x14>
+    8388: 73 3e 31 91  	add	x19, x19, #3151
+    838c: e0 03 13 aa  	mov	x0, x19
+    8390: 18 02 00 94  	bl	0x8bf0 <strlen@plt>
+    8394: e2 03 00 aa  	mov	x2, x0
+    8398: 40 00 80 52  	mov	w0, #2
+    839c: e1 03 13 aa  	mov	x1, x19
+    83a0: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    83a4: 17 02 00 14  	b	0x8c00 <write@plt>
+    83a8: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    83ac: c0 03 5f d6  	ret
+
+00000000000083b0 <__ubsan_handle_missing_return_minimal>:
+    83b0: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    83b4: e0 03 1e aa  	mov	x0, x30
+    83b8: eb fe ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    83bc: 40 01 00 36  	tbz	w0, #0, 0x83e4 <__ubsan_handle_missing_return_minimal+0x34>
+    83c0: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_builtin_unreachable_minimal+0x34>
+    83c4: 73 c6 1f 91  	add	x19, x19, #2033
+    83c8: e0 03 13 aa  	mov	x0, x19
+    83cc: 09 02 00 94  	bl	0x8bf0 <strlen@plt>
+    83d0: e2 03 00 aa  	mov	x2, x0
+    83d4: 40 00 80 52  	mov	w0, #2
+    83d8: e1 03 13 aa  	mov	x1, x19
+    83dc: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    83e0: 08 02 00 14  	b	0x8c00 <write@plt>
+    83e4: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    83e8: c0 03 5f d6  	ret
+
+00000000000083ec <__ubsan_handle_vla_bound_not_positive_minimal>:
+    83ec: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    83f0: e0 03 1e aa  	mov	x0, x30
+    83f4: dc fe ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    83f8: 40 01 00 36  	tbz	w0, #0, 0x8420 <__ubsan_handle_vla_bound_not_positive_minimal+0x34>
+    83fc: d3 ff ff f0  	adrp	x19, 0x3000 <__ubsan_handle_missing_return_minimal+0x38>
+    8400: 73 c6 13 91  	add	x19, x19, #1265
+    8404: e0 03 13 aa  	mov	x0, x19
+    8408: fa 01 00 94  	bl	0x8bf0 <strlen@plt>
+    840c: e2 03 00 aa  	mov	x2, x0
+    8410: 40 00 80 52  	mov	w0, #2
+    8414: e1 03 13 aa  	mov	x1, x19
+    8418: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    841c: f9 01 00 14  	b	0x8c00 <write@plt>
+    8420: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    8424: c0 03 5f d6  	ret
+
+0000000000008428 <__ubsan_handle_vla_bound_not_positive_minimal_abort>:
+    8428: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    842c: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_vla_bound_not_positive_minimal+0x2c>
+    8430: 00 c4 13 91  	add	x0, x0, #1265
+    8434: 0b ff ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8438: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_vla_bound_not_positive_minimal+0x34>
+    843c: 00 20 25 91  	add	x0, x0, #2376
+    8440: 17 ff ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+0000000000008444 <__ubsan_handle_float_cast_overflow_minimal>:
+    8444: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    8448: e0 03 1e aa  	mov	x0, x30
+    844c: c6 fe ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    8450: 40 01 00 36  	tbz	w0, #0, 0x8478 <__ubsan_handle_float_cast_overflow_minimal+0x34>
+    8454: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_vla_bound_not_positive_minimal_abort+0x14>
+    8458: 73 c2 31 91  	add	x19, x19, #3184
+    845c: e0 03 13 aa  	mov	x0, x19
+    8460: e4 01 00 94  	bl	0x8bf0 <strlen@plt>
+    8464: e2 03 00 aa  	mov	x2, x0
+    8468: 40 00 80 52  	mov	w0, #2
+    846c: e1 03 13 aa  	mov	x1, x19
+    8470: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    8474: e3 01 00 14  	b	0x8c00 <write@plt>
+    8478: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    847c: c0 03 5f d6  	ret
+
+0000000000008480 <__ubsan_handle_float_cast_overflow_minimal_abort>:
+    8480: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    8484: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_float_cast_overflow_minimal+0x28>
+    8488: 00 c0 31 91  	add	x0, x0, #3184
+    848c: f5 fe ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8490: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_float_cast_overflow_minimal+0x38>
+    8494: 00 dc 16 91  	add	x0, x0, #1463
+    8498: 01 ff ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+000000000000849c <__ubsan_handle_load_invalid_value_minimal>:
+    849c: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    84a0: e0 03 1e aa  	mov	x0, x30
+    84a4: b0 fe ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    84a8: 40 01 00 36  	tbz	w0, #0, 0x84d0 <__ubsan_handle_load_invalid_value_minimal+0x34>
+    84ac: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_float_cast_overflow_minimal_abort+0x14>
+    84b0: 73 96 2f 91  	add	x19, x19, #3045
+    84b4: e0 03 13 aa  	mov	x0, x19
+    84b8: ce 01 00 94  	bl	0x8bf0 <strlen@plt>
+    84bc: e2 03 00 aa  	mov	x2, x0
+    84c0: 40 00 80 52  	mov	w0, #2
+    84c4: e1 03 13 aa  	mov	x1, x19
+    84c8: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    84cc: cd 01 00 14  	b	0x8c00 <write@plt>
+    84d0: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    84d4: c0 03 5f d6  	ret
+
+00000000000084d8 <__ubsan_handle_load_invalid_value_minimal_abort>:
+    84d8: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    84dc: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_load_invalid_value_minimal+0x28>
+    84e0: 00 94 2f 91  	add	x0, x0, #3045
+    84e4: df fe ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    84e8: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_load_invalid_value_minimal+0x34>
+    84ec: 00 c0 35 91  	add	x0, x0, #3440
+    84f0: eb fe ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+00000000000084f4 <__ubsan_handle_invalid_builtin_minimal>:
+    84f4: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    84f8: e0 03 1e aa  	mov	x0, x30
+    84fc: 9a fe ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    8500: 40 01 00 36  	tbz	w0, #0, 0x8528 <__ubsan_handle_invalid_builtin_minimal+0x34>
+    8504: d3 ff ff f0  	adrp	x19, 0x3000 <__ubsan_handle_load_invalid_value_minimal_abort+0x18>
+    8508: 73 26 00 91  	add	x19, x19, #9
+    850c: e0 03 13 aa  	mov	x0, x19
+    8510: b8 01 00 94  	bl	0x8bf0 <strlen@plt>
+    8514: e2 03 00 aa  	mov	x2, x0
+    8518: 40 00 80 52  	mov	w0, #2
+    851c: e1 03 13 aa  	mov	x1, x19
+    8520: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    8524: b7 01 00 14  	b	0x8c00 <write@plt>
+    8528: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    852c: c0 03 5f d6  	ret
+
+0000000000008530 <__ubsan_handle_invalid_builtin_minimal_abort>:
+    8530: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    8534: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_invalid_builtin_minimal+0x2c>
+    8538: 00 24 00 91  	add	x0, x0, #9
+    853c: c9 fe ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8540: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_invalid_builtin_minimal+0x34>
+    8544: 00 58 10 91  	add	x0, x0, #1046
+    8548: d5 fe ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+000000000000854c <__ubsan_handle_function_type_mismatch_minimal>:
+    854c: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    8550: e0 03 1e aa  	mov	x0, x30
+    8554: 84 fe ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    8558: 40 01 00 36  	tbz	w0, #0, 0x8580 <__ubsan_handle_function_type_mismatch_minimal+0x34>
+    855c: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_invalid_builtin_minimal_abort+0x14>
+    8560: 73 ae 29 91  	add	x19, x19, #2667
+    8564: e0 03 13 aa  	mov	x0, x19
+    8568: a2 01 00 94  	bl	0x8bf0 <strlen@plt>
+    856c: e2 03 00 aa  	mov	x2, x0
+    8570: 40 00 80 52  	mov	w0, #2
+    8574: e1 03 13 aa  	mov	x1, x19
+    8578: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    857c: a1 01 00 14  	b	0x8c00 <write@plt>
+    8580: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    8584: c0 03 5f d6  	ret
+
+0000000000008588 <__ubsan_handle_function_type_mismatch_minimal_abort>:
+    8588: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    858c: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_function_type_mismatch_minimal+0x28>
+    8590: 00 ac 29 91  	add	x0, x0, #2667
+    8594: b3 fe ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8598: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_function_type_mismatch_minimal+0x34>
+    859c: 00 28 2a 91  	add	x0, x0, #2698
+    85a0: bf fe ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+00000000000085a4 <__ubsan_handle_implicit_conversion_minimal>:
+    85a4: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    85a8: e0 03 1e aa  	mov	x0, x30
+    85ac: 6e fe ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    85b0: 40 01 00 36  	tbz	w0, #0, 0x85d8 <__ubsan_handle_implicit_conversion_minimal+0x34>
+    85b4: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_function_type_mismatch_minimal_abort+0x14>
+    85b8: 73 b6 10 91  	add	x19, x19, #1069
+    85bc: e0 03 13 aa  	mov	x0, x19
+    85c0: 8c 01 00 94  	bl	0x8bf0 <strlen@plt>
+    85c4: e2 03 00 aa  	mov	x2, x0
+    85c8: 40 00 80 52  	mov	w0, #2
+    85cc: e1 03 13 aa  	mov	x1, x19
+    85d0: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    85d4: 8b 01 00 14  	b	0x8c00 <write@plt>
+    85d8: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    85dc: c0 03 5f d6  	ret
+
+00000000000085e0 <__ubsan_handle_implicit_conversion_minimal_abort>:
+    85e0: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    85e4: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_implicit_conversion_minimal+0x28>
+    85e8: 00 b4 10 91  	add	x0, x0, #1069
+    85ec: 9d fe ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    85f0: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_implicit_conversion_minimal+0x38>
+    85f4: 00 38 0a 91  	add	x0, x0, #654
+    85f8: a9 fe ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+00000000000085fc <__ubsan_handle_nonnull_arg_minimal>:
+    85fc: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    8600: e0 03 1e aa  	mov	x0, x30
+    8604: 58 fe ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    8608: 40 01 00 36  	tbz	w0, #0, 0x8630 <__ubsan_handle_nonnull_arg_minimal+0x34>
+    860c: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_implicit_conversion_minimal_abort+0x14>
+    8610: 73 82 33 91  	add	x19, x19, #3296
+    8614: e0 03 13 aa  	mov	x0, x19
+    8618: 76 01 00 94  	bl	0x8bf0 <strlen@plt>
+    861c: e2 03 00 aa  	mov	x2, x0
+    8620: 40 00 80 52  	mov	w0, #2
+    8624: e1 03 13 aa  	mov	x1, x19
+    8628: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    862c: 75 01 00 14  	b	0x8c00 <write@plt>
+    8630: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    8634: c0 03 5f d6  	ret
+
+0000000000008638 <__ubsan_handle_nonnull_arg_minimal_abort>:
+    8638: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    863c: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_nonnull_arg_minimal+0x28>
+    8640: 00 80 33 91  	add	x0, x0, #3296
+    8644: 87 fe ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8648: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_nonnull_arg_minimal+0x34>
+    864c: 00 8c 22 91  	add	x0, x0, #2211
+    8650: 93 fe ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+0000000000008654 <__ubsan_handle_nonnull_return_minimal>:
+    8654: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    8658: e0 03 1e aa  	mov	x0, x30
+    865c: 42 fe ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    8660: 40 01 00 36  	tbz	w0, #0, 0x8688 <__ubsan_handle_nonnull_return_minimal+0x34>
+    8664: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_nonnull_arg_minimal_abort+0x14>
+    8668: 73 22 20 91  	add	x19, x19, #2056
+    866c: e0 03 13 aa  	mov	x0, x19
+    8670: 60 01 00 94  	bl	0x8bf0 <strlen@plt>
+    8674: e2 03 00 aa  	mov	x2, x0
+    8678: 40 00 80 52  	mov	w0, #2
+    867c: e1 03 13 aa  	mov	x1, x19
+    8680: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    8684: 5f 01 00 14  	b	0x8c00 <write@plt>
+    8688: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    868c: c0 03 5f d6  	ret
+
+0000000000008690 <__ubsan_handle_nonnull_return_minimal_abort>:
+    8690: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    8694: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_nonnull_return_minimal+0x28>
+    8698: 00 20 20 91  	add	x0, x0, #2056
+    869c: 71 fe ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    86a0: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_nonnull_return_minimal+0x38>
+    86a4: 00 84 00 91  	add	x0, x0, #33
+    86a8: 7d fe ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+00000000000086ac <__ubsan_handle_nullability_arg_minimal>:
+    86ac: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    86b0: e0 03 1e aa  	mov	x0, x30
+    86b4: 2c fe ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    86b8: 40 01 00 36  	tbz	w0, #0, 0x86e0 <__ubsan_handle_nullability_arg_minimal+0x34>
+    86bc: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_nonnull_return_minimal_abort+0x14>
+    86c0: 73 c2 1b 91  	add	x19, x19, #1776
+    86c4: e0 03 13 aa  	mov	x0, x19
+    86c8: 4a 01 00 94  	bl	0x8bf0 <strlen@plt>
+    86cc: e2 03 00 aa  	mov	x2, x0
+    86d0: 40 00 80 52  	mov	w0, #2
+    86d4: e1 03 13 aa  	mov	x1, x19
+    86d8: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    86dc: 49 01 00 14  	b	0x8c00 <write@plt>
+    86e0: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    86e4: c0 03 5f d6  	ret
+
+00000000000086e8 <__ubsan_handle_nullability_arg_minimal_abort>:
+    86e8: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    86ec: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_nullability_arg_minimal+0x28>
+    86f0: 00 c0 1b 91  	add	x0, x0, #1776
+    86f4: 5b fe ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    86f8: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_nullability_arg_minimal+0x34>
+    86fc: 00 d8 22 91  	add	x0, x0, #2230
+    8700: 67 fe ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+0000000000008704 <__ubsan_handle_nullability_return_minimal>:
+    8704: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    8708: e0 03 1e aa  	mov	x0, x30
+    870c: 16 fe ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    8710: 40 01 00 36  	tbz	w0, #0, 0x8738 <__ubsan_handle_nullability_return_minimal+0x34>
+    8714: d3 ff ff d0  	adrp	x19, 0x2000 <__ubsan_handle_nullability_arg_minimal_abort+0x14>
+    8718: 73 26 11 91  	add	x19, x19, #1097
+    871c: e0 03 13 aa  	mov	x0, x19
+    8720: 34 01 00 94  	bl	0x8bf0 <strlen@plt>
+    8724: e2 03 00 aa  	mov	x2, x0
+    8728: 40 00 80 52  	mov	w0, #2
+    872c: e1 03 13 aa  	mov	x1, x19
+    8730: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    8734: 33 01 00 14  	b	0x8c00 <write@plt>
+    8738: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    873c: c0 03 5f d6  	ret
+
+0000000000008740 <__ubsan_handle_nullability_return_minimal_abort>:
+    8740: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    8744: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_nullability_return_minimal+0x28>
+    8748: 00 24 11 91  	add	x0, x0, #1097
+    874c: 45 fe ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8750: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_nullability_return_minimal+0x38>
+    8754: 00 dc 00 91  	add	x0, x0, #55
+    8758: 51 fe ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+000000000000875c <__ubsan_handle_pointer_overflow_minimal>:
+    875c: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    8760: e0 03 1e aa  	mov	x0, x30
+    8764: 00 fe ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    8768: 40 01 00 36  	tbz	w0, #0, 0x8790 <__ubsan_handle_pointer_overflow_minimal+0x34>
+    876c: d3 ff ff f0  	adrp	x19, 0x3000 <__ubsan_handle_nullability_return_minimal_abort+0x18>
+    8770: 73 52 0f 91  	add	x19, x19, #980
+    8774: e0 03 13 aa  	mov	x0, x19
+    8778: 1e 01 00 94  	bl	0x8bf0 <strlen@plt>
+    877c: e2 03 00 aa  	mov	x2, x0
+    8780: 40 00 80 52  	mov	w0, #2
+    8784: e1 03 13 aa  	mov	x1, x19
+    8788: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    878c: 1d 01 00 14  	b	0x8c00 <write@plt>
+    8790: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    8794: c0 03 5f d6  	ret
+
+0000000000008798 <__ubsan_handle_pointer_overflow_minimal_abort>:
+    8798: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    879c: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_pointer_overflow_minimal+0x2c>
+    87a0: 00 50 0f 91  	add	x0, x0, #980
+    87a4: 2f fe ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    87a8: c0 ff ff d0  	adrp	x0, 0x2000 <__ubsan_handle_pointer_overflow_minimal+0x34>
+    87ac: 00 f0 2c 91  	add	x0, x0, #2876
+    87b0: 3b fe ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+00000000000087b4 <__ubsan_handle_cfi_check_fail_minimal>:
+    87b4: fe 4f bf a9  	stp	x30, x19, [sp, #-16]!
+    87b8: e0 03 1e aa  	mov	x0, x30
+    87bc: ea fd ff 97  	bl	0x7f64 <__ubsan_handle_type_mismatch_minimal+0x3c>
+    87c0: 40 01 00 36  	tbz	w0, #0, 0x87e8 <__ubsan_handle_cfi_check_fail_minimal+0x34>
+    87c4: d3 ff ff f0  	adrp	x19, 0x3000 <__ubsan_handle_pointer_overflow_minimal_abort+0x18>
+    87c8: 73 2a 05 91  	add	x19, x19, #330
+    87cc: e0 03 13 aa  	mov	x0, x19
+    87d0: 08 01 00 94  	bl	0x8bf0 <strlen@plt>
+    87d4: e2 03 00 aa  	mov	x2, x0
+    87d8: 40 00 80 52  	mov	w0, #2
+    87dc: e1 03 13 aa  	mov	x1, x19
+    87e0: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    87e4: 07 01 00 14  	b	0x8c00 <write@plt>
+    87e8: fe 4f c1 a8  	ldp	x30, x19, [sp], #16
+    87ec: c0 03 5f d6  	ret
+
+00000000000087f0 <__ubsan_handle_cfi_check_fail_minimal_abort>:
+    87f0: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    87f4: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_cfi_check_fail_minimal+0x2c>
+    87f8: 00 28 05 91  	add	x0, x0, #330
+    87fc: 19 fe ff 97  	bl	0x8060 <__ubsan_handle_type_mismatch_minimal+0x138>
+    8800: c0 ff ff f0  	adrp	x0, 0x3000 <__ubsan_handle_cfi_check_fail_minimal+0x38>
+    8804: 00 84 05 91  	add	x0, x0, #353
+    8808: 25 fe ff 97  	bl	0x809c <__ubsan_handle_type_mismatch_minimal_abort+0x1c>
+
+Disassembly of section .plt:
+
+0000000000008810 <.plt>:
+    8810: f0 7b bf a9  	stp	x16, x30, [sp, #-16]!
+    8814: 10 00 00 b0  	adrp	x16, 0x9000 <.plt+0x8>
+    8818: 11 3a 41 f9  	ldr	x17, [x16, #624]
+    881c: 10 c2 09 91  	add	x16, x16, #624
+    8820: 20 02 1f d6  	br	x17
+    8824: 1f 20 03 d5  	nop
+    8828: 1f 20 03 d5  	nop
+    882c: 1f 20 03 d5  	nop
+
+0000000000008830 <__cxa_finalize@plt>:
+    8830: 10 00 00 b0  	adrp	x16, 0x9000 <__cxa_finalize@plt+0x4>
+    8834: 11 3e 41 f9  	ldr	x17, [x16, #632]
+    8838: 10 e2 09 91  	add	x16, x16, #632
+    883c: 20 02 1f d6  	br	x17
+
+0000000000008840 <stat@plt>:
+    8840: 10 00 00 b0  	adrp	x16, 0x9000 <stat@plt+0x4>
+    8844: 11 42 41 f9  	ldr	x17, [x16, #640]
+    8848: 10 02 0a 91  	add	x16, x16, #640
+    884c: 20 02 1f d6  	br	x17
+
+0000000000008850 <__errno@plt>:
+    8850: 10 00 00 b0  	adrp	x16, 0x9000 <__errno@plt+0x4>
+    8854: 11 46 41 f9  	ldr	x17, [x16, #648]
+    8858: 10 22 0a 91  	add	x16, x16, #648
+    885c: 20 02 1f d6  	br	x17
+
+0000000000008860 <__android_log_print@plt>:
+    8860: 10 00 00 b0  	adrp	x16, 0x9000 <__android_log_print@plt+0x4>
+    8864: 11 4a 41 f9  	ldr	x17, [x16, #656]
+    8868: 10 42 0a 91  	add	x16, x16, #656
+    886c: 20 02 1f d6  	br	x17
+
+0000000000008870 <__open_2@plt>:
+    8870: 10 00 00 b0  	adrp	x16, 0x9000 <__open_2@plt+0x4>
+    8874: 11 4e 41 f9  	ldr	x17, [x16, #664]
+    8878: 10 62 0a 91  	add	x16, x16, #664
+    887c: 20 02 1f d6  	br	x17
+
+0000000000008880 <read@plt>:
+    8880: 10 00 00 b0  	adrp	x16, 0x9000 <read@plt+0x4>
+    8884: 11 52 41 f9  	ldr	x17, [x16, #672]
+    8888: 10 82 0a 91  	add	x16, x16, #672
+    888c: 20 02 1f d6  	br	x17
+
+0000000000008890 <close@plt>:
+    8890: 10 00 00 b0  	adrp	x16, 0x9000 <close@plt+0x4>
+    8894: 11 56 41 f9  	ldr	x17, [x16, #680]
+    8898: 10 a2 0a 91  	add	x16, x16, #680
+    889c: 20 02 1f d6  	br	x17
+
+00000000000088a0 <sscanf@plt>:
+    88a0: 10 00 00 b0  	adrp	x16, 0x9000 <sscanf@plt+0x4>
+    88a4: 11 5a 41 f9  	ldr	x17, [x16, #688]
+    88a8: 10 c2 0a 91  	add	x16, x16, #688
+    88ac: 20 02 1f d6  	br	x17
+
+00000000000088b0 <rpmb_init_wakelock@plt>:
+    88b0: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_init_wakelock@plt+0x4>
+    88b4: 11 5e 41 f9  	ldr	x17, [x16, #696]
+    88b8: 10 e2 0a 91  	add	x16, x16, #696
+    88bc: 20 02 1f d6  	br	x17
+
+00000000000088c0 <__stack_chk_fail@plt>:
+    88c0: 10 00 00 b0  	adrp	x16, 0x9000 <__stack_chk_fail@plt+0x4>
+    88c4: 11 62 41 f9  	ldr	x17, [x16, #704]
+    88c8: 10 02 0b 91  	add	x16, x16, #704
+    88cc: 20 02 1f d6  	br	x17
+
+00000000000088d0 <rpmb_wakelock@plt>:
+    88d0: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_wakelock@plt+0x4>
+    88d4: 11 66 41 f9  	ldr	x17, [x16, #712]
+    88d8: 10 22 0b 91  	add	x16, x16, #712
+    88dc: 20 02 1f d6  	br	x17
+
+00000000000088e0 <malloc@plt>:
+    88e0: 10 00 00 b0  	adrp	x16, 0x9000 <malloc@plt+0x4>
+    88e4: 11 6a 41 f9  	ldr	x17, [x16, #720]
+    88e8: 10 42 0b 91  	add	x16, x16, #720
+    88ec: 20 02 1f d6  	br	x17
+
+00000000000088f0 <ioctl@plt>:
+    88f0: 10 00 00 b0  	adrp	x16, 0x9000 <ioctl@plt+0x4>
+    88f4: 11 6e 41 f9  	ldr	x17, [x16, #728]
+    88f8: 10 62 0b 91  	add	x16, x16, #728
+    88fc: 20 02 1f d6  	br	x17
+
+0000000000008900 <free@plt>:
+    8900: 10 00 00 b0  	adrp	x16, 0x9000 <free@plt+0x4>
+    8904: 11 72 41 f9  	ldr	x17, [x16, #736]
+    8908: 10 82 0b 91  	add	x16, x16, #736
+    890c: 20 02 1f d6  	br	x17
+
+0000000000008910 <rpmb_wakeunlock@plt>:
+    8910: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_wakeunlock@plt+0x4>
+    8914: 11 76 41 f9  	ldr	x17, [x16, #744]
+    8918: 10 a2 0b 91  	add	x16, x16, #744
+    891c: 20 02 1f d6  	br	x17
+
+0000000000008920 <__ubsan_handle_mul_overflow_minimal_abort@plt>:
+    8920: 10 00 00 b0  	adrp	x16, 0x9000 <__ubsan_handle_mul_overflow_minimal_abort@plt+0x4>
+    8924: 11 7a 41 f9  	ldr	x17, [x16, #752]
+    8928: 10 c2 0b 91  	add	x16, x16, #752
+    892c: 20 02 1f d6  	br	x17
+
+0000000000008930 <rpmb_init@plt>:
+    8930: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_init@plt+0x4>
+    8934: 11 7e 41 f9  	ldr	x17, [x16, #760]
+    8938: 10 e2 0b 91  	add	x16, x16, #760
+    893c: 20 02 1f d6  	br	x17
+
+0000000000008940 <QSEECom_register_listener@plt>:
+    8940: 10 00 00 b0  	adrp	x16, 0x9000 <QSEECom_register_listener@plt+0x4>
+    8944: 11 82 41 f9  	ldr	x17, [x16, #768]
+    8948: 10 02 0c 91  	add	x16, x16, #768
+    894c: 20 02 1f d6  	br	x17
+
+0000000000008950 <pthread_create@plt>:
+    8950: 10 00 00 b0  	adrp	x16, 0x9000 <pthread_create@plt+0x4>
+    8954: 11 86 41 f9  	ldr	x17, [x16, #776]
+    8958: 10 22 0c 91  	add	x16, x16, #776
+    895c: 20 02 1f d6  	br	x17
+
+0000000000008960 <QSEECom_receive_req@plt>:
+    8960: 10 00 00 b0  	adrp	x16, 0x9000 <QSEECom_receive_req@plt+0x4>
+    8964: 11 8a 41 f9  	ldr	x17, [x16, #784]
+    8968: 10 42 0c 91  	add	x16, x16, #784
+    896c: 20 02 1f d6  	br	x17
+
+0000000000008970 <rpmb_parti_cfg_parse_file@plt>:
+    8970: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_parti_cfg_parse_file@plt+0x4>
+    8974: 11 8e 41 f9  	ldr	x17, [x16, #792]
+    8978: 10 62 0c 91  	add	x16, x16, #792
+    897c: 20 02 1f d6  	br	x17
+
+0000000000008980 <rpmb_read@plt>:
+    8980: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_read@plt+0x4>
+    8984: 11 92 41 f9  	ldr	x17, [x16, #800]
+    8988: 10 82 0c 91  	add	x16, x16, #800
+    898c: 20 02 1f d6  	br	x17
+
+0000000000008990 <QSEECom_send_resp@plt>:
+    8990: 10 00 00 b0  	adrp	x16, 0x9000 <QSEECom_send_resp@plt+0x4>
+    8994: 11 96 41 f9  	ldr	x17, [x16, #808]
+    8998: 10 a2 0c 91  	add	x16, x16, #808
+    899c: 20 02 1f d6  	br	x17
+
+00000000000089a0 <rpmb_write@plt>:
+    89a0: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_write@plt+0x4>
+    89a4: 11 9a 41 f9  	ldr	x17, [x16, #816]
+    89a8: 10 c2 0c 91  	add	x16, x16, #816
+    89ac: 20 02 1f d6  	br	x17
+
+00000000000089b0 <pthread_exit@plt>:
+    89b0: 10 00 00 b0  	adrp	x16, 0x9000 <pthread_exit@plt+0x4>
+    89b4: 11 9e 41 f9  	ldr	x17, [x16, #824]
+    89b8: 10 e2 0c 91  	add	x16, x16, #824
+    89bc: 20 02 1f d6  	br	x17
+
+00000000000089c0 <QSEECom_unregister_listener@plt>:
+    89c0: 10 00 00 b0  	adrp	x16, 0x9000 <QSEECom_unregister_listener@plt+0x4>
+    89c4: 11 a2 41 f9  	ldr	x17, [x16, #832]
+    89c8: 10 02 0d 91  	add	x16, x16, #832
+    89cc: 20 02 1f d6  	br	x17
+
+00000000000089d0 <pthread_join@plt>:
+    89d0: 10 00 00 b0  	adrp	x16, 0x9000 <pthread_join@plt+0x4>
+    89d4: 11 a6 41 f9  	ldr	x17, [x16, #840]
+    89d8: 10 22 0d 91  	add	x16, x16, #840
+    89dc: 20 02 1f d6  	br	x17
+
+00000000000089e0 <fopen@plt>:
+    89e0: 10 00 00 b0  	adrp	x16, 0x9000 <fopen@plt+0x4>
+    89e4: 11 aa 41 f9  	ldr	x17, [x16, #848]
+    89e8: 10 42 0d 91  	add	x16, x16, #848
+    89ec: 20 02 1f d6  	br	x17
+
+00000000000089f0 <feof@plt>:
+    89f0: 10 00 00 b0  	adrp	x16, 0x9000 <feof@plt+0x4>
+    89f4: 11 ae 41 f9  	ldr	x17, [x16, #856]
+    89f8: 10 62 0d 91  	add	x16, x16, #856
+    89fc: 20 02 1f d6  	br	x17
+
+0000000000008a00 <fgets_unlocked@plt>:
+    8a00: 10 00 00 b0  	adrp	x16, 0x9000 <fgets_unlocked@plt+0x4>
+    8a04: 11 b2 41 f9  	ldr	x17, [x16, #864]
+    8a08: 10 82 0d 91  	add	x16, x16, #864
+    8a0c: 20 02 1f d6  	br	x17
+
+0000000000008a10 <__strlen_chk@plt>:
+    8a10: 10 00 00 b0  	adrp	x16, 0x9000 <__strlen_chk@plt+0x4>
+    8a14: 11 b6 41 f9  	ldr	x17, [x16, #872]
+    8a18: 10 a2 0d 91  	add	x16, x16, #872
+    8a1c: 20 02 1f d6  	br	x17
+
+0000000000008a20 <__strlcpy_chk@plt>:
+    8a20: 10 00 00 b0  	adrp	x16, 0x9000 <__strlcpy_chk@plt+0x4>
+    8a24: 11 ba 41 f9  	ldr	x17, [x16, #880]
+    8a28: 10 c2 0d 91  	add	x16, x16, #880
+    8a2c: 20 02 1f d6  	br	x17
+
+0000000000008a30 <strtok_r@plt>:
+    8a30: 10 00 00 b0  	adrp	x16, 0x9000 <strtok_r@plt+0x4>
+    8a34: 11 be 41 f9  	ldr	x17, [x16, #888]
+    8a38: 10 e2 0d 91  	add	x16, x16, #888
+    8a3c: 20 02 1f d6  	br	x17
+
+0000000000008a40 <strcmp@plt>:
+    8a40: 10 00 00 b0  	adrp	x16, 0x9000 <strcmp@plt+0x4>
+    8a44: 11 c2 41 f9  	ldr	x17, [x16, #896]
+    8a48: 10 02 0e 91  	add	x16, x16, #896
+    8a4c: 20 02 1f d6  	br	x17
+
+0000000000008a50 <atoi@plt>:
+    8a50: 10 00 00 b0  	adrp	x16, 0x9000 <atoi@plt+0x4>
+    8a54: 11 c6 41 f9  	ldr	x17, [x16, #904]
+    8a58: 10 22 0e 91  	add	x16, x16, #904
+    8a5c: 20 02 1f d6  	br	x17
+
+0000000000008a60 <strtol@plt>:
+    8a60: 10 00 00 b0  	adrp	x16, 0x9000 <strtol@plt+0x4>
+    8a64: 11 ca 41 f9  	ldr	x17, [x16, #912]
+    8a68: 10 42 0e 91  	add	x16, x16, #912
+    8a6c: 20 02 1f d6  	br	x17
+
+0000000000008a70 <fclose@plt>:
+    8a70: 10 00 00 b0  	adrp	x16, 0x9000 <fclose@plt+0x4>
+    8a74: 11 ce 41 f9  	ldr	x17, [x16, #920]
+    8a78: 10 62 0e 91  	add	x16, x16, #920
+    8a7c: 20 02 1f d6  	br	x17
+
+0000000000008a80 <memcpy@plt>:
+    8a80: 10 00 00 b0  	adrp	x16, 0x9000 <memcpy@plt+0x4>
+    8a84: 11 d2 41 f9  	ldr	x17, [x16, #928]
+    8a88: 10 82 0e 91  	add	x16, x16, #928
+    8a8c: 20 02 1f d6  	br	x17
+
+0000000000008a90 <__ubsan_handle_add_overflow_minimal_abort@plt>:
+    8a90: 10 00 00 b0  	adrp	x16, 0x9000 <__ubsan_handle_add_overflow_minimal_abort@plt+0x4>
+    8a94: 11 d6 41 f9  	ldr	x17, [x16, #936]
+    8a98: 10 a2 0e 91  	add	x16, x16, #936
+    8a9c: 20 02 1f d6  	br	x17
+
+0000000000008aa0 <strlcpy@plt>:
+    8aa0: 10 00 00 b0  	adrp	x16, 0x9000 <strlcpy@plt+0x4>
+    8aa4: 11 da 41 f9  	ldr	x17, [x16, #944]
+    8aa8: 10 c2 0e 91  	add	x16, x16, #944
+    8aac: 20 02 1f d6  	br	x17
+
+0000000000008ab0 <memset@plt>:
+    8ab0: 10 00 00 b0  	adrp	x16, 0x9000 <memset@plt+0x4>
+    8ab4: 11 de 41 f9  	ldr	x17, [x16, #952]
+    8ab8: 10 e2 0e 91  	add	x16, x16, #952
+    8abc: 20 02 1f d6  	br	x17
+
+0000000000008ac0 <readlink@plt>:
+    8ac0: 10 00 00 b0  	adrp	x16, 0x9000 <readlink@plt+0x4>
+    8ac4: 11 e2 41 f9  	ldr	x17, [x16, #960]
+    8ac8: 10 02 0f 91  	add	x16, x16, #960
+    8acc: 20 02 1f d6  	br	x17
+
+0000000000008ad0 <strstr@plt>:
+    8ad0: 10 00 00 b0  	adrp	x16, 0x9000 <strstr@plt+0x4>
+    8ad4: 11 e6 41 f9  	ldr	x17, [x16, #968]
+    8ad8: 10 22 0f 91  	add	x16, x16, #968
+    8adc: 20 02 1f d6  	br	x17
+
+0000000000008ae0 <rpmb_emmc_init@plt>:
+    8ae0: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_emmc_init@plt+0x4>
+    8ae4: 11 ea 41 f9  	ldr	x17, [x16, #976]
+    8ae8: 10 42 0f 91  	add	x16, x16, #976
+    8aec: 20 02 1f d6  	br	x17
+
+0000000000008af0 <rpmb_ufs_init@plt>:
+    8af0: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_ufs_init@plt+0x4>
+    8af4: 11 ee 41 f9  	ldr	x17, [x16, #984]
+    8af8: 10 62 0f 91  	add	x16, x16, #984
+    8afc: 20 02 1f d6  	br	x17
+
+0000000000008b00 <rpmb_emmc_read@plt>:
+    8b00: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_emmc_read@plt+0x4>
+    8b04: 11 f2 41 f9  	ldr	x17, [x16, #992]
+    8b08: 10 82 0f 91  	add	x16, x16, #992
+    8b0c: 20 02 1f d6  	br	x17
+
+0000000000008b10 <rpmb_ufs_read@plt>:
+    8b10: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_ufs_read@plt+0x4>
+    8b14: 11 f6 41 f9  	ldr	x17, [x16, #1000]
+    8b18: 10 a2 0f 91  	add	x16, x16, #1000
+    8b1c: 20 02 1f d6  	br	x17
+
+0000000000008b20 <rpmb_emmc_write@plt>:
+    8b20: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_emmc_write@plt+0x4>
+    8b24: 11 fa 41 f9  	ldr	x17, [x16, #1008]
+    8b28: 10 c2 0f 91  	add	x16, x16, #1008
+    8b2c: 20 02 1f d6  	br	x17
+
+0000000000008b30 <rpmb_ufs_write@plt>:
+    8b30: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_ufs_write@plt+0x4>
+    8b34: 11 fe 41 f9  	ldr	x17, [x16, #1016]
+    8b38: 10 e2 0f 91  	add	x16, x16, #1016
+    8b3c: 20 02 1f d6  	br	x17
+
+0000000000008b40 <__write_chk@plt>:
+    8b40: 10 00 00 b0  	adrp	x16, 0x9000 <__write_chk@plt+0x4>
+    8b44: 11 02 42 f9  	ldr	x17, [x16, #1024]
+    8b48: 10 02 10 91  	add	x16, x16, #1024
+    8b4c: 20 02 1f d6  	br	x17
+
+0000000000008b50 <strerror@plt>:
+    8b50: 10 00 00 b0  	adrp	x16, 0x9000 <strerror@plt+0x4>
+    8b54: 11 06 42 f9  	ldr	x17, [x16, #1032]
+    8b58: 10 22 10 91  	add	x16, x16, #1032
+    8b5c: 20 02 1f d6  	br	x17
+
+0000000000008b60 <opendir@plt>:
+    8b60: 10 00 00 b0  	adrp	x16, 0x9000 <opendir@plt+0x4>
+    8b64: 11 0a 42 f9  	ldr	x17, [x16, #1040]
+    8b68: 10 42 10 91  	add	x16, x16, #1040
+    8b6c: 20 02 1f d6  	br	x17
+
+0000000000008b70 <readdir@plt>:
+    8b70: 10 00 00 b0  	adrp	x16, 0x9000 <readdir@plt+0x4>
+    8b74: 11 0e 42 f9  	ldr	x17, [x16, #1048]
+    8b78: 10 62 10 91  	add	x16, x16, #1048
+    8b7c: 20 02 1f d6  	br	x17
+
+0000000000008b80 <strncmp@plt>:
+    8b80: 10 00 00 b0  	adrp	x16, 0x9000 <strncmp@plt+0x4>
+    8b84: 11 12 42 f9  	ldr	x17, [x16, #1056]
+    8b88: 10 82 10 91  	add	x16, x16, #1056
+    8b8c: 20 02 1f d6  	br	x17
+
+0000000000008b90 <closedir@plt>:
+    8b90: 10 00 00 b0  	adrp	x16, 0x9000 <closedir@plt+0x4>
+    8b94: 11 16 42 f9  	ldr	x17, [x16, #1064]
+    8b98: 10 a2 10 91  	add	x16, x16, #1064
+    8b9c: 20 02 1f d6  	br	x17
+
+0000000000008ba0 <__strlcat_chk@plt>:
+    8ba0: 10 00 00 b0  	adrp	x16, 0x9000 <__strlcat_chk@plt+0x4>
+    8ba4: 11 1a 42 f9  	ldr	x17, [x16, #1072]
+    8ba8: 10 c2 10 91  	add	x16, x16, #1072
+    8bac: 20 02 1f d6  	br	x17
+
+0000000000008bb0 <chown@plt>:
+    8bb0: 10 00 00 b0  	adrp	x16, 0x9000 <chown@plt+0x4>
+    8bb4: 11 1e 42 f9  	ldr	x17, [x16, #1080]
+    8bb8: 10 e2 10 91  	add	x16, x16, #1080
+    8bbc: 20 02 1f d6  	br	x17
+
+0000000000008bc0 <rpmb_ufs_send_request_sense@plt>:
+    8bc0: 10 00 00 b0  	adrp	x16, 0x9000 <rpmb_ufs_send_request_sense@plt+0x4>
+    8bc4: 11 22 42 f9  	ldr	x17, [x16, #1088]
+    8bc8: 10 02 11 91  	add	x16, x16, #1088
+    8bcc: 20 02 1f d6  	br	x17
+
+0000000000008bd0 <__vsnprintf_chk@plt>:
+    8bd0: 10 00 00 b0  	adrp	x16, 0x9000 <__vsnprintf_chk@plt+0x4>
+    8bd4: 11 26 42 f9  	ldr	x17, [x16, #1096]
+    8bd8: 10 22 11 91  	add	x16, x16, #1096
+    8bdc: 20 02 1f d6  	br	x17
+
+0000000000008be0 <__ubsan_handle_sub_overflow_minimal_abort@plt>:
+    8be0: 10 00 00 b0  	adrp	x16, 0x9000 <__ubsan_handle_sub_overflow_minimal_abort@plt+0x4>
+    8be4: 11 2a 42 f9  	ldr	x17, [x16, #1104]
+    8be8: 10 42 11 91  	add	x16, x16, #1104
+    8bec: 20 02 1f d6  	br	x17
+
+0000000000008bf0 <strlen@plt>:
+    8bf0: 10 00 00 b0  	adrp	x16, 0x9000 <strlen@plt+0x4>
+    8bf4: 11 2e 42 f9  	ldr	x17, [x16, #1112]
+    8bf8: 10 62 11 91  	add	x16, x16, #1112
+    8bfc: 20 02 1f d6  	br	x17
+
+0000000000008c00 <write@plt>:
+    8c00: 10 00 00 b0  	adrp	x16, 0x9000 <write@plt+0x4>
+    8c04: 11 32 42 f9  	ldr	x17, [x16, #1120]
+    8c08: 10 82 11 91  	add	x16, x16, #1120
+    8c0c: 20 02 1f d6  	br	x17
+
+0000000000008c10 <android_set_abort_message@plt>:
+    8c10: 10 00 00 b0  	adrp	x16, 0x9000 <android_set_abort_message@plt+0x4>
+    8c14: 11 36 42 f9  	ldr	x17, [x16, #1128]
+    8c18: 10 a2 11 91  	add	x16, x16, #1128
+    8c1c: 20 02 1f d6  	br	x17
+
+0000000000008c20 <abort@plt>:
+    8c20: 10 00 00 b0  	adrp	x16, 0x9000 <abort@plt+0x4>
+    8c24: 11 3a 42 f9  	ldr	x17, [x16, #1136]
+    8c28: 10 c2 11 91  	add	x16, x16, #1136
+    8c2c: 20 02 1f d6  	br	x17

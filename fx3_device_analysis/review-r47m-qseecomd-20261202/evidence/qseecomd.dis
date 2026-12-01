@@ -1,0 +1,503 @@
+
+/home/bruce/coloros_port/build/portrom/images/vendor/bin/qseecomd:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000002000 <.text>:
+    2000: e0 03 00 91  	mov	x0, sp
+    2004: 01 00 00 14  	b	0x2008 <.text+0x8>
+    2008: ff c3 00 d1  	sub	sp, sp, #48
+    200c: fd 7b 02 a9  	stp	x29, x30, [sp, #32]
+    2010: fd 83 00 91  	add	x29, sp, #32
+    2014: 08 00 00 d0  	adrp	x8, 0x4000 <.text+0x1c>
+    2018: 09 00 00 d0  	adrp	x9, 0x4000 <.text+0x20>
+    201c: 0a 00 00 d0  	adrp	x10, 0x4000 <.text+0x24>
+    2020: 08 01 00 91  	add	x8, x8, #0
+    2024: 29 41 00 91  	add	x9, x9, #16
+    2028: 4a 81 00 91  	add	x10, x10, #32
+    202c: e8 a7 00 a9  	stp	x8, x9, [sp, #8]
+    2030: ea 0f 00 f9  	str	x10, [sp, #24]
+    2034: 02 00 00 d0  	adrp	x2, 0x4000 <.text+0x3c>
+    2038: 42 30 41 f9  	ldr	x2, [x2, #608]
+    203c: e3 23 00 91  	add	x3, sp, #8
+    2040: e1 03 1f aa  	mov	x1, xzr
+    2044: 0b 04 00 94  	bl	0x3070 <__libc_init@plt>
+    2048: fd 7b bf a9  	stp	x29, x30, [sp, #-16]!
+    204c: fd 03 00 91  	mov	x29, sp
+    2050: c0 00 00 b4  	cbz	x0, 0x2068 <.text+0x68>
+    2054: 08 00 40 39  	ldrb	w8, [x0]
+    2058: 1f 15 00 71  	cmp	w8, #5
+    205c: 63 00 00 54  	b.lo	0x2068 <.text+0x68>
+    2060: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+    2064: c0 03 5f d6  	ret
+    2068: 06 04 00 94  	bl	0x3080 <abort@plt>
+    206c: fd 7b bb a9  	stp	x29, x30, [sp, #-80]!
+    2070: f9 0b 00 f9  	str	x25, [sp, #16]
+    2074: f8 5f 02 a9  	stp	x24, x23, [sp, #32]
+    2078: f6 57 03 a9  	stp	x22, x21, [sp, #48]
+    207c: f4 4f 04 a9  	stp	x20, x19, [sp, #64]
+    2080: fd 03 00 91  	mov	x29, sp
+    2084: f3 03 01 2a  	mov	w19, w1
+    2088: f4 03 00 2a  	mov	w20, w0
+    208c: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x88>
+    2090: e2 ff ff f0  	adrp	x2, 0x1000 <.text+0x8c>
+    2094: 21 80 04 91  	add	x1, x1, #288
+    2098: 42 58 06 91  	add	x2, x2, #406
+    209c: c0 00 80 52  	mov	w0, #6
+    20a0: e3 03 14 2a  	mov	w3, w20
+    20a4: e4 03 13 2a  	mov	w4, w19
+    20a8: fa 03 00 94  	bl	0x3090 <__android_log_print@plt>
+    20ac: 18 00 00 f0  	adrp	x24, 0x5000 <.text+0xb8>
+    20b0: 18 23 0c 91  	add	x24, x24, #776
+    20b4: 08 07 80 52  	mov	w8, #56
+    20b8: 96 62 28 9b  	smaddl	x22, w20, w8, x24
+    20bc: f7 03 16 aa  	mov	x23, x22
+    20c0: e0 0e 41 f8  	ldr	x0, [x23, #16]!
+    20c4: 41 00 80 52  	mov	w1, #2
+    20c8: f6 03 00 94  	bl	0x30a0 <dlopen@plt>
+    20cc: f9 03 16 aa  	mov	x25, x22
+    20d0: 20 8f 02 f8  	str	x0, [x25, #40]!
+    20d4: f5 02 40 f9  	ldr	x21, [x23]
+    20d8: 00 02 00 b4  	cbz	x0, 0x2118 <.text+0x118>
+    20dc: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0xd8>
+    20e0: e2 ff ff f0  	adrp	x2, 0x1000 <.text+0xdc>
+    20e4: 21 80 04 91  	add	x1, x1, #288
+    20e8: 42 c8 01 91  	add	x2, x2, #114
+    20ec: 60 00 80 52  	mov	w0, #3
+    20f0: e3 03 15 aa  	mov	x3, x21
+    20f4: 94 7e 40 93  	sxtw	x20, w20
+    20f8: e6 03 00 94  	bl	0x3090 <__android_log_print@plt>
+    20fc: 08 07 80 52  	mov	w8, #56
+    2100: 95 62 08 9b  	madd	x21, x20, x8, x24
+    2104: a8 8e 40 b8  	ldr	w8, [x21, #8]!
+    2108: 1f 09 40 71  	cmp	w8, #2, lsl #12         // =8192
+    210c: 81 01 00 54  	b.ne	0x213c <.text+0x13c>
+    2110: f3 05 00 35  	cbnz	w19, 0x21cc <.text+0x1cc>
+    2114: 0d 00 00 14  	b	0x2148 <.text+0x148>
+    2118: e6 03 00 94  	bl	0x30b0 <dlerror@plt>
+    211c: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x118>
+    2120: e2 ff ff f0  	adrp	x2, 0x1000 <.text+0x11c>
+    2124: e4 03 00 aa  	mov	x4, x0
+    2128: 21 80 04 91  	add	x1, x1, #288
+    212c: 42 28 05 91  	add	x2, x2, #330
+    2130: c0 00 80 52  	mov	w0, #6
+    2134: e3 03 15 aa  	mov	x3, x21
+    2138: 58 00 00 14  	b	0x2298 <.text+0x298>
+    213c: 93 04 00 35  	cbnz	w19, 0x21cc <.text+0x1cc>
+    2140: 1f 0d 40 71  	cmp	w8, #3, lsl #12         // =12288
+    2144: 41 04 00 54  	b.ne	0x21cc <.text+0x1cc>
+    2148: 08 07 80 52  	mov	w8, #56
+    214c: 94 62 08 9b  	madd	x20, x20, x8, x24
+    2150: 20 03 40 f9  	ldr	x0, [x25]
+    2154: 81 0e 43 f8  	ldr	x1, [x20, #48]!
+    2158: da 03 00 94  	bl	0x30c0 <dlsym@plt>
+    215c: 13 00 00 f0  	adrp	x19, 0x5000 <.text+0x168>
+    2160: 60 9e 02 f9  	str	x0, [x19, #1336]
+    2164: c0 0a 00 b4  	cbz	x0, 0x22bc <.text+0x2bc>
+    2168: 83 02 40 f9  	ldr	x3, [x20]
+    216c: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x168>
+    2170: e2 ff ff f0  	adrp	x2, 0x1000 <.text+0x16c>
+    2174: 21 80 04 91  	add	x1, x1, #288
+    2178: 42 a8 02 91  	add	x2, x2, #170
+    217c: 60 00 80 52  	mov	w0, #3
+    2180: c4 03 00 94  	bl	0x3090 <__android_log_print@plt>
+    2184: 73 9e 42 f9  	ldr	x19, [x19, #1336]
+    2188: 08 00 00 b0  	adrp	x8, 0x3000 <.text+0x18c>
+    218c: 08 01 01 91  	add	x8, x8, #64
+    2190: 7f 02 08 eb  	cmp	x19, x8
+    2194: 21 0c 00 54  	b.ne	0x2318 <.text+0x318>
+    2198: 60 02 3f d6  	blr	x19
+    219c: 83 02 40 f9  	ldr	x3, [x20]
+    21a0: f3 03 00 2a  	mov	w19, w0
+    21a4: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x1a0>
+    21a8: e2 ff ff d0  	adrp	x2, 0x0 <.text+0x1a0>
+    21ac: 21 80 04 91  	add	x1, x1, #288
+    21b0: 42 18 3b 91  	add	x2, x2, #3782
+    21b4: 60 00 80 52  	mov	w0, #3
+    21b8: e4 03 13 2a  	mov	w4, w19
+    21bc: b5 03 00 94  	bl	0x3090 <__android_log_print@plt>
+    21c0: b3 09 00 34  	cbz	w19, 0x22f4 <.text+0x2f4>
+    21c4: 83 02 40 f9  	ldr	x3, [x20]
+    21c8: 24 00 00 14  	b	0x2258 <.text+0x258>
+    21cc: 08 07 80 52  	mov	w8, #56
+    21d0: 98 62 08 9b  	madd	x24, x20, x8, x24
+    21d4: 20 03 40 f9  	ldr	x0, [x25]
+    21d8: 01 8f 41 f8  	ldr	x1, [x24, #24]!
+    21dc: b9 03 00 94  	bl	0x30c0 <dlsym@plt>
+    21e0: 13 00 00 f0  	adrp	x19, 0x5000 <.text+0x1ec>
+    21e4: 60 a2 02 f9  	str	x0, [x19, #1344]
+    21e8: 60 04 00 b4  	cbz	x0, 0x2274 <.text+0x274>
+    21ec: 03 03 40 f9  	ldr	x3, [x24]
+    21f0: f4 ff ff f0  	adrp	x20, 0x1000 <.text+0x1ec>
+    21f4: 94 82 04 91  	add	x20, x20, #288
+    21f8: e2 ff ff f0  	adrp	x2, 0x1000 <.text+0x1f4>
+    21fc: 42 a8 02 91  	add	x2, x2, #170
+    2200: 60 00 80 52  	mov	w0, #3
+    2204: e1 03 14 aa  	mov	x1, x20
+    2208: a2 03 00 94  	bl	0x3090 <__android_log_print@plt>
+    220c: 73 a2 42 f9  	ldr	x19, [x19, #1344]
+    2210: 40 48 87 d2  	mov	x0, #14914
+    2214: 80 a6 b0 f2  	movk	x0, #34100, lsl #16
+    2218: 40 2b c0 f2  	movk	x0, #346, lsl #32
+    221c: c0 f9 e8 f2  	movk	x0, #18382, lsl #48
+    2220: e1 03 13 aa  	mov	x1, x19
+    2224: ab 03 00 94  	bl	0x30d0 <__cfi_slowpath@plt>
+    2228: a0 02 40 b9  	ldr	w0, [x21]
+    222c: 60 02 3f d6  	blr	x19
+    2230: 03 03 40 f9  	ldr	x3, [x24]
+    2234: f3 03 00 2a  	mov	w19, w0
+    2238: e2 ff ff d0  	adrp	x2, 0x0 <.text+0x230>
+    223c: 42 18 3b 91  	add	x2, x2, #3782
+    2240: 60 00 80 52  	mov	w0, #3
+    2244: e1 03 14 aa  	mov	x1, x20
+    2248: e4 03 13 2a  	mov	w4, w19
+    224c: 91 03 00 94  	bl	0x3090 <__android_log_print@plt>
+    2250: 53 04 00 34  	cbz	w19, 0x22d8 <.text+0x2d8>
+    2254: 03 03 40 f9  	ldr	x3, [x24]
+    2258: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x254>
+    225c: e2 ff ff f0  	adrp	x2, 0x1000 <.text+0x258>
+    2260: 21 80 04 91  	add	x1, x1, #288
+    2264: 42 ec 06 91  	add	x2, x2, #443
+    2268: c0 00 80 52  	mov	w0, #6
+    226c: 89 03 00 94  	bl	0x3090 <__android_log_print@plt>
+    2270: 0c 00 00 14  	b	0x22a0 <.text+0x2a0>
+    2274: f3 02 40 f9  	ldr	x19, [x23]
+    2278: 8e 03 00 94  	bl	0x30b0 <dlerror@plt>
+    227c: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x278>
+    2280: e2 ff ff f0  	adrp	x2, 0x1000 <.text+0x27c>
+    2284: e4 03 00 aa  	mov	x4, x0
+    2288: 21 80 04 91  	add	x1, x1, #288
+    228c: 42 28 05 91  	add	x2, x2, #330
+    2290: c0 00 80 52  	mov	w0, #6
+    2294: e3 03 13 aa  	mov	x3, x19
+    2298: 7e 03 00 94  	bl	0x3090 <__android_log_print@plt>
+    229c: 13 00 80 12  	mov	w19, #-1
+    22a0: e0 03 13 2a  	mov	w0, w19
+    22a4: f4 4f 44 a9  	ldp	x20, x19, [sp, #64]
+    22a8: f6 57 43 a9  	ldp	x22, x21, [sp, #48]
+    22ac: f8 5f 42 a9  	ldp	x24, x23, [sp, #32]
+    22b0: f9 0b 40 f9  	ldr	x25, [sp, #16]
+    22b4: fd 7b c5 a8  	ldp	x29, x30, [sp], #80
+    22b8: c0 03 5f d6  	ret
+    22bc: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x2b8>
+    22c0: e2 ff ff d0  	adrp	x2, 0x0 <.text+0x2b8>
+    22c4: 21 80 04 91  	add	x1, x1, #288
+    22c8: 42 e0 36 91  	add	x2, x2, #3512
+    22cc: c0 00 80 52  	mov	w0, #6
+    22d0: 70 03 00 94  	bl	0x3090 <__android_log_print@plt>
+    22d4: f2 ff ff 17  	b	0x229c <.text+0x29c>
+    22d8: c3 02 40 f9  	ldr	x3, [x22]
+    22dc: a4 02 40 b9  	ldr	w4, [x21]
+    22e0: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x2dc>
+    22e4: e2 ff ff f0  	adrp	x2, 0x1000 <.text+0x2e0>
+    22e8: 21 80 04 91  	add	x1, x1, #288
+    22ec: 42 ac 04 91  	add	x2, x2, #299
+    22f0: 07 00 00 14  	b	0x230c <.text+0x30c>
+    22f4: c3 02 40 f9  	ldr	x3, [x22]
+    22f8: a4 02 40 b9  	ldr	w4, [x21]
+    22fc: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x2f8>
+    2300: e2 ff ff d0  	adrp	x2, 0x0 <.text+0x2f8>
+    2304: 21 80 04 91  	add	x1, x1, #288
+    2308: 42 6c 39 91  	add	x2, x2, #3675
+    230c: 60 00 80 52  	mov	w0, #3
+    2310: 60 03 00 94  	bl	0x3090 <__android_log_print@plt>
+    2314: e3 ff ff 17  	b	0x22a0 <.text+0x2a0>
+    2318: 60 ad 86 d2  	mov	x0, #13675
+    231c: 80 c7 a9 f2  	movk	x0, #20028, lsl #16
+    2320: a0 71 d6 f2  	movk	x0, #45965, lsl #32
+    2324: a0 4d e1 f2  	movk	x0, #2669, lsl #48
+    2328: e1 03 13 aa  	mov	x1, x19
+    232c: 69 03 00 94  	bl	0x30d0 <__cfi_slowpath@plt>
+    2330: 9a ff ff 17  	b	0x2198 <.text+0x198>
+    2334: ff 43 01 d1  	sub	sp, sp, #80
+    2338: fd 7b 03 a9  	stp	x29, x30, [sp, #48]
+    233c: f4 4f 04 a9  	stp	x20, x19, [sp, #64]
+    2340: fd c3 00 91  	add	x29, sp, #48
+    2344: 54 d0 3b d5  	mrs	x20, TPIDR_EL0
+    2348: 88 16 40 f9  	ldr	x8, [x20, #40]
+    234c: a8 83 1f f8  	stur	x8, [x29, #-8]
+    2350: 64 03 00 94  	bl	0x30e0 <getppid@plt>
+    2354: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x350>
+    2358: e2 ff ff d0  	adrp	x2, 0x0 <.text+0x350>
+    235c: e3 03 00 2a  	mov	w3, w0
+    2360: 21 80 04 91  	add	x1, x1, #288
+    2364: 42 88 3d 91  	add	x2, x2, #3938
+    2368: 60 00 80 52  	mov	w0, #3
+    236c: 49 03 00 94  	bl	0x3090 <__android_log_print@plt>
+    2370: a0 01 80 52  	mov	w0, #13
+    2374: 21 00 80 52  	mov	w1, #1
+    2378: 5e 03 00 94  	bl	0x30f0 <signal@plt>
+    237c: e0 03 1f 2a  	mov	w0, wzr
+    2380: e1 03 1f 2a  	mov	w1, wzr
+    2384: 3a ff ff 97  	bl	0x206c <.text+0x6c>
+    2388: e0 00 00 34  	cbz	w0, 0x23a4 <.text+0x3a4>
+    238c: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x388>
+    2390: e2 ff ff d0  	adrp	x2, 0x0 <.text+0x388>
+    2394: 21 80 04 91  	add	x1, x1, #288
+    2398: 42 f4 35 91  	add	x2, x2, #3453
+    239c: c0 00 80 52  	mov	w0, #6
+    23a0: 27 00 00 14  	b	0x243c <.text+0x43c>
+    23a4: 20 00 80 52  	mov	w0, #1
+    23a8: e1 03 1f 2a  	mov	w1, wzr
+    23ac: 30 ff ff 97  	bl	0x206c <.text+0x6c>
+    23b0: e0 00 00 34  	cbz	w0, 0x23cc <.text+0x3cc>
+    23b4: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x3b0>
+    23b8: e2 ff ff f0  	adrp	x2, 0x1000 <.text+0x3b4>
+    23bc: 21 80 04 91  	add	x1, x1, #288
+    23c0: 42 dc 09 91  	add	x2, x2, #631
+    23c4: c0 00 80 52  	mov	w0, #6
+    23c8: 1d 00 00 14  	b	0x243c <.text+0x43c>
+    23cc: 00 01 80 52  	mov	w0, #8
+    23d0: 21 00 80 52  	mov	w1, #1
+    23d4: e2 03 1f 2a  	mov	w2, wzr
+    23d8: e3 03 1f 2a  	mov	w3, wzr
+    23dc: e4 03 1f 2a  	mov	w4, wzr
+    23e0: ff ff 00 a9  	stp	xzr, xzr, [sp, #8]
+    23e4: ff ff 01 a9  	stp	xzr, xzr, [sp, #24]
+    23e8: 46 03 00 94  	bl	0x3100 <prctl@plt>
+    23ec: 00 7d 80 52  	mov	w0, #1000
+    23f0: 48 03 00 94  	bl	0x3110 <setgid@plt>
+    23f4: 80 00 00 34  	cbz	w0, 0x2404 <.text+0x404>
+    23f8: e2 ff ff f0  	adrp	x2, 0x1000 <.text+0x3f4>
+    23fc: 42 b8 07 91  	add	x2, x2, #494
+    2400: 06 00 00 14  	b	0x2418 <.text+0x418>
+    2404: 00 7d 80 52  	mov	w0, #1000
+    2408: 46 03 00 94  	bl	0x3120 <setuid@plt>
+    240c: c0 02 00 34  	cbz	w0, 0x2464 <.text+0x464>
+    2410: e2 ff ff f0  	adrp	x2, 0x1000 <.text+0x40c>
+    2414: 42 00 04 91  	add	x2, x2, #256
+    2418: f3 ff ff f0  	adrp	x19, 0x1000 <.text+0x414>
+    241c: 73 82 04 91  	add	x19, x19, #288
+    2420: c0 00 80 52  	mov	w0, #6
+    2424: e1 03 13 aa  	mov	x1, x19
+    2428: 1a 03 00 94  	bl	0x3090 <__android_log_print@plt>
+    242c: e2 ff ff d0  	adrp	x2, 0x0 <.text+0x424>
+    2430: 42 8c 37 91  	add	x2, x2, #3555
+    2434: c0 00 80 52  	mov	w0, #6
+    2438: e1 03 13 aa  	mov	x1, x19
+    243c: 15 03 00 94  	bl	0x3090 <__android_log_print@plt>
+    2440: 88 16 40 f9  	ldr	x8, [x20, #40]
+    2444: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    2448: 1f 01 09 eb  	cmp	x8, x9
+    244c: e1 0a 00 54  	b.ne	0x25a8 <.text+0x5a8>
+    2450: f4 4f 44 a9  	ldp	x20, x19, [sp, #64]
+    2454: fd 7b 43 a9  	ldp	x29, x30, [sp, #48]
+    2458: 00 00 80 12  	mov	w0, #-1
+    245c: ff 43 01 91  	add	sp, sp, #80
+    2460: c0 03 5f d6  	ret
+    2464: e8 ff ff d0  	adrp	x8, 0x0 <.text+0x45c>
+    2468: e9 ff ff d0  	adrp	x9, 0x0 <.text+0x460>
+    246c: ea ff ff d0  	adrp	x10, 0x0 <.text+0x464>
+    2470: 00 a1 46 fd  	ldr	d0, [x8, #3392]
+    2474: 21 55 c3 3d  	ldr	q1, [x9, #3408]
+    2478: 42 a5 46 fd  	ldr	d2, [x10, #3400]
+    247c: e0 23 00 91  	add	x0, sp, #8
+    2480: e1 43 00 91  	add	x1, sp, #16
+    2484: e0 07 00 fd  	str	d0, [sp, #8]
+    2488: e1 07 80 3d  	str	q1, [sp, #16]
+    248c: e2 13 00 fd  	str	d2, [sp, #32]
+    2490: 28 03 00 94  	bl	0x3130 <capset@plt>
+    2494: 60 01 f8 36  	tbz	w0, #31, 0x24c0 <.text+0x4c0>
+    2498: f3 03 00 2a  	mov	w19, w0
+    249c: 29 03 00 94  	bl	0x3140 <__errno@plt>
+    24a0: 04 00 40 b9  	ldr	w4, [x0]
+    24a4: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x4a0>
+    24a8: e2 ff ff d0  	adrp	x2, 0x0 <.text+0x4a0>
+    24ac: 21 80 04 91  	add	x1, x1, #288
+    24b0: 42 b8 3b 91  	add	x2, x2, #3822
+    24b4: c0 00 80 52  	mov	w0, #6
+    24b8: e3 03 13 2a  	mov	w3, w19
+    24bc: f5 02 00 94  	bl	0x3090 <__android_log_print@plt>
+    24c0: f3 ff ff f0  	adrp	x19, 0x1000 <.text+0x4bc>
+    24c4: 73 82 04 91  	add	x19, x19, #288
+    24c8: e2 ff ff d0  	adrp	x2, 0x0 <.text+0x4c0>
+    24cc: 42 68 3f 91  	add	x2, x2, #4058
+    24d0: 60 00 80 52  	mov	w0, #3
+    24d4: e1 03 13 aa  	mov	x1, x19
+    24d8: ee 02 00 94  	bl	0x3090 <__android_log_print@plt>
+    24dc: e2 ff ff f0  	adrp	x2, 0x1000 <.text+0x4d8>
+    24e0: 42 44 09 91  	add	x2, x2, #593
+    24e4: 60 00 80 52  	mov	w0, #3
+    24e8: 43 01 80 52  	mov	w3, #10
+    24ec: e1 03 13 aa  	mov	x1, x19
+    24f0: e8 02 00 94  	bl	0x3090 <__android_log_print@plt>
+    24f4: 21 00 80 52  	mov	w1, #1
+    24f8: e0 03 1f 2a  	mov	w0, wzr
+    24fc: dc fe ff 97  	bl	0x206c <.text+0x6c>
+    2500: 20 00 80 52  	mov	w0, #1
+    2504: 21 00 80 52  	mov	w1, #1
+    2508: d9 fe ff 97  	bl	0x206c <.text+0x6c>
+    250c: 40 00 80 52  	mov	w0, #2
+    2510: 21 00 80 52  	mov	w1, #1
+    2514: d6 fe ff 97  	bl	0x206c <.text+0x6c>
+    2518: 60 00 80 52  	mov	w0, #3
+    251c: 21 00 80 52  	mov	w1, #1
+    2520: d3 fe ff 97  	bl	0x206c <.text+0x6c>
+    2524: 80 00 80 52  	mov	w0, #4
+    2528: 21 00 80 52  	mov	w1, #1
+    252c: d0 fe ff 97  	bl	0x206c <.text+0x6c>
+    2530: a0 00 80 52  	mov	w0, #5
+    2534: 21 00 80 52  	mov	w1, #1
+    2538: cd fe ff 97  	bl	0x206c <.text+0x6c>
+    253c: c0 00 80 52  	mov	w0, #6
+    2540: 21 00 80 52  	mov	w1, #1
+    2544: ca fe ff 97  	bl	0x206c <.text+0x6c>
+    2548: e0 00 80 52  	mov	w0, #7
+    254c: 21 00 80 52  	mov	w1, #1
+    2550: c7 fe ff 97  	bl	0x206c <.text+0x6c>
+    2554: 00 01 80 52  	mov	w0, #8
+    2558: 21 00 80 52  	mov	w1, #1
+    255c: c4 fe ff 97  	bl	0x206c <.text+0x6c>
+    2560: 20 01 80 52  	mov	w0, #9
+    2564: 21 00 80 52  	mov	w1, #1
+    2568: c1 fe ff 97  	bl	0x206c <.text+0x6c>
+    256c: e0 ff ff d0  	adrp	x0, 0x0 <.text+0x564>
+    2570: e1 ff ff f0  	adrp	x1, 0x1000 <.text+0x56c>
+    2574: 00 50 3e 91  	add	x0, x0, #3988
+    2578: 21 20 00 91  	add	x1, x1, #8
+    257c: f5 02 00 94  	bl	0x3150 <property_set@plt>
+    2580: e2 ff ff f0  	adrp	x2, 0x1000 <.text+0x57c>
+    2584: 42 34 00 91  	add	x2, x2, #13
+    2588: 60 00 80 52  	mov	w0, #3
+    258c: e1 03 13 aa  	mov	x1, x19
+    2590: c0 02 00 94  	bl	0x3090 <__android_log_print@plt>
+    2594: f3 02 00 94  	bl	0x3160 <pause@plt>
+    2598: e2 ff ff d0  	adrp	x2, 0x0 <.text+0x590>
+    259c: 42 60 3a 91  	add	x2, x2, #3736
+    25a0: 60 00 80 52  	mov	w0, #3
+    25a4: a5 ff ff 17  	b	0x2438 <.text+0x438>
+    25a8: f2 02 00 94  	bl	0x3170 <__stack_chk_fail@plt>
+		...
+
+0000000000003000 <__cfi_check>:
+    3000: 68 ad 86 d2  	mov	x8, #13675
+    3004: 88 c7 a9 f2  	movk	x8, #20028, lsl #16
+    3008: a8 71 d6 f2  	movk	x8, #45965, lsl #32
+    300c: a8 4d e1 f2  	movk	x8, #2669, lsl #48
+    3010: 1f 00 08 eb  	cmp	x0, x8
+    3014: c1 00 00 54  	b.ne	0x302c <__cfi_check+0x2c>
+    3018: 08 00 00 90  	adrp	x8, 0x3000 <__cfi_check+0x18>
+    301c: 08 01 01 91  	add	x8, x8, #64
+    3020: 3f 00 08 eb  	cmp	x1, x8
+    3024: 41 00 00 54  	b.ne	0x302c <__cfi_check+0x2c>
+    3028: c0 03 5f d6  	ret
+    302c: fe 0f 1f f8  	str	x30, [sp, #-16]!
+    3030: e0 03 02 aa  	mov	x0, x2
+    3034: 05 fc ff 97  	bl	0x2048 <.text+0x48>
+    3038: fe 07 41 f8  	ldr	x30, [sp], #16
+    303c: c0 03 5f d6  	ret
+    3040: bd fc ff 17  	b	0x2334 <.text+0x334>
+
+Disassembly of section .plt:
+
+0000000000003050 <.plt>:
+    3050: f0 7b bf a9  	stp	x16, x30, [sp, #-16]!
+    3054: 10 00 00 b0  	adrp	x16, 0x4000 <.plt+0x8>
+    3058: 11 3e 41 f9  	ldr	x17, [x16, #632]
+    305c: 10 e2 09 91  	add	x16, x16, #632
+    3060: 20 02 1f d6  	br	x17
+    3064: 1f 20 03 d5  	nop
+    3068: 1f 20 03 d5  	nop
+    306c: 1f 20 03 d5  	nop
+
+0000000000003070 <__libc_init@plt>:
+    3070: 10 00 00 b0  	adrp	x16, 0x4000 <__libc_init@plt+0x4>
+    3074: 11 42 41 f9  	ldr	x17, [x16, #640]
+    3078: 10 02 0a 91  	add	x16, x16, #640
+    307c: 20 02 1f d6  	br	x17
+
+0000000000003080 <abort@plt>:
+    3080: 10 00 00 b0  	adrp	x16, 0x4000 <abort@plt+0x4>
+    3084: 11 46 41 f9  	ldr	x17, [x16, #648]
+    3088: 10 22 0a 91  	add	x16, x16, #648
+    308c: 20 02 1f d6  	br	x17
+
+0000000000003090 <__android_log_print@plt>:
+    3090: 10 00 00 b0  	adrp	x16, 0x4000 <__android_log_print@plt+0x4>
+    3094: 11 4a 41 f9  	ldr	x17, [x16, #656]
+    3098: 10 42 0a 91  	add	x16, x16, #656
+    309c: 20 02 1f d6  	br	x17
+
+00000000000030a0 <dlopen@plt>:
+    30a0: 10 00 00 b0  	adrp	x16, 0x4000 <dlopen@plt+0x4>
+    30a4: 11 4e 41 f9  	ldr	x17, [x16, #664]
+    30a8: 10 62 0a 91  	add	x16, x16, #664
+    30ac: 20 02 1f d6  	br	x17
+
+00000000000030b0 <dlerror@plt>:
+    30b0: 10 00 00 b0  	adrp	x16, 0x4000 <dlerror@plt+0x4>
+    30b4: 11 52 41 f9  	ldr	x17, [x16, #672]
+    30b8: 10 82 0a 91  	add	x16, x16, #672
+    30bc: 20 02 1f d6  	br	x17
+
+00000000000030c0 <dlsym@plt>:
+    30c0: 10 00 00 b0  	adrp	x16, 0x4000 <dlsym@plt+0x4>
+    30c4: 11 56 41 f9  	ldr	x17, [x16, #680]
+    30c8: 10 a2 0a 91  	add	x16, x16, #680
+    30cc: 20 02 1f d6  	br	x17
+
+00000000000030d0 <__cfi_slowpath@plt>:
+    30d0: 10 00 00 b0  	adrp	x16, 0x4000 <__cfi_slowpath@plt+0x4>
+    30d4: 11 5a 41 f9  	ldr	x17, [x16, #688]
+    30d8: 10 c2 0a 91  	add	x16, x16, #688
+    30dc: 20 02 1f d6  	br	x17
+
+00000000000030e0 <getppid@plt>:
+    30e0: 10 00 00 b0  	adrp	x16, 0x4000 <getppid@plt+0x4>
+    30e4: 11 5e 41 f9  	ldr	x17, [x16, #696]
+    30e8: 10 e2 0a 91  	add	x16, x16, #696
+    30ec: 20 02 1f d6  	br	x17
+
+00000000000030f0 <signal@plt>:
+    30f0: 10 00 00 b0  	adrp	x16, 0x4000 <signal@plt+0x4>
+    30f4: 11 62 41 f9  	ldr	x17, [x16, #704]
+    30f8: 10 02 0b 91  	add	x16, x16, #704
+    30fc: 20 02 1f d6  	br	x17
+
+0000000000003100 <prctl@plt>:
+    3100: 10 00 00 b0  	adrp	x16, 0x4000 <prctl@plt+0x4>
+    3104: 11 66 41 f9  	ldr	x17, [x16, #712]
+    3108: 10 22 0b 91  	add	x16, x16, #712
+    310c: 20 02 1f d6  	br	x17
+
+0000000000003110 <setgid@plt>:
+    3110: 10 00 00 b0  	adrp	x16, 0x4000 <setgid@plt+0x4>
+    3114: 11 6a 41 f9  	ldr	x17, [x16, #720]
+    3118: 10 42 0b 91  	add	x16, x16, #720
+    311c: 20 02 1f d6  	br	x17
+
+0000000000003120 <setuid@plt>:
+    3120: 10 00 00 b0  	adrp	x16, 0x4000 <setuid@plt+0x4>
+    3124: 11 6e 41 f9  	ldr	x17, [x16, #728]
+    3128: 10 62 0b 91  	add	x16, x16, #728
+    312c: 20 02 1f d6  	br	x17
+
+0000000000003130 <capset@plt>:
+    3130: 10 00 00 b0  	adrp	x16, 0x4000 <capset@plt+0x4>
+    3134: 11 72 41 f9  	ldr	x17, [x16, #736]
+    3138: 10 82 0b 91  	add	x16, x16, #736
+    313c: 20 02 1f d6  	br	x17
+
+0000000000003140 <__errno@plt>:
+    3140: 10 00 00 b0  	adrp	x16, 0x4000 <__errno@plt+0x4>
+    3144: 11 76 41 f9  	ldr	x17, [x16, #744]
+    3148: 10 a2 0b 91  	add	x16, x16, #744
+    314c: 20 02 1f d6  	br	x17
+
+0000000000003150 <property_set@plt>:
+    3150: 10 00 00 b0  	adrp	x16, 0x4000 <property_set@plt+0x4>
+    3154: 11 7a 41 f9  	ldr	x17, [x16, #752]
+    3158: 10 c2 0b 91  	add	x16, x16, #752
+    315c: 20 02 1f d6  	br	x17
+
+0000000000003160 <pause@plt>:
+    3160: 10 00 00 b0  	adrp	x16, 0x4000 <pause@plt+0x4>
+    3164: 11 7e 41 f9  	ldr	x17, [x16, #760]
+    3168: 10 e2 0b 91  	add	x16, x16, #760
+    316c: 20 02 1f d6  	br	x17
+
+0000000000003170 <__stack_chk_fail@plt>:
+    3170: 10 00 00 b0  	adrp	x16, 0x4000 <__stack_chk_fail@plt+0x4>
+    3174: 11 82 41 f9  	ldr	x17, [x16, #768]
+    3178: 10 02 0c 91  	add	x16, x16, #768
+    317c: 20 02 1f d6  	br	x17

@@ -1,0 +1,1047 @@
+
+/tmp/tmp.NMZoQEPGxQ/libion.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000001000 <.text>:
+    1000: 00 00 00 b0  	adrp	x0, 0x2000 <.text+0x4>
+    1004: 00 00 00 91  	add	x0, x0, #0
+    1008: b2 03 00 14  	b	0x1ed0 <__cxa_finalize@plt>
+    100c: c0 03 5f d6  	ret
+    1010: ff ff ff 17  	b	0x100c <.text+0xc>
+
+0000000000001014 <ion_is_legacy>:
+    1014: ff 03 01 d1  	sub	sp, sp, #64
+    1018: fd 7b 01 a9  	stp	x29, x30, [sp, #16]
+    101c: f6 57 02 a9  	stp	x22, x21, [sp, #32]
+    1020: f4 4f 03 a9  	stp	x20, x19, [sp, #48]
+    1024: fd 43 00 91  	add	x29, sp, #16
+    1028: 55 d0 3b d5  	mrs	x21, TPIDR_EL0
+    102c: a8 16 40 f9  	ldr	x8, [x21, #40]
+    1030: 16 00 00 d0  	adrp	x22, 0x3000 <ion_is_legacy+0x24>
+    1034: d6 a2 08 91  	add	x22, x22, #552
+    1038: e8 07 00 f9  	str	x8, [sp, #8]
+    103c: c8 fe df 88  	ldar	w8, [x22]
+    1040: 88 03 00 35  	cbnz	w8, 0x10b0 <ion_is_legacy+0x9c>
+    1044: 21 20 89 52  	mov	w1, #18689
+    1048: e2 03 00 91  	mov	x2, sp
+    104c: 81 00 b8 72  	movk	w1, #49156, lsl #16
+    1050: ff 03 00 b9  	str	wzr, [sp]
+    1054: a3 03 00 94  	bl	0x1ee0 <ioctl@plt>
+    1058: f3 03 00 2a  	mov	w19, w0
+    105c: 20 02 f8 36  	tbz	w0, #31, 0x10a0 <ion_is_legacy+0x8c>
+    1060: a4 03 00 94  	bl	0x1ef0 <__errno@plt>
+    1064: f4 03 00 aa  	mov	x20, x0
+    1068: 00 00 40 b9  	ldr	w0, [x0]
+    106c: a5 03 00 94  	bl	0x1f00 <strerror@plt>
+    1070: e1 ff ff f0  	adrp	x1, 0x0 <ion_is_legacy+0x58>
+    1074: e2 ff ff f0  	adrp	x2, 0x0 <ion_is_legacy+0x5c>
+    1078: 23 20 89 52  	mov	w3, #18689
+    107c: e5 03 00 aa  	mov	x5, x0
+    1080: 21 40 21 91  	add	x1, x1, #2128
+    1084: 42 74 21 91  	add	x2, x2, #2141
+    1088: c0 00 80 52  	mov	w0, #6
+    108c: 83 00 b8 72  	movk	w3, #49156, lsl #16
+    1090: e4 03 13 2a  	mov	w4, w19
+    1094: 9f 03 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1098: 88 02 40 b9  	ldr	w8, [x20]
+    109c: f3 03 08 4b  	neg	w19, w8
+    10a0: 7f 66 00 31  	cmn	w19, #25
+    10a4: 28 00 80 52  	mov	w8, #1
+    10a8: 08 05 88 1a  	cinc	w8, w8, ne
+    10ac: c8 fe 9f 88  	stlr	w8, [x22]
+    10b0: a9 16 40 f9  	ldr	x9, [x21, #40]
+    10b4: ea 07 40 f9  	ldr	x10, [sp, #8]
+    10b8: 1f 09 00 71  	cmp	w8, #2
+    10bc: e0 17 9f 1a  	cset	w0, eq
+    10c0: 3f 01 0a eb  	cmp	x9, x10
+    10c4: c1 00 00 54  	b.ne	0x10dc <ion_is_legacy+0xc8>
+    10c8: f4 4f 43 a9  	ldp	x20, x19, [sp, #48]
+    10cc: f6 57 42 a9  	ldp	x22, x21, [sp, #32]
+    10d0: fd 7b 41 a9  	ldp	x29, x30, [sp, #16]
+    10d4: ff 03 01 91  	add	sp, sp, #64
+    10d8: c0 03 5f d6  	ret
+    10dc: 91 03 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+00000000000010e0 <ion_free>:
+    10e0: ff 03 01 d1  	sub	sp, sp, #64
+    10e4: fd 7b 01 a9  	stp	x29, x30, [sp, #16]
+    10e8: f5 13 00 f9  	str	x21, [sp, #32]
+    10ec: f4 4f 03 a9  	stp	x20, x19, [sp, #48]
+    10f0: fd 43 00 91  	add	x29, sp, #16
+    10f4: 55 d0 3b d5  	mrs	x21, TPIDR_EL0
+    10f8: a8 16 40 f9  	ldr	x8, [x21, #40]
+    10fc: e2 03 00 91  	mov	x2, sp
+    1100: e8 07 00 f9  	str	x8, [sp, #8]
+    1104: e1 03 00 b9  	str	w1, [sp]
+    1108: 21 20 89 52  	mov	w1, #18689
+    110c: 81 00 b8 72  	movk	w1, #49156, lsl #16
+    1110: 74 03 00 94  	bl	0x1ee0 <ioctl@plt>
+    1114: f3 03 00 2a  	mov	w19, w0
+    1118: 20 02 f8 36  	tbz	w0, #31, 0x115c <ion_free+0x7c>
+    111c: 75 03 00 94  	bl	0x1ef0 <__errno@plt>
+    1120: f4 03 00 aa  	mov	x20, x0
+    1124: 00 00 40 b9  	ldr	w0, [x0]
+    1128: 76 03 00 94  	bl	0x1f00 <strerror@plt>
+    112c: e1 ff ff f0  	adrp	x1, 0x0 <ion_free+0x48>
+    1130: e2 ff ff f0  	adrp	x2, 0x0 <ion_free+0x4c>
+    1134: 23 20 89 52  	mov	w3, #18689
+    1138: e5 03 00 aa  	mov	x5, x0
+    113c: 21 40 21 91  	add	x1, x1, #2128
+    1140: 42 74 21 91  	add	x2, x2, #2141
+    1144: c0 00 80 52  	mov	w0, #6
+    1148: 83 00 b8 72  	movk	w3, #49156, lsl #16
+    114c: e4 03 13 2a  	mov	w4, w19
+    1150: 70 03 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1154: 88 02 40 b9  	ldr	w8, [x20]
+    1158: f3 03 08 4b  	neg	w19, w8
+    115c: a8 16 40 f9  	ldr	x8, [x21, #40]
+    1160: e9 07 40 f9  	ldr	x9, [sp, #8]
+    1164: 1f 01 09 eb  	cmp	x8, x9
+    1168: e1 00 00 54  	b.ne	0x1184 <ion_free+0xa4>
+    116c: e0 03 13 2a  	mov	w0, w19
+    1170: f4 4f 43 a9  	ldp	x20, x19, [sp, #48]
+    1174: f5 13 40 f9  	ldr	x21, [sp, #32]
+    1178: fd 7b 41 a9  	ldp	x29, x30, [sp, #16]
+    117c: ff 03 01 91  	add	sp, sp, #64
+    1180: c0 03 5f d6  	ret
+    1184: 67 03 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+0000000000001188 <ion_open>:
+    1188: fd 7b be a9  	stp	x29, x30, [sp, #-32]!
+    118c: f3 0b 00 f9  	str	x19, [sp, #16]
+    1190: fd 03 00 91  	mov	x29, sp
+    1194: e0 ff ff f0  	adrp	x0, 0x0 <ion_open+0x8>
+    1198: 00 50 21 91  	add	x0, x0, #2132
+    119c: 01 01 a0 52  	mov	w1, #524288
+    11a0: 64 03 00 94  	bl	0x1f30 <__open_2@plt>
+    11a4: f3 03 00 2a  	mov	w19, w0
+    11a8: 60 01 f8 36  	tbz	w0, #31, 0x11d4 <ion_open+0x4c>
+    11ac: 51 03 00 94  	bl	0x1ef0 <__errno@plt>
+    11b0: 00 00 40 b9  	ldr	w0, [x0]
+    11b4: 53 03 00 94  	bl	0x1f00 <strerror@plt>
+    11b8: e1 ff ff f0  	adrp	x1, 0x0 <ion_open+0x2c>
+    11bc: e2 ff ff f0  	adrp	x2, 0x0 <ion_open+0x30>
+    11c0: e3 03 00 aa  	mov	x3, x0
+    11c4: 21 40 21 91  	add	x1, x1, #2128
+    11c8: 42 60 20 91  	add	x2, x2, #2072
+    11cc: c0 00 80 52  	mov	w0, #6
+    11d0: 50 03 00 94  	bl	0x1f10 <__android_log_print@plt>
+    11d4: e0 03 13 2a  	mov	w0, w19
+    11d8: f3 0b 40 f9  	ldr	x19, [sp, #16]
+    11dc: fd 7b c2 a8  	ldp	x29, x30, [sp], #32
+    11e0: c0 03 5f d6  	ret
+
+00000000000011e4 <ion_close>:
+    11e4: fd 7b bf a9  	stp	x29, x30, [sp, #-16]!
+    11e8: fd 03 00 91  	mov	x29, sp
+    11ec: 55 03 00 94  	bl	0x1f40 <close@plt>
+    11f0: 60 00 f8 37  	tbnz	w0, #31, 0x11fc <ion_close+0x18>
+    11f4: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+    11f8: c0 03 5f d6  	ret
+    11fc: 3d 03 00 94  	bl	0x1ef0 <__errno@plt>
+    1200: 08 00 40 b9  	ldr	w8, [x0]
+    1204: e0 03 08 4b  	neg	w0, w8
+    1208: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+    120c: c0 03 5f d6  	ret
+
+0000000000001210 <ion_is_using_modular_heaps>:
+    1210: ff 03 01 d1  	sub	sp, sp, #64
+    1214: fd 7b 01 a9  	stp	x29, x30, [sp, #16]
+    1218: f5 13 00 f9  	str	x21, [sp, #32]
+    121c: f4 4f 03 a9  	stp	x20, x19, [sp, #48]
+    1220: fd 43 00 91  	add	x29, sp, #16
+    1224: 55 d0 3b d5  	mrs	x21, TPIDR_EL0
+    1228: a8 16 40 f9  	ldr	x8, [x21, #40]
+    122c: 21 21 89 52  	mov	w1, #18697
+    1230: e2 13 00 91  	add	x2, sp, #4
+    1234: 81 00 b0 72  	movk	w1, #32772, lsl #16
+    1238: e8 07 00 f9  	str	x8, [sp, #8]
+    123c: ff 07 00 b9  	str	wzr, [sp, #4]
+    1240: 28 03 00 94  	bl	0x1ee0 <ioctl@plt>
+    1244: f3 03 00 2a  	mov	w19, w0
+    1248: 20 02 f8 36  	tbz	w0, #31, 0x128c <ion_is_using_modular_heaps+0x7c>
+    124c: 29 03 00 94  	bl	0x1ef0 <__errno@plt>
+    1250: f4 03 00 aa  	mov	x20, x0
+    1254: 00 00 40 b9  	ldr	w0, [x0]
+    1258: 2a 03 00 94  	bl	0x1f00 <strerror@plt>
+    125c: e1 ff ff f0  	adrp	x1, 0x0 <ion_is_using_modular_heaps+0x48>
+    1260: e2 ff ff f0  	adrp	x2, 0x0 <ion_is_using_modular_heaps+0x4c>
+    1264: 23 21 89 52  	mov	w3, #18697
+    1268: e5 03 00 aa  	mov	x5, x0
+    126c: 21 40 21 91  	add	x1, x1, #2128
+    1270: 42 74 21 91  	add	x2, x2, #2141
+    1274: c0 00 80 52  	mov	w0, #6
+    1278: 83 00 b0 72  	movk	w3, #32772, lsl #16
+    127c: e4 03 13 2a  	mov	w4, w19
+    1280: 24 03 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1284: 88 02 40 b9  	ldr	w8, [x20]
+    1288: f3 03 08 4b  	neg	w19, w8
+    128c: e9 07 40 b9  	ldr	w9, [sp, #4]
+    1290: aa 16 40 f9  	ldr	x10, [x21, #40]
+    1294: eb 07 40 f9  	ldr	x11, [sp, #8]
+    1298: 7f 02 00 71  	cmp	w19, #0
+    129c: e8 17 9f 1a  	cset	w8, eq
+    12a0: 3f 05 00 71  	cmp	w9, #1
+    12a4: e9 d7 9f 1a  	cset	w9, gt
+    12a8: 5f 01 0b eb  	cmp	x10, x11
+    12ac: e1 00 00 54  	b.ne	0x12c8 <ion_is_using_modular_heaps+0xb8>
+    12b0: f4 4f 43 a9  	ldp	x20, x19, [sp, #48]
+    12b4: f5 13 40 f9  	ldr	x21, [sp, #32]
+    12b8: fd 7b 41 a9  	ldp	x29, x30, [sp, #16]
+    12bc: 00 01 09 0a  	and	w0, w8, w9
+    12c0: ff 03 01 91  	add	sp, sp, #64
+    12c4: c0 03 5f d6  	ret
+    12c8: 16 03 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+00000000000012cc <ion_alloc>:
+    12cc: ff 43 02 d1  	sub	sp, sp, #144
+    12d0: fd 7b 03 a9  	stp	x29, x30, [sp, #48]
+    12d4: fc 6f 04 a9  	stp	x28, x27, [sp, #64]
+    12d8: fa 67 05 a9  	stp	x26, x25, [sp, #80]
+    12dc: f8 5f 06 a9  	stp	x24, x23, [sp, #96]
+    12e0: f6 57 07 a9  	stp	x22, x21, [sp, #112]
+    12e4: f4 4f 08 a9  	stp	x20, x19, [sp, #128]
+    12e8: fd c3 00 91  	add	x29, sp, #48
+    12ec: 5b d0 3b d5  	mrs	x27, TPIDR_EL0
+    12f0: 68 17 40 f9  	ldr	x8, [x27, #40]
+    12f4: a8 83 1f f8  	stur	x8, [x29, #-8]
+    12f8: 45 07 00 b4  	cbz	x5, 0x13e0 <ion_alloc+0x114>
+    12fc: 1c 00 00 d0  	adrp	x28, 0x3000 <ion_alloc+0x38>
+    1300: 9c a3 08 91  	add	x28, x28, #552
+    1304: 88 ff df 88  	ldar	w8, [x28]
+    1308: f3 03 05 aa  	mov	x19, x5
+    130c: f5 03 04 2a  	mov	w21, w4
+    1310: f6 03 03 2a  	mov	w22, w3
+    1314: f7 03 02 aa  	mov	x23, x2
+    1318: f8 03 01 aa  	mov	x24, x1
+    131c: f4 03 00 2a  	mov	w20, w0
+    1320: 48 02 00 34  	cbz	w8, 0x1368 <ion_alloc+0x9c>
+    1324: 1f 09 00 71  	cmp	w8, #2
+    1328: c1 05 00 54  	b.ne	0x13e0 <ion_alloc+0x114>
+    132c: 01 20 89 52  	mov	w1, #18688
+    1330: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+    1334: e2 03 00 91  	mov	x2, sp
+    1338: 01 04 b8 72  	movk	w1, #49184, lsl #16
+    133c: e0 03 14 2a  	mov	w0, w20
+    1340: e0 03 00 ad  	stp	q0, q0, [sp]
+    1344: f8 5f 00 a9  	stp	x24, x23, [sp]
+    1348: f6 57 02 29  	stp	w22, w21, [sp, #16]
+    134c: ff 1b 00 b9  	str	wzr, [sp, #24]
+    1350: e4 02 00 94  	bl	0x1ee0 <ioctl@plt>
+    1354: f4 03 00 2a  	mov	w20, w0
+    1358: 00 06 f8 37  	tbnz	w0, #31, 0x1418 <ion_alloc+0x14c>
+    135c: e8 1b 40 b9  	ldr	w8, [sp, #24]
+    1360: 68 02 00 b9  	str	w8, [x19]
+    1364: 20 00 00 14  	b	0x13e4 <ion_alloc+0x118>
+    1368: 21 20 89 52  	mov	w1, #18689
+    136c: e2 03 00 91  	mov	x2, sp
+    1370: 81 00 b8 72  	movk	w1, #49156, lsl #16
+    1374: e0 03 14 2a  	mov	w0, w20
+    1378: ff 03 00 b9  	str	wzr, [sp]
+    137c: d9 02 00 94  	bl	0x1ee0 <ioctl@plt>
+    1380: f9 03 00 2a  	mov	w25, w0
+    1384: 20 02 f8 36  	tbz	w0, #31, 0x13c8 <ion_alloc+0xfc>
+    1388: da 02 00 94  	bl	0x1ef0 <__errno@plt>
+    138c: fa 03 00 aa  	mov	x26, x0
+    1390: 00 00 40 b9  	ldr	w0, [x0]
+    1394: db 02 00 94  	bl	0x1f00 <strerror@plt>
+    1398: e1 ff ff f0  	adrp	x1, 0x0 <ion_alloc+0xc8>
+    139c: e2 ff ff f0  	adrp	x2, 0x0 <ion_alloc+0xcc>
+    13a0: 23 20 89 52  	mov	w3, #18689
+    13a4: e5 03 00 aa  	mov	x5, x0
+    13a8: 21 40 21 91  	add	x1, x1, #2128
+    13ac: 42 74 21 91  	add	x2, x2, #2141
+    13b0: c0 00 80 52  	mov	w0, #6
+    13b4: 83 00 b8 72  	movk	w3, #49156, lsl #16
+    13b8: e4 03 19 2a  	mov	w4, w25
+    13bc: d5 02 00 94  	bl	0x1f10 <__android_log_print@plt>
+    13c0: 48 03 40 b9  	ldr	w8, [x26]
+    13c4: f9 03 08 4b  	neg	w25, w8
+    13c8: 3f 67 00 31  	cmn	w25, #25
+    13cc: 28 00 80 52  	mov	w8, #1
+    13d0: 08 05 88 1a  	cinc	w8, w8, ne
+    13d4: 88 ff 9f 88  	stlr	w8, [x28]
+    13d8: 1f 09 00 71  	cmp	w8, #2
+    13dc: 80 fa ff 54  	b.eq	0x132c <ion_alloc+0x60>
+    13e0: b4 02 80 12  	mov	w20, #-22
+    13e4: 68 17 40 f9  	ldr	x8, [x27, #40]
+    13e8: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    13ec: 1f 01 09 eb  	cmp	x8, x9
+    13f0: a1 03 00 54  	b.ne	0x1464 <ion_alloc+0x198>
+    13f4: e0 03 14 2a  	mov	w0, w20
+    13f8: f4 4f 48 a9  	ldp	x20, x19, [sp, #128]
+    13fc: f6 57 47 a9  	ldp	x22, x21, [sp, #112]
+    1400: f8 5f 46 a9  	ldp	x24, x23, [sp, #96]
+    1404: fa 67 45 a9  	ldp	x26, x25, [sp, #80]
+    1408: fc 6f 44 a9  	ldp	x28, x27, [sp, #64]
+    140c: fd 7b 43 a9  	ldp	x29, x30, [sp, #48]
+    1410: ff 43 02 91  	add	sp, sp, #144
+    1414: c0 03 5f d6  	ret
+    1418: b6 02 00 94  	bl	0x1ef0 <__errno@plt>
+    141c: f5 03 00 aa  	mov	x21, x0
+    1420: 00 00 40 b9  	ldr	w0, [x0]
+    1424: b7 02 00 94  	bl	0x1f00 <strerror@plt>
+    1428: e1 ff ff f0  	adrp	x1, 0x0 <ion_alloc+0x158>
+    142c: e2 ff ff f0  	adrp	x2, 0x0 <ion_alloc+0x15c>
+    1430: 03 20 89 52  	mov	w3, #18688
+    1434: e5 03 00 aa  	mov	x5, x0
+    1438: 21 40 21 91  	add	x1, x1, #2128
+    143c: 42 74 21 91  	add	x2, x2, #2141
+    1440: c0 00 80 52  	mov	w0, #6
+    1444: 03 04 b8 72  	movk	w3, #49184, lsl #16
+    1448: e4 03 14 2a  	mov	w4, w20
+    144c: b1 02 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1450: a8 02 40 b9  	ldr	w8, [x21]
+    1454: 1f 01 00 71  	cmp	w8, #0
+    1458: f4 03 08 4b  	neg	w20, w8
+    145c: 4c fc ff 54  	b.gt	0x13e4 <ion_alloc+0x118>
+    1460: bf ff ff 17  	b	0x135c <ion_alloc+0x90>
+    1464: af 02 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+0000000000001468 <ion_map>:
+    1468: ff 03 02 d1  	sub	sp, sp, #128
+    146c: fd 7b 02 a9  	stp	x29, x30, [sp, #32]
+    1470: fc 6f 03 a9  	stp	x28, x27, [sp, #48]
+    1474: fa 67 04 a9  	stp	x26, x25, [sp, #64]
+    1478: f8 5f 05 a9  	stp	x24, x23, [sp, #80]
+    147c: f6 57 06 a9  	stp	x22, x21, [sp, #96]
+    1480: f4 4f 07 a9  	stp	x20, x19, [sp, #112]
+    1484: fd 83 00 91  	add	x29, sp, #32
+    1488: 55 d0 3b d5  	mrs	x21, TPIDR_EL0
+    148c: a8 16 40 f9  	ldr	x8, [x21, #40]
+    1490: 16 00 00 d0  	adrp	x22, 0x3000 <ion_map+0x30>
+    1494: d6 a2 08 91  	add	x22, x22, #552
+    1498: f4 03 07 aa  	mov	x20, x7
+    149c: a8 83 1f f8  	stur	x8, [x29, #-8]
+    14a0: c8 fe df 88  	ldar	w8, [x22]
+    14a4: f3 03 06 aa  	mov	x19, x6
+    14a8: fc 03 05 aa  	mov	x28, x5
+    14ac: fb 03 04 2a  	mov	w27, w4
+    14b0: f7 03 03 2a  	mov	w23, w3
+    14b4: f8 03 02 aa  	mov	x24, x2
+    14b8: f9 03 01 2a  	mov	w25, w1
+    14bc: fa 03 00 2a  	mov	w26, w0
+    14c0: 88 00 00 34  	cbz	w8, 0x14d0 <ion_map+0x68>
+    14c4: 1f 09 00 71  	cmp	w8, #2
+    14c8: c1 0b 00 54  	b.ne	0x1640 <ion_map+0x1d8>
+    14cc: 2b 00 00 14  	b	0x1578 <ion_map+0x110>
+    14d0: 21 20 89 52  	mov	w1, #18689
+    14d4: e2 43 00 91  	add	x2, sp, #16
+    14d8: 81 00 b8 72  	movk	w1, #49156, lsl #16
+    14dc: e0 03 1a 2a  	mov	w0, w26
+    14e0: f3 07 00 f9  	str	x19, [sp, #8]
+    14e4: f3 03 14 aa  	mov	x19, x20
+    14e8: f4 03 18 aa  	mov	x20, x24
+    14ec: f8 03 17 2a  	mov	w24, w23
+    14f0: f7 03 1b 2a  	mov	w23, w27
+    14f4: ff 13 00 b9  	str	wzr, [sp, #16]
+    14f8: 7a 02 00 94  	bl	0x1ee0 <ioctl@plt>
+    14fc: fb 03 00 2a  	mov	w27, w0
+    1500: 60 02 f8 36  	tbz	w0, #31, 0x154c <ion_map+0xe4>
+    1504: 7b 02 00 94  	bl	0x1ef0 <__errno@plt>
+    1508: fc 03 00 f9  	str	x28, [sp]
+    150c: fc 03 00 aa  	mov	x28, x0
+    1510: 00 00 40 b9  	ldr	w0, [x0]
+    1514: 7b 02 00 94  	bl	0x1f00 <strerror@plt>
+    1518: e1 ff ff f0  	adrp	x1, 0x0 <ion_map+0xac>
+    151c: e2 ff ff f0  	adrp	x2, 0x0 <ion_map+0xb0>
+    1520: 23 20 89 52  	mov	w3, #18689
+    1524: e5 03 00 aa  	mov	x5, x0
+    1528: 21 40 21 91  	add	x1, x1, #2128
+    152c: 42 74 21 91  	add	x2, x2, #2141
+    1530: c0 00 80 52  	mov	w0, #6
+    1534: 83 00 b8 72  	movk	w3, #49156, lsl #16
+    1538: e4 03 1b 2a  	mov	w4, w27
+    153c: 75 02 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1540: 88 03 40 b9  	ldr	w8, [x28]
+    1544: fc 03 40 f9  	ldr	x28, [sp]
+    1548: fb 03 08 4b  	neg	w27, w8
+    154c: 7f 67 00 31  	cmn	w27, #25
+    1550: 28 00 80 52  	mov	w8, #1
+    1554: 08 05 88 1a  	cinc	w8, w8, ne
+    1558: c8 fe 9f 88  	stlr	w8, [x22]
+    155c: fb 03 17 2a  	mov	w27, w23
+    1560: f7 03 18 2a  	mov	w23, w24
+    1564: f8 03 14 aa  	mov	x24, x20
+    1568: f4 03 13 aa  	mov	x20, x19
+    156c: f3 07 40 f9  	ldr	x19, [sp, #8]
+    1570: 1f 09 00 71  	cmp	w8, #2
+    1574: 61 06 00 54  	b.ne	0x1640 <ion_map+0x1d8>
+    1578: f9 7f 02 29  	stp	w25, wzr, [sp, #16]
+    157c: b9 02 80 12  	mov	w25, #-22
+    1580: 33 06 00 b4  	cbz	x19, 0x1644 <ion_map+0x1dc>
+    1584: 14 06 00 b4  	cbz	x20, 0x1644 <ion_map+0x1dc>
+    1588: 41 20 89 52  	mov	w1, #18690
+    158c: e2 43 00 91  	add	x2, sp, #16
+    1590: 01 01 b8 72  	movk	w1, #49160, lsl #16
+    1594: e0 03 1a 2a  	mov	w0, w26
+    1598: 52 02 00 94  	bl	0x1ee0 <ioctl@plt>
+    159c: f9 03 00 2a  	mov	w25, w0
+    15a0: e0 01 f8 37  	tbnz	w0, #31, 0x15dc <ion_map+0x174>
+    15a4: e4 17 40 b9  	ldr	w4, [sp, #20]
+    15a8: 04 04 f8 37  	tbnz	w4, #31, 0x1628 <ion_map+0x1c0>
+    15ac: e0 03 1f aa  	mov	x0, xzr
+    15b0: e1 03 18 aa  	mov	x1, x24
+    15b4: e2 03 17 2a  	mov	w2, w23
+    15b8: e3 03 1b 2a  	mov	w3, w27
+    15bc: e5 03 1c aa  	mov	x5, x28
+    15c0: 64 02 00 94  	bl	0x1f50 <mmap@plt>
+    15c4: 1f 04 00 b1  	cmn	x0, #1
+    15c8: 80 05 00 54  	b.eq	0x1678 <ion_map+0x210>
+    15cc: e8 17 40 b9  	ldr	w8, [sp, #20]
+    15d0: 88 02 00 b9  	str	w8, [x20]
+    15d4: 60 02 00 f9  	str	x0, [x19]
+    15d8: 1b 00 00 14  	b	0x1644 <ion_map+0x1dc>
+    15dc: 45 02 00 94  	bl	0x1ef0 <__errno@plt>
+    15e0: fa 03 00 aa  	mov	x26, x0
+    15e4: 00 00 40 b9  	ldr	w0, [x0]
+    15e8: 46 02 00 94  	bl	0x1f00 <strerror@plt>
+    15ec: e1 ff ff f0  	adrp	x1, 0x0 <ion_map+0x180>
+    15f0: e2 ff ff f0  	adrp	x2, 0x0 <ion_map+0x184>
+    15f4: 43 20 89 52  	mov	w3, #18690
+    15f8: e5 03 00 aa  	mov	x5, x0
+    15fc: 21 40 21 91  	add	x1, x1, #2128
+    1600: 42 74 21 91  	add	x2, x2, #2141
+    1604: c0 00 80 52  	mov	w0, #6
+    1608: 03 01 b8 72  	movk	w3, #49160, lsl #16
+    160c: e4 03 19 2a  	mov	w4, w25
+    1610: 40 02 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1614: 48 03 40 b9  	ldr	w8, [x26]
+    1618: 1f 01 00 71  	cmp	w8, #0
+    161c: f9 03 08 4b  	neg	w25, w8
+    1620: 2c 01 00 54  	b.gt	0x1644 <ion_map+0x1dc>
+    1624: e0 ff ff 17  	b	0x15a4 <ion_map+0x13c>
+    1628: e1 ff ff f0  	adrp	x1, 0x0 <ion_map+0x1bc>
+    162c: e2 ff ff f0  	adrp	x2, 0x0 <ion_map+0x1c0>
+    1630: 21 40 21 91  	add	x1, x1, #2128
+    1634: 42 c4 20 91  	add	x2, x2, #2097
+    1638: c0 00 80 52  	mov	w0, #6
+    163c: 35 02 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1640: b9 02 80 12  	mov	w25, #-22
+    1644: a8 16 40 f9  	ldr	x8, [x21, #40]
+    1648: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    164c: 1f 01 09 eb  	cmp	x8, x9
+    1650: 01 03 00 54  	b.ne	0x16b0 <ion_map+0x248>
+    1654: e0 03 19 2a  	mov	w0, w25
+    1658: f4 4f 47 a9  	ldp	x20, x19, [sp, #112]
+    165c: f6 57 46 a9  	ldp	x22, x21, [sp, #96]
+    1660: f8 5f 45 a9  	ldp	x24, x23, [sp, #80]
+    1664: fa 67 44 a9  	ldp	x26, x25, [sp, #64]
+    1668: fc 6f 43 a9  	ldp	x28, x27, [sp, #48]
+    166c: fd 7b 42 a9  	ldp	x29, x30, [sp, #32]
+    1670: ff 03 02 91  	add	sp, sp, #128
+    1674: c0 03 5f d6  	ret
+    1678: 1e 02 00 94  	bl	0x1ef0 <__errno@plt>
+    167c: f3 03 00 aa  	mov	x19, x0
+    1680: 00 00 40 b9  	ldr	w0, [x0]
+    1684: 1f 02 00 94  	bl	0x1f00 <strerror@plt>
+    1688: e1 ff ff f0  	adrp	x1, 0x0 <ion_map+0x21c>
+    168c: e2 ff ff f0  	adrp	x2, 0x0 <ion_map+0x220>
+    1690: e3 03 00 aa  	mov	x3, x0
+    1694: 21 40 21 91  	add	x1, x1, #2128
+    1698: 42 f8 21 91  	add	x2, x2, #2174
+    169c: c0 00 80 52  	mov	w0, #6
+    16a0: 1c 02 00 94  	bl	0x1f10 <__android_log_print@plt>
+    16a4: 68 02 40 b9  	ldr	w8, [x19]
+    16a8: f9 03 08 4b  	neg	w25, w8
+    16ac: e6 ff ff 17  	b	0x1644 <ion_map+0x1dc>
+    16b0: 1c 02 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+00000000000016b4 <ion_share>:
+    16b4: ff 83 01 d1  	sub	sp, sp, #96
+    16b8: fd 7b 02 a9  	stp	x29, x30, [sp, #32]
+    16bc: f8 5f 03 a9  	stp	x24, x23, [sp, #48]
+    16c0: f6 57 04 a9  	stp	x22, x21, [sp, #64]
+    16c4: f4 4f 05 a9  	stp	x20, x19, [sp, #80]
+    16c8: fd 83 00 91  	add	x29, sp, #32
+    16cc: 57 d0 3b d5  	mrs	x23, TPIDR_EL0
+    16d0: e8 16 40 f9  	ldr	x8, [x23, #40]
+    16d4: 18 00 00 d0  	adrp	x24, 0x3000 <ion_share+0x28>
+    16d8: 18 a3 08 91  	add	x24, x24, #552
+    16dc: f3 03 02 aa  	mov	x19, x2
+    16e0: a8 83 1f f8  	stur	x8, [x29, #-8]
+    16e4: e1 7f 01 29  	stp	w1, wzr, [sp, #8]
+    16e8: 08 ff df 88  	ldar	w8, [x24]
+    16ec: f4 03 00 2a  	mov	w20, w0
+    16f0: a8 03 00 35  	cbnz	w8, 0x1764 <ion_share+0xb0>
+    16f4: 21 20 89 52  	mov	w1, #18689
+    16f8: e2 43 00 91  	add	x2, sp, #16
+    16fc: 81 00 b8 72  	movk	w1, #49156, lsl #16
+    1700: e0 03 14 2a  	mov	w0, w20
+    1704: ff 13 00 b9  	str	wzr, [sp, #16]
+    1708: f6 01 00 94  	bl	0x1ee0 <ioctl@plt>
+    170c: f5 03 00 2a  	mov	w21, w0
+    1710: 20 02 f8 36  	tbz	w0, #31, 0x1754 <ion_share+0xa0>
+    1714: f7 01 00 94  	bl	0x1ef0 <__errno@plt>
+    1718: f6 03 00 aa  	mov	x22, x0
+    171c: 00 00 40 b9  	ldr	w0, [x0]
+    1720: f8 01 00 94  	bl	0x1f00 <strerror@plt>
+    1724: e1 ff ff f0  	adrp	x1, 0x0 <ion_share+0x6c>
+    1728: e2 ff ff f0  	adrp	x2, 0x0 <ion_share+0x70>
+    172c: 23 20 89 52  	mov	w3, #18689
+    1730: e5 03 00 aa  	mov	x5, x0
+    1734: 21 40 21 91  	add	x1, x1, #2128
+    1738: 42 74 21 91  	add	x2, x2, #2141
+    173c: c0 00 80 52  	mov	w0, #6
+    1740: 83 00 b8 72  	movk	w3, #49156, lsl #16
+    1744: e4 03 15 2a  	mov	w4, w21
+    1748: f2 01 00 94  	bl	0x1f10 <__android_log_print@plt>
+    174c: c8 02 40 b9  	ldr	w8, [x22]
+    1750: f5 03 08 4b  	neg	w21, w8
+    1754: bf 66 00 31  	cmn	w21, #25
+    1758: 28 00 80 52  	mov	w8, #1
+    175c: 08 05 88 1a  	cinc	w8, w8, ne
+    1760: 08 ff 9f 88  	stlr	w8, [x24]
+    1764: b5 02 80 12  	mov	w21, #-22
+    1768: 13 05 00 b4  	cbz	x19, 0x1808 <ion_share+0x154>
+    176c: 1f 09 00 71  	cmp	w8, #2
+    1770: c1 04 00 54  	b.ne	0x1808 <ion_share+0x154>
+    1774: 81 20 89 52  	mov	w1, #18692
+    1778: e2 23 00 91  	add	x2, sp, #8
+    177c: 01 01 b8 72  	movk	w1, #49160, lsl #16
+    1780: e0 03 14 2a  	mov	w0, w20
+    1784: d7 01 00 94  	bl	0x1ee0 <ioctl@plt>
+    1788: f5 03 00 2a  	mov	w21, w0
+    178c: a0 00 f8 37  	tbnz	w0, #31, 0x17a0 <ion_share+0xec>
+    1790: e8 0f 40 b9  	ldr	w8, [sp, #12]
+    1794: c8 02 f8 37  	tbnz	w8, #31, 0x17ec <ion_share+0x138>
+    1798: 68 02 00 b9  	str	w8, [x19]
+    179c: 1b 00 00 14  	b	0x1808 <ion_share+0x154>
+    17a0: d4 01 00 94  	bl	0x1ef0 <__errno@plt>
+    17a4: f4 03 00 aa  	mov	x20, x0
+    17a8: 00 00 40 b9  	ldr	w0, [x0]
+    17ac: d5 01 00 94  	bl	0x1f00 <strerror@plt>
+    17b0: e1 ff ff f0  	adrp	x1, 0x0 <ion_share+0xf8>
+    17b4: e2 ff ff f0  	adrp	x2, 0x0 <ion_share+0xfc>
+    17b8: 83 20 89 52  	mov	w3, #18692
+    17bc: e5 03 00 aa  	mov	x5, x0
+    17c0: 21 40 21 91  	add	x1, x1, #2128
+    17c4: 42 74 21 91  	add	x2, x2, #2141
+    17c8: c0 00 80 52  	mov	w0, #6
+    17cc: 03 01 b8 72  	movk	w3, #49160, lsl #16
+    17d0: e4 03 15 2a  	mov	w4, w21
+    17d4: cf 01 00 94  	bl	0x1f10 <__android_log_print@plt>
+    17d8: 88 02 40 b9  	ldr	w8, [x20]
+    17dc: 1f 01 00 71  	cmp	w8, #0
+    17e0: f5 03 08 4b  	neg	w21, w8
+    17e4: 2c 01 00 54  	b.gt	0x1808 <ion_share+0x154>
+    17e8: ea ff ff 17  	b	0x1790 <ion_share+0xdc>
+    17ec: e1 ff ff f0  	adrp	x1, 0x0 <ion_share+0x134>
+    17f0: e2 ff ff f0  	adrp	x2, 0x0 <ion_share+0x138>
+    17f4: 21 40 21 91  	add	x1, x1, #2128
+    17f8: 42 38 22 91  	add	x2, x2, #2190
+    17fc: c0 00 80 52  	mov	w0, #6
+    1800: c4 01 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1804: b5 02 80 12  	mov	w21, #-22
+    1808: e8 16 40 f9  	ldr	x8, [x23, #40]
+    180c: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    1810: 1f 01 09 eb  	cmp	x8, x9
+    1814: 01 01 00 54  	b.ne	0x1834 <ion_share+0x180>
+    1818: e0 03 15 2a  	mov	w0, w21
+    181c: f4 4f 45 a9  	ldp	x20, x19, [sp, #80]
+    1820: f6 57 44 a9  	ldp	x22, x21, [sp, #64]
+    1824: f8 5f 43 a9  	ldp	x24, x23, [sp, #48]
+    1828: fd 7b 42 a9  	ldp	x29, x30, [sp, #32]
+    182c: ff 83 01 91  	add	sp, sp, #96
+    1830: c0 03 5f d6  	ret
+    1834: bb 01 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+0000000000001838 <ion_alloc_fd>:
+    1838: ff 43 02 d1  	sub	sp, sp, #144
+    183c: fd 7b 03 a9  	stp	x29, x30, [sp, #48]
+    1840: fc 6f 04 a9  	stp	x28, x27, [sp, #64]
+    1844: fa 67 05 a9  	stp	x26, x25, [sp, #80]
+    1848: f8 5f 06 a9  	stp	x24, x23, [sp, #96]
+    184c: f6 57 07 a9  	stp	x22, x21, [sp, #112]
+    1850: f4 4f 08 a9  	stp	x20, x19, [sp, #128]
+    1854: fd c3 00 91  	add	x29, sp, #48
+    1858: 5b d0 3b d5  	mrs	x27, TPIDR_EL0
+    185c: 68 17 40 f9  	ldr	x8, [x27, #40]
+    1860: a8 83 1f f8  	stur	x8, [x29, #-8]
+    1864: bf 43 1f b8  	stur	wzr, [x29, #-12]
+    1868: 25 06 00 b4  	cbz	x5, 0x192c <ion_alloc_fd+0xf4>
+    186c: 1c 00 00 d0  	adrp	x28, 0x3000 <ion_alloc_fd+0x3c>
+    1870: 9c a3 08 91  	add	x28, x28, #552
+    1874: 88 ff df 88  	ldar	w8, [x28]
+    1878: f3 03 05 aa  	mov	x19, x5
+    187c: f5 03 04 2a  	mov	w21, w4
+    1880: f6 03 03 2a  	mov	w22, w3
+    1884: f8 03 02 aa  	mov	x24, x2
+    1888: f7 03 01 aa  	mov	x23, x1
+    188c: f4 03 00 2a  	mov	w20, w0
+    1890: 28 05 00 34  	cbz	w8, 0x1934 <ion_alloc_fd+0xfc>
+    1894: 1f 09 00 71  	cmp	w8, #2
+    1898: a1 08 00 54  	b.ne	0x19ac <ion_alloc_fd+0x174>
+    189c: a5 33 00 d1  	sub	x5, x29, #12
+    18a0: e0 03 14 2a  	mov	w0, w20
+    18a4: e1 03 17 aa  	mov	x1, x23
+    18a8: e2 03 18 aa  	mov	x2, x24
+    18ac: e3 03 16 2a  	mov	w3, w22
+    18b0: e4 03 15 2a  	mov	w4, w21
+    18b4: ab 01 00 94  	bl	0x1f60 <ion_alloc@plt>
+    18b8: 40 09 f8 37  	tbnz	w0, #31, 0x19e0 <ion_alloc_fd+0x1a8>
+    18bc: a1 43 5f b8  	ldur	w1, [x29, #-12]
+    18c0: e0 03 14 2a  	mov	w0, w20
+    18c4: e2 03 13 aa  	mov	x2, x19
+    18c8: aa 01 00 94  	bl	0x1f70 <ion_share@plt>
+    18cc: a8 43 5f b8  	ldur	w8, [x29, #-12]
+    18d0: 21 20 89 52  	mov	w1, #18689
+    18d4: f5 03 00 2a  	mov	w21, w0
+    18d8: e2 23 00 91  	add	x2, sp, #8
+    18dc: 81 00 b8 72  	movk	w1, #49156, lsl #16
+    18e0: e0 03 14 2a  	mov	w0, w20
+    18e4: e8 0b 00 b9  	str	w8, [sp, #8]
+    18e8: 7e 01 00 94  	bl	0x1ee0 <ioctl@plt>
+    18ec: 20 0a f8 36  	tbz	w0, #31, 0x1a30 <ion_alloc_fd+0x1f8>
+    18f0: f3 03 00 2a  	mov	w19, w0
+    18f4: 7f 01 00 94  	bl	0x1ef0 <__errno@plt>
+    18f8: 00 00 40 b9  	ldr	w0, [x0]
+    18fc: 81 01 00 94  	bl	0x1f00 <strerror@plt>
+    1900: e1 ff ff f0  	adrp	x1, 0x0 <ion_alloc_fd+0xc4>
+    1904: e2 ff ff f0  	adrp	x2, 0x0 <ion_alloc_fd+0xc8>
+    1908: 23 20 89 52  	mov	w3, #18689
+    190c: e5 03 00 aa  	mov	x5, x0
+    1910: 21 40 21 91  	add	x1, x1, #2128
+    1914: 42 74 21 91  	add	x2, x2, #2141
+    1918: c0 00 80 52  	mov	w0, #6
+    191c: 83 00 b8 72  	movk	w3, #49156, lsl #16
+    1920: e4 03 13 2a  	mov	w4, w19
+    1924: 7b 01 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1928: 42 00 00 14  	b	0x1a30 <ion_alloc_fd+0x1f8>
+    192c: b5 02 80 12  	mov	w21, #-22
+    1930: 40 00 00 14  	b	0x1a30 <ion_alloc_fd+0x1f8>
+    1934: 21 20 89 52  	mov	w1, #18689
+    1938: e2 23 00 91  	add	x2, sp, #8
+    193c: 81 00 b8 72  	movk	w1, #49156, lsl #16
+    1940: e0 03 14 2a  	mov	w0, w20
+    1944: ff 0b 00 b9  	str	wzr, [sp, #8]
+    1948: 66 01 00 94  	bl	0x1ee0 <ioctl@plt>
+    194c: f9 03 00 2a  	mov	w25, w0
+    1950: 20 02 f8 36  	tbz	w0, #31, 0x1994 <ion_alloc_fd+0x15c>
+    1954: 67 01 00 94  	bl	0x1ef0 <__errno@plt>
+    1958: fa 03 00 aa  	mov	x26, x0
+    195c: 00 00 40 b9  	ldr	w0, [x0]
+    1960: 68 01 00 94  	bl	0x1f00 <strerror@plt>
+    1964: e1 ff ff f0  	adrp	x1, 0x0 <ion_alloc_fd+0x128>
+    1968: e2 ff ff f0  	adrp	x2, 0x0 <ion_alloc_fd+0x12c>
+    196c: 23 20 89 52  	mov	w3, #18689
+    1970: e5 03 00 aa  	mov	x5, x0
+    1974: 21 40 21 91  	add	x1, x1, #2128
+    1978: 42 74 21 91  	add	x2, x2, #2141
+    197c: c0 00 80 52  	mov	w0, #6
+    1980: 83 00 b8 72  	movk	w3, #49156, lsl #16
+    1984: e4 03 19 2a  	mov	w4, w25
+    1988: 62 01 00 94  	bl	0x1f10 <__android_log_print@plt>
+    198c: 48 03 40 b9  	ldr	w8, [x26]
+    1990: f9 03 08 4b  	neg	w25, w8
+    1994: 3f 67 00 31  	cmn	w25, #25
+    1998: 28 00 80 52  	mov	w8, #1
+    199c: 08 05 88 1a  	cinc	w8, w8, ne
+    19a0: 88 ff 9f 88  	stlr	w8, [x28]
+    19a4: 1f 09 00 71  	cmp	w8, #2
+    19a8: a0 f7 ff 54  	b.eq	0x189c <ion_alloc_fd+0x64>
+    19ac: 01 20 89 52  	mov	w1, #18688
+    19b0: e2 23 00 91  	add	x2, sp, #8
+    19b4: 01 03 b8 72  	movk	w1, #49176, lsl #16
+    19b8: e0 03 14 2a  	mov	w0, w20
+    19bc: f7 07 00 f9  	str	x23, [sp, #8]
+    19c0: f6 57 02 29  	stp	w22, w21, [sp, #16]
+    19c4: ff 0f 00 f9  	str	xzr, [sp, #24]
+    19c8: 46 01 00 94  	bl	0x1ee0 <ioctl@plt>
+    19cc: f5 03 00 2a  	mov	w21, w0
+    19d0: c0 00 f8 37  	tbnz	w0, #31, 0x19e8 <ion_alloc_fd+0x1b0>
+    19d4: e8 1b 40 b9  	ldr	w8, [sp, #24]
+    19d8: 68 02 00 b9  	str	w8, [x19]
+    19dc: 15 00 00 14  	b	0x1a30 <ion_alloc_fd+0x1f8>
+    19e0: f5 03 00 2a  	mov	w21, w0
+    19e4: 13 00 00 14  	b	0x1a30 <ion_alloc_fd+0x1f8>
+    19e8: 42 01 00 94  	bl	0x1ef0 <__errno@plt>
+    19ec: f4 03 00 aa  	mov	x20, x0
+    19f0: 00 00 40 b9  	ldr	w0, [x0]
+    19f4: 43 01 00 94  	bl	0x1f00 <strerror@plt>
+    19f8: e1 ff ff f0  	adrp	x1, 0x0 <ion_alloc_fd+0x1bc>
+    19fc: e2 ff ff f0  	adrp	x2, 0x0 <ion_alloc_fd+0x1c0>
+    1a00: 03 20 89 52  	mov	w3, #18688
+    1a04: e5 03 00 aa  	mov	x5, x0
+    1a08: 21 40 21 91  	add	x1, x1, #2128
+    1a0c: 42 74 21 91  	add	x2, x2, #2141
+    1a10: c0 00 80 52  	mov	w0, #6
+    1a14: 03 03 b8 72  	movk	w3, #49176, lsl #16
+    1a18: e4 03 15 2a  	mov	w4, w21
+    1a1c: 3d 01 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1a20: 88 02 40 b9  	ldr	w8, [x20]
+    1a24: 1f 01 00 71  	cmp	w8, #0
+    1a28: f5 03 08 4b  	neg	w21, w8
+    1a2c: 4d fd ff 54  	b.le	0x19d4 <ion_alloc_fd+0x19c>
+    1a30: 68 17 40 f9  	ldr	x8, [x27, #40]
+    1a34: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    1a38: 1f 01 09 eb  	cmp	x8, x9
+    1a3c: 41 01 00 54  	b.ne	0x1a64 <ion_alloc_fd+0x22c>
+    1a40: e0 03 15 2a  	mov	w0, w21
+    1a44: f4 4f 48 a9  	ldp	x20, x19, [sp, #128]
+    1a48: f6 57 47 a9  	ldp	x22, x21, [sp, #112]
+    1a4c: f8 5f 46 a9  	ldp	x24, x23, [sp, #96]
+    1a50: fa 67 45 a9  	ldp	x26, x25, [sp, #80]
+    1a54: fc 6f 44 a9  	ldp	x28, x27, [sp, #64]
+    1a58: fd 7b 43 a9  	ldp	x29, x30, [sp, #48]
+    1a5c: ff 43 02 91  	add	sp, sp, #144
+    1a60: c0 03 5f d6  	ret
+    1a64: 2f 01 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+0000000000001a68 <ion_import>:
+    1a68: ff 83 01 d1  	sub	sp, sp, #96
+    1a6c: fd 7b 02 a9  	stp	x29, x30, [sp, #32]
+    1a70: f8 5f 03 a9  	stp	x24, x23, [sp, #48]
+    1a74: f6 57 04 a9  	stp	x22, x21, [sp, #64]
+    1a78: f4 4f 05 a9  	stp	x20, x19, [sp, #80]
+    1a7c: fd 83 00 91  	add	x29, sp, #32
+    1a80: 57 d0 3b d5  	mrs	x23, TPIDR_EL0
+    1a84: e8 16 40 f9  	ldr	x8, [x23, #40]
+    1a88: 18 00 00 d0  	adrp	x24, 0x3000 <ion_import+0x28>
+    1a8c: 18 a3 08 91  	add	x24, x24, #552
+    1a90: f3 03 02 aa  	mov	x19, x2
+    1a94: a8 83 1f f8  	stur	x8, [x29, #-8]
+    1a98: ff 07 00 f9  	str	xzr, [sp, #8]
+    1a9c: e1 0f 00 b9  	str	w1, [sp, #12]
+    1aa0: 08 ff df 88  	ldar	w8, [x24]
+    1aa4: f4 03 00 2a  	mov	w20, w0
+    1aa8: a8 03 00 35  	cbnz	w8, 0x1b1c <ion_import+0xb4>
+    1aac: 21 20 89 52  	mov	w1, #18689
+    1ab0: e2 43 00 91  	add	x2, sp, #16
+    1ab4: 81 00 b8 72  	movk	w1, #49156, lsl #16
+    1ab8: e0 03 14 2a  	mov	w0, w20
+    1abc: ff 13 00 b9  	str	wzr, [sp, #16]
+    1ac0: 08 01 00 94  	bl	0x1ee0 <ioctl@plt>
+    1ac4: f5 03 00 2a  	mov	w21, w0
+    1ac8: 20 02 f8 36  	tbz	w0, #31, 0x1b0c <ion_import+0xa4>
+    1acc: 09 01 00 94  	bl	0x1ef0 <__errno@plt>
+    1ad0: f6 03 00 aa  	mov	x22, x0
+    1ad4: 00 00 40 b9  	ldr	w0, [x0]
+    1ad8: 0a 01 00 94  	bl	0x1f00 <strerror@plt>
+    1adc: e1 ff ff f0  	adrp	x1, 0x0 <ion_import+0x70>
+    1ae0: e2 ff ff f0  	adrp	x2, 0x0 <ion_import+0x74>
+    1ae4: 23 20 89 52  	mov	w3, #18689
+    1ae8: e5 03 00 aa  	mov	x5, x0
+    1aec: 21 40 21 91  	add	x1, x1, #2128
+    1af0: 42 74 21 91  	add	x2, x2, #2141
+    1af4: c0 00 80 52  	mov	w0, #6
+    1af8: 83 00 b8 72  	movk	w3, #49156, lsl #16
+    1afc: e4 03 15 2a  	mov	w4, w21
+    1b00: 04 01 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1b04: c8 02 40 b9  	ldr	w8, [x22]
+    1b08: f5 03 08 4b  	neg	w21, w8
+    1b0c: bf 66 00 31  	cmn	w21, #25
+    1b10: 28 00 80 52  	mov	w8, #1
+    1b14: 08 05 88 1a  	cinc	w8, w8, ne
+    1b18: 08 ff 9f 88  	stlr	w8, [x24]
+    1b1c: b5 02 80 12  	mov	w21, #-22
+    1b20: f3 03 00 b4  	cbz	x19, 0x1b9c <ion_import+0x134>
+    1b24: 1f 09 00 71  	cmp	w8, #2
+    1b28: a1 03 00 54  	b.ne	0x1b9c <ion_import+0x134>
+    1b2c: a1 20 89 52  	mov	w1, #18693
+    1b30: e2 23 00 91  	add	x2, sp, #8
+    1b34: 01 01 b8 72  	movk	w1, #49160, lsl #16
+    1b38: e0 03 14 2a  	mov	w0, w20
+    1b3c: e9 00 00 94  	bl	0x1ee0 <ioctl@plt>
+    1b40: f5 03 00 2a  	mov	w21, w0
+    1b44: 80 00 f8 37  	tbnz	w0, #31, 0x1b54 <ion_import+0xec>
+    1b48: e8 0b 40 b9  	ldr	w8, [sp, #8]
+    1b4c: 68 02 00 b9  	str	w8, [x19]
+    1b50: 13 00 00 14  	b	0x1b9c <ion_import+0x134>
+    1b54: e7 00 00 94  	bl	0x1ef0 <__errno@plt>
+    1b58: f4 03 00 aa  	mov	x20, x0
+    1b5c: 00 00 40 b9  	ldr	w0, [x0]
+    1b60: e8 00 00 94  	bl	0x1f00 <strerror@plt>
+    1b64: e1 ff ff f0  	adrp	x1, 0x0 <ion_import+0xf8>
+    1b68: e2 ff ff f0  	adrp	x2, 0x0 <ion_import+0xfc>
+    1b6c: a3 20 89 52  	mov	w3, #18693
+    1b70: e5 03 00 aa  	mov	x5, x0
+    1b74: 21 40 21 91  	add	x1, x1, #2128
+    1b78: 42 74 21 91  	add	x2, x2, #2141
+    1b7c: c0 00 80 52  	mov	w0, #6
+    1b80: 03 01 b8 72  	movk	w3, #49160, lsl #16
+    1b84: e4 03 15 2a  	mov	w4, w21
+    1b88: e2 00 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1b8c: 88 02 40 b9  	ldr	w8, [x20]
+    1b90: 1f 01 00 71  	cmp	w8, #0
+    1b94: f5 03 08 4b  	neg	w21, w8
+    1b98: 8d fd ff 54  	b.le	0x1b48 <ion_import+0xe0>
+    1b9c: e8 16 40 f9  	ldr	x8, [x23, #40]
+    1ba0: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    1ba4: 1f 01 09 eb  	cmp	x8, x9
+    1ba8: 01 01 00 54  	b.ne	0x1bc8 <ion_import+0x160>
+    1bac: e0 03 15 2a  	mov	w0, w21
+    1bb0: f4 4f 45 a9  	ldp	x20, x19, [sp, #80]
+    1bb4: f6 57 44 a9  	ldp	x22, x21, [sp, #64]
+    1bb8: f8 5f 43 a9  	ldp	x24, x23, [sp, #48]
+    1bbc: fd 7b 42 a9  	ldp	x29, x30, [sp, #32]
+    1bc0: ff 83 01 91  	add	sp, sp, #96
+    1bc4: c0 03 5f d6  	ret
+    1bc8: d6 00 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+0000000000001bcc <ion_sync_fd>:
+    1bcc: ff 83 01 d1  	sub	sp, sp, #96
+    1bd0: fd 7b 02 a9  	stp	x29, x30, [sp, #32]
+    1bd4: f7 1b 00 f9  	str	x23, [sp, #48]
+    1bd8: f6 57 04 a9  	stp	x22, x21, [sp, #64]
+    1bdc: f4 4f 05 a9  	stp	x20, x19, [sp, #80]
+    1be0: fd 83 00 91  	add	x29, sp, #32
+    1be4: 56 d0 3b d5  	mrs	x22, TPIDR_EL0
+    1be8: c8 16 40 f9  	ldr	x8, [x22, #40]
+    1bec: 17 00 00 d0  	adrp	x23, 0x3000 <ion_sync_fd+0x28>
+    1bf0: f7 a2 08 91  	add	x23, x23, #552
+    1bf4: f3 03 00 2a  	mov	w19, w0
+    1bf8: a8 83 1f f8  	stur	x8, [x29, #-8]
+    1bfc: ff 07 00 f9  	str	xzr, [sp, #8]
+    1c00: e1 0f 00 b9  	str	w1, [sp, #12]
+    1c04: e8 fe df 88  	ldar	w8, [x23]
+    1c08: 68 03 00 34  	cbz	w8, 0x1c74 <ion_sync_fd+0xa8>
+    1c0c: 1f 09 00 71  	cmp	w8, #2
+    1c10: e1 06 00 54  	b.ne	0x1cec <ion_sync_fd+0x120>
+    1c14: e1 20 89 52  	mov	w1, #18695
+    1c18: e2 23 00 91  	add	x2, sp, #8
+    1c1c: 01 01 b8 72  	movk	w1, #49160, lsl #16
+    1c20: e0 03 13 2a  	mov	w0, w19
+    1c24: af 00 00 94  	bl	0x1ee0 <ioctl@plt>
+    1c28: f3 03 00 2a  	mov	w19, w0
+    1c2c: 20 06 f8 36  	tbz	w0, #31, 0x1cf0 <ion_sync_fd+0x124>
+    1c30: b0 00 00 94  	bl	0x1ef0 <__errno@plt>
+    1c34: f4 03 00 aa  	mov	x20, x0
+    1c38: 00 00 40 b9  	ldr	w0, [x0]
+    1c3c: b1 00 00 94  	bl	0x1f00 <strerror@plt>
+    1c40: e1 ff ff f0  	adrp	x1, 0x0 <ion_sync_fd+0x70>
+    1c44: e2 ff ff f0  	adrp	x2, 0x0 <ion_sync_fd+0x74>
+    1c48: e3 20 89 52  	mov	w3, #18695
+    1c4c: e5 03 00 aa  	mov	x5, x0
+    1c50: 21 40 21 91  	add	x1, x1, #2128
+    1c54: 42 74 21 91  	add	x2, x2, #2141
+    1c58: c0 00 80 52  	mov	w0, #6
+    1c5c: 03 01 b8 72  	movk	w3, #49160, lsl #16
+    1c60: e4 03 13 2a  	mov	w4, w19
+    1c64: ab 00 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1c68: 88 02 40 b9  	ldr	w8, [x20]
+    1c6c: f3 03 08 4b  	neg	w19, w8
+    1c70: 20 00 00 14  	b	0x1cf0 <ion_sync_fd+0x124>
+    1c74: 21 20 89 52  	mov	w1, #18689
+    1c78: e2 43 00 91  	add	x2, sp, #16
+    1c7c: 81 00 b8 72  	movk	w1, #49156, lsl #16
+    1c80: e0 03 13 2a  	mov	w0, w19
+    1c84: ff 13 00 b9  	str	wzr, [sp, #16]
+    1c88: 96 00 00 94  	bl	0x1ee0 <ioctl@plt>
+    1c8c: f4 03 00 2a  	mov	w20, w0
+    1c90: 20 02 f8 36  	tbz	w0, #31, 0x1cd4 <ion_sync_fd+0x108>
+    1c94: 97 00 00 94  	bl	0x1ef0 <__errno@plt>
+    1c98: f5 03 00 aa  	mov	x21, x0
+    1c9c: 00 00 40 b9  	ldr	w0, [x0]
+    1ca0: 98 00 00 94  	bl	0x1f00 <strerror@plt>
+    1ca4: e1 ff ff f0  	adrp	x1, 0x0 <ion_sync_fd+0xd4>
+    1ca8: e2 ff ff f0  	adrp	x2, 0x0 <ion_sync_fd+0xd8>
+    1cac: 23 20 89 52  	mov	w3, #18689
+    1cb0: e5 03 00 aa  	mov	x5, x0
+    1cb4: 21 40 21 91  	add	x1, x1, #2128
+    1cb8: 42 74 21 91  	add	x2, x2, #2141
+    1cbc: c0 00 80 52  	mov	w0, #6
+    1cc0: 83 00 b8 72  	movk	w3, #49156, lsl #16
+    1cc4: e4 03 14 2a  	mov	w4, w20
+    1cc8: 92 00 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1ccc: a8 02 40 b9  	ldr	w8, [x21]
+    1cd0: f4 03 08 4b  	neg	w20, w8
+    1cd4: 9f 66 00 31  	cmn	w20, #25
+    1cd8: 28 00 80 52  	mov	w8, #1
+    1cdc: 08 05 88 1a  	cinc	w8, w8, ne
+    1ce0: e8 fe 9f 88  	stlr	w8, [x23]
+    1ce4: 1f 09 00 71  	cmp	w8, #2
+    1ce8: 60 f9 ff 54  	b.eq	0x1c14 <ion_sync_fd+0x48>
+    1cec: b3 02 80 12  	mov	w19, #-22
+    1cf0: c8 16 40 f9  	ldr	x8, [x22, #40]
+    1cf4: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    1cf8: 1f 01 09 eb  	cmp	x8, x9
+    1cfc: 01 01 00 54  	b.ne	0x1d1c <ion_sync_fd+0x150>
+    1d00: e0 03 13 2a  	mov	w0, w19
+    1d04: f4 4f 45 a9  	ldp	x20, x19, [sp, #80]
+    1d08: f6 57 44 a9  	ldp	x22, x21, [sp, #64]
+    1d0c: f7 1b 40 f9  	ldr	x23, [sp, #48]
+    1d10: fd 7b 42 a9  	ldp	x29, x30, [sp, #32]
+    1d14: ff 83 01 91  	add	sp, sp, #96
+    1d18: c0 03 5f d6  	ret
+    1d1c: 81 00 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+0000000000001d20 <ion_query_heap_cnt>:
+    1d20: ff 43 01 d1  	sub	sp, sp, #80
+    1d24: fd 7b 02 a9  	stp	x29, x30, [sp, #32]
+    1d28: f6 57 03 a9  	stp	x22, x21, [sp, #48]
+    1d2c: f4 4f 04 a9  	stp	x20, x19, [sp, #64]
+    1d30: fd 83 00 91  	add	x29, sp, #32
+    1d34: 56 d0 3b d5  	mrs	x22, TPIDR_EL0
+    1d38: c8 16 40 f9  	ldr	x8, [x22, #40]
+    1d3c: a8 83 1f f8  	stur	x8, [x29, #-8]
+    1d40: ff 7f 00 a9  	stp	xzr, xzr, [sp]
+    1d44: ff 0b 00 f9  	str	xzr, [sp, #16]
+    1d48: a1 01 00 b4  	cbz	x1, 0x1d7c <ion_query_heap_cnt+0x5c>
+    1d4c: f3 03 01 aa  	mov	x19, x1
+    1d50: 01 21 89 52  	mov	w1, #18696
+    1d54: e2 03 00 91  	mov	x2, sp
+    1d58: 01 03 b8 72  	movk	w1, #49176, lsl #16
+    1d5c: ff 7f 00 a9  	stp	xzr, xzr, [sp]
+    1d60: ff 0b 00 f9  	str	xzr, [sp, #16]
+    1d64: 5f 00 00 94  	bl	0x1ee0 <ioctl@plt>
+    1d68: f4 03 00 2a  	mov	w20, w0
+    1d6c: c0 00 f8 37  	tbnz	w0, #31, 0x1d84 <ion_query_heap_cnt+0x64>
+    1d70: e8 03 40 b9  	ldr	w8, [sp]
+    1d74: 68 02 00 b9  	str	w8, [x19]
+    1d78: 15 00 00 14  	b	0x1dcc <ion_query_heap_cnt+0xac>
+    1d7c: b4 02 80 12  	mov	w20, #-22
+    1d80: 13 00 00 14  	b	0x1dcc <ion_query_heap_cnt+0xac>
+    1d84: 5b 00 00 94  	bl	0x1ef0 <__errno@plt>
+    1d88: f5 03 00 aa  	mov	x21, x0
+    1d8c: 00 00 40 b9  	ldr	w0, [x0]
+    1d90: 5c 00 00 94  	bl	0x1f00 <strerror@plt>
+    1d94: e1 ff ff f0  	adrp	x1, 0x0 <ion_query_heap_cnt+0x70>
+    1d98: e2 ff ff f0  	adrp	x2, 0x0 <ion_query_heap_cnt+0x74>
+    1d9c: 03 21 89 52  	mov	w3, #18696
+    1da0: e5 03 00 aa  	mov	x5, x0
+    1da4: 21 40 21 91  	add	x1, x1, #2128
+    1da8: 42 74 21 91  	add	x2, x2, #2141
+    1dac: c0 00 80 52  	mov	w0, #6
+    1db0: 03 03 b8 72  	movk	w3, #49176, lsl #16
+    1db4: e4 03 14 2a  	mov	w4, w20
+    1db8: 56 00 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1dbc: a8 02 40 b9  	ldr	w8, [x21]
+    1dc0: 1f 01 00 71  	cmp	w8, #0
+    1dc4: f4 03 08 4b  	neg	w20, w8
+    1dc8: 4d fd ff 54  	b.le	0x1d70 <ion_query_heap_cnt+0x50>
+    1dcc: c8 16 40 f9  	ldr	x8, [x22, #40]
+    1dd0: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    1dd4: 1f 01 09 eb  	cmp	x8, x9
+    1dd8: e1 00 00 54  	b.ne	0x1df4 <ion_query_heap_cnt+0xd4>
+    1ddc: e0 03 14 2a  	mov	w0, w20
+    1de0: f4 4f 44 a9  	ldp	x20, x19, [sp, #64]
+    1de4: f6 57 43 a9  	ldp	x22, x21, [sp, #48]
+    1de8: fd 7b 42 a9  	ldp	x29, x30, [sp, #32]
+    1dec: ff 43 01 91  	add	sp, sp, #80
+    1df0: c0 03 5f d6  	ret
+    1df4: 4b 00 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+0000000000001df8 <ion_query_get_heaps>:
+    1df8: ff 43 01 d1  	sub	sp, sp, #80
+    1dfc: fd 7b 02 a9  	stp	x29, x30, [sp, #32]
+    1e00: f5 1b 00 f9  	str	x21, [sp, #48]
+    1e04: f4 4f 04 a9  	stp	x20, x19, [sp, #64]
+    1e08: fd 83 00 91  	add	x29, sp, #32
+    1e0c: 55 d0 3b d5  	mrs	x21, TPIDR_EL0
+    1e10: a8 16 40 f9  	ldr	x8, [x21, #40]
+    1e14: a8 83 1f f8  	stur	x8, [x29, #-8]
+    1e18: e1 7f 00 29  	stp	w1, wzr, [sp]
+    1e1c: 01 21 89 52  	mov	w1, #18696
+    1e20: e2 ff 00 a9  	stp	x2, xzr, [sp, #8]
+    1e24: e2 03 00 91  	mov	x2, sp
+    1e28: 01 03 b8 72  	movk	w1, #49176, lsl #16
+    1e2c: 2d 00 00 94  	bl	0x1ee0 <ioctl@plt>
+    1e30: f3 03 00 2a  	mov	w19, w0
+    1e34: 20 02 f8 36  	tbz	w0, #31, 0x1e78 <ion_query_get_heaps+0x80>
+    1e38: 2e 00 00 94  	bl	0x1ef0 <__errno@plt>
+    1e3c: f4 03 00 aa  	mov	x20, x0
+    1e40: 00 00 40 b9  	ldr	w0, [x0]
+    1e44: 2f 00 00 94  	bl	0x1f00 <strerror@plt>
+    1e48: e1 ff ff f0  	adrp	x1, 0x0 <ion_query_get_heaps+0x4c>
+    1e4c: e2 ff ff f0  	adrp	x2, 0x0 <ion_query_get_heaps+0x50>
+    1e50: 03 21 89 52  	mov	w3, #18696
+    1e54: e5 03 00 aa  	mov	x5, x0
+    1e58: 21 40 21 91  	add	x1, x1, #2128
+    1e5c: 42 74 21 91  	add	x2, x2, #2141
+    1e60: c0 00 80 52  	mov	w0, #6
+    1e64: 03 03 b8 72  	movk	w3, #49176, lsl #16
+    1e68: e4 03 13 2a  	mov	w4, w19
+    1e6c: 29 00 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1e70: 88 02 40 b9  	ldr	w8, [x20]
+    1e74: f3 03 08 4b  	neg	w19, w8
+    1e78: a8 16 40 f9  	ldr	x8, [x21, #40]
+    1e7c: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    1e80: 1f 01 09 eb  	cmp	x8, x9
+    1e84: e1 00 00 54  	b.ne	0x1ea0 <ion_query_get_heaps+0xa8>
+    1e88: e0 03 13 2a  	mov	w0, w19
+    1e8c: f4 4f 44 a9  	ldp	x20, x19, [sp, #64]
+    1e90: f5 1b 40 f9  	ldr	x21, [sp, #48]
+    1e94: fd 7b 42 a9  	ldp	x29, x30, [sp, #32]
+    1e98: ff 43 01 91  	add	sp, sp, #80
+    1e9c: c0 03 5f d6  	ret
+    1ea0: 20 00 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+Disassembly of section .plt:
+
+0000000000001eb0 <.plt>:
+    1eb0: f0 7b bf a9  	stp	x16, x30, [sp, #-16]!
+    1eb4: 10 00 00 b0  	adrp	x16, 0x2000 <.plt+0x8>
+    1eb8: 11 e6 40 f9  	ldr	x17, [x16, #456]
+    1ebc: 10 22 07 91  	add	x16, x16, #456
+    1ec0: 20 02 1f d6  	br	x17
+    1ec4: 1f 20 03 d5  	nop
+    1ec8: 1f 20 03 d5  	nop
+    1ecc: 1f 20 03 d5  	nop
+
+0000000000001ed0 <__cxa_finalize@plt>:
+    1ed0: 10 00 00 b0  	adrp	x16, 0x2000 <__cxa_finalize@plt+0x4>
+    1ed4: 11 ea 40 f9  	ldr	x17, [x16, #464]
+    1ed8: 10 42 07 91  	add	x16, x16, #464
+    1edc: 20 02 1f d6  	br	x17
+
+0000000000001ee0 <ioctl@plt>:
+    1ee0: 10 00 00 b0  	adrp	x16, 0x2000 <ioctl@plt+0x4>
+    1ee4: 11 ee 40 f9  	ldr	x17, [x16, #472]
+    1ee8: 10 62 07 91  	add	x16, x16, #472
+    1eec: 20 02 1f d6  	br	x17
+
+0000000000001ef0 <__errno@plt>:
+    1ef0: 10 00 00 b0  	adrp	x16, 0x2000 <__errno@plt+0x4>
+    1ef4: 11 f2 40 f9  	ldr	x17, [x16, #480]
+    1ef8: 10 82 07 91  	add	x16, x16, #480
+    1efc: 20 02 1f d6  	br	x17
+
+0000000000001f00 <strerror@plt>:
+    1f00: 10 00 00 b0  	adrp	x16, 0x2000 <strerror@plt+0x4>
+    1f04: 11 f6 40 f9  	ldr	x17, [x16, #488]
+    1f08: 10 a2 07 91  	add	x16, x16, #488
+    1f0c: 20 02 1f d6  	br	x17
+
+0000000000001f10 <__android_log_print@plt>:
+    1f10: 10 00 00 b0  	adrp	x16, 0x2000 <__android_log_print@plt+0x4>
+    1f14: 11 fa 40 f9  	ldr	x17, [x16, #496]
+    1f18: 10 c2 07 91  	add	x16, x16, #496
+    1f1c: 20 02 1f d6  	br	x17
+
+0000000000001f20 <__stack_chk_fail@plt>:
+    1f20: 10 00 00 b0  	adrp	x16, 0x2000 <__stack_chk_fail@plt+0x4>
+    1f24: 11 fe 40 f9  	ldr	x17, [x16, #504]
+    1f28: 10 e2 07 91  	add	x16, x16, #504
+    1f2c: 20 02 1f d6  	br	x17
+
+0000000000001f30 <__open_2@plt>:
+    1f30: 10 00 00 b0  	adrp	x16, 0x2000 <__open_2@plt+0x4>
+    1f34: 11 02 41 f9  	ldr	x17, [x16, #512]
+    1f38: 10 02 08 91  	add	x16, x16, #512
+    1f3c: 20 02 1f d6  	br	x17
+
+0000000000001f40 <close@plt>:
+    1f40: 10 00 00 b0  	adrp	x16, 0x2000 <close@plt+0x4>
+    1f44: 11 06 41 f9  	ldr	x17, [x16, #520]
+    1f48: 10 22 08 91  	add	x16, x16, #520
+    1f4c: 20 02 1f d6  	br	x17
+
+0000000000001f50 <mmap@plt>:
+    1f50: 10 00 00 b0  	adrp	x16, 0x2000 <mmap@plt+0x4>
+    1f54: 11 0a 41 f9  	ldr	x17, [x16, #528]
+    1f58: 10 42 08 91  	add	x16, x16, #528
+    1f5c: 20 02 1f d6  	br	x17
+
+0000000000001f60 <ion_alloc@plt>:
+    1f60: 10 00 00 b0  	adrp	x16, 0x2000 <ion_alloc@plt+0x4>
+    1f64: 11 0e 41 f9  	ldr	x17, [x16, #536]
+    1f68: 10 62 08 91  	add	x16, x16, #536
+    1f6c: 20 02 1f d6  	br	x17
+
+0000000000001f70 <ion_share@plt>:
+    1f70: 10 00 00 b0  	adrp	x16, 0x2000 <ion_share@plt+0x4>
+    1f74: 11 12 41 f9  	ldr	x17, [x16, #544]
+    1f78: 10 82 08 91  	add	x16, x16, #544
+    1f7c: 20 02 1f d6  	br	x17
