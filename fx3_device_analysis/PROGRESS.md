@@ -7568,3 +7568,15 @@ and /dev/ion lacks the system heap 25 that cdsprpcd/gralloc need;
 sys.boot_completed is empty.  The runner's fastboot tab parsing and the
 8T-emulator fallback were fixed, and the 8T SELinux restored.  Stage A of
 the 5.15 display/graphics module import gate is running in parallel.
+
+
+## E4F_E5A_CORRECTION_20261202
+
+The E5a tail shows the null-display setprop at kernel uptime 6.49 s, before
+the composer's first start (~10.25 s); the tail has no composer SIGSEGV and
+no composer restart.  The null-display branch took effect on the first
+start.  The earlier "property at ~14 s, first start crashed" was a wall
+clock/kernel-uptime misread and confused the run with the previous r47m-sg
+run (no property, 12.1 s crash).  The TEE gate and the next blockers
+(no kgsl, no ION heap 25, boot_completed empty) are unchanged.  The tail is
+valid with 9516 records.

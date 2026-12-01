@@ -37,3 +37,20 @@
 - `console.log`、`8t/`（pre `3904de79…`、run.log）
 - `live/e5a-tee-state.txt`、`live/live-logcat.txt`、`live/live-dmesg.txt`
 - 5.15 tail 待 stock 重启后补抓
+
+## 更正（2026-12-02，E5a tail）
+
+E5a 的 setprop 实际发生在 **kernel uptime 6.49 s**（tail 第 5754 行，
+`property=vendor.display.enable_null_display pid=547 uid=2000
+scontext=u:r:shell:s0`），在 composer 第一次启动（~10.25 s）**之前**。
+E5a 的 tail 里 **没有 composer SIGSEGV，也没有 composer 重启**；null-display
+分支在第一次启动就生效，composer 一直 running。
+
+上面“property 在 ~14 s、第一次 composer 崩溃后重启才读到”的说法，是把
+wall clock 与 kernel uptime 混了，并把上一发 r47m-sg（无 property、12.1 s
+崩溃）的情况套到了 E5a。E5a 实际是干净成功。
+
+其他结论不变：TEE gate 通过；下一个 blocker 仍是 `/dev/kgsl-3d0` 缺失与
+`/dev/ion` 没有 heap 25；`sys.boot_completed` 为空。
+
+E5a 的 tail：`valid=true`、9516 条、boot_magic `053aa5d9…`。
