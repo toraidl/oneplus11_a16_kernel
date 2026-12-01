@@ -7348,3 +7348,22 @@ The 8T runner hung at "fastboot getvar unlocked" (fastboot.bin left
 behind); the manual fastboot boot worked.  r45 is not re-run.  STOP
 restored.  Next: Sol 6.2 Medium reviews this evidence and designs the
 r46 read-only root collector and the r47 qseecom/TEE port.
+
+
+## E4F_R46_COLLECTOR_20261201
+
+r46 (image b3100b73..., 8T host key d0b8bb1d...) booted manually after the
+8T's fastboot getvar wedged the following boot.  The 5.15 ADB served uid
+2000 and the in-helper read-only collector, forked before the helper's
+mount unshare, sampled 6/13/25 s in PID 1's global namespaces: /dev/qseecom
+is absent, vendor.qseecomd restarts, keystore2 and KeyMint AIDL services
+are not registered, PID 1 has no /data mount, and keystore2/vold sit in
+futex_wait.  The 510-page reserve5 tail parses valid (5152 records, no
+gaps) with the FX3MKR01 marker isolated at 0x03fff000; collector samples
+1/2/3 and collector_done persisted.  window_end is still missing because
+the disk logger freezes at its 510-block capacity (~72.6 s), not because
+of the old marker collision; the 120.8 s marker heartbeat proves the
+system lived past the 85 s window.  init still drops keymaster@4.0 and
+keystore2 interface_start requests while the perf@2.2 queue is full.
+The runner no longer probes getvar.  STOP restored.  Next: r47 SCM +
+qtee_shmbridge + qseecomd listener milestone.

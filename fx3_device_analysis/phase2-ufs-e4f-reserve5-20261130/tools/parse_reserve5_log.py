@@ -18,6 +18,7 @@ MAGIC_BLOCK = b"FX3BLK01"
 VERSION = 1
 BLOCK_SIZE = 4096
 BLOCK_COUNT = 511
+SUPPORTED_BLOCK_COUNTS = (510, 511)
 TAIL_LEN = 2 * 1024 * 1024
 DEFAULT_TAIL_OFFSET = 62 * 1024 * 1024
 RESERVE_SIZE = 64 * 1024 * 1024
@@ -55,7 +56,7 @@ def parse_header(block):
         errors.append(f"unsupported header version {version}")
     if block_size != BLOCK_SIZE:
         errors.append(f"bad block_size {block_size}")
-    if block_count != BLOCK_COUNT:
+    if block_count not in SUPPORTED_BLOCK_COUNTS:
         errors.append(f"bad block_count {block_count}")
     if head >= BLOCK_COUNT:
         errors.append(f"head out of range {head}")
@@ -163,11 +164,13 @@ def parse_tail(tail):
     errors = []
     header = parse_header(tail[:BLOCK_SIZE])
     errors.extend("header: " + x for x in header["errors"])
+    block_count = header["block_count"]
     blocks = []
-    for i in range(BLOCK_COUNT):
+    for i in range(block_count):
         off = BLOCK_SIZE + i * BLOCK_SIZE
         b = parse_block(tail[off:off + BLOCK_SIZE], i)
         blocks.append(b)
+    marker_page = tail[-BLOCK_SIZE:].startswith(b"FX3MKR01")
     current = [b for b in blocks if not b["all_zero"] and b["boot_magic"] == header["boot_magic"]]
     valid = [b for b in current if not b["errors"]]
     invalid_current = [b for b in current if b["errors"]]
@@ -175,7 +178,7 @@ def parse_tail(tail):
     records = []
     block_errors = []
     blocks_written = header["blocks_written"]
-    expected_current_count = min(blocks_written, BLOCK_COUNT)
+    expected_current_count = min(blocks_written, block_count)
     if len(current) != expected_current_count:
         block_errors.append(
             f"current block count {len(current)} inconsistent with blocks_written {blocks_written} "
@@ -189,13 +192,13 @@ def parse_tail(tail):
             block_errors.append(
                 f"block {b['physical_index']}: write_seq {write_seq} outside committed range 1..{blocks_written}"
             )
-        elif b["physical_index"] != (write_seq - 1) % BLOCK_COUNT:
+        elif b["physical_index"] != (write_seq - 1) % block_count:
             block_errors.append(
                 f"block {b['physical_index']}: physical index inconsistent with write_seq {write_seq}"
             )
     if len(current_write_seqs) != len(set(current_write_seqs)):
         block_errors.append("duplicate current block write_seq values")
-    expected_write_seqs = set(range(max(1, blocks_written - BLOCK_COUNT + 1), blocks_written + 1))
+    expected_write_seqs = set(range(max(1, blocks_written - block_count + 1), blocks_written + 1))
     if set(current_write_seqs) != expected_write_seqs:
         block_errors.append("current block write_seq set inconsistent with blocks_written/head")
     for b in ordered:
@@ -235,6 +238,7 @@ def parse_tail(tail):
         "format": "FX3E4LG1",
         "tail_length": len(tail),
         "header": header,
+        "marker_page": marker_page,
         "block_summary": {
             "physical_blocks": BLOCK_COUNT,
             "current_boot_blocks": len(current),
