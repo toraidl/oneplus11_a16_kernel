@@ -1,0 +1,4062 @@
+
+/home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/candidate/init:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000020192c <memcpy>:
+  20192c: 22 02 00 b4  	cbz	x2, 0x201970 <memcpy+0x44>
+  201930: 5f 20 00 f1  	cmp	x2, #8
+  201934: e3 00 00 54  	b.lo	0x201950 <memcpy+0x24>
+  201938: 28 00 02 8b  	add	x8, x1, x2
+  20193c: 1f 01 00 eb  	cmp	x8, x0
+  201940: a9 01 00 54  	b.ls	0x201974 <memcpy+0x48>
+  201944: 08 00 02 8b  	add	x8, x0, x2
+  201948: 1f 01 01 eb  	cmp	x8, x1
+  20194c: 49 01 00 54  	b.ls	0x201974 <memcpy+0x48>
+  201950: e8 03 1f aa  	mov	x8, xzr
+  201954: 49 00 08 cb  	sub	x9, x2, x8
+  201958: 0a 00 08 8b  	add	x10, x0, x8
+  20195c: 28 00 08 8b  	add	x8, x1, x8
+  201960: 0b 15 40 38  	ldrb	w11, [x8], #1
+  201964: 29 05 00 f1  	subs	x9, x9, #1
+  201968: 4b 15 00 38  	strb	w11, [x10], #1
+  20196c: a1 ff ff 54  	b.ne	0x201960 <memcpy+0x34>
+  201970: c0 03 5f d6  	ret
+  201974: 5f 80 00 f1  	cmp	x2, #32
+  201978: 62 00 00 54  	b.hs	0x201984 <memcpy+0x58>
+  20197c: e8 03 1f aa  	mov	x8, xzr
+  201980: 0f 00 00 14  	b	0x2019bc <memcpy+0x90>
+  201984: 48 e8 7b 92  	and	x8, x2, #0xffffffffffffffe0
+  201988: 29 40 00 91  	add	x9, x1, #16
+  20198c: 0a 40 00 91  	add	x10, x0, #16
+  201990: eb 03 08 aa  	mov	x11, x8
+  201994: 20 85 7f ad  	ldp	q0, q1, [x9, #-16]
+  201998: 29 81 00 91  	add	x9, x9, #32
+  20199c: 6b 81 00 f1  	subs	x11, x11, #32
+  2019a0: 40 85 3f ad  	stp	q0, q1, [x10, #-16]
+  2019a4: 4a 81 00 91  	add	x10, x10, #32
+  2019a8: 61 ff ff 54  	b.ne	0x201994 <memcpy+0x68>
+  2019ac: 1f 01 02 eb  	cmp	x8, x2
+  2019b0: 00 fe ff 54  	b.eq	0x201970 <memcpy+0x44>
+  2019b4: 5f 04 7d f2  	tst	x2, #0x18
+  2019b8: e0 fc ff 54  	b.eq	0x201954 <memcpy+0x28>
+  2019bc: eb 03 08 aa  	mov	x11, x8
+  2019c0: 48 f0 7d 92  	and	x8, x2, #0xfffffffffffffff8
+  2019c4: 29 00 0b 8b  	add	x9, x1, x11
+  2019c8: 0a 00 0b 8b  	add	x10, x0, x11
+  2019cc: 6b 01 08 cb  	sub	x11, x11, x8
+  2019d0: 20 85 40 fc  	ldr	d0, [x9], #8
+  2019d4: 6b 21 00 b1  	adds	x11, x11, #8
+  2019d8: 40 85 00 fc  	str	d0, [x10], #8
+  2019dc: a1 ff ff 54  	b.ne	0x2019d0 <memcpy+0xa4>
+  2019e0: 1f 01 02 eb  	cmp	x8, x2
+  2019e4: 60 fc ff 54  	b.eq	0x201970 <memcpy+0x44>
+  2019e8: db ff ff 17  	b	0x201954 <memcpy+0x28>
+
+00000000002019ec <memset>:
+  2019ec: 82 04 00 b4  	cbz	x2, 0x201a7c <memset+0x90>
+  2019f0: 5f 20 00 f1  	cmp	x2, #8
+  2019f4: 62 00 00 54  	b.hs	0x201a00 <memset+0x14>
+  2019f8: e8 03 1f aa  	mov	x8, xzr
+  2019fc: 1b 00 00 14  	b	0x201a68 <memset+0x7c>
+  201a00: 5f 80 00 f1  	cmp	x2, #32
+  201a04: 62 00 00 54  	b.hs	0x201a10 <memset+0x24>
+  201a08: e8 03 1f aa  	mov	x8, xzr
+  201a0c: 0d 00 00 14  	b	0x201a40 <memset+0x54>
+  201a10: 48 e8 7b 92  	and	x8, x2, #0xffffffffffffffe0
+  201a14: 09 40 00 91  	add	x9, x0, #16
+  201a18: ea 03 08 aa  	mov	x10, x8
+  201a1c: 20 0c 01 4e  	dup	v0.16b, w1
+  201a20: 20 81 3f ad  	stp	q0, q0, [x9, #-16]
+  201a24: 29 81 00 91  	add	x9, x9, #32
+  201a28: 4a 81 00 f1  	subs	x10, x10, #32
+  201a2c: a1 ff ff 54  	b.ne	0x201a20 <memset+0x34>
+  201a30: 1f 01 02 eb  	cmp	x8, x2
+  201a34: 40 02 00 54  	b.eq	0x201a7c <memset+0x90>
+  201a38: 5f 04 7d f2  	tst	x2, #0x18
+  201a3c: 60 01 00 54  	b.eq	0x201a68 <memset+0x7c>
+  201a40: ea 03 08 aa  	mov	x10, x8
+  201a44: 48 f0 7d 92  	and	x8, x2, #0xfffffffffffffff8
+  201a48: 20 0c 01 0e  	dup	v0.8b, w1
+  201a4c: 09 00 0a 8b  	add	x9, x0, x10
+  201a50: 4a 01 08 cb  	sub	x10, x10, x8
+  201a54: 4a 21 00 b1  	adds	x10, x10, #8
+  201a58: 20 85 00 fc  	str	d0, [x9], #8
+  201a5c: c1 ff ff 54  	b.ne	0x201a54 <memset+0x68>
+  201a60: 1f 01 02 eb  	cmp	x8, x2
+  201a64: c0 00 00 54  	b.eq	0x201a7c <memset+0x90>
+  201a68: 49 00 08 cb  	sub	x9, x2, x8
+  201a6c: 08 00 08 8b  	add	x8, x0, x8
+  201a70: 29 05 00 f1  	subs	x9, x9, #1
+  201a74: 01 15 00 38  	strb	w1, [x8], #1
+  201a78: c1 ff ff 54  	b.ne	0x201a70 <memset+0x84>
+  201a7c: c0 03 5f d6  	ret
+
+0000000000201a80 <_start>:
+  201a80: ff 03 05 d1  	sub	sp, sp, #320
+  201a84: fd 7b 0e a9  	stp	x29, x30, [sp, #224]
+  201a88: fd 83 03 91  	add	x29, sp, #224
+  201a8c: fc 6f 0f a9  	stp	x28, x27, [sp, #240]
+  201a90: fa 67 10 a9  	stp	x26, x25, [sp, #256]
+  201a94: f8 5f 11 a9  	stp	x24, x23, [sp, #272]
+  201a98: f6 57 12 a9  	stp	x22, x21, [sp, #288]
+  201a9c: f4 4f 13 a9  	stp	x20, x19, [sp, #304]
+  201aa0: 08 00 80 92  	mov	x8, #-1
+  201aa4: e1 ff ff f0  	adrp	x1, 0x200000 <_start+0x20>
+  201aa8: 60 0c 80 92  	mov	x0, #-100
+  201aac: 21 10 0c 91  	add	x1, x1, #772
+  201ab0: 02 30 84 52  	mov	w2, #8576
+  201ab4: 63 21 80 52  	mov	w3, #267
+  201ab8: e8 1b 00 f9  	str	x8, [sp, #48]
+  201abc: 28 04 80 52  	mov	w8, #33
+  201ac0: 01 00 00 d4  	svc	#0
+  201ac4: 1f 44 00 b1  	cmn	x0, #17
+  201ac8: 00 18 40 fa  	ccmp	x0, #0, #0, ne
+  201acc: e9 03 00 aa  	mov	x9, x0
+  201ad0: e1 ff ff f0  	adrp	x1, 0x200000 <_start+0x4c>
+  201ad4: 60 0c 80 92  	mov	x0, #-100
+  201ad8: 21 a8 12 91  	add	x1, x1, #1194
+  201adc: 02 30 84 52  	mov	w2, #8576
+  201ae0: 23 a0 80 52  	mov	w3, #1281
+  201ae4: 28 04 80 52  	mov	w8, #33
+  201ae8: 01 00 00 d4  	svc	#0
+  201aec: 34 b1 9f 9a  	csel	x20, x9, xzr, lt
+  201af0: 1f 44 00 b1  	cmn	x0, #17
+  201af4: ea 03 00 aa  	mov	x10, x0
+  201af8: 00 18 40 fa  	ccmp	x0, #0, #0, ne
+  201afc: e1 ff ff f0  	adrp	x1, 0x200000 <_start+0x78>
+  201b00: 60 0c 80 92  	mov	x0, #-100
+  201b04: 21 08 17 91  	add	x1, x1, #1474
+  201b08: c2 36 84 52  	mov	w2, #8630
+  201b0c: 63 20 80 52  	mov	w3, #259
+  201b10: 28 04 80 52  	mov	w8, #33
+  201b14: 01 00 00 d4  	svc	#0
+  201b18: 55 b1 9f 9a  	csel	x21, x10, xzr, lt
+  201b1c: 1f 44 00 b1  	cmn	x0, #17
+  201b20: 00 18 40 fa  	ccmp	x0, #0, #0, ne
+  201b24: eb 03 00 aa  	mov	x11, x0
+  201b28: 60 0c 80 92  	mov	x0, #-100
+  201b2c: 42 00 80 52  	mov	w2, #2
+  201b30: e3 03 1f aa  	mov	x3, xzr
+  201b34: 08 07 80 52  	mov	w8, #56
+  201b38: 01 00 00 d4  	svc	#0
+  201b3c: e9 03 00 aa  	mov	x9, x0
+  201b40: 76 b1 9f 9a  	csel	x22, x11, xzr, lt
+  201b44: a0 c5 f8 b7  	tbnz	x0, #63, 0x2033f8 <_start+0x1978>
+  201b48: 49 02 00 b4  	cbz	x9, 0x201b90 <_start+0x110>
+  201b4c: e0 03 09 aa  	mov	x0, x9
+  201b50: e1 03 1f aa  	mov	x1, xzr
+  201b54: e2 03 1f aa  	mov	x2, xzr
+  201b58: 08 03 80 52  	mov	w8, #24
+  201b5c: 01 00 00 d4  	svc	#0
+  201b60: e0 c3 f8 b7  	tbnz	x0, #63, 0x2033dc <_start+0x195c>
+  201b64: 3f 05 00 f1  	cmp	x9, #1
+  201b68: 00 02 00 54  	b.eq	0x201ba8 <_start+0x128>
+  201b6c: e0 03 09 aa  	mov	x0, x9
+  201b70: 21 00 80 52  	mov	w1, #1
+  201b74: e2 03 1f aa  	mov	x2, xzr
+  201b78: 08 03 80 52  	mov	w8, #24
+  201b7c: 01 00 00 d4  	svc	#0
+  201b80: e0 c2 f8 b7  	tbnz	x0, #63, 0x2033dc <_start+0x195c>
+  201b84: 3f 09 00 f1  	cmp	x9, #2
+  201b88: 01 01 00 54  	b.ne	0x201ba8 <_start+0x128>
+  201b8c: 14 00 00 14  	b	0x201bdc <_start+0x15c>
+  201b90: e0 03 1f aa  	mov	x0, xzr
+  201b94: 21 00 80 52  	mov	w1, #1
+  201b98: e2 03 1f aa  	mov	x2, xzr
+  201b9c: 08 03 80 52  	mov	w8, #24
+  201ba0: 01 00 00 d4  	svc	#0
+  201ba4: c0 c1 f8 b7  	tbnz	x0, #63, 0x2033dc <_start+0x195c>
+  201ba8: e0 03 09 aa  	mov	x0, x9
+  201bac: 41 00 80 52  	mov	w1, #2
+  201bb0: e2 03 1f aa  	mov	x2, xzr
+  201bb4: 08 03 80 52  	mov	w8, #24
+  201bb8: 01 00 00 d4  	svc	#0
+  201bbc: 00 c1 f8 b7  	tbnz	x0, #63, 0x2033dc <_start+0x195c>
+  201bc0: 3f 0d 00 f1  	cmp	x9, #3
+  201bc4: c3 00 00 54  	b.lo	0x201bdc <_start+0x15c>
+  201bc8: e0 03 09 aa  	mov	x0, x9
+  201bcc: e1 03 1f aa  	mov	x1, xzr
+  201bd0: e2 03 1f aa  	mov	x2, xzr
+  201bd4: 28 07 80 52  	mov	w8, #57
+  201bd8: 01 00 00 d4  	svc	#0
+  201bdc: e0 03 1f aa  	mov	x0, xzr
+  201be0: e1 03 01 91  	add	x1, sp, #64
+  201be4: e2 03 1f aa  	mov	x2, xzr
+  201be8: 08 0a 80 52  	mov	w8, #80
+  201bec: 01 00 00 d4  	svc	#0
+  201bf0: 20 bf f8 b7  	tbnz	x0, #63, 0x2033d4 <_start+0x1954>
+  201bf4: e8 53 40 b9  	ldr	w8, [sp, #80]
+  201bf8: 08 0d 14 12  	and	w8, w8, #0xf000
+  201bfc: 1f 09 40 71  	cmp	w8, #2, lsl #12         // =8192
+  201c00: 61 be 00 54  	b.ne	0x2033cc <_start+0x194c>
+  201c04: e8 33 40 f9  	ldr	x8, [sp, #96]
+  201c08: 09 fd 60 d3  	lsr	x9, x8, #32
+  201c0c: 29 4d 74 92  	and	x9, x9, #0xfffff000
+  201c10: 09 4d 48 b3  	bfxil	x9, x8, #8, #12
+  201c14: 3f 05 00 f1  	cmp	x9, #1
+  201c18: a1 bd 00 54  	b.ne	0x2033cc <_start+0x194c>
+  201c1c: 09 fd 4c d3  	lsr	x9, x8, #12
+  201c20: 29 5d 78 92  	and	x9, x9, #0xffffff00
+  201c24: 09 1d 40 b3  	bfxil	x9, x8, #0, #8
+  201c28: 3f 0d 00 f1  	cmp	x9, #3
+  201c2c: 01 bd 00 54  	b.ne	0x2033cc <_start+0x194c>
+  201c30: 20 00 80 52  	mov	w0, #1
+  201c34: e1 03 01 91  	add	x1, sp, #64
+  201c38: e2 03 1f aa  	mov	x2, xzr
+  201c3c: 08 0a 80 52  	mov	w8, #80
+  201c40: 01 00 00 d4  	svc	#0
+  201c44: 80 bc f8 b7  	tbnz	x0, #63, 0x2033d4 <_start+0x1954>
+  201c48: e8 53 40 b9  	ldr	w8, [sp, #80]
+  201c4c: 08 0d 14 12  	and	w8, w8, #0xf000
+  201c50: 1f 09 40 71  	cmp	w8, #2, lsl #12         // =8192
+  201c54: c1 bb 00 54  	b.ne	0x2033cc <_start+0x194c>
+  201c58: e8 33 40 f9  	ldr	x8, [sp, #96]
+  201c5c: 09 fd 60 d3  	lsr	x9, x8, #32
+  201c60: 29 4d 74 92  	and	x9, x9, #0xfffff000
+  201c64: 09 4d 48 b3  	bfxil	x9, x8, #8, #12
+  201c68: 3f 05 00 f1  	cmp	x9, #1
+  201c6c: 01 bb 00 54  	b.ne	0x2033cc <_start+0x194c>
+  201c70: 09 fd 4c d3  	lsr	x9, x8, #12
+  201c74: 29 5d 78 92  	and	x9, x9, #0xffffff00
+  201c78: 09 1d 40 b3  	bfxil	x9, x8, #0, #8
+  201c7c: 3f 0d 00 f1  	cmp	x9, #3
+  201c80: 61 ba 00 54  	b.ne	0x2033cc <_start+0x194c>
+  201c84: 40 00 80 52  	mov	w0, #2
+  201c88: e1 03 01 91  	add	x1, sp, #64
+  201c8c: e2 03 1f aa  	mov	x2, xzr
+  201c90: 08 0a 80 52  	mov	w8, #80
+  201c94: 01 00 00 d4  	svc	#0
+  201c98: e0 b9 f8 b7  	tbnz	x0, #63, 0x2033d4 <_start+0x1954>
+  201c9c: e8 53 40 b9  	ldr	w8, [sp, #80]
+  201ca0: 08 0d 14 12  	and	w8, w8, #0xf000
+  201ca4: 1f 09 40 71  	cmp	w8, #2, lsl #12         // =8192
+  201ca8: 21 b9 00 54  	b.ne	0x2033cc <_start+0x194c>
+  201cac: e8 33 40 f9  	ldr	x8, [sp, #96]
+  201cb0: 09 fd 60 d3  	lsr	x9, x8, #32
+  201cb4: 29 4d 74 92  	and	x9, x9, #0xfffff000
+  201cb8: 09 4d 48 b3  	bfxil	x9, x8, #8, #12
+  201cbc: 3f 05 00 f1  	cmp	x9, #1
+  201cc0: 61 b8 00 54  	b.ne	0x2033cc <_start+0x194c>
+  201cc4: 09 fd 4c d3  	lsr	x9, x8, #12
+  201cc8: 29 5d 78 92  	and	x9, x9, #0xffffff00
+  201ccc: 09 1d 40 b3  	bfxil	x9, x8, #0, #8
+  201cd0: 3f 0d 00 f1  	cmp	x9, #3
+  201cd4: c1 b7 00 54  	b.ne	0x2033cc <_start+0x194c>
+  201cd8: 39 00 00 b0  	adrp	x25, 0x206000 <_start+0x26c>
+  201cdc: 22 00 81 52  	mov	w2, #2049
+  201ce0: e1 ff ff f0  	adrp	x1, 0x200000 <_start+0x25c>
+  201ce4: 60 0c 80 92  	mov	x0, #-100
+  201ce8: e3 03 1f aa  	mov	x3, xzr
+  201cec: 02 01 a0 72  	movk	w2, #8, lsl #16
+  201cf0: 21 10 0c 91  	add	x1, x1, #772
+  201cf4: 08 07 80 52  	mov	w8, #56
+  201cf8: 01 00 00 d4  	svc	#0
+  201cfc: f3 03 00 aa  	mov	x19, x0
+  201d00: 20 23 04 f9  	str	x0, [x25, #2112]
+  201d04: e0 c3 00 91  	add	x0, sp, #48
+  201d08: 01 00 81 52  	mov	w1, #2048
+  201d0c: e2 03 1f aa  	mov	x2, xzr
+  201d10: 01 01 a0 72  	movk	w1, #8, lsl #16
+  201d14: e3 03 1f aa  	mov	x3, xzr
+  201d18: 68 07 80 52  	mov	w8, #59
+  201d1c: 01 00 00 d4  	svc	#0
+  201d20: f7 03 00 aa  	mov	x23, x0
+  201d24: 60 00 f8 b6  	tbz	x0, #63, 0x201d30 <_start+0x2b0>
+  201d28: e0 e7 07 6f  	movi	v0.2d, #0xffffffffffffffff
+  201d2c: e0 1b 00 fd  	str	d0, [sp, #48]
+  201d30: 20 02 80 52  	mov	w0, #17
+  201d34: e1 03 1f aa  	mov	x1, xzr
+  201d38: e2 03 1f aa  	mov	x2, xzr
+  201d3c: e3 03 1f aa  	mov	x3, xzr
+  201d40: e4 03 1f aa  	mov	x4, xzr
+  201d44: 88 1b 80 52  	mov	w8, #220
+  201d48: 01 00 00 d4  	svc	#0
+  201d4c: e0 b5 00 b5  	cbnz	x0, 0x203408 <_start+0x1988>
+  201d50: e3 33 40 b9  	ldr	w3, [sp, #48]
+  201d54: 03 04 f8 37  	tbnz	w3, #31, 0x201dd4 <_start+0x354>
+  201d58: e0 03 03 aa  	mov	x0, x3
+  201d5c: 28 07 80 52  	mov	w8, #57
+  201d60: 01 00 00 d4  	svc	#0
+  201d64: 80 03 f8 b6  	tbz	x0, #63, 0x201dd4 <_start+0x354>
+  201d68: e9 03 00 aa  	mov	x9, x0
+  201d6c: 7f 02 03 eb  	cmp	x19, x3
+  201d70: 81 02 00 54  	b.ne	0x201dc0 <_start+0x340>
+  201d74: e1 ff ff f0  	adrp	x1, 0x200000 <_start+0x2f0>
+  201d78: 22 00 81 52  	mov	w2, #2049
+  201d7c: 21 10 0c 91  	add	x1, x1, #772
+  201d80: 60 0c 80 92  	mov	x0, #-100
+  201d84: 02 01 a0 72  	movk	w2, #8, lsl #16
+  201d88: e3 03 1f aa  	mov	x3, xzr
+  201d8c: 08 07 80 52  	mov	w8, #56
+  201d90: 01 00 00 d4  	svc	#0
+  201d94: e1 ff ff f0  	adrp	x1, 0x200000 <_start+0x310>
+  201d98: e2 03 09 aa  	mov	x2, x9
+  201d9c: 21 c8 0b 91  	add	x1, x1, #754
+  201da0: e3 03 13 aa  	mov	x3, x19
+  201da4: f4 03 00 aa  	mov	x20, x0
+  201da8: 51 07 00 94  	bl	0x203aec <parent_emit>
+  201dac: 54 01 f8 b7  	tbnz	x20, #63, 0x201dd4 <_start+0x354>
+  201db0: e0 03 14 aa  	mov	x0, x20
+  201db4: 28 07 80 52  	mov	w8, #57
+  201db8: 01 00 00 d4  	svc	#0
+  201dbc: 06 00 00 14  	b	0x201dd4 <_start+0x354>
+  201dc0: e1 ff ff f0  	adrp	x1, 0x200000 <_start+0x33c>
+  201dc4: e0 03 13 aa  	mov	x0, x19
+  201dc8: 21 c8 0b 91  	add	x1, x1, #754
+  201dcc: e2 03 09 aa  	mov	x2, x9
+  201dd0: 47 07 00 94  	bl	0x203aec <parent_emit>
+  201dd4: e1 ff ff f0  	adrp	x1, 0x200000 <_start+0x350>
+  201dd8: 02 00 81 52  	mov	w2, #2048
+  201ddc: 08 07 80 52  	mov	w8, #56
+  201de0: 60 0c 80 92  	mov	x0, #-100
+  201de4: e3 03 1f aa  	mov	x3, xzr
+  201de8: f4 37 40 b9  	ldr	w20, [sp, #52]
+  201dec: 21 10 0c 91  	add	x1, x1, #772
+  201df0: 02 01 a0 72  	movk	w2, #8, lsl #16
+  201df4: 01 00 00 d4  	svc	#0
+  201df8: 1f 00 00 f1  	cmp	x0, #0
+  201dfc: 48 0e 80 52  	mov	w8, #114
+  201e00: 49 0a 80 52  	mov	w9, #82
+  201e04: f6 03 00 aa  	mov	x22, x0
+  201e08: 28 a1 88 1a  	csel	w8, w9, w8, ge
+  201e0c: e8 f3 00 39  	strb	w8, [sp, #60]
+  201e10: f4 04 f8 37  	tbnz	w20, #31, 0x201eac <_start+0x42c>
+  201e14: e0 03 14 aa  	mov	x0, x20
+  201e18: e1 f3 00 91  	add	x1, sp, #60
+  201e1c: 22 00 80 52  	mov	w2, #1
+  201e20: 08 08 80 52  	mov	w8, #64
+  201e24: 01 00 00 d4  	svc	#0
+  201e28: 1f 10 00 b1  	cmn	x0, #4
+  201e2c: 40 ff ff 54  	b.eq	0x201e14 <_start+0x394>
+  201e30: e1 03 00 aa  	mov	x1, x0
+  201e34: 80 01 f8 b7  	tbnz	x0, #63, 0x201e64 <_start+0x3e4>
+  201e38: 41 01 00 b4  	cbz	x1, 0x201e60 <_start+0x3e0>
+  201e3c: c1 fe ff 34  	cbz	w1, 0x201e14 <_start+0x394>
+  201e40: e0 03 14 aa  	mov	x0, x20
+  201e44: 28 07 80 52  	mov	w8, #57
+  201e48: 01 00 00 d4  	svc	#0
+  201e4c: f5 03 00 aa  	mov	x21, x0
+  201e50: 3f 04 00 71  	cmp	w1, #1
+  201e54: c0 01 00 54  	b.eq	0x201e8c <_start+0x40c>
+  201e58: 21 7c 40 92  	and	x1, x1, #0xffffffff
+  201e5c: 06 00 00 14  	b	0x201e74 <_start+0x3f4>
+  201e60: 81 00 80 92  	mov	x1, #-5
+  201e64: e0 03 14 aa  	mov	x0, x20
+  201e68: 28 07 80 52  	mov	w8, #57
+  201e6c: 01 00 00 d4  	svc	#0
+  201e70: f5 03 00 aa  	mov	x21, x0
+  201e74: e0 ff ff f0  	adrp	x0, 0x200000 <_start+0x3f0>
+  201e78: e2 03 1f aa  	mov	x2, xzr
+  201e7c: 00 b0 18 91  	add	x0, x0, #1580
+  201e80: e3 03 14 aa  	mov	x3, x20
+  201e84: 84 00 80 52  	mov	w4, #4
+  201e88: e2 08 00 94  	bl	0x204210 <emit_event>
+  201e8c: 15 01 f8 b6  	tbz	x21, #63, 0x201eac <_start+0x42c>
+  201e90: e0 ff ff f0  	adrp	x0, 0x200000 <_start+0x40c>
+  201e94: e1 03 15 aa  	mov	x1, x21
+  201e98: 00 3c 18 91  	add	x0, x0, #1551
+  201e9c: e2 03 1f aa  	mov	x2, xzr
+  201ea0: e3 03 14 aa  	mov	x3, x20
+  201ea4: 84 00 80 52  	mov	w4, #4
+  201ea8: da 08 00 94  	bl	0x204210 <emit_event>
+  201eac: 20 00 80 52  	mov	w0, #1
+  201eb0: 18 48 88 52  	mov	w24, #16960
+  201eb4: 33 23 44 f9  	ldr	x19, [x25, #2112]
+  201eb8: e1 03 01 91  	add	x1, sp, #64
+  201ebc: e2 03 1f aa  	mov	x2, xzr
+  201ec0: 28 0e 80 52  	mov	w8, #113
+  201ec4: 01 00 00 d4  	svc	#0
+  201ec8: f8 01 a0 72  	movk	w24, #15, lsl #16
+  201ecc: c0 00 f8 b7  	tbnz	x0, #63, 0x201ee4 <_start+0x464>
+  201ed0: e9 23 44 a9  	ldp	x9, x8, [sp, #64]
+  201ed4: 0a 7d 80 52  	mov	w10, #1000
+  201ed8: 08 09 d8 9a  	udiv	x8, x8, x24
+  201edc: 28 21 0a 9b  	madd	x8, x9, x10, x8
+  201ee0: 10 00 00 14  	b	0x201f20 <_start+0x4a0>
+  201ee4: 28 20 00 d0  	adrp	x8, 0x607000 <_start+0x147c>
+  201ee8: e1 03 00 aa  	mov	x1, x0
+  201eec: 09 19 40 f9  	ldr	x9, [x8, #48]
+  201ef0: 23 05 00 91  	add	x3, x9, #1
+  201ef4: 7f 10 00 f1  	cmp	x3, #4
+  201ef8: 03 19 00 f9  	str	x3, [x8, #48]
+  201efc: 63 00 00 54  	b.lo	0x201f08 <_start+0x488>
+  201f00: 68 1c 40 92  	and	x8, x3, #0xff
+  201f04: c8 00 00 b5  	cbnz	x8, 0x201f1c <_start+0x49c>
+  201f08: e0 ff ff f0  	adrp	x0, 0x200000 <_start+0x484>
+  201f0c: e2 03 1f aa  	mov	x2, xzr
+  201f10: 00 94 0f 91  	add	x0, x0, #997
+  201f14: 84 00 80 52  	mov	w4, #4
+  201f18: be 08 00 94  	bl	0x204210 <emit_event>
+  201f1c: e8 03 1f aa  	mov	x8, xzr
+  201f20: e8 07 00 f9  	str	x8, [sp, #8]
+  201f24: 68 7e 40 93  	sxtw	x8, w19
+  201f28: 20 00 80 52  	mov	w0, #1
+  201f2c: e1 03 01 91  	add	x1, sp, #64
+  201f30: e2 03 1f aa  	mov	x2, xzr
+  201f34: f5 03 16 aa  	mov	x21, x22
+  201f38: 28 23 04 f9  	str	x8, [x25, #2112]
+  201f3c: 28 0e 80 52  	mov	w8, #113
+  201f40: 01 00 00 d4  	svc	#0
+  201f44: c0 00 f8 b7  	tbnz	x0, #63, 0x201f5c <_start+0x4dc>
+  201f48: e8 27 44 a9  	ldp	x8, x9, [sp, #64]
+  201f4c: 0a 40 99 52  	mov	w10, #51712
+  201f50: 4a 73 a7 72  	movk	w10, #15258, lsl #16
+  201f54: 09 25 0a 9b  	madd	x9, x8, x10, x9
+  201f58: 10 00 00 14  	b	0x201f98 <_start+0x518>
+  201f5c: 28 20 00 d0  	adrp	x8, 0x607000 <_start+0x14f4>
+  201f60: e1 03 00 aa  	mov	x1, x0
+  201f64: 09 19 40 f9  	ldr	x9, [x8, #48]
+  201f68: 23 05 00 91  	add	x3, x9, #1
+  201f6c: 7f 10 00 f1  	cmp	x3, #4
+  201f70: 03 19 00 f9  	str	x3, [x8, #48]
+  201f74: 63 00 00 54  	b.lo	0x201f80 <_start+0x500>
+  201f78: 68 1c 40 92  	and	x8, x3, #0xff
+  201f7c: c8 00 00 b5  	cbnz	x8, 0x201f94 <_start+0x514>
+  201f80: e0 ff ff f0  	adrp	x0, 0x200000 <_start+0x4fc>
+  201f84: e2 03 1f aa  	mov	x2, xzr
+  201f88: 00 94 0f 91  	add	x0, x0, #997
+  201f8c: 84 00 80 52  	mov	w4, #4
+  201f90: a0 08 00 94  	bl	0x204210 <emit_event>
+  201f94: e9 03 1f aa  	mov	x9, xzr
+  201f98: e0 03 1f aa  	mov	x0, xzr
+  201f9c: 88 15 80 52  	mov	w8, #172
+  201fa0: 01 00 00 d4  	svc	#0
+  201fa4: c8 88 a6 d2  	mov	x8, #877002752
+  201fa8: a8 68 c6 f2  	movk	x8, #13125, lsl #32
+  201fac: 29 41 00 ca  	eor	x9, x9, x0, lsl #16
+  201fb0: 08 cb e8 f2  	movk	x8, #18008, lsl #48
+  201fb4: bf 02 00 71  	cmp	w21, #0
+  201fb8: 28 01 08 ca  	eor	x8, x9, x8
+  201fbc: a9 7e 40 93  	sxtw	x9, w21
+  201fc0: e0 ff ff f0  	adrp	x0, 0x200000 <_start+0x53c>
+  201fc4: 2a 20 00 d0  	adrp	x10, 0x607000 <_start+0x155c>
+  201fc8: 21 b1 9f 9a  	csel	x1, x9, xzr, lt
+  201fcc: 00 7c 0d 91  	add	x0, x0, #863
+  201fd0: e2 03 1f aa  	mov	x2, xzr
+  201fd4: 03 08 a0 52  	mov	w3, #4194304
+  201fd8: 44 00 80 52  	mov	w4, #2
+  201fdc: 48 11 00 f9  	str	x8, [x10, #32]
+  201fe0: 8c 08 00 94  	bl	0x204210 <emit_event>
+  201fe4: e8 03 01 91  	add	x8, sp, #64
+  201fe8: 34 20 00 d0  	adrp	x20, 0x607000 <_start+0x1580>
+  201fec: 08 01 40 b2  	orr	x8, x8, #0x1
+  201ff0: 2f 00 00 d0  	adrp	x15, 0x207000 <_start+0x588>
+  201ff4: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  201ff8: 94 e2 00 91  	add	x20, x20, #56
+  201ffc: 5b 01 80 52  	mov	w27, #10
+  202000: 39 20 00 f0  	adrp	x25, 0x609000 <_start+0x159c>
+  202004: e8 03 00 f9  	str	x8, [sp]
+  202008: e8 ff ff d0  	adrp	x8, 0x200000 <_start+0x580>
+  20200c: 37 00 00 90  	adrp	x23, 0x206000 <_start+0x59c>
+  202010: ef 01 00 91  	add	x15, x15, #0
+  202014: ff 13 00 f9  	str	xzr, [sp, #32]
+  202018: 00 71 c0 3d  	ldr	q0, [x8, #448]
+  20201c: e0 07 80 3d  	str	q0, [sp, #16]
+  202020: fc 03 1f 2a  	mov	w28, wzr
+  202024: 15 20 f8 37  	tbnz	w21, #31, 0x202424 <_start+0x9a4>
+  202028: f6 03 15 2a  	mov	w22, w21
+  20202c: 04 00 00 14  	b	0x20203c <_start+0x5bc>
+  202030: 9c 07 00 11  	add	w28, w28, #1
+  202034: 9f 63 00 71  	cmp	w28, #24
+  202038: aa 1a 00 54  	b.ge	0x20238c <_start+0x90c>
+  20203c: e0 03 16 aa  	mov	x0, x22
+  202040: e1 03 14 aa  	mov	x1, x20
+  202044: 02 00 84 52  	mov	w2, #8192
+  202048: e8 07 80 52  	mov	w8, #63
+  20204c: 01 00 00 d4  	svc	#0
+  202050: fa 03 00 aa  	mov	x26, x0
+  202054: 1f 04 00 f1  	cmp	x0, #1
+  202058: 8b 01 00 54  	b.lt	0x202088 <_start+0x608>
+  20205c: 1a 04 00 34  	cbz	w26, 0x2020dc <_start+0x65c>
+  202060: e9 03 1f aa  	mov	x9, xzr
+  202064: 48 7f 40 92  	and	x8, x26, #0xffffffff
+  202068: 8a 6a 69 38  	ldrb	w10, [x20, x9]
+  20206c: 4a c1 00 51  	sub	w10, w10, #48
+  202070: 5f 25 00 71  	cmp	w10, #9
+  202074: 68 03 00 54  	b.hi	0x2020e0 <_start+0x660>
+  202078: 29 05 00 91  	add	x9, x9, #1
+  20207c: 1f 01 09 eb  	cmp	x8, x9
+  202080: 41 ff ff 54  	b.ne	0x202068 <_start+0x5e8>
+  202084: 69 00 00 14  	b	0x202228 <_start+0x7a8>
+  202088: 48 83 00 91  	add	x8, x26, #32
+  20208c: 1f 81 00 f1  	cmp	x8, #32
+  202090: 28 18 00 54  	b.hi	0x202394 <_start+0x914>
+  202094: eb ff ff d0  	adrp	x11, 0x200000 <_start+0x60c>
+  202098: 6b c1 07 91  	add	x11, x11, #496
+  20209c: 09 00 00 10  	adr	x9, #0
+  2020a0: 6a 79 a8 b8  	ldrsw	x10, [x11, x8, lsl #2]
+  2020a4: 29 01 0a 8b  	add	x9, x9, x10
+  2020a8: 20 01 1f d6  	br	x9
+  2020ac: 29 20 00 b0  	adrp	x9, 0x607000 <_start+0x1640>
+  2020b0: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x628>
+  2020b4: 3f e3 00 39  	strb	wzr, [x25, #56]
+  2020b8: 00 30 14 91  	add	x0, x0, #1292
+  2020bc: e1 03 80 92  	mov	x1, #-32
+  2020c0: e2 03 1f aa  	mov	x2, xzr
+  2020c4: 28 05 40 f9  	ldr	x8, [x9, #8]
+  2020c8: e3 03 1f aa  	mov	x3, xzr
+  2020cc: 84 01 80 52  	mov	w4, #12
+  2020d0: 08 05 00 91  	add	x8, x8, #1
+  2020d4: 28 05 00 f9  	str	x8, [x9, #8]
+  2020d8: 2e 00 00 14  	b	0x202190 <_start+0x710>
+  2020dc: e9 03 1f 2a  	mov	w9, wzr
+  2020e0: 3f 01 1a 6b  	cmp	w9, w26
+  2020e4: 20 0a 00 54  	b.eq	0x202228 <_start+0x7a8>
+  2020e8: 88 4a 69 38  	ldrb	w8, [x20, w9, uxtw]
+  2020ec: 1f b1 00 71  	cmp	w8, #44
+  2020f0: c1 09 00 54  	b.ne	0x202228 <_start+0x7a8>
+  2020f4: 28 05 00 11  	add	w8, w9, #1
+  2020f8: 1f 01 1a 6b  	cmp	w8, w26
+  2020fc: 60 09 00 54  	b.eq	0x202228 <_start+0x7a8>
+  202100: 8a 6a 68 38  	ldrb	w10, [x20, x8]
+  202104: 4b e9 00 51  	sub	w11, w10, #58
+  202108: 7f 29 00 31  	cmn	w11, #10
+  20210c: e3 08 00 54  	b.lo	0x202228 <_start+0x7a8>
+  202110: 1f 01 1a 6b  	cmp	w8, w26
+  202114: 82 04 00 54  	b.hs	0x2021a4 <_start+0x724>
+  202118: 49 03 09 4b  	sub	w9, w26, w9
+  20211c: f3 03 1f aa  	mov	x19, xzr
+  202120: 29 09 00 51  	sub	w9, w9, #2
+  202124: 29 08 00 34  	cbz	w9, 0x202228 <_start+0x7a8>
+  202128: 8b 02 08 8b  	add	x11, x20, x8
+  20212c: 4c 1d 00 12  	and	w12, w10, #0xff
+  202130: 29 05 00 51  	sub	w9, w9, #1
+  202134: 08 05 00 91  	add	x8, x8, #1
+  202138: 6a 05 40 39  	ldrb	w10, [x11, #1]
+  20213c: 8b c1 00 51  	sub	w11, w12, #48
+  202140: 73 2e 1b 9b  	madd	x19, x19, x27, x11
+  202144: 4b c1 00 51  	sub	w11, w10, #48
+  202148: 7f 29 00 71  	cmp	w11, #10
+  20214c: c3 fe ff 54  	b.lo	0x202124 <_start+0x6a4>
+  202150: 1f 01 1a 6b  	cmp	w8, w26
+  202154: e1 02 00 54  	b.ne	0x2021b0 <_start+0x730>
+  202158: 34 00 00 14  	b	0x202228 <_start+0x7a8>
+  20215c: 29 20 00 f0  	adrp	x9, 0x609000 <_start+0x16f8>
+  202160: 28 2d 40 f9  	ldr	x8, [x9, #88]
+  202164: 03 05 00 91  	add	x3, x8, #1
+  202168: 7f 10 00 f1  	cmp	x3, #4
+  20216c: 23 2d 00 f9  	str	x3, [x9, #88]
+  202170: 63 00 00 54  	b.lo	0x20217c <_start+0x6fc>
+  202174: 68 1c 40 92  	and	x8, x3, #0xff
+  202178: e8 f5 ff b5  	cbnz	x8, 0x202034 <_start+0x5b4>
+  20217c: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x6f4>
+  202180: 61 00 80 92  	mov	x1, #-4
+  202184: 00 0c 10 91  	add	x0, x0, #1027
+  202188: e2 03 1f aa  	mov	x2, xzr
+  20218c: 84 00 80 52  	mov	w4, #4
+  202190: 20 08 00 94  	bl	0x204210 <emit_event>
+  202194: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x728>
+  202198: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  20219c: ef 01 00 91  	add	x15, x15, #0
+  2021a0: a5 ff ff 17  	b	0x202034 <_start+0x5b4>
+  2021a4: f3 03 1f aa  	mov	x19, xzr
+  2021a8: 1f 01 1a 6b  	cmp	w8, w26
+  2021ac: e0 03 00 54  	b.eq	0x202228 <_start+0x7a8>
+  2021b0: 88 4a 68 38  	ldrb	w8, [x20, w8, uxtw]
+  2021b4: 1f b1 00 71  	cmp	w8, #44
+  2021b8: 81 03 00 54  	b.ne	0x202228 <_start+0x7a8>
+  2021bc: 28 e3 40 39  	ldrb	w8, [x25, #56]
+  2021c0: 1f 05 00 71  	cmp	w8, #1
+  2021c4: a1 02 00 54  	b.ne	0x202218 <_start+0x798>
+  2021c8: 28 20 00 f0  	adrp	x8, 0x609000 <_start+0x1764>
+  2021cc: 08 21 40 f9  	ldr	x8, [x8, #64]
+  2021d0: 09 05 00 91  	add	x9, x8, #1
+  2021d4: 7f 02 09 eb  	cmp	x19, x9
+  2021d8: 09 02 00 54  	b.ls	0x202218 <_start+0x798>
+  2021dc: 2a 20 00 b0  	adrp	x10, 0x607000 <_start+0x1770>
+  2021e0: e8 03 28 aa  	mvn	x8, x8
+  2021e4: 63 02 08 8b  	add	x3, x19, x8
+  2021e8: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x760>
+  2021ec: 00 5c 16 91  	add	x0, x0, #1431
+  2021f0: e1 03 1f aa  	mov	x1, xzr
+  2021f4: 49 05 40 f9  	ldr	x9, [x10, #8]
+  2021f8: e2 03 1f aa  	mov	x2, xzr
+  2021fc: 84 01 80 52  	mov	w4, #12
+  202200: 28 01 03 8b  	add	x8, x9, x3
+  202204: 48 05 00 f9  	str	x8, [x10, #8]
+  202208: 02 08 00 94  	bl	0x204210 <emit_event>
+  20220c: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202210: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x7a4>
+  202214: ef 01 00 91  	add	x15, x15, #0
+  202218: 28 00 80 52  	mov	w8, #1
+  20221c: 28 e3 00 39  	strb	w8, [x25, #56]
+  202220: 28 20 00 f0  	adrp	x8, 0x609000 <_start+0x17bc>
+  202224: 13 21 00 f9  	str	x19, [x8, #64]
+  202228: 5f 4b 73 f2  	tst	x26, #0xffffe000
+  20222c: a1 00 00 54  	b.ne	0x202240 <_start+0x7c0>
+  202230: 29 20 00 f0  	adrp	x9, 0x609000 <_start+0x17cc>
+  202234: 28 25 40 f9  	ldr	x8, [x9, #72]
+  202238: 08 05 00 91  	add	x8, x8, #1
+  20223c: 28 25 00 f9  	str	x8, [x9, #72]
+  202240: ea 26 44 f9  	ldr	x10, [x23, #2120]
+  202244: 48 05 00 51  	sub	w8, w10, #1
+  202248: 4c 05 00 91  	add	x12, x10, #1
+  20224c: 08 29 40 92  	and	x8, x8, #0x7ff
+  202250: eb 2d 08 8b  	add	x11, x15, x8, lsl #11
+  202254: ec 26 04 f9  	str	x12, [x23, #2120]
+  202258: 69 01 40 f9  	ldr	x9, [x11]
+  20225c: 29 02 00 b4  	cbz	x9, 0x2022a0 <_start+0x820>
+  202260: 2c 20 00 b0  	adrp	x12, 0x607000 <_start+0x17f4>
+  202264: 8c 01 40 39  	ldrb	w12, [x12]
+  202268: 9f 05 00 71  	cmp	w12, #1
+  20226c: a1 00 00 54  	b.ne	0x202280 <_start+0x800>
+  202270: 2c 00 00 90  	adrp	x12, 0x206000 <_start+0x800>
+  202274: 8c 29 44 f9  	ldr	x12, [x12, #2128]
+  202278: 3f 01 0c eb  	cmp	x9, x12
+  20227c: 23 01 00 54  	b.lo	0x2022a0 <_start+0x820>
+  202280: 2d 20 00 b0  	adrp	x13, 0x607000 <_start+0x1814>
+  202284: 2e 20 00 b0  	adrp	x14, 0x607000 <_start+0x1818>
+  202288: a9 05 40 f9  	ldr	x9, [x13, #8]
+  20228c: cc 09 40 f9  	ldr	x12, [x14, #16]
+  202290: 29 05 00 91  	add	x9, x9, #1
+  202294: 8c 05 00 91  	add	x12, x12, #1
+  202298: a9 05 00 f9  	str	x9, [x13, #8]
+  20229c: cc 09 00 f9  	str	x12, [x14, #16]
+  2022a0: 5f c3 1f 71  	cmp	w26, #2032
+  2022a4: 6a 01 00 f9  	str	x10, [x11]
+  2022a8: e9 97 9f 1a  	cset	w9, hi
+  2022ac: 29 01 c0 5a  	rbit	w9, w9
+  2022b0: 2c 7d 1f 53  	lsr	w12, w9, #31
+  2022b4: 09 fe 80 52  	mov	w9, #2032
+  2022b8: 29 81 9a 1a  	csel	w9, w9, w26, hi
+  2022bc: 69 31 01 29  	stp	w9, w12, [x11, #8]
+  2022c0: 89 eb ff 34  	cbz	w9, 0x202030 <_start+0x5b0>
+  2022c4: 3f 21 00 71  	cmp	w9, #8
+  2022c8: 62 00 00 54  	b.hs	0x2022d4 <_start+0x854>
+  2022cc: ea 03 1f aa  	mov	x10, xzr
+  2022d0: 25 00 00 14  	b	0x202364 <_start+0x8e4>
+  2022d4: 3f 81 00 71  	cmp	w9, #32
+  2022d8: 62 00 00 54  	b.hs	0x2022e4 <_start+0x864>
+  2022dc: ea 03 1f aa  	mov	x10, xzr
+  2022e0: 11 00 00 14  	b	0x202324 <_start+0x8a4>
+  2022e4: 2a 15 7b 92  	and	x10, x9, #0x7e0
+  2022e8: eb 2d 08 8b  	add	x11, x15, x8, lsl #11
+  2022ec: 2d 20 00 b0  	adrp	x13, 0x607000 <_start+0x1880>
+  2022f0: 6b 81 00 91  	add	x11, x11, #32
+  2022f4: ec 03 0a aa  	mov	x12, x10
+  2022f8: ad 21 01 91  	add	x13, x13, #72
+  2022fc: a0 85 7f ad  	ldp	q0, q1, [x13, #-16]
+  202300: ad 81 00 91  	add	x13, x13, #32
+  202304: 8c 81 00 f1  	subs	x12, x12, #32
+  202308: 60 85 3f ad  	stp	q0, q1, [x11, #-16]
+  20230c: 6b 81 00 91  	add	x11, x11, #32
+  202310: 61 ff ff 54  	b.ne	0x2022fc <_start+0x87c>
+  202314: 5f 01 09 eb  	cmp	x10, x9
+  202318: c0 e8 ff 54  	b.eq	0x202030 <_start+0x5b0>
+  20231c: 3f 05 7d f2  	tst	x9, #0x18
+  202320: 20 02 00 54  	b.eq	0x202364 <_start+0x8e4>
+  202324: 5f c3 1f 71  	cmp	w26, #2032
+  202328: ee 03 0a aa  	mov	x14, x10
+  20232c: 0a fe 80 52  	mov	w10, #2032
+  202330: 8c 02 0e 8b  	add	x12, x20, x14
+  202334: 4b 33 8a 1a  	csel	w11, w26, w10, lo
+  202338: 6a 1d 7d 92  	and	x10, x11, #0x7f8
+  20233c: cd 01 0a cb  	sub	x13, x14, x10
+  202340: 0e 29 75 b3  	bfi	x14, x8, #11, #11
+  202344: ee 01 0e 8b  	add	x14, x15, x14
+  202348: ce 41 00 91  	add	x14, x14, #16
+  20234c: 80 85 40 fc  	ldr	d0, [x12], #8
+  202350: ad 21 00 b1  	adds	x13, x13, #8
+  202354: c0 85 00 fc  	str	d0, [x14], #8
+  202358: a1 ff ff 54  	b.ne	0x20234c <_start+0x8cc>
+  20235c: 5f 01 0b eb  	cmp	x10, x11
+  202360: 80 e6 ff 54  	b.eq	0x202030 <_start+0x5b0>
+  202364: 29 01 0a cb  	sub	x9, x9, x10
+  202368: 8b 02 0a 8b  	add	x11, x20, x10
+  20236c: 0a 29 75 b3  	bfi	x10, x8, #11, #11
+  202370: e8 01 0a 8b  	add	x8, x15, x10
+  202374: 08 41 00 91  	add	x8, x8, #16
+  202378: 6a 15 40 38  	ldrb	w10, [x11], #1
+  20237c: 29 05 00 f1  	subs	x9, x9, #1
+  202380: 0a 15 00 38  	strb	w10, [x8], #1
+  202384: a1 ff ff 54  	b.ne	0x202378 <_start+0x8f8>
+  202388: 2a ff ff 17  	b	0x202030 <_start+0x5b0>
+  20238c: 3c 00 80 52  	mov	w28, #1
+  202390: 25 00 00 14  	b	0x202424 <_start+0x9a4>
+  202394: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x90c>
+  202398: e1 03 1a aa  	mov	x1, x26
+  20239c: 00 8c 17 91  	add	x0, x0, #1507
+  2023a0: 0a 00 00 14  	b	0x2023c8 <_start+0x948>
+  2023a4: 29 20 00 f0  	adrp	x9, 0x609000 <_start+0x1940>
+  2023a8: 28 29 40 f9  	ldr	x8, [x9, #80]
+  2023ac: 08 05 00 91  	add	x8, x8, #1
+  2023b0: 28 29 00 f9  	str	x8, [x9, #80]
+  2023b4: 9c 03 f8 36  	tbz	w28, #31, 0x202424 <_start+0x9a4>
+  2023b8: 0b 00 00 14  	b	0x2023e4 <_start+0x964>
+  2023bc: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x934>
+  2023c0: e1 03 1f aa  	mov	x1, xzr
+  2023c4: 00 94 1c 91  	add	x0, x0, #1829
+  2023c8: e2 03 1f aa  	mov	x2, xzr
+  2023cc: e3 03 1f aa  	mov	x3, xzr
+  2023d0: 84 00 80 52  	mov	w4, #4
+  2023d4: 8f 07 00 94  	bl	0x204210 <emit_event>
+  2023d8: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x96c>
+  2023dc: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  2023e0: ef 01 00 91  	add	x15, x15, #0
+  2023e4: e0 03 16 aa  	mov	x0, x22
+  2023e8: 28 07 80 52  	mov	w8, #57
+  2023ec: 01 00 00 d4  	svc	#0
+  2023f0: 60 01 f8 b6  	tbz	x0, #63, 0x20241c <_start+0x99c>
+  2023f4: e1 03 00 aa  	mov	x1, x0
+  2023f8: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x970>
+  2023fc: 00 b0 0d 91  	add	x0, x0, #876
+  202400: e2 03 1f aa  	mov	x2, xzr
+  202404: e3 03 16 aa  	mov	x3, x22
+  202408: 84 00 80 52  	mov	w4, #4
+  20240c: 81 07 00 94  	bl	0x204210 <emit_event>
+  202410: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202414: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x9a8>
+  202418: ef 01 00 91  	add	x15, x15, #0
+  20241c: fc 03 1f 2a  	mov	w28, wzr
+  202420: 15 00 80 12  	mov	w21, #-1
+  202424: 28 20 00 b0  	adrp	x8, 0x607000 <_start+0x19b8>
+  202428: 08 01 40 39  	ldrb	w8, [x8]
+  20242c: e8 01 00 37  	tbnz	w8, #0, 0x202468 <_start+0x9e8>
+  202430: 29 20 00 b0  	adrp	x9, 0x607000 <_start+0x19c4>
+  202434: 29 a1 40 39  	ldrb	w9, [x9, #40]
+  202438: 89 01 00 37  	tbnz	w9, #0, 0x202468 <_start+0x9e8>
+  20243c: 20 00 80 52  	mov	w0, #1
+  202440: e1 03 01 91  	add	x1, sp, #64
+  202444: e2 03 1f aa  	mov	x2, xzr
+  202448: 28 0e 80 52  	mov	w8, #113
+  20244c: 01 00 00 d4  	svc	#0
+  202450: 40 02 f8 b7  	tbnz	x0, #63, 0x202498 <_start+0xa18>
+  202454: e9 23 44 a9  	ldp	x9, x8, [sp, #64]
+  202458: 0a 7d 80 52  	mov	w10, #1000
+  20245c: 08 09 d8 9a  	udiv	x8, x8, x24
+  202460: 39 21 0a 9b  	madd	x25, x9, x10, x8
+  202464: 2c 00 00 14  	b	0x202514 <_start+0xa94>
+  202468: 08 4e 00 34  	cbz	w8, 0x202e28 <_start+0x13a8>
+  20246c: 20 00 80 52  	mov	w0, #1
+  202470: e1 03 01 91  	add	x1, sp, #64
+  202474: e2 03 1f aa  	mov	x2, xzr
+  202478: 28 0e 80 52  	mov	w8, #113
+  20247c: 01 00 00 d4  	svc	#0
+  202480: 20 02 f8 b7  	tbnz	x0, #63, 0x2024c4 <_start+0xa44>
+  202484: e9 23 44 a9  	ldp	x9, x8, [sp, #64]
+  202488: 0a 7d 80 52  	mov	w10, #1000
+  20248c: 08 09 d8 9a  	udiv	x8, x8, x24
+  202490: 28 21 0a 9b  	madd	x8, x9, x10, x8
+  202494: e6 00 00 14  	b	0x20282c <_start+0xdac>
+  202498: 29 20 00 b0  	adrp	x9, 0x607000 <_start+0x1a2c>
+  20249c: e1 03 00 aa  	mov	x1, x0
+  2024a0: 28 19 40 f9  	ldr	x8, [x9, #48]
+  2024a4: 03 05 00 91  	add	x3, x8, #1
+  2024a8: 7f 10 00 f1  	cmp	x3, #4
+  2024ac: 23 19 00 f9  	str	x3, [x9, #48]
+  2024b0: 03 02 00 54  	b.lo	0x2024f0 <_start+0xa70>
+  2024b4: 68 1c 40 92  	and	x8, x3, #0xff
+  2024b8: c8 01 00 b4  	cbz	x8, 0x2024f0 <_start+0xa70>
+  2024bc: f9 03 1f aa  	mov	x25, xzr
+  2024c0: 15 00 00 14  	b	0x202514 <_start+0xa94>
+  2024c4: 29 20 00 b0  	adrp	x9, 0x607000 <_start+0x1a58>
+  2024c8: e1 03 00 aa  	mov	x1, x0
+  2024cc: 28 19 40 f9  	ldr	x8, [x9, #48]
+  2024d0: 03 05 00 91  	add	x3, x8, #1
+  2024d4: 7f 10 00 f1  	cmp	x3, #4
+  2024d8: 23 19 00 f9  	str	x3, [x9, #48]
+  2024dc: 63 19 00 54  	b.lo	0x202808 <_start+0xd88>
+  2024e0: 68 1c 40 92  	and	x8, x3, #0xff
+  2024e4: 28 19 00 b4  	cbz	x8, 0x202808 <_start+0xd88>
+  2024e8: e8 03 1f aa  	mov	x8, xzr
+  2024ec: d0 00 00 14  	b	0x20282c <_start+0xdac>
+  2024f0: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0xa68>
+  2024f4: e2 03 1f aa  	mov	x2, xzr
+  2024f8: 00 94 0f 91  	add	x0, x0, #997
+  2024fc: 84 00 80 52  	mov	w4, #4
+  202500: 44 07 00 94  	bl	0x204210 <emit_event>
+  202504: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0xa98>
+  202508: f9 03 1f aa  	mov	x25, xzr
+  20250c: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202510: ef 01 00 91  	add	x15, x15, #0
+  202514: e8 13 40 f9  	ldr	x8, [sp, #32]
+  202518: 28 03 08 cb  	sub	x8, x25, x8
+  20251c: 1f d1 07 f1  	cmp	x8, #500
+  202520: 63 39 00 54  	b.lo	0x202c4c <_start+0x11cc>
+  202524: e1 ff ff d0  	adrp	x1, 0x200000 <_start+0xa9c>
+  202528: 60 0c 80 92  	mov	x0, #-100
+  20252c: 21 28 0f 91  	add	x1, x1, #970
+  202530: 02 00 81 52  	mov	w2, #2048
+  202534: e3 03 1f aa  	mov	x3, xzr
+  202538: 08 07 80 52  	mov	w8, #56
+  20253c: 01 00 00 d4  	svc	#0
+  202540: f6 03 00 aa  	mov	x22, x0
+  202544: 40 12 f8 b7  	tbnz	x0, #63, 0x20278c <_start+0xd0c>
+  202548: 29 20 00 f0  	adrp	x9, 0x609000 <_start+0x1ae4>
+  20254c: fa 03 1f aa  	mov	x26, xzr
+  202550: f3 03 1f 2a  	mov	w19, wzr
+  202554: 29 91 01 91  	add	x9, x9, #100
+  202558: ea ff 87 52  	mov	w10, #16383
+  20255c: cb ff 87 52  	mov	w11, #16382
+  202560: 05 00 00 14  	b	0x202574 <_start+0xaf4>
+  202564: 73 02 01 0b  	add	w19, w19, w1
+  202568: fa 03 13 2a  	mov	w26, w19
+  20256c: 7f 02 0b 6b  	cmp	w19, w11
+  202570: 88 12 00 54  	b.hi	0x2027c0 <_start+0xd40>
+  202574: 21 01 1a 8b  	add	x1, x9, x26
+  202578: e0 03 16 aa  	mov	x0, x22
+  20257c: 42 01 1a cb  	sub	x2, x10, x26
+  202580: e8 07 80 52  	mov	w8, #63
+  202584: 01 00 00 d4  	svc	#0
+  202588: e1 03 00 aa  	mov	x1, x0
+  20258c: 1f 04 00 f1  	cmp	x0, #1
+  202590: aa fe ff 54  	b.ge	0x202564 <_start+0xae4>
+  202594: 3f 10 00 b1  	cmn	x1, #4
+  202598: 80 fe ff 54  	b.eq	0x202568 <_start+0xae8>
+  20259c: 61 32 00 b5  	cbnz	x1, 0x202be8 <_start+0x1168>
+  2025a0: e0 03 16 aa  	mov	x0, x22
+  2025a4: 28 07 80 52  	mov	w8, #57
+  2025a8: 01 00 00 d4  	svc	#0
+  2025ac: 40 01 f8 b6  	tbz	x0, #63, 0x2025d4 <_start+0xb54>
+  2025b0: e1 03 00 aa  	mov	x1, x0
+  2025b4: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0xb2c>
+  2025b8: 00 84 1b 91  	add	x0, x0, #1761
+  2025bc: e2 03 1f aa  	mov	x2, xzr
+  2025c0: e3 03 16 aa  	mov	x3, x22
+  2025c4: 84 00 80 52  	mov	w4, #4
+  2025c8: 12 07 00 94  	bl	0x204210 <emit_event>
+  2025cc: 29 20 00 f0  	adrp	x9, 0x609000 <_start+0x1b68>
+  2025d0: 29 91 01 91  	add	x9, x9, #100
+  2025d4: 3f 49 33 38  	strb	wzr, [x9, w19, uxtw]
+  2025d8: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0xb6c>
+  2025dc: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  2025e0: 29 01 40 39  	ldrb	w9, [x9]
+  2025e4: ef 01 00 91  	add	x15, x15, #0
+  2025e8: 09 33 00 34  	cbz	w9, 0x202c48 <_start+0x11c8>
+  2025ec: 28 20 00 f0  	adrp	x8, 0x609000 <_start+0x1b88>
+  2025f0: 08 91 01 91  	add	x8, x8, #100
+  2025f4: 02 00 00 14  	b	0x2025fc <_start+0xb7c>
+  2025f8: 09 1d 40 38  	ldrb	w9, [x8, #1]!
+  2025fc: 3f 29 00 71  	cmp	w9, #10
+  202600: c0 ff ff 54  	b.eq	0x2025f8 <_start+0xb78>
+  202604: 3f 81 00 71  	cmp	w9, #32
+  202608: 80 ff ff 54  	b.eq	0x2025f8 <_start+0xb78>
+  20260c: e9 31 00 34  	cbz	w9, 0x202c48 <_start+0x11c8>
+  202610: 2a c1 00 51  	sub	w10, w9, #48
+  202614: 5f 25 00 71  	cmp	w10, #9
+  202618: 68 01 00 54  	b.hi	0x202644 <_start+0xbc4>
+  20261c: f6 03 1f 2a  	mov	w22, wzr
+  202620: ea 03 09 2a  	mov	w10, w9
+  202624: 09 1d 40 38  	ldrb	w9, [x8, #1]!
+  202628: ca 2a 1b 1b  	madd	w10, w22, w27, w10
+  20262c: 56 c1 00 51  	sub	w22, w10, #48
+  202630: ea 03 09 2a  	mov	w10, w9
+  202634: 2b c1 00 51  	sub	w11, w9, #48
+  202638: 7f 29 00 71  	cmp	w11, #10
+  20263c: 43 ff ff 54  	b.lo	0x202624 <_start+0xba4>
+  202640: 04 00 00 14  	b	0x202650 <_start+0xbd0>
+  202644: f6 03 1f 2a  	mov	w22, wzr
+  202648: 02 00 00 14  	b	0x202650 <_start+0xbd0>
+  20264c: 09 1d 40 38  	ldrb	w9, [x8, #1]!
+  202650: 3f 81 00 71  	cmp	w9, #32
+  202654: c0 ff ff 54  	b.eq	0x20264c <_start+0xbcc>
+  202658: 2a c1 00 51  	sub	w10, w9, #48
+  20265c: 5f 25 00 71  	cmp	w10, #9
+  202660: 68 01 00 54  	b.hi	0x20268c <_start+0xc0c>
+  202664: fa 03 1f 2a  	mov	w26, wzr
+  202668: ea 03 09 2a  	mov	w10, w9
+  20266c: 09 1d 40 38  	ldrb	w9, [x8, #1]!
+  202670: 4a 2b 1b 1b  	madd	w10, w26, w27, w10
+  202674: 5a c1 00 51  	sub	w26, w10, #48
+  202678: ea 03 09 2a  	mov	w10, w9
+  20267c: 2b c1 00 51  	sub	w11, w9, #48
+  202680: 7f 29 00 71  	cmp	w11, #10
+  202684: 43 ff ff 54  	b.lo	0x20266c <_start+0xbec>
+  202688: 04 00 00 14  	b	0x202698 <_start+0xc18>
+  20268c: fa 03 1f 2a  	mov	w26, wzr
+  202690: 02 00 00 14  	b	0x202698 <_start+0xc18>
+  202694: 09 1d 40 38  	ldrb	w9, [x8, #1]!
+  202698: 3f 81 00 71  	cmp	w9, #32
+  20269c: c0 ff ff 54  	b.eq	0x202694 <_start+0xc14>
+  2026a0: 2a c1 00 51  	sub	w10, w9, #48
+  2026a4: 5f 25 00 71  	cmp	w10, #9
+  2026a8: e8 00 00 54  	b.hi	0x2026c4 <_start+0xc44>
+  2026ac: 09 1d 40 38  	ldrb	w9, [x8, #1]!
+  2026b0: 2a c1 00 51  	sub	w10, w9, #48
+  2026b4: 5f 29 00 71  	cmp	w10, #10
+  2026b8: a3 ff ff 54  	b.lo	0x2026ac <_start+0xc2c>
+  2026bc: 02 00 00 14  	b	0x2026c4 <_start+0xc44>
+  2026c0: 09 1d 40 38  	ldrb	w9, [x8, #1]!
+  2026c4: 3f 81 00 71  	cmp	w9, #32
+  2026c8: c0 ff ff 54  	b.eq	0x2026c0 <_start+0xc40>
+  2026cc: 09 02 00 34  	cbz	w9, 0x20270c <_start+0xc8c>
+  2026d0: ea 03 1f aa  	mov	x10, xzr
+  2026d4: 3f 29 00 71  	cmp	w9, #10
+  2026d8: e0 01 00 54  	b.eq	0x202714 <_start+0xc94>
+  2026dc: 5f f9 00 f1  	cmp	x10, #62
+  2026e0: a8 01 00 54  	b.hi	0x202714 <_start+0xc94>
+  2026e4: 0c 01 0a 8b  	add	x12, x8, x10
+  2026e8: ed 03 01 91  	add	x13, sp, #64
+  2026ec: 4b 05 00 91  	add	x11, x10, #1
+  2026f0: a9 69 2a 38  	strb	w9, [x13, x10]
+  2026f4: ea 03 0b aa  	mov	x10, x11
+  2026f8: 89 05 40 39  	ldrb	w9, [x12, #1]
+  2026fc: c9 fe ff 35  	cbnz	w9, 0x2026d4 <_start+0xc54>
+  202700: 08 01 0b 8b  	add	x8, x8, x11
+  202704: ea 03 0b 2a  	mov	w10, w11
+  202708: 04 00 00 14  	b	0x202718 <_start+0xc98>
+  20270c: ea 03 1f 2a  	mov	w10, wzr
+  202710: 02 00 00 14  	b	0x202718 <_start+0xc98>
+  202714: 08 01 0a 8b  	add	x8, x8, x10
+  202718: e9 03 01 91  	add	x9, sp, #64
+  20271c: 3f 49 2a 38  	strb	wzr, [x9, w10, uxtw]
+  202720: 09 01 40 39  	ldrb	w9, [x8]
+  202724: c9 00 00 34  	cbz	w9, 0x20273c <_start+0xcbc>
+  202728: 3f 29 00 71  	cmp	w9, #10
+  20272c: 80 00 00 54  	b.eq	0x20273c <_start+0xcbc>
+  202730: 08 05 00 91  	add	x8, x8, #1
+  202734: 09 01 40 39  	ldrb	w9, [x8]
+  202738: 89 ff ff 35  	cbnz	w9, 0x202728 <_start+0xca8>
+  20273c: e9 03 41 39  	ldrb	w9, [sp, #64]
+  202740: 69 01 00 34  	cbz	w9, 0x20276c <_start+0xcec>
+  202744: ea ff ff d0  	adrp	x10, 0x200000 <_start+0xcbc>
+  202748: eb 03 40 f9  	ldr	x11, [sp]
+  20274c: 4a 15 11 91  	add	x10, x10, #1093
+  202750: 4c 01 40 39  	ldrb	w12, [x10]
+  202754: 3f 01 0c 6b  	cmp	w9, w12
+  202758: e1 00 00 54  	b.ne	0x202774 <_start+0xcf4>
+  20275c: 69 15 40 38  	ldrb	w9, [x11], #1
+  202760: 4a 05 00 91  	add	x10, x10, #1
+  202764: 69 ff ff 35  	cbnz	w9, 0x202750 <_start+0xcd0>
+  202768: 03 00 00 14  	b	0x202774 <_start+0xcf4>
+  20276c: ea ff ff d0  	adrp	x10, 0x200000 <_start+0xce4>
+  202770: 4a 15 11 91  	add	x10, x10, #1093
+  202774: 4a 01 40 39  	ldrb	w10, [x10]
+  202778: 3f 01 0a 6b  	cmp	w9, w10
+  20277c: a0 42 00 54  	b.eq	0x202fd0 <_start+0x1550>
+  202780: 09 01 40 39  	ldrb	w9, [x8]
+  202784: c9 f3 ff 35  	cbnz	w9, 0x2025fc <_start+0xb7c>
+  202788: 30 01 00 14  	b	0x202c48 <_start+0x11c8>
+  20278c: 49 20 00 f0  	adrp	x9, 0x60d000 <_start+0x1d38>
+  202790: 28 35 40 f9  	ldr	x8, [x9, #104]
+  202794: 03 05 00 91  	add	x3, x8, #1
+  202798: 7f 10 00 f1  	cmp	x3, #4
+  20279c: 23 35 00 f9  	str	x3, [x9, #104]
+  2027a0: 63 00 00 54  	b.lo	0x2027ac <_start+0xd2c>
+  2027a4: 68 1c 40 92  	and	x8, x3, #0xff
+  2027a8: 08 25 00 b5  	cbnz	x8, 0x202c48 <_start+0x11c8>
+  2027ac: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0xd24>
+  2027b0: e1 03 16 aa  	mov	x1, x22
+  2027b4: 00 a0 10 91  	add	x0, x0, #1064
+  2027b8: e2 03 1f aa  	mov	x2, xzr
+  2027bc: 1e 01 00 14  	b	0x202c34 <_start+0x11b4>
+  2027c0: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0xd38>
+  2027c4: 41 09 80 92  	mov	x1, #-75
+  2027c8: 00 08 15 91  	add	x0, x0, #1346
+  2027cc: e2 03 1a aa  	mov	x2, x26
+  2027d0: 03 00 88 52  	mov	w3, #16384
+  2027d4: 84 00 80 52  	mov	w4, #4
+  2027d8: 8e 06 00 94  	bl	0x204210 <emit_event>
+  2027dc: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  2027e0: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0xd74>
+  2027e4: e0 03 16 aa  	mov	x0, x22
+  2027e8: ef 01 00 91  	add	x15, x15, #0
+  2027ec: 28 07 80 52  	mov	w8, #57
+  2027f0: 01 00 00 d4  	svc	#0
+  2027f4: a0 22 f8 b6  	tbz	x0, #63, 0x202c48 <_start+0x11c8>
+  2027f8: e1 03 00 aa  	mov	x1, x0
+  2027fc: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0xd74>
+  202800: 00 5c 11 91  	add	x0, x0, #1111
+  202804: 0a 01 00 14  	b	0x202c2c <_start+0x11ac>
+  202808: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0xd80>
+  20280c: e2 03 1f aa  	mov	x2, xzr
+  202810: 00 94 0f 91  	add	x0, x0, #997
+  202814: 84 00 80 52  	mov	w4, #4
+  202818: 7e 06 00 94  	bl	0x204210 <emit_event>
+  20281c: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0xdb0>
+  202820: e8 03 1f aa  	mov	x8, xzr
+  202824: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202828: ef 01 00 91  	add	x15, x15, #0
+  20282c: 29 20 00 b0  	adrp	x9, 0x607000 <_start+0x1dc0>
+  202830: 29 01 40 39  	ldrb	w9, [x9]
+  202834: 3f 05 00 71  	cmp	w9, #1
+  202838: 81 2f 00 54  	b.ne	0x202e28 <_start+0x13a8>
+  20283c: 49 20 00 f0  	adrp	x9, 0x60d000 <_start+0x1de8>
+  202840: 29 39 40 f9  	ldr	x9, [x9, #112]
+  202844: 1f 01 09 eb  	cmp	x8, x9
+  202848: 03 2f 00 54  	b.lo	0x202e28 <_start+0x13a8>
+  20284c: e8 26 44 f9  	ldr	x8, [x23, #2120]
+  202850: 29 00 00 90  	adrp	x9, 0x206000 <_start+0xde0>
+  202854: 39 29 44 f9  	ldr	x25, [x9, #2128]
+  202858: 09 01 20 d1  	sub	x9, x8, #2048
+  20285c: 1f 05 20 f1  	cmp	x8, #2049
+  202860: 29 25 9f 9a  	csinc	x9, x9, xzr, hs
+  202864: 3f 03 09 eb  	cmp	x25, x9
+  202868: 82 00 00 54  	b.hs	0x202878 <_start+0xdf8>
+  20286c: f9 03 09 aa  	mov	x25, x9
+  202870: 2a 00 00 90  	adrp	x10, 0x206000 <_start+0xe00>
+  202874: 49 29 04 f9  	str	x9, [x10, #2128]
+  202878: 3f 03 08 eb  	cmp	x25, x8
+  20287c: c2 25 00 54  	b.hs	0x202d34 <_start+0x12b4>
+  202880: fa 03 1f 2a  	mov	w26, wzr
+  202884: 29 07 00 51  	sub	w9, w25, #1
+  202888: 3b 29 40 92  	and	x27, x9, #0x7ff
+  20288c: 69 d3 75 d3  	lsl	x9, x27, #11
+  202890: e9 69 69 f8  	ldr	x9, [x15, x9]
+  202894: 3f 01 19 eb  	cmp	x9, x25
+  202898: 41 02 00 54  	b.ne	0x2028e0 <_start+0xe60>
+  20289c: e8 2d 1b 8b  	add	x8, x15, x27, lsl #11
+  2028a0: 16 09 40 b9  	ldr	w22, [x8, #8]
+  2028a4: d3 42 00 11  	add	w19, w22, #16
+  2028a8: 7f 06 3f 71  	cmp	w19, #4033
+  2028ac: 43 02 00 54  	b.lo	0x2028f4 <_start+0xe74>
+  2028b0: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0xe28>
+  2028b4: e1 03 1f aa  	mov	x1, xzr
+  2028b8: 00 18 13 91  	add	x0, x0, #1222
+  2028bc: e2 03 1f aa  	mov	x2, xzr
+  2028c0: e3 03 16 aa  	mov	x3, x22
+  2028c4: 84 00 80 52  	mov	w4, #4
+  2028c8: 52 06 00 94  	bl	0x204210 <emit_event>
+  2028cc: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0xe60>
+  2028d0: 39 07 00 91  	add	x25, x25, #1
+  2028d4: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  2028d8: ef 01 00 91  	add	x15, x15, #0
+  2028dc: 04 00 00 14  	b	0x2028ec <_start+0xe6c>
+  2028e0: 09 01 20 d1  	sub	x9, x8, #2048
+  2028e4: 1f 05 20 f1  	cmp	x8, #2049
+  2028e8: 39 25 9f 9a  	csinc	x25, x9, xzr, hs
+  2028ec: 5b 01 80 52  	mov	w27, #10
+  2028f0: a9 00 00 14  	b	0x202b94 <_start+0x1114>
+  2028f4: 49 20 00 f0  	adrp	x9, 0x60d000 <_start+0x1ea0>
+  2028f8: f8 03 15 aa  	mov	x24, x21
+  2028fc: 15 0d 40 b9  	ldr	w21, [x8, #12]
+  202900: 29 79 40 b9  	ldr	w9, [x9, #120]
+  202904: 28 01 13 0b  	add	w8, w9, w19
+  202908: 1f 05 3f 71  	cmp	w8, #4033
+  20290c: c3 00 00 54  	b.lo	0x202924 <_start+0xea4>
+  202910: 46 09 00 94  	bl	0x204e28 <flush_disk_block>
+  202914: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202918: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0xeac>
+  20291c: ef 01 00 91  	add	x15, x15, #0
+  202920: 80 2e 00 34  	cbz	w0, 0x202ef0 <_start+0x1470>
+  202924: 48 20 00 f0  	adrp	x8, 0x60d000 <_start+0x1ed0>
+  202928: 08 f1 41 39  	ldrb	w8, [x8, #124]
+  20292c: c8 00 00 36  	tbz	w8, #0, 0x202944 <_start+0xec4>
+  202930: 48 20 00 f0  	adrp	x8, 0x60d000 <_start+0x1edc>
+  202934: 6e 20 00 90  	adrp	x14, 0x60e000 <_start+0x1ee4>
+  202938: ce 01 00 91  	add	x14, x14, #0
+  20293c: 08 79 40 b9  	ldr	w8, [x8, #120]
+  202940: 10 00 00 14  	b	0x202980 <_start+0xf00>
+  202944: 6e 20 00 90  	adrp	x14, 0x60e000 <_start+0x1ef4>
+  202948: e8 03 1f aa  	mov	x8, xzr
+  20294c: ce 01 00 91  	add	x14, x14, #0
+  202950: c9 01 08 8b  	add	x9, x14, x8
+  202954: 08 81 00 91  	add	x8, x8, #32
+  202958: 1f 05 40 f1  	cmp	x8, #1, lsl #12         // =4096
+  20295c: 22 09 00 ad  	stp	q2, q2, [x9]
+  202960: 81 ff ff 54  	b.ne	0x202950 <_start+0xed0>
+  202964: 69 20 00 b0  	adrp	x9, 0x60f000 <_start+0x1f18>
+  202968: e8 03 1f 2a  	mov	w8, wzr
+  20296c: 39 01 00 f9  	str	x25, [x9]
+  202970: 49 20 00 f0  	adrp	x9, 0x60d000 <_start+0x1f1c>
+  202974: 3f 79 00 b9  	str	wzr, [x9, #120]
+  202978: 69 20 00 b0  	adrp	x9, 0x60f000 <_start+0x1f2c>
+  20297c: 3f 09 00 b9  	str	wzr, [x9, #8]
+  202980: 09 01 01 11  	add	w9, w8, #64
+  202984: 2a ff 48 d3  	lsr	x10, x25, #8
+  202988: cb 01 09 8b  	add	x11, x14, x9
+  20298c: 2c ff 50 d3  	lsr	x12, x25, #16
+  202990: 2d ff 58 d3  	lsr	x13, x25, #24
+  202994: 6a 05 00 39  	strb	w10, [x11, #1]
+  202998: 2a ff 60 d3  	lsr	x10, x25, #32
+  20299c: 6c 09 00 39  	strb	w12, [x11, #2]
+  2029a0: 2c ff 68 d3  	lsr	x12, x25, #40
+  2029a4: 75 21 00 39  	strb	w21, [x11, #8]
+  2029a8: 6a 11 00 39  	strb	w10, [x11, #4]
+  2029ac: 2a ff 78 d3  	lsr	x10, x25, #56
+  2029b0: 6c 15 00 39  	strb	w12, [x11, #5]
+  2029b4: ac 7e 08 53  	lsr	w12, w21, #8
+  2029b8: 6d 0d 00 39  	strb	w13, [x11, #3]
+  2029bc: 2d ff 70 d3  	lsr	x13, x25, #48
+  2029c0: 6a 1d 00 39  	strb	w10, [x11, #7]
+  2029c4: aa 7e 10 53  	lsr	w10, w21, #16
+  2029c8: 6c 25 00 39  	strb	w12, [x11, #9]
+  2029cc: ac 7e 18 53  	lsr	w12, w21, #24
+  2029d0: f5 03 18 aa  	mov	x21, x24
+  2029d4: 18 48 88 52  	mov	w24, #16960
+  2029d8: 6a 29 00 39  	strb	w10, [x11, #10]
+  2029dc: ca 7e 48 d3  	ubfx	x10, x22, #8, #24
+  2029e0: 6c 2d 00 39  	strb	w12, [x11, #11]
+  2029e4: cc 7e 50 d3  	ubfx	x12, x22, #16, #16
+  2029e8: f8 01 a0 72  	movk	w24, #15, lsl #16
+  2029ec: 6d 19 00 39  	strb	w13, [x11, #6]
+  2029f0: 6a 35 00 39  	strb	w10, [x11, #13]
+  2029f4: ca 7e 58 d3  	ubfx	x10, x22, #24, #8
+  2029f8: 79 01 00 39  	strb	w25, [x11]
+  2029fc: 76 31 00 39  	strb	w22, [x11, #12]
+  202a00: 6c 39 00 39  	strb	w12, [x11, #14]
+  202a04: 6a 3d 00 39  	strb	w10, [x11, #15]
+  202a08: 76 06 00 34  	cbz	w22, 0x202ad4 <_start+0x1054>
+  202a0c: df 22 00 71  	cmp	w22, #8
+  202a10: 62 00 00 54  	b.hs	0x202a1c <_start+0xf9c>
+  202a14: ea 03 1f aa  	mov	x10, xzr
+  202a18: 24 00 00 14  	b	0x202aa8 <_start+0x1028>
+  202a1c: df 82 00 71  	cmp	w22, #32
+  202a20: 62 00 00 54  	b.hs	0x202a2c <_start+0xfac>
+  202a24: ea 03 1f aa  	mov	x10, xzr
+  202a28: 11 00 00 14  	b	0x202a6c <_start+0xfec>
+  202a2c: ca 6a 7b 92  	and	x10, x22, #0xffffffe0
+  202a30: eb 2d 1b 8b  	add	x11, x15, x27, lsl #11
+  202a34: cc 01 09 8b  	add	x12, x14, x9
+  202a38: 6b 81 00 91  	add	x11, x11, #32
+  202a3c: 8c 81 00 91  	add	x12, x12, #32
+  202a40: ed 03 0a aa  	mov	x13, x10
+  202a44: 60 85 7f ad  	ldp	q0, q1, [x11, #-16]
+  202a48: ad 81 00 f1  	subs	x13, x13, #32
+  202a4c: 6b 81 00 91  	add	x11, x11, #32
+  202a50: 80 85 3f ad  	stp	q0, q1, [x12, #-16]
+  202a54: 8c 81 00 91  	add	x12, x12, #32
+  202a58: 61 ff ff 54  	b.ne	0x202a44 <_start+0xfc4>
+  202a5c: 5f 01 16 eb  	cmp	x10, x22
+  202a60: a0 03 00 54  	b.eq	0x202ad4 <_start+0x1054>
+  202a64: df 06 7d f2  	tst	x22, #0x18
+  202a68: 00 02 00 54  	b.eq	0x202aa8 <_start+0x1028>
+  202a6c: ed 03 0a aa  	mov	x13, x10
+  202a70: ca 72 7d 92  	and	x10, x22, #0xfffffff8
+  202a74: ab 2d 1b 8b  	add	x11, x13, x27, lsl #11
+  202a78: ac 01 09 8b  	add	x12, x13, x9
+  202a7c: eb 01 0b 8b  	add	x11, x15, x11
+  202a80: cc 01 0c 8b  	add	x12, x14, x12
+  202a84: 6b 41 00 91  	add	x11, x11, #16
+  202a88: 8c 41 00 91  	add	x12, x12, #16
+  202a8c: ad 01 0a cb  	sub	x13, x13, x10
+  202a90: 60 85 40 fc  	ldr	d0, [x11], #8
+  202a94: ad 21 00 b1  	adds	x13, x13, #8
+  202a98: 80 85 00 fc  	str	d0, [x12], #8
+  202a9c: a1 ff ff 54  	b.ne	0x202a90 <_start+0x1010>
+  202aa0: 5f 01 16 eb  	cmp	x10, x22
+  202aa4: 80 01 00 54  	b.eq	0x202ad4 <_start+0x1054>
+  202aa8: cb 02 0a cb  	sub	x11, x22, x10
+  202aac: 49 01 09 8b  	add	x9, x10, x9
+  202ab0: 4a 2d 1b 8b  	add	x10, x10, x27, lsl #11
+  202ab4: c9 01 09 8b  	add	x9, x14, x9
+  202ab8: ea 01 0a 8b  	add	x10, x15, x10
+  202abc: 29 41 00 91  	add	x9, x9, #16
+  202ac0: 4a 41 00 91  	add	x10, x10, #16
+  202ac4: 4c 15 40 38  	ldrb	w12, [x10], #1
+  202ac8: 6b 05 00 f1  	subs	x11, x11, #1
+  202acc: 2c 15 00 38  	strb	w12, [x9], #1
+  202ad0: a1 ff ff 54  	b.ne	0x202ac4 <_start+0x1044>
+  202ad4: 6c 20 00 b0  	adrp	x12, 0x60f000 <parent_emit+0x1c>
+  202ad8: 6a 20 00 b0  	adrp	x10, 0x60f000 <parent_emit+0x20>
+  202adc: 4b 20 00 f0  	adrp	x11, 0x60d000 <parent_emit+0x1c>
+  202ae0: 08 01 13 0b  	add	w8, w8, w19
+  202ae4: 20 00 80 52  	mov	w0, #1
+  202ae8: e1 03 01 91  	add	x1, sp, #64
+  202aec: 89 09 40 b9  	ldr	w9, [x12, #8]
+  202af0: 59 09 00 f9  	str	x25, [x10, #16]
+  202af4: 2a 00 80 52  	mov	w10, #1
+  202af8: e2 03 1f aa  	mov	x2, xzr
+  202afc: 29 05 00 11  	add	w9, w9, #1
+  202b00: 6a f1 01 39  	strb	w10, [x11, #124]
+  202b04: 4a 20 00 f0  	adrp	x10, 0x60d000 <parent_emit+0x44>
+  202b08: 89 09 00 b9  	str	w9, [x12, #8]
+  202b0c: 48 79 00 b9  	str	w8, [x10, #120]
+  202b10: 28 0e 80 52  	mov	w8, #113
+  202b14: 01 00 00 d4  	svc	#0
+  202b18: e0 00 f8 b7  	tbnz	x0, #63, 0x202b34 <_start+0x10b4>
+  202b1c: e9 23 44 a9  	ldp	x9, x8, [sp, #64]
+  202b20: 0a 7d 80 52  	mov	w10, #1000
+  202b24: 5b 01 80 52  	mov	w27, #10
+  202b28: 08 09 d8 9a  	udiv	x8, x8, x24
+  202b2c: 28 21 0a 9b  	madd	x8, x9, x10, x8
+  202b30: 16 00 00 14  	b	0x202b88 <_start+0x1108>
+  202b34: 29 20 00 b0  	adrp	x9, 0x607000 <parent_emit+0x5c>
+  202b38: e1 03 00 aa  	mov	x1, x0
+  202b3c: 5b 01 80 52  	mov	w27, #10
+  202b40: 28 19 40 f9  	ldr	x8, [x9, #48]
+  202b44: 03 05 00 91  	add	x3, x8, #1
+  202b48: 7f 10 00 f1  	cmp	x3, #4
+  202b4c: 23 19 00 f9  	str	x3, [x9, #48]
+  202b50: a3 00 00 54  	b.lo	0x202b64 <_start+0x10e4>
+  202b54: 68 1c 40 92  	and	x8, x3, #0xff
+  202b58: 68 00 00 b4  	cbz	x8, 0x202b64 <_start+0x10e4>
+  202b5c: e8 03 1f aa  	mov	x8, xzr
+  202b60: 0a 00 00 14  	b	0x202b88 <_start+0x1108>
+  202b64: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x10dc>
+  202b68: e2 03 1f aa  	mov	x2, xzr
+  202b6c: 00 94 0f 91  	add	x0, x0, #997
+  202b70: 84 00 80 52  	mov	w4, #4
+  202b74: a7 05 00 94  	bl	0x204210 <emit_event>
+  202b78: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x110c>
+  202b7c: e8 03 1f aa  	mov	x8, xzr
+  202b80: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202b84: ef 01 00 91  	add	x15, x15, #0
+  202b88: 49 20 00 f0  	adrp	x9, 0x60d000 <parent_emit+0xc8>
+  202b8c: 39 07 00 91  	add	x25, x25, #1
+  202b90: 28 41 00 f9  	str	x8, [x9, #128]
+  202b94: 48 20 00 f0  	adrp	x8, 0x60d000 <parent_emit+0xd4>
+  202b98: 08 79 40 b9  	ldr	w8, [x8, #120]
+  202b9c: 08 05 1f 51  	sub	w8, w8, #1985
+  202ba0: 1f 09 3f 31  	cmn	w8, #4034
+  202ba4: 28 00 00 90  	adrp	x8, 0x206000 <_start+0x1134>
+  202ba8: 19 29 04 f9  	str	x25, [x8, #2128]
+  202bac: 08 01 00 54  	b.hi	0x202bcc <_start+0x114c>
+  202bb0: 9e 08 00 94  	bl	0x204e28 <flush_disk_block>
+  202bb4: 00 08 00 34  	cbz	w0, 0x202cb4 <_start+0x1234>
+  202bb8: 28 00 00 90  	adrp	x8, 0x206000 <_start+0x1148>
+  202bbc: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x1150>
+  202bc0: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202bc4: ef 01 00 91  	add	x15, x15, #0
+  202bc8: 19 29 44 f9  	ldr	x25, [x8, #2128]
+  202bcc: 5f 13 00 71  	cmp	w26, #4
+  202bd0: 28 0b 00 54  	b.hi	0x202d34 <_start+0x12b4>
+  202bd4: e8 26 44 f9  	ldr	x8, [x23, #2120]
+  202bd8: 5a 07 00 11  	add	w26, w26, #1
+  202bdc: 3f 03 08 eb  	cmp	x25, x8
+  202be0: 23 e5 ff 54  	b.lo	0x202884 <_start+0xe04>
+  202be4: 54 00 00 14  	b	0x202d34 <_start+0x12b4>
+  202be8: fa 03 13 2a  	mov	w26, w19
+  202bec: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x1164>
+  202bf0: 00 e8 0a 91  	add	x0, x0, #698
+  202bf4: e2 03 1a aa  	mov	x2, x26
+  202bf8: e3 03 1f aa  	mov	x3, xzr
+  202bfc: 84 00 80 52  	mov	w4, #4
+  202c00: 84 05 00 94  	bl	0x204210 <emit_event>
+  202c04: e0 03 16 aa  	mov	x0, x22
+  202c08: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x119c>
+  202c0c: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202c10: 28 07 80 52  	mov	w8, #57
+  202c14: 01 00 00 d4  	svc	#0
+  202c18: ef 01 00 91  	add	x15, x15, #0
+  202c1c: 60 01 f8 b6  	tbz	x0, #63, 0x202c48 <_start+0x11c8>
+  202c20: e1 03 00 aa  	mov	x1, x0
+  202c24: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x119c>
+  202c28: 00 7c 0c 91  	add	x0, x0, #799
+  202c2c: e2 03 1a aa  	mov	x2, x26
+  202c30: e3 03 16 aa  	mov	x3, x22
+  202c34: 84 00 80 52  	mov	w4, #4
+  202c38: 76 05 00 94  	bl	0x204210 <emit_event>
+  202c3c: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x11d0>
+  202c40: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202c44: ef 01 00 91  	add	x15, x15, #0
+  202c48: f9 13 00 f9  	str	x25, [sp, #32]
+  202c4c: 28 20 00 b0  	adrp	x8, 0x607000 <parent_emit+0x174>
+  202c50: 08 b1 40 39  	ldrb	w8, [x8, #44]
+  202c54: 1f 05 00 71  	cmp	w8, #1
+  202c58: e0 08 00 54  	b.eq	0x202d74 <_start+0x12f4>
+  202c5c: e8 07 40 f9  	ldr	x8, [sp, #8]
+  202c60: a8 08 00 b4  	cbz	x8, 0x202d74 <_start+0x12f4>
+  202c64: 23 03 08 cb  	sub	x3, x25, x8
+  202c68: 28 98 9a 52  	mov	w8, #54465
+  202c6c: 28 00 a0 72  	movk	w8, #1, lsl #16
+  202c70: 7f 00 08 eb  	cmp	x3, x8
+  202c74: 03 08 00 54  	b.lo	0x202d74 <_start+0x12f4>
+  202c78: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x11f0>
+  202c7c: 28 00 80 52  	mov	w8, #1
+  202c80: 29 20 00 b0  	adrp	x9, 0x607000 <parent_emit+0x1a8>
+  202c84: 00 70 12 91  	add	x0, x0, #1180
+  202c88: e1 03 1f aa  	mov	x1, xzr
+  202c8c: e2 03 1f aa  	mov	x2, xzr
+  202c90: 84 00 80 52  	mov	w4, #4
+  202c94: 28 b1 00 39  	strb	w8, [x9, #44]
+  202c98: 5e 05 00 94  	bl	0x204210 <emit_event>
+  202c9c: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x1230>
+  202ca0: 39 20 00 f0  	adrp	x25, 0x609000 <parent_emit+0x1d0>
+  202ca4: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202ca8: ef 01 00 91  	add	x15, x15, #0
+  202cac: 1c 0c 00 34  	cbz	w28, 0x202e2c <_start+0x13ac>
+  202cb0: dc fc ff 17  	b	0x202020 <_start+0x5a0>
+  202cb4: 20 00 80 52  	mov	w0, #1
+  202cb8: e1 03 01 91  	add	x1, sp, #64
+  202cbc: e2 03 1f aa  	mov	x2, xzr
+  202cc0: 28 0e 80 52  	mov	w8, #113
+  202cc4: 01 00 00 d4  	svc	#0
+  202cc8: e0 00 f8 b7  	tbnz	x0, #63, 0x202ce4 <_start+0x1264>
+  202ccc: e9 23 44 a9  	ldp	x9, x8, [sp, #64]
+  202cd0: 0a 7d 80 52  	mov	w10, #1000
+  202cd4: 08 09 d8 9a  	udiv	x8, x8, x24
+  202cd8: 28 21 0a 9b  	madd	x8, x9, x10, x8
+  202cdc: 08 e9 03 91  	add	x8, x8, #250
+  202ce0: 10 00 00 14  	b	0x202d20 <_start+0x12a0>
+  202ce4: 29 20 00 b0  	adrp	x9, 0x607000 <parent_emit+0x20c>
+  202ce8: e1 03 00 aa  	mov	x1, x0
+  202cec: 28 19 40 f9  	ldr	x8, [x9, #48]
+  202cf0: 03 05 00 91  	add	x3, x8, #1
+  202cf4: 7f 10 00 f1  	cmp	x3, #4
+  202cf8: 23 19 00 f9  	str	x3, [x9, #48]
+  202cfc: 63 00 00 54  	b.lo	0x202d08 <_start+0x1288>
+  202d00: 68 1c 40 92  	and	x8, x3, #0xff
+  202d04: c8 00 00 b5  	cbnz	x8, 0x202d1c <_start+0x129c>
+  202d08: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x1280>
+  202d0c: e2 03 1f aa  	mov	x2, xzr
+  202d10: 00 94 0f 91  	add	x0, x0, #997
+  202d14: 84 00 80 52  	mov	w4, #4
+  202d18: 3e 05 00 94  	bl	0x204210 <emit_event>
+  202d1c: 48 1f 80 52  	mov	w8, #250
+  202d20: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x12b4>
+  202d24: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202d28: ef 01 00 91  	add	x15, x15, #0
+  202d2c: 49 20 00 f0  	adrp	x9, 0x60d000 <parent_emit+0x26c>
+  202d30: 28 39 00 f9  	str	x8, [x9, #112]
+  202d34: 48 20 00 f0  	adrp	x8, 0x60d000 <parent_emit+0x274>
+  202d38: 08 f1 41 39  	ldrb	w8, [x8, #124]
+  202d3c: 1f 05 00 71  	cmp	w8, #1
+  202d40: a1 01 00 54  	b.ne	0x202d74 <_start+0x12f4>
+  202d44: 20 00 80 52  	mov	w0, #1
+  202d48: e1 03 01 91  	add	x1, sp, #64
+  202d4c: e2 03 1f aa  	mov	x2, xzr
+  202d50: 28 0e 80 52  	mov	w8, #113
+  202d54: 01 00 00 d4  	svc	#0
+  202d58: 39 20 00 f0  	adrp	x25, 0x609000 <parent_emit+0x288>
+  202d5c: 20 01 f8 b7  	tbnz	x0, #63, 0x202d80 <_start+0x1300>
+  202d60: e9 23 44 a9  	ldp	x9, x8, [sp, #64]
+  202d64: 0a 7d 80 52  	mov	w10, #1000
+  202d68: 08 09 d8 9a  	udiv	x8, x8, x24
+  202d6c: 28 21 0a 9b  	madd	x8, x9, x10, x8
+  202d70: 18 00 00 14  	b	0x202dd0 <_start+0x1350>
+  202d74: 39 20 00 f0  	adrp	x25, 0x609000 <parent_emit+0x2a4>
+  202d78: bc 05 00 34  	cbz	w28, 0x202e2c <_start+0x13ac>
+  202d7c: a9 fc ff 17  	b	0x202020 <_start+0x5a0>
+  202d80: 29 20 00 b0  	adrp	x9, 0x607000 <parent_emit+0x2a8>
+  202d84: e1 03 00 aa  	mov	x1, x0
+  202d88: 28 19 40 f9  	ldr	x8, [x9, #48]
+  202d8c: 03 05 00 91  	add	x3, x8, #1
+  202d90: 7f 10 00 f1  	cmp	x3, #4
+  202d94: 23 19 00 f9  	str	x3, [x9, #48]
+  202d98: a3 00 00 54  	b.lo	0x202dac <_start+0x132c>
+  202d9c: 68 1c 40 92  	and	x8, x3, #0xff
+  202da0: 68 00 00 b4  	cbz	x8, 0x202dac <_start+0x132c>
+  202da4: e8 03 1f aa  	mov	x8, xzr
+  202da8: 0a 00 00 14  	b	0x202dd0 <_start+0x1350>
+  202dac: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x1324>
+  202db0: e2 03 1f aa  	mov	x2, xzr
+  202db4: 00 94 0f 91  	add	x0, x0, #997
+  202db8: 84 00 80 52  	mov	w4, #4
+  202dbc: 15 05 00 94  	bl	0x204210 <emit_event>
+  202dc0: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x1354>
+  202dc4: e8 03 1f aa  	mov	x8, xzr
+  202dc8: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202dcc: ef 01 00 91  	add	x15, x15, #0
+  202dd0: 49 20 00 f0  	adrp	x9, 0x60d000 <parent_emit+0x310>
+  202dd4: 29 79 40 b9  	ldr	w9, [x9, #120]
+  202dd8: 29 05 1f 51  	sub	w9, w9, #1985
+  202ddc: 3f 05 3f 31  	cmn	w9, #4033
+  202de0: a3 01 00 54  	b.lo	0x202e14 <_start+0x1394>
+  202de4: 49 20 00 f0  	adrp	x9, 0x60d000 <parent_emit+0x324>
+  202de8: 29 41 40 f9  	ldr	x9, [x9, #128]
+  202dec: 08 01 09 cb  	sub	x8, x8, x9
+  202df0: 1f e5 03 f1  	cmp	x8, #249
+  202df4: 08 01 00 54  	b.hi	0x202e14 <_start+0x1394>
+  202df8: 29 00 00 90  	adrp	x9, 0x206000 <_start+0x1388>
+  202dfc: ea 26 44 f9  	ldr	x10, [x23, #2120]
+  202e00: 29 29 44 f9  	ldr	x9, [x9, #2128]
+  202e04: 3f 01 0a eb  	cmp	x9, x10
+  202e08: 03 01 00 54  	b.lo	0x202e28 <_start+0x13a8>
+  202e0c: 1f c9 00 f1  	cmp	x8, #50
+  202e10: c3 00 00 54  	b.lo	0x202e28 <_start+0x13a8>
+  202e14: 05 08 00 94  	bl	0x204e28 <flush_disk_block>
+  202e18: 80 03 00 34  	cbz	w0, 0x202e88 <_start+0x1408>
+  202e1c: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x13b0>
+  202e20: ef 01 00 91  	add	x15, x15, #0
+  202e24: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202e28: dc 8f ff 35  	cbnz	w28, 0x202020 <_start+0x5a0>
+  202e2c: e0 07 c0 3d  	ldr	q0, [sp, #16]
+  202e30: e0 13 80 3d  	str	q0, [sp, #64]
+  202e34: e0 03 01 91  	add	x0, sp, #64
+  202e38: a1 63 00 d1  	sub	x1, x29, #24
+  202e3c: e2 03 1f aa  	mov	x2, xzr
+  202e40: a8 0c 80 52  	mov	w8, #101
+  202e44: 01 00 00 d4  	svc	#0
+  202e48: 1f 10 00 b1  	cmn	x0, #4
+  202e4c: 61 00 00 54  	b.ne	0x202e58 <_start+0x13d8>
+  202e50: a0 83 de 3c  	ldur	q0, [x29, #-24]
+  202e54: f7 ff ff 17  	b	0x202e30 <_start+0x13b0>
+  202e58: e1 03 00 aa  	mov	x1, x0
+  202e5c: 20 8e ff b4  	cbz	x0, 0x202020 <_start+0x5a0>
+  202e60: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x13d8>
+  202e64: e2 03 1f aa  	mov	x2, xzr
+  202e68: 00 6c 0f 91  	add	x0, x0, #987
+  202e6c: c3 12 80 52  	mov	w3, #150
+  202e70: 84 00 80 52  	mov	w4, #4
+  202e74: e7 04 00 94  	bl	0x204210 <emit_event>
+  202e78: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x140c>
+  202e7c: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202e80: ef 01 00 91  	add	x15, x15, #0
+  202e84: 67 fc ff 17  	b	0x202020 <_start+0x5a0>
+  202e88: 20 00 80 52  	mov	w0, #1
+  202e8c: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x1420>
+  202e90: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202e94: e1 03 01 91  	add	x1, sp, #64
+  202e98: e2 03 1f aa  	mov	x2, xzr
+  202e9c: 28 0e 80 52  	mov	w8, #113
+  202ea0: 01 00 00 d4  	svc	#0
+  202ea4: ef 01 00 91  	add	x15, x15, #0
+  202ea8: e0 00 f8 b7  	tbnz	x0, #63, 0x202ec4 <_start+0x1444>
+  202eac: e9 23 44 a9  	ldp	x9, x8, [sp, #64]
+  202eb0: 0a 7d 80 52  	mov	w10, #1000
+  202eb4: 08 09 d8 9a  	udiv	x8, x8, x24
+  202eb8: 28 21 0a 9b  	madd	x8, x9, x10, x8
+  202ebc: 08 e9 03 91  	add	x8, x8, #250
+  202ec0: 28 00 00 14  	b	0x202f60 <_start+0x14e0>
+  202ec4: 29 20 00 b0  	adrp	x9, 0x607000 <parent_emit+0x3ec>
+  202ec8: e1 03 00 aa  	mov	x1, x0
+  202ecc: 28 19 40 f9  	ldr	x8, [x9, #48]
+  202ed0: 03 05 00 91  	add	x3, x8, #1
+  202ed4: 7f 10 00 f1  	cmp	x3, #4
+  202ed8: 23 19 00 f9  	str	x3, [x9, #48]
+  202edc: 03 03 00 54  	b.lo	0x202f3c <_start+0x14bc>
+  202ee0: 68 1c 40 92  	and	x8, x3, #0xff
+  202ee4: c8 02 00 b4  	cbz	x8, 0x202f3c <_start+0x14bc>
+  202ee8: 48 1f 80 52  	mov	w8, #250
+  202eec: 1d 00 00 14  	b	0x202f60 <_start+0x14e0>
+  202ef0: 20 00 80 52  	mov	w0, #1
+  202ef4: e1 03 01 91  	add	x1, sp, #64
+  202ef8: e2 03 1f aa  	mov	x2, xzr
+  202efc: 28 0e 80 52  	mov	w8, #113
+  202f00: 01 00 00 d4  	svc	#0
+  202f04: 5b 01 80 52  	mov	w27, #10
+  202f08: 40 03 f8 b7  	tbnz	x0, #63, 0x202f70 <_start+0x14f0>
+  202f0c: e8 27 40 f9  	ldr	x8, [sp, #72]
+  202f10: 09 48 88 52  	mov	w9, #16960
+  202f14: e9 01 a0 72  	movk	w9, #15, lsl #16
+  202f18: 0a 7d 80 52  	mov	w10, #1000
+  202f1c: f5 03 18 aa  	mov	x21, x24
+  202f20: 18 48 88 52  	mov	w24, #16960
+  202f24: 08 09 c9 9a  	udiv	x8, x8, x9
+  202f28: e9 23 40 f9  	ldr	x9, [sp, #64]
+  202f2c: f8 01 a0 72  	movk	w24, #15, lsl #16
+  202f30: 28 21 0a 9b  	madd	x8, x9, x10, x8
+  202f34: 08 e9 03 91  	add	x8, x8, #250
+  202f38: 7d ff ff 17  	b	0x202d2c <_start+0x12ac>
+  202f3c: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x14b4>
+  202f40: e2 03 1f aa  	mov	x2, xzr
+  202f44: 00 94 0f 91  	add	x0, x0, #997
+  202f48: 84 00 80 52  	mov	w4, #4
+  202f4c: b1 04 00 94  	bl	0x204210 <emit_event>
+  202f50: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x14e4>
+  202f54: 48 1f 80 52  	mov	w8, #250
+  202f58: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202f5c: ef 01 00 91  	add	x15, x15, #0
+  202f60: 49 20 00 f0  	adrp	x9, 0x60d000 <parent_emit+0x4a0>
+  202f64: 28 39 00 f9  	str	x8, [x9, #112]
+  202f68: 3c f6 ff 34  	cbz	w28, 0x202e2c <_start+0x13ac>
+  202f6c: 2d fc ff 17  	b	0x202020 <_start+0x5a0>
+  202f70: 29 20 00 b0  	adrp	x9, 0x607000 <parent_emit+0x498>
+  202f74: e1 03 00 aa  	mov	x1, x0
+  202f78: f5 03 18 aa  	mov	x21, x24
+  202f7c: 28 19 40 f9  	ldr	x8, [x9, #48]
+  202f80: 03 05 00 91  	add	x3, x8, #1
+  202f84: 7f 10 00 f1  	cmp	x3, #4
+  202f88: 23 19 00 f9  	str	x3, [x9, #48]
+  202f8c: a3 00 00 54  	b.lo	0x202fa0 <_start+0x1520>
+  202f90: 68 1c 40 92  	and	x8, x3, #0xff
+  202f94: 68 00 00 b4  	cbz	x8, 0x202fa0 <_start+0x1520>
+  202f98: 18 48 88 52  	mov	w24, #16960
+  202f9c: 0a 00 00 14  	b	0x202fc4 <_start+0x1544>
+  202fa0: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x1518>
+  202fa4: e2 03 1f aa  	mov	x2, xzr
+  202fa8: 00 94 0f 91  	add	x0, x0, #997
+  202fac: 84 00 80 52  	mov	w4, #4
+  202fb0: 98 04 00 94  	bl	0x204210 <emit_event>
+  202fb4: 2f 00 00 b0  	adrp	x15, 0x207000 <_start+0x1548>
+  202fb8: 18 48 88 52  	mov	w24, #16960
+  202fbc: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  202fc0: ef 01 00 91  	add	x15, x15, #0
+  202fc4: 48 1f 80 52  	mov	w8, #250
+  202fc8: f8 01 a0 72  	movk	w24, #15, lsl #16
+  202fcc: 58 ff ff 17  	b	0x202d2c <_start+0x12ac>
+  202fd0: 28 20 00 f0  	adrp	x8, 0x609000 <parent_emit+0x500>
+  202fd4: bf 83 1e f8  	stur	xzr, [x29, #-24]
+  202fd8: 08 81 41 39  	ldrb	w8, [x8, #96]
+  202fdc: 88 01 00 37  	tbnz	w8, #0, 0x20300c <_start+0x158c>
+  202fe0: e3 03 1a 2a  	mov	w3, w26
+  202fe4: e0 ff ff d0  	adrp	x0, 0x200000 <_start+0x155c>
+  202fe8: c3 7e 60 b3  	bfi	x3, x22, #32, #32
+  202fec: 28 00 80 52  	mov	w8, #1
+  202ff0: 29 20 00 f0  	adrp	x9, 0x609000 <parent_emit+0x520>
+  202ff4: 00 84 18 91  	add	x0, x0, #1569
+  202ff8: e1 03 1f aa  	mov	x1, xzr
+  202ffc: e2 03 1f aa  	mov	x2, xzr
+  203000: 44 00 80 52  	mov	w4, #2
+  203004: 28 81 01 39  	strb	w8, [x9, #96]
+  203008: 82 04 00 94  	bl	0x204210 <emit_event>
+  20300c: 48 5f 18 12  	and	w8, w26, #0xffffff00
+  203010: c9 4e 14 12  	and	w9, w22, #0xfffff000
+  203014: 08 fd 48 d3  	lsr	x8, x8, #8
+  203018: 53 1f 00 12  	and	w19, w26, #0xff
+  20301c: 29 fd 4c d3  	lsr	x9, x9, #12
+  203020: e0 03 01 91  	add	x0, sp, #64
+  203024: e1 03 16 2a  	mov	w1, w22
+  203028: e2 03 1a 2a  	mov	w2, w26
+  20302c: d3 2e 18 33  	bfi	w19, w22, #8, #12
+  203030: 13 5d 6c b3  	bfi	x19, x8, #20, #24
+  203034: 33 4d 54 b3  	bfi	x19, x9, #44, #20
+  203038: 3d 07 00 94  	bl	0x204d2c <stat_sdf17_path>
+  20303c: 1f 08 00 31  	cmn	w0, #2
+  203040: 20 01 00 54  	b.eq	0x203064 <_start+0x15e4>
+  203044: 2f 00 00 90  	adrp	x15, 0x207000 <_start+0x15d4>
+  203048: 1f 04 00 31  	cmn	w0, #1
+  20304c: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  203050: ef 01 00 91  	add	x15, x15, #0
+  203054: a0 df ff 54  	b.eq	0x202c48 <_start+0x11c8>
+  203058: 1f 04 00 71  	cmp	w0, #1
+  20305c: 20 07 00 54  	b.eq	0x203140 <_start+0x16c0>
+  203060: 10 00 00 14  	b	0x2030a0 <_start+0x1620>
+  203064: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x15d8>
+  203068: 60 0c 80 92  	mov	x0, #-100
+  20306c: 21 90 16 91  	add	x1, x1, #1444
+  203070: e2 03 1f aa  	mov	x2, xzr
+  203074: 68 04 80 52  	mov	w8, #35
+  203078: 01 00 00 d4  	svc	#0
+  20307c: 20 01 f8 b6  	tbz	x0, #63, 0x2030a0 <_start+0x1620>
+  203080: e1 03 00 aa  	mov	x1, x0
+  203084: 1f 08 00 b1  	cmn	x0, #2
+  203088: c0 00 00 54  	b.eq	0x2030a0 <_start+0x1620>
+  20308c: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x1600>
+  203090: e2 03 13 aa  	mov	x2, x19
+  203094: 00 4c 10 91  	add	x0, x0, #1043
+  203098: e3 03 1f aa  	mov	x3, xzr
+  20309c: e6 fe ff 17  	b	0x202c34 <_start+0x11b4>
+  2030a0: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1614>
+  2030a4: 60 0c 80 92  	mov	x0, #-100
+  2030a8: 21 90 16 91  	add	x1, x1, #1444
+  2030ac: 02 30 8c 52  	mov	w2, #24960
+  2030b0: e3 03 13 aa  	mov	x3, x19
+  2030b4: 28 04 80 52  	mov	w8, #33
+  2030b8: 01 00 00 d4  	svc	#0
+  2030bc: 20 01 f8 b6  	tbz	x0, #63, 0x2030e0 <_start+0x1660>
+  2030c0: e1 03 00 aa  	mov	x1, x0
+  2030c4: 1f 44 00 b1  	cmn	x0, #17
+  2030c8: c0 00 00 54  	b.eq	0x2030e0 <_start+0x1660>
+  2030cc: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x1640>
+  2030d0: e2 03 13 aa  	mov	x2, x19
+  2030d4: 00 2c 11 91  	add	x0, x0, #1099
+  2030d8: e3 03 1f aa  	mov	x3, xzr
+  2030dc: d6 fe ff 17  	b	0x202c34 <_start+0x11b4>
+  2030e0: e0 03 01 91  	add	x0, sp, #64
+  2030e4: e1 03 16 2a  	mov	w1, w22
+  2030e8: e2 03 1a 2a  	mov	w2, w26
+  2030ec: 10 07 00 94  	bl	0x204d2c <stat_sdf17_path>
+  2030f0: 1f 04 00 31  	cmn	w0, #1
+  2030f4: c0 01 00 54  	b.eq	0x20312c <_start+0x16ac>
+  2030f8: 1f 04 00 71  	cmp	w0, #1
+  2030fc: 80 01 00 54  	b.eq	0x20312c <_start+0x16ac>
+  203100: e8 33 40 f9  	ldr	x8, [sp, #96]
+  203104: 1f 08 00 31  	cmn	w0, #2
+  203108: e0 23 00 b9  	str	w0, [sp, #32]
+  20310c: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x1680>
+  203110: 00 10 1a 91  	add	x0, x0, #1668
+  203114: 41 02 80 92  	mov	x1, #-19
+  203118: 03 01 9f 9a  	csel	x3, x8, xzr, eq
+  20311c: e2 03 13 aa  	mov	x2, x19
+  203120: 84 00 80 52  	mov	w4, #4
+  203124: 3b 04 00 94  	bl	0x204210 <emit_event>
+  203128: e0 23 40 b9  	ldr	w0, [sp, #32]
+  20312c: 2f 00 00 90  	adrp	x15, 0x207000 <_start+0x16bc>
+  203130: 1f 04 00 71  	cmp	w0, #1
+  203134: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  203138: ef 01 00 91  	add	x15, x15, #0
+  20313c: 61 d8 ff 54  	b.ne	0x202c48 <_start+0x11c8>
+  203140: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x16b4>
+  203144: 42 00 81 52  	mov	w2, #2050
+  203148: 60 0c 80 92  	mov	x0, #-100
+  20314c: 21 90 16 91  	add	x1, x1, #1444
+  203150: 42 01 a0 72  	movk	w2, #10, lsl #16
+  203154: e3 03 1f aa  	mov	x3, xzr
+  203158: 08 07 80 52  	mov	w8, #56
+  20315c: 01 00 00 d4  	svc	#0
+  203160: ea 03 00 aa  	mov	x10, x0
+  203164: a0 06 f8 b7  	tbnz	x0, #63, 0x203238 <_start+0x17b8>
+  203168: e0 03 0a aa  	mov	x0, x10
+  20316c: e1 03 01 91  	add	x1, sp, #64
+  203170: e2 03 1f aa  	mov	x2, xzr
+  203174: 08 0a 80 52  	mov	w8, #80
+  203178: 01 00 00 d4  	svc	#0
+  20317c: a0 06 f8 b7  	tbnz	x0, #63, 0x203250 <_start+0x17d0>
+  203180: e3 53 40 b9  	ldr	w3, [sp, #80]
+  203184: 68 0c 14 12  	and	w8, w3, #0xf000
+  203188: 1f 19 40 71  	cmp	w8, #6, lsl #12         // =24576
+  20318c: 81 07 00 54  	b.ne	0x20327c <_start+0x17fc>
+  203190: e3 33 40 f9  	ldr	x3, [sp, #96]
+  203194: 68 fc 60 d3  	lsr	x8, x3, #32
+  203198: 68 4c 08 33  	bfxil	w8, w3, #8, #12
+  20319c: df 02 08 6b  	cmp	w22, w8
+  2031a0: 41 07 00 54  	b.ne	0x203288 <_start+0x1808>
+  2031a4: 68 fc 4c d3  	lsr	x8, x3, #12
+  2031a8: 68 1c 00 33  	bfxil	w8, w3, #0, #8
+  2031ac: 5f 03 08 6b  	cmp	w26, w8
+  2031b0: c1 06 00 54  	b.ne	0x203288 <_start+0x1808>
+  2031b4: 41 4e 82 52  	mov	w1, #4722
+  2031b8: e0 03 0a aa  	mov	x0, x10
+  2031bc: a2 63 00 d1  	sub	x2, x29, #24
+  2031c0: 01 01 b0 72  	movk	w1, #32776, lsl #16
+  2031c4: a8 03 80 52  	mov	w8, #29
+  2031c8: 01 00 00 d4  	svc	#0
+  2031cc: 60 0b f8 b7  	tbnz	x0, #63, 0x203338 <_start+0x18b8>
+  2031d0: a3 83 5e f8  	ldur	x3, [x29, #-24]
+  2031d4: 68 fc 5a d3  	lsr	x8, x3, #26
+  2031d8: 88 0d 00 b5  	cbnz	x8, 0x203388 <_start+0x1908>
+  2031dc: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x1750>
+  2031e0: e1 03 1f aa  	mov	x1, xzr
+  2031e4: 00 f4 1b 91  	add	x0, x0, #1789
+  2031e8: e2 03 03 aa  	mov	x2, x3
+  2031ec: e3 03 13 aa  	mov	x3, x19
+  2031f0: 84 00 80 52  	mov	w4, #4
+  2031f4: f3 03 0a aa  	mov	x19, x10
+  2031f8: 06 04 00 94  	bl	0x204210 <emit_event>
+  2031fc: e0 03 13 aa  	mov	x0, x19
+  203200: 28 07 80 52  	mov	w8, #57
+  203204: 01 00 00 d4  	svc	#0
+  203208: 00 01 f8 b6  	tbz	x0, #63, 0x203228 <_start+0x17a8>
+  20320c: e1 03 00 aa  	mov	x1, x0
+  203210: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x1784>
+  203214: e3 03 13 aa  	mov	x3, x19
+  203218: 00 18 0d 91  	add	x0, x0, #838
+  20321c: e2 03 1f aa  	mov	x2, xzr
+  203220: 84 00 80 52  	mov	w4, #4
+  203224: fb 03 00 94  	bl	0x204210 <emit_event>
+  203228: 28 00 80 52  	mov	w8, #1
+  20322c: 29 20 00 90  	adrp	x9, 0x607000 <emit_event+0x2c>
+  203230: 28 a1 00 39  	strb	w8, [x9, #40]
+  203234: 82 fe ff 17  	b	0x202c3c <_start+0x11bc>
+  203238: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x17ac>
+  20323c: e1 03 0a aa  	mov	x1, x10
+  203240: 00 c4 11 91  	add	x0, x0, #1137
+  203244: e2 03 1f aa  	mov	x2, xzr
+  203248: e3 03 13 aa  	mov	x3, x19
+  20324c: 7a fe ff 17  	b	0x202c34 <_start+0x11b4>
+  203250: e1 03 00 aa  	mov	x1, x0
+  203254: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x17c8>
+  203258: 00 dc 12 91  	add	x0, x0, #1207
+  20325c: e2 03 13 aa  	mov	x2, x19
+  203260: e3 03 0a aa  	mov	x3, x10
+  203264: 84 00 80 52  	mov	w4, #4
+  203268: f6 03 13 aa  	mov	x22, x19
+  20326c: fa 03 0a aa  	mov	x26, x10
+  203270: e8 03 00 94  	bl	0x204210 <emit_event>
+  203274: f3 03 1f 2a  	mov	w19, wzr
+  203278: 0d 00 00 14  	b	0x2032ac <_start+0x182c>
+  20327c: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x17f0>
+  203280: 00 f8 18 91  	add	x0, x0, #1598
+  203284: 03 00 00 14  	b	0x203290 <_start+0x1810>
+  203288: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x17fc>
+  20328c: 00 54 19 91  	add	x0, x0, #1621
+  203290: 41 02 80 92  	mov	x1, #-19
+  203294: e2 03 13 aa  	mov	x2, x19
+  203298: 84 00 80 52  	mov	w4, #4
+  20329c: f6 03 13 aa  	mov	x22, x19
+  2032a0: fa 03 0a aa  	mov	x26, x10
+  2032a4: db 03 00 94  	bl	0x204210 <emit_event>
+  2032a8: 33 00 80 52  	mov	w19, #1
+  2032ac: e0 03 1a aa  	mov	x0, x26
+  2032b0: 2f 00 00 90  	adrp	x15, 0x207000 <_start+0x1840>
+  2032b4: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  2032b8: 28 07 80 52  	mov	w8, #57
+  2032bc: 01 00 00 d4  	svc	#0
+  2032c0: ef 01 00 91  	add	x15, x15, #0
+  2032c4: 60 00 f8 b7  	tbnz	x0, #63, 0x2032d0 <_start+0x1850>
+  2032c8: 13 cc ff 34  	cbz	w19, 0x202c48 <_start+0x11c8>
+  2032cc: 0c 00 00 14  	b	0x2032fc <_start+0x187c>
+  2032d0: e1 03 00 aa  	mov	x1, x0
+  2032d4: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x1848>
+  2032d8: 00 80 0a 91  	add	x0, x0, #672
+  2032dc: e2 03 1f aa  	mov	x2, xzr
+  2032e0: e3 03 1a aa  	mov	x3, x26
+  2032e4: 84 00 80 52  	mov	w4, #4
+  2032e8: ca 03 00 94  	bl	0x204210 <emit_event>
+  2032ec: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  2032f0: 2f 00 00 90  	adrp	x15, 0x207000 <_start+0x1880>
+  2032f4: ef 01 00 91  	add	x15, x15, #0
+  2032f8: 93 ca ff 34  	cbz	w19, 0x202c48 <_start+0x11c8>
+  2032fc: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1870>
+  203300: 60 0c 80 92  	mov	x0, #-100
+  203304: 21 90 16 91  	add	x1, x1, #1444
+  203308: e2 03 1f aa  	mov	x2, xzr
+  20330c: 68 04 80 52  	mov	w8, #35
+  203310: 01 00 00 d4  	svc	#0
+  203314: a0 c9 ff b6  	tbz	x0, #63, 0x202c48 <_start+0x11c8>
+  203318: e1 03 00 aa  	mov	x1, x0
+  20331c: 1f 08 00 b1  	cmn	x0, #2
+  203320: 40 c9 ff 54  	b.eq	0x202c48 <_start+0x11c8>
+  203324: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x1898>
+  203328: e2 03 16 aa  	mov	x2, x22
+  20332c: 00 5c 14 91  	add	x0, x0, #1303
+  203330: e3 03 1f aa  	mov	x3, xzr
+  203334: 40 fe ff 17  	b	0x202c34 <_start+0x11b4>
+  203338: e1 03 00 aa  	mov	x1, x0
+  20333c: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x18b0>
+  203340: 00 b8 1c 91  	add	x0, x0, #1838
+  203344: e2 03 1f aa  	mov	x2, xzr
+  203348: e3 03 13 aa  	mov	x3, x19
+  20334c: 84 00 80 52  	mov	w4, #4
+  203350: f3 03 0a aa  	mov	x19, x10
+  203354: af 03 00 94  	bl	0x204210 <emit_event>
+  203358: 02 e4 00 6f  	movi	v2.2d, #0000000000000000
+  20335c: 2f 00 00 90  	adrp	x15, 0x207000 <_start+0x18ec>
+  203360: e0 03 13 aa  	mov	x0, x19
+  203364: ef 01 00 91  	add	x15, x15, #0
+  203368: 28 07 80 52  	mov	w8, #57
+  20336c: 01 00 00 d4  	svc	#0
+  203370: c0 c6 ff b6  	tbz	x0, #63, 0x202c48 <_start+0x11c8>
+  203374: e1 03 00 aa  	mov	x1, x0
+  203378: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x18ec>
+  20337c: e3 03 13 aa  	mov	x3, x19
+  203380: 00 28 1b 91  	add	x0, x0, #1738
+  203384: 0d fd ff 17  	b	0x2027b8 <_start+0xd38>
+  203388: e8 26 44 f9  	ldr	x8, [x23, #2120]
+  20338c: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x1900>
+  203390: 00 dc 10 91  	add	x0, x0, #1079
+  203394: e1 03 1f aa  	mov	x1, xzr
+  203398: 02 7c a0 52  	mov	w2, #65011712
+  20339c: 44 00 80 52  	mov	w4, #2
+  2033a0: 09 01 20 d1  	sub	x9, x8, #2048
+  2033a4: 1f 05 20 f1  	cmp	x8, #2049
+  2033a8: 28 25 9f 9a  	csinc	x8, x9, xzr, hs
+  2033ac: 09 00 00 f0  	adrp	x9, 0x206000 <_start+0x1938>
+  2033b0: 2a 2d 04 f9  	str	x10, [x9, #2136]
+  2033b4: 29 00 80 52  	mov	w9, #1
+  2033b8: 2a 20 00 90  	adrp	x10, 0x607000 <emit_event+0x1b8>
+  2033bc: 49 01 00 39  	strb	w9, [x10]
+  2033c0: 09 00 00 f0  	adrp	x9, 0x206000 <_start+0x194c>
+  2033c4: 28 29 04 f9  	str	x8, [x9, #2128]
+  2033c8: 1c fe ff 17  	b	0x202c38 <_start+0x11b8>
+  2033cc: 49 02 80 92  	mov	x9, #-19
+  2033d0: 0a 00 00 14  	b	0x2033f8 <_start+0x1978>
+  2033d4: e9 03 00 aa  	mov	x9, x0
+  2033d8: 08 00 00 14  	b	0x2033f8 <_start+0x1978>
+  2033dc: ea 03 00 aa  	mov	x10, x0
+  2033e0: e0 03 09 aa  	mov	x0, x9
+  2033e4: e1 03 1f aa  	mov	x1, xzr
+  2033e8: e2 03 1f aa  	mov	x2, xzr
+  2033ec: 28 07 80 52  	mov	w8, #57
+  2033f0: 01 00 00 d4  	svc	#0
+  2033f4: e9 03 0a aa  	mov	x9, x10
+  2033f8: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x196c>
+  2033fc: e1 03 09 aa  	mov	x1, x9
+  203400: 00 e4 0c 91  	add	x0, x0, #825
+  203404: 7a 01 00 94  	bl	0x2039ec <fatal_reboot>
+  203408: f8 03 00 aa  	mov	x24, x0
+  20340c: e3 37 40 b9  	ldr	w3, [sp, #52]
+  203410: 03 04 f8 37  	tbnz	w3, #31, 0x203490 <_start+0x1a10>
+  203414: e0 03 03 aa  	mov	x0, x3
+  203418: 28 07 80 52  	mov	w8, #57
+  20341c: 01 00 00 d4  	svc	#0
+  203420: 80 03 f8 b6  	tbz	x0, #63, 0x203490 <_start+0x1a10>
+  203424: e9 03 00 aa  	mov	x9, x0
+  203428: 7f 02 03 eb  	cmp	x19, x3
+  20342c: 81 02 00 54  	b.ne	0x20347c <_start+0x19fc>
+  203430: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x19a4>
+  203434: 22 00 81 52  	mov	w2, #2049
+  203438: 21 10 0c 91  	add	x1, x1, #772
+  20343c: 60 0c 80 92  	mov	x0, #-100
+  203440: 02 01 a0 72  	movk	w2, #8, lsl #16
+  203444: e3 03 1f aa  	mov	x3, xzr
+  203448: 08 07 80 52  	mov	w8, #56
+  20344c: 01 00 00 d4  	svc	#0
+  203450: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x19c4>
+  203454: e2 03 09 aa  	mov	x2, x9
+  203458: 21 c8 0b 91  	add	x1, x1, #754
+  20345c: e3 03 13 aa  	mov	x3, x19
+  203460: f9 03 00 aa  	mov	x25, x0
+  203464: a2 01 00 94  	bl	0x203aec <parent_emit>
+  203468: 59 01 f8 b7  	tbnz	x25, #63, 0x203490 <_start+0x1a10>
+  20346c: e0 03 19 aa  	mov	x0, x25
+  203470: 28 07 80 52  	mov	w8, #57
+  203474: 01 00 00 d4  	svc	#0
+  203478: 06 00 00 14  	b	0x203490 <_start+0x1a10>
+  20347c: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x19f0>
+  203480: e0 03 13 aa  	mov	x0, x19
+  203484: 21 c8 0b 91  	add	x1, x1, #754
+  203488: e2 03 09 aa  	mov	x2, x9
+  20348c: 98 01 00 94  	bl	0x203aec <parent_emit>
+  203490: fa 03 1f 2a  	mov	w26, wzr
+  203494: e8 33 40 b9  	ldr	w8, [sp, #48]
+  203498: 1f 07 00 f1  	cmp	x24, #1
+  20349c: ab 11 00 54  	b.lt	0x2036d0 <_start+0x1c50>
+  2034a0: 88 11 f8 37  	tbnz	w8, #31, 0x2036d0 <_start+0x1c50>
+  2034a4: ff f3 00 39  	strb	wzr, [sp, #60]
+  2034a8: 20 00 80 52  	mov	w0, #1
+  2034ac: e2 03 1f aa  	mov	x2, xzr
+  2034b0: e1 03 01 91  	add	x1, sp, #64
+  2034b4: 28 0e 80 52  	mov	w8, #113
+  2034b8: 01 00 00 d4  	svc	#0
+  2034bc: 40 02 f8 b6  	tbz	x0, #63, 0x203504 <_start+0x1a84>
+  2034c0: 29 20 00 90  	adrp	x9, 0x607000 <emit_event+0x2c0>
+  2034c4: e1 03 00 aa  	mov	x1, x0
+  2034c8: 28 19 40 f9  	ldr	x8, [x9, #48]
+  2034cc: 03 05 00 91  	add	x3, x8, #1
+  2034d0: 7f 10 00 f1  	cmp	x3, #4
+  2034d4: 23 19 00 f9  	str	x3, [x9, #48]
+  2034d8: 63 00 00 54  	b.lo	0x2034e4 <_start+0x1a64>
+  2034dc: 68 1c 40 92  	and	x8, x3, #0xff
+  2034e0: c8 00 00 b5  	cbnz	x8, 0x2034f8 <_start+0x1a78>
+  2034e4: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x1a58>
+  2034e8: e2 03 1f aa  	mov	x2, xzr
+  2034ec: 00 94 0f 91  	add	x0, x0, #997
+  2034f0: 84 00 80 52  	mov	w4, #4
+  2034f4: 47 03 00 94  	bl	0x204210 <emit_event>
+  2034f8: ff 0b 00 f9  	str	xzr, [sp, #16]
+  2034fc: fc 03 1f 2a  	mov	w28, wzr
+  203500: 0b 00 00 14  	b	0x20352c <_start+0x1aac>
+  203504: e8 27 40 f9  	ldr	x8, [sp, #72]
+  203508: 09 48 88 52  	mov	w9, #16960
+  20350c: e9 01 a0 72  	movk	w9, #15, lsl #16
+  203510: 0a 7d 80 52  	mov	w10, #1000
+  203514: 3c 00 80 52  	mov	w28, #1
+  203518: 08 09 c9 9a  	udiv	x8, x8, x9
+  20351c: e9 23 40 f9  	ldr	x9, [sp, #64]
+  203520: 1f 20 03 d5  	nop
+  203524: 28 21 0a 9b  	madd	x8, x9, x10, x8
+  203528: e8 0b 00 f9  	str	x8, [sp, #16]
+  20352c: e8 ff ff b0  	adrp	x8, 0x200000 <_start+0x1aa0>
+  203530: e9 ff ff b0  	adrp	x9, 0x200000 <_start+0x1aa4>
+  203534: fb ff ff b0  	adrp	x27, 0x200000 <_start+0x1aa8>
+  203538: f9 03 1f 2a  	mov	w25, wzr
+  20353c: 1a 0f 80 52  	mov	w26, #120
+  203540: 29 31 17 91  	add	x9, x9, #1484
+  203544: 00 6d c0 3d  	ldr	q0, [x8, #432]
+  203548: 7b 6f 0f 91  	add	x27, x27, #987
+  20354c: e9 07 00 f9  	str	x9, [sp, #8]
+  203550: e0 0b 80 3d  	str	q0, [sp, #32]
+  203554: 3f e3 01 71  	cmp	w25, #120
+  203558: 28 c3 9a 1a  	csel	w8, w25, w26, gt
+  20355c: 0a 05 00 11  	add	w10, w8, #1
+  203560: e0 33 80 b9  	ldrsw	x0, [sp, #48]
+  203564: e1 f3 00 91  	add	x1, sp, #60
+  203568: 22 00 80 52  	mov	w2, #1
+  20356c: e8 07 80 52  	mov	w8, #63
+  203570: 01 00 00 d4  	svc	#0
+  203574: e9 03 00 aa  	mov	x9, x0
+  203578: 1f 10 00 b1  	cmn	x0, #4
+  20357c: a1 00 00 54  	b.ne	0x203590 <_start+0x1b10>
+  203580: 39 07 00 11  	add	w25, w25, #1
+  203584: 5f 01 19 6b  	cmp	w10, w25
+  203588: c1 fe ff 54  	b.ne	0x203560 <_start+0x1ae0>
+  20358c: 4a 00 00 14  	b	0x2036b4 <_start+0x1c34>
+  203590: 3f 2d 00 b1  	cmn	x9, #11
+  203594: 21 07 00 54  	b.ne	0x203678 <_start+0x1bf8>
+  203598: 3f df 01 71  	cmp	w25, #119
+  20359c: 4c 07 00 54  	b.gt	0x203684 <_start+0x1c04>
+  2035a0: 5c 04 00 34  	cbz	w28, 0x203628 <_start+0x1ba8>
+  2035a4: 20 00 80 52  	mov	w0, #1
+  2035a8: e1 03 01 91  	add	x1, sp, #64
+  2035ac: e2 03 1f aa  	mov	x2, xzr
+  2035b0: 28 0e 80 52  	mov	w8, #113
+  2035b4: 01 00 00 d4  	svc	#0
+  2035b8: c0 01 f8 b7  	tbnz	x0, #63, 0x2035f0 <_start+0x1b70>
+  2035bc: e8 27 40 f9  	ldr	x8, [sp, #72]
+  2035c0: 0a 48 88 52  	mov	w10, #16960
+  2035c4: ea 01 a0 72  	movk	w10, #15, lsl #16
+  2035c8: 0b 7d 80 52  	mov	w11, #1000
+  2035cc: 08 09 ca 9a  	udiv	x8, x8, x10
+  2035d0: ea 23 40 f9  	ldr	x10, [sp, #64]
+  2035d4: 1f 20 03 d5  	nop
+  2035d8: 48 21 0b 9b  	madd	x8, x10, x11, x8
+  2035dc: ea 0b 40 f9  	ldr	x10, [sp, #16]
+  2035e0: 08 01 0a cb  	sub	x8, x8, x10
+  2035e4: 1f 9d 0f f1  	cmp	x8, #999
+  2035e8: 09 02 00 54  	b.ls	0x203628 <_start+0x1ba8>
+  2035ec: 26 00 00 14  	b	0x203684 <_start+0x1c04>
+  2035f0: 29 20 00 90  	adrp	x9, 0x607000 <emit_event+0x3f0>
+  2035f4: e1 03 00 aa  	mov	x1, x0
+  2035f8: 28 19 40 f9  	ldr	x8, [x9, #48]
+  2035fc: 03 05 00 91  	add	x3, x8, #1
+  203600: 7f 10 00 f1  	cmp	x3, #4
+  203604: 23 19 00 f9  	str	x3, [x9, #48]
+  203608: 63 00 00 54  	b.lo	0x203614 <_start+0x1b94>
+  20360c: 68 1c 40 92  	and	x8, x3, #0xff
+  203610: c8 00 00 b5  	cbnz	x8, 0x203628 <_start+0x1ba8>
+  203614: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x1b88>
+  203618: e2 03 1f aa  	mov	x2, xzr
+  20361c: 00 94 0f 91  	add	x0, x0, #997
+  203620: 84 00 80 52  	mov	w4, #4
+  203624: fb 02 00 94  	bl	0x204210 <emit_event>
+  203628: 39 07 00 11  	add	w25, w25, #1
+  20362c: e0 0b c0 3d  	ldr	q0, [sp, #32]
+  203630: e0 13 80 3d  	str	q0, [sp, #64]
+  203634: e0 03 01 91  	add	x0, sp, #64
+  203638: a1 63 00 d1  	sub	x1, x29, #24
+  20363c: e2 03 1f aa  	mov	x2, xzr
+  203640: a8 0c 80 52  	mov	w8, #101
+  203644: 01 00 00 d4  	svc	#0
+  203648: 1f 10 00 b1  	cmn	x0, #4
+  20364c: 61 00 00 54  	b.ne	0x203658 <_start+0x1bd8>
+  203650: a0 83 de 3c  	ldur	q0, [x29, #-24]
+  203654: f7 ff ff 17  	b	0x203630 <_start+0x1bb0>
+  203658: e1 03 00 aa  	mov	x1, x0
+  20365c: c0 f7 ff b4  	cbz	x0, 0x203554 <_start+0x1ad4>
+  203660: e0 03 1b aa  	mov	x0, x27
+  203664: e2 03 1f aa  	mov	x2, xzr
+  203668: 43 01 80 52  	mov	w3, #10
+  20366c: 84 00 80 52  	mov	w4, #4
+  203670: e8 02 00 94  	bl	0x204210 <emit_event>
+  203674: b8 ff ff 17  	b	0x203554 <_start+0x1ad4>
+  203678: c9 00 f8 b6  	tbz	x9, #63, 0x203690 <_start+0x1c10>
+  20367c: 3f 2d 00 b1  	cmn	x9, #11
+  203680: 41 01 00 54  	b.ne	0x2036a8 <_start+0x1c28>
+  203684: e8 ff ff b0  	adrp	x8, 0x200000 <_start+0x1bf8>
+  203688: 08 5d 13 91  	add	x8, x8, #1239
+  20368c: 09 00 00 14  	b	0x2036b0 <_start+0x1c30>
+  203690: a9 19 00 b5  	cbnz	x9, 0x2039c4 <_start+0x1f44>
+  203694: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1c08>
+  203698: e0 03 13 aa  	mov	x0, x19
+  20369c: 21 88 0b 91  	add	x1, x1, #738
+  2036a0: e2 03 1f aa  	mov	x2, xzr
+  2036a4: 07 00 00 14  	b	0x2036c0 <_start+0x1c40>
+  2036a8: e8 ff ff b0  	adrp	x8, 0x200000 <_start+0x1c1c>
+  2036ac: 08 31 17 91  	add	x8, x8, #1484
+  2036b0: e8 07 00 f9  	str	x8, [sp, #8]
+  2036b4: e1 07 40 f9  	ldr	x1, [sp, #8]
+  2036b8: e0 03 13 aa  	mov	x0, x19
+  2036bc: e2 03 09 aa  	mov	x2, x9
+  2036c0: e3 03 1f aa  	mov	x3, xzr
+  2036c4: 0a 01 00 94  	bl	0x203aec <parent_emit>
+  2036c8: fa 03 1f 2a  	mov	w26, wzr
+  2036cc: e8 33 40 b9  	ldr	w8, [sp, #48]
+  2036d0: 28 04 f8 37  	tbnz	w8, #31, 0x203754 <_start+0x1cd4>
+  2036d4: e3 03 08 2a  	mov	w3, w8
+  2036d8: 28 07 80 52  	mov	w8, #57
+  2036dc: e0 03 03 aa  	mov	x0, x3
+  2036e0: 01 00 00 d4  	svc	#0
+  2036e4: 80 03 f8 b6  	tbz	x0, #63, 0x203754 <_start+0x1cd4>
+  2036e8: e9 03 00 aa  	mov	x9, x0
+  2036ec: 7f 02 03 eb  	cmp	x19, x3
+  2036f0: 81 02 00 54  	b.ne	0x203740 <_start+0x1cc0>
+  2036f4: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1c68>
+  2036f8: 22 00 81 52  	mov	w2, #2049
+  2036fc: 21 10 0c 91  	add	x1, x1, #772
+  203700: 60 0c 80 92  	mov	x0, #-100
+  203704: 02 01 a0 72  	movk	w2, #8, lsl #16
+  203708: e3 03 1f aa  	mov	x3, xzr
+  20370c: 08 07 80 52  	mov	w8, #56
+  203710: 01 00 00 d4  	svc	#0
+  203714: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1c88>
+  203718: e2 03 09 aa  	mov	x2, x9
+  20371c: 21 c8 0b 91  	add	x1, x1, #754
+  203720: e3 03 13 aa  	mov	x3, x19
+  203724: f9 03 00 aa  	mov	x25, x0
+  203728: f1 00 00 94  	bl	0x203aec <parent_emit>
+  20372c: 59 01 f8 b7  	tbnz	x25, #63, 0x203754 <_start+0x1cd4>
+  203730: e0 03 19 aa  	mov	x0, x25
+  203734: 28 07 80 52  	mov	w8, #57
+  203738: 01 00 00 d4  	svc	#0
+  20373c: 06 00 00 14  	b	0x203754 <_start+0x1cd4>
+  203740: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1cb4>
+  203744: e0 03 13 aa  	mov	x0, x19
+  203748: 21 c8 0b 91  	add	x1, x1, #754
+  20374c: e2 03 09 aa  	mov	x2, x9
+  203750: e7 00 00 94  	bl	0x203aec <parent_emit>
+  203754: 94 01 00 b5  	cbnz	x20, 0x203784 <_start+0x1d04>
+  203758: 55 02 00 b5  	cbnz	x21, 0x2037a0 <_start+0x1d20>
+  20375c: 16 03 00 b5  	cbnz	x22, 0x2037bc <_start+0x1d3c>
+  203760: d7 03 f8 b6  	tbz	x23, #63, 0x2037d8 <_start+0x1d58>
+  203764: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1cd8>
+  203768: e0 03 13 aa  	mov	x0, x19
+  20376c: 21 c4 1b 91  	add	x1, x1, #1777
+  203770: e2 03 17 aa  	mov	x2, x23
+  203774: e3 03 1f aa  	mov	x3, xzr
+  203778: dd 00 00 94  	bl	0x203aec <parent_emit>
+  20377c: f8 03 f8 b6  	tbz	x24, #63, 0x2037f8 <_start+0x1d78>
+  203780: 17 00 00 14  	b	0x2037dc <_start+0x1d5c>
+  203784: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1cf8>
+  203788: e0 03 13 aa  	mov	x0, x19
+  20378c: 21 60 17 91  	add	x1, x1, #1496
+  203790: e2 03 14 aa  	mov	x2, x20
+  203794: e3 03 1f aa  	mov	x3, xzr
+  203798: d5 00 00 94  	bl	0x203aec <parent_emit>
+  20379c: 15 fe ff b4  	cbz	x21, 0x20375c <_start+0x1cdc>
+  2037a0: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1d14>
+  2037a4: e0 03 13 aa  	mov	x0, x19
+  2037a8: 21 a4 15 91  	add	x1, x1, #1385
+  2037ac: e2 03 15 aa  	mov	x2, x21
+  2037b0: e3 03 1f aa  	mov	x3, xzr
+  2037b4: ce 00 00 94  	bl	0x203aec <parent_emit>
+  2037b8: 56 fd ff b4  	cbz	x22, 0x203760 <_start+0x1ce0>
+  2037bc: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1d30>
+  2037c0: e0 03 13 aa  	mov	x0, x19
+  2037c4: 21 f0 11 91  	add	x1, x1, #1148
+  2037c8: e2 03 16 aa  	mov	x2, x22
+  2037cc: e3 03 1f aa  	mov	x3, xzr
+  2037d0: c7 00 00 94  	bl	0x203aec <parent_emit>
+  2037d4: 97 fc ff b7  	tbnz	x23, #63, 0x203764 <_start+0x1ce4>
+  2037d8: 18 01 f8 b6  	tbz	x24, #63, 0x2037f8 <_start+0x1d78>
+  2037dc: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1d50>
+  2037e0: e0 03 13 aa  	mov	x0, x19
+  2037e4: 21 6c 0e 91  	add	x1, x1, #923
+  2037e8: e2 03 18 aa  	mov	x2, x24
+  2037ec: e3 03 1f aa  	mov	x3, xzr
+  2037f0: bf 00 00 94  	bl	0x203aec <parent_emit>
+  2037f4: 13 0a f8 b6  	tbz	x19, #63, 0x203934 <_start+0x1eb4>
+  2037f8: 9a 02 00 35  	cbnz	w26, 0x203848 <_start+0x1dc8>
+  2037fc: f3 04 f8 b7  	tbnz	x19, #63, 0x203898 <_start+0x1e18>
+  203800: eb ff ff b0  	adrp	x11, 0x200000 <_start+0x1d74>
+  203804: e9 03 1f 2a  	mov	w9, wzr
+  203808: 0a 04 80 52  	mov	w10, #32
+  20380c: 6b ad 13 91  	add	x11, x11, #1259
+  203810: 03 00 00 14  	b	0x20381c <_start+0x1d9c>
+  203814: 3f 81 00 71  	cmp	w9, #32
+  203818: e2 03 00 54  	b.hs	0x203894 <_start+0x1e14>
+  20381c: e0 03 13 aa  	mov	x0, x19
+  203820: 61 41 29 8b  	add	x1, x11, w9, uxtw
+  203824: 42 01 09 4b  	sub	w2, w10, w9
+  203828: 08 08 80 52  	mov	w8, #64
+  20382c: 01 00 00 d4  	svc	#0
+  203830: 1f 10 00 b1  	cmn	x0, #4
+  203834: 00 ff ff 54  	b.eq	0x203814 <_start+0x1d94>
+  203838: 1f 04 00 f1  	cmp	x0, #1
+  20383c: cb 02 00 54  	b.lt	0x203894 <_start+0x1e14>
+  203840: 29 01 00 0b  	add	w9, w9, w0
+  203844: f4 ff ff 17  	b	0x203814 <_start+0x1d94>
+  203848: 93 02 f8 b7  	tbnz	x19, #63, 0x203898 <_start+0x1e18>
+  20384c: eb ff ff b0  	adrp	x11, 0x200000 <_start+0x1dc0>
+  203850: e9 03 1f 2a  	mov	w9, wzr
+  203854: 8a 02 80 52  	mov	w10, #20
+  203858: 6b 1d 12 91  	add	x11, x11, #1159
+  20385c: 03 00 00 14  	b	0x203868 <_start+0x1de8>
+  203860: 3f 51 00 71  	cmp	w9, #20
+  203864: 82 01 00 54  	b.hs	0x203894 <_start+0x1e14>
+  203868: e0 03 13 aa  	mov	x0, x19
+  20386c: 61 41 29 8b  	add	x1, x11, w9, uxtw
+  203870: 42 01 09 4b  	sub	w2, w10, w9
+  203874: 08 08 80 52  	mov	w8, #64
+  203878: 01 00 00 d4  	svc	#0
+  20387c: 1f 10 00 b1  	cmn	x0, #4
+  203880: 00 ff ff 54  	b.eq	0x203860 <_start+0x1de0>
+  203884: 1f 04 00 f1  	cmp	x0, #1
+  203888: 6b 00 00 54  	b.lt	0x203894 <_start+0x1e14>
+  20388c: 29 01 00 0b  	add	w9, w9, w0
+  203890: f4 ff ff 17  	b	0x203860 <_start+0x1de0>
+  203894: 53 07 f8 b6  	tbz	x19, #63, 0x20397c <_start+0x1efc>
+  203898: e0 03 13 aa  	mov	x0, x19
+  20389c: 28 07 80 52  	mov	w8, #57
+  2038a0: 01 00 00 d4  	svc	#0
+  2038a4: 80 02 f8 b6  	tbz	x0, #63, 0x2038f4 <_start+0x1e74>
+  2038a8: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1e1c>
+  2038ac: e9 03 00 aa  	mov	x9, x0
+  2038b0: 21 10 0c 91  	add	x1, x1, #772
+  2038b4: 22 00 81 52  	mov	w2, #2049
+  2038b8: 60 0c 80 92  	mov	x0, #-100
+  2038bc: 02 01 a0 72  	movk	w2, #8, lsl #16
+  2038c0: e3 03 1f aa  	mov	x3, xzr
+  2038c4: 08 07 80 52  	mov	w8, #56
+  2038c8: 01 00 00 d4  	svc	#0
+  2038cc: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1e40>
+  2038d0: 21 a8 1a 91  	add	x1, x1, #1706
+  2038d4: e2 03 09 aa  	mov	x2, x9
+  2038d8: e3 03 13 aa  	mov	x3, x19
+  2038dc: f4 03 00 aa  	mov	x20, x0
+  2038e0: 83 00 00 94  	bl	0x203aec <parent_emit>
+  2038e4: 94 00 f8 b7  	tbnz	x20, #63, 0x2038f4 <_start+0x1e74>
+  2038e8: e0 03 14 aa  	mov	x0, x20
+  2038ec: 28 07 80 52  	mov	w8, #57
+  2038f0: 01 00 00 d4  	svc	#0
+  2038f4: e8 ff ff b0  	adrp	x8, 0x200000 <_start+0x1e68>
+  2038f8: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x1e6c>
+  2038fc: 08 f5 0f 91  	add	x8, x8, #1021
+  203900: 00 f8 1a 91  	add	x0, x0, #1726
+  203904: e1 03 01 91  	add	x1, sp, #64
+  203908: a2 63 00 d1  	sub	x2, x29, #24
+  20390c: e8 7f 04 a9  	stp	x8, xzr, [sp, #64]
+  203910: e8 ff ff b0  	adrp	x8, 0x200000 <_start+0x1e84>
+  203914: 08 cd 0e 91  	add	x8, x8, #947
+  203918: a8 ff 3e a9  	stp	x8, xzr, [x29, #-24]
+  20391c: a8 1b 80 52  	mov	w8, #221
+  203920: 01 00 00 d4  	svc	#0
+  203924: e1 03 00 aa  	mov	x1, x0
+  203928: e0 ff ff b0  	adrp	x0, 0x200000 <_start+0x1e9c>
+  20392c: 00 cc 0f 91  	add	x0, x0, #1011
+  203930: 2f 00 00 94  	bl	0x2039ec <fatal_reboot>
+  203934: eb ff ff b0  	adrp	x11, 0x200000 <_start+0x1ea8>
+  203938: e9 03 1f 2a  	mov	w9, wzr
+  20393c: 2a 02 80 52  	mov	w10, #17
+  203940: 6b 15 16 91  	add	x11, x11, #1413
+  203944: 03 00 00 14  	b	0x203950 <_start+0x1ed0>
+  203948: 3f 45 00 71  	cmp	w9, #17
+  20394c: 62 f5 ff 54  	b.hs	0x2037f8 <_start+0x1d78>
+  203950: e0 03 13 aa  	mov	x0, x19
+  203954: 61 41 29 8b  	add	x1, x11, w9, uxtw
+  203958: 42 01 09 4b  	sub	w2, w10, w9
+  20395c: 08 08 80 52  	mov	w8, #64
+  203960: 01 00 00 d4  	svc	#0
+  203964: 1f 10 00 b1  	cmn	x0, #4
+  203968: 00 ff ff 54  	b.eq	0x203948 <_start+0x1ec8>
+  20396c: 1f 04 00 f1  	cmp	x0, #1
+  203970: 4b f4 ff 54  	b.lt	0x2037f8 <_start+0x1d78>
+  203974: 29 01 00 0b  	add	w9, w9, w0
+  203978: f4 ff ff 17  	b	0x203948 <_start+0x1ec8>
+  20397c: eb ff ff b0  	adrp	x11, 0x200000 <_start+0x1ef0>
+  203980: e9 03 1f 2a  	mov	w9, wzr
+  203984: ea 02 80 52  	mov	w10, #23
+  203988: 6b b1 19 91  	add	x11, x11, #1644
+  20398c: 03 00 00 14  	b	0x203998 <_start+0x1f18>
+  203990: 3f 5d 00 71  	cmp	w9, #23
+  203994: 22 f8 ff 54  	b.hs	0x203898 <_start+0x1e18>
+  203998: e0 03 13 aa  	mov	x0, x19
+  20399c: 61 41 29 8b  	add	x1, x11, w9, uxtw
+  2039a0: 42 01 09 4b  	sub	w2, w10, w9
+  2039a4: 08 08 80 52  	mov	w8, #64
+  2039a8: 01 00 00 d4  	svc	#0
+  2039ac: 1f 10 00 b1  	cmn	x0, #4
+  2039b0: 00 ff ff 54  	b.eq	0x203990 <_start+0x1f10>
+  2039b4: 1f 04 00 f1  	cmp	x0, #1
+  2039b8: 0b f7 ff 54  	b.lt	0x203898 <_start+0x1e18>
+  2039bc: 29 01 00 0b  	add	w9, w9, w0
+  2039c0: f4 ff ff 17  	b	0x203990 <_start+0x1f10>
+  2039c4: e3 f3 40 39  	ldrb	w3, [sp, #60]
+  2039c8: 7f 48 01 f1  	cmp	x3, #82
+  2039cc: 61 00 00 54  	b.ne	0x2039d8 <_start+0x1f58>
+  2039d0: 3a 00 80 52  	mov	w26, #1
+  2039d4: 3e ff ff 17  	b	0x2036cc <_start+0x1c4c>
+  2039d8: e1 ff ff b0  	adrp	x1, 0x200000 <_start+0x1f4c>
+  2039dc: e0 03 13 aa  	mov	x0, x19
+  2039e0: 21 38 0c 91  	add	x1, x1, #782
+  2039e4: e2 03 1f aa  	mov	x2, xzr
+  2039e8: 37 ff ff 17  	b	0x2036c4 <_start+0x1c44>
+
+00000000002039ec <fatal_reboot>:
+  2039ec: ff 43 01 d1  	sub	sp, sp, #80
+  2039f0: fd 7b 03 a9  	stp	x29, x30, [sp, #48]
+  2039f4: fd c3 00 91  	add	x29, sp, #48
+  2039f8: f3 23 00 f9  	str	x19, [sp, #64]
+  2039fc: e9 03 01 aa  	mov	x9, x1
+  203a00: e1 ff ff b0  	adrp	x1, 0x200000 <fatal_reboot+0x8>
+  203a04: 22 00 81 52  	mov	w2, #2049
+  203a08: 21 10 0c 91  	add	x1, x1, #772
+  203a0c: ea 03 00 aa  	mov	x10, x0
+  203a10: 02 01 a0 72  	movk	w2, #8, lsl #16
+  203a14: e3 03 1f aa  	mov	x3, xzr
+  203a18: 60 0c 80 92  	mov	x0, #-100
+  203a1c: 08 07 80 52  	mov	w8, #56
+  203a20: 01 00 00 d4  	svc	#0
+  203a24: e1 03 0a aa  	mov	x1, x10
+  203a28: e2 03 09 aa  	mov	x2, x9
+  203a2c: e3 03 1f aa  	mov	x3, xzr
+  203a30: f3 03 00 aa  	mov	x19, x0
+  203a34: 2e 00 00 94  	bl	0x203aec <parent_emit>
+  203a38: d3 00 f8 b7  	tbnz	x19, #63, 0x203a50 <fatal_reboot+0x64>
+  203a3c: e0 03 13 aa  	mov	x0, x19
+  203a40: e1 03 1f aa  	mov	x1, xzr
+  203a44: e2 03 1f aa  	mov	x2, xzr
+  203a48: 28 07 80 52  	mov	w8, #57
+  203a4c: 01 00 00 d4  	svc	#0
+  203a50: a0 d5 9b 52  	mov	w0, #57005
+  203a54: 21 2d 83 52  	mov	w1, #6505
+  203a58: e2 ac 88 52  	mov	w2, #17767
+  203a5c: 20 dc bf 72  	movk	w0, #65249, lsl #16
+  203a60: e9 ff ff b0  	adrp	x9, 0x200000 <fatal_reboot+0x68>
+  203a64: e3 03 1f aa  	mov	x3, xzr
+  203a68: 41 02 a5 72  	movk	w1, #10258, lsl #16
+  203a6c: 62 24 a0 72  	movk	w2, #291, lsl #16
+  203a70: c8 11 80 52  	mov	w8, #142
+  203a74: 01 00 00 d4  	svc	#0
+  203a78: 20 00 80 52  	mov	w0, #1
+  203a7c: f3 ff ff b0  	adrp	x19, 0x200000 <fatal_reboot+0x84>
+  203a80: e1 03 1f aa  	mov	x1, xzr
+  203a84: e2 03 1f aa  	mov	x2, xzr
+  203a88: a8 0b 80 52  	mov	w8, #93
+  203a8c: 01 00 00 d4  	svc	#0
+  203a90: 21 65 c0 3d  	ldr	q1, [x9, #400]
+  203a94: 73 6e 0f 91  	add	x19, x19, #987
+  203a98: e1 03 80 3d  	str	q1, [sp]
+  203a9c: a1 03 9f 3c  	stur	q1, [x29, #-16]
+  203aa0: a0 43 00 d1  	sub	x0, x29, #16
+  203aa4: e1 43 00 91  	add	x1, sp, #16
+  203aa8: e2 03 1f aa  	mov	x2, xzr
+  203aac: a8 0c 80 52  	mov	w8, #101
+  203ab0: 01 00 00 d4  	svc	#0
+  203ab4: 1f 10 00 b1  	cmn	x0, #4
+  203ab8: 81 00 00 54  	b.ne	0x203ac8 <fatal_reboot+0xdc>
+  203abc: e0 07 c0 3d  	ldr	q0, [sp, #16]
+  203ac0: a0 03 9f 3c  	stur	q0, [x29, #-16]
+  203ac4: f7 ff ff 17  	b	0x203aa0 <fatal_reboot+0xb4>
+  203ac8: e1 03 00 aa  	mov	x1, x0
+  203acc: 80 fe ff b4  	cbz	x0, 0x203a9c <fatal_reboot+0xb0>
+  203ad0: e0 03 13 aa  	mov	x0, x19
+  203ad4: e2 03 1f aa  	mov	x2, xzr
+  203ad8: 03 7d 80 52  	mov	w3, #1000
+  203adc: 84 00 80 52  	mov	w4, #4
+  203ae0: cc 01 00 94  	bl	0x204210 <emit_event>
+  203ae4: e1 03 c0 3d  	ldr	q1, [sp]
+  203ae8: ed ff ff 17  	b	0x203a9c <fatal_reboot+0xb0>
+
+0000000000203aec <parent_emit>:
+  203aec: ff 43 03 d1  	sub	sp, sp, #208
+  203af0: e8 ff ff b0  	adrp	x8, 0x200000 <fatal_reboot+0xf8>
+  203af4: e9 03 00 aa  	mov	x9, x0
+  203af8: cb aa 87 52  	mov	w11, #15702
+  203afc: 2a 00 40 39  	ldrb	w10, [x1]
+  203b00: ff 4b 00 39  	strb	wzr, [sp, #18]
+  203b04: 00 4d 41 fd  	ldr	d0, [x8, #664]
+  203b08: eb 23 00 79  	strh	w11, [sp, #16]
+  203b0c: e0 07 00 fd  	str	d0, [sp, #8]
+  203b10: 4a 03 00 34  	cbz	w10, 0x203b78 <parent_emit+0x8c>
+  203b14: ec 23 00 91  	add	x12, sp, #8
+  203b18: e8 03 1f aa  	mov	x8, xzr
+  203b1c: 2b 04 00 91  	add	x11, x1, #1
+  203b20: 8c 35 00 91  	add	x12, x12, #13
+  203b24: 1f 95 02 f1  	cmp	x8, #165
+  203b28: c0 03 00 54  	b.eq	0x203ba0 <parent_emit+0xb4>
+  203b2c: 8d 01 08 8b  	add	x13, x12, x8
+  203b30: aa d1 1f 38  	sturb	w10, [x13, #-3]
+  203b34: 6a 69 68 38  	ldrb	w10, [x11, x8]
+  203b38: 08 05 00 91  	add	x8, x8, #1
+  203b3c: 4a ff ff 35  	cbnz	w10, 0x203b24 <parent_emit+0x38>
+  203b40: ea 23 00 91  	add	x10, sp, #8
+  203b44: 0b 25 00 91  	add	x11, x8, #9
+  203b48: 4c 01 08 8b  	add	x12, x10, x8
+  203b4c: 0a 29 00 91  	add	x10, x8, #10
+  203b50: 7f b9 02 71  	cmp	w11, #174
+  203b54: 9f 29 00 39  	strb	wzr, [x12, #10]
+  203b58: e2 02 00 54  	b.hs	0x203bb4 <parent_emit+0xc8>
+  203b5c: 8c 35 00 91  	add	x12, x12, #13
+  203b60: 0d 04 80 52  	mov	w13, #32
+  203b64: 1f 91 02 71  	cmp	w8, #164
+  203b68: 8d d1 1f 38  	sturb	w13, [x12, #-3]
+  203b6c: 61 02 00 54  	b.ne	0x203bb8 <parent_emit+0xcc>
+  203b70: 0a 2d 00 91  	add	x10, x8, #11
+  203b74: 26 00 00 14  	b	0x203c0c <parent_emit+0x120>
+  203b78: 0b a4 88 52  	mov	w11, #17696
+  203b7c: 4a 01 80 52  	mov	w10, #10
+  203b80: 4b 4a aa 72  	movk	w11, #21074, lsl #16
+  203b84: c8 01 80 52  	mov	w8, #14
+  203b88: eb 23 01 b8  	stur	w11, [sp, #18]
+  203b8c: eb 23 00 91  	add	x11, sp, #8
+  203b90: ac 07 80 52  	mov	w12, #61
+  203b94: 4a 15 00 11  	add	w10, w10, #5
+  203b98: 6c 69 28 38  	strb	w12, [x11, x8]
+  203b9c: 1c 00 00 14  	b	0x203c0c <parent_emit+0x120>
+  203ba0: ea 15 80 52  	mov	w10, #175
+  203ba4: ff df 02 39  	strb	wzr, [sp, #183]
+  203ba8: a2 05 f8 b7  	tbnz	x2, #63, 0x203c5c <parent_emit+0x170>
+  203bac: a2 05 00 b5  	cbnz	x2, 0x203c60 <parent_emit+0x174>
+  203bb0: 9c 00 00 14  	b	0x203e20 <parent_emit+0x334>
+  203bb4: 16 00 00 14  	b	0x203c0c <parent_emit+0x120>
+  203bb8: ec 23 00 91  	add	x12, sp, #8
+  203bbc: 7f b1 02 71  	cmp	w11, #172
+  203bc0: 8d 01 08 8b  	add	x13, x12, x8
+  203bc4: ac 08 80 52  	mov	w12, #69
+  203bc8: ac 2d 00 39  	strb	w12, [x13, #11]
+  203bcc: e2 00 00 54  	b.hs	0x203be8 <parent_emit+0xfc>
+  203bd0: 4c 0a 80 52  	mov	w12, #82
+  203bd4: 1f 89 02 71  	cmp	w8, #162
+  203bd8: ac 31 00 39  	strb	w12, [x13, #12]
+  203bdc: a1 00 00 54  	b.ne	0x203bf0 <parent_emit+0x104>
+  203be0: 0a 35 00 91  	add	x10, x8, #13
+  203be4: 0a 00 00 14  	b	0x203c0c <parent_emit+0x120>
+  203be8: 0a 31 00 91  	add	x10, x8, #12
+  203bec: 08 00 00 14  	b	0x203c0c <parent_emit+0x120>
+  203bf0: ed 23 00 91  	add	x13, sp, #8
+  203bf4: 7f a9 02 71  	cmp	w11, #170
+  203bf8: ad 01 08 8b  	add	x13, x13, x8
+  203bfc: 08 39 00 91  	add	x8, x8, #14
+  203c00: ac 35 00 39  	strb	w12, [x13, #13]
+  203c04: 43 fc ff 54  	b.lo	0x203b8c <parent_emit+0xa0>
+  203c08: ea 03 08 2a  	mov	w10, w8
+  203c0c: e8 03 0a 2a  	mov	w8, w10
+  203c10: eb 23 00 91  	add	x11, sp, #8
+  203c14: 7f 69 28 38  	strb	wzr, [x11, x8]
+  203c18: 22 01 f8 b7  	tbnz	x2, #63, 0x203c3c <parent_emit+0x150>
+  203c1c: 22 02 00 b5  	cbnz	x2, 0x203c60 <parent_emit+0x174>
+  203c20: 5f b9 02 71  	cmp	w10, #174
+  203c24: e8 0f 00 54  	b.hi	0x203e20 <parent_emit+0x334>
+  203c28: eb 23 00 91  	add	x11, sp, #8
+  203c2c: 0c 06 80 52  	mov	w12, #48
+  203c30: 4a 05 00 11  	add	w10, w10, #1
+  203c34: 6c 69 28 38  	strb	w12, [x11, x8]
+  203c38: 4c 00 00 14  	b	0x203d68 <parent_emit+0x27c>
+  203c3c: 5f b9 02 71  	cmp	w10, #174
+  203c40: e8 00 00 54  	b.hi	0x203c5c <parent_emit+0x170>
+  203c44: eb 23 00 91  	add	x11, sp, #8
+  203c48: ac 05 80 52  	mov	w12, #45
+  203c4c: 4a 05 00 11  	add	w10, w10, #1
+  203c50: e2 03 02 cb  	neg	x2, x2
+  203c54: 6c 69 28 38  	strb	w12, [x11, x8]
+  203c58: 02 00 00 14  	b	0x203c60 <parent_emit+0x174>
+  203c5c: e2 03 02 cb  	neg	x2, x2
+  203c60: ed e7 02 b2  	mov	x13, #-3689348814741910324
+  203c64: ec 03 1f aa  	mov	x12, xzr
+  203c68: 0b 00 80 92  	mov	x11, #-1
+  203c6c: ad 99 99 f2  	movk	x13, #52429
+  203c70: 4e 01 80 52  	mov	w14, #10
+  203c74: ef e3 02 91  	add	x15, sp, #184
+  203c78: 48 7c cd 9b  	umulh	x8, x2, x13
+  203c7c: 6b 05 00 91  	add	x11, x11, #1
+  203c80: 5f 28 00 f1  	cmp	x2, #10
+  203c84: 10 fd 43 d3  	lsr	x16, x8, #3
+  203c88: 08 8a 0e 1b  	msub	w8, w16, w14, w2
+  203c8c: 11 05 1c 32  	orr	w17, w8, #0x30
+  203c90: 88 05 00 91  	add	x8, x12, #1
+  203c94: f1 69 2c 38  	strb	w17, [x15, x12]
+  203c98: a3 00 00 54  	b.lo	0x203cac <parent_emit+0x1c0>
+  203c9c: 9f 5d 00 f1  	cmp	x12, #23
+  203ca0: ec 03 08 aa  	mov	x12, x8
+  203ca4: e2 03 10 aa  	mov	x2, x16
+  203ca8: 83 fe ff 54  	b.lo	0x203c78 <parent_emit+0x18c>
+  203cac: ea 03 0a 2a  	mov	w10, w10
+  203cb0: ec 15 80 52  	mov	w12, #175
+  203cb4: 8c 01 0a eb  	subs	x12, x12, x10
+  203cb8: 0f 05 00 d1  	sub	x15, x8, #1
+  203cbc: ee 33 8c 9a  	csel	x14, xzr, x12, lo
+  203cc0: ec e3 02 91  	add	x12, sp, #184
+  203cc4: df 01 0f eb  	cmp	x14, x15
+  203cc8: cd 31 8f 9a  	csel	x13, x14, x15, lo
+  203ccc: bf 09 00 f1  	cmp	x13, #2
+  203cd0: a3 03 00 54  	b.lo	0x203d44 <parent_emit+0x258>
+  203cd4: b0 05 00 91  	add	x16, x13, #1
+  203cd8: 40 00 80 52  	mov	w0, #2
+  203cdc: 11 02 40 92  	and	x17, x16, #0x1
+  203ce0: 1f 02 40 f2  	tst	x16, #0x1
+  203ce4: 11 00 91 9a  	csel	x17, x0, x17, eq
+  203ce8: 7f 01 0e eb  	cmp	x11, x14
+  203cec: 10 02 11 cb  	sub	x16, x16, x17
+  203cf0: 60 31 8e 9a  	csel	x0, x11, x14, lo
+  203cf4: ff 01 0e eb  	cmp	x15, x14
+  203cf8: 0b 02 0a 8b  	add	x11, x16, x10
+  203cfc: 30 02 00 cb  	sub	x16, x17, x0
+  203d00: ee 31 8e 9a  	csel	x14, x15, x14, lo
+  203d04: 8d 01 08 8b  	add	x13, x12, x8
+  203d08: 08 02 08 8b  	add	x8, x16, x8
+  203d0c: ee 03 2e aa  	mvn	x14, x14
+  203d10: ef 23 00 91  	add	x15, sp, #8
+  203d14: ad 09 00 d1  	sub	x13, x13, #2
+  203d18: 08 05 00 d1  	sub	x8, x8, #1
+  203d1c: ce 01 11 8b  	add	x14, x14, x17
+  203d20: ea 01 0a 8b  	add	x10, x15, x10
+  203d24: af 01 40 39  	ldrb	w15, [x13]
+  203d28: ce 09 00 b1  	adds	x14, x14, #2
+  203d2c: b0 05 40 39  	ldrb	w16, [x13, #1]
+  203d30: ad 09 00 d1  	sub	x13, x13, #2
+  203d34: 4f 05 00 39  	strb	w15, [x10, #1]
+  203d38: 50 25 00 38  	strb	w16, [x10], #2
+  203d3c: 41 ff ff 54  	b.ne	0x203d24 <parent_emit+0x238>
+  203d40: ea 03 0b aa  	mov	x10, x11
+  203d44: 8b 05 00 d1  	sub	x11, x12, #1
+  203d48: ec 23 00 91  	add	x12, sp, #8
+  203d4c: 5f b9 02 f1  	cmp	x10, #174
+  203d50: c8 00 00 54  	b.hi	0x203d68 <parent_emit+0x27c>
+  203d54: 6d 69 68 38  	ldrb	w13, [x11, x8]
+  203d58: 08 05 00 f1  	subs	x8, x8, #1
+  203d5c: 8d 69 2a 38  	strb	w13, [x12, x10]
+  203d60: 4a 05 00 91  	add	x10, x10, #1
+  203d64: 41 ff ff 54  	b.ne	0x203d4c <parent_emit+0x260>
+  203d68: eb 03 0a 2a  	mov	w11, w10
+  203d6c: ed 23 00 91  	add	x13, sp, #8
+  203d70: 5f b9 02 71  	cmp	w10, #174
+  203d74: bf 69 2b 38  	strb	wzr, [x13, x11]
+  203d78: e8 04 00 54  	b.hi	0x203e14 <parent_emit+0x328>
+  203d7c: 68 05 00 91  	add	x8, x11, #1
+  203d80: 0c 04 80 52  	mov	w12, #32
+  203d84: 5f b9 02 71  	cmp	w10, #174
+  203d88: ac 69 2b 38  	strb	w12, [x13, x11]
+  203d8c: e0 02 00 54  	b.eq	0x203de8 <parent_emit+0x2fc>
+  203d90: ee 23 00 91  	add	x14, sp, #8
+  203d94: ed 09 80 52  	mov	w13, #79
+  203d98: 6c 09 00 91  	add	x12, x11, #2
+  203d9c: 5f b1 02 71  	cmp	w10, #172
+  203da0: cd 69 28 38  	strb	w13, [x14, x8]
+  203da4: e8 03 0c 2a  	mov	w8, w12
+  203da8: 08 02 00 54  	b.hi	0x203de8 <parent_emit+0x2fc>
+  203dac: 6d 0d 00 91  	add	x13, x11, #3
+  203db0: cf 08 80 52  	mov	w15, #70
+  203db4: e8 03 0d 2a  	mov	w8, w13
+  203db8: 5f b1 02 71  	cmp	w10, #172
+  203dbc: cf 69 2c 38  	strb	w15, [x14, x12]
+  203dc0: 40 01 00 54  	b.eq	0x203de8 <parent_emit+0x2fc>
+  203dc4: 6b 11 00 91  	add	x11, x11, #4
+  203dc8: ec 23 00 91  	add	x12, sp, #8
+  203dcc: e8 03 0b 2a  	mov	w8, w11
+  203dd0: 5f a9 02 71  	cmp	w10, #170
+  203dd4: 8f 69 2d 38  	strb	w15, [x12, x13]
+  203dd8: 88 00 00 54  	b.hi	0x203de8 <parent_emit+0x2fc>
+  203ddc: 48 15 00 11  	add	w8, w10, #5
+  203de0: aa 07 80 52  	mov	w10, #61
+  203de4: 8a 69 2b 38  	strb	w10, [x12, x11]
+  203de8: ea 03 08 2a  	mov	w10, w8
+  203dec: eb 23 00 91  	add	x11, sp, #8
+  203df0: 1f b9 02 71  	cmp	w8, #174
+  203df4: 7f 69 2a 38  	strb	wzr, [x11, x10]
+  203df8: 88 02 00 54  	b.hi	0x203e48 <parent_emit+0x35c>
+  203dfc: 0c 06 80 52  	mov	w12, #48
+  203e00: 6c 69 2a 38  	strb	w12, [x11, x10]
+  203e04: 81 01 00 54  	b.ne	0x203e34 <parent_emit+0x348>
+  203e08: e8 15 80 52  	mov	w8, #175
+  203e0c: ff df 02 39  	strb	wzr, [sp, #183]
+  203e10: 88 00 00 14  	b	0x204030 <parent_emit+0x544>
+  203e14: ec 03 1f 2a  	mov	w12, wzr
+  203e18: e8 03 0a 2a  	mov	w8, w10
+  203e1c: 09 00 00 14  	b	0x203e40 <parent_emit+0x354>
+  203e20: eb 23 00 91  	add	x11, sp, #8
+  203e24: ec 03 1f 2a  	mov	w12, wzr
+  203e28: e8 03 0a 2a  	mov	w8, w10
+  203e2c: 7f 49 2a 38  	strb	wzr, [x11, w10, uxtw]
+  203e30: 04 00 00 14  	b	0x203e40 <parent_emit+0x354>
+  203e34: 0a 05 00 11  	add	w10, w8, #1
+  203e38: 08 09 00 11  	add	w8, w8, #2
+  203e3c: 0c 0f 80 52  	mov	w12, #120
+  203e40: eb 23 00 91  	add	x11, sp, #8
+  203e44: 6c 49 2a 38  	strb	w12, [x11, w10, uxtw]
+  203e48: eb 03 08 2a  	mov	w11, w8
+  203e4c: ed 23 00 91  	add	x13, sp, #8
+  203e50: 0a 05 00 11  	add	w10, w8, #1
+  203e54: 5f bd 02 71  	cmp	w10, #175
+  203e58: bf 69 2b 38  	strb	wzr, [x13, x11]
+  203e5c: a8 0e 00 54  	b.hi	0x204030 <parent_emit+0x544>
+  203e60: 0e 06 80 52  	mov	w14, #48
+  203e64: 0c 09 00 11  	add	w12, w8, #2
+  203e68: 9f bd 02 71  	cmp	w12, #175
+  203e6c: ae 69 2b 38  	strb	w14, [x13, x11]
+  203e70: 68 09 00 54  	b.hi	0x203f9c <parent_emit+0x4b0>
+  203e74: ed 23 00 91  	add	x13, sp, #8
+  203e78: 0b 0d 00 11  	add	w11, w8, #3
+  203e7c: 7f bd 02 71  	cmp	w11, #175
+  203e80: ae 49 2a 38  	strb	w14, [x13, w10, uxtw]
+  203e84: 48 0d 00 54  	b.hi	0x20402c <parent_emit+0x540>
+  203e88: 0e 06 80 52  	mov	w14, #48
+  203e8c: 0a 11 00 11  	add	w10, w8, #4
+  203e90: 5f bd 02 71  	cmp	w10, #175
+  203e94: ae 49 2c 38  	strb	w14, [x13, w12, uxtw]
+  203e98: a8 0c 00 54  	b.hi	0x20402c <parent_emit+0x540>
+  203e9c: ed 23 00 91  	add	x13, sp, #8
+  203ea0: 0c 15 00 11  	add	w12, w8, #5
+  203ea4: 9f bd 02 71  	cmp	w12, #175
+  203ea8: ae 49 2b 38  	strb	w14, [x13, w11, uxtw]
+  203eac: 08 0c 00 54  	b.hi	0x20402c <parent_emit+0x540>
+  203eb0: 0e 06 80 52  	mov	w14, #48
+  203eb4: 0b 19 00 11  	add	w11, w8, #6
+  203eb8: 7f bd 02 71  	cmp	w11, #175
+  203ebc: ae 49 2a 38  	strb	w14, [x13, w10, uxtw]
+  203ec0: 68 0b 00 54  	b.hi	0x20402c <parent_emit+0x540>
+  203ec4: ed 23 00 91  	add	x13, sp, #8
+  203ec8: 0a 1d 00 11  	add	w10, w8, #7
+  203ecc: 5f bd 02 71  	cmp	w10, #175
+  203ed0: ae 49 2c 38  	strb	w14, [x13, w12, uxtw]
+  203ed4: c8 0a 00 54  	b.hi	0x20402c <parent_emit+0x540>
+  203ed8: 0e 06 80 52  	mov	w14, #48
+  203edc: 0c 21 00 11  	add	w12, w8, #8
+  203ee0: 9f bd 02 71  	cmp	w12, #175
+  203ee4: ae 49 2b 38  	strb	w14, [x13, w11, uxtw]
+  203ee8: 28 0a 00 54  	b.hi	0x20402c <parent_emit+0x540>
+  203eec: ed 23 00 91  	add	x13, sp, #8
+  203ef0: 0b 25 00 11  	add	w11, w8, #9
+  203ef4: 7f bd 02 71  	cmp	w11, #175
+  203ef8: ae 49 2a 38  	strb	w14, [x13, w10, uxtw]
+  203efc: 88 09 00 54  	b.hi	0x20402c <parent_emit+0x540>
+  203f00: 0e 06 80 52  	mov	w14, #48
+  203f04: 0a 29 00 11  	add	w10, w8, #10
+  203f08: 5f bd 02 71  	cmp	w10, #175
+  203f0c: ae 49 2c 38  	strb	w14, [x13, w12, uxtw]
+  203f10: e8 08 00 54  	b.hi	0x20402c <parent_emit+0x540>
+  203f14: ef 23 00 91  	add	x15, sp, #8
+  203f18: 0c 2d 00 11  	add	w12, w8, #11
+  203f1c: 9f bd 02 71  	cmp	w12, #175
+  203f20: ee 49 2b 38  	strb	w14, [x15, w11, uxtw]
+  203f24: 48 08 00 54  	b.hi	0x20402c <parent_emit+0x540>
+  203f28: 0b 06 80 52  	mov	w11, #48
+  203f2c: 0d 31 00 11  	add	w13, w8, #12
+  203f30: bf bd 02 71  	cmp	w13, #175
+  203f34: eb 49 2a 38  	strb	w11, [x15, w10, uxtw]
+  203f38: a8 07 00 54  	b.hi	0x20402c <parent_emit+0x540>
+  203f3c: ee 23 00 91  	add	x14, sp, #8
+  203f40: 0a 35 00 11  	add	w10, w8, #13
+  203f44: 5f bd 02 71  	cmp	w10, #175
+  203f48: cb 49 2c 38  	strb	w11, [x14, w12, uxtw]
+  203f4c: 08 07 00 54  	b.hi	0x20402c <parent_emit+0x540>
+  203f50: 0f 06 80 52  	mov	w15, #48
+  203f54: 0b 39 00 11  	add	w11, w8, #14
+  203f58: 7f bd 02 71  	cmp	w11, #175
+  203f5c: cf 49 2d 38  	strb	w15, [x14, w13, uxtw]
+  203f60: 68 06 00 54  	b.hi	0x20402c <parent_emit+0x540>
+  203f64: ed 23 00 91  	add	x13, sp, #8
+  203f68: 0c 3d 00 11  	add	w12, w8, #15
+  203f6c: 9f bd 02 71  	cmp	w12, #175
+  203f70: af 49 2a 38  	strb	w15, [x13, w10, uxtw]
+  203f74: c8 05 00 54  	b.hi	0x20402c <parent_emit+0x540>
+  203f78: 0e 06 80 52  	mov	w14, #48
+  203f7c: 0a 41 00 11  	add	w10, w8, #16
+  203f80: 5f c1 02 71  	cmp	w10, #176
+  203f84: ae 49 2b 38  	strb	w14, [x13, w11, uxtw]
+  203f88: c2 13 00 54  	b.hs	0x204200 <parent_emit+0x714>
+  203f8c: 0b 55 00 11  	add	w11, w8, #21
+  203f90: ed 23 00 91  	add	x13, sp, #8
+  203f94: ae 69 2c 38  	strb	w14, [x13, x12]
+  203f98: 02 00 00 14  	b	0x203fa0 <parent_emit+0x4b4>
+  203f9c: 8b 16 80 52  	mov	w11, #180
+  203fa0: ec 03 0a 2a  	mov	w12, w10
+  203fa4: ee 23 00 91  	add	x14, sp, #8
+  203fa8: 5f b9 02 71  	cmp	w10, #174
+  203fac: df 69 2c 38  	strb	wzr, [x14, x12]
+  203fb0: 48 12 00 54  	b.hi	0x2041f8 <parent_emit+0x70c>
+  203fb4: 8d 05 00 91  	add	x13, x12, #1
+  203fb8: 0f 04 80 52  	mov	w15, #32
+  203fbc: e8 03 0d 2a  	mov	w8, w13
+  203fc0: 5f b9 02 71  	cmp	w10, #174
+  203fc4: cf 69 2c 38  	strb	w15, [x14, x12]
+  203fc8: 80 03 00 54  	b.eq	0x204038 <parent_emit+0x54c>
+  203fcc: 8e 09 00 91  	add	x14, x12, #2
+  203fd0: ef 23 00 91  	add	x15, sp, #8
+  203fd4: e8 03 0e 2a  	mov	w8, w14
+  203fd8: 30 08 80 52  	mov	w16, #65
+  203fdc: 5f b1 02 71  	cmp	w10, #172
+  203fe0: f0 69 2d 38  	strb	w16, [x15, x13]
+  203fe4: a8 02 00 54  	b.hi	0x204038 <parent_emit+0x54c>
+  203fe8: 8d 0d 00 91  	add	x13, x12, #3
+  203fec: b0 0a 80 52  	mov	w16, #85
+  203ff0: e8 03 0d 2a  	mov	w8, w13
+  203ff4: 5f b1 02 71  	cmp	w10, #172
+  203ff8: f0 69 2e 38  	strb	w16, [x15, x14]
+  203ffc: e0 01 00 54  	b.eq	0x204038 <parent_emit+0x54c>
+  204000: 8c 11 00 91  	add	x12, x12, #4
+  204004: ee 23 00 91  	add	x14, sp, #8
+  204008: e8 03 0c 2a  	mov	w8, w12
+  20400c: 0f 0b 80 52  	mov	w15, #88
+  204010: 5f a9 02 71  	cmp	w10, #170
+  204014: cf 69 2d 38  	strb	w15, [x14, x13]
+  204018: 08 01 00 54  	b.hi	0x204038 <parent_emit+0x54c>
+  20401c: e8 03 0b 2a  	mov	w8, w11
+  204020: aa 07 80 52  	mov	w10, #61
+  204024: ca 69 2c 38  	strb	w10, [x14, x12]
+  204028: 04 00 00 14  	b	0x204038 <parent_emit+0x54c>
+  20402c: e8 15 80 52  	mov	w8, #175
+  204030: ea 23 00 91  	add	x10, sp, #8
+  204034: 5f 49 28 38  	strb	wzr, [x10, w8, uxtw]
+  204038: ea 03 08 2a  	mov	w10, w8
+  20403c: eb 23 00 91  	add	x11, sp, #8
+  204040: 7f 69 2a 38  	strb	wzr, [x11, x10]
+  204044: 83 08 00 b4  	cbz	x3, 0x204154 <parent_emit+0x668>
+  204048: ed e7 02 b2  	mov	x13, #-3689348814741910324
+  20404c: ec 03 1f aa  	mov	x12, xzr
+  204050: 0b 00 80 92  	mov	x11, #-1
+  204054: ad 99 99 f2  	movk	x13, #52429
+  204058: 4e 01 80 52  	mov	w14, #10
+  20405c: ef e3 02 91  	add	x15, sp, #184
+  204060: 68 7c cd 9b  	umulh	x8, x3, x13
+  204064: 6b 05 00 91  	add	x11, x11, #1
+  204068: 7f 28 00 f1  	cmp	x3, #10
+  20406c: 10 fd 43 d3  	lsr	x16, x8, #3
+  204070: 08 8e 0e 1b  	msub	w8, w16, w14, w3
+  204074: 11 05 1c 32  	orr	w17, w8, #0x30
+  204078: 88 05 00 91  	add	x8, x12, #1
+  20407c: f1 69 2c 38  	strb	w17, [x15, x12]
+  204080: a3 00 00 54  	b.lo	0x204094 <parent_emit+0x5a8>
+  204084: 9f 5d 00 f1  	cmp	x12, #23
+  204088: ec 03 08 aa  	mov	x12, x8
+  20408c: e3 03 10 aa  	mov	x3, x16
+  204090: 83 fe ff 54  	b.lo	0x204060 <parent_emit+0x574>
+  204094: ec 15 80 52  	mov	w12, #175
+  204098: 0f 05 00 d1  	sub	x15, x8, #1
+  20409c: 8c 01 0a eb  	subs	x12, x12, x10
+  2040a0: ee 33 8c 9a  	csel	x14, xzr, x12, lo
+  2040a4: ec e3 02 91  	add	x12, sp, #184
+  2040a8: df 01 0f eb  	cmp	x14, x15
+  2040ac: cd 31 8f 9a  	csel	x13, x14, x15, lo
+  2040b0: bf 09 00 f1  	cmp	x13, #2
+  2040b4: a3 03 00 54  	b.lo	0x204128 <parent_emit+0x63c>
+  2040b8: b0 05 00 91  	add	x16, x13, #1
+  2040bc: 40 00 80 52  	mov	w0, #2
+  2040c0: 11 02 40 92  	and	x17, x16, #0x1
+  2040c4: 1f 02 40 f2  	tst	x16, #0x1
+  2040c8: 11 00 91 9a  	csel	x17, x0, x17, eq
+  2040cc: 7f 01 0e eb  	cmp	x11, x14
+  2040d0: 10 02 11 cb  	sub	x16, x16, x17
+  2040d4: 60 31 8e 9a  	csel	x0, x11, x14, lo
+  2040d8: ff 01 0e eb  	cmp	x15, x14
+  2040dc: 0b 02 0a 8b  	add	x11, x16, x10
+  2040e0: 30 02 00 cb  	sub	x16, x17, x0
+  2040e4: ee 31 8e 9a  	csel	x14, x15, x14, lo
+  2040e8: 8d 01 08 8b  	add	x13, x12, x8
+  2040ec: 08 02 08 8b  	add	x8, x16, x8
+  2040f0: ee 03 2e aa  	mvn	x14, x14
+  2040f4: ef 23 00 91  	add	x15, sp, #8
+  2040f8: ad 09 00 d1  	sub	x13, x13, #2
+  2040fc: 08 05 00 d1  	sub	x8, x8, #1
+  204100: ce 01 11 8b  	add	x14, x14, x17
+  204104: ea 01 0a 8b  	add	x10, x15, x10
+  204108: af 01 40 39  	ldrb	w15, [x13]
+  20410c: ce 09 00 b1  	adds	x14, x14, #2
+  204110: b0 05 40 39  	ldrb	w16, [x13, #1]
+  204114: ad 09 00 d1  	sub	x13, x13, #2
+  204118: 4f 05 00 39  	strb	w15, [x10, #1]
+  20411c: 50 25 00 38  	strb	w16, [x10], #2
+  204120: 41 ff ff 54  	b.ne	0x204108 <parent_emit+0x61c>
+  204124: ea 03 0b aa  	mov	x10, x11
+  204128: 8b 05 00 d1  	sub	x11, x12, #1
+  20412c: ec 23 00 91  	add	x12, sp, #8
+  204130: 5f b9 02 f1  	cmp	x10, #174
+  204134: c8 00 00 54  	b.hi	0x20414c <parent_emit+0x660>
+  204138: 6d 69 68 38  	ldrb	w13, [x11, x8]
+  20413c: 08 05 00 f1  	subs	x8, x8, #1
+  204140: 8d 69 2a 38  	strb	w13, [x12, x10]
+  204144: 4a 05 00 91  	add	x10, x10, #1
+  204148: 41 ff ff 54  	b.ne	0x204130 <parent_emit+0x644>
+  20414c: e8 03 0a 2a  	mov	w8, w10
+  204150: 07 00 00 14  	b	0x20416c <parent_emit+0x680>
+  204154: 1f b9 02 71  	cmp	w8, #174
+  204158: a8 00 00 54  	b.hi	0x20416c <parent_emit+0x680>
+  20415c: 08 05 00 11  	add	w8, w8, #1
+  204160: eb 23 00 91  	add	x11, sp, #8
+  204164: 0c 06 80 52  	mov	w12, #48
+  204168: 6c 69 2a 38  	strb	w12, [x11, x10]
+  20416c: eb 03 08 2a  	mov	w11, w8
+  204170: ea 23 00 91  	add	x10, sp, #8
+  204174: 08 05 00 11  	add	w8, w8, #1
+  204178: 1f bd 02 71  	cmp	w8, #175
+  20417c: 5f 69 2b 38  	strb	wzr, [x10, x11]
+  204180: 88 00 00 54  	b.hi	0x204190 <parent_emit+0x6a4>
+  204184: 4c 01 80 52  	mov	w12, #10
+  204188: 4c 69 2b 38  	strb	w12, [x10, x11]
+  20418c: eb 03 08 aa  	mov	x11, x8
+  204190: 5f 69 2b 38  	strb	wzr, [x10, x11]
+  204194: e9 02 f8 b7  	tbnz	x9, #63, 0x2041f0 <parent_emit+0x704>
+  204198: 0a 00 80 12  	mov	w10, #-1
+  20419c: e8 23 00 91  	add	x8, sp, #8
+  2041a0: 4a 05 00 11  	add	w10, w10, #1
+  2041a4: 0b 49 6a 38  	ldrb	w11, [x8, w10, uxtw]
+  2041a8: cb ff ff 35  	cbnz	w11, 0x2041a0 <parent_emit+0x6b4>
+  2041ac: 2a 02 00 34  	cbz	w10, 0x2041f0 <parent_emit+0x704>
+  2041b0: eb 03 1f 2a  	mov	w11, wzr
+  2041b4: ec 23 00 91  	add	x12, sp, #8
+  2041b8: 03 00 00 14  	b	0x2041c4 <parent_emit+0x6d8>
+  2041bc: 7f 01 0a 6b  	cmp	w11, w10
+  2041c0: 82 01 00 54  	b.hs	0x2041f0 <parent_emit+0x704>
+  2041c4: e0 03 09 aa  	mov	x0, x9
+  2041c8: 81 41 2b 8b  	add	x1, x12, w11, uxtw
+  2041cc: 42 01 0b 4b  	sub	w2, w10, w11
+  2041d0: 08 08 80 52  	mov	w8, #64
+  2041d4: 01 00 00 d4  	svc	#0
+  2041d8: 1f 10 00 b1  	cmn	x0, #4
+  2041dc: 00 ff ff 54  	b.eq	0x2041bc <parent_emit+0x6d0>
+  2041e0: 1f 04 00 f1  	cmp	x0, #1
+  2041e4: 6b 00 00 54  	b.lt	0x2041f0 <parent_emit+0x704>
+  2041e8: 6b 01 00 0b  	add	w11, w11, w0
+  2041ec: f4 ff ff 17  	b	0x2041bc <parent_emit+0x6d0>
+  2041f0: ff 43 03 91  	add	sp, sp, #208
+  2041f4: c0 03 5f d6  	ret
+  2041f8: e8 03 0a 2a  	mov	w8, w10
+  2041fc: 8f ff ff 17  	b	0x204038 <parent_emit+0x54c>
+  204200: ea 23 00 91  	add	x10, sp, #8
+  204204: e8 15 80 52  	mov	w8, #175
+  204208: 5f 69 2c 38  	strb	wzr, [x10, x12]
+  20420c: 8b ff ff 17  	b	0x204038 <parent_emit+0x54c>
+
+0000000000204210 <emit_event>:
+  204210: ff c3 05 d1  	sub	sp, sp, #368
+  204214: fd b3 00 f9  	str	x29, [sp, #352]
+  204218: e8 ff ff 90  	adrp	x8, 0x200000 <parent_emit+0x71c>
+  20421c: ca aa 87 52  	mov	w10, #15702
+  204220: 09 00 40 39  	ldrb	w9, [x0]
+  204224: ff 2b 00 39  	strb	wzr, [sp, #10]
+  204228: 00 41 41 fd  	ldr	d0, [x8, #640]
+  20422c: ea 13 00 79  	strh	w10, [sp, #8]
+  204230: e0 03 00 fd  	str	d0, [sp]
+  204234: 49 03 00 34  	cbz	w9, 0x20429c <emit_event+0x8c>
+  204238: eb 03 00 91  	mov	x11, sp
+  20423c: e8 03 1f aa  	mov	x8, xzr
+  204240: 0a 04 00 91  	add	x10, x0, #1
+  204244: 6b 35 00 91  	add	x11, x11, #13
+  204248: 1f d5 02 f1  	cmp	x8, #181
+  20424c: c0 03 00 54  	b.eq	0x2042c4 <emit_event+0xb4>
+  204250: 6c 01 08 8b  	add	x12, x11, x8
+  204254: 89 d1 1f 38  	sturb	w9, [x12, #-3]
+  204258: 49 69 68 38  	ldrb	w9, [x10, x8]
+  20425c: 08 05 00 91  	add	x8, x8, #1
+  204260: 49 ff ff 35  	cbnz	w9, 0x204248 <emit_event+0x38>
+  204264: e9 03 00 91  	mov	x9, sp
+  204268: 0a 25 00 91  	add	x10, x8, #9
+  20426c: 2b 01 08 8b  	add	x11, x9, x8
+  204270: 09 29 00 91  	add	x9, x8, #10
+  204274: 5f f9 02 71  	cmp	w10, #190
+  204278: 7f 29 00 39  	strb	wzr, [x11, #10]
+  20427c: e2 02 00 54  	b.hs	0x2042d8 <emit_event+0xc8>
+  204280: 6b 35 00 91  	add	x11, x11, #13
+  204284: 0c 04 80 52  	mov	w12, #32
+  204288: 1f d1 02 71  	cmp	w8, #180
+  20428c: 6c d1 1f 38  	sturb	w12, [x11, #-3]
+  204290: e1 1a 00 54  	b.ne	0x2045ec <emit_event+0x3dc>
+  204294: 08 2d 00 91  	add	x8, x8, #11
+  204298: 11 00 00 14  	b	0x2042dc <emit_event+0xcc>
+  20429c: 08 a4 88 52  	mov	w8, #17696
+  2042a0: 49 01 80 52  	mov	w9, #10
+  2042a4: 48 4a aa 72  	movk	w8, #21074, lsl #16
+  2042a8: cb 01 80 52  	mov	w11, #14
+  2042ac: e8 a3 00 b8  	stur	w8, [sp, #10]
+  2042b0: 28 15 00 11  	add	w8, w9, #5
+  2042b4: e9 03 00 91  	mov	x9, sp
+  2042b8: aa 07 80 52  	mov	w10, #61
+  2042bc: 2a 69 2b 38  	strb	w10, [x9, x11]
+  2042c0: 07 00 00 14  	b	0x2042dc <emit_event+0xcc>
+  2042c4: e8 17 80 52  	mov	w8, #191
+  2042c8: ff ff 02 39  	strb	wzr, [sp, #191]
+  2042cc: 01 03 f8 b7  	tbnz	x1, #63, 0x20432c <emit_event+0x11c>
+  2042d0: 01 03 00 b5  	cbnz	x1, 0x204330 <emit_event+0x120>
+  2042d4: 87 00 00 14  	b	0x2044f0 <emit_event+0x2e0>
+  2042d8: e8 03 09 2a  	mov	w8, w9
+  2042dc: e9 03 08 2a  	mov	w9, w8
+  2042e0: ea 03 00 91  	mov	x10, sp
+  2042e4: 5f 69 29 38  	strb	wzr, [x10, x9]
+  2042e8: 21 01 f8 b7  	tbnz	x1, #63, 0x20430c <emit_event+0xfc>
+  2042ec: 21 02 00 b5  	cbnz	x1, 0x204330 <emit_event+0x120>
+  2042f0: 1f f9 02 71  	cmp	w8, #190
+  2042f4: e8 0f 00 54  	b.hi	0x2044f0 <emit_event+0x2e0>
+  2042f8: ea 03 00 91  	mov	x10, sp
+  2042fc: 0b 06 80 52  	mov	w11, #48
+  204300: 08 05 00 11  	add	w8, w8, #1
+  204304: 4b 69 29 38  	strb	w11, [x10, x9]
+  204308: 4c 00 00 14  	b	0x204438 <emit_event+0x228>
+  20430c: 1f f9 02 71  	cmp	w8, #190
+  204310: e8 00 00 54  	b.hi	0x20432c <emit_event+0x11c>
+  204314: ea 03 00 91  	mov	x10, sp
+  204318: ab 05 80 52  	mov	w11, #45
+  20431c: 08 05 00 11  	add	w8, w8, #1
+  204320: e1 03 01 cb  	neg	x1, x1
+  204324: 4b 69 29 38  	strb	w11, [x10, x9]
+  204328: 02 00 00 14  	b	0x204330 <emit_event+0x120>
+  20432c: e1 03 01 cb  	neg	x1, x1
+  204330: ec e7 02 b2  	mov	x12, #-3689348814741910324
+  204334: eb 03 1f aa  	mov	x11, xzr
+  204338: 0a 00 80 92  	mov	x10, #-1
+  20433c: ac 99 99 f2  	movk	x12, #52429
+  204340: 4d 01 80 52  	mov	w13, #10
+  204344: ee 03 03 91  	add	x14, sp, #192
+  204348: 29 7c cc 9b  	umulh	x9, x1, x12
+  20434c: 4a 05 00 91  	add	x10, x10, #1
+  204350: 3f 28 00 f1  	cmp	x1, #10
+  204354: 2f fd 43 d3  	lsr	x15, x9, #3
+  204358: e9 85 0d 1b  	msub	w9, w15, w13, w1
+  20435c: 30 05 1c 32  	orr	w16, w9, #0x30
+  204360: 69 05 00 91  	add	x9, x11, #1
+  204364: d0 69 2b 38  	strb	w16, [x14, x11]
+  204368: a3 00 00 54  	b.lo	0x20437c <emit_event+0x16c>
+  20436c: 7f 5d 00 f1  	cmp	x11, #23
+  204370: eb 03 09 aa  	mov	x11, x9
+  204374: e1 03 0f aa  	mov	x1, x15
+  204378: 83 fe ff 54  	b.lo	0x204348 <emit_event+0x138>
+  20437c: e8 03 08 2a  	mov	w8, w8
+  204380: eb 17 80 52  	mov	w11, #191
+  204384: 6b 01 08 eb  	subs	x11, x11, x8
+  204388: 2e 05 00 d1  	sub	x14, x9, #1
+  20438c: ed 33 8b 9a  	csel	x13, xzr, x11, lo
+  204390: eb 03 03 91  	add	x11, sp, #192
+  204394: bf 01 0e eb  	cmp	x13, x14
+  204398: ac 31 8e 9a  	csel	x12, x13, x14, lo
+  20439c: 9f 09 00 f1  	cmp	x12, #2
+  2043a0: a3 03 00 54  	b.lo	0x204414 <emit_event+0x204>
+  2043a4: 8f 05 00 91  	add	x15, x12, #1
+  2043a8: 51 00 80 52  	mov	w17, #2
+  2043ac: f0 01 40 92  	and	x16, x15, #0x1
+  2043b0: ff 01 40 f2  	tst	x15, #0x1
+  2043b4: 30 02 90 9a  	csel	x16, x17, x16, eq
+  2043b8: 5f 01 0d eb  	cmp	x10, x13
+  2043bc: ef 01 10 cb  	sub	x15, x15, x16
+  2043c0: 51 31 8d 9a  	csel	x17, x10, x13, lo
+  2043c4: df 01 0d eb  	cmp	x14, x13
+  2043c8: ea 01 08 8b  	add	x10, x15, x8
+  2043cc: 0f 02 11 cb  	sub	x15, x16, x17
+  2043d0: cd 31 8d 9a  	csel	x13, x14, x13, lo
+  2043d4: 6c 01 09 8b  	add	x12, x11, x9
+  2043d8: e9 01 09 8b  	add	x9, x15, x9
+  2043dc: ed 03 2d aa  	mvn	x13, x13
+  2043e0: ee 03 00 91  	mov	x14, sp
+  2043e4: 8c 09 00 d1  	sub	x12, x12, #2
+  2043e8: 29 05 00 d1  	sub	x9, x9, #1
+  2043ec: ad 01 10 8b  	add	x13, x13, x16
+  2043f0: c8 01 08 8b  	add	x8, x14, x8
+  2043f4: 8e 01 40 39  	ldrb	w14, [x12]
+  2043f8: ad 09 00 b1  	adds	x13, x13, #2
+  2043fc: 8f 05 40 39  	ldrb	w15, [x12, #1]
+  204400: 8c 09 00 d1  	sub	x12, x12, #2
+  204404: 0e 05 00 39  	strb	w14, [x8, #1]
+  204408: 0f 25 00 38  	strb	w15, [x8], #2
+  20440c: 41 ff ff 54  	b.ne	0x2043f4 <emit_event+0x1e4>
+  204410: e8 03 0a aa  	mov	x8, x10
+  204414: 6a 05 00 d1  	sub	x10, x11, #1
+  204418: eb 03 00 91  	mov	x11, sp
+  20441c: 1f f9 02 f1  	cmp	x8, #190
+  204420: c8 00 00 54  	b.hi	0x204438 <emit_event+0x228>
+  204424: 4c 69 69 38  	ldrb	w12, [x10, x9]
+  204428: 29 05 00 f1  	subs	x9, x9, #1
+  20442c: 6c 69 28 38  	strb	w12, [x11, x8]
+  204430: 08 05 00 91  	add	x8, x8, #1
+  204434: 41 ff ff 54  	b.ne	0x20441c <emit_event+0x20c>
+  204438: e9 03 08 2a  	mov	w9, w8
+  20443c: ec 03 00 91  	mov	x12, sp
+  204440: 1f f9 02 71  	cmp	w8, #190
+  204444: 9f 69 29 38  	strb	wzr, [x12, x9]
+  204448: e8 04 00 54  	b.hi	0x2044e4 <emit_event+0x2d4>
+  20444c: 2a 05 00 91  	add	x10, x9, #1
+  204450: 0b 04 80 52  	mov	w11, #32
+  204454: 1f f9 02 71  	cmp	w8, #190
+  204458: 8b 69 29 38  	strb	w11, [x12, x9]
+  20445c: e0 02 00 54  	b.eq	0x2044b8 <emit_event+0x2a8>
+  204460: ed 03 00 91  	mov	x13, sp
+  204464: ec 09 80 52  	mov	w12, #79
+  204468: 2b 09 00 91  	add	x11, x9, #2
+  20446c: 1f f1 02 71  	cmp	w8, #188
+  204470: ac 69 2a 38  	strb	w12, [x13, x10]
+  204474: ea 03 0b 2a  	mov	w10, w11
+  204478: 08 02 00 54  	b.hi	0x2044b8 <emit_event+0x2a8>
+  20447c: 2c 0d 00 91  	add	x12, x9, #3
+  204480: ce 08 80 52  	mov	w14, #70
+  204484: ea 03 0c 2a  	mov	w10, w12
+  204488: 1f f1 02 71  	cmp	w8, #188
+  20448c: ae 69 2b 38  	strb	w14, [x13, x11]
+  204490: 40 01 00 54  	b.eq	0x2044b8 <emit_event+0x2a8>
+  204494: 29 11 00 91  	add	x9, x9, #4
+  204498: eb 03 00 91  	mov	x11, sp
+  20449c: ea 03 09 2a  	mov	w10, w9
+  2044a0: 1f e9 02 71  	cmp	w8, #186
+  2044a4: 6e 69 2c 38  	strb	w14, [x11, x12]
+  2044a8: 88 00 00 54  	b.hi	0x2044b8 <emit_event+0x2a8>
+  2044ac: 0a 15 00 11  	add	w10, w8, #5
+  2044b0: a8 07 80 52  	mov	w8, #61
+  2044b4: 68 69 29 38  	strb	w8, [x11, x9]
+  2044b8: e8 03 0a 2a  	mov	w8, w10
+  2044bc: e9 03 00 91  	mov	x9, sp
+  2044c0: 5f f9 02 71  	cmp	w10, #190
+  2044c4: 3f 69 28 38  	strb	wzr, [x9, x8]
+  2044c8: 88 02 00 54  	b.hi	0x204518 <emit_event+0x308>
+  2044cc: 0b 06 80 52  	mov	w11, #48
+  2044d0: 5f f9 02 71  	cmp	w10, #190
+  2044d4: 2b 69 28 38  	strb	w11, [x9, x8]
+  2044d8: 61 01 00 54  	b.ne	0x204504 <emit_event+0x2f4>
+  2044dc: ea 17 80 52  	mov	w10, #191
+  2044e0: 0e 00 00 14  	b	0x204518 <emit_event+0x308>
+  2044e4: eb 03 1f 2a  	mov	w11, wzr
+  2044e8: ea 03 08 2a  	mov	w10, w8
+  2044ec: 09 00 00 14  	b	0x204510 <emit_event+0x300>
+  2044f0: e9 03 00 91  	mov	x9, sp
+  2044f4: eb 03 1f 2a  	mov	w11, wzr
+  2044f8: ea 03 08 2a  	mov	w10, w8
+  2044fc: 3f 49 28 38  	strb	wzr, [x9, w8, uxtw]
+  204500: 04 00 00 14  	b	0x204510 <emit_event+0x300>
+  204504: 48 05 00 11  	add	w8, w10, #1
+  204508: 4a 09 00 11  	add	w10, w10, #2
+  20450c: 0b 0f 80 52  	mov	w11, #120
+  204510: e9 03 00 91  	mov	x9, sp
+  204514: 2b 49 28 38  	strb	w11, [x9, w8, uxtw]
+  204518: e8 03 00 91  	mov	x8, sp
+  20451c: 89 07 80 52  	mov	w9, #60
+  204520: 1f 49 2a 38  	strb	wzr, [x8, w10, uxtw]
+  204524: 04 00 00 14  	b	0x204534 <emit_event+0x324>
+  204528: 29 11 00 d1  	sub	x9, x9, #4
+  20452c: 3f 11 00 b1  	cmn	x9, #4
+  204530: a0 01 00 54  	b.eq	0x204564 <emit_event+0x354>
+  204534: 4b 05 00 11  	add	w11, w10, #1
+  204538: 7f fd 02 71  	cmp	w11, #191
+  20453c: 68 ff ff 54  	b.hi	0x204528 <emit_event+0x318>
+  204540: 4c 24 c9 9a  	lsr	x12, x2, x9
+  204544: 8c 0d 00 12  	and	w12, w12, #0xf
+  204548: 8d 05 1c 32  	orr	w13, w12, #0x30
+  20454c: 8e 5d 01 11  	add	w14, w12, #87
+  204550: 9f 29 00 71  	cmp	w12, #10
+  204554: ac 31 8e 1a  	csel	w12, w13, w14, lo
+  204558: 0c 49 2a 38  	strb	w12, [x8, w10, uxtw]
+  20455c: ea 03 0b 2a  	mov	w10, w11
+  204560: f2 ff ff 17  	b	0x204528 <emit_event+0x318>
+  204564: e8 03 00 91  	mov	x8, sp
+  204568: 49 05 00 11  	add	w9, w10, #1
+  20456c: 3f fd 02 71  	cmp	w9, #191
+  204570: 1f 49 2a 38  	strb	wzr, [x8, w10, uxtw]
+  204574: 68 05 00 54  	b.hi	0x204620 <emit_event+0x410>
+  204578: 4b 09 00 11  	add	w11, w10, #2
+  20457c: 0c 04 80 52  	mov	w12, #32
+  204580: 7f fd 02 71  	cmp	w11, #191
+  204584: 0c 49 2a 38  	strb	w12, [x8, w10, uxtw]
+  204588: a8 02 00 54  	b.hi	0x2045dc <emit_event+0x3cc>
+  20458c: ed 03 00 91  	mov	x13, sp
+  204590: 4c 0d 00 11  	add	w12, w10, #3
+  204594: 2e 08 80 52  	mov	w14, #65
+  204598: 9f fd 02 71  	cmp	w12, #191
+  20459c: ae 49 29 38  	strb	w14, [x13, w9, uxtw]
+  2045a0: 28 02 00 54  	b.hi	0x2045e4 <emit_event+0x3d4>
+  2045a4: 49 11 00 11  	add	w9, w10, #4
+  2045a8: ae 0a 80 52  	mov	w14, #85
+  2045ac: 3f fd 02 71  	cmp	w9, #191
+  2045b0: ae 49 2b 38  	strb	w14, [x13, w11, uxtw]
+  2045b4: 48 03 00 54  	b.hi	0x20461c <emit_event+0x40c>
+  2045b8: eb 03 00 91  	mov	x11, sp
+  2045bc: 4a 15 00 11  	add	w10, w10, #5
+  2045c0: 0d 0b 80 52  	mov	w13, #88
+  2045c4: 5f fd 02 71  	cmp	w10, #191
+  2045c8: 6d 49 2c 38  	strb	w13, [x11, w12, uxtw]
+  2045cc: 88 00 00 54  	b.hi	0x2045dc <emit_event+0x3cc>
+  2045d0: ac 07 80 52  	mov	w12, #61
+  2045d4: 6c 49 29 38  	strb	w12, [x11, w9, uxtw]
+  2045d8: 12 00 00 14  	b	0x204620 <emit_event+0x410>
+  2045dc: ea 03 09 2a  	mov	w10, w9
+  2045e0: 10 00 00 14  	b	0x204620 <emit_event+0x410>
+  2045e4: ea 03 0b 2a  	mov	w10, w11
+  2045e8: 0e 00 00 14  	b	0x204620 <emit_event+0x410>
+  2045ec: eb 03 00 91  	mov	x11, sp
+  2045f0: ac 08 80 52  	mov	w12, #69
+  2045f4: 6b 01 08 8b  	add	x11, x11, x8
+  2045f8: 5f f1 02 71  	cmp	w10, #188
+  2045fc: 6c 2d 00 39  	strb	w12, [x11, #11]
+  204600: 22 38 00 54  	b.hs	0x204d04 <emit_event+0xaf4>
+  204604: 4c 0a 80 52  	mov	w12, #82
+  204608: 1f c9 02 71  	cmp	w8, #178
+  20460c: 6c 31 00 39  	strb	w12, [x11, #12]
+  204610: e1 37 00 54  	b.ne	0x204d0c <emit_event+0xafc>
+  204614: 08 35 00 91  	add	x8, x8, #13
+  204618: 31 ff ff 17  	b	0x2042dc <emit_event+0xcc>
+  20461c: ea 03 0c 2a  	mov	w10, w12
+  204620: e9 03 0a 2a  	mov	w9, w10
+  204624: 1f 69 29 38  	strb	wzr, [x8, x9]
+  204628: a3 09 00 b4  	cbz	x3, 0x20475c <emit_event+0x54c>
+  20462c: ec e7 02 b2  	mov	x12, #-3689348814741910324
+  204630: eb 03 1f aa  	mov	x11, xzr
+  204634: 09 00 80 92  	mov	x9, #-1
+  204638: ac 99 99 f2  	movk	x12, #52429
+  20463c: 4d 01 80 52  	mov	w13, #10
+  204640: ee 03 03 91  	add	x14, sp, #192
+  204644: 68 7c cc 9b  	umulh	x8, x3, x12
+  204648: 29 05 00 91  	add	x9, x9, #1
+  20464c: 7f 28 00 f1  	cmp	x3, #10
+  204650: 0f fd 43 d3  	lsr	x15, x8, #3
+  204654: e8 8d 0d 1b  	msub	w8, w15, w13, w3
+  204658: 10 05 1c 32  	orr	w16, w8, #0x30
+  20465c: 68 05 00 91  	add	x8, x11, #1
+  204660: d0 69 2b 38  	strb	w16, [x14, x11]
+  204664: a3 00 00 54  	b.lo	0x204678 <emit_event+0x468>
+  204668: 7f 5d 00 f1  	cmp	x11, #23
+  20466c: eb 03 08 aa  	mov	x11, x8
+  204670: e3 03 0f aa  	mov	x3, x15
+  204674: 83 fe ff 54  	b.lo	0x204644 <emit_event+0x434>
+  204678: 4f 05 00 11  	add	w15, w10, #1
+  20467c: 10 18 80 52  	mov	w16, #192
+  204680: ff 01 03 71  	cmp	w15, #192
+  204684: f1 03 2a 2a  	mvn	w17, w10
+  204688: 0b 96 8a 1a  	csinc	w11, w16, w10, ls
+  20468c: 0d 05 00 d1  	sub	x13, x8, #1
+  204690: 6c 01 11 0b  	add	w12, w11, w17
+  204694: eb 03 03 91  	add	x11, sp, #192
+  204698: bf 01 0c eb  	cmp	x13, x12
+  20469c: ae 31 8c 9a  	csel	x14, x13, x12, lo
+  2046a0: df 21 00 f1  	cmp	x14, #8
+  2046a4: 43 04 00 54  	b.lo	0x20472c <emit_event+0x51c>
+  2046a8: ff 01 03 71  	cmp	w15, #192
+  2046ac: 0f 96 8a 1a  	csinc	w15, w16, w10, ls
+  2046b0: ef 01 11 0b  	add	w15, w15, w17
+  2046b4: bf 01 0f eb  	cmp	x13, x15
+  2046b8: af 31 8f 9a  	csel	x15, x13, x15, lo
+  2046bc: 5f 01 0f 2b  	cmn	w10, w15
+  2046c0: 62 03 00 54  	b.hs	0x20472c <emit_event+0x51c>
+  2046c4: cf 05 00 91  	add	x15, x14, #1
+  2046c8: 11 01 80 52  	mov	w17, #8
+  2046cc: f0 09 40 92  	and	x16, x15, #0x7
+  2046d0: ff 09 40 f2  	tst	x15, #0x7
+  2046d4: 30 02 90 9a  	csel	x16, x17, x16, eq
+  2046d8: 3f 01 0c eb  	cmp	x9, x12
+  2046dc: 29 31 8c 9a  	csel	x9, x9, x12, lo
+  2046e0: bf 01 0c eb  	cmp	x13, x12
+  2046e4: 09 02 09 cb  	sub	x9, x16, x9
+  2046e8: 6e 01 08 8b  	add	x14, x11, x8
+  2046ec: 28 01 08 8b  	add	x8, x9, x8
+  2046f0: a9 31 8c 9a  	csel	x9, x13, x12, lo
+  2046f4: ef 01 10 4b  	sub	w15, w15, w16
+  2046f8: e9 03 29 aa  	mvn	x9, x9
+  2046fc: ce 21 00 d1  	sub	x14, x14, #8
+  204700: 4f 01 0f 0b  	add	w15, w10, w15
+  204704: 08 05 00 d1  	sub	x8, x8, #1
+  204708: 29 01 10 8b  	add	x9, x9, x16
+  20470c: ec 03 00 91  	mov	x12, sp
+  204710: c0 85 5f fc  	ldr	d0, [x14], #-8
+  204714: 29 21 00 b1  	adds	x9, x9, #8
+  204718: 00 08 20 0e  	rev64	v0.8b, v0.8b
+  20471c: 80 49 2a fc  	str	d0, [x12, w10, uxtw]
+  204720: 4a 21 00 11  	add	w10, w10, #8
+  204724: 61 ff ff 54  	b.ne	0x204710 <emit_event+0x500>
+  204728: ea 03 0f 2a  	mov	w10, w15
+  20472c: 69 05 00 d1  	sub	x9, x11, #1
+  204730: eb 03 00 91  	mov	x11, sp
+  204734: ec 03 0a 2a  	mov	w12, w10
+  204738: 8a 05 00 11  	add	w10, w12, #1
+  20473c: 5f fd 02 71  	cmp	w10, #191
+  204740: c8 01 00 54  	b.hi	0x204778 <emit_event+0x568>
+  204744: 2d 69 68 38  	ldrb	w13, [x9, x8]
+  204748: 08 05 00 f1  	subs	x8, x8, #1
+  20474c: 6d 49 2c 38  	strb	w13, [x11, w12, uxtw]
+  204750: ec 03 0a 2a  	mov	w12, w10
+  204754: 21 ff ff 54  	b.ne	0x204738 <emit_event+0x528>
+  204758: 09 00 00 14  	b	0x20477c <emit_event+0x56c>
+  20475c: 5f f9 02 71  	cmp	w10, #190
+  204760: e8 00 00 54  	b.hi	0x20477c <emit_event+0x56c>
+  204764: e8 03 00 91  	mov	x8, sp
+  204768: 0b 06 80 52  	mov	w11, #48
+  20476c: 4a 05 00 11  	add	w10, w10, #1
+  204770: 0b 69 29 38  	strb	w11, [x8, x9]
+  204774: 02 00 00 14  	b	0x20477c <emit_event+0x56c>
+  204778: ea 03 0c 2a  	mov	w10, w12
+  20477c: ed 03 0a 2a  	mov	w13, w10
+  204780: e9 03 00 91  	mov	x9, sp
+  204784: 5f f9 02 71  	cmp	w10, #190
+  204788: 3f 69 2d 38  	strb	wzr, [x9, x13]
+  20478c: c8 00 00 54  	b.hi	0x2047a4 <emit_event+0x594>
+  204790: 48 05 00 11  	add	w8, w10, #1
+  204794: 4a 01 80 52  	mov	w10, #10
+  204798: 2a 69 2d 38  	strb	w10, [x9, x13]
+  20479c: ea 03 08 2a  	mov	w10, w8
+  2047a0: ed 03 08 aa  	mov	x13, x8
+  2047a4: 0c 00 00 d0  	adrp	x12, 0x206000 <emit_event+0x59c>
+  2047a8: 0b 00 00 f0  	adrp	x11, 0x207000 <emit_event+0x5a4>
+  2047ac: 6b 01 00 91  	add	x11, x11, #0
+  2047b0: 3f 69 2d 38  	strb	wzr, [x9, x13]
+  2047b4: 8e 25 44 f9  	ldr	x14, [x12, #2120]
+  2047b8: c8 05 00 51  	sub	w8, w14, #1
+  2047bc: d1 05 00 91  	add	x17, x14, #1
+  2047c0: 08 29 40 92  	and	x8, x8, #0x7ff
+  2047c4: 6f 2d 08 8b  	add	x15, x11, x8, lsl #11
+  2047c8: 91 25 04 f9  	str	x17, [x12, #2120]
+  2047cc: f0 01 40 f9  	ldr	x16, [x15]
+  2047d0: 30 02 00 b4  	cbz	x16, 0x204814 <emit_event+0x604>
+  2047d4: 09 20 00 f0  	adrp	x9, 0x607000 <crc32_ieee+0xcc>
+  2047d8: 29 01 40 39  	ldrb	w9, [x9]
+  2047dc: 3f 05 00 71  	cmp	w9, #1
+  2047e0: a1 00 00 54  	b.ne	0x2047f4 <emit_event+0x5e4>
+  2047e4: 09 00 00 d0  	adrp	x9, 0x206000 <emit_event+0x5dc>
+  2047e8: 29 29 44 f9  	ldr	x9, [x9, #2128]
+  2047ec: 1f 02 09 eb  	cmp	x16, x9
+  2047f0: 23 01 00 54  	b.lo	0x204814 <emit_event+0x604>
+  2047f4: 09 20 00 f0  	adrp	x9, 0x607000 <crc32_ieee+0xec>
+  2047f8: 10 20 00 f0  	adrp	x16, 0x607000 <crc32_ieee+0xf0>
+  2047fc: 31 05 40 f9  	ldr	x17, [x9, #8]
+  204800: 00 0a 40 f9  	ldr	x0, [x16, #16]
+  204804: 31 06 00 91  	add	x17, x17, #1
+  204808: 00 04 00 91  	add	x0, x0, #1
+  20480c: 31 05 00 f9  	str	x17, [x9, #8]
+  204810: 00 0a 00 f9  	str	x0, [x16, #16]
+  204814: 5f c1 1f 71  	cmp	w10, #2032
+  204818: 10 fe 80 52  	mov	w16, #2032
+  20481c: e9 97 9f 1a  	cset	w9, hi
+  204820: ee 01 00 f9  	str	x14, [x15]
+  204824: 29 01 04 2a  	orr	w9, w9, w4
+  204828: 31 01 1f 32  	orr	w17, w9, #0x2
+  20482c: 09 82 8a 1a  	csel	w9, w16, w10, hi
+  204830: 3f 21 00 71  	cmp	w9, #8
+  204834: e9 45 01 29  	stp	w9, w17, [x15, #8]
+  204838: 62 00 00 54  	b.hs	0x204844 <emit_event+0x634>
+  20483c: ee 03 1f aa  	mov	x14, xzr
+  204840: 23 00 00 14  	b	0x2048cc <emit_event+0x6bc>
+  204844: 3f 81 00 71  	cmp	w9, #32
+  204848: 62 00 00 54  	b.hs	0x204854 <emit_event+0x644>
+  20484c: ee 03 1f aa  	mov	x14, xzr
+  204850: 11 00 00 14  	b	0x204894 <emit_event+0x684>
+  204854: 2e 15 7b 92  	and	x14, x9, #0x7e0
+  204858: ef 03 00 91  	mov	x15, sp
+  20485c: 70 2d 08 8b  	add	x16, x11, x8, lsl #11
+  204860: ef 41 00 91  	add	x15, x15, #16
+  204864: 10 82 00 91  	add	x16, x16, #32
+  204868: f1 03 0e aa  	mov	x17, x14
+  20486c: e0 85 7f ad  	ldp	q0, q1, [x15, #-16]
+  204870: ef 81 00 91  	add	x15, x15, #32
+  204874: 31 82 00 f1  	subs	x17, x17, #32
+  204878: 00 86 3f ad  	stp	q0, q1, [x16, #-16]
+  20487c: 10 82 00 91  	add	x16, x16, #32
+  204880: 61 ff ff 54  	b.ne	0x20486c <emit_event+0x65c>
+  204884: df 01 09 eb  	cmp	x14, x9
+  204888: 60 03 00 54  	b.eq	0x2048f4 <emit_event+0x6e4>
+  20488c: 3f 05 7d f2  	tst	x9, #0x18
+  204890: e0 01 00 54  	b.eq	0x2048cc <emit_event+0x6bc>
+  204894: f1 03 0e aa  	mov	x17, x14
+  204898: 70 2d 08 8b  	add	x16, x11, x8, lsl #11
+  20489c: 2e 1d 7d 92  	and	x14, x9, #0x7f8
+  2048a0: ef 03 00 91  	mov	x15, sp
+  2048a4: 10 02 11 8b  	add	x16, x16, x17
+  2048a8: ef 01 11 8b  	add	x15, x15, x17
+  2048ac: 10 42 00 91  	add	x16, x16, #16
+  2048b0: 31 02 0e cb  	sub	x17, x17, x14
+  2048b4: e0 85 40 fc  	ldr	d0, [x15], #8
+  2048b8: 31 22 00 b1  	adds	x17, x17, #8
+  2048bc: 00 86 00 fc  	str	d0, [x16], #8
+  2048c0: a1 ff ff 54  	b.ne	0x2048b4 <emit_event+0x6a4>
+  2048c4: df 01 09 eb  	cmp	x14, x9
+  2048c8: 60 01 00 54  	b.eq	0x2048f4 <emit_event+0x6e4>
+  2048cc: ef 03 00 91  	mov	x15, sp
+  2048d0: 70 2d 08 8b  	add	x16, x11, x8, lsl #11
+  2048d4: e8 01 0e 8b  	add	x8, x15, x14
+  2048d8: 0f 02 0e 8b  	add	x15, x16, x14
+  2048dc: 29 01 0e cb  	sub	x9, x9, x14
+  2048e0: ee 41 00 91  	add	x14, x15, #16
+  2048e4: 0f 15 40 38  	ldrb	w15, [x8], #1
+  2048e8: 29 05 00 f1  	subs	x9, x9, #1
+  2048ec: cf 15 00 38  	strb	w15, [x14], #1
+  2048f0: a1 ff ff 54  	b.ne	0x2048e4 <emit_event+0x6d4>
+  2048f4: 08 00 00 d0  	adrp	x8, 0x206000 <emit_event+0x6ec>
+  2048f8: 09 21 44 f9  	ldr	x9, [x8, #2112]
+  2048fc: e9 1f f8 b7  	tbnz	x9, #63, 0x204cf8 <emit_event+0xae8>
+  204900: ee 03 1f 2a  	mov	w14, wzr
+  204904: 0a 02 00 34  	cbz	w10, 0x204944 <emit_event+0x734>
+  204908: ef 03 00 91  	mov	x15, sp
+  20490c: 03 00 00 14  	b	0x204918 <emit_event+0x708>
+  204910: df 01 0a 6b  	cmp	w14, w10
+  204914: 82 01 00 54  	b.hs	0x204944 <emit_event+0x734>
+  204918: e0 03 09 aa  	mov	x0, x9
+  20491c: e1 41 2e 8b  	add	x1, x15, w14, uxtw
+  204920: 42 01 0e 4b  	sub	w2, w10, w14
+  204924: 08 08 80 52  	mov	w8, #64
+  204928: 01 00 00 d4  	svc	#0
+  20492c: 1f 10 00 b1  	cmn	x0, #4
+  204930: 00 ff ff 54  	b.eq	0x204910 <emit_event+0x700>
+  204934: 20 01 f8 b7  	tbnz	x0, #63, 0x204958 <emit_event+0x748>
+  204938: e0 00 00 b4  	cbz	x0, 0x204954 <emit_event+0x744>
+  20493c: ce 01 00 0b  	add	w14, w14, w0
+  204940: f4 ff ff 17  	b	0x204910 <emit_event+0x700>
+  204944: df 01 0a 6b  	cmp	w14, w10
+  204948: 80 1d 00 54  	b.eq	0x204cf8 <emit_event+0xae8>
+  20494c: e0 03 0e 2a  	mov	w0, w14
+  204950: 02 00 00 14  	b	0x204958 <emit_event+0x748>
+  204954: 80 00 80 92  	mov	x0, #-5
+  204958: 08 20 00 f0  	adrp	x8, 0x607000 <crc32_ieee+0x250>
+  20495c: e9 ff ff 90  	adrp	x9, 0x200000 <emit_event+0x73c>
+  204960: ee ff ff 90  	adrp	x14, 0x200000 <emit_event+0x740>
+  204964: 0f 0d 40 f9  	ldr	x15, [x8, #24]
+  204968: 20 75 c0 3d  	ldr	q0, [x9, #464]
+  20496c: c1 49 41 fd  	ldr	d1, [x14, #656]
+  204970: ae 07 80 52  	mov	w14, #61
+  204974: e9 05 00 91  	add	x9, x15, #1
+  204978: e0 33 80 3d  	str	q0, [sp, #192]
+  20497c: e1 6b 00 fd  	str	d1, [sp, #208]
+  204980: 09 0d 00 f9  	str	x9, [x8, #24]
+  204984: ee b3 01 79  	strh	w14, [sp, #216]
+  204988: 80 00 f8 b7  	tbnz	x0, #63, 0x204998 <emit_event+0x788>
+  20498c: 00 07 00 b4  	cbz	x0, 0x204a6c <emit_event+0x85c>
+  204990: 29 03 80 52  	mov	w9, #25
+  204994: 05 00 00 14  	b	0x2049a8 <emit_event+0x798>
+  204998: a8 05 80 52  	mov	w8, #45
+  20499c: e0 03 00 cb  	neg	x0, x0
+  2049a0: 49 03 80 52  	mov	w9, #26
+  2049a4: e8 67 03 39  	strb	w8, [sp, #217]
+  2049a8: ef e7 02 b2  	mov	x15, #-3689348814741910324
+  2049ac: ee 03 1f aa  	mov	x14, xzr
+  2049b0: af 99 99 f2  	movk	x15, #52429
+  2049b4: 50 01 80 52  	mov	w16, #10
+  2049b8: f1 23 05 91  	add	x17, sp, #328
+  2049bc: 08 7c cf 9b  	umulh	x8, x0, x15
+  2049c0: 1f 28 00 f1  	cmp	x0, #10
+  2049c4: 01 fd 43 d3  	lsr	x1, x8, #3
+  2049c8: 28 80 10 1b  	msub	w8, w1, w16, w0
+  2049cc: 02 05 1c 32  	orr	w2, w8, #0x30
+  2049d0: c8 05 00 91  	add	x8, x14, #1
+  2049d4: 22 6a 2e 38  	strb	w2, [x17, x14]
+  2049d8: a3 00 00 54  	b.lo	0x2049ec <emit_event+0x7dc>
+  2049dc: df 5d 00 f1  	cmp	x14, #23
+  2049e0: ee 03 08 aa  	mov	x14, x8
+  2049e4: e0 03 01 aa  	mov	x0, x1
+  2049e8: a3 fe ff 54  	b.lo	0x2049bc <emit_event+0x7ac>
+  2049ec: e9 03 09 2a  	mov	w9, w9
+  2049f0: ef 23 05 91  	add	x15, sp, #328
+  2049f4: f0 03 09 aa  	mov	x16, x9
+  2049f8: ee 03 08 aa  	mov	x14, x8
+  2049fc: 11 05 00 d1  	sub	x17, x8, #1
+  204a00: 3f 1e 00 f1  	cmp	x17, #7
+  204a04: 03 02 00 54  	b.lo	0x204a44 <emit_event+0x834>
+  204a08: ee 01 08 8b  	add	x14, x15, x8
+  204a0c: 11 ed 7d 92  	and	x17, x8, #0x7ffffffffffffff8
+  204a10: e2 03 03 91  	add	x2, sp, #192
+  204a14: c0 21 00 d1  	sub	x0, x14, #8
+  204a18: 30 02 09 8b  	add	x16, x17, x9
+  204a1c: 0e 09 40 92  	and	x14, x8, #0x7
+  204a20: 01 f1 7d 92  	and	x1, x8, #0xfffffffffffffff8
+  204a24: 42 00 09 8b  	add	x2, x2, x9
+  204a28: 00 84 5f fc  	ldr	d0, [x0], #-8
+  204a2c: 21 20 00 f1  	subs	x1, x1, #8
+  204a30: 00 08 20 0e  	rev64	v0.8b, v0.8b
+  204a34: 40 84 00 fc  	str	d0, [x2], #8
+  204a38: 81 ff ff 54  	b.ne	0x204a28 <emit_event+0x818>
+  204a3c: 1f 01 11 eb  	cmp	x8, x17
+  204a40: 20 01 00 54  	b.eq	0x204a64 <emit_event+0x854>
+  204a44: f1 03 03 91  	add	x17, sp, #192
+  204a48: ef 05 00 d1  	sub	x15, x15, #1
+  204a4c: 30 02 10 8b  	add	x16, x17, x16
+  204a50: d1 05 00 f1  	subs	x17, x14, #1
+  204a54: e0 69 6e 38  	ldrb	w0, [x15, x14]
+  204a58: ee 03 11 aa  	mov	x14, x17
+  204a5c: 00 16 00 38  	strb	w0, [x16], #1
+  204a60: 81 ff ff 54  	b.ne	0x204a50 <emit_event+0x840>
+  204a64: 29 01 08 0b  	add	w9, w9, w8
+  204a68: 04 00 00 14  	b	0x204a78 <emit_event+0x868>
+  204a6c: 08 06 80 52  	mov	w8, #48
+  204a70: 49 03 80 52  	mov	w9, #26
+  204a74: e8 67 03 39  	strb	w8, [sp, #217]
+  204a78: e8 ff ff 90  	adrp	x8, 0x200000 <emit_event+0x858>
+  204a7c: ee 03 09 2a  	mov	w14, w9
+  204a80: ef 03 03 91  	add	x15, sp, #192
+  204a84: 10 24 88 52  	mov	w16, #16672
+  204a88: b0 0a ab 72  	movk	w16, #22613, lsl #16
+  204a8c: ef 01 0e 8b  	add	x15, x15, x14
+  204a90: 00 45 41 fd  	ldr	d0, [x8, #648]
+  204a94: b1 07 80 52  	mov	w17, #61
+  204a98: c8 35 00 91  	add	x8, x14, #13
+  204a9c: f0 09 00 b9  	str	w16, [x15, #8]
+  204aa0: e0 01 00 fd  	str	d0, [x15]
+  204aa4: f1 19 00 79  	strh	w17, [x15, #12]
+  204aa8: 2a 06 00 34  	cbz	w10, 0x204b6c <emit_event+0x95c>
+  204aac: ee e7 02 b2  	mov	x14, #-3689348814741910324
+  204ab0: ea 03 1f aa  	mov	x10, xzr
+  204ab4: ae 99 99 f2  	movk	x14, #52429
+  204ab8: 4f 01 80 52  	mov	w15, #10
+  204abc: f0 23 05 91  	add	x16, sp, #328
+  204ac0: a9 7d ce 9b  	umulh	x9, x13, x14
+  204ac4: bf 29 00 f1  	cmp	x13, #10
+  204ac8: 31 fd 43 d3  	lsr	x17, x9, #3
+  204acc: 29 b6 0f 1b  	msub	w9, w17, w15, w13
+  204ad0: 20 05 1c 32  	orr	w0, w9, #0x30
+  204ad4: 49 05 00 91  	add	x9, x10, #1
+  204ad8: 00 6a 2a 38  	strb	w0, [x16, x10]
+  204adc: a3 00 00 54  	b.lo	0x204af0 <emit_event+0x8e0>
+  204ae0: 5f 5d 00 f1  	cmp	x10, #23
+  204ae4: ea 03 09 aa  	mov	x10, x9
+  204ae8: ed 03 11 aa  	mov	x13, x17
+  204aec: a3 fe ff 54  	b.lo	0x204ac0 <emit_event+0x8b0>
+  204af0: ed 23 05 91  	add	x13, sp, #328
+  204af4: ee 03 08 aa  	mov	x14, x8
+  204af8: ea 03 09 aa  	mov	x10, x9
+  204afc: 2f 05 00 d1  	sub	x15, x9, #1
+  204b00: ff 1d 00 f1  	cmp	x15, #7
+  204b04: 03 02 00 54  	b.lo	0x204b44 <emit_event+0x934>
+  204b08: aa 01 09 8b  	add	x10, x13, x9
+  204b0c: 2f ed 7d 92  	and	x15, x9, #0x7ffffffffffffff8
+  204b10: e0 03 03 91  	add	x0, sp, #192
+  204b14: 50 21 00 d1  	sub	x16, x10, #8
+  204b18: ee 01 08 8b  	add	x14, x15, x8
+  204b1c: 2a 09 40 92  	and	x10, x9, #0x7
+  204b20: 31 f1 7d 92  	and	x17, x9, #0xfffffffffffffff8
+  204b24: 00 00 08 8b  	add	x0, x0, x8
+  204b28: 00 86 5f fc  	ldr	d0, [x16], #-8
+  204b2c: 31 22 00 f1  	subs	x17, x17, #8
+  204b30: 00 08 20 0e  	rev64	v0.8b, v0.8b
+  204b34: 00 84 00 fc  	str	d0, [x0], #8
+  204b38: 81 ff ff 54  	b.ne	0x204b28 <emit_event+0x918>
+  204b3c: 3f 01 0f eb  	cmp	x9, x15
+  204b40: 20 01 00 54  	b.eq	0x204b64 <emit_event+0x954>
+  204b44: ef 03 03 91  	add	x15, sp, #192
+  204b48: ad 05 00 d1  	sub	x13, x13, #1
+  204b4c: ee 01 0e 8b  	add	x14, x15, x14
+  204b50: 4f 05 00 f1  	subs	x15, x10, #1
+  204b54: b0 69 6a 38  	ldrb	w16, [x13, x10]
+  204b58: ea 03 0f aa  	mov	x10, x15
+  204b5c: d0 15 00 38  	strb	w16, [x14], #1
+  204b60: 81 ff ff 54  	b.ne	0x204b50 <emit_event+0x940>
+  204b64: 08 01 09 0b  	add	w8, w8, w9
+  204b68: 08 00 00 14  	b	0x204b88 <emit_event+0x978>
+  204b6c: 3f c5 01 71  	cmp	w9, #113
+  204b70: c8 00 00 54  	b.hi	0x204b88 <emit_event+0x978>
+  204b74: ea 03 03 91  	add	x10, sp, #192
+  204b78: 0d 06 80 52  	mov	w13, #48
+  204b7c: 29 39 00 11  	add	w9, w9, #14
+  204b80: 4d 69 28 38  	strb	w13, [x10, x8]
+  204b84: e8 03 09 2a  	mov	w8, w9
+  204b88: 8a 25 44 f9  	ldr	x10, [x12, #2120]
+  204b8c: 0e 05 00 11  	add	w14, w8, #1
+  204b90: f0 03 03 91  	add	x16, sp, #192
+  204b94: 51 01 80 52  	mov	w17, #10
+  204b98: 49 05 00 51  	sub	w9, w10, #1
+  204b9c: 40 05 00 91  	add	x0, x10, #1
+  204ba0: 29 29 40 92  	and	x9, x9, #0x7ff
+  204ba4: 11 4a 28 78  	strh	w17, [x16, w8, uxtw]
+  204ba8: 6d 2d 09 8b  	add	x13, x11, x9, lsl #11
+  204bac: 80 25 04 f9  	str	x0, [x12, #2120]
+  204bb0: af 01 40 f9  	ldr	x15, [x13]
+  204bb4: 2f 02 00 b4  	cbz	x15, 0x204bf8 <emit_event+0x9e8>
+  204bb8: 0c 20 00 f0  	adrp	x12, 0x607000 <crc32_ieee+0x4b0>
+  204bbc: 8c 01 40 39  	ldrb	w12, [x12]
+  204bc0: 9f 05 00 71  	cmp	w12, #1
+  204bc4: a1 00 00 54  	b.ne	0x204bd8 <emit_event+0x9c8>
+  204bc8: 0c 00 00 d0  	adrp	x12, 0x206000 <emit_event+0x9c0>
+  204bcc: 8c 29 44 f9  	ldr	x12, [x12, #2128]
+  204bd0: ff 01 0c eb  	cmp	x15, x12
+  204bd4: 23 01 00 54  	b.lo	0x204bf8 <emit_event+0x9e8>
+  204bd8: 0c 20 00 f0  	adrp	x12, 0x607000 <crc32_ieee+0x4d0>
+  204bdc: 0f 20 00 f0  	adrp	x15, 0x607000 <crc32_ieee+0x4d4>
+  204be0: 90 05 40 f9  	ldr	x16, [x12, #8]
+  204be4: f1 09 40 f9  	ldr	x17, [x15, #16]
+  204be8: 10 06 00 91  	add	x16, x16, #1
+  204bec: 31 06 00 91  	add	x17, x17, #1
+  204bf0: 90 05 00 f9  	str	x16, [x12, #8]
+  204bf4: f1 09 00 f9  	str	x17, [x15, #16]
+  204bf8: 1f bd 1f 71  	cmp	w8, #2031
+  204bfc: 0c fe 80 52  	mov	w12, #2032
+  204c00: e8 97 9f 1a  	cset	w8, hi
+  204c04: aa 01 00 f9  	str	x10, [x13]
+  204c08: 0f 05 1f 32  	orr	w15, w8, #0x6
+  204c0c: 88 81 8e 1a  	csel	w8, w12, w14, hi
+  204c10: 1f 21 00 71  	cmp	w8, #8
+  204c14: a8 3d 01 29  	stp	w8, w15, [x13, #8]
+  204c18: 62 00 00 54  	b.hs	0x204c24 <emit_event+0xa14>
+  204c1c: ea 03 1f aa  	mov	x10, xzr
+  204c20: 2c 00 00 14  	b	0x204cd0 <emit_event+0xac0>
+  204c24: 1f 41 00 71  	cmp	w8, #16
+  204c28: 22 02 00 54  	b.hs	0x204c6c <emit_event+0xa5c>
+  204c2c: ea 03 1f aa  	mov	x10, xzr
+  204c30: ee 03 0a aa  	mov	x14, x10
+  204c34: 6d 2d 09 8b  	add	x13, x11, x9, lsl #11
+  204c38: 0a 71 7d 92  	and	x10, x8, #0xfffffff8
+  204c3c: ec 03 03 91  	add	x12, sp, #192
+  204c40: ad 01 0e 8b  	add	x13, x13, x14
+  204c44: 8c 01 0e 8b  	add	x12, x12, x14
+  204c48: ad 41 00 91  	add	x13, x13, #16
+  204c4c: ce 01 0a cb  	sub	x14, x14, x10
+  204c50: 80 85 40 fc  	ldr	d0, [x12], #8
+  204c54: ce 21 00 b1  	adds	x14, x14, #8
+  204c58: a0 85 00 fc  	str	d0, [x13], #8
+  204c5c: a1 ff ff 54  	b.ne	0x204c50 <emit_event+0xa40>
+  204c60: 5f 01 08 eb  	cmp	x10, x8
+  204c64: 61 03 00 54  	b.ne	0x204cd0 <emit_event+0xac0>
+  204c68: 24 00 00 14  	b	0x204cf8 <emit_event+0xae8>
+  204c6c: e0 33 c0 3d  	ldr	q0, [sp, #192]
+  204c70: 6c 2d 09 8b  	add	x12, x11, x9, lsl #11
+  204c74: 0a 6d 7c 92  	and	x10, x8, #0xfffffff0
+  204c78: 5f 41 00 f1  	cmp	x10, #16
+  204c7c: 80 05 80 3d  	str	q0, [x12, #16]
+  204c80: 20 02 00 54  	b.eq	0x204cc4 <emit_event+0xab4>
+  204c84: e0 37 c0 3d  	ldr	q0, [sp, #208]
+  204c88: 5f 81 00 f1  	cmp	x10, #32
+  204c8c: 80 09 80 3d  	str	q0, [x12, #32]
+  204c90: a0 01 00 54  	b.eq	0x204cc4 <emit_event+0xab4>
+  204c94: e0 3b c0 3d  	ldr	q0, [sp, #224]
+  204c98: 6c 2d 09 8b  	add	x12, x11, x9, lsl #11
+  204c9c: 5f c1 00 f1  	cmp	x10, #48
+  204ca0: 80 0d 80 3d  	str	q0, [x12, #48]
+  204ca4: 00 01 00 54  	b.eq	0x204cc4 <emit_event+0xab4>
+  204ca8: e0 3f c0 3d  	ldr	q0, [sp, #240]
+  204cac: 5f 01 01 f1  	cmp	x10, #64
+  204cb0: 80 11 80 3d  	str	q0, [x12, #64]
+  204cb4: 80 00 00 54  	b.eq	0x204cc4 <emit_event+0xab4>
+  204cb8: e0 43 c0 3d  	ldr	q0, [sp, #256]
+  204cbc: 6c 2d 09 8b  	add	x12, x11, x9, lsl #11
+  204cc0: 80 15 80 3d  	str	q0, [x12, #80]
+  204cc4: 5f 01 08 eb  	cmp	x10, x8
+  204cc8: 80 01 00 54  	b.eq	0x204cf8 <emit_event+0xae8>
+  204ccc: 28 fb 1f 37  	tbnz	w8, #3, 0x204c30 <emit_event+0xa20>
+  204cd0: 69 2d 09 8b  	add	x9, x11, x9, lsl #11
+  204cd4: eb 03 03 91  	add	x11, sp, #192
+  204cd8: 29 01 0a 8b  	add	x9, x9, x10
+  204cdc: 08 01 0a cb  	sub	x8, x8, x10
+  204ce0: 29 41 00 91  	add	x9, x9, #16
+  204ce4: 6a 01 0a 8b  	add	x10, x11, x10
+  204ce8: 4b 15 40 38  	ldrb	w11, [x10], #1
+  204cec: 08 05 00 f1  	subs	x8, x8, #1
+  204cf0: 2b 15 00 38  	strb	w11, [x9], #1
+  204cf4: a1 ff ff 54  	b.ne	0x204ce8 <emit_event+0xad8>
+  204cf8: fd b3 40 f9  	ldr	x29, [sp, #352]
+  204cfc: ff c3 05 91  	add	sp, sp, #368
+  204d00: c0 03 5f d6  	ret
+  204d04: 08 31 00 91  	add	x8, x8, #12
+  204d08: 75 fd ff 17  	b	0x2042dc <emit_event+0xcc>
+  204d0c: eb 03 00 91  	mov	x11, sp
+  204d10: 5f e9 02 71  	cmp	w10, #186
+  204d14: 6d 01 08 8b  	add	x13, x11, x8
+  204d18: 0b 39 00 91  	add	x11, x8, #14
+  204d1c: ac 35 00 39  	strb	w12, [x13, #13]
+  204d20: 83 ac ff 54  	b.lo	0x2042b0 <emit_event+0xa0>
+  204d24: e8 03 0b 2a  	mov	w8, w11
+  204d28: 6d fd ff 17  	b	0x2042dc <emit_event+0xcc>
+
+0000000000204d2c <stat_sdf17_path>:
+  204d2c: fd 7b bf a9  	stp	x29, x30, [sp, #-16]!
+  204d30: fd 03 00 91  	mov	x29, sp
+  204d34: e9 03 02 2a  	mov	w9, w2
+  204d38: eb 03 00 aa  	mov	x11, x0
+  204d3c: e8 ff ff 90  	adrp	x8, 0x200000 <stat_sdf17_path>
+  204d40: ea 03 01 2a  	mov	w10, w1
+  204d44: 08 91 16 91  	add	x8, x8, #1444
+  204d48: e2 03 00 aa  	mov	x2, x0
+  204d4c: 60 0c 80 92  	mov	x0, #-100
+  204d50: e1 03 08 aa  	mov	x1, x8
+  204d54: 03 20 80 52  	mov	w3, #256
+  204d58: e8 09 80 52  	mov	w8, #79
+  204d5c: 01 00 00 d4  	svc	#0
+  204d60: 1f 08 00 b1  	cmn	x0, #2
+  204d64: 81 00 00 54  	b.ne	0x204d74 <stat_sdf17_path+0x48>
+  204d68: e0 03 1f 2a  	mov	w0, wzr
+  204d6c: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+  204d70: c0 03 5f d6  	ret
+  204d74: 28 5d 18 12  	and	w8, w9, #0xffffff00
+  204d78: 4c 4d 14 12  	and	w12, w10, #0xfffff000
+  204d7c: 08 fd 48 d3  	lsr	x8, x8, #8
+  204d80: 22 1d 00 12  	and	w2, w9, #0xff
+  204d84: 8c fd 4c d3  	lsr	x12, x12, #12
+  204d88: 42 2d 18 33  	bfi	w2, w10, #8, #12
+  204d8c: e1 03 00 aa  	mov	x1, x0
+  204d90: 02 5d 6c b3  	bfi	x2, x8, #20, #24
+  204d94: 82 4d 54 b3  	bfi	x2, x12, #44, #20
+  204d98: 20 02 f8 b7  	tbnz	x0, #63, 0x204ddc <stat_sdf17_path+0xb0>
+  204d9c: 63 11 40 b9  	ldr	w3, [x11, #16]
+  204da0: 68 0c 14 12  	and	w8, w3, #0xf000
+  204da4: 1f 19 40 71  	cmp	w8, #6, lsl #12         // =24576
+  204da8: a1 02 00 54  	b.ne	0x204dfc <stat_sdf17_path+0xd0>
+  204dac: 63 11 40 f9  	ldr	x3, [x11, #32]
+  204db0: 68 fc 60 d3  	lsr	x8, x3, #32
+  204db4: 68 4c 08 33  	bfxil	w8, w3, #8, #12
+  204db8: 1f 01 0a 6b  	cmp	w8, w10
+  204dbc: 61 02 00 54  	b.ne	0x204e08 <stat_sdf17_path+0xdc>
+  204dc0: 68 fc 4c d3  	lsr	x8, x3, #12
+  204dc4: 68 1c 00 33  	bfxil	w8, w3, #0, #8
+  204dc8: 1f 01 09 6b  	cmp	w8, w9
+  204dcc: e1 01 00 54  	b.ne	0x204e08 <stat_sdf17_path+0xdc>
+  204dd0: 20 00 80 52  	mov	w0, #1
+  204dd4: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+  204dd8: c0 03 5f d6  	ret
+  204ddc: e0 ff ff 90  	adrp	x0, 0x200000 <stat_sdf17_path+0xa0>
+  204de0: e3 03 1f aa  	mov	x3, xzr
+  204de4: 00 dc 15 91  	add	x0, x0, #1399
+  204de8: 84 00 80 52  	mov	w4, #4
+  204dec: 09 fd ff 97  	bl	0x204210 <emit_event>
+  204df0: 00 00 80 12  	mov	w0, #-1
+  204df4: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+  204df8: c0 03 5f d6  	ret
+  204dfc: e0 ff ff 90  	adrp	x0, 0x200000 <stat_sdf17_path+0xc0>
+  204e00: 00 24 0b 91  	add	x0, x0, #713
+  204e04: 03 00 00 14  	b	0x204e10 <stat_sdf17_path+0xe4>
+  204e08: e0 ff ff 90  	adrp	x0, 0x200000 <stat_sdf17_path+0xcc>
+  204e0c: 00 30 1c 91  	add	x0, x0, #1804
+  204e10: 41 02 80 92  	mov	x1, #-19
+  204e14: 84 00 80 52  	mov	w4, #4
+  204e18: fe fc ff 97  	bl	0x204210 <emit_event>
+  204e1c: 20 00 80 12  	mov	w0, #-2
+  204e20: fd 7b c1 a8  	ldp	x29, x30, [sp], #16
+  204e24: c0 03 5f d6  	ret
+
+0000000000204e28 <flush_disk_block>:
+  204e28: ff c3 01 d1  	sub	sp, sp, #112
+  204e2c: fd 7b 01 a9  	stp	x29, x30, [sp, #16]
+  204e30: fd 43 00 91  	add	x29, sp, #16
+  204e34: fc 6f 02 a9  	stp	x28, x27, [sp, #32]
+  204e38: fa 67 03 a9  	stp	x26, x25, [sp, #48]
+  204e3c: f8 5f 04 a9  	stp	x24, x23, [sp, #64]
+  204e40: f6 57 05 a9  	stp	x22, x21, [sp, #80]
+  204e44: f4 4f 06 a9  	stp	x20, x19, [sp, #96]
+  204e48: 48 20 00 b0  	adrp	x8, 0x60d000 <crc32_ieee+0x758>
+  204e4c: bf c3 1f b8  	stur	wzr, [x29, #-4]
+  204e50: 08 f1 41 39  	ldrb	w8, [x8, #124]
+  204e54: 1f 05 00 71  	cmp	w8, #1
+  204e58: c1 01 00 54  	b.ne	0x204e90 <flush_disk_block+0x68>
+  204e5c: 48 20 00 f0  	adrp	x8, 0x60f000 <crc32_ieee+0x774>
+  204e60: 13 19 40 b9  	ldr	w19, [x8, #24]
+  204e64: 7f fe 07 71  	cmp	w19, #511
+  204e68: 63 02 00 54  	b.lo	0x204eb4 <flush_disk_block+0x8c>
+  204e6c: e0 ff ff 90  	adrp	x0, 0x200000 <flush_disk_block+0x34>
+  204e70: a1 02 80 92  	mov	x1, #-22
+  204e74: 00 7c 1a 91  	add	x0, x0, #1695
+  204e78: e2 03 1f aa  	mov	x2, xzr
+  204e7c: e3 03 13 aa  	mov	x3, x19
+  204e80: 84 00 80 52  	mov	w4, #4
+  204e84: e3 fc ff 97  	bl	0x204210 <emit_event>
+  204e88: e0 03 1f 2a  	mov	w0, wzr
+  204e8c: 02 00 00 14  	b	0x204e94 <flush_disk_block+0x6c>
+  204e90: 20 00 80 52  	mov	w0, #1
+  204e94: f4 4f 46 a9  	ldp	x20, x19, [sp, #96]
+  204e98: f6 57 45 a9  	ldp	x22, x21, [sp, #80]
+  204e9c: f8 5f 44 a9  	ldp	x24, x23, [sp, #64]
+  204ea0: fa 67 43 a9  	ldp	x26, x25, [sp, #48]
+  204ea4: fc 6f 42 a9  	ldp	x28, x27, [sp, #32]
+  204ea8: fd 7b 41 a9  	ldp	x29, x30, [sp, #16]
+  204eac: ff c3 01 91  	add	sp, sp, #112
+  204eb0: c0 03 5f d6  	ret
+  204eb4: 48 20 00 f0  	adrp	x8, 0x60f000 <crc32_ieee+0x7cc>
+  204eb8: 6a 20 00 b0  	adrp	x10, 0x611000 <crc32_ieee+0x7d8>
+  204ebc: 09 00 82 52  	mov	w9, #4096
+  204ec0: 09 7c a0 72  	movk	w9, #992, lsl #16
+  204ec4: 08 11 40 f9  	ldr	x8, [x8, #32]
+  204ec8: 34 31 13 8b  	add	x20, x9, x19, lsl #12
+  204ecc: 4a f1 5f 39  	ldrb	w10, [x10, #2044]
+  204ed0: 1a 05 00 91  	add	x26, x8, #1
+  204ed4: 8a 01 00 37  	tbnz	w10, #0, 0x204f04 <flush_disk_block+0xdc>
+  204ed8: 68 20 00 b0  	adrp	x8, 0x611000 <crc32_ieee+0x7f8>
+  204edc: 08 01 00 91  	add	x8, x8, #0
+  204ee0: 08 79 73 b8  	ldr	w8, [x8, x19, lsl #2]
+  204ee4: 08 01 00 34  	cbz	w8, 0x204f04 <flush_disk_block+0xdc>
+  204ee8: 29 00 80 52  	mov	w9, #1
+  204eec: 6a 20 00 b0  	adrp	x10, 0x611000 <crc32_ieee+0x80c>
+  204ef0: 6b 20 00 b0  	adrp	x11, 0x611000 <crc32_ieee+0x810>
+  204ef4: 6c 20 00 b0  	adrp	x12, 0x611000 <crc32_ieee+0x814>
+  204ef8: 5f 01 20 39  	strb	wzr, [x10, #2048]
+  204efc: 89 f1 1f 39  	strb	w9, [x12, #2044]
+  204f00: 68 05 08 b9  	str	w8, [x11, #2052]
+  204f04: 48 20 00 b0  	adrp	x8, 0x60d000 <crc32_ieee+0x814>
+  204f08: 55 20 00 d0  	adrp	x21, 0x60e000 <crc32_ieee+0x81c>
+  204f0c: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+  204f10: b5 02 00 91  	add	x21, x21, #0
+  204f14: 01 79 40 b9  	ldr	w1, [x8, #120]
+  204f18: a0 02 00 ad  	stp	q0, q0, [x21]
+  204f1c: 3f fc 3e 71  	cmp	w1, #4031
+  204f20: a0 02 01 ad  	stp	q0, q0, [x21, #32]
+  204f24: 68 05 00 54  	b.hi	0x204fd0 <flush_disk_block+0x1a8>
+  204f28: 08 f8 81 52  	mov	w8, #4032
+  204f2c: 3f e0 3e 71  	cmp	w1, #4024
+  204f30: 08 01 01 cb  	sub	x8, x8, x1
+  204f34: 69 00 00 54  	b.ls	0x204f40 <flush_disk_block+0x118>
+  204f38: e9 03 1f aa  	mov	x9, xzr
+  204f3c: 1e 00 00 14  	b	0x204fb4 <flush_disk_block+0x18c>
+  204f40: 3f 80 3e 71  	cmp	w1, #4000
+  204f44: 69 00 00 54  	b.ls	0x204f50 <flush_disk_block+0x128>
+  204f48: e9 03 1f aa  	mov	x9, xzr
+  204f4c: 0e 00 00 14  	b	0x204f84 <flush_disk_block+0x15c>
+  204f50: 09 69 7b 92  	and	x9, x8, #0xffffffe0
+  204f54: 2a 00 15 8b  	add	x10, x1, x21
+  204f58: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+  204f5c: 4a 41 01 91  	add	x10, x10, #80
+  204f60: eb 03 09 aa  	mov	x11, x9
+  204f64: 40 81 3f ad  	stp	q0, q0, [x10, #-16]
+  204f68: 4a 81 00 91  	add	x10, x10, #32
+  204f6c: 6b 81 00 f1  	subs	x11, x11, #32
+  204f70: a1 ff ff 54  	b.ne	0x204f64 <flush_disk_block+0x13c>
+  204f74: 3f 01 08 eb  	cmp	x9, x8
+  204f78: c0 02 00 54  	b.eq	0x204fd0 <flush_disk_block+0x1a8>
+  204f7c: 1f 05 7d f2  	tst	x8, #0x18
+  204f80: a0 01 00 54  	b.eq	0x204fb4 <flush_disk_block+0x18c>
+  204f84: eb 03 09 aa  	mov	x11, x9
+  204f88: 09 71 7d 92  	and	x9, x8, #0xfffffff8
+  204f8c: 6a 01 01 8b  	add	x10, x11, x1
+  204f90: 6b 01 09 cb  	sub	x11, x11, x9
+  204f94: 4a 01 15 8b  	add	x10, x10, x21
+  204f98: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+  204f9c: 4a 01 01 91  	add	x10, x10, #64
+  204fa0: 6b 21 00 b1  	adds	x11, x11, #8
+  204fa4: 40 85 00 fc  	str	d0, [x10], #8
+  204fa8: c1 ff ff 54  	b.ne	0x204fa0 <flush_disk_block+0x178>
+  204fac: 3f 01 08 eb  	cmp	x9, x8
+  204fb0: 00 01 00 54  	b.eq	0x204fd0 <flush_disk_block+0x1a8>
+  204fb4: 2a 01 01 8b  	add	x10, x9, x1
+  204fb8: 08 01 09 cb  	sub	x8, x8, x9
+  204fbc: 4a 01 15 8b  	add	x10, x10, x21
+  204fc0: 49 01 01 91  	add	x9, x10, #64
+  204fc4: 08 05 00 f1  	subs	x8, x8, #1
+  204fc8: 3f 15 00 38  	strb	wzr, [x9], #1
+  204fcc: c1 ff ff 54  	b.ne	0x204fc4 <flush_disk_block+0x19c>
+  204fd0: 48 20 00 f0  	adrp	x8, 0x60f000 <crc32_ieee+0x8e8>
+  204fd4: 4a 20 00 f0  	adrp	x10, 0x60f000 <crc32_ieee+0x8ec>
+  204fd8: 29 7c 48 d3  	ubfx	x9, x1, #8, #24
+  204fdc: a0 02 01 91  	add	x0, x21, #64
+  204fe0: a1 52 00 39  	strb	w1, [x21, #20]
+  204fe4: 08 09 40 b9  	ldr	w8, [x8, #8]
+  204fe8: 4a 01 40 f9  	ldr	x10, [x10]
+  204fec: a9 56 00 39  	strb	w9, [x21, #21]
+  204ff0: e9 ff ff 90  	adrp	x9, 0x200000 <flush_disk_block+0x1b8>
+  204ff4: 0b 7d 08 53  	lsr	w11, w8, #8
+  204ff8: a8 42 00 39  	strb	w8, [x21, #16]
+  204ffc: aa 06 00 f9  	str	x10, [x21, #8]
+  205000: 0a 7d 10 53  	lsr	w10, w8, #16
+  205004: 08 7d 18 53  	lsr	w8, w8, #24
+  205008: 20 3d 41 fd  	ldr	d0, [x9, #632]
+  20500c: 29 7c 50 d3  	ubfx	x9, x1, #16, #16
+  205010: ab 46 00 39  	strb	w11, [x21, #17]
+  205014: aa 4a 00 39  	strb	w10, [x21, #18]
+  205018: a8 4e 00 39  	strb	w8, [x21, #19]
+  20501c: 28 7c 58 d3  	ubfx	x8, x1, #24, #8
+  205020: a0 02 00 fd  	str	d0, [x21]
+  205024: a9 5a 00 39  	strb	w9, [x21, #22]
+  205028: a8 5e 00 39  	strb	w8, [x21, #23]
+  20502c: ba 01 00 94  	bl	0x205714 <crc32_ieee>
+  205030: 28 c0 9d 52  	mov	w8, #60929
+  205034: 09 7c 08 53  	lsr	w9, w0, #8
+  205038: e8 1f b8 72  	movk	w8, #49407, lsl #16
+  20503c: 0b 7c 18 53  	lsr	w11, w0, #24
+  205040: 0c 20 00 d0  	adrp	x12, 0x607000 <crc32_ieee+0x934>
+  205044: 0a 7c 10 53  	lsr	w10, w0, #16
+  205048: a9 66 00 39  	strb	w9, [x21, #25]
+  20504c: 69 7e 50 d3  	ubfx	x9, x19, #16, #16
+  205050: ab 6e 00 39  	strb	w11, [x21, #27]
+  205054: 59 ff 50 d3  	lsr	x25, x26, #16
+  205058: a8 1e 00 b9  	str	w8, [x21, #28]
+  20505c: 68 7e 48 d3  	ubfx	x8, x19, #8, #24
+  205060: 8b 11 40 f9  	ldr	x11, [x12, #32]
+  205064: aa 6a 00 39  	strb	w10, [x21, #26]
+  205068: 6a 7e 58 d3  	ubfx	x10, x19, #24, #8
+  20506c: a9 8a 00 39  	strb	w9, [x21, #34]
+  205070: a8 86 00 39  	strb	w8, [x21, #33]
+  205074: 58 ff 58 d3  	lsr	x24, x26, #24
+  205078: 68 fd 48 d3  	lsr	x8, x11, #8
+  20507c: 69 fd 50 d3  	lsr	x9, x11, #16
+  205080: aa 8e 00 39  	strb	w10, [x21, #35]
+  205084: 6a fd 58 d3  	lsr	x10, x11, #24
+  205088: a0 62 00 39  	strb	w0, [x21, #24]
+  20508c: 5c ff 60 d3  	lsr	x28, x26, #32
+  205090: a8 a6 00 39  	strb	w8, [x21, #41]
+  205094: 68 fd 60 d3  	lsr	x8, x11, #32
+  205098: a9 aa 00 39  	strb	w9, [x21, #42]
+  20509c: 69 fd 68 d3  	lsr	x9, x11, #40
+  2050a0: aa ae 00 39  	strb	w10, [x21, #43]
+  2050a4: 6a fd 70 d3  	lsr	x10, x11, #48
+  2050a8: a8 b2 00 39  	strb	w8, [x21, #44]
+  2050ac: 68 fd 78 d3  	lsr	x8, x11, #56
+  2050b0: a9 b6 00 39  	strb	w9, [x21, #45]
+  2050b4: 49 ff 48 d3  	lsr	x9, x26, #8
+  2050b8: 56 ff 68 d3  	lsr	x22, x26, #40
+  2050bc: 5b ff 70 d3  	lsr	x27, x26, #48
+  2050c0: 57 ff 78 d3  	lsr	x23, x26, #56
+  2050c4: e0 03 15 aa  	mov	x0, x21
+  2050c8: 01 07 80 52  	mov	w1, #56
+  2050cc: b3 82 00 39  	strb	w19, [x21, #32]
+  2050d0: bf 26 00 b9  	str	wzr, [x21, #36]
+  2050d4: ab a2 00 39  	strb	w11, [x21, #40]
+  2050d8: aa ba 00 39  	strb	w10, [x21, #46]
+  2050dc: a8 be 00 39  	strb	w8, [x21, #47]
+  2050e0: ba c2 00 39  	strb	w26, [x21, #48]
+  2050e4: e9 03 00 f9  	str	x9, [sp]
+  2050e8: a9 c6 00 39  	strb	w9, [x21, #49]
+  2050ec: b9 ca 00 39  	strb	w25, [x21, #50]
+  2050f0: b8 ce 00 39  	strb	w24, [x21, #51]
+  2050f4: bc d2 00 39  	strb	w28, [x21, #52]
+  2050f8: b6 d6 00 39  	strb	w22, [x21, #53]
+  2050fc: bb da 00 39  	strb	w27, [x21, #54]
+  205100: b7 de 00 39  	strb	w23, [x21, #55]
+  205104: 84 01 00 94  	bl	0x205714 <crc32_ieee>
+  205108: 08 00 00 b0  	adrp	x8, 0x206000 <flush_disk_block+0x2e4>
+  20510c: c3 ff ff f0  	adrp	x3, 0x200000 <flush_disk_block+0x2d0>
+  205110: a0 3a 00 b9  	str	w0, [x21, #56]
+  205114: 63 b4 17 91  	add	x3, x3, #1517
+  205118: a4 13 00 d1  	sub	x4, x29, #4
+  20511c: e1 03 15 aa  	mov	x1, x21
+  205120: 08 2d 44 f9  	ldr	x8, [x8, #2136]
+  205124: e2 03 14 aa  	mov	x2, x20
+  205128: e0 03 08 aa  	mov	x0, x8
+  20512c: af 00 00 94  	bl	0x2053e8 <write_exact_block>
+  205130: 00 12 00 34  	cbz	w0, 0x205370 <flush_disk_block+0x548>
+  205134: 68 20 00 90  	adrp	x8, 0x611000 <crc32_ieee+0xa50>
+  205138: 6c 20 00 90  	adrp	x12, 0x611000 <crc32_ieee+0xa54>
+  20513c: 15 20 00 d0  	adrp	x21, 0x607000 <crc32_ieee+0xa30>
+  205140: 08 f1 5f 39  	ldrb	w8, [x8, #2044]
+  205144: 1f 05 00 71  	cmp	w8, #1
+  205148: 81 02 00 54  	b.ne	0x205198 <flush_disk_block+0x370>
+  20514c: 88 01 60 39  	ldrb	w8, [x12, #2048]
+  205150: 48 02 00 37  	tbnz	w8, #0, 0x205198 <flush_disk_block+0x370>
+  205154: 68 20 00 90  	adrp	x8, 0x611000 <crc32_ieee+0xa70>
+  205158: 69 20 00 90  	adrp	x9, 0x611000 <crc32_ieee+0xa74>
+  20515c: aa 06 40 f9  	ldr	x10, [x21, #8]
+  205160: c0 ff ff f0  	adrp	x0, 0x200000 <flush_disk_block+0x324>
+  205164: 2b 00 80 52  	mov	w11, #1
+  205168: 00 00 18 91  	add	x0, x0, #1536
+  20516c: 03 05 48 b9  	ldr	w3, [x8, #2052]
+  205170: e1 03 1f aa  	mov	x1, xzr
+  205174: 28 09 46 f9  	ldr	x8, [x9, #3088]
+  205178: e2 03 14 aa  	mov	x2, x20
+  20517c: 44 00 80 52  	mov	w4, #2
+  205180: 8b 01 20 39  	strb	w11, [x12, #2048]
+  205184: 4a 01 03 8b  	add	x10, x10, x3
+  205188: 08 01 03 8b  	add	x8, x8, x3
+  20518c: aa 06 00 f9  	str	x10, [x21, #8]
+  205190: 28 09 06 f9  	str	x8, [x9, #3088]
+  205194: 1f fc ff 97  	bl	0x204210 <emit_event>
+  205198: 08 00 00 b0  	adrp	x8, 0x206000 <flush_disk_block+0x374>
+  20519c: c2 ff ff f0  	adrp	x2, 0x200000 <flush_disk_block+0x360>
+  2051a0: 42 c0 14 91  	add	x2, x2, #1328
+  2051a4: e1 03 14 aa  	mov	x1, x20
+  2051a8: 00 2d 44 f9  	ldr	x0, [x8, #2136]
+  2051ac: 13 01 00 94  	bl	0x2055f8 <fsync_logger_fd>
+  2051b0: 20 e7 ff 34  	cbz	w0, 0x204e94 <flush_disk_block+0x6c>
+  2051b4: 69 06 00 11  	add	w9, w19, #1
+  2051b8: 54 20 00 f0  	adrp	x20, 0x610000 <crc32_ieee+0xad0>
+  2051bc: 2a 3d 00 12  	and	w10, w9, #0xffff
+  2051c0: ee 03 15 aa  	mov	x14, x21
+  2051c4: 00 e4 00 6f  	movi	v0.2d, #0000000000000000
+  2051c8: e8 03 1f aa  	mov	x8, xzr
+  2051cc: 4a 1d 0a 0b  	add	w10, w10, w10, lsl #7
+  2051d0: 94 02 00 91  	add	x20, x20, #0
+  2051d4: 4a 7d 10 53  	lsr	w10, w10, #16
+  2051d8: 2b 01 0a 4b  	sub	w11, w9, w10
+  2051dc: 6b 39 1f 12  	and	w11, w11, #0xfffe
+  2051e0: 4a 05 4b 0b  	add	w10, w10, w11, lsr #1
+  2051e4: 4a 7d 08 53  	lsr	w10, w10, #8
+  2051e8: 4a 25 0a 4b  	sub	w10, w10, w10, lsl #9
+  2051ec: 29 01 0a 0b  	add	w9, w9, w10
+  2051f0: 35 3d 00 12  	and	w21, w9, #0xffff
+  2051f4: 89 02 08 8b  	add	x9, x20, x8
+  2051f8: 08 81 00 91  	add	x8, x8, #32
+  2051fc: 1f 05 40 f1  	cmp	x8, #1, lsl #12         // =4096
+  205200: 20 01 00 ad  	stp	q0, q0, [x9]
+  205204: 81 ff ff 54  	b.ne	0x2051f4 <flush_disk_block+0x3cc>
+  205208: 08 20 00 d0  	adrp	x8, 0x607000 <crc32_ieee+0xafc>
+  20520c: e9 3f 80 52  	mov	w9, #511
+  205210: 0a 00 00 b0  	adrp	x10, 0x206000 <flush_disk_block+0x3ec>
+  205214: cb ff ff f0  	adrp	x11, 0x200000 <flush_disk_block+0x3d8>
+  205218: ac 7e 08 53  	lsr	w12, w21, #8
+  20521c: e0 03 14 aa  	mov	x0, x20
+  205220: 08 11 40 f9  	ldr	x8, [x8, #32]
+  205224: 89 12 00 b9  	str	w9, [x20, #16]
+  205228: 49 25 44 f9  	ldr	x9, [x10, #2120]
+  20522c: 01 07 80 52  	mov	w1, #56
+  205230: 60 69 c0 3d  	ldr	q0, [x11, #416]
+  205234: 8c 56 00 39  	strb	w12, [x20, #21]
+  205238: 0a fd 50 d3  	lsr	x10, x8, #16
+  20523c: cb 05 40 f9  	ldr	x11, [x14, #8]
+  205240: 29 05 00 d1  	sub	x9, x9, #1
+  205244: 0d fd 48 d3  	lsr	x13, x8, #8
+  205248: 88 a2 00 39  	strb	w8, [x20, #40]
+  20524c: 8a aa 00 39  	strb	w10, [x20, #42]
+  205250: 0a fd 58 d3  	lsr	x10, x8, #24
+  205254: 89 ae 01 a9  	stp	x9, x11, [x20, #24]
+  205258: 09 fd 60 d3  	lsr	x9, x8, #32
+  20525c: 8d a6 00 39  	strb	w13, [x20, #41]
+  205260: 8a ae 00 39  	strb	w10, [x20, #43]
+  205264: 0a fd 68 d3  	lsr	x10, x8, #40
+  205268: 89 b2 00 39  	strb	w9, [x20, #44]
+  20526c: 09 fd 70 d3  	lsr	x9, x8, #48
+  205270: 08 fd 78 d3  	lsr	x8, x8, #56
+  205274: 95 52 00 39  	strb	w21, [x20, #20]
+  205278: 80 02 80 3d  	str	q0, [x20]
+  20527c: 9f 2e 00 79  	strh	wzr, [x20, #22]
+  205280: 88 be 00 39  	strb	w8, [x20, #47]
+  205284: e8 03 40 f9  	ldr	x8, [sp]
+  205288: 8a b6 00 39  	strb	w10, [x20, #45]
+  20528c: 89 ba 00 39  	strb	w9, [x20, #46]
+  205290: 9a c2 00 39  	strb	w26, [x20, #48]
+  205294: 88 c6 00 39  	strb	w8, [x20, #49]
+  205298: 99 ca 00 39  	strb	w25, [x20, #50]
+  20529c: 98 ce 00 39  	strb	w24, [x20, #51]
+  2052a0: 9c d2 00 39  	strb	w28, [x20, #52]
+  2052a4: 96 d6 00 39  	strb	w22, [x20, #53]
+  2052a8: 9b da 00 39  	strb	w27, [x20, #54]
+  2052ac: 97 de 00 39  	strb	w23, [x20, #55]
+  2052b0: 19 01 00 94  	bl	0x205714 <crc32_ieee>
+  2052b4: 16 00 00 b0  	adrp	x22, 0x206000 <flush_disk_block+0x490>
+  2052b8: c3 ff ff f0  	adrp	x3, 0x200000 <flush_disk_block+0x47c>
+  2052bc: 80 3a 00 b9  	str	w0, [x20, #56]
+  2052c0: 63 1c 0e 91  	add	x3, x3, #903
+  2052c4: e1 03 14 aa  	mov	x1, x20
+  2052c8: 02 7c a0 52  	mov	w2, #65011712
+  2052cc: c8 2e 44 f9  	ldr	x8, [x22, #2136]
+  2052d0: e4 03 1f aa  	mov	x4, xzr
+  2052d4: e0 03 08 aa  	mov	x0, x8
+  2052d8: 44 00 00 94  	bl	0x2053e8 <write_exact_block>
+  2052dc: c0 dd ff 34  	cbz	w0, 0x204e94 <flush_disk_block+0x6c>
+  2052e0: c2 ff ff f0  	adrp	x2, 0x200000 <flush_disk_block+0x4a4>
+  2052e4: c0 2e 44 f9  	ldr	x0, [x22, #2136]
+  2052e8: 42 bc 16 91  	add	x2, x2, #1455
+  2052ec: 01 7c a0 52  	mov	w1, #65011712
+  2052f0: c2 00 00 94  	bl	0x2055f8 <fsync_logger_fd>
+  2052f4: 00 dd ff 34  	cbz	w0, 0x204e94 <flush_disk_block+0x6c>
+  2052f8: 49 20 00 d0  	adrp	x9, 0x60f000 <crc32_ieee+0xc0c>
+  2052fc: 4a 20 00 d0  	adrp	x10, 0x60f000 <crc32_ieee+0xc10>
+  205300: 4c 20 00 d0  	adrp	x12, 0x60f000 <crc32_ieee+0xc14>
+  205304: 4b 20 00 90  	adrp	x11, 0x60d000 <crc32_ieee+0xc10>
+  205308: 68 20 00 90  	adrp	x8, 0x611000 <crc32_ieee+0xc24>
+  20530c: 4d 20 00 90  	adrp	x13, 0x60d000 <crc32_ieee+0xc18>
+  205310: 35 19 00 b9  	str	w21, [x9, #24]
+  205314: 49 20 00 d0  	adrp	x9, 0x60f000 <crc32_ieee+0xc28>
+  205318: 5a 11 00 f9  	str	x26, [x10, #32]
+  20531c: 8a 09 40 b9  	ldr	w10, [x12, #8]
+  205320: 7f 79 00 b9  	str	wzr, [x11, #120]
+  205324: 08 01 00 91  	add	x8, x8, #0
+  205328: 2b 09 40 f9  	ldr	x11, [x9, #16]
+  20532c: 9f 09 00 b9  	str	wzr, [x12, #8]
+  205330: 4c 20 00 d0  	adrp	x12, 0x60f000 <crc32_ieee+0xc44>
+  205334: bf f1 01 39  	strb	wzr, [x13, #124]
+  205338: 6d 20 00 90  	adrp	x13, 0x611000 <crc32_ieee+0xc54>
+  20533c: 0a 79 33 b8  	str	w10, [x8, x19, lsl #2]
+  205340: 6b 05 00 91  	add	x11, x11, #1
+  205344: 68 20 00 90  	adrp	x8, 0x611000 <crc32_ieee+0xc60>
+  205348: 9f 01 00 f9  	str	xzr, [x12]
+  20534c: 0c 00 00 b0  	adrp	x12, 0x206000 <flush_disk_block+0x528>
+  205350: 3f 09 00 f9  	str	xzr, [x9, #16]
+  205354: 20 00 80 52  	mov	w0, #1
+  205358: 69 20 00 90  	adrp	x9, 0x611000 <crc32_ieee+0xc74>
+  20535c: bf f1 1f 39  	strb	wzr, [x13, #2044]
+  205360: 8b 29 04 f9  	str	x11, [x12, #2128]
+  205364: 1f 05 08 b9  	str	wzr, [x8, #2052]
+  205368: 3f 01 20 39  	strb	wzr, [x9, #2048]
+  20536c: ca fe ff 17  	b	0x204e94 <flush_disk_block+0x6c>
+  205370: a8 c3 5f b8  	ldur	w8, [x29, #-4]
+  205374: 68 03 00 34  	cbz	w8, 0x2053e0 <flush_disk_block+0x5b8>
+  205378: 68 20 00 90  	adrp	x8, 0x611000 <crc32_ieee+0xc94>
+  20537c: e0 03 1f 2a  	mov	w0, wzr
+  205380: 08 f1 5f 39  	ldrb	w8, [x8, #2044]
+  205384: 1f 05 00 71  	cmp	w8, #1
+  205388: 61 d8 ff 54  	b.ne	0x204e94 <flush_disk_block+0x6c>
+  20538c: 68 20 00 90  	adrp	x8, 0x611000 <crc32_ieee+0xca8>
+  205390: 09 01 60 39  	ldrb	w9, [x8, #2048]
+  205394: 09 d8 07 37  	tbnz	w9, #0, 0x204e94 <flush_disk_block+0x6c>
+  205398: 69 20 00 90  	adrp	x9, 0x611000 <crc32_ieee+0xcb4>
+  20539c: 0a 20 00 d0  	adrp	x10, 0x607000 <crc32_ieee+0xc90>
+  2053a0: 6b 20 00 90  	adrp	x11, 0x611000 <crc32_ieee+0xcbc>
+  2053a4: 2d 00 80 52  	mov	w13, #1
+  2053a8: c0 ff ff f0  	adrp	x0, 0x200000 <flush_disk_block+0x56c>
+  2053ac: e1 03 1f aa  	mov	x1, xzr
+  2053b0: 23 05 48 b9  	ldr	w3, [x9, #2052]
+  2053b4: 00 00 18 91  	add	x0, x0, #1536
+  2053b8: 49 05 40 f9  	ldr	x9, [x10, #8]
+  2053bc: 0d 01 20 39  	strb	w13, [x8, #2048]
+  2053c0: 6c 09 46 f9  	ldr	x12, [x11, #3088]
+  2053c4: e2 03 14 aa  	mov	x2, x20
+  2053c8: 44 00 80 52  	mov	w4, #2
+  2053cc: 29 01 03 8b  	add	x9, x9, x3
+  2053d0: 8c 01 03 8b  	add	x12, x12, x3
+  2053d4: 49 05 00 f9  	str	x9, [x10, #8]
+  2053d8: 6c 09 06 f9  	str	x12, [x11, #3088]
+  2053dc: aa fe ff 17  	b	0x204e84 <flush_disk_block+0x5c>
+  2053e0: e0 03 1f 2a  	mov	w0, wzr
+  2053e4: ac fe ff 17  	b	0x204e94 <flush_disk_block+0x6c>
+
+00000000002053e8 <write_exact_block>:
+  2053e8: fd 7b bc a9  	stp	x29, x30, [sp, #-64]!
+  2053ec: f7 0b 00 f9  	str	x23, [sp, #16]
+  2053f0: fd 03 00 91  	mov	x29, sp
+  2053f4: f6 57 02 a9  	stp	x22, x21, [sp, #32]
+  2053f8: f4 4f 03 a9  	stp	x20, x19, [sp, #48]
+  2053fc: f3 03 02 aa  	mov	x19, x2
+  205400: f6 03 00 aa  	mov	x22, x0
+  205404: f4 03 03 aa  	mov	x20, x3
+  205408: 02 00 82 52  	mov	w2, #4096
+  20540c: e3 03 13 aa  	mov	x3, x19
+  205410: 88 08 80 52  	mov	w8, #68
+  205414: 01 00 00 d4  	svc	#0
+  205418: 1f 04 40 f1  	cmp	x0, #1, lsl #12         // =4096
+  20541c: e0 0a 00 54  	b.eq	0x205578 <write_exact_block+0x190>
+  205420: f5 03 04 aa  	mov	x21, x4
+  205424: f7 03 01 aa  	mov	x23, x1
+  205428: e1 03 00 aa  	mov	x1, x0
+  20542c: 1f 10 00 b1  	cmn	x0, #4
+  205430: 61 00 00 54  	b.ne	0x20543c <write_exact_block+0x54>
+  205434: e0 03 14 aa  	mov	x0, x20
+  205438: 09 00 00 14  	b	0x20545c <write_exact_block+0x74>
+  20543c: 3f fc 3f f1  	cmp	x1, #4095
+  205440: 28 06 00 54  	b.hi	0x205504 <write_exact_block+0x11c>
+  205444: 95 00 00 b4  	cbz	x21, 0x205454 <write_exact_block+0x6c>
+  205448: 61 00 00 b4  	cbz	x1, 0x205454 <write_exact_block+0x6c>
+  20544c: 28 00 80 52  	mov	w8, #1
+  205450: a8 02 00 b9  	str	w8, [x21]
+  205454: c0 ff ff f0  	adrp	x0, 0x200000 <write_exact_block+0x58>
+  205458: 00 58 15 91  	add	x0, x0, #1366
+  20545c: e2 03 13 aa  	mov	x2, x19
+  205460: e3 03 1f aa  	mov	x3, xzr
+  205464: 84 00 80 52  	mov	w4, #4
+  205468: 6a fb ff 97  	bl	0x204210 <emit_event>
+  20546c: e0 03 16 aa  	mov	x0, x22
+  205470: e1 03 17 aa  	mov	x1, x23
+  205474: 02 00 82 52  	mov	w2, #4096
+  205478: e3 03 13 aa  	mov	x3, x19
+  20547c: 88 08 80 52  	mov	w8, #68
+  205480: 01 00 00 d4  	svc	#0
+  205484: 1f 04 40 f1  	cmp	x0, #1, lsl #12         // =4096
+  205488: 80 07 00 54  	b.eq	0x205578 <write_exact_block+0x190>
+  20548c: e1 03 00 aa  	mov	x1, x0
+  205490: 1f 10 00 b1  	cmn	x0, #4
+  205494: 61 00 00 54  	b.ne	0x2054a0 <write_exact_block+0xb8>
+  205498: e0 03 14 aa  	mov	x0, x20
+  20549c: 09 00 00 14  	b	0x2054c0 <write_exact_block+0xd8>
+  2054a0: 3f fc 3f f1  	cmp	x1, #4095
+  2054a4: 48 03 00 54  	b.hi	0x20550c <write_exact_block+0x124>
+  2054a8: 95 00 00 b4  	cbz	x21, 0x2054b8 <write_exact_block+0xd0>
+  2054ac: 61 00 00 b4  	cbz	x1, 0x2054b8 <write_exact_block+0xd0>
+  2054b0: 28 00 80 52  	mov	w8, #1
+  2054b4: a8 02 00 b9  	str	w8, [x21]
+  2054b8: c0 ff ff f0  	adrp	x0, 0x200000 <write_exact_block+0xbc>
+  2054bc: 00 58 15 91  	add	x0, x0, #1366
+  2054c0: e2 03 13 aa  	mov	x2, x19
+  2054c4: 23 00 80 52  	mov	w3, #1
+  2054c8: 84 00 80 52  	mov	w4, #4
+  2054cc: 51 fb ff 97  	bl	0x204210 <emit_event>
+  2054d0: e0 03 16 aa  	mov	x0, x22
+  2054d4: e1 03 17 aa  	mov	x1, x23
+  2054d8: 02 00 82 52  	mov	w2, #4096
+  2054dc: e3 03 13 aa  	mov	x3, x19
+  2054e0: 88 08 80 52  	mov	w8, #68
+  2054e4: 01 00 00 d4  	svc	#0
+  2054e8: 1f 04 40 f1  	cmp	x0, #1, lsl #12         // =4096
+  2054ec: 60 04 00 54  	b.eq	0x205578 <write_exact_block+0x190>
+  2054f0: e1 03 00 aa  	mov	x1, x0
+  2054f4: 1f 10 00 b1  	cmn	x0, #4
+  2054f8: e1 00 00 54  	b.ne	0x205514 <write_exact_block+0x12c>
+  2054fc: e0 03 14 aa  	mov	x0, x20
+  205500: 0d 00 00 14  	b	0x205534 <write_exact_block+0x14c>
+  205504: e3 03 1f aa  	mov	x3, xzr
+  205508: 32 00 00 14  	b	0x2055d0 <write_exact_block+0x1e8>
+  20550c: 23 00 80 52  	mov	w3, #1
+  205510: 30 00 00 14  	b	0x2055d0 <write_exact_block+0x1e8>
+  205514: 3f fc 3f f1  	cmp	x1, #4095
+  205518: 48 03 00 54  	b.hi	0x205580 <write_exact_block+0x198>
+  20551c: 95 00 00 b4  	cbz	x21, 0x20552c <write_exact_block+0x144>
+  205520: 61 00 00 b4  	cbz	x1, 0x20552c <write_exact_block+0x144>
+  205524: 28 00 80 52  	mov	w8, #1
+  205528: a8 02 00 b9  	str	w8, [x21]
+  20552c: c0 ff ff f0  	adrp	x0, 0x200000 <write_exact_block+0x130>
+  205530: 00 58 15 91  	add	x0, x0, #1366
+  205534: e2 03 13 aa  	mov	x2, x19
+  205538: 43 00 80 52  	mov	w3, #2
+  20553c: 84 00 80 52  	mov	w4, #4
+  205540: 34 fb ff 97  	bl	0x204210 <emit_event>
+  205544: e0 03 16 aa  	mov	x0, x22
+  205548: e1 03 17 aa  	mov	x1, x23
+  20554c: 02 00 82 52  	mov	w2, #4096
+  205550: e3 03 13 aa  	mov	x3, x19
+  205554: 88 08 80 52  	mov	w8, #68
+  205558: 01 00 00 d4  	svc	#0
+  20555c: 1f 04 40 f1  	cmp	x0, #1, lsl #12         // =4096
+  205560: c0 00 00 54  	b.eq	0x205578 <write_exact_block+0x190>
+  205564: e1 03 00 aa  	mov	x1, x0
+  205568: 1f 10 00 b1  	cmn	x0, #4
+  20556c: e1 00 00 54  	b.ne	0x205588 <write_exact_block+0x1a0>
+  205570: e0 03 14 aa  	mov	x0, x20
+  205574: 0d 00 00 14  	b	0x2055a8 <write_exact_block+0x1c0>
+  205578: 20 00 80 52  	mov	w0, #1
+  20557c: 1a 00 00 14  	b	0x2055e4 <write_exact_block+0x1fc>
+  205580: 43 00 80 52  	mov	w3, #2
+  205584: 13 00 00 14  	b	0x2055d0 <write_exact_block+0x1e8>
+  205588: 3f fc 3f f1  	cmp	x1, #4095
+  20558c: 08 02 00 54  	b.hi	0x2055cc <write_exact_block+0x1e4>
+  205590: 95 00 00 b4  	cbz	x21, 0x2055a0 <write_exact_block+0x1b8>
+  205594: 61 00 00 b4  	cbz	x1, 0x2055a0 <write_exact_block+0x1b8>
+  205598: 28 00 80 52  	mov	w8, #1
+  20559c: a8 02 00 b9  	str	w8, [x21]
+  2055a0: c0 ff ff f0  	adrp	x0, 0x200000 <write_exact_block+0x1a4>
+  2055a4: 00 58 15 91  	add	x0, x0, #1366
+  2055a8: e2 03 13 aa  	mov	x2, x19
+  2055ac: 63 00 80 52  	mov	w3, #3
+  2055b0: 84 00 80 52  	mov	w4, #4
+  2055b4: 17 fb ff 97  	bl	0x204210 <emit_event>
+  2055b8: e0 03 14 aa  	mov	x0, x20
+  2055bc: 81 00 80 92  	mov	x1, #-5
+  2055c0: e2 03 13 aa  	mov	x2, x19
+  2055c4: 83 00 80 52  	mov	w3, #4
+  2055c8: 04 00 00 14  	b	0x2055d8 <write_exact_block+0x1f0>
+  2055cc: 63 00 80 52  	mov	w3, #3
+  2055d0: e0 03 14 aa  	mov	x0, x20
+  2055d4: e2 03 13 aa  	mov	x2, x19
+  2055d8: 84 00 80 52  	mov	w4, #4
+  2055dc: 0d fb ff 97  	bl	0x204210 <emit_event>
+  2055e0: e0 03 1f 2a  	mov	w0, wzr
+  2055e4: f4 4f 43 a9  	ldp	x20, x19, [sp, #48]
+  2055e8: f6 57 42 a9  	ldp	x22, x21, [sp, #32]
+  2055ec: f7 0b 40 f9  	ldr	x23, [sp, #16]
+  2055f0: fd 7b c4 a8  	ldp	x29, x30, [sp], #64
+  2055f4: c0 03 5f d6  	ret
+
+00000000002055f8 <fsync_logger_fd>:
+  2055f8: fd 7b bd a9  	stp	x29, x30, [sp, #-48]!
+  2055fc: f6 57 01 a9  	stp	x22, x21, [sp, #16]
+  205600: fd 03 00 91  	mov	x29, sp
+  205604: f4 4f 02 a9  	stp	x20, x19, [sp, #32]
+  205608: f5 03 00 aa  	mov	x21, x0
+  20560c: 48 0a 80 52  	mov	w8, #82
+  205610: 01 00 00 d4  	svc	#0
+  205614: 60 07 00 b4  	cbz	x0, 0x205700 <fsync_logger_fd+0x108>
+  205618: f6 03 00 aa  	mov	x22, x0
+  20561c: f4 03 01 aa  	mov	x20, x1
+  205620: f3 03 02 aa  	mov	x19, x2
+  205624: e0 03 02 aa  	mov	x0, x2
+  205628: e1 03 16 aa  	mov	x1, x22
+  20562c: e2 03 14 aa  	mov	x2, x20
+  205630: e3 03 1f aa  	mov	x3, xzr
+  205634: 84 00 80 52  	mov	w4, #4
+  205638: f6 fa ff 97  	bl	0x204210 <emit_event>
+  20563c: df 12 00 b1  	cmn	x22, #4
+  205640: c1 05 00 54  	b.ne	0x2056f8 <fsync_logger_fd+0x100>
+  205644: e0 03 15 aa  	mov	x0, x21
+  205648: 48 0a 80 52  	mov	w8, #82
+  20564c: 01 00 00 d4  	svc	#0
+  205650: 80 05 00 b4  	cbz	x0, 0x205700 <fsync_logger_fd+0x108>
+  205654: f6 03 00 aa  	mov	x22, x0
+  205658: e0 03 13 aa  	mov	x0, x19
+  20565c: e1 03 16 aa  	mov	x1, x22
+  205660: e2 03 14 aa  	mov	x2, x20
+  205664: 23 00 80 52  	mov	w3, #1
+  205668: 84 00 80 52  	mov	w4, #4
+  20566c: e9 fa ff 97  	bl	0x204210 <emit_event>
+  205670: df 12 00 b1  	cmn	x22, #4
+  205674: 21 04 00 54  	b.ne	0x2056f8 <fsync_logger_fd+0x100>
+  205678: e0 03 15 aa  	mov	x0, x21
+  20567c: 48 0a 80 52  	mov	w8, #82
+  205680: 01 00 00 d4  	svc	#0
+  205684: e0 03 00 b4  	cbz	x0, 0x205700 <fsync_logger_fd+0x108>
+  205688: f6 03 00 aa  	mov	x22, x0
+  20568c: e0 03 13 aa  	mov	x0, x19
+  205690: e1 03 16 aa  	mov	x1, x22
+  205694: e2 03 14 aa  	mov	x2, x20
+  205698: 43 00 80 52  	mov	w3, #2
+  20569c: 84 00 80 52  	mov	w4, #4
+  2056a0: dc fa ff 97  	bl	0x204210 <emit_event>
+  2056a4: df 12 00 b1  	cmn	x22, #4
+  2056a8: 81 02 00 54  	b.ne	0x2056f8 <fsync_logger_fd+0x100>
+  2056ac: e0 03 15 aa  	mov	x0, x21
+  2056b0: 48 0a 80 52  	mov	w8, #82
+  2056b4: 01 00 00 d4  	svc	#0
+  2056b8: 40 02 00 b4  	cbz	x0, 0x205700 <fsync_logger_fd+0x108>
+  2056bc: f5 03 00 aa  	mov	x21, x0
+  2056c0: e0 03 13 aa  	mov	x0, x19
+  2056c4: e1 03 15 aa  	mov	x1, x21
+  2056c8: e2 03 14 aa  	mov	x2, x20
+  2056cc: 63 00 80 52  	mov	w3, #3
+  2056d0: 84 00 80 52  	mov	w4, #4
+  2056d4: cf fa ff 97  	bl	0x204210 <emit_event>
+  2056d8: bf 12 00 b1  	cmn	x21, #4
+  2056dc: e1 00 00 54  	b.ne	0x2056f8 <fsync_logger_fd+0x100>
+  2056e0: e0 03 13 aa  	mov	x0, x19
+  2056e4: 61 00 80 92  	mov	x1, #-4
+  2056e8: e2 03 14 aa  	mov	x2, x20
+  2056ec: 83 00 80 52  	mov	w3, #4
+  2056f0: 84 00 80 52  	mov	w4, #4
+  2056f4: c7 fa ff 97  	bl	0x204210 <emit_event>
+  2056f8: e0 03 1f 2a  	mov	w0, wzr
+  2056fc: 02 00 00 14  	b	0x205704 <fsync_logger_fd+0x10c>
+  205700: 20 00 80 52  	mov	w0, #1
+  205704: f4 4f 42 a9  	ldp	x20, x19, [sp, #32]
+  205708: f6 57 41 a9  	ldp	x22, x21, [sp, #16]
+  20570c: fd 7b c3 a8  	ldp	x29, x30, [sp], #48
+  205710: c0 03 5f d6  	ret
+
+0000000000205714 <crc32_ieee>:
+  205714: 69 20 00 90  	adrp	x9, 0x611000 <crc32_ieee+0x1030>
+  205718: 68 20 00 90  	adrp	x8, 0x611000 <crc32_ieee+0x1034>
+  20571c: 08 21 20 91  	add	x8, x8, #2056
+  205720: 2a 21 70 39  	ldrb	w10, [x9, #3080]
+  205724: 0a 07 00 37  	tbnz	w10, #0, 0x205804 <crc32_ieee+0xf0>
+  205728: cb ff ff f0  	adrp	x11, 0x200000 <crc32_ieee>
+  20572c: 0c 64 90 52  	mov	w12, #33568
+  205730: 0c b7 bd 72  	movk	w12, #60856, lsl #16
+  205734: ea 03 1f aa  	mov	x10, xzr
+  205738: 20 04 00 4f  	movi	v0.4s, #1
+  20573c: 81 04 00 4f  	movi	v1.4s, #4
+  205740: 62 79 c0 3d  	ldr	q2, [x11, #480]
+  205744: 83 0d 04 4e  	dup	v3.4s, w12
+  205748: 44 1c 20 4e  	and	v4.16b, v2.16b, v0.16b
+  20574c: 45 04 3f 6f  	ushr	v5.4s, v2.4s, #1
+  205750: 42 84 a1 4e  	add	v2.4s, v2.4s, v1.4s
+  205754: 84 98 a0 4e  	cmeq	v4.4s, v4.4s, #0
+  205758: a6 1c 23 6e  	eor	v6.16b, v5.16b, v3.16b
+  20575c: a4 1c 66 6e  	bsl	v4.16b, v5.16b, v6.16b
+  205760: 85 1c 20 4e  	and	v5.16b, v4.16b, v0.16b
+  205764: 84 04 3f 6f  	ushr	v4.4s, v4.4s, #1
+  205768: a5 98 a0 4e  	cmeq	v5.4s, v5.4s, #0
+  20576c: 86 1c 23 6e  	eor	v6.16b, v4.16b, v3.16b
+  205770: c4 1c e5 6e  	bif	v4.16b, v6.16b, v5.16b
+  205774: 85 1c 20 4e  	and	v5.16b, v4.16b, v0.16b
+  205778: 84 04 3f 6f  	ushr	v4.4s, v4.4s, #1
+  20577c: a5 98 a0 4e  	cmeq	v5.4s, v5.4s, #0
+  205780: 86 1c 23 6e  	eor	v6.16b, v4.16b, v3.16b
+  205784: c4 1c e5 6e  	bif	v4.16b, v6.16b, v5.16b
+  205788: 85 1c 20 4e  	and	v5.16b, v4.16b, v0.16b
+  20578c: 84 04 3f 6f  	ushr	v4.4s, v4.4s, #1
+  205790: a5 98 a0 4e  	cmeq	v5.4s, v5.4s, #0
+  205794: 86 1c 23 6e  	eor	v6.16b, v4.16b, v3.16b
+  205798: c4 1c e5 6e  	bif	v4.16b, v6.16b, v5.16b
+  20579c: 85 1c 20 4e  	and	v5.16b, v4.16b, v0.16b
+  2057a0: 84 04 3f 6f  	ushr	v4.4s, v4.4s, #1
+  2057a4: a5 98 a0 4e  	cmeq	v5.4s, v5.4s, #0
+  2057a8: 86 1c 23 6e  	eor	v6.16b, v4.16b, v3.16b
+  2057ac: c4 1c e5 6e  	bif	v4.16b, v6.16b, v5.16b
+  2057b0: 85 1c 20 4e  	and	v5.16b, v4.16b, v0.16b
+  2057b4: 84 04 3f 6f  	ushr	v4.4s, v4.4s, #1
+  2057b8: a5 98 a0 4e  	cmeq	v5.4s, v5.4s, #0
+  2057bc: 86 1c 23 6e  	eor	v6.16b, v4.16b, v3.16b
+  2057c0: c4 1c e5 6e  	bif	v4.16b, v6.16b, v5.16b
+  2057c4: 85 1c 20 4e  	and	v5.16b, v4.16b, v0.16b
+  2057c8: 84 04 3f 6f  	ushr	v4.4s, v4.4s, #1
+  2057cc: a5 98 a0 4e  	cmeq	v5.4s, v5.4s, #0
+  2057d0: 86 1c 23 6e  	eor	v6.16b, v4.16b, v3.16b
+  2057d4: c4 1c e5 6e  	bif	v4.16b, v6.16b, v5.16b
+  2057d8: 85 1c 20 4e  	and	v5.16b, v4.16b, v0.16b
+  2057dc: 84 04 3f 6f  	ushr	v4.4s, v4.4s, #1
+  2057e0: a5 98 a0 4e  	cmeq	v5.4s, v5.4s, #0
+  2057e4: 86 1c 23 6e  	eor	v6.16b, v4.16b, v3.16b
+  2057e8: c4 1c e5 6e  	bif	v4.16b, v6.16b, v5.16b
+  2057ec: 04 69 aa 3c  	str	q4, [x8, x10]
+  2057f0: 4a 41 00 91  	add	x10, x10, #16
+  2057f4: 5f 01 10 f1  	cmp	x10, #1024
+  2057f8: 81 fa ff 54  	b.ne	0x205748 <crc32_ieee+0x34>
+  2057fc: 2a 00 80 52  	mov	w10, #1
+  205800: 2a 21 30 39  	strb	w10, [x9, #3080]
+  205804: 81 01 00 34  	cbz	w1, 0x205834 <crc32_ieee+0x120>
+  205808: e9 03 01 2a  	mov	w9, w1
+  20580c: 0a 00 80 12  	mov	w10, #-1
+  205810: 0b 14 40 38  	ldrb	w11, [x0], #1
+  205814: 4c 1d 00 12  	and	w12, w10, #0xff
+  205818: 29 05 00 f1  	subs	x9, x9, #1
+  20581c: 8b 01 0b 4a  	eor	w11, w12, w11
+  205820: 0b 59 6b b8  	ldr	w11, [x8, w11, uxtw #2]
+  205824: 6a 21 4a 4a  	eor	w10, w11, w10, lsr #8
+  205828: 41 ff ff 54  	b.ne	0x205810 <crc32_ieee+0xfc>
+  20582c: e0 03 2a 2a  	mvn	w0, w10
+  205830: c0 03 5f d6  	ret
+  205834: e0 03 1f 2a  	mov	w0, wzr
+  205838: c0 03 5f d6  	ret

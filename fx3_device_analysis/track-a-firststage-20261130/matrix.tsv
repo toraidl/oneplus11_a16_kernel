@@ -1,0 +1,41 @@
+ID	区域	断言	结论	证据	E4动作/观测
+A01	ramdisk	stock first-stage ramdisk 只有 12 条目，无 /lib/modules、无 ueventd.rc	CONFIRMED	EVID/cpio-list.txt（12 行）；boot-unpack/ramdisk sha256 9a1c9875…	E4 新增 /lib/modules/5.15
+A02	init	/init 是 ELF64 static aarch64、2,263,824 B、first-stage-only 变体	CONFIRMED	file/readelf -n；sha256 8773fd85…；无 mount_all、无 init second stage started	不改 /init
+A03	init	init 内建 libmodprobe，从 /lib/modules/<maj.min>/modules.load 装载	CONFIRMED	init.strings.txt:561,1111,1906,2354；实机 Unable to open /lib/modules	E4 的唯一插入点
+A04	init	init 在 LoadKernelModules 之后才读 fstab	CONFIRMED	stock 日志 2.190994 模块行、2.191123 fstab 行	失败时按此分工归因
+A05	fstab	GetFstabPath 顺序 fstab_suffix→hardware→hardware.platform，前缀 /odm/etc /vendor/etc /	CONFIRMED	init.strings.txt:2267,1236,3146,14627；AOSP R fs_mgr_fstab.cpp GetFstabPath	不改 fstab
+A06	fstab	fstab_suffix=default 不阻断 /fstab.qcom：无 /fstab.default 时回落到 hardware=qcom	CONFIRMED	getprop:1039-1040；ramdisk 只有 /fstab.qcom；日志 fscompress 告警	—
+A07	fstab	first-stage 以 DT fstab 优先；DT 为空才合并文件 fstab	CONFIRMED	AOSP R~A16 first_stage_mount.cpp ReadFirstStageFstab；init.strings.txt:354,2253	E4-pre 复核 DT status
+A08	DT	镜像 DTB 内 firmware/android/fstab/vendor/status=ok（stock 与所有候选）	CONFIRMED	EVID/dtb-status.txt；boot-dtb.dts:23954-23961	不改 DTB（先观测）
+A09	DT	运行时该 status 被改为 disabled，ReadFstabFromDt 失败	CONFIRMED(4.19实机)/HYPOTHESIS(5.15)	live-dt/.../status=disabled；4.19 stock 日志 Skip disabled entry；镜像 dtbo 不含 fstab；5.15 DTB 未实测	同启动 cat /proc/device-tree/.../status
+A10	DT	stock dtbo.img 只有 1 个 overlay，且不含 fstab 字样	CONFIRMED	EVID/dtb-fstab-status.txt；images/dtbo.img 解析	排除 overlay 改写
+A11	fstab	/fstab.qcom 确实被解析（fscompress 仅出现在该文件 /data 行）	CONFIRMED	fstab.qcom:89；stock 日志 Warning: unknown flag: fscompress	—
+A12	fstab	ramdisk fstab 只给 vendor 绑 avb=vbmeta_vendor；system/system_ext/product/odm 无 avb	CONFIRMED	fstab.qcom:38-47	不要按 /vendor 版 fstab 审计
+A13	fstab	metadata 行是 by-name + check,formattable,first_stage_mount，存在写路径	CONFIRMED	fstab.qcom:82	E2 门禁：先确认 ext4 magic
+A14	mount	first-stage 先挂 /metadata，再 CreateLogicalPartitions，再 TrySwitchSystemAsRoot	CONFIRMED	AOSP R first_stage_mount.cpp MountPartitions；stock 日志 sda7 先于 dm-0..12	日志顺序判读
+A15	mount	metadata 在 4.19 实机解析为 sda7 并挂载两次（check + discard）	CONFIRMED	stock 日志 EXT4-fs (sda7) x2；E1 sda7=metadata	5.15 预期同样 by-name→sda7
+A16	mount	逻辑分区 ext4 失败后回退 erofs，共 dm-0..dm-12	CONFIRMED	stock 日志 VFS: Can't find ext4 filesystem + erofs mounted	—
+A17	switch_root	/system 挂载后 SwitchRoot("/system")，再 exec /system/bin/init selinux_setup	CONFIRMED	init.strings.txt:1571,684；AOSP TrySwitchSystemAsRoot；日志 init second stage started	以该行作为 first-stage 成功边界
+A18	ueventd	5.15 与 stock 4.19 都未开 CONFIG_DEVTMPFS	CONFIRMED	5.15 .config:1833；stock.config:1540	不改 config
+A19	ueventd	/dev 为 init 挂的 tmpfs；节点由 init DeviceHandler 从 uevent 创建	CONFIRMED	init.strings.txt:1339；devices.cpp GetBlockDeviceSymlinks；4.19 日志 by-name 生效	—
+A20	ueventd	/dev/block/by-name/<name> 只在 device ∈ androidboot.boot_devices 时创建	CONFIRMED	AOSP R devices.cpp；boot_devices 字符串 :1694	预检 DEVPATH
+A21	ueventd	first-stage 不需要 ueventd.rc；它只属于第二阶段	CONFIRMED	init 内无 ueventd.rc 路径；实机 first-stage 无该文件	不添加 rc
+A22	ueventd	boot_devices=soc/1d84000.ufshc 由 bootloader 传入	CONFIRMED(4.19实机)/HYPOTHESIS(5.15)	live-dt/chosen/bootargs；getprop:1028；5.15 dmesg cmdline 被截断	同启动 grep /proc/cmdline
+A23	ueventd	5.15 的 sda7 DEVPATH 必须为 /devices/platform/soc/1d84000.ufshc/… 才匹配	HYPOTHESIS	自定义 DTB 用 soc 节点（非 soc@0）；E1 未采 DEVPATH	cat /sys/class/block/sda7/uevent
+A24	ueventd	UFS SCSI scan 可能超过 init 的 10 s 轮询	HYPOTHESIS	自定义 init 3 s 观测 block_count=0；UFS-ENUM-PASS.md	观察 Wait for partitions returned after
+A25	模块	stock 4.19 把 UFS host/PHY 内置；5.15 是 =m	CONFIRMED	stock.config:1849,5809；5.15 .config:2171,6769,6770	必须新增模块装载
+A26	模块	只放 9 个 UFS 模块不够：gcc-sm8250/clk/rpmh/icc 等也是 =m	CONFIRMED	5.15 .config:5731,1929,5845；R3 cpio 50 个 .ko	携带完整 50 模块闭包
+A27	模块	自定义 init 的装载顺序可作为 modules.load 依赖序；modules.dep 路径需改写	CONFIRMED	init_kexecfull.c:2992-3210；candidate/modules.dep 用 modules/ 前缀	§3.2 顺序表；重建 modules.dep
+A28	模块	5.15 MODULE_SIG 未 FORCE，自建模块可加载	CONFIRMED	5.15 .config:842-843；stock.config:738 是 FORCE=y	—
+A29	dm	5.15 具备 dm-linear/dm-verity/dm-crypt/loop/GPT 所需内核项	CONFIRMED	5.15 .config:1987,2206,2211,2229,2231,884	—
+A30	AVB	冻结 getprop(locked/green/enforcing) 与 5.15 cmdline(unlocked/orange) 冲突	CONFIRMED	getprop:1065-1071；clockfix dmesg:924	同启动判读，不假设 locked
+A31	AVB	unlocked 时 libfs_avb 允许校验错误；locked 时 HASH_MISMATCH 致命	CONFIRMED	AOSP R fs_avb.cpp IsAvbPermissive + LoadAndVerifyVbmeta；是否被 OPPO patch=HYPOTHESIS	观察 [libfs_avb] 输出
+A32	AVB	4.19 实机 bootloader 报 HASH_MISMATCH 但仍全部挂载、无 dm-verity	CONFIRMED	stock 日志 :494-500；无 [libfs_avb]；apexd veritymode= 空	作为 permissive 实测样本
+A33	AVB	/metadata/gsi/dsu/avb/avb_enforce 存在时 unlocked 也会强制校验	CONFIRMED	AOSP R IsAvbPermissive（代码）；本机是否存在=UNKNOWN	E4 前只读 ls
+A34	oplus.fstab	ramdisk /init 内无字符串 oplus.fstab，first-stage 不按名打开	CONFIRMED	grep -aob 无命中；init.strings.txt 无该串	E4 A/B：带/不带该文件
+A35	oplus.fstab	oplus.fstab 的 odm 在第一条且无 vendor 条目，avb_keys 依赖 /vendor	CONFIRMED	oplus.fstab:4-27	若被使用需重排或预置 key
+A36	oplus.fstab	avb_keys 文件缺失时报 Expected public key path doesn't exist；unlocked 仅警告	CONFIRMED	AOSP R fs_avb.cpp LoadAndVerifyVbmeta(FstabEntry)	观察该日志
+A37	E4	E4 唯一变量=ramdisk 用户态负载；kernel/DTB/cmdline/模块字节不变	HYPOTHESIS（设计约束）	phase2-ufs-clockfix c501ac04…	按 §3.3 构建
+A38	E4	E4 前必须只读确认 metadata ext4、super LP、vbmeta AVB0	UNKNOWN（未采样）	review-ufs-avb-20261130/report.md §5；E1 仅名字	E2/E3 门禁
+A39	E4	失败分类：无模块日志=模块问题；有模块日志无挂载=fstab/AVB/时序	HYPOTHESIS（设计判据）	stock 日志顺序	按 §7.3 判读
+A40	安全	全程不格式化、不写 userdata/metadata/super、不关 verity/SELinux	约束	本报告 §7.5	停止条件 §7.4

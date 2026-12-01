@@ -1,0 +1,65 @@
+{
+  "falsification": [
+    "missing or mismatching target magic means the E1 partition-name map is not self-consistent for that partition",
+    "sysfs/mknod/open/read errors mean the probe could not inspect the partition and are UNREAD evidence, not proof of content mismatch",
+    "sda10 wait timeout means SCSI scan remained incomplete within the bounded probe window; it is nonfatal and must not block ADB"
+  ],
+  "read_only_contract": {
+    "block_device_open": "O_RDONLY",
+    "block_device_write": false,
+    "bytes_per_partition": 8192,
+    "format_added": false,
+    "mount_added": false,
+    "node_cleanup": "unlinkat after close",
+    "node_creation": "mknodat temporary nodes under initramfs /dev only"
+  },
+  "sda10_wait": {
+    "max_seconds": 10,
+    "path": "/sys/class/block/sda10/dev",
+    "timeout_behavior": "record TIMEOUT and continue to ADB/kexec path"
+  },
+  "targets": {
+    "sda10": {
+      "magic_hex": "67444c61",
+      "meaning": "LP metadata geometry magic, little-endian 0x616c4467",
+      "offset": 4096,
+      "role": "super"
+    },
+    "sda7": {
+      "magic_hex": "53ef",
+      "meaning": "ext4 superblock magic at 1024+56",
+      "offset": 1080,
+      "role": "metadata"
+    },
+    "sde11": {
+      "magic_hex": "414e44524f494421",
+      "meaning": "ANDROID! boot image magic",
+      "offset": 0,
+      "role": "boot"
+    },
+    "sde16": {
+      "magic_hex": "41564230",
+      "meaning": "AVB0 magic",
+      "offset": 0,
+      "role": "vbmeta_system"
+    },
+    "sde17": {
+      "magic_hex": "41564230",
+      "meaning": "AVB0 magic",
+      "offset": 0,
+      "role": "vbmeta_vendor"
+    },
+    "sde18": {
+      "magic_hex": "41564230",
+      "meaning": "AVB0 magic",
+      "offset": 0,
+      "role": "vbmeta"
+    },
+    "sde19": {
+      "magic_hex": "d7b7ab1e",
+      "meaning": "DT table magic",
+      "offset": 0,
+      "role": "dtbo"
+    }
+  }
+}

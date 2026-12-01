@@ -1,0 +1,222 @@
+--- ufs-firststage/init_kexecfull.c
++++ ufs-e2/init_kexecfull.c
+@@ -2982,6 +2982,209 @@
+ 	klog(line);
+ }
+ 
++
++/* UFS E2/E3 partition-header observability.  This helper is read-only with
++ * respect to every block device: it reads only sysfs major:minor numbers,
++ * creates temporary block nodes inside the initramfs /dev, opens them
++ * O_RDONLY, reads at most the first 8192 bytes, closes and unlinks the nodes.
++ * It never mounts, formats, opens for write, or writes to a block device. */
++#ifndef SYS_mknodat
++#define SYS_mknodat 33
++#endif
++#ifndef SYS_unlinkat
++#define SYS_unlinkat 35
++#endif
++#define FX3E2_BLK_NODE_MODE 060600
++#define FX3E2_READ_LEN 8192
++
++static int ufs_e2_addhex(char *out,int p,int cap,const unsigned char *buf,long off,int len)
++{
++	const char *hex="0123456789abcdef";
++	int i;
++	for(i=0;i<len&&p<cap-2;i++){
++		unsigned char c=buf[off+i];
++		out[p++]=hex[c>>4];
++		out[p++]=hex[c&15];
++	}
++	out[p]=0;
++	return p;
++}
++
++static int ufs_e2_addascii(char *out,int p,int cap,const unsigned char *buf,long off,int len)
++{
++	int i;
++	for(i=0;i<len&&p<cap-1;i++){
++		unsigned char c=buf[off+i];
++		out[p++]=(c>=32&&c<127)?(char)c:'.';
++	}
++	out[p]=0;
++	return p;
++}
++
++static long ufs_e2_encode_dev(long major,long minor)
++{
++	return ((major&0xfff)<<8)|(minor&0xff)|((minor&0xfff00)<<12);
++}
++
++static int ufs_e2_parse_devtxt(const char *s,long n,long *maj,long *min)
++{
++	long a=0,b=0;
++	int i=0,start;
++	if(n<=0)return -1;
++	while(i<n&&s[i]>='0'&&s[i]<='9'){a=a*10+s[i]-'0';i++;}
++	if(i==0||i>=n||s[i]!=':')return -2;
++	i++;
++	start=i;
++	while(i<n&&s[i]>='0'&&s[i]<='9'){b=b*10+s[i]-'0';i++;}
++	if(i==start)return -3;
++	*maj=a;
++	*min=b;
++	return 0;
++}
++
++static int ufs_e2_target_spec(const char *role,int *off,unsigned char *exp,int *len,const char **field)
++{
++	if(str_eq(role,"metadata")){
++		*off=1024+56;exp[0]=0x53;exp[1]=0xef;*len=2;*field="ext4_magic@1080";return 1;
++	}
++	if(str_eq(role,"super")){
++		*off=4096;exp[0]=0x67;exp[1]=0x44;exp[2]=0x6c;exp[3]=0x61;*len=4;*field="lp_geometry_magic@4096";return 1;
++	}
++	if(str_eq(role,"boot")){
++		*off=0;exp[0]='A';exp[1]='N';exp[2]='D';exp[3]='R';exp[4]='O';exp[5]='I';exp[6]='D';exp[7]='!';*len=8;*field="android_boot_magic@0";return 1;
++	}
++	if(str_eq(role,"vbmeta_system")||str_eq(role,"vbmeta_vendor")||str_eq(role,"vbmeta")){
++		*off=0;exp[0]='A';exp[1]='V';exp[2]='B';exp[3]='0';*len=4;*field="avb_magic@0";return 1;
++	}
++	if(str_eq(role,"dtbo")){
++		*off=0;exp[0]=0xd7;exp[1]=0xb7;exp[2]=0xab;exp[3]=0x1e;*len=4;*field="dtbo_table_magic@0";return 1;
++	}
++	return 0;
++}
++
++static void ufs_e2_probe_one(const char *name,const char *role)
++{
++	char syspath[128],devtxt[64],node[128],line[1024],nb[32];
++	static unsigned char buf[FX3E2_READ_LEN];
++	unsigned char exp[8]={0,0,0,0,0,0,0,0};
++	const char *field="unknown_magic";
++	const char *result="UNREAD";
++	long fd,n=-999,maj=-1,min=-1,mkrc=-999,openfd=-999,unlinkrc=-999,devread=-999;
++	int p,q,parseok=0,specok,off=0,mlen=0,valid=0,enough=0,i,m0len;
++
++	p=addstr(syspath,0,sizeof(syspath),"/sys/class/block/");
++	p=addstr(syspath,p,sizeof(syspath),name);
++	p=addstr(syspath,p,sizeof(syspath),"/dev");
++	fd=sc4(SYS_openat,AT_FDCWD,(long)syspath,O_RDONLY,0);
++	if(fd>=0){
++		devread=sc3(SYS_read,fd,(long)devtxt,sizeof(devtxt)-1);
++		sc3(SYS_close,fd,0,0);
++		if(devread>0){
++			devtxt[devread]=0;
++			parseok=ufs_e2_parse_devtxt(devtxt,devread,&maj,&min)==0;
++		}
++	}else devread=fd;
++
++	if(parseok){
++		p=addstr(node,0,sizeof(node),"/dev/fx3e2-");
++		p=addstr(node,p,sizeof(node),name);
++		sc3(SYS_unlinkat,AT_FDCWD,(long)node,0);
++		mkrc=sc4(SYS_mknodat,AT_FDCWD,(long)node,FX3E2_BLK_NODE_MODE,ufs_e2_encode_dev(maj,min));
++		if(mkrc>=0){
++			openfd=sc4(SYS_openat,AT_FDCWD,(long)node,O_RDONLY,0);
++			if(openfd>=0){
++				long got=0,rr;
++				while(got<FX3E2_READ_LEN){
++					rr=sc3(SYS_read,openfd,(long)(buf+got),FX3E2_READ_LEN-got);
++					if(rr<=0){if(got==0)got=rr;break;}
++					got+=rr;
++				}
++				n=got;
++				sc3(SYS_close,openfd,0,0);
++			}
++			unlinkrc=sc3(SYS_unlinkat,AT_FDCWD,(long)node,0);
++		}
++	}
++
++	specok=ufs_e2_target_spec(role,&off,exp,&mlen,&field);
++	if(specok&&n>=off+mlen){
++		enough=1;
++		valid=1;
++		for(i=0;i<mlen;i++)if(buf[off+i]!=exp[i])valid=0;
++	}
++	if(valid)result="PASS";
++	else if(enough)result="MISMATCH";
++	else if(n>=0)result="SHORT_READ";
++
++	line[0]=0;
++	p=addstr(line,0,sizeof(line),"FX3UFS-E2: name=");
++	p=addstr(line,p,sizeof(line),name);
++	p=addstr(line,p,sizeof(line)," role=");
++	p=addstr(line,p,sizeof(line),role);
++	p=addstr(line,p,sizeof(line)," major_minor=");
++	if(parseok){
++		num2str(maj,nb);p=addstr(line,p,sizeof(line),nb);
++		p=addstr(line,p,sizeof(line),":");
++		num2str(min,nb);p=addstr(line,p,sizeof(line),nb);
++	}else p=addstr(line,p,sizeof(line),"unknown");
++	p=addstr(line,p,sizeof(line)," sysfs_dev_rc=");
++	num2str(devread,nb);p=addstr(line,p,sizeof(line),nb);
++	p=addstr(line,p,sizeof(line)," mknod_rc=");
++	num2str(mkrc,nb);p=addstr(line,p,sizeof(line),nb);
++	p=addstr(line,p,sizeof(line)," open_fd=");
++	num2str(openfd,nb);p=addstr(line,p,sizeof(line),nb);
++	p=addstr(line,p,sizeof(line)," read_bytes=");
++	num2str(n,nb);p=addstr(line,p,sizeof(line),nb);
++	p=addstr(line,p,sizeof(line)," unlink_rc=");
++	num2str(unlinkrc,nb);p=addstr(line,p,sizeof(line),nb);
++	p=addstr(line,p,sizeof(line)," first16=");
++	if(n>=16)p=ufs_e2_addhex(line,p,sizeof(line),buf,0,16);
++	else p=addstr(line,p,sizeof(line),"<unavailable>");
++	m0len=n>=8?8:(n>0?(int)n:0);
++	p=addstr(line,p,sizeof(line)," magic0_hex=");
++	if(m0len)p=ufs_e2_addhex(line,p,sizeof(line),buf,0,m0len);
++	else p=addstr(line,p,sizeof(line),"<unavailable>");
++	p=addstr(line,p,sizeof(line)," magic0_ascii=");
++	if(m0len)p=ufs_e2_addascii(line,p,sizeof(line),buf,0,m0len);
++	else p=addstr(line,p,sizeof(line),"<unavailable>");
++	if(specok){
++		p=addstr(line,p,sizeof(line)," ");
++		p=addstr(line,p,sizeof(line),field);
++		p=addstr(line,p,sizeof(line),"=");
++		p=addstr(line,p,sizeof(line),valid?"OK":(enough?"MISMATCH":"UNREAD"));
++		p=addstr(line,p,sizeof(line)," expect_hex=");
++		p=ufs_e2_addhex(line,p,sizeof(line),exp,0,mlen);
++		p=addstr(line,p,sizeof(line)," actual_hex=");
++		if(enough)p=ufs_e2_addhex(line,p,sizeof(line),buf,off,mlen);
++		else p=addstr(line,p,sizeof(line),"<unavailable>");
++	}
++	p=addstr(line,p,sizeof(line)," result=");
++	p=addstr(line,p,sizeof(line),result);
++	p=addstr(line,p,sizeof(line)," readonly=1 mount=0 format=0\n");
++	klog(line);
++}
++
++static void phase2_ufs_e2_probe(void)
++{
++	static const char *names[7]={"sda7","sda10","sde11","sde16","sde17","sde18","sde19"};
++	static const char *roles[7]={"metadata","super","boot","vbmeta_system","vbmeta_vendor","vbmeta","dtbo"};
++	char line[256],nb[24];
++	int retry,ready=0,p,i;
++	for(retry=0;retry<21;retry++){
++		if(exists("/sys/class/block/sda10/dev")){ready=1;break;}
++		if(retry<20)nsleep(1);
++	}
++	line[0]=0;
++	p=addstr(line,0,sizeof(line),"FX3UFS-E2: sda10_wait result=");
++	p=addstr(line,p,sizeof(line),ready?"OBSERVED":"TIMEOUT");
++	p=addstr(line,p,sizeof(line)," wait_limit_s=20 elapsed_max_s=");
++	num2str(ready?retry:10,nb);
++	p=addstr(line,p,sizeof(line),nb);
++	p=addstr(line,p,sizeof(line)," nonfatal=1\n");
++	klog(line);
++	for(i=0;i<7;i++)ufs_e2_probe_one(names[i],roles[i]);
++}
++
+ void _start(void){
+ 	long pid=sc5(SYS_clone,SIGCHLD,0,0,0,0);if(pid==0)wdchild();
+ 	sc5(SYS_mount,(long)"sysfs",(long)"/sys",(long)"sysfs",0,0);
+@@ -3083,6 +3286,9 @@
+ 	klog("FX3UFS: load 9/9 path=/modules/ufs_qcom.ko\n");
+ 	loadrep("/modules/ufs_qcom.ko");
+ 	phase2_ufs_probe_wait();
++	klog("FX3UFS-E2: begin probe=partition-headers readonly=1 mount=0 format=0 max_wait_s=20\n");
++	phase2_ufs_e2_probe();
++	klog("FX3UFS-E2: end probe=partition-headers result=nonblocking\n");
+ 	klog("FX3UFS: end chain=core9 result=nonblocking\n");
+ 	loadrep("/modules/socinfo.ko");
+ 	loadrep("/modules/icc-debug.ko");

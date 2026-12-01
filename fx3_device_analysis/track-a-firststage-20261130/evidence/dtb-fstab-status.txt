@@ -1,0 +1,20 @@
+== live DT (5.15 custom boot, Nov27) fstab/vendor ==
+status = disabled
+dev = /dev/block/platform/soc/1d84000.ufshc/by-name/vendor
+type = ext4
+mnt_flags = ro,barrier=1,discard
+fsmgr_flags = wait,avb
+== live DT fstab/compatible ==
+android,fstab
+== live DT chosen/bootargs (key androidboot) ==
+androidboot.hardware=qcom
+androidboot.verifiedbootstate=orange
+androidboot.fstab_suffix=default
+androidboot.boot_devices=soc/1d84000.ufshc
+androidboot.enable_dm_verity=1
+== image DTB fstab/vendor/status (candidate) ==
+../../phase2-ufs-clockfix-20261130/candidate/dtb-v3e-clockfix.dtb status= ? fsmgr= ?
+../../phase2-icc-r4p-20261130/candidate/dtb-v3e.dtb status= ? fsmgr= ?
+../../boot-unpack/dtb status= ? fsmgr= ?
+== stock dtbo overlay: does it touch fstab? ==
+overlay_count= 1 overlay_size= 657822 contains_fstab= False

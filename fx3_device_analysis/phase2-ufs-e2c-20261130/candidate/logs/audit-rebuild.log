@@ -1,0 +1,68 @@
+{
+  "base": {
+    "clockfix_dtb": "76686b73d53d0820764db9fabea657c5cf82be22fa9be2ab33d65176d200a07b",
+    "clockfix_image": "c501ac046fc191f35dcc15865d1530641ce478cf20bbbf62e3c14e34a9c9cd25",
+    "cmdline": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
+    "firststage_cpio": "a284878885f08ebb25ec2997c021adfa84f0011c5a7fb17baff526eb60f8a7b7",
+    "firststage_image": "b05aa1fd15c1e8040c946533dae900a10b178aecfde8ee346ac644d54ab89859",
+    "firststage_init_source": "e0665c5607a7617e3df50ecc77adc4c7dbc29a1b583437ef6ac2ddc161ff07f6",
+    "kernel": "5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4"
+  },
+  "boot_image_sha256": "48ea0ccb5564e572c5438b8dbcd11c3ef3d248a416c5e0a3c2e5f3c1d5be156f",
+  "boot_image_size": 79388672,
+  "cmdline_sha256": "91fce6a370f0f8d4cba3a7685c3db05a90fae7554498a9d4e19c3024914b1e27",
+  "device_operations_performed": false,
+  "dtb_sha256": "76686b73d53d0820764db9fabea657c5cf82be22fa9be2ab33d65176d200a07b",
+  "git_committed": false,
+  "init_binary_sha256": "76c19664c7c2fc494dfc0f0fd3a5edb04a3a0a152151d6e5e031999e3ed52cdb",
+  "init_delta": [
+    "insert read-only UFS E2/E3 partition-header helper before _start",
+    "after the existing bounded UFS probe wait, poll /sys/class/block/sda10/dev for at most 10 seconds",
+    "for sda7/sda10/sde11/sde16/sde17/sde18/sde19 create temporary block nodes only in initramfs /dev, open O_RDONLY, read at most 8192 bytes, close and unlink",
+    "print compact FX3UFS-E2 lines with first16 and target magic status; never gate ADB/ACM/kexec/stock behavior"
+  ],
+  "init_source_sha256": "76127265c348bc4e4094a38de253aa33fbe8a3f8b5db1f2cee233130718ca84e",
+  "initramfs_cpio_gz_sha256": "7923a75ebcb7042b05b265765c857ccdb6df19531e2bf14f70ce7038363b2d75",
+  "initramfs_cpio_sha256": "abe3d71bee486eb89f44a09c694616d96755bf251923e0806ad14fb4d41f41c8",
+  "kernel_image_sha256": "5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4",
+  "module_bytes_source": "firststage cpio, unchanged",
+  "module_count": 50,
+  "package": "msm-dwc3-phase2-ufs-e2",
+  "safety": {
+    "block_device_writes": "none",
+    "format_added": "none",
+    "mounts_added": "none",
+    "open_mode": "O_RDONLY",
+    "temporary_nodes_scope": "initramfs /dev only, unlinked after use"
+  },
+  "target_partitions": {
+    "sda10": {
+      "expected": "LP geometry magic bytes 67444c61 (little-endian 0x616c4467) at offset 4096",
+      "role": "super"
+    },
+    "sda7": {
+      "expected": "ext4 magic bytes 53ef at absolute offset 1080 (1024+56)",
+      "role": "metadata"
+    },
+    "sde11": {
+      "expected": "ANDROID! at offset 0",
+      "role": "boot"
+    },
+    "sde16": {
+      "expected": "AVB0 at offset 0",
+      "role": "vbmeta_system"
+    },
+    "sde17": {
+      "expected": "AVB0 at offset 0",
+      "role": "vbmeta_vendor"
+    },
+    "sde18": {
+      "expected": "AVB0 at offset 0",
+      "role": "vbmeta"
+    },
+    "sde19": {
+      "expected": "DT table magic bytes d7b7ab1e at offset 0",
+      "role": "dtbo"
+    }
+  }
+}

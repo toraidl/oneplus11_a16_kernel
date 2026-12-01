@@ -31,7 +31,7 @@ check_sha256 "$KERNEL/Module.symvers" b728e000817dc26692a2a6f2dd69fbd8104a47e83c
 check_sha256 "$OUT/evidence/peer-Module.symvers" 925ddca2c4bde9d8c9b1e902e74e3119194cc33036a1dfe2164204394b1512ae
 check_sha256 "$OUT/evidence/peer-modules-only.symvers" e44e857e5ab4f6969929b347e9b32d3bd4fc1a2323a645387b7e20c6fcdb098c
 check_sha256 "$KERNEL/.config" e06e62fb8721f23e60822d3d1b0a5c5ae9854066ef4bd43fa9ead04b8a027b2c
-check_sha256 "$ARM_SMMU_DIR/arm-smmu.c" bc040f25362e31041f66ecf32d741c42695034321f87fd1a917875035455c7db
+check_sha256 "$ARM_SMMU_DIR/arm-smmu.c" 4d2862af5acbf2d255d250291b56e9ba7e75951c59a12679b01093a099351d5c
 check_sha256 "$ARM_SMMU_DIR/arm-smmu-impl.c" 00e5399f2f09206b63aa54addbcc2fa728634033dc8d33725e3d03c82fb5f99b
 check_sha256 "$ARM_SMMU_DIR/arm-smmu-qcom.c" 1c4d5d18fcb5bdafffc9983c93bb7b17cdcf765272bb7132e6a4dcdc931ab391
 
