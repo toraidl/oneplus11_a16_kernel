@@ -1,0 +1,30 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/review-selinux-hang-devin-20261201/upstream/services-v5.15.197.c	2026-12-01 12:51:00.593870910 +0800
++++ /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/security/selinux/ss/services.c	2026-11-27 13:51:05.632250545 +0800
+@@ -68,6 +68,8 @@
+ #include "policycap_names.h"
+ #include "ima.h"
+ 
++#include <trace/hooks/selinux.h>
++
+ struct convert_context_args {
+ 	struct selinux_state *state;
+ 	struct policydb *oldp;
+@@ -2169,6 +2171,10 @@
+ 			pr_info("SELinux:  unknown policy capability %u\n",
+ 				i);
+ 	}
++
++	state->android_netlink_route = p->android_netlink_route;
++	state->android_netlink_getneigh = p->android_netlink_getneigh;
++	selinux_nlmsg_init();
+ }
+ 
+ static int security_preserve_bools(struct selinux_policy *oldpolicy,
+@@ -2262,6 +2268,7 @@
+ 		 */
+ 		selinux_mark_initialized(state);
+ 		selinux_complete_init();
++		trace_android_rvh_selinux_is_initialized(state);
+ 	}
+ 
+ 	/* Free the old policy */

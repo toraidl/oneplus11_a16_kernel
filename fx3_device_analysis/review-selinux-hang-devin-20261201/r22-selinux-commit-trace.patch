@@ -1,0 +1,102 @@
+--- a/security/selinux/hooks.c
++++ b/security/selinux/hooks.c
+@@ -7493,16 +7493,22 @@
+ 
+ static void delayed_superblock_init(struct super_block *sb, void *unused)
+ {
++	pr_info("FX3SEL complete_init sb_begin type=%s id=%s\n",
++		sb->s_type->name, sb->s_id);
+ 	selinux_set_mnt_opts(sb, NULL, 0, NULL);
++	pr_info("FX3SEL complete_init sb_end type=%s id=%s\n",
++		sb->s_type->name, sb->s_id);
+ }
+ 
+ void selinux_complete_init(void)
+ {
++	pr_info("FX3SEL complete_init iterate_supers_begin\n");
+ 	pr_debug("SELinux:  Completing initialization.\n");
+ 
+ 	/* Set up any superblocks initialized prior to the policy load. */
+ 	pr_debug("SELinux:  Setting up existing superblocks.\n");
+ 	iterate_supers(delayed_superblock_init, NULL);
++	pr_info("FX3SEL complete_init iterate_supers_end\n");
+ }
+ 
+ /* SELinux requires early initialization in order to label
+--- a/security/selinux/ss/services.c
++++ b/security/selinux/ss/services.c
+@@ -2215,12 +2215,24 @@
+ 					u32 seqno)
+ {
+ 	/* Flush external caches and notify userspace of policy load */
++	pr_info("FX3SEL notify avc_ss_reset_begin\n");
+ 	avc_ss_reset(state->avc, seqno);
++	pr_info("FX3SEL notify avc_ss_reset_end\n");
++	pr_info("FX3SEL notify selnl_begin\n");
+ 	selnl_notify_policyload(seqno);
++	pr_info("FX3SEL notify selnl_end\n");
++	pr_info("FX3SEL notify status_update_begin\n");
+ 	selinux_status_update_policyload(state, seqno);
++	pr_info("FX3SEL notify status_update_end\n");
++	pr_info("FX3SEL notify netlbl_begin\n");
+ 	selinux_netlbl_cache_invalidate();
++	pr_info("FX3SEL notify netlbl_end\n");
++	pr_info("FX3SEL notify xfrm_begin\n");
+ 	selinux_xfrm_notify_policyload();
++	pr_info("FX3SEL notify xfrm_end\n");
++	pr_info("FX3SEL notify ima_begin\n");
+ 	selinux_ima_measure_state_locked(state);
++	pr_info("FX3SEL notify ima_end\n");
+ }
+ 
+ void selinux_policy_commit(struct selinux_state *state,
+@@ -2248,6 +2260,8 @@
+ 		newpolicy->latest_granting = 1;
+ 	seqno = newpolicy->latest_granting;
+ 
++	pr_info("FX3SEL commit install_policy_begin seqno=%u old=%d\n",
++		seqno, oldpolicy != NULL);
+ 	/* Install the new policy. */
+ 	if (oldpolicy) {
+ 		sidtab_freeze_begin(oldpolicy->sidtab, &flags);
+@@ -2257,8 +2271,10 @@
+ 		rcu_assign_pointer(state->policy, newpolicy);
+ 	}
+ 
++	pr_info("FX3SEL commit install_policy_end\n");
+ 	/* Load the policycaps from the new policy */
+ 	security_load_policycaps(state, newpolicy);
++	pr_info("FX3SEL commit policycaps_end\n");
+ 
+ 	if (!selinux_initialized(state)) {
+ 		/*
+@@ -2266,18 +2282,29 @@
+ 		 * marked as initialized and ready to handle requests and
+ 		 * any objects created prior to policy load are then labeled.
+ 		 */
++		pr_info("FX3SEL commit mark_initialized_begin\n");
+ 		selinux_mark_initialized(state);
++		pr_info("FX3SEL commit mark_initialized_end\n");
++		pr_info("FX3SEL commit complete_init_begin\n");
+ 		selinux_complete_init();
++		pr_info("FX3SEL commit complete_init_end\n");
++		pr_info("FX3SEL commit vendor_hook_begin\n");
+ 		trace_android_rvh_selinux_is_initialized(state);
++		pr_info("FX3SEL commit vendor_hook_end\n");
+ 	}
+ 
+ 	/* Free the old policy */
++	pr_info("FX3SEL commit synchronize_rcu_begin\n");
+ 	synchronize_rcu();
++	pr_info("FX3SEL commit synchronize_rcu_end\n");
+ 	selinux_policy_free(oldpolicy);
+ 	kfree(load_state->convert_data);
++	pr_info("FX3SEL commit oldpolicy_free_end\n");
+ 
+ 	/* Notify others of the policy change */
++	pr_info("FX3SEL commit notify_begin\n");
+ 	selinux_notify_policy_change(state, seqno);
++	pr_info("FX3SEL commit exit\n");
+ }
+ 
+ /**

@@ -7094,3 +7094,24 @@ stack only reaches ramoops, which a cold reset loses.  Image
 Delegated the root-cause analysis to SWE-2.1 Max; next options are a
 kernel-side dumper writing sdf17 directly or a rebuild with
 SELINUX_BOOTPARAM enabled.
+
+
+## REVIEW_SELINUX_HANG_SWE21_20261201
+
+Delegated the SELinux policy-commit hang root-cause analysis to Devin
+SWE-2.1 Max (`acpRegistry_devin/swe-2-1-medium`, thought_level=max),
+task link:
+[SELinux policy-load hang diagnosis (SWE-2.1 Max)](t3-thread://v2/5345ece3-e892-4acd-ba14-3da70988e589/thread:delegated-task:command%3Amcp%3A245b5f8f-9070-4954-bc19-c185e72ef214%3Adelegate-task%3Ad122bd47-2024-4997-bab4-37e23d2c47a6).
+
+Report `review-selinux-hang-devin-20261201/SELINUX-HANG-DEVIN.md` and
+patch `r22-selinux-commit-trace.patch` conclude: the first policy load
+never enters sidtab_convert; after the capability print the remaining
+window is selinux_mark_initialized -> selinux_complete_init/iterate_supers
+-> vendor trace hook -> synchronize_rcu -> notify, with the deferred
+superblock/inode labeling as the first suspect and synchronize_rcu
+second.  Unknown policy capability 9/12 only prints.  r21's selinux=0 is
+ineffective because SELINUX_BOOTPARAM is off.
+
+Recommended r22: non-functional `pr_info` breadcrumbs only, exact
+kernel tree/config/toolchain, no cmdline/wrapper/SELinux semantics
+change.
