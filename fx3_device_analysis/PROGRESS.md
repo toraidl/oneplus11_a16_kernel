@@ -7244,3 +7244,18 @@ fx3.dwc3_no_autoresume=1 also blocks the USB controller resume, so the
 gadget cannot enumerate.  The device was restarted to stock only
 because there was no ADB.  Image 6e091d91...; STOP restored.
 Next r37 removes only the DWC3 gate to test USB/ADB.
+
+
+## E4F_R37_DWC3_IOMMU_20261201
+
+Removing fx3.dwc3_no_autoresume=1 did not revive the old death: the
+system ran heartbeats for 120.87 s and stayed in Android userspace.
+strict_abi cleanly rejects the vendor audio DLKM (this_module 896 vs
+960), removing the audio-modprobe hang.  ADB is still absent: the
+initramfs dwc3-msm probe succeeds and forces gadget mode, but
+iommu_get_domain_for_dev(&mdwc->dwc3->dev) returns NULL and prints
+"dwc3 msm iommu domain not available"; usb_config sets mtp,adb but no
+UDC/adbd enumerates.  /odm/etc/vintf/manifest/manifest_telephony_nfc.xml
+is missing and keystore2 does not start.  Image b1a21bd3...
+STOP restored.  Neon Medium and Sol 6.2 Medium are analyzing the DWC3
+IOMMU/UDC and /odm paths for r38.
