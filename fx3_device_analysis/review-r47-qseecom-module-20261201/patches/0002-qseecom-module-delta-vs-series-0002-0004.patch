@@ -1,0 +1,274 @@
+--- a/drivers/misc/qseecom.c
++++ b/qseecom_dev.c
+@@ -36,8 +36,7 @@
+ 
+ #include <linux/qseecom.h>
+ #include <soc/qcom/qseecomi.h>
+-#include <soc/qcom/scm-qsee.h>
+-#include <soc/qcom/qtee_shmbridge.h>
++#include <soc/qcom/fx3_vendor_scm.h>
+ #include "qseecom_mem.h"
+ 
+ #define QSEECOM_DEV			"qseecom"
+@@ -149,18 +148,54 @@
+ static struct qseecom_control qseecom;
+ static DEFINE_MUTEX(qseecom_publish_lock);
+ 
+-static void qseecom_invalidate_bridge_mem(void *vaddr, size_t len)
++/*
++ * Vendor SCM module transport.  It maps TZ status -1 to -EIO and -4 to
++ * -EOPNOTSUPP, where vendor 4.19 returned -EOPNOTSUPP and -EINVAL; restore
++ * the 4.19 values so the smcinvoke-listener fallback keeps its semantics.
++ */
++static int qseecom_scm_call2_noretry(u32 smc_id, struct qseecom_scm_desc *desc)
+ {
+-	__dma_flush_area(vaddr, len);
++	int ret = qcom_scm_qseecom_call(smc_id, desc, false);
++
++	switch (ret) {
++	case -EIO:
++		return -EOPNOTSUPP;
++	case -EOPNOTSUPP:
++		return -EINVAL;
++	default:
++		return ret;
++	}
+ }
+ 
+-static int qseecom_scm_call2_locked(u32 smc_id, struct scm_desc *desc,
++static int qseecom_scm_call2_locked(u32 smc_id, struct qseecom_scm_desc *desc,
+ 				    bool yield_lock)
+ {
+ 	int ret, retry_count = 0;
+ 
++	switch (smc_id) {
++	case TZ_OS_REGISTER_LISTENER_SMCINVOKE_ID:
++	case TZ_OS_REGISTER_LISTENER_ID:
++		pr_info_once("first listener registration SCM attempt comm=%s fnid=%#x\n",
++			     current->comm, smc_id);
++		break;
++	case TZ_OS_LISTENER_RESPONSE_HANDLER_ID:
++	case TZ_OS_LISTENER_RESPONSE_HANDLER_WITH_WHITELIST_ID:
++		pr_info_once("first listener response SCM attempt comm=%s fnid=%#x\n",
++			     current->comm, smc_id);
++		break;
++	case TZ_OS_APP_LOOKUP_ID:
++		pr_info_once("first TA lookup SCM attempt comm=%s fnid=%#x\n",
++			     current->comm, smc_id);
++		break;
++	case TZ_APP_QSAPP_SEND_DATA_ID:
++	case TZ_APP_QSAPP_SEND_DATA_WITH_WHITELIST_ID:
++		pr_info_once("first TA send SCM attempt comm=%s fnid=%#x\n",
++			     current->comm, smc_id);
++		break;
++	}
++
+ 	do {
+-		ret = scm_call2_noretry(smc_id, desc);
++		ret = qseecom_scm_call2_noretry(smc_id, desc);
+ 		if (ret == -EBUSY) {
+ 			if (yield_lock)
+ 				mutex_unlock(&qseecom.app_lock);
+@@ -193,7 +228,7 @@
+ 			    size_t cmd_len, void *resp_buf)
+ {
+ 	struct qseecom_command_scm_resp *scm_resp = resp_buf;
+-	struct scm_desc desc = {0};
++	struct qseecom_scm_desc desc = {0};
+ 	u32 qseos_cmd_id = req_buf ? *(u32 *)req_buf : 0;
+ 	bool yield_lock = svc_id != SCM_SVC_TZSCHEDULER ||
+ 		(qseos_cmd_id != QSEOS_REGISTER_LISTENER &&
+@@ -253,7 +288,7 @@
+ 			if (!tzbuf)
+ 				return -ENOMEM;
+ 			strlcpy(tzbuf, r->app_name, sizeof(r->app_name));
+-			qseecom_invalidate_bridge_mem(tzbuf, len);
++			qtee_shmbridge_flush_shm_buf(&shm);
+ 			smc_id = TZ_OS_APP_LOOKUP_ID;
+ 			desc.arginfo = TZ_OS_APP_LOOKUP_ID_PARAM_ID;
+ 			desc.args[0] = pa;
+@@ -777,7 +812,7 @@
+ 	*(u32 *)cmd = whitelist ? QSEOS_LISTENER_DATA_RSP_COMMAND_WHITELIST :
+ 		QSEOS_LISTENER_DATA_RSP_COMMAND;
+ 	if (svc->sginfo)
+-		qseecom_invalidate_bridge_mem(svc->sginfo, SGLISTINFO_TABLE_SIZE);
++		qtee_shmbridge_flush_shm_buf(&svc->sg_shm);
+ 	return qseecom_scm_call(SCM_SVC_TZSCHEDULER, 1, cmd, len, resp);
+ }
+ 
+@@ -963,7 +998,7 @@
+ 	*(u32 *)cmd = whitelist ? QSEOS_CLIENT_SEND_DATA_COMMAND_WHITELIST :
+ 		QSEOS_CLIENT_SEND_DATA_COMMAND;
+ 	if (data->sginfo)
+-		qseecom_invalidate_bridge_mem(data->sginfo, SGLISTINFO_TABLE_SIZE);
++		qtee_shmbridge_flush_shm_buf(&data->sg_shm);
+ 
+ 	ret = qseecom_cache_clean(&data->sb);
+ 	if (ret)
+@@ -1089,9 +1124,9 @@
+ 	if (!ret) {
+ 		plain.cmd_req_buf = (void *)(uintptr_t)pa;
+ 		plain.resp_buf = (void *)(uintptr_t)(pa + req.cmd_req_len);
+-		qseecom_invalidate_bridge_mem(kbuf, total);
++		qtee_shmbridge_flush_shm_buf(&shm);
+ 		ret = qseecom_send_cmd_common(data, &plain, true);
+-		__dma_unmap_area(kbuf, total, DMA_FROM_DEVICE);
++		qtee_shmbridge_inv_shm_buf(&shm);
+ 	}
+ 	qseecom_finish_modfds(bufs, slots, is64 ? sizeof(u64) : sizeof(u32));
+ 	memset(data->sginfo, 0, SGLISTINFO_TABLE_SIZE);
+@@ -1730,27 +1765,57 @@
+ 	return ret;
+ }
+ 
++/*
++ * The default bridge pool belongs to qcom-scm.ko.  It exists only once that
++ * module's shared_memory_bridge driver has probed (fx3_shmbridge_nodt=1 on a
++ * DTB without a bridge node); without it every TZ buffer allocation fails.
++ */
++static int qseecom_bridge_pool_ready(void)
++{
++	struct qtee_shm shm = {0};
++	int ret = qtee_shmbridge_allocate_shm(PAGE_SIZE, &shm);
++
++	if (ret)
++		return ret;
++	qtee_shmbridge_free_shm(&shm);
++	return 0;
++}
++
+ static int qseecom_probe(struct platform_device *pdev)
+ {
+ 	int ret;
+ 
+ 	mutex_lock(&qseecom_publish_lock);
+-	if (!qcom_scm_qsee_is_available()) {
+-		ret = -EPROBE_DEFER;
++	if (!qcom_scm_is_available()) {
++		ret = dev_err_probe(&pdev->dev, -EPROBE_DEFER,
++				    "vendor SCM not available\n");
+ 		goto out;
+ 	}
+-	ret = qtee_shmbridge_init_once();
+-	if (ret)
++	ret = qseecom_bridge_pool_ready();
++	if (ret) {
++		dev_err(&pdev->dev, "QTEE default bridge pool unavailable: %d\n",
++			ret);
++		ret = -EPROBE_DEFER;
+ 		goto out;
++	}
++	dev_info(&pdev->dev, "using vendor SCM module, shmbridge enabled=%d\n",
++		 qtee_shmbridge_is_enabled());
+ 	ret = qseecom_mem_init();
+-	if (ret)
++	if (ret) {
++		dev_err_probe(&pdev->dev, ret, "QSEE memory setup failed\n");
+ 		goto out;
++	}
+ 	ret = qseecom_init_control(pdev);
+-	if (ret)
++	if (ret) {
++		dev_err_probe(&pdev->dev, ret, "QSEE feature query failed\n");
+ 		goto out;
++	}
+ 	ret = qseecom_register_memory_bridges();
+-	if (ret)
++	if (ret) {
++		dev_err_probe(&pdev->dev, ret,
++			      "QSEE reserved memory registration failed\n");
+ 		goto err_bridge;
++	}
+ 	ret = qseecom_ion_register();
+ 	if (ret)
+ 		goto err_bridge;
+@@ -1768,24 +1833,18 @@
+ 	return ret;
+ }
+ 
+-static int qseecom_remove(struct platform_device *pdev)
+-{
+-	atomic_set(&qseecom.state, QSEECOM_STATE_NOT_READY);
+-	qseecom_destroy_chrdev();
+-	qseecom_ion_unregister();
+-	qseecom_unregister_memory_bridges();
+-	return 0;
+-}
+-
+ static const struct of_device_id qseecom_match[] = {
+ 	{ .compatible = "qcom,qseecom" },
+ 	{}
+ };
+ MODULE_DEVICE_TABLE(of, qseecom_match);
+ 
++/*
++ * No remove/module_exit: the QSEE dma-buf heaps cannot be unregistered, so
++ * the module is permanent once loaded and the device cannot be unbound.
++ */
+ static struct platform_driver qseecom_driver = {
+ 	.probe = qseecom_probe,
+-	.remove = qseecom_remove,
+ 	.driver = {
+ 		.name = "qseecom",
+ 		.of_match_table = qseecom_match,
+@@ -1798,12 +1857,6 @@
+ 	return platform_driver_register(&qseecom_driver);
+ }
+ 
+-static void __exit qseecom_exit_driver(void)
+-{
+-	platform_driver_unregister(&qseecom_driver);
+-}
+-
+ module_init(qseecom_init);
+-module_exit(qseecom_exit_driver);
+ MODULE_LICENSE("GPL v2");
+ MODULE_DESCRIPTION("Qualcomm legacy QSEECOM userspace transport");
+--- a/drivers/misc/qseecom_mem.c
++++ b/qseecom_mem.c
+@@ -437,6 +437,35 @@
+ 	[QSEECOM_MEM_USER_CONTIG] = { .ion_id = 26, .ion_name = "user_contig" },
+ };
+ 
++struct qseecom_cma_lookup {
++	struct cma *cma;
++	bool found;
++};
++
++static int qseecom_cma_match(struct cma *cma, void *data)
++{
++	struct qseecom_cma_lookup *lookup = data;
++
++	if (cma != lookup->cma)
++		return 0;
++	lookup->found = true;
++	return 1;
++}
++
++/*
++ * cma_get_base()/cma_get_size() are not exported to modules by this kernel.
++ * rmem_cma_setup() names the area after the reserved-memory node, so require
++ * rmem->priv to be a registered CMA area carrying that name.
++ */
++static bool qseecom_rmem_is_cma(struct reserved_mem *rmem)
++{
++	struct qseecom_cma_lookup lookup = { .cma = rmem->priv };
++
++	cma_for_each_area(qseecom_cma_match, &lookup);
++	return lookup.found && rmem->name &&
++		!strcmp(cma_get_name(lookup.cma), rmem->name);
++}
++
+ static int qseecom_mem_probe_region(struct device_node *ion,
+ 				    struct qseecom_mem_region *region)
+ {
+@@ -467,8 +496,7 @@
+ 			rmem = NULL;
+ 		of_node_put(mem_node);
+ 		if (!rmem || !rmem->priv || !rmem->size ||
+-		    cma_get_base(rmem->priv) != rmem->base ||
+-		    cma_get_size(rmem->priv) != rmem->size) {
++		    !qseecom_rmem_is_cma(rmem)) {
+ 			ret = -EINVAL;
+ 			goto out_heap;
+ 		}

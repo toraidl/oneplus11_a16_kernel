@@ -7469,3 +7469,22 @@ control.  Sol's CONFIG_QCOM_SCM=y candidate is superseded; the fix is
 module-based: CONFIG_QCOM_SCM=n, QSEECOM/ION loaded after qcom-scm.ko on
 its exported qcom_scm_qseecom_call()/qtee_shmbridge_* with the original
 DTB.  Devin Opus 5.5 high is implementing it.
+
+
+## E4F_R47M_MODULE_QSEECOM_20261202
+
+Opus 5.5 built the module-based candidate r47m.  The kernel is a fresh
+r38 baseline with no QCOM_SCM built in (banner #8, Image e1b813fd); the
+vendor qcom-scm.ko was rebuilt as 55a3cfd9 with a new fx3_shmbridge_nodt
+parameter (default off), and qseecom.ko d8f9b6ee is built against the
+module's exports (qcom_scm_qseecom_call/qtee_shmbridge_*), loaded as
+initramfs entry 51 after qcom-scm, secure_buffer and dwc3-msm.  The
+initramfs is 9a072389 and the original DTB f7686af1 is unchanged; the
+packed image is a6b6fca8.  The offline gate passes with 0 export
+collisions, 0 module-name/param conflicts, 51 modules with this_module
+960, 2718 CRCs with 0 mismatches, 0 unresolved imports/load-order errors,
+0 unknown options; payload readback is byte-for-byte and the banner is #8.
+The earlier 36-symbol collision count was wrong (CONFIG_TRIM_UNUSED_KSYMS);
+the actual failure is the built-in qcom_scm.download_mode module_param
+owning /sys/module/qcom_scm, so qcom-scm.ko reports "module is already
+loaded".  Runtime is unverified; next is one reviewed r47m run.

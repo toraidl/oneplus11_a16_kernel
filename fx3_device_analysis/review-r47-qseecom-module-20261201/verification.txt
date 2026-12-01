@@ -1,0 +1,171 @@
+# r47m offline verification (2026-12-01T15:56:08Z)
+
+## 1. Offline symbol/module gate: candidate r47m.img (ramdisk read back from the packed image) vs deliverable vmlinux
+vmlinux: kernel/vmlinux
+vmlinux __ksymtab exports: 8638; __crc entries: 13717; __param entries: 388; built-in param prefixes: 127; modules.builtin entries: 669
+kernel vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+ramdisk modules: 51; modules.load entries: 51
+GATE1 export collision vmlinux∩modules = 0; module∩module = 0
+GATE2 module name ∈ modules.builtin ∪ built-in param prefixes = 0 []
+GATE3 this_module!=960 or vermagic-flag mismatch = 0
+GATE4 __versions entries=2718 crc_mismatch=0 unresolved=0
+GATE5 unresolved_undefined=0 provider_not_in_dep_closure=0 load_order_errors=0
+options arm_smmu: disable_bypass=0
+options qcom-scm: download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1 fx3_shmbridge_nodt=1
+options pinctrl-msm: fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1
+GATE6 unknown module options = 0
+RESULT PASS
+
+## 2. Gate controls
+### 2a. r46.img vs r38/r46 vmlinux (expected PASS)
+vmlinux: ../review-dwc3-iommu-sol-20261201/r38-build/kernel/vmlinux
+vmlinux __ksymtab exports: 8638; __crc entries: 13717; __param entries: 388; built-in param prefixes: 127; modules.builtin entries: 669
+kernel vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+ramdisk modules: 50; modules.load entries: 50
+GATE1 export collision vmlinux∩modules = 0; module∩module = 0
+GATE2 module name ∈ modules.builtin ∪ built-in param prefixes = 0 []
+GATE3 this_module!=960 or vermagic-flag mismatch = 0
+GATE4 __versions entries=2609 crc_mismatch=0 unresolved=0
+GATE5 unresolved_undefined=0 provider_not_in_dep_closure=0 load_order_errors=0
+GATE6 unknown module options = 0
+RESULT PASS
+
+### 2b. r46 initramfs vs Sol's current K vmlinux (CONFIG_QCOM_SCM=y, sha 1595d9a9; expected FAIL)
+vmlinux: ../r47-kernel-work/kernel/vmlinux
+vmlinux __ksymtab exports: 8638; __crc entries: 13717; __param entries: 389; built-in param prefixes: 128; modules.builtin entries: 673
+kernel vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+ramdisk modules: 50; modules.load entries: 50
+GATE1 export collision vmlinux∩modules = 0; module∩module = 0
+GATE2 module name ∈ modules.builtin ∪ built-in param prefixes = 1 ['qcom_scm']
+GATE3 this_module!=960 or vermagic-flag mismatch = 0
+GATE4 __versions entries=2609 crc_mismatch=0 unresolved=0
+GATE5 unresolved_undefined=0 provider_not_in_dep_closure=0 load_order_errors=0
+GATE6 unknown module options = 0
+RESULT FAIL (1)
+
+## 3. Payload readback (tools/verify-boot.py r47m.img ... reference r46.img)
+header: magic=ANDROID! page=4096 version=2 cmdline_len=498 cmdline_sha256=737a83ca75a1599df0fe4fe19705448ded1c117a4b9453fd01993d9bb8872c7f
+header: identical to r46.img except kernel/ramdisk size fields
+kernel: offset=4096 size=41875968 sha256=e1b813fd902f1cde815ce3f2371e150c5e46968bb15d09c3718194d7764dec56 == Image-r47m (byte-for-byte), padding zero
+kernel banner: Linux version 5.15.197-o-g5f6c469e916c-dirty (bruce@bruce-GEM12) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #8 SMP PREEMPT Tue Dec 1 23:40:48 CST 2026
+ramdisk: offset=41881600 size=12324295 sha256=9a072389ea201e5c6bfa113e5a1f3534b4a102e020f7eb721d382403c6b31624 == initramfs-r47m.cpio.gz (byte-for-byte), padding zero
+dtb: offset=54206464 size=574241 sha256=f7686af17a972b6d91ce7e6ef84457fe879d3985b72184067c2c1f7e4ef05786 == dtb-v3e-qos.dtb (byte-for-byte), padding zero
+total: 54784000 bytes, sha256=a6b6fca8f4f8dbad1d55d3920e389fbbf8fdae2aac9134fe993b0f87ae6df69a
+
+## 4. Patch replay
+series 0002-0004 applied to r38 drivers/misc/{Kconfig,Makefile} + patches/0002 delta -> byte-identical to work/qseecom/{qseecom_dev.c,qseecom_mem.[ch],include/linux/qseecom.h,include/soc/qcom/qseecomi.h}: OK
+patches/0003 (full module source) applied to an empty dir -> diff -r identical to work/qseecom sources: OK
+patches/0001 applied to M/qtee_shmbridge.c (scm-kexec-minimal-repair-v2-20261129/source/qcom-scm) -> byte-identical to work/qcom-scm/qtee_shmbridge.c: OK
+series 0001, 0005, 0006, 0007 are NOT applied to the kernel (0007 dispatch markers re-implemented in the module, see REPORT.md)
+
+## 5. Initramfs entry delta (r46 d1a753c3 -> r47m)
+lib/modules/5.15/modules.alias: r46=9709ba5c18274a1569ad3a5a11832b33c62fd7de94d96153de7fcb97071ed288 r47m=6a2e389d1d92f8f338a9e1b994d86032e85e5c0f05c24b4346e84986778f471b mode=0o100644 uid=0
+lib/modules/5.15/modules.dep: r46=44f1715129017cd9cceaa29dc9c2a0d99e824127027a9ec3f2c468167943a116 r47m=37ee1f2eed67ec9150a726d1184e8898cca0123df46deb3b2e366e4457f51ba9 mode=0o100644 uid=0
+lib/modules/5.15/modules.load: r46=f96e111be736eb9f98b9b5cb565685c6b164228e69b96ffa154fbc02eb0bbf13 r47m=9f84f8bd4ee23803562d6a216f9933ca90095f9dea49908014dc520515834ee4 mode=0o100644 uid=0
+lib/modules/5.15/modules.options: r46=806a8518329aed81625a9d840db52475ef1d49b2fb8a97609f4cc29c36d33a0f r47m=52228acca6224fe396a15799815234d8f22511bd639038afb9b51b4818af5f83 mode=0o100664 uid=0
+lib/modules/5.15/qcom-scm.ko: r46=8eefb6e0332de34f04f2bd20c831e03646d9460e9e9bdec137a061675cbae445 r47m=55a3cfd9fa5a13ef04938c16b8692ddb1f83ad3fe6f474c4916cf2407eb9da7a mode=0o100644 uid=0
+lib/modules/5.15/qseecom.ko: r46=- r47m=d8f9b6ee9941513759a1251244cf4a7c0de86a7fe1d04e37277d92c33cf4d199 mode=0o100644 uid=0
+unchanged entries: 69 of 74 (r46) / 75 (r47m)
+
+## 6. Kernel, module ABI and identity checks
+== kernel config (deliverable tree vs r38)
+2fd02f997518680e6bb585bb2f04d22d438e38e14a8dda4abfac7b2225d01a1a  kernel/.config
+2fd02f997518680e6bb585bb2f04d22d438e38e14a8dda4abfac7b2225d01a1a  ../review-dwc3-iommu-sol-20261201/r38-build/kernel/.config
+  792:CONFIG_MODULES=y
+  796:CONFIG_MODVERSIONS=y
+  801:# CONFIG_MODULE_SIG_FORCE is not set
+  802:CONFIG_MODULE_SIG_PROTECT=y
+  816:CONFIG_TRIM_UNUSED_KSYMS=y
+  957:CONFIG_CMA=y
+  5076:CONFIG_DMABUF_HEAPS=y
+  5080:# CONFIG_DMABUF_HEAPS_SYSTEM is not set
+  5081:# CONFIG_DMABUF_HEAPS_CMA is not set
+  6664:CONFIG_DMA_CMA=y
+0
+== kernel source delta vs r38: none (tree copied with cp -a, only make KBUILD_BUILD_VERSION=8 Image run)
+== Image/vmlinux
+e1b813fd902f1cde815ce3f2371e150c5e46968bb15d09c3718194d7764dec56  kernel/arch/arm64/boot/Image
+e1b813fd902f1cde815ce3f2371e150c5e46968bb15d09c3718194d7764dec56  Image-r47m
+fbcedf1e877f70e28f37ae0593a659b89d1c7cf42409e89840571031f0c62dc0  kernel/vmlinux
+b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f  kernel/Module.symvers
+b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f  ../review-dwc3-iommu-sol-20261201/r38-build/kernel/Module.symvers
+983e52d0d111c93662062bb043e744f7ca3bb1f8c71ce0ad774143e251b46a53  ../review-dwc3-iommu-sol-20261201/r38-build/Image-r39
+87e00aec6e94dbf454a6059394980e7c5db98eaaf22f4e536705e675c6d52de2  ../review-dwc3-iommu-sol-20261201/r38-build/kernel/vmlinux
+== System.map symbol-name set vs r38 (addresses ignored)
+  diff lines: 0
+== qcom_scm symbols in vmlinux
+0
+== r38 tree unchanged
+983e52d0d111c93662062bb043e744f7ca3bb1f8c71ce0ad774143e251b46a53  ../review-dwc3-iommu-sol-20261201/r38-build/kernel/arch/arm64/boot/Image
+7
+== qcom-scm.ko rebuilt: export CRCs vs deployed 8eefb6e0 Module.symvers
+  identical (121 exports)
+== qcom-scm.ko __versions delta vs unchanged rebuild
+4a5,6
+> 0x056b2617	platform_device_register_full
+> 0x8e3271a2	of_find_matching_node_and_match
+18a21
+> 0x51c4270d	platform_device_unregister
+== qcom-scm.ko unchanged-source rebuild vs deployed 8eefb6e0: identical alloc sections
+sections identical=35 different=23
+== qcom-scm.ko rebuilt vs deployed: section summary
+DIFF .text (42164, '8c1760771255a15bd52d585c9e1d61b9906fbc38003074df2191e52497ca6707') (42208, 'b8fc93c1b43919d739697579a7332dbfeafdfc0a2e4f4c8fc68cbd8520d72157')
+DIFF __param (200, '60ef981d2b1f4e8dc5df3dae5c23db8134a63801fbc8fe9616fae0aacc029214') (240, 'd95e2d77164590b6cf90b431eff45ea4a346d5cf7c966a10510108bccb2cf66f')
+DIFF __versions (6144, 'ce853342ea28e58113fe6ea16858cc1cb0dfd4a438b0c891cbf40554fcdafcf7') (6336, '8c563fb50d8d6019bc99d80e77eb4d4a09813125dd101ff648244688ae5ddc21')
+sections identical=19 different=39
+== modinfo
+-- qcom-scm.ko
+  description:    Qualcomm Technologies, Inc. SCM driver
+  license:        GPL v2
+  vermagic:       5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64
+  name:           qcom_scm
+  depends:        
+  scmversion:     g501687be6bb4
+  parm:           fx3_shmbridge_nodt:FX3: enable the default QTEE shm bridge without a DT node (bool)
+  parm:           pas_shutdown_retry_max:uint
+  parm:           pas_shutdown_retry_interval:uint
+  parm:           diag_skip_kexec_poweroff_actions:Diagnostic: skip SDI and SPMI halt only for kexec shutdown (bool)
+  parm:           diag_skip_dload_query:Diagnostic: skip the pre-probe dload availability SCM query (bool)
+  parm:           download_mode:bool
+  .gnu.linkonce.this_module size=0x0003c0
+  .gnu.linkonce.this_module size=0x000030
+-- qseecom.ko
+  license:        GPL v2
+  description:    Qualcomm legacy QSEECOM userspace transport
+  vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+  name:           qseecom
+  depends:        qcom-scm
+  scmversion:     g501687be6bb4
+  .gnu.linkonce.this_module size=0x0003c0
+  .gnu.linkonce.this_module size=0x000018
+== qseecom.ko imports from qcom-scm.ko (CRC from its Module.symvers)
+  0x5658fa1f qtee_shmbridge_deregister match
+  0x67847272 qtee_shmbridge_inv_shm_buf match
+  0x97c3c32d qtee_shmbridge_register match
+  0x1e77ab1a qcom_scm_qseecom_call match
+  0x75369b91 qtee_shmbridge_flush_shm_buf match
+  0x0b87d78b qtee_shmbridge_free_shm match
+  0x79123a12 qtee_shmbridge_allocate_shm match
+  0x99367cb2 qtee_shmbridge_is_enabled match
+  0x99094fb2 qcom_scm_is_available match
+== qseecom.ko exports
+0
+== GKI protected lists (MODULE_SIG_PROTECT)
+kernel/kernel/gki_module_protected.h:0
+kernel/kernel/gki_module_exported.h:0
+== DTB scm node
+25879:		qcom_scm {
+25880-			compatible = "qcom,scm";
+25881-		};
+0
+# CONFIG_QCOM_SCM: absent from .config (hidden tristate, no selector) = not set, same as r46; modules.builtin has 0 qcom-scm/qcom_scm entries
+
+## 7. vdso of the relinked kernel vs r38/r46
+vdso.so/vdso32 disassembly identical (llvm-objdump -d diff empty); the embedded blobs differ only through .note.gnu.build-id, because debug info records the absolute tree path.
+../review-dwc3-iommu-sol-20261201/r38-build/kernel/vmlinux vdso ('8b6c71717bb48136a74f8173bcf8dfeafc035fadd92a08db06b27bf920ca5c58', 4096) vdso32 ('bb7d62236f90994e3cb13b4a21f051664090f8a5d40e9f2e2f6d8e370ccf3412', 4096)
+kernel/vmlinux vdso ('282854c41fb7564866a66c79a602fed4458f563b64b330ad26edb82bb60336d8', 4096) vdso32 ('52f0cabdc57ab51879ced6c15e06d98746d60f113664aadad19f23e7230a885b', 4096)
+
+## 8. Build warnings
+qseecom.ko build: 0 compiler warnings/errors (rc=0)
+qcom-scm.ko build: 0 compiler warnings/errors (rc=0)
+kernel Image: 0 compiler warnings/errors (rc 0); 11 resolve_btfids WARN lines (r39 build log: 11, same pre-existing set)

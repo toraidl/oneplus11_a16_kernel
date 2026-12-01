@@ -1,0 +1,29 @@
+--- a/lib/modules/5.15/modules.load
++++ b/lib/modules/5.15/modules.load
+@@ -48,3 +48,4 @@
+ redriver.ko
+ eud.ko
+ dwc3-msm.ko
++qseecom.ko
+--- a/lib/modules/5.15/modules.dep
++++ b/lib/modules/5.15/modules.dep
+@@ -48,3 +48,4 @@
+ icc-rpmh.ko: socinfo.ko smem.ko icc-debug.ko icc-bcm-voter.ko qcom_rpmh.ko cmd-db.ko qcom_ipc_logging.ko
+ qcom-spmi-pmic.ko: qti-regmap-debugfs.ko regmap-spmi.ko
+ spmi-pmic-arb.ko:
++qseecom.ko: qcom-scm.ko
+--- a/lib/modules/5.15/modules.options
++++ b/lib/modules/5.15/modules.options
+@@ -1,3 +1,3 @@
+ options arm_smmu disable_bypass=0
+-options qcom-scm download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1
++options qcom-scm download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1 fx3_shmbridge_nodt=1
+ options pinctrl-msm fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1
+--- a/lib/modules/5.15/modules.alias
++++ b/lib/modules/5.15/modules.alias
+@@ -330,3 +330,5 @@
+ alias platform:spmi_pmic_arb spmi_pmic_arb
+ alias of:N*T*Cqcom,spmi-pmic-arb spmi_pmic_arb
+ alias of:N*T*Cqcom,spmi-pmic-arbC* spmi_pmic_arb
++alias of:N*T*Cqcom,qseecom qseecom
++alias of:N*T*Cqcom,qseecomC* qseecom
