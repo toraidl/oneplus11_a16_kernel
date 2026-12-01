@@ -7580,3 +7580,20 @@ clock/kernel-uptime misread and confused the run with the previous r47m-sg
 run (no property, 12.1 s crash).  The TEE gate and the next blockers
 (no kgsl, no ION heap 25, boot_completed empty) are unchanged.  The tail is
 valid with 9516 records.
+
+
+## E4F_R47MSG_DISPLAY_STAGE_A_20261202
+
+Sol's display Stage A: dispcc-sm8250.ko and gpucc-sm8250.ko pass all
+imports/CRCs against r47m-sg; msm_drm.ko and msm_kgsl.ko build with zero
+warnings and need 28 imports (11 DRM + 17 KGSL) from seven donor peers
+(llcc-qcom, mem_buf_dev, qcom_va_minidump, msm_dma_iommu_mapping,
+msm_performance, qcom-dcvs, mdt_loader).  The 11 donor ELFs resolve all of
+them except kernel_kobj in msm_performance.ko and qcom_va_minidump.ko:
+the donors request 0x38995cd2 while r38 exports 0xabd6195b; rebuild those
+two peers against the pinned r38 symvers.  mdss-pll.ko does not compile
+(clk_regmap_div.flags, DFPS memory APIs, MODULE_DEVICE_TABLE table); the
+5.15 DSI PHY integrates the PLL and does not bind the stock standalone PLL
+nodes.  Clock map: DISPCC 0-27 unchanged, old 38-57 -> 28-47; GPU uses
+0/3/9->6; the DT needs bi_tcxo/bi_tcxo_ao parents.  All four built modules
+match the SG vermagic, 960-byte this_module and ThinLTO/CFI.
