@@ -1,0 +1,790 @@
+[1970-04-10T08:34:32Z] BEGIN fx3-r45-shell
+
+[1970-04-10T08:34:32Z] $ id
+uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0
+[exit=0]
+
+[1970-04-10T08:34:32Z] $ uname -a
+Linux (none) 5.15.197-o-g5f6c469e916c-dirty #5 SMP PREEMPT Tue Dec 1 16:21:32 CST 2026 aarch64 Toybox
+[exit=0]
+
+[1970-04-10T08:34:32Z] $ cat /proc/sys/kernel/random/boot_id /proc/uptime /proc/version
+caab1292-8ae7-4b4a-b462-50544493d4ee
+19.26 138.83
+Linux version 5.15.197-o-g5f6c469e916c-dirty (bruce@bruce-GEM12) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #5 SMP PREEMPT Tue Dec 1 16:21:32 CST 2026
+[exit=0]
+
+[1970-04-10T08:34:32Z] $ getprop (filtered)
+[init.svc.apexd-bootstrap]: [stopped]
+[init.svc.hwservicemanager]: [running]
+[init.svc.keystore2]: [running]
+[init.svc.logd]: [running]
+[init.svc.qseecom-service]: [running]
+[init.svc.servicemanager]: [running]
+[init.svc.vendor.keymaster-4-1]: [running]
+[init.svc.vendor.qseecomd]: [restarting]
+[init.svc.vold]: [running]
+[ro.adb.secure]: [1]
+[ro.board.api_level]: [30]
+[ro.boot.hardware]: [qcom]
+[ro.boot.verifiedbootstate]: [orange]
+[ro.build.fingerprint]: [OnePlus/PEDM00/OP4E5D:17/CP2A.260605.016/C.3601857-f47121-f4775e:user/release-keys]
+[ro.build.type]: [user]
+[ro.build.version.all_codenames]: [REL]
+[ro.build.version.base_os]: []
+[ro.build.version.codename]: [REL]
+[ro.build.version.incremental]: [C.3601857-f47121-f4775e]
+[ro.build.version.known_codenames]: [Base,Base11,Cupcake,Donut,Eclair,Eclair01,EclairMr1,Froyo,Gingerbread,GingerbreadMr1,Honeycomb,HoneycombMr1,HoneycombMr2,IceCreamSandwich,IceCreamSandwichMr1,JellyBean,JellyBeanMr1,JellyBeanMr2,Kitkat,KitkatWatch,Lollipop,LollipopMr1,M,N,NMr1,O,OMr1,P,Q,R,S,Sv2,Tiramisu,UpsideDownCake,VanillaIceCream,Baklava,CANARY,CinnamonBun]
+[ro.build.version.min_supported_target_sdk]: [28]
+[ro.build.version.module.sub_api]: [1]
+[ro.build.version.oplus.api]: [40]
+[ro.build.version.oplus.sub_api]: [25]
+[ro.build.version.oplusrom]: [V17.0.0]
+[ro.build.version.oplusrom.confidential]: [V17.0.0]
+[ro.build.version.oplusrom.display]: [17.0.1 | Ported By 🅱🆃]
+[ro.build.version.ota]: [PEDM00_11.A.44_9999_202610302310]
+[ro.build.version.preview_sdk]: [0]
+[ro.build.version.preview_sdk_fingerprint]: [REL]
+[ro.build.version.release]: [17]
+[ro.build.version.release_or_codename]: [17]
+[ro.build.version.release_or_preview_display]: [17]
+[ro.build.version.sdk]: [37]
+[ro.build.version.sdk_full]: [37.0]
+[ro.build.version.security_patch]: [2026-11-01]
+[ro.crypto.dm_default_key.options_format.version]: [2]
+[ro.crypto.volume.filenames_mode]: [aes-256-cts]
+[ro.crypto.volume.metadata.method]: [dm-default-key]
+[ro.debuggable]: [0]
+[ro.product.device]: [OP4E5D]
+[ro.product.first_api_level]: [30]
+[ro.product.model]: [PEDM00]
+[ro.secure]: [1]
+[ro.serialno]: [7f95dee9]
+[ro.vendor.api_level]: [30]
+[ro.vendor.build.version.incremental]: [C.3601857-f47121-f4775e]
+[ro.vendor.build.version.release]: [12]
+[ro.vendor.build.version.release_or_codename]: [12]
+[ro.vendor.build.version.sdk]: [30]
+[sys.usb.configfs]: [0]
+[sys.usb.controller]: [a600000.dwc3]
+[sys.usb.ffs.ready]: [1]
+[vold.has_adoptable]: [0]
+[vold.has_compress]: [1]
+[vold.has_quota]: [1]
+[vold.has_reserved]: [1]
+[exit=0]
+[sys.boot_completed]: <unreported>
+[init.svc.adbd]: <unreported>
+[init.svc.apexd]: <unreported>
+[sys.usb.config]: <unreported>
+[sys.usb.state]: <unreported>
+
+[1970-04-10T08:34:33Z] $ cat /sys/class/udc/a600000.dwc3/state
+configured
+[exit=0]
+
+[1970-04-10T08:34:33Z] $ cat /sys/class/udc/a600000.dwc3/function
+fx3_adb
+[exit=0]
+
+[1970-04-10T08:34:33Z] $ ls -ld /sys/class/android_usb /sys/class/android_usb/android0
+drwxr-xr-x 2 root root 0 1970-04-10 08:34 /sys/class/android_usb
+lrwxrwxrwx 1 root root 0 1970-04-10 08:34 /sys/class/android_usb/android0 -> ../../devices/virtual/android_usb/android0
+[exit=0]
+
+[1970-04-10T08:34:33Z] $ cat /sys/class/android_usb/android0/state
+CONFIGURED
+[exit=0]
+
+[1970-04-10T08:34:33Z] $ cat /proc/mounts
+/dev/block/dm-0 / erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+tmpfs /dev tmpfs rw,seclabel,nosuid,relatime,mode=755 0 0
+devpts /dev/pts devpts rw,seclabel,relatime,mode=600,ptmxmode=000 0 0
+none /dev/blkio cgroup rw,nosuid,nodev,noexec,relatime,blkio 0 0
+none /dev/cpuctl cgroup rw,nosuid,nodev,noexec,relatime,cpu 0 0
+none /dev/cpuset cgroup rw,nosuid,nodev,noexec,relatime,cpuset,noprefix,cpuset_v2_mode 0 0
+none /dev/memcg cgroup rw,nosuid,nodev,noexec,relatime,memory 0 0
+tmpfs /dev/usb-ffs tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,mode=755 0 0
+configfs /dev/usb-ffs/config configfs rw,nosuid,nodev,noexec,relatime 0 0
+fx3adb /dev/usb-ffs/adb functionfs rw,seclabel,nosuid,nodev,noexec,relatime 0 0
+proc /proc proc rw,relatime,gid=3009,hidepid=invisible 0 0
+sysfs /sys sysfs rw,seclabel,relatime 0 0
+selinuxfs /sys/fs/selinux selinuxfs rw,relatime 0 0
+none /sys/fs/cgroup cgroup2 rw,nosuid,nodev,noexec,relatime,memory_recursiveprot 0 0
+tracefs /sys/kernel/tracing tracefs rw,seclabel,relatime,gid=3012 0 0
+debugfs /sys/kernel/debug debugfs rw,seclabel,relatime 0 0
+tmpfs /mnt tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,mode=755,gid=1000 0 0
+/dev/block/dm-4 /mnt/vendor/my_product erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-11 /mnt/vendor/my_engineering erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-6 /mnt/vendor/my_carrier erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-9 /mnt/vendor/my_region erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-7 /mnt/vendor/my_heytap erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-10 /mnt/vendor/my_stock erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-5 /mnt/vendor/my_bigball erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-8 /mnt/vendor/my_manifest erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+tmpfs /mnt/installer tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,mode=755,gid=1000 0 0
+tmpfs /mnt/androidwritable tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,mode=755,gid=1000 0 0
+/dev/block/by-name/metadata /metadata ext4 rw,seclabel,nosuid,nodev,noatime,discard 0 0
+/dev/block/dm-3 /system_ext erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-2 /product erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+overlay-overlay /product/app overlay ro,seclabel,noatime,lowerdir=/mnt/vendor/my_region/app:/mnt/vendor/my_product/app:/mnt/vendor/my_heytap/app:/mnt/vendor/my_stock/app:/mnt/vendor/my_engineering/app:/product/app,userxattr 0 0
+overlay-overlay /product/priv-app overlay ro,seclabel,noatime,lowerdir=/mnt/vendor/my_region/priv-app:/mnt/vendor/my_product/priv-app:/mnt/vendor/my_heytap/priv-app:/mnt/vendor/my_stock/priv-app:/mnt/vendor/my_engineering/priv-app:/product/priv-app,userxattr 0 0
+overlay-overlay /product/lib64 overlay ro,seclabel,noatime,lowerdir=/mnt/vendor/my_region/lib64:/mnt/vendor/my_product/lib64:/mnt/vendor/my_heytap/lib64:/mnt/vendor/my_stock/lib64:/product/lib64,userxattr 0 0
+overlay-overlay /product/lib overlay ro,seclabel,noatime,lowerdir=/mnt/vendor/my_region/lib:/mnt/vendor/my_product/lib:/mnt/vendor/my_heytap/lib:/mnt/vendor/my_stock/lib:/product/lib,userxattr 0 0
+overlay-overlay /product/overlay overlay ro,seclabel,noatime,lowerdir=/my_region/overlay:/my_product/overlay:/my_heytap/overlay:/my_stock/overlay:/my_engineering/overlay:/product/overlay,userxattr 0 0
+overlay /product/etc/permissions overlay ro,seclabel,relatime,lowerdir=/mnt/vendor/my_product/product_overlay/etc/permissions/:/product/etc/permissions/,userxattr 0 0
+overlay /product/framework overlay ro,seclabel,relatime,lowerdir=/mnt/vendor/my_product/product_overlay/framework/:/product/framework/,userxattr 0 0
+/dev/block/dm-1 /vendor erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-12 /odm erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-4 /my_product erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-11 /my_engineering erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+tmpfs /my_company tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,mode=755,gid=1000 0 0
+/dev/block/dm-6 /my_carrier erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-9 /my_region erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-7 /my_heytap erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-10 /my_stock erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+tmpfs /my_preload tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,mode=755,gid=1000 0 0
+/dev/block/dm-5 /my_bigball erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-8 /my_manifest erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+tmpfs /apex tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,mode=755 0 0
+/dev/block/loop0 /apex/com.android.configinfrastructure@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop0 /apex/com.android.configinfrastructure erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop10 /apex/com.google.android.gmssystem@2632320 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop10 /apex/com.google.android.gmssystem erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop12 /apex/com.android.wifi@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop12 /apex/com.android.wifi erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop13 /apex/com.android.virt@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop13 /apex/com.android.virt erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop8 /apex/com.android.hardware.biometrics.fingerprint.virtual@1 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop8 /apex/com.android.hardware.biometrics.fingerprint.virtual erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop5 /apex/com.android.tzdata@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop5 /apex/com.android.tzdata erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop4 /apex/com.android.npumanager@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop4 /apex/com.android.npumanager erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop9 /apex/com.android.permission@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop9 /apex/com.android.permission erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop3 /apex/com.android.ipsec@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop3 /apex/com.android.ipsec erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop6 /apex/com.android.compos@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop6 /apex/com.android.compos erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop11 /apex/com.android.conscrypt@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop11 /apex/com.android.conscrypt erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop1 /apex/com.android.os.statsd@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop1 /apex/com.android.os.statsd erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop14 /apex/com.android.sdkext@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop14 /apex/com.android.sdkext erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop18 /apex/com.android.adservices@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop18 /apex/com.android.adservices erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop7 /apex/com.android.appsearch@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop7 /apex/com.android.appsearch erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop15 /apex/com.android.art@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop15 /apex/com.android.art erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop16 /apex/com.android.resolv@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop16 /apex/com.android.resolv erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop17 /apex/com.android.ondevicepersonalization@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop17 /apex/com.android.ondevicepersonalization erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop19 /apex/com.android.uwb@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop19 /apex/com.android.uwb erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop2 /apex/com.android.extservices@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop2 /apex/com.android.extservices erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop22 /apex/com.android.scheduling@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop22 /apex/com.android.scheduling erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop24 /apex/com.android.neuralnetworks@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop24 /apex/com.android.neuralnetworks erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop25 /apex/com.android.devicelock@1 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop25 /apex/com.android.devicelock erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop23 /apex/com.android.media@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop23 /apex/com.android.media erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop27 /apex/com.android.media.swcodec@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop27 /apex/com.android.media.swcodec erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop26 /apex/com.android.i18n@1 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop26 /apex/com.android.i18n erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop29 /apex/com.android.adbd@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop29 /apex/com.android.adbd erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop28 /apex/com.android.mediaprovider@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop28 /apex/com.android.mediaprovider erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop30 /apex/com.android.webapp@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop30 /apex/com.android.webapp erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop34 /apex/com.android.healthfitness@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop34 /apex/com.android.healthfitness erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop36 /apex/com.android.tethering@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop36 /apex/com.android.tethering erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop37 /apex/com.android.runtime@1 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop37 /apex/com.android.runtime erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop38 /apex/com.android.uprobestats@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop38 /apex/com.android.uprobestats erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop32 /apex/com.android.crashrecovery@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop32 /apex/com.android.crashrecovery erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop35 /apex/com.android.vndk.v30@1 ext4 ro,dirsync,seclabel,nodev,noatime 0 0
+/dev/block/loop33 /apex/com.android.rkpd@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop35 /apex/com.android.vndk.v30 ext4 ro,dirsync,seclabel,nodev,noatime 0 0
+/dev/block/loop33 /apex/com.android.rkpd erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop21 /apex/com.android.telephonycore@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop21 /apex/com.android.telephonycore erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop20 /apex/com.android.profiling@370399999 erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop20 /apex/com.android.profiling erofs ro,dirsync,seclabel,nodev,noatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/loop31 /apex/com.android.apex.cts.shim@1 ext4 ro,dirsync,seclabel,nodev,noatime 0 0
+/dev/block/loop31 /apex/com.android.apex.cts.shim ext4 ro,dirsync,seclabel,nodev,noatime 0 0
+tmpfs /linkerconfig tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,mode=755 0 0
+tmpfs /linkerconfig tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,mode=755 0 0
+tmpfs /tmp tmpfs rw,seclabel,relatime 0 0
+tmpfs /data tmpfs rw,seclabel,nosuid,nodev,noexec,relatime,size=1024k,mode=755 0 0
+[exit=0]
+
+[1970-04-10T08:34:33Z] $ cat /proc/self/status
+Name:	cat
+Umask:	0000
+State:	R (running)
+Tgid:	554
+Ngid:	0
+Pid:	554
+PPid:	553
+TracerPid:	0
+Uid:	2000	2000	2000	2000
+Gid:	2000	2000	2000	2000
+FDSize:	64
+Groups:	1004 1007 1011 1015 1028 1078 1079 3001 3002 3003 3006 3009 3011 3012 
+VmPeak:	 2158156 kB
+VmSize:	 2158028 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	    4132 kB
+VmRSS:	    4132 kB
+RssAnon:	     692 kB
+RssFile:	    2992 kB
+RssShmem:	     448 kB
+VmData:	    5180 kB
+VmStk:	     132 kB
+VmExe:	     324 kB
+VmLib:	    4408 kB
+VmPTE:	      76 kB
+VmSwap:	       0 kB
+CoreDumping:	0
+THP_enabled:	1
+Threads:	1
+SigQ:	0/28484
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	0000000080000000
+SigIgn:	0000002000000000
+SigCgt:	0000104c400084f8
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	00000000008000c0
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+Speculation_Store_Bypass:	thread vulnerable
+SpeculationIndirectBranch:	unknown
+Cpus_allowed:	ff
+Cpus_allowed_list:	0-7
+Mems_allowed:	1
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	0
+nonvoluntary_ctxt_switches:	2
+[exit=0]
+
+[1970-04-10T08:34:33Z] $ cat /proc/self/mountinfo
+310 309 254:0 / / ro,relatime - erofs /dev/block/dm-0 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+311 310 0:18 / /dev rw,nosuid,relatime - tmpfs tmpfs rw,seclabel,mode=755
+312 311 0:19 / /dev/pts rw,relatime - devpts devpts rw,seclabel,mode=600,ptmxmode=000
+313 311 0:71 / /dev/blkio rw,nosuid,nodev,noexec,relatime - cgroup none rw,blkio
+314 311 0:73 / /dev/cpuctl rw,nosuid,nodev,noexec,relatime - cgroup none rw,cpu
+315 311 0:74 / /dev/cpuset rw,nosuid,nodev,noexec,relatime - cgroup none rw,cpuset,noprefix,cpuset_v2_mode
+316 311 0:75 / /dev/memcg rw,nosuid,nodev,noexec,relatime - cgroup none rw,memory
+317 311 0:77 / /dev/usb-ffs rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755
+318 317 0:16 / /dev/usb-ffs/config rw,nosuid,nodev,noexec,relatime - configfs configfs rw
+319 317 0:78 / /dev/usb-ffs/adb rw,nosuid,nodev,noexec,relatime - functionfs fx3adb rw,seclabel
+320 310 0:20 / /proc rw,relatime - proc proc rw,gid=3009,hidepid=invisible
+321 310 0:21 / /sys rw,relatime - sysfs sysfs rw,seclabel
+322 321 0:15 / /sys/fs/selinux rw,relatime - selinuxfs selinuxfs rw
+323 321 0:72 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime - cgroup2 none rw,memory_recursiveprot
+324 321 0:11 / /sys/kernel/tracing rw,relatime - tracefs tracefs rw,seclabel,gid=3012
+325 321 0:6 / /sys/kernel/debug rw,relatime - debugfs debugfs rw,seclabel
+326 310 0:22 / /mnt rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755,gid=1000
+327 326 254:4 / /mnt/vendor/my_product ro,relatime - erofs /dev/block/dm-4 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+328 326 254:11 / /mnt/vendor/my_engineering ro,relatime - erofs /dev/block/dm-11 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+329 326 254:6 / /mnt/vendor/my_carrier ro,relatime - erofs /dev/block/dm-6 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+330 326 254:9 / /mnt/vendor/my_region ro,relatime - erofs /dev/block/dm-9 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+331 326 254:7 / /mnt/vendor/my_heytap ro,relatime - erofs /dev/block/dm-7 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+332 326 254:10 / /mnt/vendor/my_stock ro,relatime - erofs /dev/block/dm-10 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+333 326 254:5 / /mnt/vendor/my_bigball ro,relatime - erofs /dev/block/dm-5 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+334 326 254:8 / /mnt/vendor/my_manifest ro,relatime - erofs /dev/block/dm-8 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+335 326 0:22 /user /mnt/installer rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755,gid=1000
+336 326 0:22 /user /mnt/androidwritable rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755,gid=1000
+337 310 8:7 / /metadata rw,nosuid,nodev,noatime - ext4 /dev/block/by-name/metadata rw,seclabel,discard
+338 310 254:3 / /system_ext ro,relatime - erofs /dev/block/dm-3 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+339 310 254:2 / /product ro,relatime - erofs /dev/block/dm-2 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+340 339 0:25 / /product/app ro,noatime - overlay overlay-overlay ro,seclabel,lowerdir=/mnt/vendor/my_region/app:/mnt/vendor/my_product/app:/mnt/vendor/my_heytap/app:/mnt/vendor/my_stock/app:/mnt/vendor/my_engineering/app:/product/app,userxattr
+341 339 0:33 / /product/priv-app ro,noatime - overlay overlay-overlay ro,seclabel,lowerdir=/mnt/vendor/my_region/priv-app:/mnt/vendor/my_product/priv-app:/mnt/vendor/my_heytap/priv-app:/mnt/vendor/my_stock/priv-app:/mnt/vendor/my_engineering/priv-app:/product/priv-app,userxattr
+342 339 0:41 / /product/lib64 ro,noatime - overlay overlay-overlay ro,seclabel,lowerdir=/mnt/vendor/my_region/lib64:/mnt/vendor/my_product/lib64:/mnt/vendor/my_heytap/lib64:/mnt/vendor/my_stock/lib64:/product/lib64,userxattr
+343 339 0:48 / /product/lib ro,noatime - overlay overlay-overlay ro,seclabel,lowerdir=/mnt/vendor/my_region/lib:/mnt/vendor/my_product/lib:/mnt/vendor/my_heytap/lib:/mnt/vendor/my_stock/lib:/product/lib,userxattr
+344 339 0:55 / /product/overlay ro,noatime - overlay overlay-overlay ro,seclabel,lowerdir=/my_region/overlay:/my_product/overlay:/my_heytap/overlay:/my_stock/overlay:/my_engineering/overlay:/product/overlay,userxattr
+345 339 0:63 / /product/etc/permissions ro,relatime - overlay overlay ro,seclabel,lowerdir=/mnt/vendor/my_product/product_overlay/etc/permissions/:/product/etc/permissions/,userxattr
+346 339 0:67 / /product/framework ro,relatime - overlay overlay ro,seclabel,lowerdir=/mnt/vendor/my_product/product_overlay/framework/:/product/framework/,userxattr
+347 310 254:1 / /vendor ro,relatime - erofs /dev/block/dm-1 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+348 310 254:12 / /odm ro,relatime - erofs /dev/block/dm-12 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+349 310 254:4 / /my_product ro,relatime - erofs /dev/block/dm-4 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+350 310 254:11 / /my_engineering ro,relatime - erofs /dev/block/dm-11 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+351 310 0:22 /vendor/my_company /my_company rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755,gid=1000
+352 310 254:6 / /my_carrier ro,relatime - erofs /dev/block/dm-6 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+353 310 254:9 / /my_region ro,relatime - erofs /dev/block/dm-9 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+354 310 254:7 / /my_heytap ro,relatime - erofs /dev/block/dm-7 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+355 310 254:10 / /my_stock ro,relatime - erofs /dev/block/dm-10 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+356 310 0:22 /vendor/my_preload /my_preload rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755,gid=1000
+357 310 254:5 / /my_bigball ro,relatime - erofs /dev/block/dm-5 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+358 310 254:8 / /my_manifest ro,relatime - erofs /dev/block/dm-8 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+359 310 0:23 / /apex rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755
+360 359 7:0 / /apex/com.android.configinfrastructure@370399999 ro,nodev,noatime - erofs /dev/block/loop0 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+361 359 7:0 / /apex/com.android.configinfrastructure ro,nodev,noatime - erofs /dev/block/loop0 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+362 359 7:80 / /apex/com.google.android.gmssystem@2632320 ro,nodev,noatime - erofs /dev/block/loop10 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+363 359 7:80 / /apex/com.google.android.gmssystem ro,nodev,noatime - erofs /dev/block/loop10 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+364 359 7:96 / /apex/com.android.wifi@370399999 ro,nodev,noatime - erofs /dev/block/loop12 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+365 359 7:96 / /apex/com.android.wifi ro,nodev,noatime - erofs /dev/block/loop12 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+366 359 7:104 / /apex/com.android.virt@370399999 ro,nodev,noatime - erofs /dev/block/loop13 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+367 359 7:104 / /apex/com.android.virt ro,nodev,noatime - erofs /dev/block/loop13 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+368 359 7:64 / /apex/com.android.hardware.biometrics.fingerprint.virtual@1 ro,nodev,noatime - erofs /dev/block/loop8 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+369 359 7:64 / /apex/com.android.hardware.biometrics.fingerprint.virtual ro,nodev,noatime - erofs /dev/block/loop8 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+370 359 7:40 / /apex/com.android.tzdata@370399999 ro,nodev,noatime - erofs /dev/block/loop5 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+371 359 7:40 / /apex/com.android.tzdata ro,nodev,noatime - erofs /dev/block/loop5 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+372 359 7:32 / /apex/com.android.npumanager@370399999 ro,nodev,noatime - erofs /dev/block/loop4 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+373 359 7:32 / /apex/com.android.npumanager ro,nodev,noatime - erofs /dev/block/loop4 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+374 359 7:72 / /apex/com.android.permission@370399999 ro,nodev,noatime - erofs /dev/block/loop9 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+375 359 7:72 / /apex/com.android.permission ro,nodev,noatime - erofs /dev/block/loop9 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+376 359 7:24 / /apex/com.android.ipsec@370399999 ro,nodev,noatime - erofs /dev/block/loop3 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+377 359 7:24 / /apex/com.android.ipsec ro,nodev,noatime - erofs /dev/block/loop3 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+378 359 7:48 / /apex/com.android.compos@370399999 ro,nodev,noatime - erofs /dev/block/loop6 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+379 359 7:48 / /apex/com.android.compos ro,nodev,noatime - erofs /dev/block/loop6 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+380 359 7:88 / /apex/com.android.conscrypt@370399999 ro,nodev,noatime - erofs /dev/block/loop11 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+381 359 7:88 / /apex/com.android.conscrypt ro,nodev,noatime - erofs /dev/block/loop11 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+382 359 7:8 / /apex/com.android.os.statsd@370399999 ro,nodev,noatime - erofs /dev/block/loop1 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+383 359 7:8 / /apex/com.android.os.statsd ro,nodev,noatime - erofs /dev/block/loop1 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+384 359 7:112 / /apex/com.android.sdkext@370399999 ro,nodev,noatime - erofs /dev/block/loop14 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+385 359 7:112 / /apex/com.android.sdkext ro,nodev,noatime - erofs /dev/block/loop14 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+386 359 7:144 / /apex/com.android.adservices@370399999 ro,nodev,noatime - erofs /dev/block/loop18 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+387 359 7:144 / /apex/com.android.adservices ro,nodev,noatime - erofs /dev/block/loop18 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+388 359 7:56 / /apex/com.android.appsearch@370399999 ro,nodev,noatime - erofs /dev/block/loop7 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+389 359 7:56 / /apex/com.android.appsearch ro,nodev,noatime - erofs /dev/block/loop7 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+390 359 7:120 / /apex/com.android.art@370399999 ro,nodev,noatime - erofs /dev/block/loop15 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+391 359 7:120 / /apex/com.android.art ro,nodev,noatime - erofs /dev/block/loop15 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+392 359 7:128 / /apex/com.android.resolv@370399999 ro,nodev,noatime - erofs /dev/block/loop16 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+393 359 7:128 / /apex/com.android.resolv ro,nodev,noatime - erofs /dev/block/loop16 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+394 359 7:136 / /apex/com.android.ondevicepersonalization@370399999 ro,nodev,noatime - erofs /dev/block/loop17 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+395 359 7:136 / /apex/com.android.ondevicepersonalization ro,nodev,noatime - erofs /dev/block/loop17 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+396 359 7:152 / /apex/com.android.uwb@370399999 ro,nodev,noatime - erofs /dev/block/loop19 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+397 359 7:152 / /apex/com.android.uwb ro,nodev,noatime - erofs /dev/block/loop19 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+398 359 7:16 / /apex/com.android.extservices@370399999 ro,nodev,noatime - erofs /dev/block/loop2 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+399 359 7:16 / /apex/com.android.extservices ro,nodev,noatime - erofs /dev/block/loop2 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+400 359 7:176 / /apex/com.android.scheduling@370399999 ro,nodev,noatime - erofs /dev/block/loop22 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+401 359 7:176 / /apex/com.android.scheduling ro,nodev,noatime - erofs /dev/block/loop22 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+402 359 7:192 / /apex/com.android.neuralnetworks@370399999 ro,nodev,noatime - erofs /dev/block/loop24 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+403 359 7:192 / /apex/com.android.neuralnetworks ro,nodev,noatime - erofs /dev/block/loop24 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+404 359 7:200 / /apex/com.android.devicelock@1 ro,nodev,noatime - erofs /dev/block/loop25 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+405 359 7:200 / /apex/com.android.devicelock ro,nodev,noatime - erofs /dev/block/loop25 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+406 359 7:184 / /apex/com.android.media@370399999 ro,nodev,noatime - erofs /dev/block/loop23 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+407 359 7:184 / /apex/com.android.media ro,nodev,noatime - erofs /dev/block/loop23 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+408 359 7:216 / /apex/com.android.media.swcodec@370399999 ro,nodev,noatime - erofs /dev/block/loop27 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+409 359 7:216 / /apex/com.android.media.swcodec ro,nodev,noatime - erofs /dev/block/loop27 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+410 359 7:208 / /apex/com.android.i18n@1 ro,nodev,noatime - erofs /dev/block/loop26 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+411 359 7:208 / /apex/com.android.i18n ro,nodev,noatime - erofs /dev/block/loop26 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+412 359 7:232 / /apex/com.android.adbd@370399999 ro,nodev,noatime - erofs /dev/block/loop29 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+413 359 7:232 / /apex/com.android.adbd ro,nodev,noatime - erofs /dev/block/loop29 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+414 359 7:224 / /apex/com.android.mediaprovider@370399999 ro,nodev,noatime - erofs /dev/block/loop28 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+415 359 7:224 / /apex/com.android.mediaprovider ro,nodev,noatime - erofs /dev/block/loop28 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+416 359 7:240 / /apex/com.android.webapp@370399999 ro,nodev,noatime - erofs /dev/block/loop30 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+417 359 7:240 / /apex/com.android.webapp ro,nodev,noatime - erofs /dev/block/loop30 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+418 359 7:272 / /apex/com.android.healthfitness@370399999 ro,nodev,noatime - erofs /dev/block/loop34 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+419 359 7:272 / /apex/com.android.healthfitness ro,nodev,noatime - erofs /dev/block/loop34 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+420 359 7:288 / /apex/com.android.tethering@370399999 ro,nodev,noatime - erofs /dev/block/loop36 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+421 359 7:288 / /apex/com.android.tethering ro,nodev,noatime - erofs /dev/block/loop36 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+422 359 7:296 / /apex/com.android.runtime@1 ro,nodev,noatime - erofs /dev/block/loop37 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+423 359 7:296 / /apex/com.android.runtime ro,nodev,noatime - erofs /dev/block/loop37 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+424 359 7:304 / /apex/com.android.uprobestats@370399999 ro,nodev,noatime - erofs /dev/block/loop38 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+425 359 7:304 / /apex/com.android.uprobestats ro,nodev,noatime - erofs /dev/block/loop38 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+426 359 7:256 / /apex/com.android.crashrecovery@370399999 ro,nodev,noatime - erofs /dev/block/loop32 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+427 359 7:256 / /apex/com.android.crashrecovery ro,nodev,noatime - erofs /dev/block/loop32 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+428 359 7:280 / /apex/com.android.vndk.v30@1 ro,nodev,noatime - ext4 /dev/block/loop35 ro,dirsync,seclabel
+429 359 7:264 / /apex/com.android.rkpd@370399999 ro,nodev,noatime - erofs /dev/block/loop33 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+430 359 7:280 / /apex/com.android.vndk.v30 ro,nodev,noatime - ext4 /dev/block/loop35 ro,dirsync,seclabel
+431 359 7:264 / /apex/com.android.rkpd ro,nodev,noatime - erofs /dev/block/loop33 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+432 359 7:168 / /apex/com.android.telephonycore@370399999 ro,nodev,noatime - erofs /dev/block/loop21 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+433 359 7:168 / /apex/com.android.telephonycore ro,nodev,noatime - erofs /dev/block/loop21 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+434 359 7:160 / /apex/com.android.profiling@370399999 ro,nodev,noatime - erofs /dev/block/loop20 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+435 359 7:160 / /apex/com.android.profiling ro,nodev,noatime - erofs /dev/block/loop20 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+436 359 7:248 / /apex/com.android.apex.cts.shim@1 ro,nodev,noatime - ext4 /dev/block/loop31 ro,dirsync,seclabel
+437 359 7:248 / /apex/com.android.apex.cts.shim ro,nodev,noatime - ext4 /dev/block/loop31 ro,dirsync,seclabel
+438 310 0:24 / /linkerconfig rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755
+439 438 0:24 /bootstrap /linkerconfig rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755
+440 310 0:76 / /tmp rw,relatime - tmpfs tmpfs rw,seclabel
+441 310 0:17 / /data rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,size=1024k,mode=755
+[exit=0]
+
+[1970-04-10T08:34:33Z] $ ls -ld / /data /data/misc /data/misc/adb /data/misc/adb/adb_keys /apex /linkerconfig /system /vendor /odm /metadata /dev/qseecom /dev/binder /dev/hwbinder /dev/vndbinder /dev/usb-ffs/adb/ep0 /dev/usb-ffs/adb/ep1 /dev/usb-ffs/adb/ep2
+ls: /dev/qseecom: No such file or directory
+drwxr-xr-x 40 root  root   1008 2022-03-30 10:21 /
+drwxr-xr-x 80 root  root   1620 1970-04-10 08:34 /apex
+drwxr-xr-x  3 root  root     60 1970-04-10 08:34 /data
+drwxr-xr-x  3 root  root     60 1970-04-10 08:34 /data/misc
+drwxr-xr-x  2 root  root     60 1970-04-10 08:34 /data/misc/adb
+-rw-r--r--  1 root  root    715 1970-04-10 08:34 /data/misc/adb/adb_keys
+lrwxrwxrwx  1 root  root     20 1970-04-10 08:34 /dev/binder -> /dev/binderfs/binder
+lrwxrwxrwx  1 root  root     22 1970-04-10 08:34 /dev/hwbinder -> /dev/binderfs/hwbinder
+-rw-rw----  1 shell system    0 1970-04-10 08:34 /dev/usb-ffs/adb/ep0
+-rw-rw----  1 shell system    0 1970-04-10 08:34 /dev/usb-ffs/adb/ep1
+-rw-rw----  1 shell system    0 1970-04-10 08:34 /dev/usb-ffs/adb/ep2
+lrwxrwxrwx  1 root  root     23 1970-04-10 08:34 /dev/vndbinder -> /dev/binderfs/vndbinder
+drwxr-xr-x 20 root  root    440 1970-04-10 08:34 /linkerconfig
+drwxr-xr-x 16 root  root   4096 1970-03-19 22:00 /metadata
+drwxr-xr-x 12 root  root    385 2022-03-30 10:21 /odm
+drwxr-xr-x 14 root  root    314 2022-03-30 10:21 /system
+drwxr-xr-x 15 root  shell   337 2022-03-30 10:21 /vendor
+[exit=1]
+
+[1970-04-10T08:34:33Z] $ ls -l /apex /linkerconfig
+/apex:
+total 328
+-rw-r--r-- 1 root   system 13020 1970-04-10 08:34 apex-info-list.xml
+drwxr-xr-x 6 system system   117 1970-01-01 00:00 com.android.adbd
+drwxr-xr-x 6 system system   117 1970-01-01 00:00 com.android.adbd@370399999
+drwxr-xr-x 7 system system   141 1970-01-01 00:00 com.android.adservices
+drwxr-xr-x 7 system system   141 1970-01-01 00:00 com.android.adservices@370399999
+drwxr-xr-x 6 system system  4096 1970-01-01 00:00 com.android.apex.cts.shim
+drwxr-xr-x 6 system system  4096 1970-01-01 00:00 com.android.apex.cts.shim@1
+drwxr-xr-x 6 system system   126 1970-01-01 00:00 com.android.appsearch
+drwxr-xr-x 6 system system   126 1970-01-01 00:00 com.android.appsearch@370399999
+drwxr-xr-x 7 system system   136 1970-01-01 00:00 com.android.art
+drwxr-xr-x 7 system system   136 1970-01-01 00:00 com.android.art@370399999
+drwxr-xr-x 7 system system   136 1970-01-01 00:00 com.android.compos
+drwxr-xr-x 7 system system   136 1970-01-01 00:00 com.android.compos@370399999
+drwxr-xr-x 6 system system   121 1970-01-01 00:00 com.android.configinfrastructure
+drwxr-xr-x 6 system system   121 1970-01-01 00:00 com.android.configinfrastructure@370399999
+drwxr-xr-x 8 system system   155 1970-01-01 00:00 com.android.conscrypt
+drwxr-xr-x 8 system system   155 1970-01-01 00:00 com.android.conscrypt@370399999
+drwxr-xr-x 4 system system    89 1970-01-01 00:00 com.android.crashrecovery
+drwxr-xr-x 4 system system    89 1970-01-01 00:00 com.android.crashrecovery@370399999
+drwxr-xr-x 5 system system   109 1970-01-01 00:00 com.android.devicelock
+drwxr-xr-x 5 system system   109 1970-01-01 00:00 com.android.devicelock@1
+drwxr-xr-x 6 system system   126 1970-01-01 00:00 com.android.extservices
+drwxr-xr-x 6 system system   126 1970-01-01 00:00 com.android.extservices@370399999
+drwxr-xr-x 4 system system    85 1970-01-01 00:00 com.android.hardware.biometrics.fingerprint.virtual
+drwxr-xr-x 4 system system    85 1970-01-01 00:00 com.android.hardware.biometrics.fingerprint.virtual@1
+drwxr-xr-x 6 system system   124 1970-01-01 00:00 com.android.healthfitness
+drwxr-xr-x 6 system system   124 1970-01-01 00:00 com.android.healthfitness@370399999
+drwxr-xr-x 6 system system   121 1970-01-01 00:00 com.android.i18n
+drwxr-xr-x 6 system system   121 1970-01-01 00:00 com.android.i18n@1
+drwxr-xr-x 4 system system    89 1970-01-01 00:00 com.android.ipsec
+drwxr-xr-x 4 system system    89 1970-01-01 00:00 com.android.ipsec@370399999
+drwxr-xr-x 7 system system   136 1970-01-01 00:00 com.android.media
+drwxr-xr-x 6 system system   117 1970-01-01 00:00 com.android.media.swcodec
+drwxr-xr-x 6 system system   117 1970-01-01 00:00 com.android.media.swcodec@370399999
+drwxr-xr-x 7 system system   136 1970-01-01 00:00 com.android.media@370399999
+drwxr-xr-x 8 system system   156 1970-01-01 00:00 com.android.mediaprovider
+drwxr-xr-x 8 system system   156 1970-01-01 00:00 com.android.mediaprovider@370399999
+drwxr-xr-x 5 system system   102 1970-01-01 00:00 com.android.neuralnetworks
+drwxr-xr-x 5 system system   102 1970-01-01 00:00 com.android.neuralnetworks@370399999
+drwxr-xr-x 6 system system   121 1970-01-01 00:00 com.android.npumanager
+drwxr-xr-x 6 system system   121 1970-01-01 00:00 com.android.npumanager@370399999
+drwxr-xr-x 7 system system   141 1970-01-01 00:00 com.android.ondevicepersonalization
+drwxr-xr-x 7 system system   141 1970-01-01 00:00 com.android.ondevicepersonalization@370399999
+drwxr-xr-x 7 system system   136 1970-01-01 00:00 com.android.os.statsd
+drwxr-xr-x 7 system system   136 1970-01-01 00:00 com.android.os.statsd@370399999
+drwxr-xr-x 5 system system   109 1970-01-01 00:00 com.android.permission
+drwxr-xr-x 5 system system   109 1970-01-01 00:00 com.android.permission@370399999
+drwxr-xr-x 6 system system   121 1970-01-01 00:00 com.android.profiling
+drwxr-xr-x 6 system system   121 1970-01-01 00:00 com.android.profiling@370399999
+drwxr-xr-x 2 system system    55 1970-01-01 00:00 com.android.resolv
+drwxr-xr-x 2 system system    55 1970-01-01 00:00 com.android.resolv@370399999
+drwxr-xr-x 5 system system   109 1970-01-01 00:00 com.android.rkpd
+drwxr-xr-x 5 system system   109 1970-01-01 00:00 com.android.rkpd@370399999
+drwxr-xr-x 6 system system   117 1970-01-01 00:00 com.android.runtime
+drwxr-xr-x 6 system system   117 1970-01-01 00:00 com.android.runtime@1
+drwxr-xr-x 4 system system    89 1970-01-01 00:00 com.android.scheduling
+drwxr-xr-x 4 system system    89 1970-01-01 00:00 com.android.scheduling@370399999
+drwxr-xr-x 5 system system   104 1970-01-01 00:00 com.android.sdkext
+drwxr-xr-x 5 system system   104 1970-01-01 00:00 com.android.sdkext@370399999
+drwxr-xr-x 4 system system    89 1970-01-01 00:00 com.android.telephonycore
+drwxr-xr-x 4 system system    89 1970-01-01 00:00 com.android.telephonycore@370399999
+drwxr-xr-x 8 system system   156 1970-01-01 00:00 com.android.tethering
+drwxr-xr-x 8 system system   156 1970-01-01 00:00 com.android.tethering@370399999
+drwxr-xr-x 3 system system    70 1970-01-01 00:00 com.android.tzdata
+drwxr-xr-x 3 system system    70 1970-01-01 00:00 com.android.tzdata@370399999
+drwxr-xr-x 6 system system   121 1970-01-01 00:00 com.android.uprobestats
+drwxr-xr-x 6 system system   121 1970-01-01 00:00 com.android.uprobestats@370399999
+drwxr-xr-x 6 system system   126 1970-01-01 00:00 com.android.uwb
+drwxr-xr-x 6 system system   126 1970-01-01 00:00 com.android.uwb@370399999
+drwxr-xr-x 8 system system   156 1970-01-01 00:00 com.android.virt
+drwxr-xr-x 8 system system   156 1970-01-01 00:00 com.android.virt@370399999
+drwxr-xr-x 6 system system  4096 1970-01-01 00:00 com.android.vndk.v30
+drwxr-xr-x 6 system system  4096 1970-01-01 00:00 com.android.vndk.v30@1
+drwxr-xr-x 7 system system   139 1970-01-01 00:00 com.android.webapp
+drwxr-xr-x 7 system system   139 1970-01-01 00:00 com.android.webapp@370399999
+drwxr-xr-x 8 system system   156 1970-01-01 00:00 com.android.wifi
+drwxr-xr-x 8 system system   156 1970-01-01 00:00 com.android.wifi@370399999
+drwxr-xr-x 4 system system    90 1970-01-01 00:00 com.google.android.gmssystem
+drwxr-xr-x 4 system system    90 1970-01-01 00:00 com.google.android.gmssystem@2632320
+
+/linkerconfig:
+total 272
+-rw-r--r-- 1 root root   1216 1970-04-10 08:34 apex.libraries.config.txt
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.adbd
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.art
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.compos
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.configinfrastructure
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.conscrypt
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.hardware.biometrics.fingerprint.virtual
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.media
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.media.swcodec
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.mediaprovider
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.os.statsd
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.profiling
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.runtime
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.sdkext
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.tethering
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.uprobestats
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.virt
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.webapp
+drwxr-xr-x 2 root root     60 1970-04-10 08:34 com.android.wifi
+-rw-r--r-- 1 root root 270510 1970-04-10 08:34 ld.config.txt
+[exit=0]
+
+[1970-04-10T08:34:34Z] $ ls -l /linkerconfig/ld.config.txt /linkerconfig/apex.libraries.config.txt /linkerconfig/com.android.adbd/ld.config.txt /apex/com.android.adbd/bin/adbd /apex/com.android.runtime/bin/linker64
+-rwxr-xr-x 1 root shell 2677336 1970-01-01 00:00 /apex/com.android.adbd/bin/adbd
+-rwxr-xr-x 1 root shell 2587408 1970-01-01 00:00 /apex/com.android.runtime/bin/linker64
+-rw-r--r-- 1 root root     1216 1970-04-10 08:34 /linkerconfig/apex.libraries.config.txt
+-rw-r--r-- 1 root root    44216 1970-04-10 08:34 /linkerconfig/com.android.adbd/ld.config.txt
+-rw-r--r-- 1 root root   270510 1970-04-10 08:34 /linkerconfig/ld.config.txt
+[exit=0]
+
+[1970-04-10T08:34:34Z] $ df -h / /data /apex /system /vendor /metadata
+Filesystem      Size Used Avail Use% Mounted on
+/dev/block/dm-0 1.0G 1.0G     0 100% /
+tmpfs           1.0M 4.0K  0.9M   1% /data
+tmpfs           3.6G  16K  3.6G   1% /apex
+/dev/block/dm-0 1.0G 1.0G     0 100% /
+/dev/block/dm-1 357M 357M     0 100% /vendor
+/dev/block/sda7  10M 1.0M  8.4M  11% /metadata
+[exit=0]
+
+[1970-04-10T08:34:34Z] $ service list
+[exit=124]
+
+[1970-04-10T08:34:35Z] $ service check android.system.keystore2.IKeystoreService/default
+[exit=124]
+
+[1970-04-10T08:34:36Z] $ service check android.hardware.security.keymint.IKeyMintDevice/default
+[exit=124]
+
+[1970-04-10T08:34:37Z] $ service check vold
+[exit=124]
+
+[1970-04-10T08:34:38Z] Privileged visibility probes (retain diagnostics verbatim)
+
+[1970-04-10T08:34:38Z] $ ls -ld /dev/kmsg /dev/socket /dev/socket/logdr /dev/socket/logdw /dev/socket/adbd
+ls: /dev/socket/adbd: No such file or directory
+crw--w---- 1 root system 1,  11 1970-01-01 00:00 /dev/kmsg
+drwxr-xr-x 4 root root      200 1970-04-10 08:34 /dev/socket
+srw-rw-rw- 1 logd logd        0 1970-04-10 08:34 /dev/socket/logdr
+s-w--w--w- 1 logd logd        0 1970-04-10 08:34 /dev/socket/logdw
+[exit=1]
+
+[1970-04-10T08:34:38Z] $ dd if=/dev/kmsg count=0
+dd: /dev/kmsg: Permission denied
+0+0 records in
+0+0 records out
+0 bytes (0 B) copied, 0.001 s, 0 B/s
+[exit=1]
+
+[1970-04-10T08:34:38Z] $ dmesg -s 4096
+[   23.683083] [  T399] libbinder.ServiceManagerCppClient: Waited one second for android.system.keystore2.IKeystoreService/default (is service started? Number of threads started in the threadpool: 17. Are binder threads started and available?)
+[   23.683554] [  T345] servicemanager: Caller(pid=399,uid=0,sid=u:r:vold:s0) Since 'android.system.keystore2.IKeystoreService/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   23.789233] [  T123] FX3SEL hb n=46 c=5 dt=23297 ph=c:exit sb=erofs it=0 pr=398 st=42 t1=S/1/0 sw=2449 thr=300 irq=53i,124i,59i,5i,80i,35,82i,38i nD=0 t1stk=__switch_to<do_sys_poll<__arm64_sys_ppoll<invoke_syscall<el0_svc_common.llvm.8747640064520170260<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   24.045378] [  T122] FX3SEL hb n=47 c=1 dt=23553 ph=c:exit sb=erofs it=0 pr=398 st=43 t1=S/1/0 sw=2449 thr=300 irq=54i,99,73i,19i,114i,65i,171i,44i nD=0 t1stk=__switch_to<do_sys_poll<__arm64_sys_ppoll<invoke_syscall<el0_svc_common.llvm.8747640064520170260<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   24.301203] [  T123] FX3SEL hb n=47 c=5 dt=23809 ph=c:exit sb=erofs it=0 pr=398 st=43 t1=S/1/0 sw=2449 thr=300 irq=42i,50i,103,19i,206i,67,96,37i nD=0 t1stk=__switch_to<do_sys_poll<__arm64_sys_ppoll<invoke_syscall<el0_svc_common.llvm.8747640064520170260<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   24.557346] [  T122] FX3SEL hb n=48 c=1 dt=24065 ph=c:exit sb=erofs it=0 pr=398 st=44 t1=S/1/0 sw=2449 thr=300 irq=12i,37,84i,5i,250i,45,15i,27 nD=0 t1stk=__switch_to<do_sys_poll<__arm64_sys_ppoll<invoke_syscall<el0_svc_common.llvm.8747640064520170260<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   24.683901] [  T399] libbinder.ServiceManagerCppClient: Waited one second for android.system.keystore2.IKeystoreService/default (is service started? Number of threads started in the threadpool: 17. Are binder threads started and available?)
+[   24.684366] [  T345] servicemanager: Caller(pid=399,uid=0,sid=u:r:vold:s0) Since 'android.system.keystore2.IKeystoreService/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   24.813197] [  T123] FX3SEL hb n=48 c=5 dt=24321 ph=c:exit sb=erofs it=0 pr=398 st=44 t1=S/1/0 sw=2450 thr=302 irq=16i,38i,84i,7,173,49,90,26i nD=0 t1stk=__switch_to<do_sys_poll<__arm64_sys_ppoll<invoke_syscall<el0_svc_common.llvm.8747640064520170260<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   25.069378] [  T122] FX3SEL hb n=49 c=1 dt=24577 ph=c:exit sb=erofs it=0 pr=398 st=45 t1=S/1/0 sw=2450 thr=302 irq=34,15,116,28i,98i,68i,190i,26i nD=0 t1stk=__switch_to<do_sys_poll<__arm64_sys_ppoll<invoke_syscall<el0_svc_common.llvm.8747640064520170260<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   25.148567] [  T361] type=1400 audit(8584478.699:1496): avc:  denied  { getattr } for  comm="ls" path="/dev/socket/logdr" dev="tmpfs" ino=1094 scontext=u:r:shell:s0 tcontext=u:object_r:logdr_socket:s0 tclass=sock_file permissive=1
+[   25.148705] [  T361] type=1400 audit(8584478.699:1497): avc:  denied  { getattr } for  comm="ls" path="/dev/socket/logdw" dev="tmpfs" ino=1095 scontext=u:r:shell:s0 tcontext=u:object_r:logdw_socket:s0 tclass=sock_file permissive=1
+[   25.325231] [  T123] FX3SEL hb n=49 c=5 dt=24833 ph=c:exit sb=erofs it=0 pr=398 st=45 t1=S/1/0 sw=2450 thr=301 irq=106,57,140i,62i,114i,84,249i,52i nD=0 t1stk=__switch_to<do_sys_poll<__arm64_sys_ppoll<invoke_syscall<el0_svc_common.llvm.8747640064520170260<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   25.360332] [  T361] type=1400 audit(8584478.911:1498): avc:  denied  { syslog_read } for  comm="dmesg" scontext=u:r:shell:s0 tcontext=u:r:kernel:s0 tclass=system permissive=1
+[exit=0]
+
+[1970-04-10T08:34:38Z] $ cat /proc/1/mountinfo
+17 25 0:18 / /dev rw,nosuid,relatime shared:2 - tmpfs tmpfs rw,seclabel,mode=755
+18 17 0:19 / /dev/pts rw,relatime shared:3 - devpts devpts rw,seclabel,mode=600,ptmxmode=000
+19 25 0:20 / /proc rw,relatime shared:4 - proc proc rw,gid=3009,hidepid=invisible
+20 25 0:21 / /sys rw,relatime shared:5 - sysfs sysfs rw,seclabel
+21 20 0:15 / /sys/fs/selinux rw,relatime shared:6 - selinuxfs selinuxfs rw
+22 25 0:22 / /mnt rw,nosuid,nodev,noexec,relatime shared:7 - tmpfs tmpfs rw,seclabel,mode=755,gid=1000
+24 25 8:7 / /metadata rw,nosuid,nodev,noatime shared:16 - ext4 /dev/block/by-name/metadata rw,seclabel,discard
+25 1 254:0 / / ro,nodev,relatime shared:1 - erofs /dev/block/dm-0 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+26 25 254:3 / /system_ext ro,relatime shared:17 - erofs /dev/block/dm-3 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+27 25 254:2 / /product ro,relatime shared:18 - erofs /dev/block/dm-2 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+28 25 254:1 / /vendor ro,relatime shared:26 - erofs /dev/block/dm-1 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+29 25 254:12 / /odm ro,relatime shared:27 - erofs /dev/block/dm-12 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+30 22 254:4 / /mnt/vendor/my_product ro,relatime shared:8 - erofs /dev/block/dm-4 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+31 22 254:11 / /mnt/vendor/my_engineering ro,relatime shared:9 - erofs /dev/block/dm-11 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+32 22 254:6 / /mnt/vendor/my_carrier ro,relatime shared:10 - erofs /dev/block/dm-6 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+33 22 254:9 / /mnt/vendor/my_region ro,relatime shared:11 - erofs /dev/block/dm-9 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+34 22 254:7 / /mnt/vendor/my_heytap ro,relatime shared:12 - erofs /dev/block/dm-7 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+35 22 254:10 / /mnt/vendor/my_stock ro,relatime shared:13 - erofs /dev/block/dm-10 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+36 22 254:5 / /mnt/vendor/my_bigball ro,relatime shared:14 - erofs /dev/block/dm-5 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+37 22 254:8 / /mnt/vendor/my_manifest ro,relatime shared:15 - erofs /dev/block/dm-8 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+38 25 254:4 / /my_product ro,relatime shared:28 - erofs /dev/block/dm-4 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+39 25 254:11 / /my_engineering ro,relatime shared:29 - erofs /dev/block/dm-11 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+40 25 0:22 /vendor/my_company /my_company rw,nosuid,nodev,noexec,relatime shared:30 - tmpfs tmpfs rw,seclabel,mode=755,gid=1000
+41 25 254:6 / /my_carrier ro,relatime shared:31 - erofs /dev/block/dm-6 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+42 25 254:9 / /my_region ro,relatime shared:32 - erofs /dev/block/dm-9 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+43 25 254:7 / /my_heytap ro,relatime shared:33 - erofs /dev/block/dm-7 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+44 25 254:10 / /my_stock ro,relatime shared:34 - erofs /dev/block/dm-10 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+45 25 0:22 /vendor/my_preload /my_preload rw,nosuid,nodev,noexec,relatime shared:35 - tmpfs tmpfs rw,seclabel,mode=755,gid=1000
+46 25 254:5 / /my_bigball ro,relatime shared:36 - erofs /dev/block/dm-5 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+47 25 254:8 / /my_manifest ro,relatime shared:37 - erofs /dev/block/dm-8 ro,seclabel,user_xattr,acl,cache_strategy=readaround
+23 25 0:23 / /apex rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755
+48 25 0:24 / /linkerconfig rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755
+55 27 0:25 / /product/app ro,noatime shared:19 - overlay overlay-overlay ro,seclabel,lowerdir=/mnt/vendor/my_region/app:/mnt/vendor/my_product/app:/mnt/vendor/my_heytap/app:/mnt/vendor/my_stock/app:/mnt/vendor/my_engineering/app:/product/app,userxattr
+62 27 0:33 / /product/priv-app ro,noatime shared:20 - overlay overlay-overlay ro,seclabel,lowerdir=/mnt/vendor/my_region/priv-app:/mnt/vendor/my_product/priv-app:/mnt/vendor/my_heytap/priv-app:/mnt/vendor/my_stock/priv-app:/mnt/vendor/my_engineering/priv-app:/product/priv-app,userxattr
+68 27 0:41 / /product/lib64 ro,noatime shared:21 - overlay overlay-overlay ro,seclabel,lowerdir=/mnt/vendor/my_region/lib64:/mnt/vendor/my_product/lib64:/mnt/vendor/my_heytap/lib64:/mnt/vendor/my_stock/lib64:/product/lib64,userxattr
+74 27 0:48 / /product/lib ro,noatime shared:22 - overlay overlay-overlay ro,seclabel,lowerdir=/mnt/vendor/my_region/lib:/mnt/vendor/my_product/lib:/mnt/vendor/my_heytap/lib:/mnt/vendor/my_stock/lib:/product/lib,userxattr
+81 27 0:55 / /product/overlay ro,noatime shared:23 - overlay overlay-overlay ro,seclabel,lowerdir=/my_region/overlay:/my_product/overlay:/my_heytap/overlay:/my_stock/overlay:/my_engineering/overlay:/product/overlay,userxattr
+84 27 0:63 / /product/etc/permissions ro,relatime shared:24 - overlay overlay ro,seclabel,lowerdir=/mnt/vendor/my_product/product_overlay/etc/permissions/:/product/etc/permissions/,userxattr
+87 27 0:67 / /product/framework ro,relatime shared:25 - overlay overlay ro,seclabel,lowerdir=/mnt/vendor/my_product/product_overlay/framework/:/product/framework/,userxattr
+88 22 0:22 /user /mnt/installer rw,nosuid,nodev,noexec,relatime shared:38 master:7 - tmpfs tmpfs rw,seclabel,mode=755,gid=1000
+89 22 0:22 /user /mnt/androidwritable rw,nosuid,nodev,noexec,relatime shared:39 master:7 - tmpfs tmpfs rw,seclabel,mode=755,gid=1000
+90 17 0:71 / /dev/blkio rw,nosuid,nodev,noexec,relatime shared:40 - cgroup none rw,blkio
+91 20 0:72 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:41 - cgroup2 none rw,memory_recursiveprot
+92 17 0:73 / /dev/cpuctl rw,nosuid,nodev,noexec,relatime shared:42 - cgroup none rw,cpu
+93 17 0:74 / /dev/cpuset rw,nosuid,nodev,noexec,relatime shared:43 - cgroup none rw,cpuset,noprefix,cpuset_v2_mode
+94 17 0:75 / /dev/memcg rw,nosuid,nodev,noexec,relatime shared:44 - cgroup none rw,memory
+95 48 0:24 /bootstrap /linkerconfig rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,seclabel,mode=755
+96 20 0:11 / /sys/kernel/tracing rw,relatime shared:45 - tracefs tracefs rw,seclabel,gid=3012
+97 23 7:0 / /apex/com.android.configinfrastructure@370399999 ro,nodev,noatime - erofs /dev/block/loop0 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+98 23 7:0 / /apex/com.android.configinfrastructure ro,nodev,noatime - erofs /dev/block/loop0 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+99 23 7:80 / /apex/com.google.android.gmssystem@2632320 ro,nodev,noatime - erofs /dev/block/loop10 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+100 23 7:80 / /apex/com.google.android.gmssystem ro,nodev,noatime - erofs /dev/block/loop10 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+101 23 7:96 / /apex/com.android.wifi@370399999 ro,nodev,noatime - erofs /dev/block/loop12 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+102 23 7:96 / /apex/com.android.wifi ro,nodev,noatime - erofs /dev/block/loop12 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+103 23 7:104 / /apex/com.android.virt@370399999 ro,nodev,noatime - erofs /dev/block/loop13 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+104 23 7:104 / /apex/com.android.virt ro,nodev,noatime - erofs /dev/block/loop13 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+105 23 7:64 / /apex/com.android.hardware.biometrics.fingerprint.virtual@1 ro,nodev,noatime - erofs /dev/block/loop8 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+106 23 7:64 / /apex/com.android.hardware.biometrics.fingerprint.virtual ro,nodev,noatime - erofs /dev/block/loop8 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+107 23 7:40 / /apex/com.android.tzdata@370399999 ro,nodev,noatime - erofs /dev/block/loop5 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+108 23 7:40 / /apex/com.android.tzdata ro,nodev,noatime - erofs /dev/block/loop5 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+109 23 7:32 / /apex/com.android.npumanager@370399999 ro,nodev,noatime - erofs /dev/block/loop4 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+110 23 7:32 / /apex/com.android.npumanager ro,nodev,noatime - erofs /dev/block/loop4 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+111 23 7:72 / /apex/com.android.permission@370399999 ro,nodev,noatime - erofs /dev/block/loop9 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+112 23 7:72 / /apex/com.android.permission ro,nodev,noatime - erofs /dev/block/loop9 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+113 23 7:24 / /apex/com.android.ipsec@370399999 ro,nodev,noatime - erofs /dev/block/loop3 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+114 23 7:24 / /apex/com.android.ipsec ro,nodev,noatime - erofs /dev/block/loop3 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+115 23 7:48 / /apex/com.android.compos@370399999 ro,nodev,noatime - erofs /dev/block/loop6 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+116 23 7:48 / /apex/com.android.compos ro,nodev,noatime - erofs /dev/block/loop6 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+117 23 7:88 / /apex/com.android.conscrypt@370399999 ro,nodev,noatime - erofs /dev/block/loop11 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+118 23 7:88 / /apex/com.android.conscrypt ro,nodev,noatime - erofs /dev/block/loop11 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+119 23 7:8 / /apex/com.android.os.statsd@370399999 ro,nodev,noatime - erofs /dev/block/loop1 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+120 23 7:8 / /apex/com.android.os.statsd ro,nodev,noatime - erofs /dev/block/loop1 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+121 23 7:112 / /apex/com.android.sdkext@370399999 ro,nodev,noatime - erofs /dev/block/loop14 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+122 23 7:112 / /apex/com.android.sdkext ro,nodev,noatime - erofs /dev/block/loop14 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+123 23 7:144 / /apex/com.android.adservices@370399999 ro,nodev,noatime - erofs /dev/block/loop18 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+124 23 7:144 / /apex/com.android.adservices ro,nodev,noatime - erofs /dev/block/loop18 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+125 23 7:56 / /apex/com.android.appsearch@370399999 ro,nodev,noatime - erofs /dev/block/loop7 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+126 23 7:56 / /apex/com.android.appsearch ro,nodev,noatime - erofs /dev/block/loop7 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+127 23 7:120 / /apex/com.android.art@370399999 ro,nodev,noatime - erofs /dev/block/loop15 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+128 23 7:120 / /apex/com.android.art ro,nodev,noatime - erofs /dev/block/loop15 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+129 23 7:128 / /apex/com.android.resolv@370399999 ro,nodev,noatime - erofs /dev/block/loop16 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+130 23 7:128 / /apex/com.android.resolv ro,nodev,noatime - erofs /dev/block/loop16 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+131 23 7:136 / /apex/com.android.ondevicepersonalization@370399999 ro,nodev,noatime - erofs /dev/block/loop17 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+132 23 7:136 / /apex/com.android.ondevicepersonalization ro,nodev,noatime - erofs /dev/block/loop17 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+133 23 7:152 / /apex/com.android.uwb@370399999 ro,nodev,noatime - erofs /dev/block/loop19 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+134 23 7:152 / /apex/com.android.uwb ro,nodev,noatime - erofs /dev/block/loop19 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+135 23 7:16 / /apex/com.android.extservices@370399999 ro,nodev,noatime - erofs /dev/block/loop2 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+136 23 7:16 / /apex/com.android.extservices ro,nodev,noatime - erofs /dev/block/loop2 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+137 23 7:176 / /apex/com.android.scheduling@370399999 ro,nodev,noatime - erofs /dev/block/loop22 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+138 23 7:176 / /apex/com.android.scheduling ro,nodev,noatime - erofs /dev/block/loop22 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+139 23 7:192 / /apex/com.android.neuralnetworks@370399999 ro,nodev,noatime - erofs /dev/block/loop24 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+140 23 7:192 / /apex/com.android.neuralnetworks ro,nodev,noatime - erofs /dev/block/loop24 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+141 23 7:200 / /apex/com.android.devicelock@1 ro,nodev,noatime - erofs /dev/block/loop25 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+142 23 7:200 / /apex/com.android.devicelock ro,nodev,noatime - erofs /dev/block/loop25 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+143 23 7:184 / /apex/com.android.media@370399999 ro,nodev,noatime - erofs /dev/block/loop23 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+144 23 7:184 / /apex/com.android.media ro,nodev,noatime - erofs /dev/block/loop23 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+145 23 7:216 / /apex/com.android.media.swcodec@370399999 ro,nodev,noatime - erofs /dev/block/loop27 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+146 23 7:216 / /apex/com.android.media.swcodec ro,nodev,noatime - erofs /dev/block/loop27 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+147 23 7:208 / /apex/com.android.i18n@1 ro,nodev,noatime - erofs /dev/block/loop26 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+148 23 7:208 / /apex/com.android.i18n ro,nodev,noatime - erofs /dev/block/loop26 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+149 23 7:232 / /apex/com.android.adbd@370399999 ro,nodev,noatime - erofs /dev/block/loop29 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+150 23 7:232 / /apex/com.android.adbd ro,nodev,noatime - erofs /dev/block/loop29 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+151 23 7:224 / /apex/com.android.mediaprovider@370399999 ro,nodev,noatime - erofs /dev/block/loop28 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+152 23 7:224 / /apex/com.android.mediaprovider ro,nodev,noatime - erofs /dev/block/loop28 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+153 23 7:240 / /apex/com.android.webapp@370399999 ro,nodev,noatime - erofs /dev/block/loop30 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+154 23 7:240 / /apex/com.android.webapp ro,nodev,noatime - erofs /dev/block/loop30 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+155 23 7:272 / /apex/com.android.healthfitness@370399999 ro,nodev,noatime - erofs /dev/block/loop34 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+156 23 7:272 / /apex/com.android.healthfitness ro,nodev,noatime - erofs /dev/block/loop34 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+157 23 7:288 / /apex/com.android.tethering@370399999 ro,nodev,noatime - erofs /dev/block/loop36 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+158 23 7:288 / /apex/com.android.tethering ro,nodev,noatime - erofs /dev/block/loop36 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+159 23 7:296 / /apex/com.android.runtime@1 ro,nodev,noatime - erofs /dev/block/loop37 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+160 23 7:296 / /apex/com.android.runtime ro,nodev,noatime - erofs /dev/block/loop37 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+161 23 7:304 / /apex/com.android.uprobestats@370399999 ro,nodev,noatime - erofs /dev/block/loop38 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+162 23 7:304 / /apex/com.android.uprobestats ro,nodev,noatime - erofs /dev/block/loop38 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+163 23 7:256 / /apex/com.android.crashrecovery@370399999 ro,nodev,noatime - erofs /dev/block/loop32 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+164 23 7:256 / /apex/com.android.crashrecovery ro,nodev,noatime - erofs /dev/block/loop32 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+165 23 7:280 / /apex/com.android.vndk.v30@1 ro,nodev,noatime - ext4 /dev/block/loop35 ro,dirsync,seclabel
+166 23 7:264 / /apex/com.android.rkpd@370399999 ro,nodev,noatime - erofs /dev/block/loop33 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+167 23 7:280 / /apex/com.android.vndk.v30 ro,nodev,noatime - ext4 /dev/block/loop35 ro,dirsync,seclabel
+168 23 7:264 / /apex/com.android.rkpd ro,nodev,noatime - erofs /dev/block/loop33 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+169 23 7:168 / /apex/com.android.telephonycore@370399999 ro,nodev,noatime - erofs /dev/block/loop21 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+170 23 7:168 / /apex/com.android.telephonycore ro,nodev,noatime - erofs /dev/block/loop21 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+171 23 7:160 / /apex/com.android.profiling@370399999 ro,nodev,noatime - erofs /dev/block/loop20 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+172 23 7:160 / /apex/com.android.profiling ro,nodev,noatime - erofs /dev/block/loop20 ro,dirsync,seclabel,user_xattr,acl,cache_strategy=readaround
+173 23 7:248 / /apex/com.android.apex.cts.shim@1 ro,nodev,noatime - ext4 /dev/block/loop31 ro,dirsync,seclabel
+174 23 7:248 / /apex/com.android.apex.cts.shim ro,nodev,noatime - ext4 /dev/block/loop31 ro,dirsync,seclabel
+175 25 0:76 / /tmp rw,relatime shared:46 - tmpfs tmpfs rw,seclabel
+176 20 0:6 / /sys/kernel/debug rw,relatime shared:47 - debugfs debugfs rw,seclabel
+443 25 0:16 / /config rw,nosuid,nodev,noexec,relatime shared:48 - configfs none rw
+444 17 0:80 / /dev/binderfs rw,relatime shared:49 - binder binder rw,max=1048576,stats=global
+445 20 0:81 / /sys/fs/fuse/connections rw,relatime shared:50 - fusectl none rw
+446 20 0:82 / /sys/fs/bpf rw,nosuid,nodev,noexec,relatime shared:51 - bpf bpf rw
+447 20 0:83 / /sys/fs/pstore rw,nosuid,nodev,noexec,relatime shared:52 - pstore pstore rw,seclabel
+448 22 0:84 / /mnt/vm rw,nosuid,nodev,noexec,relatime shared:53 - tmpfs tmpfs rw,seclabel
+449 176 0:11 / /sys/kernel/debug/tracing rw,relatime shared:54 - tracefs tracefs rw,seclabel,gid=3012
+450 22 8:2 / /mnt/vendor/persist rw,nosuid,nodev,noatime shared:55 - ext4 /dev/block/sda2 rw,seclabel
+451 28 8:68 / /vendor/firmware_mnt ro,relatime shared:56 - vfat /dev/block/sde4 ro,context=u:object_r:firmware_file:s0,uid=1000,gid=1000,fmask=0333,dmask=0222,codepage=437,iocharset=iso8859-1,shortname=lower,errors=remount-ro
+452 28 8:73 / /vendor/dsp ro,nosuid,nodev,relatime shared:57 - ext4 /dev/block/sde9 ro,seclabel
+453 28 8:69 / /vendor/bt_firmware ro,relatime shared:58 - vfat /dev/block/sde5 ro,context=u:object_r:bt_firmware_file:s0,uid=1002,gid=3002,fmask=0337,dmask=0227,codepage=437,iocharset=iso8859-1,shortname=lower,errors=remount-ro
+454 22 259:26 / /mnt/vendor/modemdump rw,nosuid,nodev,noatime shared:59 - ext4 /dev/block/sde39 rw,seclabel,discard
+455 22 0:22 /vendor/oplusreserve /mnt/oplus/op2 rw,nosuid,nodev,noexec,relatime shared:7 - tmpfs tmpfs rw,seclabel,mode=755,gid=1000
+456 25 0:22 /user/0 /storage rw,nosuid,nodev,noexec,relatime master:7 - tmpfs tmpfs rw,seclabel,mode=755,gid=1000
+[exit=0]
+
+[1970-04-10T08:34:39Z] $ readlink /proc/1/root
+[exit=1]
+
+[1970-04-10T08:34:39Z] $ readlink /proc/1/ns/mnt
+[exit=1]
+
+[1970-04-10T08:34:39Z] $ readlink /proc/self/ns/mnt
+mnt:[4026532724]
+[exit=0]
+
+[1970-04-10T08:34:39Z] $ ls -ld /data/system /data/misc/vold /metadata/vold
+ls: /data/system: No such file or directory
+ls: /data/misc/vold: No such file or directory
+drwx------ 4 root root 4096 1970-04-01 05:08 /metadata/vold
+[exit=1]
+
+[1970-04-10T08:34:39Z] $ logcat -d -t 8 -b all
+--------- beginning of main
+04-10 08:34:39.558   433   433 E sscrpcd : vendor/qcom/proprietary/sensors-see/sscrpcd/src/sscrpcd.cpp:98:listener exits
+04-10 08:34:39.558   433   433 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/fastrpc_pm.c:116: fastrpc_wake_lock_deinit done
+04-10 08:34:39.558   433   433 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:3010: fastrpc_apps_user_deinit done
+04-10 08:34:39.558   433   433 E sscrpcd : vendor/qcom/proprietary/sensors-see/sscrpcd/src/sscrpcd.cpp:109:sscrpcd daemon will restart after 25ms...
+--------- beginning of events
+04-10 08:34:39.555   125   125 I auditd  : type=1400 audit(0.0:1500): avc:  denied  { read } for  comm="fx3-early-adb" name="state" dev="sysfs" ino=89541 scontext=u:r:kernel:s0 tcontext=u:object_r:vendor_sysfs_usb_controller:s0 tclass=file permissive=1
+04-10 08:34:39.555   125   125 I fx3-early-adb: type=1400 audit(0.0:1500): avc:  denied  { read } for  name="state" dev="sysfs" ino=89541 scontext=u:r:kernel:s0 tcontext=u:object_r:vendor_sysfs_usb_controller:s0 tclass=file permissive=1
+04-10 08:34:39.555   125   125 I auditd  : type=1400 audit(0.0:1501): avc:  denied  { open } for  comm="fx3-early-adb" path="/sys/devices/platform/soc/a600000.ssusb/a600000.dwc3/udc/a600000.dwc3/state" dev="sysfs" ino=89541 scontext=u:r:kernel:s0 tcontext=u:object_r:vendor_sysfs_usb_controller:s0 tclass=file permissive=1
+04-10 08:34:39.555   125   125 I fx3-early-adb: type=1400 audit(0.0:1501): avc:  denied  { open } for  path="/sys/devices/platform/soc/a600000.ssusb/a600000.dwc3/udc/a600000.dwc3/state" dev="sysfs" ino=89541 scontext=u:r:kernel:s0 tcontext=u:object_r:vendor_sysfs_usb_controller:s0 tclass=file permissive=1
+[exit=0]
+
+[1970-04-10T08:34:39Z] END fx3-r45-shell

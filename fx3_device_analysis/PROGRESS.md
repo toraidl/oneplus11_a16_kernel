@@ -7312,3 +7312,31 @@ unshare, relays adbd stdout/stderr to kmsg, runs an adbd --version
 preflight before touching USB, and logs persist.adb.tradeinmode.
 Kernel/DTB/cmdline are unchanged from r39; built offline, not run yet.
 STOP restored.  Next: one r45 boot on the second PEDM00 via USB.
+
+
+## E4F_R45_EARLY_ADB_OK_TEE_NEXT_20261201
+
+r45 (image d30425f9..., 8T host key d0b8bb1d...) booted via the 8T's
+fastboot and reached authenticated ADB as uid 2000 on
+5.15.197-o-g5f6c469e916c-dirty.  adbd 1.0.41 stayed alive (preflight
+exit 0, FFS ready, UDC a600000.dwc3 bound, udc_state configured,
+"authentication not required") and served shell/triage until at least
+18.9 s of uptime; r44's exit 1 is fixed by the linkerconfig gate.
+The phone was then rebooted to stock manually, so the reserve5 tail has
+no window_end.
+
+New evidence: /dev/qseecom does not exist; init.svc.qseecom-service is
+running while vendor.qseecomd is restarting; vold (pid 399) waits for
+android.system.keystore2.IKeystoreService/default at 23.7/24.7 s.
+Offline: the 5.15 config has CONFIG_TEE unset, drivers/soc/qcom has no
+qseecom driver and the r36 CPIO has no qseecom.ko.  The first userspace
+blocker is therefore the missing TEE/qseecom transport, with
+keymaster/keystore2 and vold late-fs downstream.  A helper-spawned cmd
+aborted on /dev/binder because the helper's private mount snapshot was
+taken before PID 1 mounted binderfs; r46's collector must setns into
+PID 1's live namespaces.
+
+The 8T runner hung at "fastboot getvar unlocked" (fastboot.bin left
+behind); the manual fastboot boot worked.  r45 is not re-run.  STOP
+restored.  Next: Sol 6.2 Medium reviews this evidence and designs the
+r46 read-only root collector and the r47 qseecom/TEE port.
