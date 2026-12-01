@@ -1,0 +1,61 @@
+--- a/msm/msm_drv.c
++++ b/msm/msm_drv.c
+@@ -2076,7 +2076,9 @@
+ 				break;
+ 
+ 			/* No component can bind a connector this build lacks. */
+-			if (!of_device_is_available(node) ||
++			if (of_device_is_compatible(node, "qcom,dsi-display") ||
++			    of_device_is_compatible(node, "qcom,wb-display") ||
++			    !of_device_is_available(node) ||
+ 			    (!IS_ENABLED(CONFIG_DRM_MSM_DP) &&
+ 			     of_device_is_compatible(node, "qcom,dp-display"))) {
+ 				dev_info(dev, "skip connector %pOF\n", node);
+@@ -2341,7 +2343,6 @@
+ 	sde_rsc_rpmh_register();
+ 	sde_rsc_register();
+ 	msm_smmu_driver_init();
+-	sde_wb_register();
+ 	platform_driver_register(&msm_platform_driver);
+ 	dsi_display_register();
+ 	msm_hdcp_register();
+@@ -2355,7 +2356,6 @@
+ static void __exit msm_drm_unregister(void)
+ {
+ 	DBG("fini");
+-	sde_wb_unregister();
+ 	msm_hdmi_unregister();
+ 	msm_edp_unregister();
+ 	msm_dsi_unregister();
+--- a/msm/dsi/dsi_display.c
++++ b/msm/dsi/dsi_display.c
+@@ -6460,6 +6460,11 @@
+ 		goto end;
+ 	}
+ 
++	if (of_device_is_compatible(pdev->dev.of_node, "qcom,dsi-display")) {
++		dev_info(&pdev->dev, "E5m: skip DSI display probe\n");
++		return -ENODEV;
++	}
++
+ 	display = devm_kzalloc(&pdev->dev, sizeof(*display), GFP_KERNEL);
+ 	if (!display) {
+ 		rc = -ENOMEM;
+@@ -9797,8 +9802,6 @@
+ 	iris_pure_i2c_bus_init();
+ 	iris_i2c_bus_init();
+ #endif
+-	dsi_phy_drv_register();
+-	dsi_ctrl_drv_register();
+ 
+ 	dsi_display_parse_boot_display_selection();
+ 
+@@ -9808,8 +9811,6 @@
+ void __exit dsi_display_unregister(void)
+ {
+ 	platform_driver_unregister(&dsi_display_driver);
+-	dsi_ctrl_drv_unregister();
+-	dsi_phy_drv_unregister();
+ #if defined(CONFIG_PXLW_IRIS)
+ 	iris_i2c_bus_exit();
+ 	iris_pure_i2c_bus_exit();

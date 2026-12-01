@@ -7798,3 +7798,24 @@ Next safe isolation: bind the DRM master with the MDP only (skip both
 DSI connectors and panel/DSI components) to get /dev/dri without any
 DSI PHY/PLL/panel access, then add the primary DSI without panel power.
 E5d (MDP + primary platform bind, no master) remains the safe state.
+
+
+## E4F_E5M_MDP_ONLY_BUILD_20261202
+
+Codex Sol 6.2 built E5m (image 70a082bb, 78,974,976 B; msm_drm.ko
+d6b39f4e) as the MDP-only isolation after E5l hung at the first
+msm_drm master bind/display init.  The module cuts at dsi_display_bind:
+both qcom,dsi-display probes return -ENODEV before parsing, both DSI
+connectors are removed from the component match, DSI ctrl/PHY
+registration is suppressed, and virtual writeback is disabled, so the
+expected result is a registered DRM card with zero connectors (or a
+clean bind error) without touching DSI PHY/PLL/panel.  The separate
+mdss-pll clock provider remains.  Payload readback and the 69-module
+ABI gate pass; only msm_drm.ko differs in the 93-member ramdisk.
+E5m is not run yet.  The analysis ranks the first MDP power/MMIO,
+display SMMU/secure CB, primary DSI/splash and RSC/interconnect as the
+hazards; if E5m hangs, the next step is persistent breadcrumbs around
+the first runtime resume, catalog version, MMU enable and IRQ install.
+TEST-PLAN.md covers the 09:00 workstation/8T host, the 8T key
+(d0b8bb1d) reuse, one temporary boot, the 120 s STOP rule and the stock
+reserve5 capture.  E5e GPU stays on hold.
