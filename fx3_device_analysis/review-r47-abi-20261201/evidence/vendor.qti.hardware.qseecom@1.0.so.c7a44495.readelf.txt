@@ -1,0 +1,421 @@
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              DYN (Shared object file)
+  Machine:                           AArch64
+  Version:                           0x1
+  Entry point address:               0x10000
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          165960 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         10
+  Size of section headers:           64 (bytes)
+  Number of section headers:         25
+  Section header string table index: 23
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x000230 0x000230 R   0x8
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x00f764 0x00f764 R   0x1000
+  LOAD           0x010000 0x0000000000010000 0x0000000000010000 0x014810 0x014810 R E 0x1000
+  LOAD           0x025000 0x0000000000025000 0x0000000000025000 0x001fc8 0x001fc8 RW  0x1000
+  LOAD           0x026fc8 0x0000000000027fc8 0x0000000000027fc8 0x000008 0x000008 RW  0x1000
+  DYNAMIC        0x026820 0x0000000000026820 0x0000000000026820 0x000220 0x000220 RW  0x8
+  GNU_RELRO      0x025000 0x0000000000025000 0x0000000000025000 0x001fc8 0x002000 R   0x1
+  GNU_EH_FRAME   0x00ca80 0x000000000000ca80 0x000000000000ca80 0x0008bc 0x0008bc R   0x4
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0
+  NOTE           0x000270 0x0000000000000270 0x0000000000000270 0x000038 0x000038 R   0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .note.android.ident .note.gnu.build-id .dynsym .gnu.version .gnu.version_r .gnu.hash .dynstr .rela.dyn .relr.dyn .rela.plt .rodata .eh_frame_hdr .eh_frame 
+   02     .text .plt 
+   03     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt 
+   04     .data 
+   05     .dynamic 
+   06     .data.rel.ro .fini_array .init_array .dynamic .got .got.plt 
+   07     .eh_frame_hdr 
+   08     
+   09     .note.android.ident .note.gnu.build-id 
+
+Dynamic section at offset 0x26820 contains 34 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000001 (NEEDED)             Shared library: [libhidlbase.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [liblog.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libutils.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libcutils.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc++.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so]
+ 0x000000000000000e (SONAME)             Library soname: [vendor.qti.hardware.qseecom@1.0.so]
+ 0x000000000000001e (FLAGS)              BIND_NOW
+ 0x000000006ffffffb (FLAGS_1)            Flags: NOW
+ 0x0000000060000011 (Operating System specific: 60000011)                0xa6a0
+ 0x0000000060000012 (Operating System specific: 60000012)                0x615
+ 0x0000000000000009 (RELAENT)            24 (bytes)
+ 0x000000006fffe000 (Operating System specific: 6fffe000)                0xacb8
+ 0x000000006fffe001 (Operating System specific: 6fffe001)                0x78
+ 0x000000006fffe003 (Operating System specific: 6fffe003)                0x8
+ 0x0000000000000017 (JMPREL)             0xad30
+ 0x0000000000000002 (PLTRELSZ)           3960 (bytes)
+ 0x0000000000000003 (PLTGOT)             0x26a88
+ 0x0000000000000014 (PLTREL)             RELA
+ 0x0000000000000006 (SYMTAB)             0x2a8
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000005 (STRTAB)             0x2958
+ 0x000000000000000a (STRSZ)              32069 (bytes)
+ 0x000000006ffffef5 (GNU_HASH)           0x2510
+ 0x0000000000000019 (INIT_ARRAY)         0x26818
+ 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)
+ 0x000000000000001a (FINI_ARRAY)         0x26800
+ 0x000000000000001c (FINI_ARRAYSZ)       24 (bytes)
+ 0x000000006ffffff0 (VERSYM)             0x2210
+ 0x000000006ffffffe (VERNEED)            0x24b0
+ 0x000000006fffffff (VERNEEDNUM)         3
+ 0x0000000000000000 (NULL)               0x0
+
+Symbol table '.dynsym' contains 335 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __cxa_finalize@LIBC (2)
+     2: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware22readEmbeddedFromParcelERKNS0_11hidl_handleERKNS0_6ParcelEmm
+     3: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware21writeEmbeddedToParcelERKNS0_11hidl_handleEPNS0_6ParcelEmm
+     4: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details19getBnConstructorMapEv
+     5: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details19getBsConstructorMapEv
+     6: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11hidl_stringC1EPKc
+     7: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11hidl_stringD1Ev
+     8: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android21report_sysprop_changeEv
+     9: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details16HidlInstrumentorC2ERKNSt3__112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEESB_
+    10: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android7RefBaseC2Ev
+    11: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __cfi_slowpath@LIBC_OMR1 (3)
+    12: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11BpHwRefBase15onLastStrongRefEPKv
+    13: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware6ParcelC1Ev
+    14: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware6Parcel19writeInterfaceTokenEPKc
+    15: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware6Parcel11writeBufferEPKvmPm
+    16: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware21writeEmbeddedToParcelERKNS0_11hidl_stringEPNS0_6ParcelEmm
+    17: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware6Parcel11writeUint32Ej
+    18: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware6Parcel17writeStrongBinderERKNS_2spINS0_7IBinderEEE
+    19: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware23getOrCreateCachedBinderEPNS_4hidl4base4V1_05IBaseE
+    20: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware12ProcessState4selfEv
+    21: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware12ProcessState15startThreadPoolEv
+    22: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware10IInterface8asBinderEPKS1_
+    23: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware6Status14setFromStatusTEi
+    24: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware6ParcelD1Ev
+    25: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware14readFromParcelEPNS0_6StatusERKNS0_6ParcelE
+    26: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android8hardware6Parcel9readInt32EPi
+    27: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware6Parcel9writeBoolEb
+    28: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware6Parcel10writeInt32Ei
+    29: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware21writeEmbeddedToParcelERKNS0_11hidl_memoryEPNS0_6ParcelEmm
+    30: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details13return_statusD2Ev
+    31: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BpHwBase20_hidl_interfaceChainEPNS_8hardware10IInterfaceEPNS4_7details16HidlInstrumentorENSt3__18functionIFvRKNS4_8hidl_vecINS4_11hidl_stringEEEEEE
+    32: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BpHwBase11_hidl_debugEPNS_8hardware10IInterfaceEPNS4_7details16HidlInstrumentorERKNS4_11hidl_handleERKNS4_8hidl_vecINS4_11hidl_stringEEE
+    33: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BpHwBase25_hidl_interfaceDescriptorEPNS_8hardware10IInterfaceEPNS4_7details16HidlInstrumentorENSt3__18functionIFvRKNS4_11hidl_stringEEEE
+    34: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BpHwBase18_hidl_getHashChainEPNS_8hardware10IInterfaceEPNS4_7details16HidlInstrumentorENSt3__18functionIFvRKNS4_8hidl_vecINS4_10hidl_arrayIhLm32EJEEEEEEEE
+    35: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BpHwBase27_hidl_setHALInstrumentationEPNS_8hardware10IInterfaceEPNS4_7details16HidlInstrumentorE
+    36: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _Znwm
+    37: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware27hidl_binder_death_recipientC1ERKNS_2spINS0_20hidl_death_recipientEEEmRKNS2_INS_4hidl4base4V1_05IBaseEEE
+    38: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BpHwBase10_hidl_pingEPNS_8hardware10IInterfaceEPNS4_7details16HidlInstrumentorE
+    39: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BpHwBase18_hidl_getDebugInfoEPNS_8hardware10IInterfaceEPNS4_7details16HidlInstrumentorENSt3__18functionIFvRKNS2_9DebugInfoEEEE
+    40: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BpHwBase27_hidl_notifySyspropsChangedEPNS_8hardware10IInterfaceEPNS4_7details16HidlInstrumentorE
+    41: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware27hidl_binder_death_recipient12getRecipientEv
+    42: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BnHwBaseC2ERKNS_2spINS2_5IBaseEEERKNSt3__112basic_stringIcNS9_11char_traitsIcEENS9_9allocatorIcEEEESH_
+    43: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware21getMinSchedulerPolicyERKNS_2spINS_4hidl4base4V1_05IBaseEEE
+    44: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware9BHwBinder16setRequestingSidEb
+    45: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware16getRequestingSidERKNS_2spINS_4hidl4base4V1_05IBaseEEE
+    46: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BnHwBaseD2Ev
+    47: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android7RefBaseD2Ev
+    48: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZdlPv
+    49: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android8hardware6Parcel16enforceInterfaceEPKc
+    50: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android8hardware6Parcel10readBufferEmPmPPKv
+    51: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware22readEmbeddedFromParcelERKNS0_11hidl_stringERKNS0_6ParcelEmm
+    52: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android8hardware6Parcel10readUint32EPj
+    53: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android8hardware6Parcel24readNullableStrongBinderEPNS_2spINS0_7IBinderEEE
+    54: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android8hardware7details13return_status8assertOkEv
+    55: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __android_log_assert@LIBLOG (4)
+    56: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware13writeToParcelERKNS0_6StatusEPNS0_6ParcelE
+    57: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware6Status2okEv
+    58: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android8hardware6Parcel8readBoolEPb
+    59: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware22readEmbeddedFromParcelERKNS0_11hidl_memoryERKNS0_6ParcelEmm
+    60: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details16getPidIfSharableEv
+    61: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details10debuggableEv
+    62: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BnHwBase10onTransactEjRKNS_8hardware6ParcelEPS5_jNSt3__18functionIFvRS5_EEE
+    63: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware6Status17fromExceptionCodeEi
+    64: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details10TaskRunnerC1Ev
+    65: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details10TaskRunner5startEm
+    66: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details10TaskRunner4pushERKNSt3__18functionIFvvEEE
+    67: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware6Status17fromExceptionCodeEiPKc
+    68: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details25registerAsServiceInternalERKNS_2spINS_4hidl4base4V1_05IBaseEEERKNSt3__112basic_stringIcNSA_11char_traitsIcEENSA_9allocatorIcEEEE
+    69: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware21defaultServiceManagerEv
+    70: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11hidl_stringC1ERKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEE
+    71: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_05IBase14interfaceChainENSt3__18functionIFvRKNS_8hardware8hidl_vecINS6_11hidl_stringEEEEEE
+    72: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_05IBase5debugERKNS_8hardware11hidl_handleERKNS4_8hidl_vecINS4_11hidl_stringEEE
+    73: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_05IBase19interfaceDescriptorENSt3__18functionIFvRKNS_8hardware11hidl_stringEEEE
+    74: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_05IBase12getHashChainENSt3__18functionIFvRKNS_8hardware8hidl_vecINS6_10hidl_arrayIhLm32EJEEEEEEEE
+    75: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_05IBase21setHALInstrumentationEv
+    76: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_05IBase11linkToDeathERKNS_2spINS_8hardware20hidl_death_recipientEEEm
+    77: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_05IBase4pingEv
+    78: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_05IBase12getDebugInfoENSt3__18functionIFvRKNS2_9DebugInfoEEEE
+    79: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_05IBase21notifySyspropsChangedEv
+    80: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_05IBase13unlinkToDeathERKNS_2spINS_8hardware20hidl_death_recipientEEE
+    81: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android7RefBase10onFirstRefEv
+    82: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android7RefBase15onLastStrongRefEPKv
+    83: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android7RefBase20onIncStrongAttemptedEjPKv
+    84: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android7RefBase13onLastWeakRefEPKv
+    85: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __cxa_pure_virtual
+    86: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11BpHwRefBase10onFirstRefEv
+    87: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11BpHwRefBase20onIncStrongAttemptedEjPKv
+    88: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZTv0_n32_N7android8hardware11BpHwRefBase10onFirstRefEv
+    89: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZTv0_n40_N7android8hardware11BpHwRefBase15onLastStrongRefEPKv
+    90: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZTv0_n48_N7android8hardware11BpHwRefBase20onIncStrongAttemptedEjPKv
+    91: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware10IInterfaceD1Ev
+    92: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware10IInterfaceD0Ev
+    93: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZTv0_n24_N7android8hardware10IInterfaceD1Ev
+    94: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZTv0_n24_N7android8hardware10IInterfaceD0Ev
+    95: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11BpHwRefBaseD1Ev
+    96: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11BpHwRefBaseD0Ev
+    97: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZTv0_n24_N7android8hardware11BpHwRefBaseD1Ev
+    98: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZTv0_n24_N7android8hardware11BpHwRefBaseD0Ev
+    99: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware9BHwBinder8transactEjRKNS0_6ParcelEPS2_jNSt3__18functionIFvRS2_EEE
+   100: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware9BHwBinder11linkToDeathERKNS_2spINS0_7IBinder14DeathRecipientEEEPvj
+   101: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware9BHwBinder13unlinkToDeathERKNS_2wpINS0_7IBinder14DeathRecipientEEEPvjPS5_
+   102: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android4hidl4base4V1_08BnHwBase13checkSubclassEPKv
+   103: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware9BHwBinder12attachObjectEPKvPvS4_PFvS3_S4_S4_E
+   104: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android8hardware9BHwBinder10findObjectEPKv
+   105: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware9BHwBinder12detachObjectEPKv
+   106: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware9BHwBinder11localBinderEv
+   107: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7IBinder12remoteBinderEv
+   108: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BnHwBaseD1Ev
+   109: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BnHwBaseD0Ev
+   110: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZTv0_n24_N7android4hidl4base4V1_08BnHwBaseD1Ev
+   111: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZTv0_n24_N7android4hidl4base4V1_08BnHwBaseD0Ev
+   112: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android8hardware7IBinder13checkSubclassEPKv
+   113: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware9BHwBinderD1Ev
+   114: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware9BHwBinderD0Ev
+   115: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware9BHwBinder10onTransactEjRKNS0_6ParcelEPS2_jNSt3__18functionIFvRS2_EEE
+   116: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZTv0_n24_N7android8hardware9BHwBinderD1Ev
+   117: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZTv0_n24_N7android8hardware9BHwBinderD0Ev
+   118: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7IBinder11localBinderEv
+   119: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7IBinderD1Ev
+   120: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7IBinderD0Ev
+   121: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZTv0_n24_N7android8hardware7IBinderD1Ev
+   122: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZTv0_n24_N7android8hardware7IBinderD0Ev
+   123: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNSt3__112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_
+   124: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND atrace_begin_body
+   125: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND atrace_get_enabled_tags
+   126: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND atrace_end_body
+   127: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNSt3__15mutexD1Ev
+   128: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details16HidlInstrumentorD2Ev
+   129: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11BpHwRefBaseD2Ev
+   130: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware10IInterfaceD2Ev
+   131: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNKSt3__121__basic_string_commonILb1EE20__throw_length_errorEv
+   132: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND abort@LIBC (2)
+   133: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND strlen@LIBC (2)
+   134: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android7RefBase9incStrongEPKv
+   135: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android7RefBase9decStrongEPKv
+   136: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android14sp_report_raceEv
+   137: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android8hardware7details13return_status16onValueRetrievalEv
+   138: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND memcmp@LIBC (2)
+   139: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android23sp_report_stack_pointerEv
+   140: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details14logAlwaysFatalEPKc
+   141: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZdaPv
+   142: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _Znam
+   143: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11hidl_stringC1Ev
+   144: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11hidl_stringaSERKS1_
+   145: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details16canCastInterfaceEPNS_4hidl4base4V1_05IBaseEPKcb
+   146: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware10IInterfaceC2Ev
+   147: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11BpHwRefBaseC2ERKNS_2spINS0_7IBinderEEE
+   148: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNSt3__15mutex4lockEv
+   149: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNSt3__15mutex6unlockEv
+   150: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11hidl_handleC1Ev
+   151: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android8hardware6Parcel29readNullableNativeHandleNoDupEPPK13native_handle
+   152: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11hidl_handleaSEPK13native_handle
+   153: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware11hidl_handleD1Ev
+   154: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNKSt3__120__vector_base_commonILb1EE20__throw_length_errorEv
+   155: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android7RefBase12weakref_type7decWeakEPKv
+   156: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android7RefBase11getWeakRefsEv
+   157: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android7RefBase10createWeakEPKv
+   158: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_08BpHwBaseC1ERKNS_2spINS_8hardware7IBinderEEE
+   159: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware6Parcel22writeNativeHandleNoDupEPK13native_handle
+   160: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZNK7android8hardware11hidl_handlecvPK13native_handleEv
+   161: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details21getRawServiceInternalERKNSt3__112basic_stringIcNS2_11char_traitsIcEENS2_9allocatorIcEEEESA_bb
+   162: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details13return_statusaSEOS2_
+   163: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details16HidlInstrumentor24configureInstrumentationEb
+   164: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details10TaskRunnerD1Ev
+   165: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND _ZN7android8hardware7details23wrapPassthroughInternalENS_2spINS_4hidl4base4V1_05IBaseEEE
+   166: 0000000000000000     0 OBJECT  GLOBAL DEFAULT  UND _ZN7android4hidl4base4V1_05IBase10descriptorE
+   167: 0000000000000000     0 OBJECT  GLOBAL DEFAULT  UND _ZN7android8hardware7details6gBnMapE
+   168: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND memcpy@LIBC (2)
+   169: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __stack_chk_fail@LIBC (2)
+   170: 0000000000023d00     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_021writeEmbeddedToParcelERKNS3_8IQSEECom18ModifiedBufferInfoEPN7android8hardware6ParcelEmm
+   171: 0000000000023d5c     8 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom20_hidl_receiveRequestEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorERKNS3_8IQSEECom9AppHandleERKNSC_6BufferE
+   172: 000000000001d314    28 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom12appLoadQueryERKNS3_8IQSEECom9AppHandleERKN7android8hardware11hidl_stringE
+   173: 000000000001ca9c    28 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom21notifySyspropsChangedEv
+   174: 00000000000167f4    60 FUNC    GLOBAL DEFAULT   14 _ZThn32_N6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComD0Ev
+   175: 0000000000015548   436 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_8hardware7IBinderEEEPvEEEEENS_19__map_value_compareIS7_SH_NS_4lessIS7_EELb1EEENS5_ISH_EEE25__emplace_unique_key_argsIS7_JRKNS_21piecewise_construct_tENS_5tupleIJOS7_EEENSS_IJEEEEEENS_4pairINS_15__tree_iteratorISH_PNS_11__tree_nodeISH_SE_EElEEbEERKT_DpOT0_
+   176: 000000000001af98   332 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_4hidl4base4V1_05IBaseEEEPvEEEEENS_19__map_value_compareIS7_SJ_NS_4lessIS7_EELb1EEENS5_ISJ_EEE14__erase_uniqueIS7_EEmRKT_
+   177: 0000000000023ce0     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_022readEmbeddedFromParcelERKNS3_8IQSEECom18ModifiedBufferInfoERKN7android8hardware6ParcelEmm
+   178: 000000000001d860    16 FUNC    GLOBAL DEFAULT   14 _ZTv0_n40_N6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom15onLastStrongRefEPKv
+   179: 0000000000023d48     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom18_hidl_appLoadQueryEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorERKNS3_8IQSEECom9AppHandleERKNS6_11hidl_stringE
+   180: 000000000001d2c0    28 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom14receiveRequestERKNS3_8IQSEECom9AppHandleERKNS5_6BufferE
+   181: 000000000001a8c8   168 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeIPKN7android4hidl4base4V1_05IBaseENS2_2wpINS2_8hardware9BHwBinderEEEEENS_19__map_value_compareIS8_SD_NS_4lessIS8_EELb1EEENS_9allocatorISD_EEE5eraseENS_21__tree_const_iteratorISD_PNS_11__tree_nodeISD_PvEElEE
+   182: 0000000000014fd0    36 FUNC    WEAK   DEFAULT   14 _ZNKSt3__18functionIFvRKN7android8hardware8hidl_vecINS2_11hidl_stringEEEEEclES7_
+   183: 00000000000151d8   148 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom19interfaceDescriptorENSt3__18functionIFvRKN7android8hardware11hidl_stringEEEE
+   184: 0000000000023d40     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom26_hidl_sendModifiedResponseEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorERKNS3_8IQSEECom9AppHandleERKNSC_6BufferERKNSC_18ModifiedBufferInfoEb
+   185: 00000000000214d0  1008 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComC2ERKN7android2spINS3_8IQSEEComEEE
+   186: 0000000000014868   180 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_09BsQSEECom13addOnewayTaskENSt3__18functionIFvvEEE
+   187: 0000000000023d94     8 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom10getServiceERKNSt3__112basic_stringIcNS5_11char_traitsIcEENS5_9allocatorIcEEEEb
+   188: 00000000000250c8    32 OBJECT  GLOBAL DEFAULT   16 _ZTTN6vendor3qti8hardware7qseecom4V1_08IQSEEComE
+   189: 0000000000015414    44 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom21notifySyspropsChangedEv
+   190: 0000000000023ca0    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom14_hidl_startAppEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   191: 0000000000010364    92 FUNC    WEAK   DEFAULT   14 _ZNSt3__13mapINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS8_4hidl4base4V1_05IBaseEEEPvEEENS_4lessIS6_EENS4_INS_4pairIKS6_SH_EEEEEixEOS6_
+   192: 0000000000025598   504 OBJECT  GLOBAL DEFAULT   16 _ZTVN6vendor3qti8hardware7qseecom4V1_011BpHwQSEEComE
+   193: 0000000000015440    32 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom13unlinkToDeathERKN7android2spINS5_8hardware20hidl_death_recipientEEE
+   194: 0000000000023d38     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom23_hidl_scaleBusBandwidthEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorERKNS3_8IQSEECom9AppHandleEi
+   195: 000000000001a660   616 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComD2Ev
+   196: 0000000000023cd0    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom16_hidl_getAppInfoEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   197: 0000000000010788    84 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_4hidl4base4V1_05IBaseEEEPvEEEEENS_19__map_value_compareIS7_SJ_NS_4lessIS7_EELb1EEENS5_ISJ_EEE16__insert_node_atEPNS_15__tree_end_nodeIPNS_16__tree_node_baseISG_EEEERST_ST_
+   198: 000000000001c990    28 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom4pingEv
+   199: 0000000000015f04   276 FUNC    WEAK   DEFAULT   14 _ZN7android2spIN6vendor3qti8hardware7qseecom4V1_08IQSEEComEEaSERKS7_
+   200: 0000000000014350   180 FUNC    WEAK   DEFAULT   14 _ZN7android2spINS_4hidl4base4V1_05IBaseEEaSEOS5_
+   201: 0000000000023c90     8 FUNC    WEAK   DEFAULT   14 _ZNSt3__118__tree_left_rotateIPNS_16__tree_node_baseIPvEEEEvT_
+   202: 000000000001b0e4   316 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_4hidl4base4V1_05IBaseEEEPvEEEEENS_19__map_value_compareIS7_SJ_NS_4lessIS7_EELb1EEENS5_ISJ_EEE4findIS7_EENS_15__tree_iteratorISJ_PNS_11__tree_nodeISJ_SG_EElEERKT_
+   203: 0000000000025d38   344 OBJECT  GLOBAL DEFAULT   16 _ZTVN6vendor3qti8hardware7qseecom4V1_08IQSEEComE
+   204: 00000000000218c0    16 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom4pingEv
+   205: 000000000001ad74    68 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeIPKN7android4hidl4base4V1_05IBaseENS2_2wpINS2_8hardware9BHwBinderEEEEENS_19__map_value_compareIS8_SD_NS_4lessIS8_EELb1EEENS_9allocatorISD_EEE4findIS8_EENS_15__tree_iteratorISD_PNS_11__tree_nodeISD_PvEElEERKT_
+   206: 0000000000023d10     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom8castFromERKN7android2spINS5_4hidl4base4V1_05IBaseEEEb
+   207: 0000000000023d58     8 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom18_hidl_sendResponseEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorERKNS3_8IQSEECom9AppHandleERKNSC_6BufferE
+   208: 0000000000023d50     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom18_hidl_setBandwidthEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorERKNS3_8IQSEECom9AppHandleEb
+   209: 0000000000015460    92 FUNC    WEAK   DEFAULT   14 _ZNSt3__13mapINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS8_8hardware7IBinderEEEPvEEENS_4lessIS6_EENS4_INS_4pairIKS6_SF_EEEEEixEOS6_
+   210: 000000000001526c   228 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom12getHashChainENSt3__18functionIFvRKN7android8hardware8hidl_vecINS8_10hidl_arrayIhLm32EJEEEEEEEE
+   211: 0000000000023d60     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom25_hidl_sendModifiedCommandEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorERKNS3_8IQSEECom9AppHandleERKNSC_6BufferESI_RKNSC_18ModifiedBufferInfoEb
+   212: 000000000001c4f0    28 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom21setHALInstrumentationEv
+   213: 000000000001d01c   276 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom8startAppERKN7android8hardware11hidl_stringES9_jRKNS5_2spINS5_4hidl4base4V1_05IBaseEEENSt3__18functionIFviRKNS3_8IQSEECom9AppHandleERKNS6_11hidl_handleEEEE
+   214: 0000000000016868    64 FUNC    GLOBAL DEFAULT   14 _ZTv0_n24_N6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComD0Ev
+   215: 0000000000023d90     8 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom13tryGetServiceERKNSt3__112basic_stringIcNS5_11char_traitsIcEENS5_9allocatorIcEEEEb
+   216: 000000000002133c   404 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEEComC2ERKN7android2spINS5_8hardware7IBinderEEE
+   217: 000000000001d2f8    28 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom12setBandwidthERKNS3_8IQSEECom9AppHandleEb
+   218: 0000000000023c94     8 FUNC    WEAK   DEFAULT   14 _ZNSt3__119__tree_right_rotateIPNS_16__tree_node_baseIPvEEEEvT_
+   219: 0000000000023000  3216 FUNC    GLOBAL DEFAULT   14 __cfi_check
+   220: 0000000000015350    16 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom21setHALInstrumentationEv
+   221: 0000000000023d08     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom8castFromERKN7android2spIS4_EEb
+   222: 000000000001d25c    24 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom17unregisterListnerERKNS3_8IQSEECom9AppHandleE
+   223: 000000000001adb8    40 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeIPKN7android4hidl4base4V1_05IBaseENS2_2wpINS2_8hardware9BHwBinderEEEEENS_19__map_value_compareIS8_SD_NS_4lessIS8_EELb1EEENS_9allocatorISD_EEE13__lower_boundIS8_EENS_15__tree_iteratorISD_PNS_11__tree_nodeISD_PvEElEERKT_SQ_PNS_15__tree_end_nodeIPNS_16__tree_node_baseISO_EEEE
+   224: 0000000000023c98     4 FUNC    WEAK   DEFAULT   14 _ZN7android8hardware7details15wrapPassthroughINS_4hidl4base4V1_05IBaseEvEENS_2spIT_EES9_
+   225: 000000000001c05c   408 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEEComC1ERKN7android2spINS5_8hardware7IBinderEEE
+   226: 000000000001d130    24 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom11shutdownAppERKNS3_8IQSEECom9AppHandleE
+   227: 000000000001d148   276 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom15registerListnerEjjjRKN7android2spINS5_4hidl4base4V1_05IBaseEEENSt3__18functionIFviRKNS3_8IQSEECom9AppHandleERKNS5_8hardware11hidl_handleEEEE
+   228: 0000000000023d98     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom24registerForNotificationsERKNSt3__112basic_stringIcNS5_11char_traitsIcEENS5_9allocatorIcEEEERKN7android2spINSE_4hidl7manager4V1_020IServiceNotificationEEE
+   229: 0000000000014e5c    36 FUNC    WEAK   DEFAULT   14 _ZNKSt3__18functionIFvRKN7android4hidl4base4V1_09DebugInfoEEEclES7_
+   230: 0000000000023ca4    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom17_hidl_shutdownAppEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   231: 00000000000218d0   164 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom12getDebugInfoENSt3__18functionIFvRKN7android4hidl4base4V1_09DebugInfoEEEE
+   232: 0000000000025798   464 OBJECT  GLOBAL DEFAULT   16 _ZTCN6vendor3qti8hardware7qseecom4V1_011BpHwQSEEComE0_N7android8hardware11BpInterfaceINS3_8IQSEEComEEE
+   233: 0000000000026098   232 OBJECT  GLOBAL DEFAULT   16 _ZTCN6vendor3qti8hardware7qseecom4V1_011BpHwQSEEComE0_N7android4hidl4base4V1_05IBaseE
+   234: 000000000000c860     8 OBJECT  WEAK   DEFAULT   11 _ZZN7android2spINS_8hardware27hidl_binder_death_recipientEE18check_not_on_stackEPKvE13MIN_PAGE_MASK
+   235: 0000000000023d88     4 FUNC    WEAK   DEFAULT   14 _ZN7android8hardware7details18getServiceInternalIN6vendor3qti8hardware7qseecom4V1_011BpHwQSEEComENS7_8IQSEEComEvvEENS_2spIT0_EERKNSt3__112basic_stringIcNSD_11char_traitsIcEENSD_9allocatorIcEEEEbb
+   236: 0000000000023cec     8 FUNC    WEAK   DEFAULT   14 _ZNSt3__113__tree_removeIPNS_16__tree_node_baseIPvEEEEvT_S5_
+   237: 0000000000021090   180 FUNC    WEAK   DEFAULT   14 _ZN7android2spINS_8hardware27hidl_binder_death_recipientEEaSEOS3_
+   238: 000000000000c840     8 OBJECT  WEAK   DEFAULT   11 _ZZN7android2spINS_8hardware7IBinderEE18check_not_on_stackEPKvE13MIN_PAGE_MASK
+   239: 000000000000c858     4 OBJECT  WEAK   DEFAULT   11 _ZZN7android2spINS_8hardware27hidl_binder_death_recipientEE18check_not_on_stackEPKvE13MIN_PAGE_SIZE
+   240: 0000000000023d30     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom16_hidl_getAppInfoEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorERKNS3_8IQSEECom9AppHandleENSt3__18functionIFviRKNSC_7AppInfoEEEE
+   241: 000000000001d2dc    28 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom12sendResponseERKNS3_8IQSEECom9AppHandleERKNS5_6BufferE
+   242: 000000000001d358    28 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom17scaleBusBandwidthERKNS3_8IQSEECom9AppHandleEi
+   243: 000000000001b630   208 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_8hardware7IBinderEEEPvEEEEENS_19__map_value_compareIS7_SH_NS_4lessIS7_EELb1EEENS5_ISH_EEE5eraseENS_21__tree_const_iteratorISH_PNS_11__tree_nodeISH_SE_EElEE
+   244: 000000000001b4f4   316 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_8hardware7IBinderEEEPvEEEEENS_19__map_value_compareIS7_SH_NS_4lessIS7_EELb1EEENS5_ISH_EEE4findIS7_EENS_15__tree_iteratorISH_PNS_11__tree_nodeISH_SE_EElEERKT_
+   245: 000000000000c838     4 OBJECT  WEAK   DEFAULT   11 _ZZN7android2spINS_8hardware7IBinderEE18check_not_on_stackEPKvE13MIN_PAGE_SIZE
+   246: 000000000000c870     8 OBJECT  WEAK   DEFAULT   11 _ZZN7android2spINS_8hardware7IBinder14DeathRecipientEE18check_not_on_stackEPKvE13MIN_PAGE_MASK
+   247: 0000000000023d70     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom21_hidl_registerListnerEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorEjjjRKNS5_2spINS5_4hidl4base4V1_05IBaseEEENSt3__18functionIFviRKNS3_8IQSEECom9AppHandleERKNS6_11hidl_handleEEEE
+   248: 000000000001c9ac   240 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom12getDebugInfoENSt3__18functionIFvRKN7android4hidl4base4V1_09DebugInfoEEEE
+   249: 0000000000015b14  1008 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComC1ERKN7android2spINS3_8IQSEEComEEE
+   250: 0000000000023cb8    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom20_hidl_receiveRequestEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   251: 0000000000023cc0    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom18_hidl_setBandwidthEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   252: 00000000000103c0   140 FUNC    WEAK   DEFAULT   14 _ZNSt3__18functionIFN7android2spINS1_4hidl4base4V1_05IBaseEEEPvEEaSEOSA_
+   253: 0000000000025bd8   344 OBJECT  GLOBAL DEFAULT   16 _ZTCN6vendor3qti8hardware7qseecom4V1_011BpHwQSEEComE0_NS3_8IQSEEComE
+   254: 000000000000c830     8 OBJECT  WEAK   DEFAULT   11 _ZZN7android2spIN6vendor3qti8hardware7qseecom4V1_08IQSEEComEE18check_not_on_stackEPKvE13MIN_PAGE_MASK
+   255: 0000000000015390   132 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom12getDebugInfoENSt3__18functionIFvRKN7android4hidl4base4V1_09DebugInfoEEEE
+   256: 000000000001cab8  1024 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom13unlinkToDeathERKN7android2spINS5_8hardware20hidl_death_recipientEEE
+   257: 0000000000023ce8     8 FUNC    WEAK   DEFAULT   14 _ZNSt3__127__tree_balance_after_insertIPNS_16__tree_node_baseIPvEEEEvT_S5_
+   258: 0000000000010600   288 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_4hidl4base4V1_05IBaseEEEPvEEEEENS_19__map_value_compareIS7_SJ_NS_4lessIS7_EELb1EEENS5_ISJ_EEE12__find_equalIS7_EERPNS_16__tree_node_baseISG_EERPNS_15__tree_end_nodeIST_EERKT_
+   259: 0000000000014758    96 FUNC    WEAK   DEFAULT   14 _ZNKSt3__18functionIFviRKN6vendor3qti8hardware7qseecom4V1_08IQSEECom7AppInfoEEEclEiS9_
+   260: 0000000000014404   276 FUNC    WEAK   DEFAULT   14 _ZN7android2spINS_4hidl4base4V1_05IBaseEEaSERKS5_
+   261: 000000000000c868     4 OBJECT  WEAK   DEFAULT   11 _ZZN7android2spINS_8hardware7IBinder14DeathRecipientEE18check_not_on_stackEPKvE13MIN_PAGE_SIZE
+   262: 00000000000151c8    16 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom5debugERKN7android8hardware11hidl_handleERKNS6_8hidl_vecINS6_11hidl_stringEEE
+   263: 000000000001d5e8   308 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom15onLastStrongRefEPKv
+   264: 000000000001d7e8     8 FUNC    GLOBAL DEFAULT   14 _ZThn16_N6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom15onLastStrongRefEPKv
+   265: 000000000001d330    40 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom20sendModifiedResponseERKNS3_8IQSEECom9AppHandleERKNS5_6BufferERKNS5_18ModifiedBufferInfoEb
+   266: 0000000000016078  1868 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom10onTransactEjRKN7android8hardware6ParcelEPS7_jNSt3__18functionIFvRS7_EEE
+   267: 0000000000023cf0     4 FUNC    WEAK   DEFAULT   14 _ZNSt3__111__tree_nextIPNS_16__tree_node_baseIPvEEEET_S5_
+   268: 000000000000c828     4 OBJECT  WEAK   DEFAULT   11 _ZZN7android2spIN6vendor3qti8hardware7qseecom4V1_08IQSEEComEE18check_not_on_stackEPKvE13MIN_PAGE_SIZE
+   269: 0000000000023d7c     8 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom17_hidl_shutdownAppEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorERKNS3_8IQSEECom9AppHandleE
+   270: 0000000000015068   352 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom14interfaceChainENSt3__18functionIFvRKN7android8hardware8hidl_vecINS8_11hidl_stringEEEEEE
+   271: 000000000001c400   240 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom12getHashChainENSt3__18functionIFvRKN7android8hardware8hidl_vecINS8_10hidl_arrayIhLm32EJEEEEEEEE
+   272: 0000000000016018    44 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComD1Ev
+   273: 0000000000021f1c   324 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom17registerAsServiceERKNSt3__112basic_stringIcNS5_11char_traitsIcEENS5_9allocatorIcEEEE
+   274: 00000000000154bc   140 FUNC    WEAK   DEFAULT   14 _ZNSt3__18functionIFN7android2spINS1_8hardware7IBinderEEEPvEEaSEOS8_
+   275: 0000000000025a18   168 OBJECT  GLOBAL DEFAULT   16 _ZTCN6vendor3qti8hardware7qseecom4V1_011BpHwQSEEComE16_N7android8hardware11BpHwRefBaseE
+   276: 00000000000167c4    48 FUNC    GLOBAL DEFAULT   14 _ZThn32_N6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComD1Ev
+   277: 000000000001a0f0    36 FUNC    WEAK   DEFAULT   14 _ZNKSt3__18functionIFvRN7android8hardware6ParcelEEEclES4_
+   278: 0000000000023ccc    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom23_hidl_scaleBusBandwidthEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   279: 0000000000021334     8 FUNC    WEAK   DEFAULT   14 _ZNKSt3__16vectorIN7android2spINS1_8hardware27hidl_binder_death_recipientEEENS_9allocatorIS5_EEE8max_sizeEv
+   280: 0000000000023cb4    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom25_hidl_sendModifiedCommandEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   281: 0000000000023cbc    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom18_hidl_sendResponseEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   282: 0000000000023d20     4 FUNC    WEAK   DEFAULT   14 _ZN7android8hardware7details8StatusOfIbNS_2spIN6vendor3qti8hardware7qseecom4V1_08IQSEEComEEEEENS0_6ReturnIT0_EERKNSB_IT_EE
+   283: 000000000001dd58   144 FUNC    WEAK   DEFAULT   14 _ZN7android2spINS_8hardware12ProcessStateEED2Ev
+   284: 0000000000023d78     8 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom23_hidl_unregisterListnerEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorERKNS3_8IQSEECom9AppHandleE
+   285: 0000000000023d68     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom17_hidl_sendCommandEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorERKNS3_8IQSEECom9AppHandleERKNSC_6BufferESI_
+   286: 000000000001c50c  1156 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom11linkToDeathERKN7android2spINS5_8hardware20hidl_death_recipientEEEm
+   287: 0000000000010720   104 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_4hidl4base4V1_05IBaseEEEPvEEEEENS_19__map_value_compareIS7_SJ_NS_4lessIS7_EELb1EEENS5_ISJ_EEE16__construct_nodeIJRKNS_21piecewise_construct_tENS_5tupleIJOS7_EEENSU_IJEEEEEENS_10unique_ptrINS_11__tree_nodeISJ_SG_EENS_22__tree_node_destructorINS5_IS10_EEEEEEDpOT_
+   288: 0000000000025008    64 OBJECT  GLOBAL DEFAULT   16 _ZTTN6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComE
+   289: 000000000001c2ec    36 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom5debugERKN7android8hardware11hidl_handleERKNS6_8hidl_vecINS6_11hidl_stringEEE
+   290: 0000000000023cc4    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom18_hidl_appLoadQueryEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   291: 00000000000212cc   104 FUNC    WEAK   DEFAULT   14 _ZNSt3__16vectorIN7android2spINS1_8hardware27hidl_binder_death_recipientEEENS_9allocatorIS5_EEE26__swap_out_circular_bufferERNS_14__split_bufferIS5_RS7_EE
+   292: 0000000000026198   232 OBJECT  GLOBAL DEFAULT   16 _ZTCN6vendor3qti8hardware7qseecom4V1_08IQSEEComE0_N7android4hidl4base4V1_05IBaseE
+   293: 000000000001c1fc   240 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom14interfaceChainENSt3__18functionIFvRKN7android8hardware8hidl_vecINS8_11hidl_stringEEEEEE
+   294: 0000000000023cd4    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom16_hidl_startAppV2EPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   295: 0000000000014ed8    36 FUNC    WEAK   DEFAULT   14 _ZNKSt3__18functionIFvRKN7android8hardware8hidl_vecINS2_10hidl_arrayIhLm32EJEEEEEEEclES8_
+   296: 0000000000023cb0    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom17_hidl_sendCommandEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   297: 000000000001581c   104 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_8hardware7IBinderEEEPvEEEEENS_19__map_value_compareIS7_SH_NS_4lessIS7_EELb1EEENS5_ISH_EEE16__construct_nodeIJRKNS_21piecewise_construct_tENS_5tupleIJOS7_EEENSS_IJEEEEEENS_10unique_ptrINS_11__tree_nodeISH_SE_EENS_22__tree_node_destructorINS5_ISY_EEEEEEDpOT_
+   298: 0000000000025498   224 OBJECT  GLOBAL DEFAULT   16 _ZTCN6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComE0_N7android8hardware9BHwBinderE
+   299: 0000000000023d18     4 FUNC    WEAK   DEFAULT   14 _ZN7android8hardware7details13castInterfaceIN6vendor3qti8hardware7qseecom4V1_08IQSEEComENS_4hidl4base4V1_05IBaseENS7_11BpHwQSEEComEEENS0_6ReturnINS_2spIT_EEEENSF_IT0_EEPKcb
+   300: 0000000000023cc8    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom26_hidl_sendModifiedResponseEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   301: 00000000000156fc   288 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_8hardware7IBinderEEEPvEEEEENS_19__map_value_compareIS7_SH_NS_4lessIS7_EELb1EEENS5_ISH_EEE12__find_equalIS7_EERPNS_16__tree_node_baseISE_EERPNS_15__tree_end_nodeISR_EERKT_
+   302: 000000000001d374   244 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom10getAppInfoERKNS3_8IQSEECom9AppHandleENSt3__18functionIFviRKNS5_7AppInfoEEEE
+   303: 0000000000023cd8     4 FUNC    WEAK   DEFAULT   14 _ZN7android8hardware10fromBinderINS_4hidl4base4V1_05IBaseENS4_8BpHwBaseENS4_8BnHwBaseEEENS_2spIT_EERKNS8_INS0_7IBinderEEE
+   304: 000000000001b2f0   184 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_4hidl4base4V1_05IBaseEEEPvEEEEENS_19__map_value_compareIS7_SJ_NS_4lessIS7_EELb1EEENS5_ISJ_EEE13__lower_boundIS7_EENS_15__tree_iteratorISJ_PNS_11__tree_nodeISJ_SG_EElEERKT_SU_PNS_15__tree_end_nodeIPNS_16__tree_node_baseISG_EEEE
+   305: 0000000000025af8   216 OBJECT  GLOBAL DEFAULT   16 _ZTCN6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComE0_N7android8hardware7IBinderE
+   306: 000000000001c310   240 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom19interfaceDescriptorENSt3__18functionIFvRKN7android8hardware11hidl_stringEEEE
+   307: 0000000000025048   128 OBJECT  GLOBAL DEFAULT   16 _ZTTN6vendor3qti8hardware7qseecom4V1_011BpHwQSEEComE
+   308: 0000000000025398   224 OBJECT  GLOBAL DEFAULT   16 _ZTCN6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComE0_N7android4hidl4base4V1_08BnHwBaseE
+   309: 000000000001d468   276 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom10startAppV2ERKN7android8hardware11hidl_stringERKNS6_11hidl_memoryEjRKNS5_2spINS5_4hidl4base4V1_05IBaseEEENSt3__18functionIFviRKNS3_8IQSEECom9AppHandleERKNS6_11hidl_handleEEEE
+   310: 0000000000016830    56 FUNC    GLOBAL DEFAULT   14 _ZTv0_n24_N6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComD1Ev
+   311: 0000000000021974   448 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_09BsQSEEComC2EN7android2spINS3_8IQSEEComEEE
+   312: 000000000001044c   436 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_4hidl4base4V1_05IBaseEEEPvEEEEENS_19__map_value_compareIS7_SJ_NS_4lessIS7_EELb1EEENS5_ISJ_EEE25__emplace_unique_key_argsIS7_JRKNS_21piecewise_construct_tENS_5tupleIJOS7_EEENSU_IJEEEEEENS_4pairINS_15__tree_iteratorISJ_PNS_11__tree_nodeISJ_SG_EElEEbEERKT_DpOT0_
+   313: 0000000000015380    16 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom4pingEv
+   314: 0000000000015884    84 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_8hardware7IBinderEEEPvEEEEENS_19__map_value_compareIS7_SH_NS_4lessIS7_EELb1EEENS5_ISH_EEE16__insert_node_atEPNS_15__tree_end_nodeIPNS_16__tree_node_baseISE_EEEERSR_SR_
+   315: 0000000000023cac    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom23_hidl_unregisterListnerEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   316: 0000000000010c44   448 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_09BsQSEEComC1EN7android2spINS3_8IQSEEComEEE
+   317: 0000000000027fc8     8 OBJECT  GLOBAL DEFAULT   22 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom10descriptorE
+   318: 000000000001b3a8   332 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_8hardware7IBinderEEEPvEEEEENS_19__map_value_compareIS7_SH_NS_4lessIS7_EELb1EEENS5_ISH_EEE14__erase_uniqueIS7_EEmRKT_
+   319: 0000000000021144   392 FUNC    WEAK   DEFAULT   14 _ZNSt3__16vectorIN7android2spINS1_8hardware27hidl_binder_death_recipientEEENS_9allocatorIS5_EEE21__push_back_slow_pathIS5_EEvOT_
+   320: 0000000000014f54    36 FUNC    WEAK   DEFAULT   14 _ZNKSt3__18functionIFvRKN7android8hardware11hidl_stringEEEclES5_
+   321: 0000000000023d80     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom14_hidl_startAppEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorERKNS6_11hidl_stringESE_jRKNS5_2spINS5_4hidl4base4V1_05IBaseEEENSt3__18functionIFviRKNS3_8IQSEECom9AppHandleERKNS6_11hidl_handleEEEE
+   322: 0000000000023ca8    56 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEECom21_hidl_registerListnerEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   323: 000000000001d274    32 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom11sendCommandERKNS3_8IQSEECom9AppHandleERKNS5_6BufferESB_
+   324: 0000000000025298   256 OBJECT  GLOBAL DEFAULT   16 _ZTVN6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComE
+   325: 000000000000c850     8 OBJECT  WEAK   DEFAULT   11 _ZZN7android2spINS_4hidl4base4V1_05IBaseEE18check_not_on_stackEPKvE13MIN_PAGE_MASK
+   326: 0000000000023d28     4 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom16_hidl_startAppV2EPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorERKNS6_11hidl_stringERKNS6_11hidl_memoryEjRKNS5_2spINS5_4hidl4base4V1_05IBaseEEENSt3__18functionIFviRKNS3_8IQSEECom9AppHandleERKNS6_11hidl_handleEEEE
+   327: 000000000001d294    44 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BpHwQSEECom19sendModifiedCommandERKNS3_8IQSEECom9AppHandleERKNS5_6BufferESB_RKNS5_18ModifiedBufferInfoEb
+   328: 000000000001b220   208 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_4hidl4base4V1_05IBaseEEEPvEEEEENS_19__map_value_compareIS7_SJ_NS_4lessIS7_EELb1EEENS5_ISJ_EEE5eraseENS_21__tree_const_iteratorISJ_PNS_11__tree_nodeISJ_SG_EElEE
+   329: 0000000000014610    96 FUNC    WEAK   DEFAULT   14 _ZNKSt3__18functionIFviRKN6vendor3qti8hardware7qseecom4V1_08IQSEECom9AppHandleERKN7android8hardware11hidl_handleEEEclEiS9_SE_
+   330: 0000000000015360    32 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_08IQSEECom11linkToDeathERKN7android2spINS5_8hardware20hidl_death_recipientEEEm
+   331: 0000000000016044    52 FUNC    GLOBAL DEFAULT   14 _ZN6vendor3qti8hardware7qseecom4V1_011BnHwQSEEComD0Ev
+   332: 000000000001b700   184 FUNC    WEAK   DEFAULT   14 _ZNSt3__16__treeINS_12__value_typeINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_8functionIFN7android2spINS9_8hardware7IBinderEEEPvEEEEENS_19__map_value_compareIS7_SH_NS_4lessIS7_EELb1EEENS5_ISH_EEE13__lower_boundIS7_EENS_15__tree_iteratorISH_PNS_11__tree_nodeISH_SE_EElEERKT_SS_PNS_15__tree_end_nodeIPNS_16__tree_node_baseISE_EEEE
+   333: 0000000000025978   152 OBJECT  GLOBAL DEFAULT   16 _ZTCN6vendor3qti8hardware7qseecom4V1_011BpHwQSEEComE8_N7android8hardware10IInterfaceE
+   334: 000000000000c848     4 OBJECT  WEAK   DEFAULT   11 _ZZN7android2spINS_4hidl4base4V1_05IBaseEE18check_not_on_stackEPKvE13MIN_PAGE_SIZE

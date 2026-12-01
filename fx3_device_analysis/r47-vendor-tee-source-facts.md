@@ -92,3 +92,33 @@ r47 只缺驱动侧，不需要先改 DTB（但需要在 Kconfig 里 select QCOM
 4. 备选：如果 5.15 只作为 bring-up 实验，TEE 可以暂时不在 5.15 上做，
    继续用 stock 4.19 启动 Android 17；但这会放弃 5.15 的 boot_completed
    目标，需要用户明确取舍。
+
+## 官方 PEDM00_14.0.0.3002 与 portrom/设备一致（2026-12-01 追加）
+
+`~/coloros_port/PEDM00_14.0.0.3002.zip` 是 Find X3 官方底包（block OTA）。
+用 `brotli` + `sdat2img.py` 解出 `vendor.img`/`odm.img`（erofs），再用
+`~/coloros_port/bin/Linux/x86_64/extract.erofs` 解到：
+
+- `fx3_device_analysis/pedm00-3002/vendor-extracted/vendor`
+- `fx3_device_analysis/pedm00-3002/odm-extracted/odm`
+
+关键结论：**官方 vendor 与 portrom `build/portrom/images/vendor`、设备
+`/vendor` 的二进制逐字节一致**：
+
+| 文件 | SHA-256 |
+|---|---|
+| `bin/qseecomd` | `cfd943f933885891b3f858a56810604895b0a4b0c3b8d2ee1923070dd1d95988` |
+| `lib64/libQSEEComAPI.so` | `561ffea5839bd732eaa0729ec96232793f7a47f93d68a72a7dc2ac4a75ecf203` |
+| `lib/libQSEEComAPI.so` | `2476746a4040879736b12bdb19cf2ff6e09d7e3a73d6a16cffe6e0331e56f14e` |
+| `bin/hw/vendor.qti.hardware.perf@2.2-service` | `fcd8df34b4f41152fd894d598a70228bbb12db740ab2cf1b4dc513b9e5301d70` |
+| `bin/hw/vendor.qti.hardware.qseecom@1.0-service` | `af035ebbfc687d101510020ca2614687cd55854c6e2c03a8b7dbaf20352984c6` |
+| `bin/hw/android.hardware.keymaster@4.0-service-qti` | `fd2597901ab5686d2f55c876bfb39fe18059c5f793fab58c735c64ba270fb3db` |
+| `bin/hw/android.hardware.keymaster@4.1-service-qti` | `8937ce65e634d26d57d529ac1e8375735085d6bca58d2be95de3a582f51f9a02` |
+
+官方 `vendor/build.prop` 的 fingerprint 也是
+`qti/kona/kona:12/UKQ1.230924.001/1783665270043`（SDK 30，release 12），
+和 `vendor_meta/build.prop` 相同。因此 vendor 侧 ABI 分析可以直接以
+`review-r47-abi-20261201/REPORT.md` 为准；perf@2.2 服务文件确实存在，
+r46 的队列风暴是运行期启动/注册问题，不是文件缺失。
+ODM 解出 2.0 GB（`odm/lib64/android.hardware.keymaster-V3-ndk_platform.so`
+等），可作为后续 ODM 依赖的参考。
