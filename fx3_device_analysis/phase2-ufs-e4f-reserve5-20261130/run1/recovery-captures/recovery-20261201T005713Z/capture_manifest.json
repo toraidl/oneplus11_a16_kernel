@@ -1,0 +1,178 @@
+{
+  "boot_id_after": "3ce31b77-7bc4-4440-87f9-34e4ed52148f",
+  "boot_id_before": "3ce31b77-7bc4-4440-87f9-34e4ed52148f",
+  "capture_status": "complete",
+  "commands": [
+    {
+      "command": "adb devices -l",
+      "exit_code": 0,
+      "name": "adb_devices"
+    },
+    {
+      "command": "adb -s 7f95dee9 get-serialno",
+      "exit_code": 0,
+      "name": "adb_get_serialno"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell su -c 'id -u'",
+      "exit_code": 0,
+      "name": "identity_root-uid"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell getprop ro.product.model",
+      "exit_code": 0,
+      "name": "identity_model"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell getprop ro.product.device",
+      "exit_code": 0,
+      "name": "identity_device"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell getprop ro.board.platform",
+      "exit_code": 0,
+      "name": "identity_board-platform"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell getprop ro.boot.hardware",
+      "exit_code": 0,
+      "name": "identity_boot-hardware"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell getprop ro.hardware",
+      "exit_code": 0,
+      "name": "identity_hardware"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell getprop ro.soc.model",
+      "exit_code": 0,
+      "name": "identity_soc-model"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell uname -r",
+      "exit_code": 0,
+      "name": "identity_kernel-release"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell uname -v",
+      "exit_code": 0,
+      "name": "identity_kernel-version"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell getprop ro.build.version.incremental",
+      "exit_code": 0,
+      "name": "identity_build-incremental"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell getprop sys.boot_completed",
+      "exit_code": 0,
+      "name": "identity_boot-completed"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell getprop ro.boot.slot_suffix",
+      "exit_code": 0,
+      "name": "identity_slot-suffix"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id",
+      "exit_code": 0,
+      "name": "identity_boot-id-before"
+    },
+    {
+      "command": "adb -s 7f95dee9 exec-out su -c cat /dev/block/sdf17",
+      "exit_code": 0,
+      "name": "reserve5_post"
+    },
+    {
+      "command": "adb -s 7f95dee9 exec-out su -c cat /proc/boot_dmesg",
+      "exit_code": 0,
+      "name": "boot_dmesg_post"
+    },
+    {
+      "command": "adb -s 7f95dee9 exec-out su -c cat /proc/cmdline",
+      "exit_code": 0,
+      "name": "cmdline"
+    },
+    {
+      "command": "adb -s 7f95dee9 exec-out su -c ls -lan /sys/fs/pstore",
+      "exit_code": 0,
+      "name": "pstore_listing"
+    },
+    {
+      "command": "adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id",
+      "exit_code": 0,
+      "name": "identity_boot-id-after"
+    }
+  ],
+  "completed_utc": "2026-12-01T00:57:19Z",
+  "device_action": "adb shell/exec-out read-only collection; no reboot, push, sync, or device temp file",
+  "failure_reason": null,
+  "files": {
+    "boot_dmesg_post": {
+      "hash_stable": true,
+      "path": "fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/run1/recovery-captures/recovery-20261201T005713Z/raw/proc-boot_dmesg-post.raw",
+      "present": true,
+      "sha256": "c57f1477e1824a1bea92553f677fdd36b1634231f2bd43424a07445af081e756",
+      "sha256_recheck": "c57f1477e1824a1bea92553f677fdd36b1634231f2bd43424a07445af081e756",
+      "size_bytes": 848311
+    },
+    "cmdline": {
+      "hash_stable": true,
+      "path": "fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/run1/recovery-captures/recovery-20261201T005713Z/raw/proc-cmdline.raw",
+      "present": true,
+      "sha256": "7180654b435b81b9d945e179519b07f12dc817f6621ab34491bdac154e0ba4ce",
+      "sha256_recheck": "7180654b435b81b9d945e179519b07f12dc817f6621ab34491bdac154e0ba4ce",
+      "size_bytes": 1886
+    },
+    "pstore_listing": {
+      "hash_stable": true,
+      "path": "fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/run1/recovery-captures/recovery-20261201T005713Z/raw/pstore-listing.txt",
+      "present": true,
+      "sha256": "79c7a5bb20401c3183b34a33075c583621325a5bf8e35c8a628a50756e1c343b",
+      "sha256_recheck": "79c7a5bb20401c3183b34a33075c583621325a5bf8e35c8a628a50756e1c343b",
+      "size_bytes": 99
+    },
+    "reserve5_post": {
+      "hash_stable": true,
+      "path": "fx3_device_analysis/phase2-ufs-e4f-reserve5-20261130/run1/recovery-captures/recovery-20261201T005713Z/raw/oplusreserve5-post.img",
+      "present": true,
+      "sha256": "4876e4fd8641409e51d815d8fb163c736e831ed71a9d2c27048090577ba1d6df",
+      "sha256_recheck": "4876e4fd8641409e51d815d8fb163c736e831ed71a9d2c27048090577ba1d6df",
+      "size_bytes": 67108864
+    }
+  },
+  "hash_check_ok": true,
+  "identity": {
+    "adb_serial": "7f95dee9",
+    "board_platform": "kona",
+    "boot_completed": "1",
+    "boot_hardware": "qcom",
+    "boot_id_after": "3ce31b77-7bc4-4440-87f9-34e4ed52148f",
+    "boot_id_before": "3ce31b77-7bc4-4440-87f9-34e4ed52148f",
+    "build_incremental": "C.3601857-f47121-f4775e",
+    "device": "OP4E5D",
+    "hardware": "qcom",
+    "kernel_release": "4.19.325-perf+",
+    "kernel_version": "#155 SMP PREEMPT Tue Nov 10 11:31:45 CST 2026",
+    "model": "PEDM00",
+    "root_uid": "0",
+    "slot_suffix": "",
+    "soc_model": "SM8250"
+  },
+  "read_only": true,
+  "reserve5_sha256": "4876e4fd8641409e51d815d8fb163c736e831ed71a9d2c27048090577ba1d6df",
+  "reserve5_size_bytes": 67108864,
+  "same_boot_id": true,
+  "schema_version": 1,
+  "serial_expected": "7f95dee9",
+  "serial_transport": "7f95dee9",
+  "started_utc": "2026-12-01T00:57:13Z",
+  "stop_all_tests": {
+    "path": "fx3_device_analysis/exp-boot1/device-logs/STOP_ALL_TESTS",
+    "present_after": true,
+    "present_before": true,
+    "sha256_after": "5f681ba07018eb3c66e38e64238ab1951d954db2eb5ace826f948a993701959b",
+    "sha256_before": "5f681ba07018eb3c66e38e64238ab1951d954db2eb5ace826f948a993701959b",
+    "unchanged": true
+  }
+}

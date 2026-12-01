@@ -6743,3 +6743,32 @@ parent, device-side binary ADB framing/backpressure, real fstat/open
 identity rebinding, authorized same-boot identity run, final image build
 and audit, H4 authorization, and H5.  U remains NO-GO; no device action,
 STOP unchanged.
+
+
+## RUN1_RECOVERY_CAPTURE_A_20261201
+
+The phone is back on stock after a physical power cycle.  Identity:
+PEDM00/OP4E5D/kona, 4.19.325-perf+ #155, build
+C.3601857-f47121-f4775e, boot_completed=1, boot_id
+3ce31b77-7bc4-4440-87f9-34e4ed52148f (same before/after capture).
+
+Capture recovery-20261201T005713Z completed read-only: full 64 MiB
+sdf17, /proc/boot_dmesg (848,311 B), cmdline and pstore listing.
+Verdict A: the [62,64) MiB tail is byte-identical to the frozen
+preimage; reserve5_analyze binds post slot 3 / bootcount 1651 against
+pre slot 2 / 1650 (delta 1), the narrowed diff is valid, and the tail
+parser finds no E4f header/records/LOGGER_READY/SDF17_SEEN/
+RESV5_OPEN_OK.  strict_tail_only=false because the slot 3 stock writer
+extent changed as expected.
+
+Boot reason is POWER ON by KPDPWR, COLD, PonReason=0x80,
+startupmode=pwrkey; no PMIC reboot reason data; pstore empty.  This was
+a power-key cold boot, not a watchdog reset.  Empty tail is compatible
+with the PID1 pipe deadlock but does not prove stock init never ran or
+where it failed.
+
+Hashes: post image 4876e4fd... (67,108,864 B), boot_dmesg c57f1477...,
+cmdline 7180654b..., pstore 79c7a5bb....  STOP hash unchanged
+5f681ba0....  Raw images stay out of git and are hash-pinned in the
+capture SHA256SUMS.  No further reboot; STOP remains until the user
+decides.  Next: user H5 decision and U device-side identity/write work.

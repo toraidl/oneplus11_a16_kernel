@@ -1,0 +1,20 @@
+adb_devices	0	adb devices -l
+adb_get_serialno	0	adb -s 7f95dee9 get-serialno
+identity_root-uid	0	adb -s 7f95dee9 shell su -c 'id -u'
+identity_model	0	adb -s 7f95dee9 shell getprop ro.product.model
+identity_device	0	adb -s 7f95dee9 shell getprop ro.product.device
+identity_board-platform	0	adb -s 7f95dee9 shell getprop ro.board.platform
+identity_boot-hardware	0	adb -s 7f95dee9 shell getprop ro.boot.hardware
+identity_hardware	0	adb -s 7f95dee9 shell getprop ro.hardware
+identity_soc-model	0	adb -s 7f95dee9 shell getprop ro.soc.model
+identity_kernel-release	0	adb -s 7f95dee9 shell uname -r
+identity_kernel-version	0	adb -s 7f95dee9 shell uname -v
+identity_build-incremental	0	adb -s 7f95dee9 shell getprop ro.build.version.incremental
+identity_boot-completed	0	adb -s 7f95dee9 shell getprop sys.boot_completed
+identity_slot-suffix	0	adb -s 7f95dee9 shell getprop ro.boot.slot_suffix
+identity_boot-id-before	0	adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id
+reserve5_post	0	adb -s 7f95dee9 exec-out su -c cat /dev/block/sdf17
+boot_dmesg_post	0	adb -s 7f95dee9 exec-out su -c cat /proc/boot_dmesg
+cmdline	0	adb -s 7f95dee9 exec-out su -c cat /proc/cmdline
+pstore_listing	0	adb -s 7f95dee9 exec-out su -c ls -lan /sys/fs/pstore
+identity_boot-id-after	0	adb -s 7f95dee9 shell cat /proc/sys/kernel/random/boot_id
