@@ -48,9 +48,9 @@ Delegation runs through T3 Code. The cross-model entry point is
 | 1 | DeepSeek V4.1 Flash `opencode-go/deepseek-v4.1-flash` | Default coordinator, repo edits, light analysis |
 | 2 | Codex GPT-6 Luna `codex/gpt-6-luna` | Low-cost implementation, audit, evidence summary |
 | 3 | Devin SWE-2.1 Max `acpRegistry_devin/swe-2-1-medium` | Complex implementation and testing while free |
-| 4 | Codex GPT-6.2 Sol `codex/gpt-6.2-sol` | Hard debugging, critical review |
+| 4 | Codex GPT-6.2 Sol `codex/gpt-6.2-sol`; Claude Opus 5.5; Antigravity Neon Medium | Hard debugging, critical review; Neon is the same tier as Sol/Opus 5.5 and is reserved for genuinely hard problems |
 | 5 | Codex GPT-6.2 Astra `codex/gpt-6.2-astra` | Architecture, exceptionally difficult work — explicit user approval required |
-| — | Antigravity Neon Medium | User preference for the next exploratory subagent; use the Antigravity agent's Neon Medium (not Devin/OpenCode Gemini 4 Neon). Confirm the exact provider/model ID at launch |
+
 
 Verify the exact model id, price and availability before delegating; never
 infer that a model is free. Omit provider-specific effort options only when
@@ -105,7 +105,7 @@ Workers start with fresh context: include paths and facts, not "as we
 discussed". Never put credentials, device secrets or private keys in a brief.
 
 ## Escalation
-DeepSeek → Luna → Devin (when free) → Sol.
+DeepSeek → Luna → Devin (when free) → Sol / Opus 5.5 / Neon Medium for genuinely hard problems.
 Astra requires explicit approval.
 Escalate with evidence: failing output, the hypothesis already ruled out, and
 the exact question. Report the model and its configured effort, not an
