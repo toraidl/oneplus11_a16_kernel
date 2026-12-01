@@ -1,0 +1,732 @@
+f3c03c5cdfb8a1c1d92768dfc87d3526fa229fc4904a984da79ead97b3b7f6bd  /home/bruce/coloros_port/build/portrom/images/system_ext/apex/com.android.vndk.v30.apex
+d7552b6425080e814dac185d4c149d0be7773fb9e23b30d5ce27c189fda59b36  /tmp/r47-ion.lNm9E9/libion-lib64.so
+85f3f6849a083a4717655a1666b0ef3d420a3bd798971ae7f2c748c4c703bbe0  /tmp/r47-ion.lNm9E9/libion-lib.so
+a9210be8400bbf9bf59ba68bfaa26469629effbec1d068d3c3a83afe851136e1  /home/bruce/coloros_port/build/portrom/images/system/system/lib64/libion.so
+79799d6391cc546b4947492b59dba32dfc4bffacdb01e5298b4508891f66172e  /home/bruce/coloros_port/build/portrom/images/system/system/lib/libion.so
+
+/home/bruce/kernel_build/fx3_device_analysis/pedm00-3002/vendor-extracted/vendor/bin/qseecomd
+  Class:                             ELF64
+  Machine:                           AArch64
+
+/home/bruce/kernel_build/fx3_device_analysis/pedm00-3002/vendor-extracted/vendor/bin/hw/vendor.qti.hardware.qseecom@1.0-service
+  Class:                             ELF64
+  Machine:                           AArch64
+
+/home/bruce/kernel_build/fx3_device_analysis/pedm00-3002/vendor-extracted/vendor/bin/hw/android.hardware.keymaster@4.1-service-qti
+  Class:                             ELF64
+  Machine:                           AArch64
+
+/home/bruce/kernel_build/fx3_device_analysis/pedm00-3002/vendor-extracted/vendor/bin/keymasterd
+  Class:                             ELF64
+  Machine:                           AArch64
+
+--- Functional VNDK v30 libion (AArch64) ---
+0000000000001014 <ion_is_legacy>:
+    1014: ff 03 01 d1  	sub	sp, sp, #64
+    1018: fd 7b 01 a9  	stp	x29, x30, [sp, #16]
+    101c: f6 57 02 a9  	stp	x22, x21, [sp, #32]
+    1020: f4 4f 03 a9  	stp	x20, x19, [sp, #48]
+    1024: fd 43 00 91  	add	x29, sp, #16
+    1028: 55 d0 3b d5  	mrs	x21, TPIDR_EL0
+    102c: a8 16 40 f9  	ldr	x8, [x21, #40]
+    1030: 16 00 00 d0  	adrp	x22, 0x3000 <ion_is_legacy+0x24>
+    1034: d6 a2 08 91  	add	x22, x22, #552
+    1038: e8 07 00 f9  	str	x8, [sp, #8]
+    103c: c8 fe df 88  	ldar	w8, [x22]
+    1040: 88 03 00 35  	cbnz	w8, 0x10b0 <ion_is_legacy+0x9c>
+    1044: 21 20 89 52  	mov	w1, #18689
+    1048: e2 03 00 91  	mov	x2, sp
+    104c: 81 00 b8 72  	movk	w1, #49156, lsl #16
+    1050: ff 03 00 b9  	str	wzr, [sp]
+    1054: a3 03 00 94  	bl	0x1ee0 <ioctl@plt>
+    1058: f3 03 00 2a  	mov	w19, w0
+    105c: 20 02 f8 36  	tbz	w0, #31, 0x10a0 <ion_is_legacy+0x8c>
+    1060: a4 03 00 94  	bl	0x1ef0 <__errno@plt>
+    1064: f4 03 00 aa  	mov	x20, x0
+    1068: 00 00 40 b9  	ldr	w0, [x0]
+    106c: a5 03 00 94  	bl	0x1f00 <strerror@plt>
+    1070: e1 ff ff f0  	adrp	x1, 0x0 <ion_is_legacy+0x58>
+    1074: e2 ff ff f0  	adrp	x2, 0x0 <ion_is_legacy+0x5c>
+    1078: 23 20 89 52  	mov	w3, #18689
+    107c: e5 03 00 aa  	mov	x5, x0
+    1080: 21 40 21 91  	add	x1, x1, #2128
+    1084: 42 74 21 91  	add	x2, x2, #2141
+    1088: c0 00 80 52  	mov	w0, #6
+    108c: 83 00 b8 72  	movk	w3, #49156, lsl #16
+    1090: e4 03 13 2a  	mov	w4, w19
+    1094: 9f 03 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1098: 88 02 40 b9  	ldr	w8, [x20]
+    109c: f3 03 08 4b  	neg	w19, w8
+    10a0: 7f 66 00 31  	cmn	w19, #25
+    10a4: 28 00 80 52  	mov	w8, #1
+    10a8: 08 05 88 1a  	cinc	w8, w8, ne
+    10ac: c8 fe 9f 88  	stlr	w8, [x22]
+    10b0: a9 16 40 f9  	ldr	x9, [x21, #40]
+    10b4: ea 07 40 f9  	ldr	x10, [sp, #8]
+    10b8: 1f 09 00 71  	cmp	w8, #2
+    10bc: e0 17 9f 1a  	cset	w0, eq
+    10c0: 3f 01 0a eb  	cmp	x9, x10
+    10c4: c1 00 00 54  	b.ne	0x10dc <ion_is_legacy+0xc8>
+    10c8: f4 4f 43 a9  	ldp	x20, x19, [sp, #48]
+    10cc: f6 57 42 a9  	ldp	x22, x21, [sp, #32]
+    10d0: fd 7b 41 a9  	ldp	x29, x30, [sp, #16]
+    10d4: ff 03 01 91  	add	sp, sp, #64
+    10d8: c0 03 5f d6  	ret
+    10dc: 91 03 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+0000000000001838 <ion_alloc_fd>:
+    1838: ff 43 02 d1  	sub	sp, sp, #144
+    183c: fd 7b 03 a9  	stp	x29, x30, [sp, #48]
+    1840: fc 6f 04 a9  	stp	x28, x27, [sp, #64]
+    1844: fa 67 05 a9  	stp	x26, x25, [sp, #80]
+    1848: f8 5f 06 a9  	stp	x24, x23, [sp, #96]
+    184c: f6 57 07 a9  	stp	x22, x21, [sp, #112]
+    1850: f4 4f 08 a9  	stp	x20, x19, [sp, #128]
+    1854: fd c3 00 91  	add	x29, sp, #48
+    1858: 5b d0 3b d5  	mrs	x27, TPIDR_EL0
+    185c: 68 17 40 f9  	ldr	x8, [x27, #40]
+    1860: a8 83 1f f8  	stur	x8, [x29, #-8]
+    1864: bf 43 1f b8  	stur	wzr, [x29, #-12]
+    1868: 25 06 00 b4  	cbz	x5, 0x192c <ion_alloc_fd+0xf4>
+    186c: 1c 00 00 d0  	adrp	x28, 0x3000 <ion_alloc_fd+0x3c>
+    1870: 9c a3 08 91  	add	x28, x28, #552
+    1874: 88 ff df 88  	ldar	w8, [x28]
+    1878: f3 03 05 aa  	mov	x19, x5
+    187c: f5 03 04 2a  	mov	w21, w4
+    1880: f6 03 03 2a  	mov	w22, w3
+    1884: f8 03 02 aa  	mov	x24, x2
+    1888: f7 03 01 aa  	mov	x23, x1
+    188c: f4 03 00 2a  	mov	w20, w0
+    1890: 28 05 00 34  	cbz	w8, 0x1934 <ion_alloc_fd+0xfc>
+    1894: 1f 09 00 71  	cmp	w8, #2
+    1898: a1 08 00 54  	b.ne	0x19ac <ion_alloc_fd+0x174>
+    189c: a5 33 00 d1  	sub	x5, x29, #12
+    18a0: e0 03 14 2a  	mov	w0, w20
+    18a4: e1 03 17 aa  	mov	x1, x23
+    18a8: e2 03 18 aa  	mov	x2, x24
+    18ac: e3 03 16 2a  	mov	w3, w22
+    18b0: e4 03 15 2a  	mov	w4, w21
+    18b4: ab 01 00 94  	bl	0x1f60 <ion_alloc@plt>
+    18b8: 40 09 f8 37  	tbnz	w0, #31, 0x19e0 <ion_alloc_fd+0x1a8>
+    18bc: a1 43 5f b8  	ldur	w1, [x29, #-12]
+    18c0: e0 03 14 2a  	mov	w0, w20
+    18c4: e2 03 13 aa  	mov	x2, x19
+    18c8: aa 01 00 94  	bl	0x1f70 <ion_share@plt>
+    18cc: a8 43 5f b8  	ldur	w8, [x29, #-12]
+    18d0: 21 20 89 52  	mov	w1, #18689
+    18d4: f5 03 00 2a  	mov	w21, w0
+    18d8: e2 23 00 91  	add	x2, sp, #8
+    18dc: 81 00 b8 72  	movk	w1, #49156, lsl #16
+    18e0: e0 03 14 2a  	mov	w0, w20
+    18e4: e8 0b 00 b9  	str	w8, [sp, #8]
+    18e8: 7e 01 00 94  	bl	0x1ee0 <ioctl@plt>
+    18ec: 20 0a f8 36  	tbz	w0, #31, 0x1a30 <ion_alloc_fd+0x1f8>
+    18f0: f3 03 00 2a  	mov	w19, w0
+    18f4: 7f 01 00 94  	bl	0x1ef0 <__errno@plt>
+    18f8: 00 00 40 b9  	ldr	w0, [x0]
+    18fc: 81 01 00 94  	bl	0x1f00 <strerror@plt>
+    1900: e1 ff ff f0  	adrp	x1, 0x0 <ion_alloc_fd+0xc4>
+    1904: e2 ff ff f0  	adrp	x2, 0x0 <ion_alloc_fd+0xc8>
+    1908: 23 20 89 52  	mov	w3, #18689
+    190c: e5 03 00 aa  	mov	x5, x0
+    1910: 21 40 21 91  	add	x1, x1, #2128
+    1914: 42 74 21 91  	add	x2, x2, #2141
+    1918: c0 00 80 52  	mov	w0, #6
+    191c: 83 00 b8 72  	movk	w3, #49156, lsl #16
+    1920: e4 03 13 2a  	mov	w4, w19
+    1924: 7b 01 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1928: 42 00 00 14  	b	0x1a30 <ion_alloc_fd+0x1f8>
+    192c: b5 02 80 12  	mov	w21, #-22
+    1930: 40 00 00 14  	b	0x1a30 <ion_alloc_fd+0x1f8>
+    1934: 21 20 89 52  	mov	w1, #18689
+    1938: e2 23 00 91  	add	x2, sp, #8
+    193c: 81 00 b8 72  	movk	w1, #49156, lsl #16
+    1940: e0 03 14 2a  	mov	w0, w20
+    1944: ff 0b 00 b9  	str	wzr, [sp, #8]
+    1948: 66 01 00 94  	bl	0x1ee0 <ioctl@plt>
+    194c: f9 03 00 2a  	mov	w25, w0
+    1950: 20 02 f8 36  	tbz	w0, #31, 0x1994 <ion_alloc_fd+0x15c>
+    1954: 67 01 00 94  	bl	0x1ef0 <__errno@plt>
+    1958: fa 03 00 aa  	mov	x26, x0
+    195c: 00 00 40 b9  	ldr	w0, [x0]
+    1960: 68 01 00 94  	bl	0x1f00 <strerror@plt>
+    1964: e1 ff ff f0  	adrp	x1, 0x0 <ion_alloc_fd+0x128>
+    1968: e2 ff ff f0  	adrp	x2, 0x0 <ion_alloc_fd+0x12c>
+    196c: 23 20 89 52  	mov	w3, #18689
+    1970: e5 03 00 aa  	mov	x5, x0
+    1974: 21 40 21 91  	add	x1, x1, #2128
+    1978: 42 74 21 91  	add	x2, x2, #2141
+    197c: c0 00 80 52  	mov	w0, #6
+    1980: 83 00 b8 72  	movk	w3, #49156, lsl #16
+    1984: e4 03 19 2a  	mov	w4, w25
+    1988: 62 01 00 94  	bl	0x1f10 <__android_log_print@plt>
+    198c: 48 03 40 b9  	ldr	w8, [x26]
+    1990: f9 03 08 4b  	neg	w25, w8
+    1994: 3f 67 00 31  	cmn	w25, #25
+    1998: 28 00 80 52  	mov	w8, #1
+    199c: 08 05 88 1a  	cinc	w8, w8, ne
+    19a0: 88 ff 9f 88  	stlr	w8, [x28]
+    19a4: 1f 09 00 71  	cmp	w8, #2
+    19a8: a0 f7 ff 54  	b.eq	0x189c <ion_alloc_fd+0x64>
+    19ac: 01 20 89 52  	mov	w1, #18688
+    19b0: e2 23 00 91  	add	x2, sp, #8
+    19b4: 01 03 b8 72  	movk	w1, #49176, lsl #16
+    19b8: e0 03 14 2a  	mov	w0, w20
+    19bc: f7 07 00 f9  	str	x23, [sp, #8]
+    19c0: f6 57 02 29  	stp	w22, w21, [sp, #16]
+    19c4: ff 0f 00 f9  	str	xzr, [sp, #24]
+    19c8: 46 01 00 94  	bl	0x1ee0 <ioctl@plt>
+    19cc: f5 03 00 2a  	mov	w21, w0
+    19d0: c0 00 f8 37  	tbnz	w0, #31, 0x19e8 <ion_alloc_fd+0x1b0>
+    19d4: e8 1b 40 b9  	ldr	w8, [sp, #24]
+    19d8: 68 02 00 b9  	str	w8, [x19]
+    19dc: 15 00 00 14  	b	0x1a30 <ion_alloc_fd+0x1f8>
+    19e0: f5 03 00 2a  	mov	w21, w0
+    19e4: 13 00 00 14  	b	0x1a30 <ion_alloc_fd+0x1f8>
+    19e8: 42 01 00 94  	bl	0x1ef0 <__errno@plt>
+    19ec: f4 03 00 aa  	mov	x20, x0
+    19f0: 00 00 40 b9  	ldr	w0, [x0]
+    19f4: 43 01 00 94  	bl	0x1f00 <strerror@plt>
+    19f8: e1 ff ff f0  	adrp	x1, 0x0 <ion_alloc_fd+0x1bc>
+    19fc: e2 ff ff f0  	adrp	x2, 0x0 <ion_alloc_fd+0x1c0>
+    1a00: 03 20 89 52  	mov	w3, #18688
+    1a04: e5 03 00 aa  	mov	x5, x0
+    1a08: 21 40 21 91  	add	x1, x1, #2128
+    1a0c: 42 74 21 91  	add	x2, x2, #2141
+    1a10: c0 00 80 52  	mov	w0, #6
+    1a14: 03 03 b8 72  	movk	w3, #49176, lsl #16
+    1a18: e4 03 15 2a  	mov	w4, w21
+    1a1c: 3d 01 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1a20: 88 02 40 b9  	ldr	w8, [x20]
+    1a24: 1f 01 00 71  	cmp	w8, #0
+    1a28: f5 03 08 4b  	neg	w21, w8
+    1a2c: 4d fd ff 54  	b.le	0x19d4 <ion_alloc_fd+0x19c>
+    1a30: 68 17 40 f9  	ldr	x8, [x27, #40]
+    1a34: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    1a38: 1f 01 09 eb  	cmp	x8, x9
+    1a3c: 41 01 00 54  	b.ne	0x1a64 <ion_alloc_fd+0x22c>
+    1a40: e0 03 15 2a  	mov	w0, w21
+    1a44: f4 4f 48 a9  	ldp	x20, x19, [sp, #128]
+    1a48: f6 57 47 a9  	ldp	x22, x21, [sp, #112]
+    1a4c: f8 5f 46 a9  	ldp	x24, x23, [sp, #96]
+    1a50: fa 67 45 a9  	ldp	x26, x25, [sp, #80]
+    1a54: fc 6f 44 a9  	ldp	x28, x27, [sp, #64]
+    1a58: fd 7b 43 a9  	ldp	x29, x30, [sp, #48]
+    1a5c: ff 43 02 91  	add	sp, sp, #144
+    1a60: c0 03 5f d6  	ret
+    1a64: 2f 01 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+0000000000001bcc <ion_sync_fd>:
+    1bcc: ff 83 01 d1  	sub	sp, sp, #96
+    1bd0: fd 7b 02 a9  	stp	x29, x30, [sp, #32]
+    1bd4: f7 1b 00 f9  	str	x23, [sp, #48]
+    1bd8: f6 57 04 a9  	stp	x22, x21, [sp, #64]
+    1bdc: f4 4f 05 a9  	stp	x20, x19, [sp, #80]
+    1be0: fd 83 00 91  	add	x29, sp, #32
+    1be4: 56 d0 3b d5  	mrs	x22, TPIDR_EL0
+    1be8: c8 16 40 f9  	ldr	x8, [x22, #40]
+    1bec: 17 00 00 d0  	adrp	x23, 0x3000 <ion_sync_fd+0x28>
+    1bf0: f7 a2 08 91  	add	x23, x23, #552
+    1bf4: f3 03 00 2a  	mov	w19, w0
+    1bf8: a8 83 1f f8  	stur	x8, [x29, #-8]
+    1bfc: ff 07 00 f9  	str	xzr, [sp, #8]
+    1c00: e1 0f 00 b9  	str	w1, [sp, #12]
+    1c04: e8 fe df 88  	ldar	w8, [x23]
+    1c08: 68 03 00 34  	cbz	w8, 0x1c74 <ion_sync_fd+0xa8>
+    1c0c: 1f 09 00 71  	cmp	w8, #2
+    1c10: e1 06 00 54  	b.ne	0x1cec <ion_sync_fd+0x120>
+    1c14: e1 20 89 52  	mov	w1, #18695
+    1c18: e2 23 00 91  	add	x2, sp, #8
+    1c1c: 01 01 b8 72  	movk	w1, #49160, lsl #16
+    1c20: e0 03 13 2a  	mov	w0, w19
+    1c24: af 00 00 94  	bl	0x1ee0 <ioctl@plt>
+    1c28: f3 03 00 2a  	mov	w19, w0
+    1c2c: 20 06 f8 36  	tbz	w0, #31, 0x1cf0 <ion_sync_fd+0x124>
+    1c30: b0 00 00 94  	bl	0x1ef0 <__errno@plt>
+    1c34: f4 03 00 aa  	mov	x20, x0
+    1c38: 00 00 40 b9  	ldr	w0, [x0]
+    1c3c: b1 00 00 94  	bl	0x1f00 <strerror@plt>
+    1c40: e1 ff ff f0  	adrp	x1, 0x0 <ion_sync_fd+0x70>
+    1c44: e2 ff ff f0  	adrp	x2, 0x0 <ion_sync_fd+0x74>
+    1c48: e3 20 89 52  	mov	w3, #18695
+    1c4c: e5 03 00 aa  	mov	x5, x0
+    1c50: 21 40 21 91  	add	x1, x1, #2128
+    1c54: 42 74 21 91  	add	x2, x2, #2141
+    1c58: c0 00 80 52  	mov	w0, #6
+    1c5c: 03 01 b8 72  	movk	w3, #49160, lsl #16
+    1c60: e4 03 13 2a  	mov	w4, w19
+    1c64: ab 00 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1c68: 88 02 40 b9  	ldr	w8, [x20]
+    1c6c: f3 03 08 4b  	neg	w19, w8
+    1c70: 20 00 00 14  	b	0x1cf0 <ion_sync_fd+0x124>
+    1c74: 21 20 89 52  	mov	w1, #18689
+    1c78: e2 43 00 91  	add	x2, sp, #16
+    1c7c: 81 00 b8 72  	movk	w1, #49156, lsl #16
+    1c80: e0 03 13 2a  	mov	w0, w19
+    1c84: ff 13 00 b9  	str	wzr, [sp, #16]
+    1c88: 96 00 00 94  	bl	0x1ee0 <ioctl@plt>
+    1c8c: f4 03 00 2a  	mov	w20, w0
+    1c90: 20 02 f8 36  	tbz	w0, #31, 0x1cd4 <ion_sync_fd+0x108>
+    1c94: 97 00 00 94  	bl	0x1ef0 <__errno@plt>
+    1c98: f5 03 00 aa  	mov	x21, x0
+    1c9c: 00 00 40 b9  	ldr	w0, [x0]
+    1ca0: 98 00 00 94  	bl	0x1f00 <strerror@plt>
+    1ca4: e1 ff ff f0  	adrp	x1, 0x0 <ion_sync_fd+0xd4>
+    1ca8: e2 ff ff f0  	adrp	x2, 0x0 <ion_sync_fd+0xd8>
+    1cac: 23 20 89 52  	mov	w3, #18689
+    1cb0: e5 03 00 aa  	mov	x5, x0
+    1cb4: 21 40 21 91  	add	x1, x1, #2128
+    1cb8: 42 74 21 91  	add	x2, x2, #2141
+    1cbc: c0 00 80 52  	mov	w0, #6
+    1cc0: 83 00 b8 72  	movk	w3, #49156, lsl #16
+    1cc4: e4 03 14 2a  	mov	w4, w20
+    1cc8: 92 00 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1ccc: a8 02 40 b9  	ldr	w8, [x21]
+    1cd0: f4 03 08 4b  	neg	w20, w8
+    1cd4: 9f 66 00 31  	cmn	w20, #25
+    1cd8: 28 00 80 52  	mov	w8, #1
+    1cdc: 08 05 88 1a  	cinc	w8, w8, ne
+    1ce0: e8 fe 9f 88  	stlr	w8, [x23]
+    1ce4: 1f 09 00 71  	cmp	w8, #2
+    1ce8: 60 f9 ff 54  	b.eq	0x1c14 <ion_sync_fd+0x48>
+    1cec: b3 02 80 12  	mov	w19, #-22
+    1cf0: c8 16 40 f9  	ldr	x8, [x22, #40]
+    1cf4: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    1cf8: 1f 01 09 eb  	cmp	x8, x9
+    1cfc: 01 01 00 54  	b.ne	0x1d1c <ion_sync_fd+0x150>
+    1d00: e0 03 13 2a  	mov	w0, w19
+    1d04: f4 4f 45 a9  	ldp	x20, x19, [sp, #80]
+    1d08: f6 57 44 a9  	ldp	x22, x21, [sp, #64]
+    1d0c: f7 1b 40 f9  	ldr	x23, [sp, #48]
+    1d10: fd 7b 42 a9  	ldp	x29, x30, [sp, #32]
+    1d14: ff 83 01 91  	add	sp, sp, #96
+    1d18: c0 03 5f d6  	ret
+    1d1c: 81 00 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+0000000000001d20 <ion_query_heap_cnt>:
+    1d20: ff 43 01 d1  	sub	sp, sp, #80
+    1d24: fd 7b 02 a9  	stp	x29, x30, [sp, #32]
+    1d28: f6 57 03 a9  	stp	x22, x21, [sp, #48]
+    1d2c: f4 4f 04 a9  	stp	x20, x19, [sp, #64]
+    1d30: fd 83 00 91  	add	x29, sp, #32
+    1d34: 56 d0 3b d5  	mrs	x22, TPIDR_EL0
+    1d38: c8 16 40 f9  	ldr	x8, [x22, #40]
+    1d3c: a8 83 1f f8  	stur	x8, [x29, #-8]
+    1d40: ff 7f 00 a9  	stp	xzr, xzr, [sp]
+    1d44: ff 0b 00 f9  	str	xzr, [sp, #16]
+    1d48: a1 01 00 b4  	cbz	x1, 0x1d7c <ion_query_heap_cnt+0x5c>
+    1d4c: f3 03 01 aa  	mov	x19, x1
+    1d50: 01 21 89 52  	mov	w1, #18696
+    1d54: e2 03 00 91  	mov	x2, sp
+    1d58: 01 03 b8 72  	movk	w1, #49176, lsl #16
+    1d5c: ff 7f 00 a9  	stp	xzr, xzr, [sp]
+    1d60: ff 0b 00 f9  	str	xzr, [sp, #16]
+    1d64: 5f 00 00 94  	bl	0x1ee0 <ioctl@plt>
+    1d68: f4 03 00 2a  	mov	w20, w0
+    1d6c: c0 00 f8 37  	tbnz	w0, #31, 0x1d84 <ion_query_heap_cnt+0x64>
+    1d70: e8 03 40 b9  	ldr	w8, [sp]
+    1d74: 68 02 00 b9  	str	w8, [x19]
+    1d78: 15 00 00 14  	b	0x1dcc <ion_query_heap_cnt+0xac>
+    1d7c: b4 02 80 12  	mov	w20, #-22
+    1d80: 13 00 00 14  	b	0x1dcc <ion_query_heap_cnt+0xac>
+    1d84: 5b 00 00 94  	bl	0x1ef0 <__errno@plt>
+    1d88: f5 03 00 aa  	mov	x21, x0
+    1d8c: 00 00 40 b9  	ldr	w0, [x0]
+    1d90: 5c 00 00 94  	bl	0x1f00 <strerror@plt>
+    1d94: e1 ff ff f0  	adrp	x1, 0x0 <ion_query_heap_cnt+0x70>
+    1d98: e2 ff ff f0  	adrp	x2, 0x0 <ion_query_heap_cnt+0x74>
+    1d9c: 03 21 89 52  	mov	w3, #18696
+    1da0: e5 03 00 aa  	mov	x5, x0
+    1da4: 21 40 21 91  	add	x1, x1, #2128
+    1da8: 42 74 21 91  	add	x2, x2, #2141
+    1dac: c0 00 80 52  	mov	w0, #6
+    1db0: 03 03 b8 72  	movk	w3, #49176, lsl #16
+    1db4: e4 03 14 2a  	mov	w4, w20
+    1db8: 56 00 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1dbc: a8 02 40 b9  	ldr	w8, [x21]
+    1dc0: 1f 01 00 71  	cmp	w8, #0
+    1dc4: f4 03 08 4b  	neg	w20, w8
+    1dc8: 4d fd ff 54  	b.le	0x1d70 <ion_query_heap_cnt+0x50>
+    1dcc: c8 16 40 f9  	ldr	x8, [x22, #40]
+    1dd0: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    1dd4: 1f 01 09 eb  	cmp	x8, x9
+    1dd8: e1 00 00 54  	b.ne	0x1df4 <ion_query_heap_cnt+0xd4>
+    1ddc: e0 03 14 2a  	mov	w0, w20
+    1de0: f4 4f 44 a9  	ldp	x20, x19, [sp, #64]
+    1de4: f6 57 43 a9  	ldp	x22, x21, [sp, #48]
+    1de8: fd 7b 42 a9  	ldp	x29, x30, [sp, #32]
+    1dec: ff 43 01 91  	add	sp, sp, #80
+    1df0: c0 03 5f d6  	ret
+    1df4: 4b 00 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+0000000000001df8 <ion_query_get_heaps>:
+    1df8: ff 43 01 d1  	sub	sp, sp, #80
+    1dfc: fd 7b 02 a9  	stp	x29, x30, [sp, #32]
+    1e00: f5 1b 00 f9  	str	x21, [sp, #48]
+    1e04: f4 4f 04 a9  	stp	x20, x19, [sp, #64]
+    1e08: fd 83 00 91  	add	x29, sp, #32
+    1e0c: 55 d0 3b d5  	mrs	x21, TPIDR_EL0
+    1e10: a8 16 40 f9  	ldr	x8, [x21, #40]
+    1e14: a8 83 1f f8  	stur	x8, [x29, #-8]
+    1e18: e1 7f 00 29  	stp	w1, wzr, [sp]
+    1e1c: 01 21 89 52  	mov	w1, #18696
+    1e20: e2 ff 00 a9  	stp	x2, xzr, [sp, #8]
+    1e24: e2 03 00 91  	mov	x2, sp
+    1e28: 01 03 b8 72  	movk	w1, #49176, lsl #16
+    1e2c: 2d 00 00 94  	bl	0x1ee0 <ioctl@plt>
+    1e30: f3 03 00 2a  	mov	w19, w0
+    1e34: 20 02 f8 36  	tbz	w0, #31, 0x1e78 <ion_query_get_heaps+0x80>
+    1e38: 2e 00 00 94  	bl	0x1ef0 <__errno@plt>
+    1e3c: f4 03 00 aa  	mov	x20, x0
+    1e40: 00 00 40 b9  	ldr	w0, [x0]
+    1e44: 2f 00 00 94  	bl	0x1f00 <strerror@plt>
+    1e48: e1 ff ff f0  	adrp	x1, 0x0 <ion_query_get_heaps+0x4c>
+    1e4c: e2 ff ff f0  	adrp	x2, 0x0 <ion_query_get_heaps+0x50>
+    1e50: 03 21 89 52  	mov	w3, #18696
+    1e54: e5 03 00 aa  	mov	x5, x0
+    1e58: 21 40 21 91  	add	x1, x1, #2128
+    1e5c: 42 74 21 91  	add	x2, x2, #2141
+    1e60: c0 00 80 52  	mov	w0, #6
+    1e64: 03 03 b8 72  	movk	w3, #49176, lsl #16
+    1e68: e4 03 13 2a  	mov	w4, w19
+    1e6c: 29 00 00 94  	bl	0x1f10 <__android_log_print@plt>
+    1e70: 88 02 40 b9  	ldr	w8, [x20]
+    1e74: f3 03 08 4b  	neg	w19, w8
+    1e78: a8 16 40 f9  	ldr	x8, [x21, #40]
+    1e7c: a9 83 5f f8  	ldur	x9, [x29, #-8]
+    1e80: 1f 01 09 eb  	cmp	x8, x9
+    1e84: e1 00 00 54  	b.ne	0x1ea0 <ion_query_get_heaps+0xa8>
+    1e88: e0 03 13 2a  	mov	w0, w19
+    1e8c: f4 4f 44 a9  	ldp	x20, x19, [sp, #64]
+    1e90: f5 1b 40 f9  	ldr	x21, [sp, #48]
+    1e94: fd 7b 42 a9  	ldp	x29, x30, [sp, #32]
+    1e98: ff 43 01 91  	add	sp, sp, #80
+    1e9c: c0 03 5f d6  	ret
+    1ea0: 20 00 00 94  	bl	0x1f20 <__stack_chk_fail@plt>
+
+
+--- Functional VNDK v30 libion (ARM32 Thumb) ---
+00001c9c <ion_alloc_fd>:
+    1c9c: 2d e9 f0 4f  	push.w	{r4, r5, r6, r7, r8, r9, r10, r11, lr}
+    1ca0: 8d b0        	sub	sp, #52
+    1ca2: 05 46        	mov	r5, r0
+    1ca4: 58 48        	ldr	r0, [pc, #352]          @ 0x1e08 <ion_alloc_fd+0x16c>
+    1ca6: dd f8 5c 80  	ldr.w	r8, [sp, #92]
+    1caa: 78 44        	add	r0, pc
+    1cac: d0 f8 00 90  	ldr.w	r9, [r0]
+    1cb0: d9 f8 00 00  	ldr.w	r0, [r9]
+    1cb4: 0c 90        	str	r0, [sp, #48]
+    1cb6: 00 20        	movs	r0, #0
+    1cb8: b8 f1 00 0f  	cmp.w	r8, #0
+    1cbc: 0b 90        	str	r0, [sp, #44]
+    1cbe: 66 d0        	beq	0x1d8e <ion_alloc_fd+0xf2> @ imm = #204
+    1cc0: 52 4e        	ldr	r6, [pc, #328]          @ 0x1e0c <ion_alloc_fd+0x170>
+    1cc2: 9b 46        	mov	r11, r3
+    1cc4: 92 46        	mov	r10, r2
+    1cc6: 0f 46        	mov	r7, r1
+    1cc8: 7e 44        	add	r6, pc
+    1cca: d6           	<unknown>
+    1ccb: e8 af        	add	r7, sp, #928
+    1ccd: 0f 58        	ldr	r7, [r1, r0]
+    1ccf: bb 00        	lsls	r3, r7, #2
+    1cd1: 20 44        	add	r0, r4
+    1cd3: f6 01        	lsls	r6, r6, #7
+    1cd5: 11 04        	lsls	r1, r2, #16
+    1cd7: 90 04        	lsls	r0, r2, #18
+    1cd9: aa cc        	ldm	r4!, {r1, r3, r5, r7}
+    1cdb: f2 04        	lsls	r2, r6, #19
+    1cdd: 01 28        	cmp	r0, #1
+    1cdf: 46 00        	lsls	r6, r0, #1
+    1ce1: f0 46        	mov	r8, lr
+    1ce3: ea 04        	lsls	r2, r5, #19
+    1ce5: 46 b0        	add	sp, #280
+    1ce7: f1 ff 3f 15  	vsli.32	d17, d31, #17
+    1ceb: dc 00        	lsls	r4, r3, #3
+    1ced: f0 48        	ldr	r0, [pc, #960]          @ 0x20b0 <ion_query_get_heaps>
+    1cef: ea 03        	lsls	r2, r5, #15
+    1cf1: 90 00        	lsls	r0, r2, #2
+    1cf3: 68 00        	lsls	r0, r5, #1
+    1cf5: f0 4c        	ldr	r4, [pc, #960]          @ 0x20b8 <ion_query_get_heaps+0x8>
+    1cf7: ea 45        	cmp	r10, sp
+    1cf9: 49 44        	add	r1, r9
+    1cfb: f6 01        	lsls	r6, r6, #7
+    1cfd: 13 45        	cmp	r3, r2
+    1cff: 4a cc        	ldm	r4!, {r1, r3, r6}
+    1d01: f2 04        	lsls	r2, r6, #19
+    1d03: 03 79        	ldrb	r3, [r0, #4]
+    1d05: 44 cd        	ldm	r5!, {r2, r6}
+    1d07: e9 00        	lsls	r1, r5, #3
+    1d09: 40 7a        	ldrb	r0, [r0, #9]
+    1d0b: 44 06        	lsls	r4, r0, #25
+    1d0d: 20 00        	movs	r0, r4
+    1d0f: f0 48        	ldr	r0, [pc, #960]          @ 0x20d0 <ion_query_get_heaps+0x20>
+    1d11: ea 03        	lsls	r2, r5, #15
+    1d13: 98 00        	lsls	r0, r3, #2
+    1d15: 68 44        	add	r0, sp, r0
+    1d17: 42 14        	asrs	r2, r0, #17
+    1d19: f1 19        	adds	r1, r6, r7
+    1d1b: 00 4f        	ldr	r7, [pc, #0]            @ 0x1d1c <ion_alloc_fd+0x80>
+    1d1d: f0 02        	lsls	r0, r6, #11
+    1d1f: 00 08        	lsrs	r0, r0, #32
+    1d21: bf 01        	lsls	r7, r7, #6
+    1d23: 20 c6        	stm	r6!, {r5}
+    1d25: e8 af        	add	r7, sp, #928
+    1d27: 0f 16        	asrs	r7, r1, #24
+    1d29: 99 02        	lsls	r1, r3, #10
+    1d2b: 28 32        	adds	r2, #40
+    1d2d: d1 0b        	lsrs	r1, r2, #15
+    1d2f: a8 52        	strh	r0, [r5, r2]
+    1d31: 46 5b        	ldrh	r6, [r0, r5]
+    1d33: 46 cd        	ldm	r5!, {r1, r2, r6}
+    1d35: e9 00        	lsls	r1, r5, #3
+    1d37: 10 28        	cmp	r0, #16
+    1d39: 46 39        	subs	r1, #70
+    1d3b: 46 00        	lsls	r6, r0, #1
+    1d3d: f0 58        	ldr	r0, [r6, r3]
+    1d3f: ea 00        	lsls	r2, r5, #3
+    1d41: 28 3f        	subs	r7, #40
+    1d43: d4 0b        	lsrs	r4, r2, #15
+    1d45: 99 28        	cmp	r0, #153
+    1d47: 46 42        	rsbs	r6, r0, #0
+    1d49: 46 00        	lsls	r6, r0, #1
+    1d4b: f0 5a        	ldrh	r0, [r6, r3]
+    1d4d: ea 44        	add	r10, sp, r10
+    1d4f: f6 01        	lsls	r6, r6, #7
+    1d51: 14 06        	lsls	r4, r2, #24
+    1d53: 46 0b        	lsrs	r6, r0, #13
+    1d55: 98 cc        	ldm	r4, {r3, r4, r7}
+    1d57: f2 04        	lsls	r2, r6, #19
+    1d59: 04 04        	lsls	r4, r0, #16
+    1d5b: 90 04        	lsls	r0, r2, #18
+    1d5d: aa 28        	cmp	r0, #170
+    1d5f: 46 21        	movs	r1, #70
+    1d61: 46 00        	lsls	r6, r0, #1
+    1d63: f0 06        	lsls	r0, r6, #27
+    1d65: ea b0        	sub	sp, #424
+    1d67: f1 ff 3f 41  	vsra.u32	d20, d31, #15
+    1d6b: dc 05        	lsls	r4, r3, #23
+    1d6d: 46 00        	lsls	r6, r0, #1
+    1d6f: f0 08        	lsrs	r0, r6, #3
+    1d71: ea 00        	lsls	r2, r5, #3
+    1d73: 68 00        	lsls	r0, r5, #1
+    1d75: f0 0c        	lsrs	r0, r6, #19
+    1d77: ea 29        	cmp	r1, #234
+    1d79: 49 23        	movs	r3, #73
+    1d7b: 46 29        	cmp	r1, #70
+    1d7d: 4a 79        	ldrb	r2, [r1, #5]
+    1d7f: 44 cd        	ldm	r5!, {r2, r6}
+    1d81: e9 00        	lsls	r1, r5, #3
+    1d83: 50 7a        	ldrb	r0, [r2, #9]
+    1d85: 44 06        	lsls	r4, r0, #25
+    1d87: 20 00        	movs	r0, r4
+    1d89: f0 0a        	lsrs	r0, r6, #11
+    1d8b: ea 30        	adds	r0, #234
+    1d8d: e0 6f        	ldr	r0, [r4, #124]
+    1d8f: f0 15        	asrs	r0, r6, #23
+    1d91: 06 2d        	cmp	r5, #6
+    1d93: e0 44        	add	r8, r12
+    1d95: f6 00        	lsls	r6, r6, #3
+    1d97: 14 00        	movs	r4, r2
+    1d99: 20 cd        	ldm	r5, {r5}
+    1d9b: e9 04        	lsls	r1, r5, #19
+    1d9d: 70 cc        	ldm	r4, {r4, r5, r6}
+    1d9f: f2 18        	adds	r2, r6, r3
+    1da1: 04 cd        	ldm	r5!, {r2}
+    1da3: e9 08        	lsrs	r1, r5, #3
+    1da5: 00 28        	cmp	r0, #0
+    1da7: 46 cd        	ldm	r5!, {r1, r2, r6}
+    1da9: e9 06        	lsls	r1, r5, #27
+    1dab: b1 04        	lsls	r1, r6, #18
+    1dad: aa 21        	movs	r1, #170
+    1daf: 46 00        	lsls	r6, r0, #1
+    1db1: f0 de        	udf	#240
+    1db3: e9 06        	lsls	r1, r5, #27
+    1db5: 46 b0        	add	sp, #280
+    1db7: f1 ff 3f 05  	vsli.32	d16, d31, #17
+    1dbb: dd 08        	lsrs	r5, r3, #3
+    1dbd: 98 c8        	ldm	r0!, {r3, r4, r7}
+    1dbf: f8 00        	lsls	r0, r7, #3
+    1dc1: 00 15        	asrs	r0, r0, #20
+    1dc3: e0 06        	lsls	r0, r4, #27
+    1dc5: 46 13        	asrs	r6, r0, #13
+    1dc7: e0 00        	lsls	r0, r4, #3
+    1dc9: f0 da        	bge	0x1dad <ion_alloc_fd+0x111> @ imm = #-32
+    1dcb: e9 05        	lsls	r1, r5, #23
+    1dcd: 46 00        	lsls	r6, r0, #1
+    1dcf: 68 00        	lsls	r0, r5, #1
+    1dd1: f0 de        	udf	#240
+    1dd3: e9 10        	asrs	r1, r5, #3
+    1dd5: 49 23        	movs	r3, #73
+    1dd7: 46 10        	asrs	r6, r0, #1
+    1dd9: 4a 79        	ldrb	r2, [r1, #5]
+    1ddb: 44 cd        	ldm	r5!, {r2, r6}
+    1ddd: e9 00        	lsls	r1, r5, #3
+    1ddf: 60 7a        	ldrb	r0, [r4, #9]
+    1de1: 44 06        	lsls	r4, r0, #25
+    1de3: 20 00        	movs	r0, r4
+    1de5: f0 dc        	bgt	0x1dc9 <ion_alloc_fd+0x12d> @ imm = #-32
+    1de7: e9 28        	cmp	r0, #233
+    1de9: 68 46        	mov	r0, sp
+    1deb: 42 00        	lsls	r2, r0, #1
+    1ded: 28 e5        	b	0x1841 <ion_open+0x3d>  @ imm = #-1456
+    1def: dd 0c        	lsrs	r5, r3, #19
+    1df1: 98 d9        	bls	0x1d25 <ion_alloc_fd+0x89> @ imm = #-208
+    1df3: f8 00        	lsls	r0, r7, #3
+    1df5: 10 08        	lsrs	r0, r2, #32
+    1df7: 1a 03        	lsls	r2, r3, #12
+    1df9: d1 30        	adds	r0, #209
+    1dfb: 46 0d        	lsrs	r6, r0, #21
+    1dfd: b0 bd        	pop	{r4, r5, r7, pc}
+    1dff: e8           	<unknown>
+    1e00: f0 8f        	ldrh	r0, [r6, #62]
+    1e02: 00 f0 d6 e9  	blx	0x21b0                  @ imm = #940
+    1e06: 00 bf        	nop
+    1e08: 56 16        	asrs	r6, r2, #25
+    1e0a: 00 00        	movs	r0, r0
+    1e0c: 74 26        	movs	r6, #116
+    1e0e: 00 00        	movs	r0, r0
+    1e10: 88           	<unknown>
+    1e11: e9           	<unknown>
+    1e12: ff           	<unknown>
+    1e13: ff 8f        	ldrh	r7, [r7, #62]
+    1e15: e9           	<unknown>
+    1e16: ff           	<unknown>
+    1e17: ff b2        	uxtb	r7, r7
+    1e19: e8           	<unknown>
+    1e1a: ff           	<unknown>
+    1e1b: ff b9        	cbnz	r7, 0x1e5d <ion_import+0x35> @ imm = #62
+    1e1d: e8           	<unknown>
+    1e1e: ff ff 0e e9  	vtbl.8	d30, {d15, d16}, d14
+    1e22: ff           	<unknown>
+    1e23: ff 15        	asrs	r7, r7, #23
+    1e25: e9           	<unknown>
+    1e26: ff ff 2d e9  	vtbl.8	d30, {d15, d16}, d29
+
+000020b0 <ion_query_get_heaps>:
+    20b0: f0 b5        	push	{r4, r5, r6, r7, lr}
+    20b2: 89 b0        	sub	sp, #36
+    20b4: 19 4b        	ldr	r3, [pc, #100]          @ 0x211c <ion_query_get_heaps+0x6c>
+    20b6: 44 f6 08 15  	movw	r5, #18696
+    20ba: cc f2 18 05  	movt	r5, #49176
+    20be: 7b 44        	add	r3, pc
+    20c0: 1f 68        	ldr	r7, [r3]
+    20c2: 3b 68        	ldr	r3, [r7]
+    20c4: 08 93        	str	r3, [sp, #32]
+    20c6: 00 23        	movs	r3, #0
+    20c8: cd e9 04 23  	strd	r2, r3, [sp, #16]
+    20cc: cd e9 06 33  	strd	r3, r3, [sp, #24]
+    20d0: cd e9 02 13  	strd	r1, r3, [sp, #8]
+    20d4: 02 aa        	add	r2, sp, #8
+    20d6: 29 46        	mov	r1, r5
+    20d8: 00 f0 4a e8  	blx	0x2170                  @ imm = #148
+    20dc: 04 46        	mov	r4, r0
+    20de: b0 f1 ff 3f  	cmp.w	r0, #4294967295
+    20e2: 11 dc        	bgt	0x2108 <ion_query_get_heaps+0x58> @ imm = #34
+    20e4: 00 f0 4c e8  	blx	0x2180                  @ imm = #152
+    20e8: 06 46        	mov	r6, r0
+    20ea: 00 68        	ldr	r0, [r0]
+    20ec: 00 f0 50 e8  	blx	0x2190                  @ imm = #160
+    20f0: 0b 49        	ldr	r1, [pc, #44]           @ 0x2120 <ion_query_get_heaps+0x70>
+    20f2: 2b 46        	mov	r3, r5
+    20f4: 0b 4a        	ldr	r2, [pc, #44]           @ 0x2124 <ion_query_get_heaps+0x74>
+    20f6: 79 44        	add	r1, pc
+    20f8: cd e9 00 40  	strd	r4, r0, [sp]
+    20fc: 7a 44        	add	r2, pc
+    20fe: 06 20        	movs	r0, #6
+    2100: 00 f0 4e e8  	blx	0x21a0                  @ imm = #156
+    2104: 30 68        	ldr	r0, [r6]
+    2106: 44 42        	rsbs	r4, r0, #0
+    2108: 08 98        	ldr	r0, [sp, #32]
+    210a: 39 68        	ldr	r1, [r7]
+    210c: 08 1a        	subs	r0, r1, r0
+    210e: 02 d1        	bne	0x2116 <ion_query_get_heaps+0x66> @ imm = #4
+    2110: 20 46        	mov	r0, r4
+    2112: 09 b0        	add	sp, #36
+    2114: f0 bd        	pop	{r4, r5, r6, r7, pc}
+    2116: 00 f0 4c e8  	blx	0x21b0                  @ imm = #152
+    211a: 00 bf        	nop
+    211c: 42 12        	asrs	r2, r0, #9
+    211e: 00 00        	movs	r0, r0
+    2120: 96 e5        	b	0x1c50 <ion_share+0xd0> @ imm = #-1236
+    2122: ff ff 9d e5  	vsli.64	d30, d13, #63
+    2126: ff           	<unknown>
+    2127: ff 40        	lsrs	r7, r7
+    2129: f2 2c        	cmp	r4, #242
+    212b: 0c c0        	stm	r0!, {r2, r3}
+    212d: f2 00        	lsls	r2, r6, #3
+    212f: 0c           	<unknown>
+    2130: fc 44        	add	r12, pc
+    2132: 60 47        	bx	r12
+
+
+--- Android 17 system libion stub (AArch64) ---
+0000000000001020 <ion_open>:
+    1020: 5f 24 03 d5  	hint	#34
+    1024: 00 00 80 12  	mov	w0, #-1
+    1028: c0 03 5f d6  	ret
+
+0000000000001044 <ion_alloc_fd>:
+    1044: 5f 24 03 d5  	hint	#34
+    1048: 00 00 80 12  	mov	w0, #-1
+    104c: c0 03 5f d6  	ret
+
+
+--- Vendor QSEE userspace heap mask and flags (AArch64) ---
+    5d54: 09 00 80 12  	mov	w9, #-1
+    5d58: 36 fc 3f 31  	adds	w22, w1, #4095
+    5d5c: a8 83 1f f8  	stur	x8, [x29, #-8]
+    5d60: a9 43 1f b8  	stur	w9, [x29, #-12]
+    5d64: 82 11 00 54  	b.hs	0x5f94 <QSEECom_app_load_query+0xadc>
+    5d68: f5 03 02 2a  	mov	w21, w2
+    5d6c: f7 03 01 2a  	mov	w23, w1
+    5d70: f3 03 00 aa  	mov	x19, x0
+    5d74: ff 07 00 f9  	str	xzr, [sp, #8]
+    5d78: 3e 0b 00 94  	bl	0x8a70 <ion_open@plt>
+    5d7c: 00 06 f8 37  	tbnz	w0, #31, 0x5e3c <QSEECom_app_load_query+0x984>
+    5d80: a8 02 1d 32  	orr	w8, w21, #0x8
+    5d84: f4 03 00 2a  	mov	w20, w0
+    5d88: 1f 6d 00 71  	cmp	w8, #27
+    5d8c: 61 06 00 54  	b.ne	0x5e58 <QSEECom_app_load_query+0x9a0>
+    5d90: d8 4e 14 12  	and	w24, w22, #0xfffff000
+    5d94: 28 00 80 52  	mov	w8, #1
+    5d98: 19 21 d5 1a  	lsl	w25, w8, w21
+    5d9c: f6 03 18 2a  	mov	w22, w24
+    5da0: a5 33 00 d1  	sub	x5, x29, #12
+    5da4: 24 00 80 52  	mov	w4, #1
+    5da8: e0 03 14 2a  	mov	w0, w20
+    5dac: e1 03 16 aa  	mov	x1, x22
+    5db0: e2 03 1f aa  	mov	x2, xzr
+    5db4: e3 03 19 2a  	mov	w3, w25
+    5db8: 32 0b 00 94  	bl	0x8a80 <ion_alloc_fd@plt>
+    5dbc: bf 4e 00 71  	cmp	w21, #19
+    5dc0: fa 03 00 2a  	mov	w26, w0
+    5dc4: 21 02 00 54  	b.ne	0x5e08 <QSEECom_app_load_query+0x950>
+    5dc8: 9a 05 00 34  	cbz	w26, 0x5e78 <QSEECom_app_load_query+0x9c0>
+    5dcc: 3c 00 80 52  	mov	w28, #1
+    5dd0: 00 6a 98 52  	mov	w0, #50000
+    5dd4: 2f 0b 00 94  	bl	0x8a90 <usleep@plt>
+    5dd8: a5 33 00 d1  	sub	x5, x29, #12
+    5ddc: 24 00 80 52  	mov	w4, #1
+    5de0: e0 03 14 2a  	mov	w0, w20
+    5de4: e1 03 16 aa  	mov	x1, x22
+    5de8: e2 03 1f aa  	mov	x2, xzr
+    5dec: e3 03 19 2a  	mov	w3, w25
+    5df0: 24 0b 00 94  	bl	0x8a80 <ion_alloc_fd@plt>
+    5df4: 9f 4f 00 71  	cmp	w28, #19
+    5df8: fa 03 00 2a  	mov	w26, w0
+
+--- Keymaster SPU-specific alloc (AArch64) ---
+    2be4: eb 00 00 94  	bl	0x2f90 <ion_open@plt>
+    2be8: 20 0f f8 37  	tbnz	w0, #31, 0x2dcc <_ZN14keymasterutils14KeymasterUtils8spu_initEv+0x260>
+    2bec: e5 43 00 91  	add	x5, sp, #16
+    2bf0: 01 00 8a 52  	mov	w1, #20480
+    2bf4: 02 00 82 52  	mov	w2, #4096
+    2bf8: 03 00 84 52  	mov	w3, #8192
+    2bfc: 04 20 b0 52  	mov	w4, #-2130706432
+    2c00: f4 03 00 2a  	mov	w20, w0
+    2c04: 18 00 8a 52  	mov	w24, #20480
+    2c08: e6 00 00 94  	bl	0x2fa0 <ion_alloc_fd@plt>
+    2c0c: e0 0e 00 35  	cbnz	w0, 0x2de8 <_ZN14keymasterutils14KeymasterUtils8spu_initEv+0x27c>
+    2c10: e8 13 40 b9  	ldr	w8, [sp, #16]
+    2c14: e0 03 13 aa  	mov	x0, x19
+    2c18: d8 2a 00 b9  	str	w24, [x22, #40]

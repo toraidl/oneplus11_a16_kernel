@@ -1,0 +1,475 @@
+misc: expose the kona fd-returning ION ABI on QSEE CMA heaps
+
+--- a/drivers/misc/qseecom_mem.c
++++ b/drivers/misc/qseecom_mem.c
+@@ -10,17 +10,27 @@
+  *	Andrew F. Davis <afd@ti.com>
+  */
+ #include <linux/cma.h>
++#include <linux/compat.h>
+ #include <linux/dma-buf.h>
+ #include <linux/dma-heap.h>
+ #include <linux/dma-map-ops.h>
+ #include <linux/err.h>
++#include <linux/file.h>
+ #include <linux/highmem.h>
+ #include <linux/io.h>
+ #include <linux/mm.h>
++#include <linux/miscdevice.h>
+ #include <linux/module.h>
++#include <linux/of.h>
++#include <linux/of_reserved_mem.h>
+ #include <linux/scatterlist.h>
+ #include <linux/slab.h>
++#include <linux/uaccess.h>
+ #include <linux/vmalloc.h>
++#include "qseecom_mem.h"
++
++#define ION_FLAG_CACHED 1U
++#define ION_HEAP_TYPE_DMA 4U
+ 
+ 
+ struct cma_heap {
+@@ -37,6 +47,7 @@
+ 	struct page **pages;
+ 	pgoff_t pagecount;
+ 	int vmap_cnt;
++	bool cached;
+ 	void *vaddr;
+ };
+ 
+@@ -187,6 +198,9 @@
+ 	if ((vma->vm_flags & (VM_SHARED | VM_MAYSHARE)) == 0)
+ 		return -EINVAL;
+ 
++	if (!buffer->cached)
++		vma->vm_page_prot = pgprot_writecombine(vma->vm_page_prot);
++
+ 	vma->vm_ops = &dma_heap_vm_ops;
+ 	vma->vm_private_data = buffer;
+ 
+@@ -197,7 +211,8 @@
+ {
+ 	void *vaddr;
+ 
+-	vaddr = vmap(buffer->pages, buffer->pagecount, VM_MAP, PAGE_KERNEL);
++	vaddr = vmap(buffer->pages, buffer->pagecount, VM_MAP,
++		    buffer->cached ? PAGE_KERNEL : pgprot_writecombine(PAGE_KERNEL));
+ 	if (!vaddr)
+ 		return ERR_PTR(-ENOMEM);
+ 
+@@ -275,15 +290,12 @@
+ 	.release = cma_heap_dma_buf_release,
+ };
+ 
+-static struct dma_buf *cma_heap_allocate(struct dma_heap *heap,
+-					 unsigned long len,
+-					 unsigned long fd_flags,
+-					 unsigned long heap_flags)
+-{
+-	struct cma_heap *cma_heap = dma_heap_get_drvdata(heap);
++static struct dma_buf *cma_heap_allocate(struct cma_heap *cma_heap,
++					 unsigned long size,
++					 unsigned long fd_flags, bool cached)
++{
+ 	struct cma_heap_buffer *buffer;
+ 	DEFINE_DMA_BUF_EXPORT_INFO(exp_info);
+-	size_t size = PAGE_ALIGN(len);
+ 	pgoff_t pagecount = size >> PAGE_SHIFT;
+ 	unsigned long align = get_order(size);
+ 	struct page *cma_pages;
+@@ -291,9 +303,6 @@
+ 	int ret = -ENOMEM;
+ 	pgoff_t pg;
+ 
+-	if (heap_flags)
+-		return ERR_PTR(-EOPNOTSUPP);
+-
+ 	buffer = kzalloc(sizeof(*buffer), GFP_KERNEL);
+ 	if (!buffer)
+ 		return ERR_PTR(-ENOMEM);
+@@ -301,6 +310,7 @@
+ 	INIT_LIST_HEAD(&buffer->attachments);
+ 	mutex_init(&buffer->lock);
+ 	buffer->len = size;
++	buffer->cached = cached;
+ 
+ 	if (align > CONFIG_CMA_ALIGNMENT)
+ 		align = CONFIG_CMA_ALIGNMENT;
+@@ -323,8 +333,10 @@
+ 			 * Avoid wasting time zeroing memory if the process
+ 			 * has been killed by by SIGKILL
+ 			 */
+-			if (fatal_signal_pending(current))
++			if (fatal_signal_pending(current)) {
++				ret = -EINTR;
+ 				goto free_cma;
++			}
+ 			page++;
+ 			nr_clear_pages--;
+ 		}
+@@ -346,7 +358,7 @@
+ 	buffer->pagecount = pagecount;
+ 
+ 	/* create the dmabuf */
+-	exp_info.exp_name = dma_heap_get_name(heap);
++	exp_info.exp_name = dma_heap_get_name(cma_heap->heap);
+ 	exp_info.ops = &cma_heap_buf_ops;
+ 	exp_info.size = buffer->len;
+ 	exp_info.flags = fd_flags;
+@@ -368,18 +380,29 @@
+ 	return ERR_PTR(ret);
+ }
+ 
++static struct dma_buf *qsee_dma_heap_allocate(struct dma_heap *heap,
++					      unsigned long len,
++					      unsigned long fd_flags,
++					      unsigned long heap_flags)
++{
++	if (heap_flags)
++		return ERR_PTR(-EOPNOTSUPP);
++
++	return cma_heap_allocate(dma_heap_get_drvdata(heap), len, fd_flags, true);
++}
++
+ static const struct dma_heap_ops cma_heap_ops = {
+-	.allocate = cma_heap_allocate,
+-};
+-
+-static int __add_cma_heap(struct cma *cma, void *data)
++	.allocate = qsee_dma_heap_allocate,
++};
++
++static struct cma_heap *qsee_add_cma_heap(struct cma *cma)
+ {
+ 	struct cma_heap *cma_heap;
+ 	struct dma_heap_export_info exp_info;
+ 
+ 	cma_heap = kzalloc(sizeof(*cma_heap), GFP_KERNEL);
+ 	if (!cma_heap)
+-		return -ENOMEM;
++		return ERR_PTR(-ENOMEM);
+ 	cma_heap->cma = cma;
+ 
+ 	exp_info.name = cma_get_name(cma);
+@@ -391,31 +414,27 @@
+ 		int ret = PTR_ERR(cma_heap->heap);
+ 
+ 		kfree(cma_heap);
+-		return ret;
+-	}
+-
+-	return 0;
++		return ERR_PTR(ret);
++	}
++
++	return cma_heap;
+ }
+ 
+ 
+ /* r47 QSEE binding: legacy kona ION heap ids backed by reusable reserved CMA. */
+-#include <linux/of.h>
+-#include <linux/of_reserved_mem.h>
+-#include "qseecom_mem.h"
+ 
+ struct qseecom_mem_region {
+ 	u32 ion_id;
+-	const char *name;
++	const char *ion_name;
+ 	phys_addr_t base;
+ 	size_t size;
+-	struct cma *cma;
+-	bool valid;
++	struct cma_heap *heap;
+ };
+ 
+ static struct qseecom_mem_region qseecom_regions[QSEECOM_MEM_NR] = {
+-	[QSEECOM_MEM_TA] = { .ion_id = 19, .name = "qseecom_ta_region" },
+-	[QSEECOM_MEM_QSEECOM] = { .ion_id = 27, .name = "qseecom_region" },
+-	[QSEECOM_MEM_USER_CONTIG] = { .ion_id = 26, .name = "user_contig_region" },
++	[QSEECOM_MEM_TA] = { .ion_id = 19, .ion_name = "qsecom_ta" },
++	[QSEECOM_MEM_QSEECOM] = { .ion_id = 27, .ion_name = "qsecom" },
++	[QSEECOM_MEM_USER_CONTIG] = { .ion_id = 26, .ion_name = "user_contig" },
+ };
+ 
+ static int qseecom_mem_probe_region(struct device_node *ion,
+@@ -423,28 +442,45 @@
+ {
+ 	struct device_node *heap, *mem_node;
+ 	struct reserved_mem *rmem;
++	struct cma_heap *cma_heap;
++	const char *type;
+ 	u32 id;
+ 	int ret = -ENODEV;
+ 
+ 	for_each_available_child_of_node(ion, heap) {
+ 		if (of_property_read_u32(heap, "reg", &id) || id != region->ion_id)
+ 			continue;
++		if (of_property_read_string(heap, "qcom,ion-heap-type", &type) ||
++		    strcmp(type, "DMA")) {
++			ret = -EINVAL;
++			goto out_heap;
++		}
+ 		mem_node = of_parse_phandle(heap, "memory-region", 0);
+ 		if (!mem_node) {
+ 			ret = -EINVAL;
+ 			goto out_heap;
+ 		}
+ 		rmem = of_reserved_mem_lookup(mem_node);
++		if (!of_device_is_compatible(mem_node, "shared-dma-pool") ||
++		    !of_property_read_bool(mem_node, "reusable") ||
++		    of_property_read_bool(mem_node, "no-map"))
++			rmem = NULL;
+ 		of_node_put(mem_node);
+-		if (!rmem || !rmem->priv || !rmem->size) {
++		if (!rmem || !rmem->priv || !rmem->size ||
++		    cma_get_base(rmem->priv) != rmem->base ||
++		    cma_get_size(rmem->priv) != rmem->size) {
+ 			ret = -EINVAL;
++			goto out_heap;
++		}
++		cma_heap = qsee_add_cma_heap(rmem->priv);
++		if (IS_ERR(cma_heap)) {
++			ret = PTR_ERR(cma_heap);
+ 			goto out_heap;
+ 		}
+ 		region->base = rmem->base;
+ 		region->size = rmem->size;
+-		region->cma = rmem->priv;
+-		region->valid = true;
+-		ret = __add_cma_heap(region->cma, NULL);
++		region->heap = cma_heap;
++		ret = 0;
+ out_heap:
+ 		of_node_put(heap);
+ 		break;
+@@ -463,7 +499,7 @@
+ 		return -ENODEV;
+ 
+ 	for (i = 0; i < QSEECOM_MEM_NR; i++) {
+-		if (qseecom_regions[i].valid)
++		if (qseecom_regions[i].heap)
+ 			continue;
+ 		ret = qseecom_mem_probe_region(ion, &qseecom_regions[i]);
+ 		if (ret && !first_err)
+@@ -471,15 +507,15 @@
+ 	}
+ 	of_node_put(ion);
+ 
+-	valid = qseecom_regions[QSEECOM_MEM_TA].valid &&
+-		qseecom_regions[QSEECOM_MEM_QSEECOM].valid &&
+-		qseecom_regions[QSEECOM_MEM_USER_CONTIG].valid;
++	valid = qseecom_regions[QSEECOM_MEM_TA].heap &&
++		qseecom_regions[QSEECOM_MEM_QSEECOM].heap &&
++		qseecom_regions[QSEECOM_MEM_USER_CONTIG].heap;
+ 	return valid ? 0 : (first_err ?: -ENODEV);
+ }
+ 
+ bool qseecom_mem_region_valid(enum qseecom_mem_region_id id)
+ {
+-	return id < QSEECOM_MEM_NR && qseecom_regions[id].valid;
++	return id < QSEECOM_MEM_NR && qseecom_regions[id].heap;
+ }
+ 
+ phys_addr_t qseecom_mem_region_base(enum qseecom_mem_region_id id)
+@@ -491,3 +527,156 @@
+ {
+ 	return qseecom_mem_region_valid(id) ? qseecom_regions[id].size : 0;
+ }
++
++/* Fixed-width fd-returning ION ABI from the kona 4.19 UAPI. */
++struct ion_allocation_data {
++	__u64 len;
++	__u32 heap_id_mask;
++	__u32 flags;
++	__u32 fd;
++	__u32 unused;
++};
++
++struct ion_heap_data {
++	char name[32];
++	__u32 type;
++	__u32 heap_id;
++	__u32 reserved[3];
++};
++
++struct ion_heap_query {
++	__u32 cnt;
++	__u32 reserved0;
++	__u64 heaps;
++	__u32 reserved1;
++	__u32 reserved2;
++};
++
++#define ION_IOC_ALLOC		_IOWR('I', 0, struct ion_allocation_data)
++#define ION_IOC_HEAP_QUERY	_IOWR('I', 8, struct ion_heap_query)
++
++static long qsee_ion_allocate(void __user *argp)
++{
++	struct ion_allocation_data data;
++	struct dma_buf *buf = ERR_PTR(-ENODEV);
++	unsigned long size;
++	int fd, i;
++
++	if (copy_from_user(&data, argp, sizeof(data)))
++		return -EFAULT;
++	if (!data.len || data.len > ULONG_MAX - (PAGE_SIZE - 1) ||
++	    !data.heap_id_mask)
++		return -EINVAL;
++	if (data.flags & ~ION_FLAG_CACHED)
++		return -EOPNOTSUPP;
++
++	/* The fd-returning ABI has no alignment field. */
++	size = PAGE_ALIGN(data.len);
++	for (i = QSEECOM_MEM_NR - 1; i >= 0; i--) {
++		struct qseecom_mem_region *region = &qseecom_regions[i];
++
++		if (!(BIT(region->ion_id) & data.heap_id_mask))
++			continue;
++		if (size > region->size) {
++			buf = ERR_PTR(-ENOMEM);
++			continue;
++		}
++		buf = cma_heap_allocate(region->heap, size, O_RDWR,
++					data.flags & ION_FLAG_CACHED);
++		if (!IS_ERR(buf) || PTR_ERR(buf) == -EINTR)
++			break;
++	}
++	if (IS_ERR(buf))
++		return PTR_ERR(buf);
++
++	fd = get_unused_fd_flags(O_CLOEXEC);
++	if (fd < 0) {
++		dma_buf_put(buf);
++		return fd;
++	}
++	data.fd = fd;
++	data.unused = 0;
++	if (copy_to_user(argp, &data, sizeof(data))) {
++		put_unused_fd(fd);
++		dma_buf_put(buf);
++		return -EFAULT;
++	}
++	fd_install(fd, buf->file);
++	return 0;
++}
++
++static long qsee_ion_query(void __user *argp)
++{
++	struct ion_heap_query query;
++	struct ion_heap_data __user *out;
++	unsigned int count = 0;
++	int i;
++
++	if (copy_from_user(&query, argp, sizeof(query)))
++		return -EFAULT;
++	if (query.reserved0 || query.reserved1 || query.reserved2)
++		return -EINVAL;
++
++	out = u64_to_user_ptr(query.heaps);
++	if (!out) {
++		count = QSEECOM_MEM_NR;
++	} else {
++		if (!query.cnt || query.cnt > INT_MAX)
++			return -EINVAL;
++		for (i = QSEECOM_MEM_NR - 1; i >= 0 && count < query.cnt; i--) {
++			const struct qseecom_mem_region *region = &qseecom_regions[i];
++			struct ion_heap_data heap = {
++				.type = ION_HEAP_TYPE_DMA,
++				.heap_id = region->ion_id,
++			};
++
++			strscpy(heap.name, region->ion_name, sizeof(heap.name));
++			if (copy_to_user(&out[count], &heap, sizeof(heap)))
++				return -EFAULT;
++			count++;
++		}
++	}
++
++	query.cnt = count;
++	return copy_to_user(argp, &query, sizeof(query)) ? -EFAULT : 0;
++}
++
++static long qsee_ion_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
++{
++	void __user *argp = (void __user *)arg;
++
++	switch (cmd) {
++	case ION_IOC_ALLOC:
++		return qsee_ion_allocate(argp);
++	case ION_IOC_HEAP_QUERY:
++		return qsee_ion_query(argp);
++	default:
++		/* Includes libion's legacy FREE probe. */
++		return -ENOTTY;
++	}
++}
++
++static const struct file_operations qsee_ion_fops = {
++	.owner = THIS_MODULE,
++	.unlocked_ioctl = qsee_ion_ioctl,
++#ifdef CONFIG_COMPAT
++	.compat_ioctl = compat_ptr_ioctl,
++#endif
++	.llseek = no_llseek,
++};
++
++static struct miscdevice qsee_ion_dev = {
++	.minor = MISC_DYNAMIC_MINOR,
++	.name = "ion",
++	.fops = &qsee_ion_fops,
++};
++
++int qseecom_ion_register(void)
++{
++	return misc_register(&qsee_ion_dev);
++}
++
++void qseecom_ion_unregister(void)
++{
++	misc_deregister(&qsee_ion_dev);
++}
+--- a/drivers/misc/qseecom_mem.h
++++ b/drivers/misc/qseecom_mem.h
+@@ -6,12 +6,14 @@
+ 
+ enum qseecom_mem_region_id {
+ 	QSEECOM_MEM_TA = 0,
++	QSEECOM_MEM_USER_CONTIG,
+ 	QSEECOM_MEM_QSEECOM,
+-	QSEECOM_MEM_USER_CONTIG,
+ 	QSEECOM_MEM_NR,
+ };
+ 
+ int qseecom_mem_init(void);
++int qseecom_ion_register(void);
++void qseecom_ion_unregister(void);
+ bool qseecom_mem_region_valid(enum qseecom_mem_region_id id);
+ phys_addr_t qseecom_mem_region_base(enum qseecom_mem_region_id id);
+ size_t qseecom_mem_region_size(enum qseecom_mem_region_id id);
+--- a/drivers/misc/qseecom.c
++++ b/drivers/misc/qseecom.c
+@@ -1555,9 +1555,14 @@
+ 	ret = qseecom_register_memory_bridges();
+ 	if (ret)
+ 		goto out;
++	ret = qseecom_ion_register();
++	if (ret)
++		goto err_bridge;
+ 	ret = qseecom_publish_chrdev(pdev);
+-	if (ret)
++	if (ret) {
++		qseecom_ion_unregister();
+ 		goto err_bridge;
++	}
+ 	goto out;
+ 
+ err_bridge:
+@@ -1571,6 +1576,7 @@
+ {
+ 	atomic_set(&qseecom.state, QSEECOM_STATE_NOT_READY);
+ 	qseecom_destroy_chrdev();
++	qseecom_ion_unregister();
+ 	qseecom_unregister_memory_bridges();
+ 	return 0;
+ }

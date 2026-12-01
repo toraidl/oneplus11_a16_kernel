@@ -1,0 +1,63 @@
+firmware: reserve QTEE bridge tracking before issuing CREATE
+
+--- a/drivers/firmware/qtee_shmbridge.c
++++ b/drivers/firmware/qtee_shmbridge.c
+@@ -132,7 +132,8 @@
+ 	if (!qtee_shmbridge_enabled)
+ 		return -ENODEV;
+ 	if (!handle || !ns_vmid_list || !ns_vm_perm_list ||
+-	    !ns_vmid_num || ns_vmid_num > MAXSHMVMS || !size)
++	    !ns_vmid_num || ns_vmid_num > MAXSHMVMS || !size ||
++	    !PAGE_ALIGNED(paddr) || !PAGE_ALIGNED(size))
+ 		return -EINVAL;
+ 
+ 	mutex_lock(&bridge_list_lock);
+@@ -140,6 +141,11 @@
+ 	if (ret)
+ 		goto out;
+ 
++	entry = kzalloc(sizeof(*entry), GFP_KERNEL);
++	if (!entry) {
++		ret = -ENOMEM;
++		goto out;
++	}
+ 	for (i = 0; i < ns_vmid_num; i++) {
+ 		ns_perms = UPDATE_NS_PERMS(ns_perms, ns_vm_perm_list[i]);
+ 		ns_vmids = UPDATE_NS_VMIDS(ns_vmids, ns_vmid_list[i]);
+@@ -155,12 +161,7 @@
+ 		pr_err("create failed paddr=%pa transport=%d status=%lld\n",
+ 		       &paddr, ret, desc.ret[0]);
+ 		ret = ret ?: -EINVAL;
+-		goto out;
+-	}
+-
+-	entry = kzalloc(sizeof(*entry), GFP_KERNEL);
+-	if (!entry) {
+-		ret = -ENOMEM;
++		kfree(entry);
+ 		goto out;
+ 	}
+ 	entry->paddr = paddr;
+@@ -244,12 +245,12 @@
+ 	int ret = 0;
+ 
+ 	mutex_lock(&bridge_init_lock);
+-	if (qtee_shmbridge_enabled)
+-		goto out;
+ 	if (qtee_shmbridge_init_result) {
+ 		ret = qtee_shmbridge_init_result;
+ 		goto out;
+ 	}
++	if (qtee_shmbridge_enabled)
++		goto out;
+ 	if (!qcom_scm_qsee_is_available()) {
+ 		ret = -EPROBE_DEFER;
+ 		goto out;
+@@ -287,6 +288,7 @@
+ 	goto out;
+ 
+ destroy_pool:
++	qtee_shmbridge_enabled = false;
+ 	gen_pool_destroy(default_bridge.genpool);
+ 	default_bridge.genpool = NULL;
+ free_pages:

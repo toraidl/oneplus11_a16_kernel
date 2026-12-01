@@ -7400,3 +7400,21 @@ Luna's ABI report shows libQSEEComAPI depends on libion, so /dev/ion is a
 hard gap before qseecomd can start.  Sol 6.2 is completing the ION
 frontend, the /firmware/scm DT node, the compat decision and the candidate
 r47 boot image.
+
+
+## E4F_R47_BOOT_CANDIDATE_20261201
+
+Sol completed the r47 offline candidate: Image 87eb3703..., DTB
+dtb-r47-scm.dtb 5c64b8f3..., r47.img ca90f224..., 54,669,312 bytes, packed
+with the r46 collector initramfs (d1a753c3...) and the r46 cmdline.
+The new 0003 patch implements the fd-returning ION ABI used by the VNDK v30
+libion (FREE probe 0xc0044901 returns ENOTTY, ALLOC 0xc0184900 returns a
+real CLOEXEC dma-buf fd, HEAP_QUERY 0xc0184908 reports heaps 19/26/27).
+The DTB now has an enabled /firmware/scm with "qcom,scm-sm8250",
+"qcom,scm"; the base DTB already had a generic qcom_scm child. 0004 fixes
+QSEE buffer pinning, listener teardown and firmware app-query lifetimes;
+0005 unwinds partial bridge registration. All five patches forward/reverse
+apply, the DTB round-trips, and the packed payloads match byte-for-byte.
+Compat remains -ENOTTY (the first-ladder qseecomd/QSEE HAL/keymaster
+services are AArch64); runtime probe and the first Keymaster transaction
+remain unverified.

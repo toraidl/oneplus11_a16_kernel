@@ -90,3 +90,73 @@ ffffffc008cfc2ac T qtee_shmbridge_register
 ffffffc008cfaf4c T scm_call2
 ffffffc008cfb0c8 T scm_call2_noretry
 --- compiler warnings/errors ---
+
+--- r47 complete patch series checks ---
+reverse 0005-firmware-unwind-qtee-bridge-register-failures.patch rc=0
+reverse 0004-misc-fix-qseecom-buffer-and-app-lifetimes.patch rc=0
+reverse 0003-misc-add-fd-returning-ion-on-qsee-cma-heaps.patch rc=0
+reverse 0002-misc-add-legacy-qseecom-transport-and-cma-heaps.patch rc=0
+reverse 0001-firmware-qcom-add-qsee-scm-transport-and-shm-bridge.patch rc=0
+forward 0001-firmware-qcom-add-qsee-scm-transport-and-shm-bridge.patch rc=0
+forward 0002-misc-add-legacy-qseecom-transport-and-cma-heaps.patch rc=0
+forward 0003-misc-add-fd-returning-ion-on-qsee-cma-heaps.patch rc=0
+forward 0004-misc-fix-qseecom-buffer-and-app-lifetimes.patch rc=0
+forward 0005-firmware-unwind-qtee-bridge-register-failures.patch rc=0
+forward files match r47 work tree; reversed files match r38 baseline
+
+--- DTB offline checks ---
+f7686af17a972b6d91ce7e6ef84457fe879d3985b72184067c2c1f7e4ef05786  /home/bruce/kernel_build/fx3_device_analysis/phase2-ufs-qos-20261130/candidate/dtb-v3e-qos.dtb
+5c64b8f395a01229ce26733c029782664af1436bd331e93f32293700092b396c  /home/bruce/kernel_build/fx3_device_analysis/review-r47-qseecom-impl-20261201/dtb-r47-scm.dtb
+--- /tmp/r47-ion.lNm9E9/base.dts	2026-12-01 22:23:02.181470603 +0800
++++ /tmp/r47-ion.lNm9E9/readback.dts	2026-12-01 22:25:33.692328690 +0800
+@@ -25876,8 +25876,9 @@
+-		qcom_scm {
+-			compatible = "qcom,scm";
++		scm {
++			compatible = "qcom,scm-sm8250\0qcom,scm";
++			status = "okay";
+DTB readback rc=0 and recompiled bytes match. SCM node is the only DTS delta.
+
+--- final r47 build and config ---
+0
+olddefconfig output equals Devin baseline config
+42007040 /home/bruce/kernel_build/fx3_device_analysis/r47-kernel-work/kernel/arch/arm64/boot/Image
+517368464 /home/bruce/kernel_build/fx3_device_analysis/r47-kernel-work/kernel/vmlinux
+54669312 /home/bruce/kernel_build/fx3_device_analysis/review-r47-qseecom-impl-20261201/r47.img
+87eb370378de0b73a21ce782b0e6833ae71d563b36e3846004f6c13fc85fb20f  /home/bruce/kernel_build/fx3_device_analysis/r47-kernel-work/kernel/arch/arm64/boot/Image
+a69f4531b190a86d0dd912681abd29578e04460ca16720cfda9bd447513d7580  /home/bruce/kernel_build/fx3_device_analysis/r47-kernel-work/kernel/vmlinux
+ca90f22404195fa51e03d5856b7178716a41c7974e23f947c9a2b3696f81a0bb  /home/bruce/kernel_build/fx3_device_analysis/review-r47-qseecom-impl-20261201/r47.img
+
+--- required linked symbols ---
+ffffffc008cfce14 T qcom_scm_qsee_smc_call
+ffffffc008a25908 t qsee_ion_ioctl
+ffffffc008a25908 t qsee_ion_ioctl.e77d194ac02da24d0684c143c166a75a
+ffffffc009236ab8 t qsee_ion_ioctl.e77d194ac02da24d0684c143c166a75a.cfi_jt
+ffffffc008a21ed8 t qseecom_compat_ioctl
+ffffffc008a21ed8 t qseecom_compat_ioctl.fa4f6cf1d3895259a19bc392b521e6ab
+ffffffc009236bd8 t qseecom_compat_ioctl.fa4f6cf1d3895259a19bc392b521e6ab.cfi_jt
+ffffffc008a21a58 t qseecom_ioctl
+ffffffc008a21a58 t qseecom_ioctl.fa4f6cf1d3895259a19bc392b521e6ab
+ffffffc009236898 t qseecom_ioctl.fa4f6cf1d3895259a19bc392b521e6ab.cfi_jt
+ffffffc008a24fa4 T qseecom_ion_register
+ffffffc008a24c04 T qseecom_mem_init
+ffffffc008a20cd4 t qseecom_probe
+ffffffc008a20cd4 t qseecom_probe.fa4f6cf1d3895259a19bc392b521e6ab
+ffffffc009234770 t qseecom_probe.fa4f6cf1d3895259a19bc392b521e6ab.cfi_jt
+ffffffc008cfd880 T qtee_shmbridge_allocate_shm
+ffffffc008cfd9b4 T qtee_shmbridge_init_once
+ffffffc008cfd4b8 T qtee_shmbridge_register
+ffffffc008cfc158 T scm_call2
+ffffffc008cfc2d4 T scm_call2_noretry
+
+--- packed payload readback ---
+Android boot header v2, page size 4096, r46 header unchanged outside payload-size fields
+cmdline (498 bytes): 737a83ca75a1599df0fe4fe19705448ded1c117a4b9453fd01993d9bb8872c7f
+Image: offset=4096 size=42007040 sha256=87eb370378de0b73a21ce782b0e6833ae71d563b36e3846004f6c13fc85fb20f
+initramfs-r46.cpio.gz: offset=42012672 size=12079038 sha256=d1a753c329cf13371798d919ef6b39a6e8a81b5ad250515d07d01214433120f9
+dtb-r47-scm.dtb: offset=54091776 size=574269 sha256=5c64b8f395a01229ce26733c029782664af1436bd331e93f32293700092b396c
+r47.img: bytes=54669312 sha256=ca90f22404195fa51e03d5856b7178716a41c7974e23f947c9a2b3696f81a0bb
+
+--- ION compile-time ABI assertions ---
+aarch64-linux-android: frontend and vendor header match ioctl encodings, sizes and offsets
+armv7a-linux-androideabi: frontend and vendor header match ioctl encodings, sizes and offsets

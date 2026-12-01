@@ -1,3 +1,45 @@
+# r47 offline QSEE boot candidate
+
+The candidate combines Devin's original transport with fd-returning ION, an explicit SCM firmware node, and QSEE transaction lifetime fixes. The kernel linked and the packed boot payloads matched byte-for-byte. Device boot, driver probe, listener registration and a Keymaster transaction remain unverified.
+
+## ION ABI
+
+The ABI review's `a9210be8` and `79799d63` libion copies are Android 17 system stubs. The functional ARM64 and ARM32 libraries are inside the port image's `system_ext/apex/com.android.vndk.v30.apex`. The AArch64 library SHA-256 is `d7552b6425080e814dac185d4c149d0be7773fb9e23b30d5ce27c189fda59b36`. See [ion-abi-evidence.txt](ion-abi-evidence.txt) for both hashes, instructions, caller classes and masks. REA/Ghidra evidence `ev_70b55e8d50cda68c8dcd1a66b2e81af154f602d973853a99ee800dbe04c976b5` independently identifies the AArch64 call sites. The actual boot's vendor linker namespace still needs to resolve this VNDK library.
+
+| ION operation | Wire format and behavior |
+|---|---|
+| `FREE` ABI probe | `0xc0044901`, zero handle. Returns `-ENOTTY` as in both supplied vendor 4.19 drivers, which selects the fd-returning branch in libion. |
+| `ALLOC` | `0xc0184900`, 24 bytes. Offsets 0/8/12/16/20 hold u64 length, u32 heap mask, flags, fd and unused. The fd is a real dma-buf, installed with CLOEXEC only after successful output copy. |
+| `HEAP_QUERY` | `0xc0184908`, 24 bytes. Offsets 0/8 hold u32 count and u64 user pointer. Reserved fields must be zero. NULL pointer returns the available count. The 52-byte heap records contain a 32-byte name, u32 type/id and three zero u32s. |
+| Handle `ALLOC/MAP/SHARE/FREE/IMPORT/SYNC` | Return `-ENOTTY`. These operations belong to the older handle ABI, which the vendor 4.19 driver also leaves unsupported. The QSEE library uses mmap and `DMA_BUF_IOCTL_SYNC` on the returned dma-buf. |
+
+The three DMA heaps are `qsecom_ta` (19), `user_contig` (26), and `qsecom` (27), using the existing DT reserved-CMA regions. The QSEE library constructs masks for 19 and 27, page-rounds the length, passes alignment 0 and sets `ION_FLAG_CACHED`. The fd ABI carries no alignment field. The allocator checks length overflow, page-aligns, caps CMA alignment at `CONFIG_CMA_ALIGNMENT`, considers matching heaps in descending ID priority, and supports flags 0 and 1. Secure and other unsupported flags are rejected. The misc minor is dynamically allocated, following the vendor driver.
+
+## DT and compatibility
+
+The supplied runtime DTB already had an enabled `/firmware/qcom_scm` with the generic matching compatible. This corrects the earlier diagnosis. The candidate replaces that child with enabled `/firmware/scm` and the compatible list `"qcom,scm-sm8250", "qcom,scm"`. Linux 5.15 matches the generic entry. There is exactly one SCM device and no clock or reserved-memory delta. Download mode remains off by default.
+
+The required qseecomd, QSEE HIDL service and Keymaster 4.1 service executables are ELF64 AArch64. ION uses fixed-width ioctl structures on both ABIs. QSEECOM compat still returns `-ENOTTY`. The deferred translations are #1 register (16 bytes), #3 send (16), #4/#35 modfd send (48), #8 shared memory (12), #21/#36 modfd response (40), and #16 service send (20, also outside native scope). Compat dispatch still needs the no-argument listener operations #2/#5/#6 and the other supported fixed-layout requests. The complete encodings are in the sibling ABI report.
+
+## Changes from Devin's milestone
+
+- `0003` exposes ION using the same reserved-CMA exporter as dma-heap. It checks the DMA heap type, the reusable CMA DT binding and the actual CMA base/size. Region publication follows successful heap registration. The ION node is registered before publishing the QSEE node and unwinds if QSEE publication fails.
+- `0004` obtains secure physical addresses from the original physical SG list. It pins modified-command and listener-response dma-bufs through firmware consumption, cleans the bounce buffer before SMC and invalidates it before copyback. It unwinds mapped fds and transient SG metadata after an error. It fixes listener lock ordering and holds references across receive/blocked waits. Unregister wakes an in-flight response and waits for it before deregistration.
+- `0004` restores native app-query behavior from the vendor source. A hit binds the current fd to the matching app and returns `-EEXIST` with the app id and known architecture. A miss returns 0. Apps found in firmware can be bound, and `keymaste` is normalized to `keymaster` with vendor-style retention. Partial bridge registration unwinds, and cdev cleanup only deletes a published cdev.
+- `0005` validates bridge alignment, allocates tracking before issuing firmware CREATE, and preserves initialization failure when default bridge registration fails. SCM calling conventions and the transport implementation from `0001` remain as delivered.
+
+## Runtime boundaries
+
+Use the first reviewed run to establish SCM probe and SMC64 convention, shared-bridge registration, vendor linker resolution, node access and SELinux labeling, qseecomd listener setup, and a real HAL/Keymaster request. The application lifecycle and listener reentrancy changes have compile and static evidence only. Failed firmware deregistration during final listener release leaves the buffer pinned for safety. Concurrent callbacks, failed teardown and retry behavior still need runtime coverage.
+
+The QSEE path remains limited to physically contiguous buffers. Secure heaps, SPCOM/SPU, RPMB/UFS services, commonlib loading, QTEEC, external ELF, ICE and wrapped-key/FBE support remain outside this candidate. The optional Keymaster SPU path explicitly requests secure heap 13 and flags `0x81000000`; that request is rejected. Firmware and service selection determine whether the native Keymaster TA path is reached.
+
+See [BUILD.md](BUILD.md), [verification.txt](verification.txt) and [payload-readback.txt](payload-readback.txt). Device access, flash, module installation and Git commits were outside this offline work.
+
+---
+
+## Historical report from Devin's first milestone
+
 # r47 QSEECOM first implementation milestone report
 
 ## Delivered
