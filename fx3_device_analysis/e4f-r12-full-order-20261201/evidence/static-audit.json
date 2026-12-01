@@ -1,0 +1,35 @@
+{
+  "candidate": "E4f-r12 full E2c module order/params",
+  "source_r11_gzip_sha256": "8bce2824aeec459076ffd27ce98f56e25ecae486065fcde928c82677b7647b91",
+  "source_r11_cpio_sha256": "92d6f2ea1917d73f47f15741917dec6218c2d9cfcd3dd6d1db7430ee53176e09",
+  "source_e2c_init_sha256": "76127265c348bc4e4094a38de253aa33fbe8a3f8b5db1f2cee233130718ca84e",
+  "source_e4_modules_load_sha256": "7690da189eb0b8027c015f96393a8becf286439108e5a3e99ce9dc4cf3482310",
+  "order_source": "phase2-ufs-e2c-20261130/candidate/init_kexecfull.c _start(), lines 3195-3416; conditional ssusb PHY at line 3367",
+  "module_count": 50,
+  "source_unique_module_order_matches": true,
+  "source_optional_module_absent_from_e4_corpus": "fx3kmsg.ko",
+  "modules_load_sha256": "f96e111be736eb9f98b9b5cb565685c6b164228e69b96ffa154fbc02eb0bbf13",
+  "modules_options_sha256": "806a8518329aed81625a9d840db52475ef1d49b2fb8a97609f4cc29c36d33a0f",
+  "modules_options_lines": [
+    "options arm_smmu disable_bypass=0",
+    "options qcom-scm download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1",
+    "options pinctrl-msm fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1"
+  ],
+  "cpio_changed_payloads": [
+    "lib/modules/5.15/modules.load"
+  ],
+  "cpio_sha256": "0b69706ca6c806ce271ed3f0dc6778ccccdf3bd5d3d3f46b4b5e58a89d81a02c",
+  "gzip_sha256": "fc2f2ce838159bb8c87bdee0c30b31595da6f91821cead39035f9cc5a397d857",
+  "image_sha256": "bca21087d66f78da2ccdf72d23b0a30d30c3d43184613baf4ddf6bea5f56d6ca",
+  "image_size": 53633024,
+  "boot_inputs": {
+    "kernel_sha256": "5e97d120678e6f38fb65c334d1e3a7866d92d9263ad7c48401ad4b8c763aebf4",
+    "dtb_sha256": "76686b73d53d0820764db9fabea657c5cf82be22fa9be2ab33d65176d200a07b",
+    "cmdline_sha256": "638796b8b985e0ca3b4104c1fbf7384ce730899159dfa42f90f2019ad6cfc4a5",
+    "packer_sha256": "97aba566d3174a32a45e58e4d5db127d359407b5dc6e3ca7f9845058181e7b9a"
+  },
+  "notes": [
+    "No init, wrapper, kernel, DTB, cmdline, module, dependency, alias, or softdep payload changed.",
+    "modules.options is byte-identical to r11; its three entries exactly match E2c loadrep_params calls."
+  ]
+}

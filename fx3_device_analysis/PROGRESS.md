@@ -6979,3 +6979,16 @@ is not proven.  Images r10 9cfb095c..., r11 93a92fc8....  STOP restored.
 
 Next: a full E2c module-order/parameter image (r12) to move the remaining
 stock-init ordering closer to the known-good E2c sequence.
+
+
+## E4F_R12_FULL_ORDER_20261201
+
+r12 used the full E2c 50-module order (qcom-scm moved to 18; UFS nine
+before qnoc; pinctrl after qnoc) plus the r11 modules.options.  SMMU
+probe still completes reset_exit/smr_mask/interrupt_selftest, but the
+persisted tail ends at pinctrl gpio_init_enter and the device returns via
+PS_HOLD.  Image bca21087....
+
+The SMMU fix from r10 is retained; the next blocker is pinctrl/TLMM GPIO
+initialization (or a later concurrent stage hidden by the truncated
+prefix).  STOP restored.
