@@ -7040,3 +7040,19 @@ r17 image 497840eb....  STOP restored (9fe56e43...).  Next: r18 changes
 only the DTB to the already validated dtb-v3e-qos (f7686af1...), which
 clears the UFS `-22` bus-vote failure; if the hang persists, a wrapper
 pre-read of system/vendor/super must localize the blocked I/O.
+
+
+## E4F_R18_QOS_DTB_20261201
+
+r18 changed only the DTB (r17 CPIO/cmdline + dtb-v3e-qos).  The six UFS
+bus-bw properties are the only DTB difference, byte-verified.  The UFS
+`-22` family is now completely absent (0 occurrences), so the QOS fix
+holds on the stock-init path too, but the run still goes silent at
+`Loading SELinux policy` (1.912 s) and needs a physical PS_HOLD restart.
+
+The hang is therefore independent of UFS ICC voting.  With the logger
+thread also stopping, oops/panic, D-state hang and UFS queue wedge are
+still indistinguishable; PS_HOLD loses ramoops.  Image 6ada9eab....
+Next: r19 wrapper mounts a private procfs and arms panic-on-hang
+(hung_task/softlockup panic, panic=10 warm reboot) so the stack lands in
+pstore.
