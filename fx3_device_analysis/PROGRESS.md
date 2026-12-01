@@ -7017,3 +7017,26 @@ E2c succeeds because its custom init waits/polls qnoc ICC providers.
 Images r14 e9575922..., r15 7127806f....  STOP restored.
 Next: wrapper qnoc/ICC preload+wait before UFS/stock init, or a UFS
 bus-vote retry/fail-soft policy.
+
+
+## E4F_R17_OPLUSRESERVE2_20261201
+
+r17 removed the three `oplusreserve2` fstab lines and prepended
+`printk.devkmsg=on`, keeping r14's logger and the clockfix DTB.  It
+crossed the ~10 s uevent wait that had masked everything after module
+load: first-stage mounted metadata, created dm-0..dm-12, mounted
+system/system_ext/product/vendor/odm/my_* as erofs, and switched root to
+/system.
+
+The run then hung at `Loading SELinux policy`: the kernel printed the
+SELinux policy capability lines at 1.764 s, the last UFS `-22` workqueue
+message is at 1.760 s, and all logging stopped together.  The host saw no
+adb/fastboot/9008 until a physical PS_HOLD restart; stock returned as
+4.19.325-perf+ #155, boot_id 7fa673e0-18c3-4563-afda-9546be5fea4a.
+The post image (98a980a1...) holds 1438 records with no loss, so the
+5.15 evidence survived the hang.
+
+r17 image 497840eb....  STOP restored (9fe56e43...).  Next: r18 changes
+only the DTB to the already validated dtb-v3e-qos (f7686af1...), which
+clears the UFS `-22` bus-vote failure; if the hang persists, a wrapper
+pre-read of system/vendor/super must localize the blocked I/O.
