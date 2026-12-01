@@ -6907,3 +6907,30 @@ final sCR0 write; all other reset writes and breadcrumbs remain.
 Module 81a5ff47..., image
 c3c9a2e08606f635ef5d0164600c2610a76a62f2cd4a0b77d3e3ec4b7c76d04a.
 Not booted: the device went off USB.  STOP restored as ed4ae124....
+
+
+## E4F_EARLY_MODULE_BISECTION_R2_R7_20261201
+
+Continued the fastest-path bisection while the user was present.
+
+- r2: last persisted SMMU breadcrumb reset_scr0_write_before, then
+  PS_HOLD hard reset.
+- r4: skip final sCR0 write when SKIP_INIT; still hard reset, last
+  breadcrumb cfg_id0_after.
+- r5: remove arm_smmu.ko from modules.load; still hard reset, init last
+  at Loading qti-regmap-debugfs.ko.
+- r6: also remove qti-regmap-debugfs.ko from modules.load; it is pulled
+  back in as a qcom-spmi-pmic dependency, so it still loads.
+- r7: also remove the qti dependency from modules.dep; reserve5 tail is
+  all zero, logger never opened sdf17; still hard reset.
+
+Conclusion: the hard reset is in early module load/probe (SMMU/regmap/
+qcom-spmi-pmic region), not a single deterministic sCR0 write; the
+reserve5 logger is not a dependable channel during that window.  H5-B
+metadata widening was not exercised by 5.15 (logs stop before metadata;
+r7 has no logs).  Images: r4 c3c9a2e0..., r5 f7969711..., r6 668cd7ca...,
+r7 10d93429....  STOP restored as b5250f20....
+
+Next recommended diagnostic: E2c custom-init ADB module-load bisection
+(load modules in stock order, print a result per module over ADB), which
+does not depend on stock init or reserve5.
