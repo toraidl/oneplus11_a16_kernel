@@ -6948,3 +6948,18 @@ Image 6cbf9f5370f473c7987c1bc6655284038f0406cb99593e497b20307ceee9ed59.
 Next candidate: preload the E2c module sequence/parameters in the wrapper
 before exec stock init, making stock init's later loads no-ops.  STOP
 restored.
+
+
+## E4F_R9_PRELOAD_RESULT_20261201
+
+The r9 wrapper preloaded the 23-module E2c prefix successfully (23
+PRELOAD_OK records, including qcom-scm and arm_smmu with the E2c
+parameters) and then exec'd stock init.  The reserve5 tail shows SMMU
+probe reaching reset_entry, but the persisted prefix ends there and the
+device still returns via PS_HOLD hard reset.  r9 therefore does not fix
+the early reset; the missing suffix means the exact reset edge is still
+unknown.
+
+Image 42a3d8ae...; tail 37 blocks / 647 records.  STOP restored.
+Next: an ADB-first E2c-derived module-load diagnostic, so the reset edge
+can be observed independently of UFS/stock init.
