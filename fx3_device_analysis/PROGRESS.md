@@ -7074,3 +7074,23 @@ writes; the 22 s reset is likely softlockup_panic (absent in r17/r18,
 which hung for minutes).  The stack only reached ramoops, which a cold
 reset loses.  Next: UART if available, otherwise a kernel-side panic
 dumper writing directly to sdf17.
+
+
+## E4F_R21_SELINUX_OFF_20261201
+
+r21 prepended `selinux=0` to r18.  The kernel reports it as an unknown
+parameter because CONFIG_SECURITY_SELINUX_BOOTPARAM is off, so SELinux
+still initializes and loads the policy.  The log reaches the policy
+capability lines (1.898 s, including unknown caps 9/12) and one
+permissive AVC denial (1.927 s), but never the stock boot's
+`audit type=1403/1404 enforcing=1` that follows ~123 ms later, nor
+`Loaded file context` or `init second stage started`.
+
+The hang is therefore inside the policy commit path, not after it.
+This matches the r19/r20 capture failures: the commit holds SELinux
+state that blocks the logger/watchdog's SELinux-checked writes, and the
+stack only reaches ramoops, which a cold reset loses.  Image
+909bec0e....  Device back on stock 4.19.325 #155, STOP restored.
+Delegated the root-cause analysis to SWE-2.1 Max; next options are a
+kernel-side dumper writing sdf17 directly or a rebuild with
+SELINUX_BOOTPARAM enabled.
