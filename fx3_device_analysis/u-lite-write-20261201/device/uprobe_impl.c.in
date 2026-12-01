@@ -1,0 +1,325 @@
+/* U-lite one-page probe. The generated page arrays are included from the
+ * frozen same-boot stock capture. This code deliberately does not hash the
+ * complete 64 MiB preimage and does not parse GPT sectors. */
+#define UPROBE_PAGE_SIZE 4096
+#define UPROBE_OFFSET 0x03fff000
+#define UPROBE_IMAGE_SIZE 67108864ULL
+#define UPROBE_BLKGETSIZE64 0x80081272UL
+#define UPROBE_O_NOFOLLOW 0x20000
+#define UPROBE_O_CLOEXEC 0x80000
+#define UPROBE_SYS_mknodat 33
+#define UPROBE_SYS_unlinkat 35
+#define UPROBE_SYS_ioctl 29
+#define UPROBE_SYS_pread64 67
+#define UPROBE_SYS_pwrite64 68
+#define UPROBE_SYS_fstat 80
+#define UPROBE_SYS_fsync 82
+#define UPROBE_S_IFMT 00170000
+#define UPROBE_S_IFBLK 0060000
+#define UPROBE_NODE "/dev/fx3uprobe"
+
+struct uprobe_stat {
+	unsigned long st_dev;
+	unsigned long st_ino;
+	unsigned int st_mode;
+	unsigned int st_nlink;
+	unsigned int st_uid;
+	unsigned int st_gid;
+	unsigned long st_rdev;
+	unsigned long __pad1;
+	long st_size;
+	int st_blksize;
+	int __pad2;
+	long st_blocks;
+	long st_atime_sec, st_atime_nsec;
+	long st_mtime_sec, st_mtime_nsec;
+	long st_ctime_sec, st_ctime_nsec;
+	unsigned int __unused4, __unused5;
+};
+
+static const unsigned char uprobe_old_page[UPROBE_PAGE_SIZE] = {
+/*UPROBE_OLD_PAGE_BYTES*/
+};
+static const unsigned char uprobe_new_page[UPROBE_PAGE_SIZE] = {
+/*UPROBE_NEW_PAGE_BYTES*/
+};
+
+static int uprobe_parse_uevent(const char *buf, int len, const char *key,
+			       char *out, int cap)
+{
+	int pos = 0, found = 0, keylen = 0;
+	while (key[keylen]) keylen++;
+	while (pos < len) {
+		int end = pos, i;
+		while (end < len && buf[end] != '\n') end++;
+		if (end - pos > keylen && buf[pos + keylen] == '=') {
+			for (i = 0; i < keylen && buf[pos + i] == key[i]; i++) {}
+			if (i == keylen) {
+				int vlen = end - pos - keylen - 1;
+				if (found || vlen <= 0 || vlen >= cap) return -1;
+				for (i = 0; i < vlen; i++) out[i] = buf[pos + keylen + 1 + i];
+				out[vlen] = 0;
+				found = 1;
+			}
+		}
+		pos = end + 1;
+	}
+	return found ? 1 : -1;
+}
+
+static int uprobe_read_uevent(char *buf, int cap)
+{
+	long fd = sc4(SYS_openat, AT_FDCWD,
+		      (long)"/sys/class/block/sdf17/uevent", O_RDONLY, 0);
+	long n;
+	if (fd < 0) return -1;
+	n = sc3(SYS_read, fd, (long)buf, cap - 1);
+	sc3(SYS_close, fd, 0, 0);
+	if (n <= 0 || n >= cap - 1) return -1;
+	buf[n] = 0;
+	return (int)n;
+}
+
+static int uprobe_text_is(const char *path, const char *want)
+{
+	char got[64];
+	return read_text_value(path, got, sizeof(got)) == 1 && str_eq(got, want);
+}
+
+static int uprobe_text_dev_is(const char *path, unsigned long major,
+			      unsigned long minor)
+{
+	char got[64];
+	int i = 0;
+	unsigned long a = 0, b = 0;
+	if (read_text_value(path, got, sizeof(got)) != 1) return 0;
+	while (got[i] >= '0' && got[i] <= '9') { a = a * 10 + (unsigned long)(got[i] - '0'); i++; }
+	if (got[i] != ':') return 0;
+	i++;
+	if (!(got[i] >= '0' && got[i] <= '9')) return 0;
+	while (got[i] >= '0' && got[i] <= '9') { b = b * 10 + (unsigned long)(got[i] - '0'); i++; }
+	return got[i] == 0 && a == major && b == minor;
+}
+
+static unsigned long uprobe_encode_dev(unsigned long major, unsigned long minor);
+
+static unsigned long uprobe_decimal(const char *s)
+{
+	unsigned long v = 0;
+	int i;
+	if (!s[0]) return ~0UL;
+	for (i = 0; s[i]; i++) {
+		if (s[i] < '0' || s[i] > '9') return ~0UL;
+		v = v * 10 + (unsigned long)(s[i] - '0');
+	}
+	return v;
+}
+
+static int uprobe_link_ends_with(const char *path, const char *suffix)
+{
+	char target[512];
+	int rc = read_link_value(path, target, sizeof(target));
+	int n = 0, m = 0;
+	if (rc != 1) return 0;
+	while (target[n]) n++;
+	while (suffix[m]) m++;
+	if (m > n) return 0;
+	return str_eq(target + n - m, suffix);
+}
+
+static int uprobe_sysfs_identity(char *reason, int cap,
+				 unsigned long *sysfs_rdev)
+{
+	char ev[1024], value[64];
+	unsigned long major, minor;
+	int n = uprobe_read_uevent(ev, sizeof(ev));
+	if (n < 0) { addstr(reason, 0, cap, "uevent_read"); return 0; }
+	if (uprobe_parse_uevent(ev, n, "DEVTYPE", value, sizeof(value)) != 1 ||
+	    !str_eq(value, "partition")) {
+		addstr(reason, 0, cap, "devtype"); return 0;
+	}
+	if (uprobe_parse_uevent(ev, n, "PARTN", value, sizeof(value)) != 1 ||
+	    !str_eq(value, "17")) {
+		addstr(reason, 0, cap, "partn"); return 0;
+	}
+	if (uprobe_parse_uevent(ev, n, "PARTNAME", value, sizeof(value)) != 1 ||
+	    !(str_eq(value, "opporeserve5") || str_eq(value, "oplusreserve5"))) {
+		addstr(reason, 0, cap, "partname"); return 0;
+	}
+	if (uprobe_parse_uevent(ev, n, "MAJOR", value, sizeof(value)) != 1) {
+		addstr(reason, 0, cap, "major"); return 0;
+	}
+	major = uprobe_decimal(value);
+	if (major == ~0UL) {
+		addstr(reason, 0, cap, "major"); return 0;
+	}
+	if (uprobe_parse_uevent(ev, n, "MINOR", value, sizeof(value)) != 1) {
+		addstr(reason, 0, cap, "minor"); return 0;
+	}
+	minor = uprobe_decimal(value);
+	if (minor == ~0UL) {
+		addstr(reason, 0, cap, "minor"); return 0;
+	}
+	if (!uprobe_text_dev_is("/sys/class/block/sdf17/dev", major, minor)) {
+		addstr(reason, 0, cap, "child_dev"); return 0;
+	}
+	if (!uprobe_text_is("/sys/class/block/sdf17/partition", "17")) {
+		addstr(reason, 0, cap, "partition_index"); return 0;
+	}
+	if (!uprobe_text_is("/sys/class/block/sdf17/start", "586248")) {
+		addstr(reason, 0, cap, "start"); return 0;
+	}
+	if (!uprobe_text_is("/sys/class/block/sdf17/size", "131072")) {
+		addstr(reason, 0, cap, "size"); return 0;
+	}
+	if (!uprobe_link_ends_with("/sys/class/block/sdf17", "/sdf/sdf17")) {
+		addstr(reason, 0, cap, "parent_path"); return 0;
+	}
+	if (!uprobe_text_is("/sys/class/block/sdf17/../dev", "8:80")) {
+		addstr(reason, 0, cap, "parent_dev"); return 0;
+	}
+	if (!uprobe_text_is("/sys/class/block/sdf17/../queue/logical_block_size", "4096")) {
+		addstr(reason, 0, cap, "logical_block_size"); return 0;
+	}
+	*sysfs_rdev = uprobe_encode_dev(major, minor);
+	return 1;
+}
+
+static unsigned long uprobe_encode_dev(unsigned long major, unsigned long minor)
+{
+	return ((major & 0xfffUL) << 8) | (minor & 0xffUL) |
+	       ((minor & 0xffffff00UL) << 12) | ((major & 0xfffff000UL) << 32);
+}
+
+static int uprobe_stat_target(long fd, unsigned long expected_rdev)
+{
+	struct uprobe_stat st;
+	long rc = sc3(UPROBE_SYS_fstat, fd, (long)&st, 0);
+	if (rc < 0) return 0;
+	return (st.st_mode & UPROBE_S_IFMT) == UPROBE_S_IFBLK &&
+	       st.st_rdev == expected_rdev;
+}
+
+static int uprobe_result(char *out, int cap, const char *status)
+{
+	int p = addstr(out, 0, cap, status);
+	if (p < cap - 1) out[p++] = '\n';
+	out[p] = 0;
+	klog(out);
+	phase2_reboot_pending = 1;
+	return p;
+}
+
+static int uprobe_identity_failure(char *out, int cap, const char *reason)
+{
+	int p = addstr(out, 0, cap, "UPROBE_FAIL reason=identity_");
+	p = addstr(out, p, cap, reason);
+	if (p < cap - 1) out[p++] = '\n';
+	out[p] = 0;
+	klog(out);
+	phase2_reboot_pending = 1;
+	return p;
+}
+
+static void uprobe_remove_node(void)
+{
+	sc3(UPROBE_SYS_unlinkat, AT_FDCWD, (long)UPROBE_NODE, 0);
+}
+
+static int uprobe_prepare_node(unsigned long rdev)
+{
+	uprobe_remove_node();
+	return sc4(UPROBE_SYS_mknodat, AT_FDCWD, (long)UPROBE_NODE,
+		   UPROBE_S_IFBLK | 0600, (long)rdev) >= 0;
+}
+
+static int uprobe_run(char *out, int cap)
+{
+	char reason[48];
+	unsigned long long bytes = 0;
+	unsigned long expected_rdev = 0;
+	unsigned char old_page[UPROBE_PAGE_SIZE];
+	unsigned char verify_page[UPROBE_PAGE_SIZE];
+	long fd, n, rc;
+	int i, different = 0;
+
+	if (!uprobe_sysfs_identity(reason, sizeof(reason), &expected_rdev))
+		return uprobe_identity_failure(out, cap, reason);
+	if (!uprobe_prepare_node(expected_rdev))
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=mknod");
+	fd = sc4(SYS_openat, AT_FDCWD, (long)UPROBE_NODE,
+		 2 | UPROBE_O_NOFOLLOW | UPROBE_O_CLOEXEC, 0);
+	if (fd < 0) {
+		uprobe_remove_node();
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=open_rw");
+	}
+	if (!uprobe_stat_target(fd, expected_rdev)) {
+		sc3(SYS_close, fd, 0, 0);
+		uprobe_remove_node();
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=fstat_rw");
+	}
+	if (sc3(UPROBE_SYS_ioctl, fd, UPROBE_BLKGETSIZE64, (long)&bytes) < 0 ||
+	    bytes != UPROBE_IMAGE_SIZE) {
+		sc3(SYS_close, fd, 0, 0);
+		uprobe_remove_node();
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=capacity");
+	}
+	n = sc4(UPROBE_SYS_pread64, fd, (long)old_page, UPROBE_PAGE_SIZE, UPROBE_OFFSET);
+	if (n != UPROBE_PAGE_SIZE) {
+		sc3(SYS_close, fd, 0, 0);
+		uprobe_remove_node();
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=old_page_read");
+	}
+	for (i = 0; i < UPROBE_PAGE_SIZE; i++)
+		if (old_page[i] != uprobe_old_page[i]) { different = 1; break; }
+	if (different) {
+		sc3(SYS_close, fd, 0, 0);
+		uprobe_remove_node();
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=UPROBE_STALE");
+	}
+	/* The sole block-device write primitive in this added code. Never retry. */
+	rc = sc4(UPROBE_SYS_pwrite64, fd, (long)uprobe_new_page,
+		 UPROBE_PAGE_SIZE, UPROBE_OFFSET);
+	if (rc != UPROBE_PAGE_SIZE) {
+		sc3(SYS_close, fd, 0, 0);
+		uprobe_remove_node();
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=pwrite");
+	}
+	if (sc3(UPROBE_SYS_fsync, fd, 0, 0) != 0) {
+		sc3(SYS_close, fd, 0, 0);
+		uprobe_remove_node();
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=fsync");
+	}
+	if (sc3(SYS_close, fd, 0, 0) != 0) {
+		uprobe_remove_node();
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=close_rw");
+	}
+	fd = sc4(SYS_openat, AT_FDCWD, (long)UPROBE_NODE,
+		 O_RDONLY | UPROBE_O_NOFOLLOW | UPROBE_O_CLOEXEC, 0);
+	if (fd < 0) {
+		uprobe_remove_node();
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=reopen_ro");
+	}
+	if (!uprobe_stat_target(fd, expected_rdev)) {
+		sc3(SYS_close, fd, 0, 0);
+		uprobe_remove_node();
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=fstat_ro");
+	}
+	n = sc4(UPROBE_SYS_pread64, fd, (long)verify_page, UPROBE_PAGE_SIZE, UPROBE_OFFSET);
+	if (n != UPROBE_PAGE_SIZE) {
+		sc3(SYS_close, fd, 0, 0);
+		uprobe_remove_node();
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=readback");
+	}
+	different = 0;
+	for (i = 0; i < UPROBE_PAGE_SIZE; i++)
+		if (verify_page[i] != uprobe_new_page[i]) { different = 1; break; }
+	if (sc3(SYS_close, fd, 0, 0) != 0) {
+		uprobe_remove_node();
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=close_ro");
+	}
+	uprobe_remove_node();
+	if (different)
+		return uprobe_result(out, cap, "UPROBE_FAIL reason=readback_mismatch");
+	return uprobe_result(out, cap, "UPROBE_OK");
+}

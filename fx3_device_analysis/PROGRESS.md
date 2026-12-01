@@ -6838,3 +6838,37 @@ writer step).  No pwrite/mount/EDL/flash was issued by the 5.15 run.
 E2c phase2-exit is not a reliable return path; future runs must plan
 for physical recovery.  U remains NO-GO pending device-side GPT reader,
 binary ADB streaming, real pwrite/readback and authorization.
+
+
+## U_LITE_5_15_PAGE_WRITE_PASS_20261201
+
+U-lite one-page probe executed twice with the user present.
+
+Attempt 1 (candidate 4f6269..., before temp-node support) returned
+UPROBE_FAIL reason=open_rw; the 5.15 custom init has no
+/dev/block/sdf17 node. No pwrite occurred and stock returned.
+
+Fixed by creating /dev/fx3uprobe from the dynamic uevent/sysfs
+major:minor, fstat-checking the dev_t, then opening it.  Final candidate
+9714a9edb22e04f8946d10db90d8daa6318434eaeccb5756d9b9aabc482fb2ed
+passes the static audit and 10/10 host tests.
+
+Attempt 2 returned UPROBE_OK: one 4096-byte pwrite at 0x03fff000,
+fsync, close/reopen read-only, exact readback, then direct reboot.
+Stock returned with boot_id 9d3ddea0-a069-4da3-a20b-faa2590017c9.
+The stock readback of the target page is
+c37a47aad11d241bee36438e9c56d8b39d09fa0b16d026dbe5771383b49b35b7,
+identical to the embedded new page; page header magic FX3UFSU1, nonce
+45df...c613, preimage prefix 582c8d11..., offset 0x3fff000, CRC 5f31b2f2.
+
+Post stock full image 4239df67...; the [62,64) MiB tail differs from the
+preimage only in the target page (50 bytes changed), and the rest of the
+tail is byte-identical.  Stock writer advanced reserve5 slots 6/7; no
+claim is made of exactly one stock step.  STOP restored with hash
+ff87b280de8f4a0aff4bf27927bdd5a6256923f884417898a379f239dc9894b4.
+
+This proves the 5.15 E2c custom-init path can perform a single bounded
+4 KiB reserve5 write with fsync/readback and persist it across a stock
+reboot.  It is not full U: no runtime 64 MiB preimage hash, no GPT
+parse, no boot_id/DISKSEQ binding, no same-boot external post capture.
+No other partition was written.
