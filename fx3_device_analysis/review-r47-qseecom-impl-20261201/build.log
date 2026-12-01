@@ -1,0 +1,49 @@
+  DESCEND bpf/resolve_btfids
+  CALL    scripts/atomic/check-atomics.sh
+  CALL    scripts/checksyscalls.sh
+  CHK     include/generated/compile.h
+  CHK     kernel/kheaders_data.tar.xz
+  CC      drivers/misc/qseecom.o
+  AR      drivers/misc/built-in.a
+  AR      drivers/built-in.a
+  CHK     include/generated/autoksyms.h
+  GEN     .version
+  CHK     include/generated/compile.h
+  UPD     include/generated/compile.h
+  CC      init/version.o
+  AR      init/built-in.a
+  GEN     .tmp_initcalls.lds
+  GEN     .tmp_symversions.lds
+  LTO     vmlinux.o
+  MODPOST vmlinux.symvers
+  MODINFO modules.builtin.modinfo
+  GEN     modules.builtin
+  LD      .tmp_vmlinux.btf
+  BTF     .btf.vmlinux.bin.o
+  LD      .tmp_vmlinux.kallsyms1
+  KSYMS   .tmp_vmlinux.kallsyms1.S
+  AS      .tmp_vmlinux.kallsyms1.o
+  LD      .tmp_vmlinux.kallsyms2
+  KSYMS   .tmp_vmlinux.kallsyms2.S
+  AS      .tmp_vmlinux.kallsyms2.o
+  LD      vmlinux
+  BTFIDS  vmlinux
+WARN: multiple IDs found for 'file': 301, 17162 - using 301
+WARN: multiple IDs found for 'path': 304, 17163 - using 304
+WARN: multiple IDs found for 'vm_area_struct': 73, 17203 - using 73
+WARN: multiple IDs found for 'task_struct': 465, 17238 - using 465
+WARN: multiple IDs found for 'seq_file': 434, 17269 - using 434
+WARN: resolve_btfids: unresolved symbol vfs_getattr
+WARN: resolve_btfids: unresolved symbol tcp_slow_start
+WARN: resolve_btfids: unresolved symbol tcp_reno_undo_cwnd
+WARN: resolve_btfids: unresolved symbol tcp_reno_ssthresh
+WARN: resolve_btfids: unresolved symbol tcp_reno_cong_avoid
+WARN: resolve_btfids: unresolved symbol tcp_cong_avoid_ai
+WARN: resolve_btfids: unresolved symbol should_failslab
+WARN: resolve_btfids: unresolved symbol should_fail_alloc_page
+WARN: resolve_btfids: unresolved symbol filp_close
+WARN: resolve_btfids: unresolved symbol dentry_open
+WARN: resolve_btfids: unresolved symbol __add_to_page_cache_locked
+  SORTTAB vmlinux
+  SYSMAP  System.map
+  OBJCOPY arch/arm64/boot/Image

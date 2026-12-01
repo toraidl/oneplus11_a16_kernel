@@ -7382,3 +7382,21 @@ not the root failure.  The missing /dev/qseecom, qseecomd status 255 and
 vold's mountFstab wait remain the primary blocker.  Ranked fixes: restore
 the TEE transport first; bound the lmkd perf probe or add the rc interface
 mapping; leave the Keymaster names unchanged; keep the 101-entry bound.
+
+
+## E4F_R47_QSEECOM_BUILD_20261201
+
+Devin's r47 first milestone builds in the isolated 5.15 tree: Image
+54859e21ab96f0d96bfe1f0ae5611578c24d0abd3ef11cbe1e4f5360a38b5db5,
+41,941,504 bytes, with CONFIG_QSEECOM/QSEE_SHM_BRIDGE/QCOM_SCM and the
+expected scm_call2, qtee_shmbridge and qseecom symbols.  It adds a
+QSEE-private SMC64 adapter, the shared-memory bridge with a 4 MiB pool,
+reserved-CMA dma-buf heaps for legacy IDs 19/26/27, and a /dev/qseecom
+transport subset (version, listener, receive/respond, plain/modfd send,
+set memory, TA load/unload/query) with optional PFK/ICE/bus/secure paths
+rejected.  Limitations: no /dev/ion frontend, no compat ioctls, no
+external ELF/commonlib, contiguous-only imports, no runtime validation.
+Luna's ABI report shows libQSEEComAPI depends on libion, so /dev/ion is a
+hard gap before qseecomd can start.  Sol 6.2 is completing the ION
+frontend, the /firmware/scm DT node, the compat decision and the candidate
+r47 boot image.
