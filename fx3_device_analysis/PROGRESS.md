@@ -7056,3 +7056,21 @@ still indistinguishable; PS_HOLD loses ramoops.  Image 6ada9eab....
 Next: r19 wrapper mounts a private procfs and arms panic-on-hang
 (hung_task/softlockup panic, panic=10 warm reboot) so the stack lands in
 pstore.
+
+
+## E4F_R19_R20_CAPTURE_20261201
+
+r19a used the raw stock CPIO by mistake and lost the r14 module order
+(early reset, zero reserve5 records); it is a packaging error, not a
+wrapper result.  r19b rebuilt from the r17 CPIO and armed panic-on-hang
+(/proc2 sysctls + panic=10), and r20 added an independent watchdog that
+snapshots PID1's wchan/syscall/stack to the last reserve5 page.  Both
+runs stopped at 18-35 early records and returned to stock in ~22 s with
+an empty pstore and an all-zero watchdog page.
+
+The consistent explanation is that the SELinux policy load holds a lock
+that blocks the logger's and watchdog's SELinux-checked procfs/block
+writes; the 22 s reset is likely softlockup_panic (absent in r17/r18,
+which hung for minutes).  The stack only reached ramoops, which a cold
+reset loses.  Next: UART if available, otherwise a kernel-side panic
+dumper writing directly to sdf17.
