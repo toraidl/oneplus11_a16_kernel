@@ -7743,3 +7743,35 @@ this_module 960. Not run yet: the 8T host is still offline. Expected:
 arm-smmu 3da0000 TBU register, kgsl-smmu/iommu bind, /dev/kgsl-3d0,
 GMU probe/firmware. If those work, the next GPU items are the
 CPUCC/l3_vote performance path and AOP ACD.
+
+
+## E4F_E5F_E5K_SECONDARY_PANEL_CHAIN_20261202
+
+E5d proved MDP + primary DSI bind; the DRM master still waited for
+dsi-display-secondary.  Six images each fixed one secondary parse
+barrier:
+- E5f 877108e0: secondary uses the display's qcom,dsi-ctrl/-phy index 1
+  (ctrl1/phy1) because the dvt_id07 panel has no qcom,dsi-sec-*-num; the
+  default panel AMS678UW01 then failed vreg parse.
+- E5g a8897120: added msm_drm.dsi_display1 to the boot cmdline; the init
+  still passed only dsi_display0, so no change.
+- E5h b6737ea6: secondary without dsi_display1 reuses the primary boot
+  display (dvt_id07); vreg parse failed because the panel has only
+  qcom,panel-supply-entries.
+- E5i fc25f2a0: secondary vreg falls back to the primary supply entries;
+  vreg passed, then "invalid reset gpio".
+- E5j b1a072c1: reset GPIO -EBUSY sharing for non-primary; the property
+  name was the real issue (qcom,platform-sec-reset-gpio absent).
+- E5k 306e7fa0: secondary reset GPIO falls back to the primary
+  qcom,platform-reset-gpio.  The X3 enumerated once as 18d1:d00d and
+  disconnected; no 5.15 ADB within 120 s and no USB enumeration after.
+  This is a hard hang from sharing the primary reset GPIO with a second
+  panel object; E5k is rejected.  E5f-E5j all returned to stock 4.19 #155.
+
+STOP_ALL_TESTS is set (e5k-display-reset-hang) and ALLOW_RUN is removed.
+The boot was a temporary fastboot boot; stock partitions/slot/vbmeta/
+userdata are untouched.  The X3 needs a physical power-cycle to return
+to stock; the 5.15 pre-image is ab2a2f5f.  No further device run until
+recovery.  Next safe approach: skip the secondary connector for a
+primary-only first light, or share the panel object (single reset owner)
+rather than a second panel object; do not repeat the reset-sharing hunk.

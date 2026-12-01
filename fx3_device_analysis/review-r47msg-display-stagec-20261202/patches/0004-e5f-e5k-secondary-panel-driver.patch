@@ -1,0 +1,242 @@
+# E5f-E5k secondary DSI panel driver delta.
+# Base: oneplus11_a16 vendor display-drivers; current: E5c src tree.
+# This cumulative diff also contains the E5c 0002 display hunks (DSI PLL
+# label/legacy clock names).  The reset-GPIO sharing hunks in dsi_panel.c
+# are REJECTED for future images: E5k hung the X3 with them.
+--- oneplus11_a16/vendor/qcom/opensource/display-drivers/msm/dsi/dsi_display.c	2026-11-27 13:49:49.197356504 +0800
++++ fx3_device_analysis/review-r47msg-display-stagec-20261202/src/display-drivers/msm/dsi/dsi_display.c	2026-12-02 03:15:50.071036001 +0800
+@@ -330,7 +330,7 @@
+ 	DSI_DEBUG("bl_scale = %u, bl_scale_sv = %u, bl_lvl = %u\n",
+ 		bl_scale, bl_scale_sv, (u32)bl_temp);
+ 
+-#ifdef OPLUS_BUG_STABILITY
++#if defined(OPLUS_FEATURE_DISPLAY) && defined(OPLUS_BUG_STABILITY)
+ 	if (panel->oplus_priv.gamma_switch_enable && !strcmp(panel->name,"AC166 P 3 A0013 video mode dsi panel")) {
+ 		rc = oplus_display_panel_switch_gamma_mode(panel, bl_lvl);
+ 		if (rc)
+@@ -1153,7 +1153,9 @@
+ 	u32 status_mode;
+ 	int rc = 0x1;
+ 	int te_rechecks = 1;
++#ifdef OPLUS_FEATURE_DISPLAY
+ 	ktime_t time_gap = 0;
++#endif
+ 
+ 	if (!dsi_display || !dsi_display->panel)
+ 		return -EINVAL;
+@@ -2907,6 +2909,17 @@
+ 	int i, j;
+ 
+ 	for (i = 0; i < MAX_DSI_ACTIVE_DISPLAY; i++) {
++		/*
++		 * Kona 5.15 FX3: the secondary display has no dsi_display1
++		 * boot param, but the dvt_id07 panel is dual-DSI.  Share
++		 * the primary panel selection so the secondary parses the
++		 * same panel instead of the DT default (AMS678UW01).
++		 */
++		if (i == DSI_SECONDARY && !boot_displays[i].boot_param[0] &&
++		    boot_displays[DSI_PRIMARY].boot_param[0])
++			boot_displays[i].boot_param =
++				boot_displays[DSI_PRIMARY].boot_param;
++
+ 		strlcpy(disp_buf, boot_displays[i].boot_param,
+ 			MAX_CMDLINE_PARAM_LEN);
+ 
+@@ -3846,6 +3859,8 @@
+ 	int i, rc = 0, num_clk = 0;
+ 	const char *clk_name;
+ 	const char *pll_byte = "pll_byte", *pll_dsi = "pll_dsi";
++	/* Kona 4.19 DT names the external PLL outputs mux_*_clkN. */
++	const char *mux_byte = "mux_byte", *mux_dsi = "mux_pixel";
+ 	struct clk *dsi_clk;
+ 	struct dsi_clk_link_set *pll = &display->clock_info.pll_clks;
+ 	char *dsi_clock_name;
+@@ -3869,22 +3884,26 @@
+ 
+ 			DSI_ERR("failed to get %s, rc=%d\n", clk_name, rc);
+ 
+-			if (dsi_display_check_prefix(pll_byte, clk_name)) {
++			if (dsi_display_check_prefix(pll_byte, clk_name) ||
++			    dsi_display_check_prefix(mux_byte, clk_name)) {
+ 				pll->byte_clk = NULL;
+ 				goto error;
+ 			}
+ 
+-			if (dsi_display_check_prefix(pll_dsi, clk_name)) {
++			if (dsi_display_check_prefix(pll_dsi, clk_name) ||
++			    dsi_display_check_prefix(mux_dsi, clk_name)) {
+ 				pll->pixel_clk = NULL;
+ 				goto error;
+ 			}
+ 		}
+ 
+-		if (dsi_display_check_prefix(pll_byte, clk_name)) {
++		if (dsi_display_check_prefix(pll_byte, clk_name) ||
++		    dsi_display_check_prefix(mux_byte, clk_name)) {
+ 			pll->byte_clk = dsi_clk;
+ 			continue;
+ 		}
+-		if (dsi_display_check_prefix(pll_dsi, clk_name)) {
++		if (dsi_display_check_prefix(pll_dsi, clk_name) ||
++		    dsi_display_check_prefix(mux_dsi, clk_name)) {
+ 			pll->pixel_clk = dsi_clk;
+ 			continue;
+ 		}
+@@ -4422,6 +4441,7 @@
+ 	u32 phy_count = 0;
+ 	struct device_node *of_node = display->pdev->dev.of_node;
+ 	char *dsi_ctrl_name, *dsi_phy_name;
++	bool sec_fallback = false;
+ 
+ 	if (!strcmp(display->display_type, "primary")) {
+ 		dsi_ctrl_name = "qcom,dsi-ctrl-num";
+@@ -4429,6 +4449,19 @@
+ 	} else {
+ 		dsi_ctrl_name = "qcom,dsi-sec-ctrl-num";
+ 		dsi_phy_name = "qcom,dsi-sec-phy-num";
++		/*
++		 * Kona 5.15: the FX3 dvt_id07 panel is dual-DSI but its node
++		 * carries only qcom,dsi-ctrl-num/-phy-num.  The secondary
++		 * display shares that panel node, so fall back to the second
++		 * DSI link (primary num + 1) when the secondary num
++		 * properties are absent.
++		 */
++		if (dsi_display_get_phandle_count(display, dsi_ctrl_name) <= 0 ||
++		    dsi_display_get_phandle_count(display, dsi_phy_name) <= 0) {
++			dsi_ctrl_name = "qcom,dsi-ctrl-num";
++			dsi_phy_name = "qcom,dsi-phy-num";
++			sec_fallback = true;
++		}
+ 	}
+ 
+ 	display->ctrl_count = dsi_display_get_phandle_count(display,
+@@ -4455,12 +4488,22 @@
+ 		int index;
+ 		index = dsi_display_get_phandle_index(display, dsi_ctrl_name,
+ 			display->ctrl_count, i);
++		if (sec_fallback)
++			index++;
++		if (index < 0 ||
++		    index >= of_property_count_u32_elems(of_node, "qcom,dsi-ctrl"))
++			index = 0;
+ 		ctrl->ctrl_of_node = of_parse_phandle(of_node,
+ 				"qcom,dsi-ctrl", index);
+ 		of_node_put(ctrl->ctrl_of_node);
+ 
+ 		index = dsi_display_get_phandle_index(display, dsi_phy_name,
+ 			display->ctrl_count, i);
++		if (sec_fallback)
++			index++;
++		if (index < 0 ||
++		    index >= of_property_count_u32_elems(of_node, "qcom,dsi-phy"))
++			index = 0;
+ 		ctrl->phy_of_node = of_parse_phandle(of_node,
+ 				"qcom,dsi-phy", index);
+ 		of_node_put(ctrl->phy_of_node);
+--- oneplus11_a16/vendor/qcom/opensource/display-drivers/msm/dsi/dsi_panel.c	2026-11-27 13:49:49.198356490 +0800
++++ fx3_device_analysis/review-r47msg-display-stagec-20261202/src/display-drivers/msm/dsi/dsi_panel.c	2026-12-02 03:33:00.632736981 +0800
+@@ -147,6 +147,14 @@
+ 		rc = gpio_request(r_config->reset_gpio, "reset_gpio");
+ 		if (rc) {
+ 			DSI_ERR("request for reset_gpio failed, rc=%d\n", rc);
++			/*
++			 * Kona 5.15 FX3: the dual-DSI secondary shares the
++			 * primary panel's reset GPIO, which the primary owns.
++			 * Keep the resolvable number; the primary drives it.
++			 */
++			if (rc == -EBUSY && strcmp(panel->type, "primary")) {
++				rc = 0;
++			} else {
+ #if defined(CONFIG_PXLW_IRIS)
+ 			if (iris_is_chip_supported()) {
+ 				if (!strcmp(panel->type, "primary"))
+@@ -155,6 +163,7 @@
+ 			} else
+ #endif
+ 			goto error;
++			}
+ 		}
+ 	}
+ 
+@@ -220,7 +229,8 @@
+ 	if (gpio_is_valid(r_config->disp_en_gpio))
+ 		gpio_free(r_config->disp_en_gpio);
+ error_release_reset:
+-	if (gpio_is_valid(r_config->reset_gpio))
++	if (gpio_is_valid(r_config->reset_gpio) &&
++	    !strcmp(panel->type, "primary"))
+ 		gpio_free(r_config->reset_gpio);
+ error:
+ 	return rc;
+@@ -231,7 +241,8 @@
+ 	int rc = 0;
+ 	struct dsi_panel_reset_config *r_config = &panel->reset_config;
+ 
+-	if (gpio_is_valid(r_config->reset_gpio))
++	if (gpio_is_valid(r_config->reset_gpio) &&
++	    !strcmp(panel->type, "primary"))
+ 		gpio_free(r_config->reset_gpio);
+ 
+ 	if (gpio_is_valid(r_config->disp_en_gpio))
+@@ -3082,6 +3093,16 @@
+ 
+ 	rc = dsi_pwr_of_get_vreg_data(&panel->utils,
+ 			&panel->power_info, supply_name);
++	if (rc && strcmp(panel->type, "primary")) {
++		/*
++		 * Kona 5.15 FX3: the dual-DSI secondary shares the primary
++		 * dvt_id07 panel node, which only carries
++		 * qcom,panel-supply-entries.
++		 */
++		supply_name = "qcom,panel-supply-entries";
++		rc = dsi_pwr_of_get_vreg_data(&panel->utils,
++				&panel->power_info, supply_name);
++	}
+ 	if (rc) {
+ 		DSI_ERR("[%s] failed to parse vregs\n", panel->name);
+ 		goto error;
+@@ -3138,6 +3159,17 @@
+ 	panel->reset_config.reset_gpio = utils->get_named_gpio(utils->data,
+ 					      reset_gpio_name, 0);
+ 	if (!gpio_is_valid(panel->reset_config.reset_gpio) &&
++	    strcmp(panel->type, "primary")) {
++		/*
++		 * Kona 5.15 FX3: the dual-DSI secondary shares the primary
++		 * dvt_id07 panel node, which only carries
++		 * qcom,platform-reset-gpio.
++		 */
++		panel->reset_config.reset_gpio =
++			utils->get_named_gpio(utils->data,
++					      "qcom,platform-reset-gpio", 0);
++	}
++	if (!gpio_is_valid(panel->reset_config.reset_gpio) &&
+ 		!panel->host_config.ext_bridge_mode) {
+ #if defined(CONFIG_PXLW_IRIS)
+ 		if (iris_is_chip_supported()) {
+@@ -4302,12 +4334,11 @@
+ #if defined(CONFIG_PXLW_IRIS)
+ 		} else if (!strcmp(string, "esd_sw_sim_success") && iris_is_chip_supported()) {
+ 			esd_config->status_mode = ESD_MODE_SW_SIM_SUCCESS;
+-		} else {
+-#else
++#elif defined(OPLUS_FEATURE_DISPLAY)
+ 		} else if (!strcmp(string, "mipi_err_check")) {
+ 			esd_config->status_mode = ESD_MODE_PANEL_MIPI_ERR_FLAG;
+-		} else {
+ #endif
++		} else {
+ 			DSI_ERR("No valid panel-status-check-mode string\n");
+ 			rc = -EINVAL;
+ 			goto error;
+@@ -5252,9 +5283,11 @@
+ #if defined(CONFIG_PXLW_IRIS)
+ 	iris_dsi_panel_dump_pps(set);
+ #endif
++#ifdef OPLUS_FEATURE_DISPLAY
+ 	if (!strcmp(panel->name, "AA545 P 3 A0005 dsc cmd mode panel")) {
+ 		oplus_panel_switch_to_sync_te(panel, true);
+ 	}
++#endif
+ 	rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_PPS);
+ 	if (rc) {
+ 		DSI_ERR("[%s] failed to send DSI_CMD_SET_PPS cmds, rc=%d\n",
