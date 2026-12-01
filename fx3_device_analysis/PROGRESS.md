@@ -7597,3 +7597,17 @@ two peers against the pinned r38 symvers.  mdss-pll.ko does not compile
 nodes.  Clock map: DISPCC 0-27 unchanged, old 38-57 -> 28-47; GPU uses
 0/3/9->6; the DT needs bi_tcxo/bi_tcxo_ao parents.  All four built modules
 match the SG vermagic, 960-byte this_module and ThinLTO/CFI.
+
+
+## E4F_R47MSG_DISPLAY_STAGE_A2_20261202
+
+Sol's Stage A2 rebuilt msm_performance.ko and qcom_va_minidump.ko against
+the r38 headers/symvers; the only version change is kernel_kobj to
+0xabd6195b.  The closure gate exits 0: msm_drm.ko's 11 and msm_kgsl.ko's
+17 imports now all match the actual ELF exports and CRCs.  The rebuilt
+modules keep the 960-byte this_module, module_layout 0x0222dd63,
+ThinLTO/CFI and the Stage A/SG vermagic.  The archived minidump.ko uses
+the image's r38 release prefix, so the SG string comparison fails while
+its 115 version records pass.  The standalone 7 nm PLL remains the DRM
+probe item.  Opus E5b (headless: early null-display, ION heap 25, kgsl) is
+still running; the A2 peers are available for its kgsl closure.
