@@ -7322,8 +7322,16 @@ fastboot and reached authenticated ADB as uid 2000 on
 exit 0, FFS ready, UDC a600000.dwc3 bound, udc_state configured,
 "authentication not required") and served shell/triage until at least
 18.9 s of uptime; r44's exit 1 is fixed by the linkerconfig gate.
-The phone was then rebooted to stock manually, so the reserve5 tail has
-no window_end.
+The phone was rebooted to stock manually after the 5.15 UI stayed
+unusable.  A raw-tail re-read (not just the filtered FX3ADB lines) shows
+init's own record of the 5.008 s /dev/qseecom wait, qseecomd pid 397 exit
+255 at 9.896 s, late-fs at 10.497 s, keystore2 pid 430 at 10.506 s and
+vdc cryptfs at 10.639 s, plus init dropping keymaster@4.0 and keystore2
+interface_start requests while its control queue was flooded by
+vendor.qti.hardware.perf@2.2 requests.  The 2 MB logger ring (511 pages)
+collides with the FX3MKR01 marker page; the marker holds a heartbeat at
+120.813 s, so the missing window_end is a layout/overwrite artifact, not
+proof that the 85 s window failed.  The parser must be fixed before r46.
 
 New evidence: /dev/qseecom does not exist; init.svc.qseecom-service is
 running while vendor.qseecomd is restarting; vold (pid 399) waits for

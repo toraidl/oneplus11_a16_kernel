@@ -65,9 +65,51 @@ pre reserve5 `d9f0563c…`。
 - helper 私有 namespace 的 `/data` 是 1 MB tmpfs；PID 1 的 mountinfo 也是
   同样 tmpfs（`size=1024k`），即真实 userdata 还没挂到 `/data`；`/metadata/vold`
   存在。这与 vold 卡在 late-fs（等 keystore2）一致。
-- 5.15 的 Android 没有 UI，triage 结束后系统停在原地；用户手动重启回 stock，
-  所以 tail 里没有 `window_end`（最后一条 FX3ADB 是 18.889 s 的 triage 请求）。
-  这不代表 85 s 窗口逻辑失败；但 r46 需要把“窗口结束/手动重启”区分开。
+- 实时 triage 在 uptime 19.26 s 启动，wall 时间 08:34:32–08:34:39（约 7 s），
+  不是 39 s；ADB 会话至少覆盖到 uptime ~26 s。
+
+## 修正：raw tail 里的完整 init 记录（2026-12-01 追加）
+
+之前只看过滤后的 `FX3ADB` 行，漏掉了 tail 里的 init/kmsg 记录。直接
+`strings tail-post.bin` 可以看到同一次启动的完整时间线：
+
+- 9.856 s：`init: wait for '/dev/qseecom' timed out and took 5008ms`，
+  `wait_for_file() failed`；
+- 9.860–9.896 s：`vendor.qseecomd`（pid 397）启动后
+  `exited with status 255`，init 对进程组发 SIGKILL；
+- 10.497 s：late-fs；
+- 10.506 s：keystore2 启动（pid 430）；
+- 10.639 s：`vdc cryptfs mountFstab … /data false`；
+- 10.67 s 起：vold（pid 399）反复等
+  `android.system.keystore2.IKeystoreService/default`；
+- 64.7–66.6 s：init 控制队列被
+  `vendor.qti.hardware.perf@2.2::IPerf/default` 的 `interface_start`
+  请求刷满，明确 **dropped** 了
+  `android.hardware.keymaster@4.0::IKeymasterDevice/default` 和
+  `aidl/android.system.keystore2.IKeystoreService/default` 的启动请求。
+
+## 修正：window_end 缺失不等于 85 s 窗口失败
+
+- 2 MB tail 的 logger 头是 `FX3E4LG1`：`disk_block_count=511`、
+  `next_head=0`、`next_blocks_written=511`、`mem_seq=5244`；
+- 最后一个 ring 块是 page 511（`0x03fff000`），但这一页被
+  `FX3MKR01` marker 覆盖；marker 里是一条
+  `6,10097,120813124,…FX3SEL hb done`，即 5.15 系统在 **120.813 s**
+  仍然存活；
+- 最后一条完整 ring 记录在 66.6 s，之后只有 FX3SEL 心跳写 marker 页；
+  `window_end`（绑定后 85 s，约 88–89 s）没有留下可解析记录。原因是
+  **marker 与 ring 最后一页冲突 + ring 已写满/覆盖**，不能据此判断
+  helper 没到窗口结束。首批 510 块能解析出 5,240 条连续记录，但
+  整个 tail 的解析结果 `valid=false`，必须在 r46 修掉布局冲突
+  （最后一页只留给 marker，ring 用 510 页，writer/parser 同步改版本）。
+
+## 新增候选：init 控制队列被 perf HAL 刷满
+
+perf@2.2 的 `interface_start` 风暴来自 hwservicemanager（pid 346），
+init 找不到该服务，队列满后丢弃 keymaster 4.0 和 keystore2 的启动
+请求。这与 TEE 缺失是两个独立问题：即使 keystore2 卡在 KeyMint/TEE，
+keymaster 4.0 的 compat 启动也会被这个队列问题挡住。r46 必须同时
+记录 init 队列状态和 perf HAL 的实际存在性。
 - 8T 脚本 `run.sh` 在 `fastboot getvar unlocked` 卡死（`fastboot.bin` 残留），
   之后的 `fastboot boot` 手动执行成功。脚本需要移除或给 getvar 加超时，
   但 **r45 已按一次运行协议跑过，不再重复引导**。
