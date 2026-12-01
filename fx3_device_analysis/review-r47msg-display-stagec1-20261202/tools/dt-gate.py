@@ -50,7 +50,7 @@ EXPECT = {
 }
 # (node, clock-name) -> (provider path, expected object in the shipped .ko table)
 WANT_CLK = {
-    ("/soc/qcom,dispcc@af00000", "cfg_ahb_clk"): "gcc:None(GCC_DISP_AHB_CLK=23, unregistered/critical)",
+    ("/soc/qcom,dispcc@af00000", "cfg_ahb_clk"): "gcc:None",
     ("/soc/qcom,dispcc@af00000", "bi_tcxo"): "rpmh:0",
     ("/soc/qcom,dispcc@af00000", "bi_tcxo_ao"): "rpmh:1",
     ("/soc/qcom,gpucc@3d90000", "bi_tcxo"): "rpmh:0",
@@ -158,7 +158,7 @@ for (node, name), want in WANT_CLK.items():
                 obj = tabs[k].get(arg)
                 got = f"{k}:{obj}" if obj else f"{k}:None"
         pos += 1 + nc
-    ok = got == want or (want.startswith(got) and got.endswith("None"))
+    ok = got == want
     check(ok, f"D4 {node.split('/')[-1]} {name}: {got}")
 for node in (MDP,):
     pr = e1[node]
