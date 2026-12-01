@@ -6718,3 +6718,28 @@ PARTNAME/GPT identity gate, 64 MiB streaming, one-shot 4 KiB write,
 fake tests, offline image build).  U remains NO-GO until the same-boot
 identity run and explicit authorization.  No device action; STOP
 unchanged.
+
+
+## E2C_U_IMPL_PREP_20261201
+
+Luna Max delivered the offline rung-U implementation preparation in
+e2c-u-impl-20261201/.  It is a host reference model, not a bootable U
+candidate: the device-side GPT reader, binary ADB streaming/ACK loop and
+real block write are not integrated, and device/INTEGRATION_SKELETON.c
+uses #error to prevent a silent stub from being compiled.  The repacked
+image is byte-identical to the E2c baseline (48ea0ccb...), so it must not
+be treated as a U image.
+
+Host model: 21/21 tests pass (unique/0/2 PARTNAME matches, wrong name,
+exact 64 MiB vs 32/64/128 KiB sector cases, parent/start/boot-id changes,
+missing/bad GPT CRC/name/GUID, 64 MiB framed transport, page upload,
+offset/EOF/hash/CRC negatives, preimage mismatch, short write, EIO,
+fsync/close/readback errors, torn readback, no-write STOP).  A correct case
+asserts exactly one 4096-byte pwrite at 0x3fff000, one fsync, one
+read-only reopen, and only that page changed.
+
+Still missing before U: real GPT primary/backup parsing from the target
+parent, device-side binary ADB framing/backpressure, real fstat/open
+identity rebinding, authorized same-boot identity run, final image build
+and audit, H4 authorization, and H5.  U remains NO-GO; no device action,
+STOP unchanged.
