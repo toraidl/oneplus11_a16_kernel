@@ -7534,3 +7534,22 @@ stock; the later boot_completed=1/composer running was the stock 4.19
 with 9494 records.  The next blocker is the vendor SDM/HWC versus the
 5.15 display/DRM kernel ABI; Opus 5.5 and Sol 6.2 are analyzing it in
 parallel.
+
+
+## E4F_R47MSG_DISPLAY_REPORTS_20261202
+
+Opus 5.5 and Sol 6.2 both traced the composer SIGSEGV to the missing vendor
+msm_drm provider.  The r47m-sg 5.15 kernel has CONFIG_DRM_MSM off and no
+display driver; the vendor composer's DRMMaster::Init calls
+drmOpen("msm_drm"), gets -ENODEV, leaves core_intf_ NULL, and the vendor
+code dereferences it at HWCSession::Init+0x748 (0x4ee10).  Sol proposed a
+4.19 techpack/display SDE forward port; Opus found the better real fix:
+build QCOM's existing 5.15 display-drivers and graphics-kernel from
+oneplus11_a16 (same msm_drm name/ioctls, kona catalog, DSI PHY 4.1/ctrl
+2.4), forward-porting only the FX3 deltas (4.19 7nm DSI PLL, the
+idle_time/CONNECTOR_CUST/PLANE_CUST properties, the clock index remap,
+DT edits) and adding the 5.15 kgsl and an ION heap 25 replacement.  The
+composer's null-display property vendor.display.enable_null_display=1 is
+the no-kernel-change staging step (E5a) that gets past Init and exposes
+the next GPU/ION blocker while gating the TEE path.  Next: E5a and/or
+display-drivers stage A.
