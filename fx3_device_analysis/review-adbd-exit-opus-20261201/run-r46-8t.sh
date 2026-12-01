@@ -77,12 +77,24 @@ for _ in $(seq 1 40); do
 done
 [ -n "$FS" ] || die "Find X3 not in fastboot on the 8T host port"
 # Do not probe getvar on this 8T fastboot: a timed-out getvar leaves the
-# client wedged and the following boot waits forever. Boot directly.
+# client wedged and the following boot waits forever. Boot directly with a
+# short first attempt and one fast retry after resetting the client.
 log "fastboot serial=$FS (getvar skipped)"
+boot_once() {
+    : > "$RUN/fastboot-boot.txt"
+    timeout 20 "$FB" -s "$FS" boot "$IMG" 2>&1 | tee -a "$RUN/fastboot-boot.txt"
+    grep -q 'Finished' "$RUN/fastboot-boot.txt"
+}
 pkill -9 fastboot.bin 2>/dev/null
 sleep 1
-timeout 150 "$FB" -s "$FS" boot "$IMG" 2>&1 | tee "$RUN/fastboot-boot.txt" || die "fastboot boot failed"
-grep -q 'Finished' "$RUN/fastboot-boot.txt" || die "fastboot boot did not report Finished"
+if ! boot_once; then
+    log "fastboot boot attempt 1 did not finish in 20 s; resetting client"
+    pkill -9 fastboot.bin 2>/dev/null
+    sleep 2
+    FS=$($FB devices 2>/dev/null | sed -n '1p' | cut -d' ' -f1)
+    [ -n "$FS" ] || die "Find X3 left fastboot after attempt 1"
+    boot_once || die "fastboot boot failed after retry"
+fi
 
 LIVE=0
 for _ in $(seq 1 120); do

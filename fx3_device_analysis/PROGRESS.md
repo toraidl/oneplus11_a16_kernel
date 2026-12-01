@@ -7488,3 +7488,18 @@ The earlier 36-symbol collision count was wrong (CONFIG_TRIM_UNUSED_KSYMS);
 the actual failure is the built-in qcom_scm.download_mode module_param
 owning /sys/module/qcom_scm, so qcom-scm.ko reports "module is already
 loaded".  Runtime is unverified; next is one reviewed r47m run.
+
+
+## E4F_R47M_QSEECOMD_EXIT_20261202
+
+The module-based r47m candidate booted (kernel #8) and reached the QSEE
+kernel milestone: qcom-scm.ko loaded with fx3_shmbridge_nodt=1 (bridge 4
+MiB, enabled), qseecom.ko loaded with vendor SCM and reported QSEE version
+0x1402000, and /dev/qseecom exists (mode 020660, rdev 506:0) at 6/13/25 s.
+The next blocker is userspace: vendor.qseecomd starts at 4.684 s (pid 413)
+and exits with status 255 at 4.888 s, about 204 ms later; qseecom-service,
+keymaster 4.1, vold and keystore2 are running, boot_completed is empty.
+The qseecomd stderr is not in kmsg and the live logcat was flooded by
+sscrpcd ADSP errors, so the first failing ioctl/TA requires the binary
+table plus the module. The runner was shortened to 20 s + 20 s retry.
+Sol 6.2 is handling the qseecomd first-transaction fix.
