@@ -7611,3 +7611,15 @@ the image's r38 release prefix, so the SG string comparison fails while
 its 115 version records pass.  The standalone 7 nm PLL remains the DRM
 probe item.  Opus E5b (headless: early null-display, ION heap 25, kgsl) is
 still running; the A2 peers are available for its kgsl closure.
+
+
+## E4F_R47MSG_DISPLAY_STAGE_B_PARTIAL_20261202
+
+Codex built msm_drm.ko and mdss-pll.ko and a 69-module E5c image with the
+original DTB; the offline gate passes (0 export/CRC/load-order/ABI
+problems, 4765 version entries, 69 modules).  Codex then hit its usage
+limit before the display DT patch.  Its analysis: the effective stock
+overlay supplies the display nodes, but the clock names and panel
+selection differ, so a separate DT patch is needed before probe.  Devin
+Opus 5.5 is finishing the DT patch and the E5c image (E5c-finish task);
+the modules/initramfs are reused.  Opus E5b (headless) is still running.
