@@ -8840,3 +8840,30 @@ one-member delta gates, the disassembly audit (no hw->init read) and a
 after_esd_window with no Oops.  Build handed to Devin Claude Opus 5.5
 medium on the same owner thread.  No device run until the image is
 reviewed.
+
+
+## E4F_E5AQ_RUN_20261202
+
+E5aq (60541ea9; E5ap + fixed mdss-pll only) booted 5.15, ADB at 14 s.
+The PLL fix works: no Oops.  Cold takeover and frame A still succeed:
+boot_ctl_stopped, boot_link_dropped rc=0 pll_on=0, cold_takeover_ready,
+panel_reset, pps_first rc=0, cold_dsi_enable rc=0, post_commit valid=1
+match=1, idle clocks 0.  No underflow, vblank -110, RCG or PLL warning.
+
+At 8.179 s the ESD status read failed validation: dsi_display_validate_status
+returned -EINVAL (the register read completed but did not match the
+panel's expected 0x9f), delayed_status rc=-22, then
+_sde_connector_report_panel_dead turned the display off.  The system
+stayed alive through the 16.9 s helper heartbeat; after_esd_window shows
+all 9 DSI0 clocks at prepare=1 enable=1.  Bounded adb reboot; stock
+8c646401.
+
+Operator saw the bottom of the panel flash once, then nothing; no
+photo/video, so the optical result is unknown.  The frame commit is
+proven, not the full-panel image.  Marker note: stream_first pkt=1 is
+pkt_per_line (normal); PPS still says slices_per_packet=2.
+
+Next: Opus 5.5 analyses the ESD read/validation mismatch and the partial
+optical result and proposes E5ar (diagnose/suppress ESD vs fix the read,
+plus a full-frame verification plan).  Phone offline for about an hour;
+later operated through the OnePlus 8T OTG.  No device work until then.
