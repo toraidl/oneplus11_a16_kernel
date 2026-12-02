@@ -1,0 +1,93 @@
+diff --git a/drivers/iommu/arm/arm-smmu/arm-smmu.c b/drivers/iommu/arm/arm-smmu/arm-smmu.c
+--- a/drivers/iommu/arm/arm-smmu/arm-smmu.c
++++ b/drivers/iommu/arm/arm-smmu/arm-smmu.c
+@@ -1656,7 +1656,18 @@
+ 	arm_smmu_init_context_bank(smmu_domain, pgtbl_cfg);
+ 	if (smmu->impl && smmu->impl->init_context_bank)
+ 		smmu->impl->init_context_bank(smmu_domain, dev);
++	if (of_device_is_compatible(dev->of_node, "qcom,smmu_sde_unsec") ||
++	    of_device_is_compatible(dev->of_node, "qcom,smmu_sde_sec")) {
++		dev_info(dev, "FX3SEL E5P-SMMU cb_write_before cb=%d delayed=%d\n",
++			 cfg->cbndx, smmu_domain->delayed_s1_trans_enable);
++		msleep(80);
++	}
+ 	arm_smmu_write_context_bank(smmu, cfg->cbndx);
++	if (of_device_is_compatible(dev->of_node, "qcom,smmu_sde_unsec") ||
++	    of_device_is_compatible(dev->of_node, "qcom,smmu_sde_sec")) {
++		dev_info(dev, "FX3SEL E5P-SMMU cb_write_after cb=%d\n",
++			 cfg->cbndx);
++	}
+ 
+ 	/* for slave side secure, we may have to force the pagetable
+ 	 * format to V8L.
+@@ -1972,6 +1983,8 @@
+ 	struct arm_smmu_device *smmu = cfg->smmu;
+ 	struct arm_smmu_smr *smrs = smmu->smrs;
+ 	bool config_smrs = !dev_defer_smr_configuration(dev);
++	bool trace = of_device_is_compatible(dev->of_node, "qcom,smmu_sde_unsec") ||
++		     of_device_is_compatible(dev->of_node, "qcom,smmu_sde_sec");
+ 	int i, idx, ret;
+ 
+ 	mutex_lock(&smmu->stream_map_mutex);
+@@ -2004,8 +2017,16 @@
+ 	mutex_unlock(&smmu->stream_map_mutex);
+ 
+ 	/* It worked! Now, poke the actual hardware */
+-	for_each_cfg_sme(cfg, fwspec, i, idx)
++	for_each_cfg_sme(cfg, fwspec, i, idx) {
++		if (trace) {
++			dev_info(dev, "FX3SEL E5P-SMMU sme_write_before idx=%d pinned=%d cb=%u\n",
++				 idx, smmu->s2crs[idx].pinned, smmu->s2crs[idx].cbndx);
++			msleep(80);
++		}
+ 		arm_smmu_write_sme(smmu, idx);
++		if (trace)
++			dev_info(dev, "FX3SEL E5P-SMMU sme_write_after idx=%d\n", idx);
++	}
+ 
+ 	return 0;
+ 
+@@ -2680,7 +2701,12 @@
+ 	struct arm_smmu_device *smmu = NULL;
+ 	struct arm_smmu_master_cfg *cfg;
+ 	struct iommu_fwspec *fwspec = dev_iommu_fwspec_get(dev);
++	bool trace = of_device_is_compatible(dev->of_node, "qcom,smmu_sde_unsec") ||
++		     of_device_is_compatible(dev->of_node, "qcom,smmu_sde_sec");
+ 	int i, ret;
++
++	if (trace)
++		dev_info(dev, "FX3SEL E5P-SMMU probe_enter\n");
+ 
+ 	if (using_legacy_binding) {
+ 		ret = arm_smmu_register_legacy_master(dev, &smmu);
+@@ -2742,7 +2768,12 @@
+ 	if (ret < 0)
+ 		goto out_cfg_free;
+ 
++	if (trace)
++		dev_info(dev, "FX3SEL E5P-SMMU smes_before rpm_en=%d\n",
++			 pm_runtime_enabled(smmu->dev));
+ 	ret = arm_smmu_master_alloc_smes(dev);
++	if (trace)
++		dev_info(dev, "FX3SEL E5P-SMMU smes_after ret=%d\n", ret);
+ 	arm_smmu_rpm_put(smmu);
+ 
+ 	if (ret)
+@@ -2750,6 +2781,8 @@
+ 
+ 	device_link_add(dev, smmu->dev,
+ 			DL_FLAG_PM_RUNTIME | DL_FLAG_AUTOREMOVE_SUPPLIER);
++	if (trace)
++		dev_info(dev, "FX3SEL E5P-SMMU probe_exit\n");
+ 
+ 	return &smmu->iommu;
+ 
+@@ -2757,6 +2790,8 @@
+ 	kfree(cfg);
+ out_free:
+ 	iommu_fwspec_free(dev);
++	if (trace)
++		dev_info(dev, "FX3SEL E5P-SMMU probe_error ret=%d\n", ret);
+ 	return ERR_PTR(ret);
+ }
+ 

@@ -1,0 +1,44 @@
+diff --git a/msm/msm_drv.c b/msm/msm_drv.c
+--- a/msm/msm_drv.c
++++ b/msm/msm_drv.c
+@@ -40,6 +40,7 @@
+ 
+ #include <linux/of_address.h>
+ #include <linux/of_platform.h>
++#include <linux/delay.h>
+ #include <linux/kthread.h>
+ #include <uapi/linux/sched/types.h>
+ #include <drm/drm_of.h>
+@@ -2326,7 +2327,11 @@ static int __init msm_sde_create_smmu_child(struct device_node *node,
+ 		goto put_parent;
+ 	}
+ 
++	dev_info(&pdev->dev, "FX3SEL E5P-SDE create_before %pOF\n", node);
++	msleep(80);
+ 	child->pdev = of_platform_device_create(node, NULL, &pdev->dev);
++	dev_info(&pdev->dev, "FX3SEL E5P-SDE create_after %pOF ok=%d\n",
++		 node, child->pdev != NULL);
+ 	if (!child->pdev) {
+ 		dev_err(&pdev->dev, "failed to create SDE SMMU child %pOF\n",
+ 			node);
+diff --git a/msm/msm_smmu.c b/msm/msm_smmu.c
+--- a/msm/msm_smmu.c
++++ b/msm/msm_smmu.c
+@@ -551,7 +551,7 @@ static int msm_smmu_probe(struct platform_device *pdev)
+ 		return -EINVAL;
+ 	}
+ 
+-	DRM_INFO("probing device %s\n", match->compatible);
++	DRM_INFO("FX3SEL E5P-SDE probing device %s\n", match->compatible);
+ 
+ 	client = devm_kzalloc(&pdev->dev, sizeof(*client), GFP_KERNEL);
+ 	if (!client)
+@@ -576,7 +576,7 @@ static int msm_smmu_probe(struct platform_device *pdev)
+ 	iommu_set_fault_handler(client->domain,
+ 			msm_smmu_fault_handler, (void *)client);
+ 
+-	DRM_INFO("Created domain %s, secure=%d\n",
++	DRM_INFO("FX3SEL E5P-SDE Created domain %s, secure=%d\n",
+ 			domain->label, domain->secure);
+ 
+ 	platform_set_drvdata(pdev, client);
