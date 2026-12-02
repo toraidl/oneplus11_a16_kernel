@@ -1,0 +1,22 @@
+# Residual risks and evidence limits
+
+| Risk | Current evidence | Required mitigation / acceptance evidence |
+|---|---|---|
+| Normal HWC path is unproven | E5at's full-panel photo follows the helper's legacy SETCRTC color-bar commit. | First cleanup boot omits the helper record and requires Android composer/HWC to make the first modeset inside 34 seconds. |
+| Initial brightness is unproven | E5at panel was visibly bright, but helper wait timed out at 9.344 s and no brightness write succeeded. | Verify lights/display HAL write and readback after Android starts. Set a deterministic safe kernel initial level from the panel default; never rely on bootloader brightness or the helper's level 400. |
+| Backlight class registration timing is unexplained | Source calls `backlight_device_register()` during `sde_connector_init()`; connector `late_register` only creates debugfs. E5at logs `errno=2` at 9.344 s, with later sysfs visibility/SELinux audit. | Instrument connector init, backlight register return, DRM register, device uevent and SELinux handling with timestamps. Keep scanout and brightness acceptance separate. |
+| TE offsets are hardcoded | E5at uses stock-derived `0x6e800/0x6e900` when DT property is absent. INTF1 was used; INTF2 isn't exercised by this panel. | Add aligned DT offsets and remove the fallback; verify the DT parser sets TE features and that vblank waits work without `-110`. |
+| DISPCC clock flags may overreach | The all-seven set was needed to drop inherited DSI0 PLL votes. Prior four-leaf flags alone left RCG parents holding the PLL. | Keep all seven during bring-up. Replace with explicit handoff ownership or prove the bootloader no longer leaves them active; exercise ESD re-prepare and suspend/resume before removal. |
+| Static takeover option couples cleanup to test mode | `fx3_cold_takeover=1` controls takeover and E5at 0x29. | Replace with runtime live-splash/route detection plus generic DT-sourced post-PPS DISPLAY_ON, then remove option. Test both splash and no-splash cases. |
+| Generic 0x29 move can alter order or duplicate commands | E5at direct helper-independent kernel command is after PPS and before first ESD read; DT on-command currently runs before PPS. | Parse the existing post-on-backlight command generically and send it at the proven post-PPS point. Do not append it to on-command without changing and proving order. Do not enable all OPLUS display features. |
+| mdss-pll fix runtime coverage is narrow | E5aq fixed the NULL `hw->init` cached-rate call; E5at survived its first ESD status check and showed `0x9f`. | Keep the fix. Continue monitoring re-prepare, ESD and recovery cycles for PLL errors; no need to back out the cold handoff. |
+| Initramfs test plumbing changes Android boot | Custom init, early ADB, reserve5 logging and a custom host key are inherited from earlier test images. | Keep only for the first diagnostic boot if needed. Remove after standard init/ADB/logcat/pstore capture has passed a deliberate failure-path audit. |
+| FX3SEL markers are temporary diagnostics | They make the single test trace readable and are compiled into the large vendor module. | Keep through the helper-free boot. Then remove in a separate image while retaining ordinary rate-limited driver errors and crash capture. |
+| One E5at boot is not production qualification | It is one temporary boot with a helper modeset and a narrow optical observation. | Require the helper-free Android HWC test, brightness verification, repeated cold/warm display cycles, screen-off/on, ESD recovery, and suspend/resume before calling the path production-ready. Respect the one-reviewed-run-per-image policy for device trials. |
+
+## Evidence categories
+
+- **Confirmed:** E5at image hash/readback; two-member E5as-to-E5at delta; LP DCS 0x29 succeeded; ESD `0x0A=0x9f`; positive delayed status; no listed underflow/PLL/Oops in the captured window; full-panel color bars in the photo.
+- **Inference:** the missing panel DISPLAY_ON was the reason earlier E5as runs remained at `0x99`; this is strongly supported by the controlled E5at change and `0x9f` result.
+- **Unknown:** ordinary Android HWC first-mode behavior without helper; actual source of class-node delay; Android lights/HWC brightness ownership and permission; whether all seven clock flags can be replaced without affecting a splash boot; suspend/resume and display recovery under the cleaned path.
+

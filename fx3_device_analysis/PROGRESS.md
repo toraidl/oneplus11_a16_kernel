@@ -9174,3 +9174,28 @@ Conclusion: E5at's kernel display bring-up is complete; E5au/E5av show
 the Android HAL mismatch.  A production kernel should restore a proper
 output-readiness gate (or the proven guard).  Next: resolve the Android
 graphics HAL cohort or use a matching system/vendor cohort.
+
+
+## E4F_E5AU_LUNA_CLEANUP_20261202
+
+Luna MAX completed the productionization audit under
+review-e5au-production-luna-20261202/ (REPORT, CLEANUP, TEST-PLAN,
+RISKS).  Inventory/classification:
+- Keep real fixes: cold takeover/quiesce, PHY v4.1 range, optional
+  pingpong ops, reglog lifetime, mdss-pll cached-rate, post-PPS 0x29
+  behavior (move to a generic panel-property post-enable later).
+- Workarounds to replace: Kona TE 0x6e800/0x6e900 -> DT; seven
+  CLK_DONT_HOLD_STATE flags until explicit inherited-clock ownership;
+  fx3_cold_takeover opt-in -> automatic splash detection.
+- Test scaffolding to remove after HWC/Android ownership is proven:
+  fx3-drm-test, early ADB, reserve5 logger, FX3SEL markers, debugfs
+  guard, modules.options opt-in.
+- Trace backlight class registration/visibility before trusting the
+  Android brightness path; E5at proves light output, not Android control.
+
+Luna's first transition image (E5at minus only the helper member) is
+superseded by the newer E5au/E5av evidence: the helper-free kernel is
+healthy, but Android 17 has no AIDL composer3/allocator VINTF providers,
+so no real HWC commit reaches the kernel.  The next actionable blocker
+is the system/vendor graphics HAL cohort, not another helper-removal
+image.  No build or device run by Luna.
