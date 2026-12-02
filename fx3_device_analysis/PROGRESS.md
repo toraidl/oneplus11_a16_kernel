@@ -8742,3 +8742,21 @@ cold_takeover_abort rc=-95, no boot_ctl_stopped, followed by the
 sde_reglog_log Oops.  Neon's corrected 0001/0002 plus a new 0003
 (clear sde_dbg_base_reglog before vfree) and its helper form the E5ap
 patch set.  The build was handed to Devin Claude Opus 5.5 medium.
+
+
+## E4F_E5AP_CORRECTED_COLD_TAKEOVER_20261202
+
+E5ap patch set frozen under
+review-e5ap-cold-takeover-fix-20261202/: Neon corrected 0001
+(74be9625; INTF autorefresh, PHY v4.0-v4.3.2, Kona TE fallback,
+FX3SEL E5AO), Neon 0002 (592718e6; seven DSI0 clocks), new 0003
+(4e859217; clear sde_dbg_base_reglog before vfree), Neon helper
+(464d37db) and the same modules.options append (d50edfa1).  All three
+patches apply with --fuzz=0 against the pristine E5t display source /
+Stage A clocks source.  BRIEF.md pins the base hashes, the four-member
+newc delta, the ABI/TE/reglog gates and the forbidden fallbacks.
+
+The E5ap build was handed to Devin Claude Opus 5.5 medium
+(acpRegistry_devin/claude-opus-5-5-medium, thought_level=medium) in a
+new build directory; Sol is not used for this round.  No device run
+until the image and gates are reviewed.
