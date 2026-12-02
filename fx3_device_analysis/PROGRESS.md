@@ -9015,3 +9015,17 @@ the command engine is enabled, guarded by fx3_cold_takeover and command
 mode, with a cold_post_on marker; the helper wait is extended to 6000 ms
 only to write brightness when the node appears.  ESD stays enabled;
 E5at changes msm_drm.ko and fx3-drm-test vs E5as.
+
+
+## E4F_E5AT_SOL_REVIEW_20261202
+
+Codex Sol 6.2 medium reviewed the OPLUS blocker and approved a revised
+0004.  It confirmed the E5ap-E5as msm_drm build excludes
+OPLUS_FEATURE_DISPLAY, so a backlight write can send 0x51 but never 0x29.
+The revised patch sends LP 0x29 in dsi_display_enable after PPS and the
+cmd engine, checks esd_recovery_pending, unwinds the engine on failure,
+and logs the actual 0x0A byte.  It adds one import
+mipi_dsi_dcs_set_display_on (0x9f71cebe).  Pair it with the 6000 ms
+helper wait; keep brightness on sysfs.  Rewriting the panel on-command
+in DT and a kernel 0x29+0x51 variant were considered but deferred.
+Deliverables under review-e5at-sol-analysis-20261202/.

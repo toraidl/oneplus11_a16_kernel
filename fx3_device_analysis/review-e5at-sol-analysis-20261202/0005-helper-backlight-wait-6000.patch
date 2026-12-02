@@ -1,0 +1,20 @@
+--- a/fx3-drm-test.c
++++ b/fx3-drm-test.c
+@@ -569,7 +569,7 @@
+ #define BL_DIR "/sys/class/backlight/panel0-backlight"
+ #define BL_LEVEL 400 /* qcom,mdss-brightness-default-level = <0x190> */
+ /* E5ar: the backlight class node is registered after the first commit. */
+-#define BL_WAIT_MS 4500
++#define BL_WAIT_MS 6000
+ #define BL_POLL_MS 100
+ 
+ static void backlight_on(void)
+@@ -580,7 +580,7 @@
+ 	int64_t start = boot_ms(), waited;
+ 	bool ready;
+ 
+-	/* Bounded: one poll every 100 ms, at most 4.5 s, then give up. */
++	/* Poll until the backlight is writable or the wait expires. */
+ 	mark("backlight_wait start path=%s timeout_ms=%d poll_ms=%d",
+ 	     BL_DIR "/brightness", BL_WAIT_MS, BL_POLL_MS);
+ 	for (;;) {
