@@ -1,0 +1,18 @@
+PASS kernel byte-identical (41875968 B, sha256=94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53)
+PASS ramdisk byte-identical (38116098 B, sha256=b356e63345d0de5a3e2601df755f314753c19150afd8c1d344d89d3f08fcd365)
+PASS boot-v2 header & cmdline byte-identical (except dtb_size)
+PASS DTB changed nodes (42 total, all GPU-only):
+  - /soc/kgsl-smmu@3da0000/gfx_0_tbu@3dc5000
+  - /soc/kgsl-smmu@3da0000/gfx_1_tbu@3dc9000
+  - /soc/qcom,gmu@3d6a000
+  - /soc/qcom,kgsl-3d0@3d00000
+  - /soc/qcom,kgsl-3d0@3d00000/qcom,gpu-pwrlevel-bins/qcom,gpu-pwrlevels-0
+  - /soc/qcom,kgsl-3d0@3d00000/qcom,gpu-pwrlevel-bins/qcom,gpu-pwrlevels-0/qcom,gpu-pwrlevel@0
+  - /soc/qcom,kgsl-3d0@3d00000/qcom,gpu-pwrlevel-bins/qcom,gpu-pwrlevels-0/qcom,gpu-pwrlevel@1
+  - /soc/qcom,kgsl-3d0@3d00000/qcom,gpu-pwrlevel-bins/qcom,gpu-pwrlevels-0/qcom,gpu-pwrlevel@2
+  - /soc/qcom,kgsl-3d0@3d00000/qcom,gpu-pwrlevel-bins/qcom,gpu-pwrlevels-0/qcom,gpu-pwrlevel@3
+  - /soc/qcom,kgsl-3d0@3d00000/qcom,gpu-pwrlevel-bins/qcom,gpu-pwrlevels-0/qcom,gpu-pwrlevel@4
+  - /soc/qcom,kgsl-3d0@3d00000/qcom,gpu-pwrlevel-bins/qcom,gpu-pwrlevels-0/qcom,gpu-pwrlevel@5
+  - /soc/qcom,kgsl-3d0@3d00000/qcom,gpu-pwrlevel-bins/qcom,gpu-pwrlevels-0/qcom,gpu-pwrlevel@6
+  ... (30 pwrlevel child nodes)
+PASS all GPU nodes (gpucc, kgsl-3d0, zap-shader, pwrlevels, gmu, kgsl-smmu TBUs, kgsl-iommu) match dtb-e5e-gpu.dtb

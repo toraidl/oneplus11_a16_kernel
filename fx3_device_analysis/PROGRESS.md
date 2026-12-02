@@ -9658,3 +9658,27 @@ stock, then retry the Q6 query later (+35/+55/+80 s) with APR/RPMSG
 and `adsprpcd_audiopd` capture, or inspect APR TX intents/audio PD if
 it still times out. See review-e5bi-glink-start-20261203/
 RUN-1-FINDING.md and device-run/.
+
+## E4F_E5BJ_DISPLAY_GPU_DTB_OFFLINE_20261203
+
+Neon's display analysis found the black is the GPU, not DSI: E5BH has
+no /dev/kgsl-3d0, Adreno-GSL logs `open(/dev/kgsl-3d0) failed: errno 2`
+and stubs the GPU, so BootAnimation's GLES buffers are all zero and the
+AMOLED is black at any DBV. E5at was visible because its colour bars
+were CPU-written. ctl_done=0 is benign on SM8250 (the CTL_DONE feature
+is Kalama/Crow only; pp_done/kickoffs/fences complete).
+
+E5BJ applies the E5e GPU-probe DTB nodes to the E5BH display DTB:
+qcom,iova-width=<49> on both GPU TBUs, drop l3_vote, drop the GMU AOP
+mbox, and full GPU-node parity with E5e. Image, 71-module ramdisk,
+msm_drm.ko and cmdline are byte-identical to E5BH; only the DTB changes.
+GATE1-6 PASS, 4,926 CRCs. SHA-256 45224ce886b6ea4f9270ae5f8e935fa2a3d53d2c5573012b1491b0ffafaa6edd.
+
+Before running it, Neon's sufficiency check found two remaining
+blockers: E5BH's msm_kgsl.ko is CONFIG_QCOM_LLCC=y while the stock DTB
+LLCC node is `qcom,llcc-v2` (5.15 llcc-qcom expects `qcom,kona-llcc`),
+so adreno_probe_llcc defers forever; and the display ramdisk never sets
+firmware_class.path, so a650_sqe.fw/a650_gmu.bin/a650_zap.mdt cannot
+load. E5BL (same display base, rebuilt LLCC-disabled msm_kgsl.ko plus
+firmware path) is the runnable follow-up. No device operation was
+performed for E5BJ. See review-e5bj-display-gpu-20261203/REPORT.md.
