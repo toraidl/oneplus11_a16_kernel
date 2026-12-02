@@ -1,0 +1,32 @@
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-e5ao-sol-build-20261202/src/display-drivers/msm/msm_drm.ko
+author:         Rob Clark <robdclark@gmail.com
+description:    MSM DRM Driver
+license:        GPL
+license:        GPL v2
+description:    MSM SMMU driver
+vermagic:       5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64
+name:           msm_drm
+depends:        qcom_iommu_util,msm_dma_iommu_mapping,mem_buf_dev,qcom_rpmh,llcc-qcom,spmi-pmic-arb,pinctrl-msm,qcom_va_minidump,qcom-scm
+alias:          of:N*T*Cqcom,mdp4
+alias:          of:N*T*Cqcom,mdp4C*
+alias:          of:N*T*Cqcom,mdss
+alias:          of:N*T*Cqcom,mdssC*
+alias:          of:N*T*Cqcom,sde-kms
+alias:          of:N*T*Cqcom,sde-kmsC*
+alias:          of:N*T*Cqcom,smmu_sde_unsec
+alias:          of:N*T*Cqcom,smmu_sde_unsecC*
+alias:          of:N*T*Cqcom,smmu_sde_sec
+alias:          of:N*T*Cqcom,smmu_sde_secC*
+alias:          of:N*T*Cqcom,smmu_sde_nrt_unsec
+alias:          of:N*T*Cqcom,smmu_sde_nrt_unsecC*
+alias:          of:N*T*Cqcom,smmu_sde_nrt_sec
+alias:          of:N*T*Cqcom,smmu_sde_nrt_secC*
+scmversion:     g5ed3e98cd123
+parm:           modeset:Use kernel modesetting [KMS] (1=on (default), 0=disable) (bool)
+parm:           dumpstate:Dump KMS state on errors (bool)
+parm:           vram:Configure VRAM size (for devices without IOMMU/GPUMMU) (charp)
+parm:           reglog:Enable register read/write logging (bool)
+parm:           dsi_display1:msm_drm.dsi_display1=<display node>:<configX> where <display node> is 'secondary dsi display node name' and <configX> where x represents index in the topology list (string)
+parm:           dsi_display0:msm_drm.dsi_display0=<display node>:<configX> where <display node> is 'primary dsi display node name' and <configX> where x represents index in the topology list (string)
+parm:           fx3_cold_takeover:Quiesce the inherited Find X3 command route before KMS (bool)
+parm:           sdecustom:Enable customizations for sde clients (bool)
