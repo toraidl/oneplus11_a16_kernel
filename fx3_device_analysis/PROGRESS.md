@@ -9233,3 +9233,21 @@ Module.symvers b728e000... unchanged.  Packed E5aw-dmaheap.img
 ramdisk/modules/DTB/cmdline; boot readback and offline-gate GATE1-6
 PASS.  Expected /dev/dma_heap/system, vendor mapper/allocator success,
 HWC commit, cold 0x29/ESD 0x9f and Android UI.  No device run yet.
+
+
+## E4F_E5AW_RUN_20261202
+
+E5aw (92e081d4) booted helper-free via the 8T OTG.  The new Image
+registered the dma-buf system heap:
+`ion: registered ION system heap as /dev/dma_heap/system`; /dev/ion is
+present.  The early ADB shell still saw an empty /dev/dma_heap because
+it runs in the old initramfs root, not Android's /dev (the same old-root
+effect as the earlier helper ENOENT).  Android's vendor allocator and
+composer services start, but GraphicBufferAllocator still fails
+(1080x2412, errno 5) and there is no HWC commit; the panel stays black.
+
+The dma_heap node in the Android root, the vendor mapper/allocator
+first error and the ION heap state are unverified.  Next: a read-only
+diagnostic boot of the same E5aw image, reading /proc/1/root/dev,
+/sys/class/dma_heap and the vendor service fds/logcat.  No vendor/odm
+change.
