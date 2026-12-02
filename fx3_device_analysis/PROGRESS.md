@@ -9635,3 +9635,26 @@ ordering and the incomplete Android boot. Analysis delegated to
 Antigravity Gemini 4 Neon Medium; audio GLINK fix remains with Sol.
 See review-e5bh-display-diag-dbv-20261203/RUN-2-FINDING.md,
 bootanimation-desc.txt and device-run/.
+
+## E4F_E5BI_GLINK_START_RUN1_20261203
+
+E5BI (`91449184…`) ran once on `7f95dee9` (candidate boot id
+`bf238086…`). The GLINK SMEM fix is proven: `SSR lpass code=0/1`,
+`SMEM register rc=0`, `native_start irq=470 request=0 version_send=0
+chrdev=0`, `SMEM start rc=0`, and the ADSP opened `pcie_drv`,
+`mhi_sat`, `IPCRTR`, `fastrpcglink-apps-dsp`, `LOOPBACK_CTL_LPASS` and
+`apr_audio_svc rcid=6`. `qcom,apr` bound the domain-4 channel and
+created `aprsvc:apr-service:4:3/4/4/7/8`.
+
+The Q6 control path still times out: `q6core_get_state rc=-110
+state=0` at 28.68 s and `LSM service version rc=-110` at 29.19 s,
+only 2 s after ADSP start and with a single attempt. The phone was
+alive at 84.4 s but ADB then disappeared; the harness could not reboot
+it and stock #155 did not return (result 6). A force reset is needed;
+no partition was written. The last dmesg also shows a userspace
+FastRPC loop (`fastrpc_buf_alloc: invalid allocation size 0x20c`) and
+the expected vendor audio modprobe failure at 5.07 s. Next: recover
+stock, then retry the Q6 query later (+35/+55/+80 s) with APR/RPMSG
+and `adsprpcd_audiopd` capture, or inspect APR TX intents/audio PD if
+it still times out. See review-e5bi-glink-start-20261203/
+RUN-1-FINDING.md and device-run/.
