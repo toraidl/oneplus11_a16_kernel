@@ -76,6 +76,44 @@ E5l display path.
 - The custom qcom-scm shmbridge and the 5.15 arm-smmu runtime PM path
   are both new relative to the 4.19 display stack.
 
+## Stock 4.19 comparison (read-only, after recovery)
+
+The live DT apps-smmu node is `compatible = "qcom,qsmmu-v500"` (the
+5.15 upstream-style `arm/arm-smmu` in `review-r47…/kernel` only lists
+`qcom,smmu-v2`; the booted module is from the vendor
+`oneplus11_a16/kernel_platform/msm-kernel` tree and the controlled
+breadcrumb build, which do support `qcom,qsmmu-v500`).
+
+On stock 4.19:
+
+```text
+/sys/devices/platform/soc/15000000.apps-smmu
+  driver -> arm-smmu
+  power/runtime_status = unsupported
+  power/control = auto
+.../ae00000.qcom,mdss_mdp:qcom,smmu_sde_unsec_cb
+  driver -> msmdrm_smmu, iommu_group -> 52
+.../ae00000.qcom,mdss_mdp:qcom,smmu_sde_sec_cb
+  driver -> msmdrm_smmu, iommu_group -> 53
+```
+
+`runtime_status=unsupported` means the 4.19 arm-smmu driver never
+enabled runtime PM; the 4.19 tree has no `pm_runtime_enable` in its
+arm-smmu driver.  The 5.15 vendor driver does enable it, sets a 20 ms
+autosuspend delay, and `arm_smmu_probe_device()` calls
+`arm_smmu_rpm_get()` before allocating SMRs.  The 4.19 DT's apps-smmu
+node has no `clocks`, `power-domains` or regulator supplies of its
+own (`qcom,msm-bus` only), while the QSMMUv500 TBU children carry
+`vdd-supply`/interconnect properties.  The first runtime resume/reset
+of the apps-smmu at child-create time is therefore the leading
+difference to test, alongside the QSMMUv500 TBU power/interconnect
+path and the parent-probe/fw_devlink context.
+
+The 5.15 arm-smmu breadcrumb module in the ramdisk
+(`e2e5a58e…`) has the 68-step probe breadcrumbs, but they cover only
+the SMMU device probe, not `arm_smmu_probe_device()` or the runtime
+resume; a diagnostic rebuild of `arm_smmu.ko` can add those.
+
 ## State
 
 - The device is stock and healthy; no pstore, no 5.15 ADB capture.
