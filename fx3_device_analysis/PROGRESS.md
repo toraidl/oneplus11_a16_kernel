@@ -7845,3 +7845,31 @@ gate. STOP remains active until the cause is recorded and the named
 isolation is authorized; E5e stays on hold. The plan also covers the
 workstation 8T key d0b8bb1d staged at /tmp/fx3-8t-host-key, the 8T OTG
 alternative, and the exact reserve5/tail commands.
+
+
+## E4F_OPENSOURCE_PLAN_20261202
+
+Codex Sol 6.2 high produced the open-source release plan in
+review-opensource-plan-20261202: OPEN-SOURCE-PLAN.md plus TREE-LAYOUT,
+CODE-CLEANUP, COMPLIANCE, EVIDENCE-SANITIZATION, RELEASE-CHECKLIST,
+AI-POLICY and SUMMARY.  Recommendation: an unofficial standalone
+linux-5.15-fx3 vendor-fork source repo, based on the rights-reviewed
+msm-kernel 5.15 tree (8b939bbf) with the common tree (5f6c469e) as a
+proven dependency, the vendor display/graphics source under
+vendor/qcom/opensource, the board DTS under arch/arm64/boot/dts/qcom,
+the release/debug configs, the build/tools/fx3, docs and the
+COPYING/LICENSES/NOTICE/MAINTAINERS; a pinned manifest preserves the
+original OnePlus/Qualcomm split for provenance.  Firmware, stock
+ROM/partitions, proprietary userspace, vendor binaries without
+redistribution clearance, raw evidence, lab runners and keys stay
+private; stock-dependent images are generated locally from the user's
+own inputs.  M1 approves the inventory/origin/staging allowlist; M5 is
+the first public-release gate.  The plan lists ten post-boot actions
+(freeze the accepted cohort, reconstruct the r38/vendor delta, classify
+every shipped/experimental patch and module, compliance/security, seed
+the private staging repo, clean build + paired reproducibility + gates,
+remove lab dependencies, docs/CI/SBOM, RC audit, release).  AI policy:
+human DCO/Signed-off-by, scope disclosure, private prompts, independent
+review of TEE/SCM/DMA/IOMMU/ION/secure changes.  No device/build/commit
+was performed by the planner; the accepted boot cohort and compliance
+sign-off remain pending.
