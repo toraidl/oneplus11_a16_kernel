@@ -9047,3 +9047,26 @@ mipi_dsi_dcs_set_display_on (vmlinux, CRC 0x9f71cebe), this_module
 Expected: cold_post_on rc=0 at ~3.3 s, cold_esd_read value=0x9f at the
 ESD check, backlight_wait ready=1 at ~8.2 s, write_errno=0,
 delayed_status rc>0 and full bars from ~8.3 s.  No device run yet.
+
+
+## E4F_E5AT_RUN_20261202
+
+E5at (61e5d6b2) via the 8T OTG: **full-panel display bring-up success**.
+Cold takeover and A commit succeeded. The kernel cold-enable path sent
+LP DCS 0x29 at 3.356 s (cold_post_on rc=0 dcs=0x29 lp=1). The first ESD
+read at 8.434 s returned 0x0A = 0x9f and delayed_status conn=32 rc=1;
+there was no mismatch, PANEL_DEAD, FIFO underflow, vblank -110, RCG/PLL
+warning or Oops. The helper's 6 s backlight wait still timed out at
+9.344 s (the class node appears later), but the panel was bright from
+its default/bootloader brightness and the full 1080x2412 colour-bar
+frame was visible; optical-20261202T123503Z.jpg records it. The helper
+held to 17 s and released DRM master at 12 s; the runner rebooted at
+38 s and stock returned as 11174d70.
+
+The last missing step was DISPLAY_ON (0x29): the Kona build has
+OPLUS_FEATURE_DISPLAY undefined, so the post-on-backlight set was never
+parsed and no earlier path sent it. The kernel cold-enable DCS 0x29 is
+proven. Display bring-up is achieved; next work is cleanup/production:
+remove the helper/early-ADB/reserve5/marker scaffolding, keep the real
+mdss-pll/reglog/TE/cold-takeover/0x29 fixes, and let Android HWC own the
+normal modeset and brightness.
