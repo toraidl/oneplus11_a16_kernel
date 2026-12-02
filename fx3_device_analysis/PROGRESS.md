@@ -8243,3 +8243,31 @@ unknown).  No camera proof of visible bars.  card0-DSI-1 stayed
 connected; no SMMU fault, GEM WARN, component block or Oops.  E5ad
 fixes display_ready, reads the DPU crtc status vblank/framecount, and
 adds setsid/signal ignores.
+
+
+## E4F_E5AD_DEBUGFS_SWITCH_ROOT_ABORT_20261202
+
+E5ad (fa105293; E5t + mknod `/card0` init child + helper with fixed
+display_ready, setsid, debugfs crtc status) never reached ADB; the
+stock watchdog recovered at ~38 s (boot_id 62f92069).
+
+Positive: the helper ran at 3.30 s, `display_ready=1 waited_ms=0`
+(confirming E5ac's 20 s was the GETRESOURCES EFAULT), connector 32
+with 14 modes, ADDFB fb=42, and `setcrtc_ok conn=32 crtc=126 fb=42`.
+
+Fatal: the helper mounted debugfs at `/debug`.  Android first-stage
+switch_root moves `/dev`, `/proc`, `/sys` and `/debug` into the new
+root; `/system/debug` does not exist, so `mount --move` failed and
+init's PLOG(FATAL) aborted PID 1:
+
+```
+init: Switching root to '/system'
+init: Unable to move mount at '/debug': No such file or directory
+init: InitFatalReboot: signal 6
+```
+
+The following clk-rcg2 update_config WARN and DSI command failures are
+the display shutdown path racing the reboot, not the SETCRTC.  No SMMU
+fault or panic; pstore empty.  E5ae keeps the helper but mounts
+debugfs at `/fx3d`, outside init's switch_root move list.  The early
+(3.3 s) SETCRTC path remains unproven.
