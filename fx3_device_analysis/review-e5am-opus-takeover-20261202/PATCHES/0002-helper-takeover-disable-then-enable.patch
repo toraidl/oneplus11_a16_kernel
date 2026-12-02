@@ -1,0 +1,54 @@
+E5am helper: take the display over with a full CRTC disable before frame A.
+
+Applies to fx3_device_analysis/review-e5al-legacy-setcrtc-20261202/fx3-drm-test.c
+(the validated E5al helper with the private debugfs guard). Only the A path
+changes. The guard, discovery, buffer and post-commit read-back stay as they are.
+Rename the marker prefix E5AI -> E5AM in mark() separately (single sed).
+
+Why: the cont-splash handoff path never runs the panel/DSI enable sequence:
+- no panel reset or on-commands;
+- no PPS;
+- no PHY configuration or PLL toggle;
+- autorefresh on SM8250 is not checked (the INTF op is NULL).
+
+A legacy SETCRTC with mode_valid=0 commits CRTC inactive. The driver then
+tears down splash: encoder disable, panel off, DSI host and PHY off, clocks
+dropped, and splash resources released in complete_commit. The following
+SETCRTC with the mode runs the full non-splash enable: dsi_display_prepare
+(panel reset and on-cmds), PHY enable, vco prepare/lock, PPS, then
+kickoff. Patch 0001 (dispcc CLK_DONT_HOLD_STATE) is required with this so the
+--- a/fx3-drm-test.c	2026-12-02 15:47:58.424782825 +0800
++++ b/fx3-drm-test.c	2026-12-02 15:47:58.432723249 +0800
+@@ -648,6 +648,32 @@
+ 		.count_connectors = 1,
+ 		.set_connectors_ptr = (uintptr_t)&out.connector,
+ 	};
++	/* E5am takeover: commit CRTC inactive so the splash handoff is torn down. */
++	step = "takeover_off";
++	struct drm_mode_crtc off_crtc = { .crtc_id = out.crtc };
++	mark("takeover_off_begin crtc=%u", out.crtc);
++	if (ioctl(fd, DRM_IOCTL_MODE_SETCRTC, &off_crtc) < 0)
++		goto fail;
++	{
++		struct drm_mode_crtc chk = { .crtc_id = out.crtc };
++		int grc = ioctl(fd, DRM_IOCTL_MODE_GETCRTC, &chk);
++
++		mark("takeover_off_result rc=0 getcrtc_rc=%d fb=%u mode_valid=%u",
++		     grc, chk.fb_id, chk.mode_valid);
++		if (grc < 0 || chk.mode_valid != 0) {
++			errno = EPROTO;
++			goto fail;
++		}
++	}
++	/* Off window: > IDLE_POWERCOLLAPSE (72 ms), lets the DSI0 PLL unprepare. */
++	{
++		struct timespec ts = { .tv_sec = 0, .tv_nsec = 500 * 1000000L };
++
++		while (nanosleep(&ts, &ts) < 0 && errno == EINTR)
++			;
++	}
++	mark("takeover_off_done");
++	step = "setcrtc";
+ 	mark("setcrtc_begin frame=A fb=%u", a.fb);
+ 	if (ioctl(fd, DRM_IOCTL_MODE_SETCRTC, &mode_crtc) < 0)
+ 		goto fail;
