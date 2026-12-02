@@ -8132,3 +8132,28 @@ msm_drm/arm_smmu source correspondence, DTS/DTBO source, initramfs
 member sanitization, toolchain licenses, an M0 candidate plan,
 one authorized M0 run and a formal M1 allowlist review.  No public
 repository, release, raw evidence or device run was produced.
+
+
+## E4F_E5T_PRIMARY_DSI_PASS_20261202
+
+E5t (37dcd0fa; msm_drm cda298ee, E5s arm_smmu e4d0216d, E5s DTB
+8a3ff3f6) booted once and reached the primary DSI connector
+milestone.  5.15 ADB came up at 03:54:09 and the phone returned to
+stock #155 cleanly (boot_id c7c48424).
+
+Markers: panel_vote_before/after rc=0; panel_bind_before/after rc=0;
+Successfully bind display panel ...dvt_id07; bound dsi-display-primary;
+ctl_read_before/after ctl=1 intf=0x2; splash_route ctl=1 lm=2 dsc=2;
+splash_gdsc_before/after rc=0; splash_irq_before / IRQ 457 registered /
+splash_irq_returned; splash_clocks_before/after rc=0;
+brightness_handoff_before/after; Initialized msm_drm on minor 0.
+/sys/class/drm/card0-DSI-1 exists with status connected; exactly one
+connector; /dev/dri/card0 + renderD128 + sde-crtc-0..5.
+
+No msm_smmu_fault, no msm_gem_free_object WARN, no component_del
+block, no deinit_v1 Oops, no display-path BUG/WARNING; collector 9,566
+records valid.  Caveat: no /sys/class/drm/card0-DSI-1/modes, no real
+modeset/commit/frame/TE or visible-output capture; this is the
+connector milestone, not a full UI/scanout proof.  E5l's primary-only
+hang is resolved by the E5s fixes plus E5t.  E5t accepted for this
+milestone; no rerun.
