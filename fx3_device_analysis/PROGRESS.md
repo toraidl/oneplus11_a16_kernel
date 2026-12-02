@@ -7921,3 +7921,42 @@ plan follows the recommendations (ten post-boot actions, M0-M6 gates,
 source-first release, private evidence).  DECISIONS.md added; SUMMARY,
 OPEN-SOURCE-PLAN, TREE-LAYOUT, COMPLIANCE, AI-POLICY and DEVICE-SUPPORT
 updated to reference the locked decisions.
+
+
+## E4F_E5L_TAIL_CAPTURE_20261202
+
+The X3 returned to stock 4.19.325-perf+ / #155 (boot_id
+8504671e-6402-44c6-9684-faf4ba580b3e, boot_completed=1, ADB
+7f95dee9, verified boot green) and the E5l reserve5 tail was captured
+read-only before any clear or new boot.  Full 64 MiB image sha256
+9a7d679e1f627fb3cc37580ccad0acfd6ac3d4d952901145274d8ec538617e05;
+2 MiB tail a80c7210ab0ce682b35978550d51c677042d41109cf5d4b6542a539641ccf90f.
+Parser: valid, 1494 records, 60 blocks, 0 lost, 0 sequence gaps.  The
+local E5l pre-image 0db9a02e is the zeroed pre-state, so this tail is
+the only E5l runtime evidence.
+
+The tail shows the first real DRM master bind reaching SDE hw init:
+panel, dsi-display-primary, wb-display and sde_rscc bind, mdp address
+space mapped, sde hardware revision 0x60000000; then every display
+SMMU aspace lookup fails with -22 (reg dma, WB encoder, DSI cmd tx
+buffer), _sde_kms_setup_displays fails, and the error path hits
+kernel BUG at mm/slub.c:369.  The oops body was not flushed.
+
+Root cause chain: _sde_kms_mmu_init() silently skips a domain when
+msm_smmu_new() returns -ENODEV; msm_smmu_new() resolves a client by
+compatible from the sde_smmu_list filled only by msm_smmu_probe();
+neither "probing device" nor "Created domain" appears in the tail, so
+the qcom,smmu_sde_unsec/sec child platform devices were never created
+or probed.  add_display_components() for qcom,sde-kms only adds the
+connectors phandles and never calls of_platform_populate() (unlike the
+qcom,mdss branch); the smmu cb nodes are reg-less children of
+/soc/qcom,mdss_mdp@ae00000 and default DT population does not create
+them.  msm_gem_smmu_address_space_get() therefore returns -EINVAL.
+
+The live stock FDT was dumped (sha256 737aeb34…, not committed) and
+confirms the same nodes exist and are bound to msmdrm_smmu on 4.19.
+E5m (70a082bb, msm_drm.ko d6b39f4e) was built before this evidence and
+lacks the aspace fix; it is not run.  Codex GPT-6.2 medium
+(gpt-6.2-sol, reasoningEffort=medium) is analyzing the 4.19 creation
+path and producing the targeted fix plus the next MDP-only test plan;
+the coordinator verifies and builds.
