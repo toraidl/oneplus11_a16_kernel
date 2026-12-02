@@ -9346,3 +9346,19 @@ Brightness is panel0-backlight/bl_ctrl_dcs -> DCS 0x51; actual=0 is a
 stub getter; the PM8150L WLED is flash, not the panel.  Next: A
 capture+brightness probe; B boot-only zero-module services.jar override
 for full UI; C real audio/DSP repair.  No new image yet.
+
+
+## E4F_E5AX_STOCK_AUDIO_DSP_PROBE_20261203
+
+The Find X3 was re-plugged and the 8T adb sees 7f95dee9 again.  Stock
+4.19 audio/DSP reference: /dev/adsprpc-smd (467:0) and
+/dev/adsprpc-smd-secure (467:1) exist; there is no /dev/fastrpc*.
+/dev/subsys_adsp (236:2), subsys_cdsp (3), subsys_slpi (8),
+subsys_spss/venus/wlan etc. exist; /dev/snd is fully populated
+(controlC0, many pcmC0D*/hwC0D*/comprC0D*) with card0 under
+soc:qcom,msm-audio-apr:sound/card0.  adsprpcd (pid 2223) and
+adsprpcd_audiopd (pid 2244) run; dmesg shows glink_adsp, the adsp
+kthread and tfa98xx ADSP calibration.  The 5.15 adsprpcd
+open_device_node ENOENT is therefore the missing /dev/adsprpc-smd, not
+/dev/fastrpc*.  Full probe in STOCK-AUDIO-DSP-PROBE.txt; the stock
+reference delta was sent to the Devin C task.
