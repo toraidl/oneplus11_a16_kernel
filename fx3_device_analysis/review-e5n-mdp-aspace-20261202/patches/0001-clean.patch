@@ -1,0 +1,170 @@
+diff --git a/msm/msm_drv.c b/msm/msm_drv.c
+--- a/msm/msm_drv.c
++++ b/msm/msm_drv.c
+@@ -39,6 +39,7 @@
+  */
+ 
+ #include <linux/of_address.h>
++#include <linux/of_platform.h>
+ #include <linux/kthread.h>
+ #include <uapi/linux/sched/types.h>
+ #include <drm/drm_of.h>
+@@ -2270,6 +2271,62 @@
+ 
+ 	return 0;
+ }
++static const struct of_device_id sde_smmu_child_match[] = {
++	{ .compatible = "qcom,smmu_sde_unsec" },
++	{ .compatible = "qcom,smmu_sde_sec" },
++	{ .compatible = "qcom,smmu_sde_nrt_unsec" },
++	{ .compatible = "qcom,smmu_sde_nrt_sec" },
++	{}
++};
++
++static void msm_sde_destroy_smmu_child(void *data)
++{
++	of_platform_device_destroy(data, NULL);
++}
++
++static int msm_sde_add_smmu_children(struct device *dev,
++		struct component_match **match)
++{
++	struct device_node *node;
++	struct platform_device *child;
++	int ret;
++
++	for_each_available_child_of_node(dev->of_node, node) {
++		if (!of_match_node(sde_smmu_child_match, node))
++			continue;
++
++		if (!of_node_check_flag(node, OF_POPULATED)) {
++			child = of_platform_device_create(node, NULL, dev);
++			if (!child) {
++				dev_err(dev, "failed to create SDE SMMU child %pOF\n",
++					node);
++				ret = -ENODEV;
++				goto put_node;
++			}
++
++			ret = devm_add_action_or_reset(dev, msm_sde_destroy_smmu_child,
++						      &child->dev);
++			if (ret)
++				goto put_node;
++		}
++
++		/* The client list is ready only after the child probes. */
++		drm_of_component_match_add(dev, match, compare_of, node);
++		if (IS_ERR(*match)) {
++			/* Drop the match reference that could not be stored. */
++			of_node_put(node);
++			ret = PTR_ERR(*match);
++			goto put_node;
++		}
++	}
++
++	return 0;
++
++put_node:
++	of_node_put(node);
++	return ret;
++}
++
+ /*
+  * Platform driver:
+  */
+@@ -2282,6 +2339,12 @@
+ 	ret = msm_drm_component_dependency_check(&pdev->dev);
+ 	if (ret)
+ 		return ret;
++
++	if (of_device_is_compatible(pdev->dev.of_node, "qcom,sde-kms")) {
++		ret = msm_sde_add_smmu_children(&pdev->dev, &match);
++		if (ret)
++			return ret;
++	}
+ 
+ 	ret = msm_drm_device_init(pdev, &msm_driver);
+ 	if (ret)
+@@ -2300,7 +2363,8 @@
+ static int msm_pdev_remove(struct platform_device *pdev)
+ {
+ 	component_master_del(&pdev->dev, &msm_drm_ops);
+-	of_platform_depopulate(&pdev->dev);
++	if (!of_device_is_compatible(pdev->dev.of_node, "qcom,sde-kms"))
++		of_platform_depopulate(&pdev->dev);
+ 
+ 	return 0;
+ }
+@@ -2376,12 +2440,12 @@
+ 	msm_dsi_unregister();
+ 	sde_rotator_smmu_driver_unregister();
+ 	sde_rotator_unregister();
+-	msm_smmu_driver_cleanup();
+ 	msm_hdcp_unregister();
+ 	dp_display_unregister();
+ 	dsi_display_unregister();
++	platform_driver_unregister(&msm_platform_driver);
++	msm_smmu_driver_cleanup();
+ 	sde_rsc_unregister();
+-	platform_driver_unregister(&msm_platform_driver);
+ }
+ 
+ module_init(msm_drm_register);
+diff --git a/msm/msm_smmu.c b/msm/msm_smmu.c
+--- a/msm/msm_smmu.c
++++ b/msm/msm_smmu.c
+@@ -512,6 +512,17 @@
+ 	.unbind = msm_smmu_unbind,
+ };
+ 
++static void msm_smmu_unregister_client(struct msm_smmu_client *client)
++{
++	client->domain_attached = false;
++
++	mutex_lock(&smmu_list_lock);
++	list_del(&client->smmu_list);
++	mutex_unlock(&smmu_list_lock);
++
++	iommu_set_fault_handler(client->domain, NULL, NULL);
++}
++
+ /**
+  * msm_smmu_probe()
+  * @pdev: platform device
+@@ -575,28 +586,20 @@
+ 	mutex_unlock(&smmu_list_lock);
+ 
+ 	ret = component_add(&pdev->dev, &msm_smmu_comp_ops);
+-	if (ret)
+-		pr_err("component add failed\n");
++	if (ret) {
++		pr_err("component add failed: %d\n", ret);
++		msm_smmu_unregister_client(client);
++	}
+ 
+ 	return ret;
+ }
+ 
+ static int msm_smmu_remove(struct platform_device *pdev)
+ {
+-	struct msm_smmu_client *client;
+-	struct msm_smmu_client *curr, *next;
+-
+-	client = platform_get_drvdata(pdev);
+-	client->domain_attached = false;
+-
+-	mutex_lock(&smmu_list_lock);
+-	list_for_each_entry_safe(curr, next, &sde_smmu_list, smmu_list) {
+-		if (curr == client) {
+-			list_del(&client->smmu_list);
+-			break;
+-		}
+-	}
+-	mutex_unlock(&smmu_list_lock);
++	struct msm_smmu_client *client = platform_get_drvdata(pdev);
++
++	component_del(&pdev->dev, &msm_smmu_comp_ops);
++	msm_smmu_unregister_client(client);
+ 
+ 	return 0;
+ }

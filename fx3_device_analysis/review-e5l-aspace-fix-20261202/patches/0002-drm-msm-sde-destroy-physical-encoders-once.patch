@@ -1,0 +1,70 @@
+Subject: [PATCH 2/2] drm/msm/sde: destroy each physical encoder once
+
+The active encoder slot aliases the command or video physical
+encoder in a DSI configuration. Destroying both entries invokes
+the same destroy callback on freed storage. Writeback uses the
+active slot alone and still requires a destroy call.
+
+Keep this defensive fix separate from the MDP-only SMMU experiment.
+
+---
+Base-state: review-r47msg-display-stagec-20261202/src/display-drivers
+Compatible-state: review-e5m-mdp-only-20261202/src/display-drivers
+Base-file-SHA256: a2ac95c2a85d160e64ccf10c3776f8264e4bd04189380dfaaa2a8738cfee6bbf msm/sde/sde_encoder.c
+
+diff --git a/msm/sde/sde_encoder.c b/msm/sde/sde_encoder.c
+--- a/msm/sde/sde_encoder.c
++++ b/msm/sde/sde_encoder.c
+@@ -782,33 +782,25 @@
+ 	sde_rsc_client_destroy(sde_enc->rsc_client);
+ 
+ 	for (i = 0; i < num_encs; i++) {
+-		struct sde_encoder_phys *phys;
+-
+-		phys = sde_enc->phys_vid_encs[i];
+-		if (phys && phys->ops.destroy) {
+-			phys->ops.destroy(phys);
+-			--sde_enc->num_phys_encs;
+-			sde_enc->phys_vid_encs[i] = NULL;
+-		}
+-
+-		phys = sde_enc->phys_cmd_encs[i];
+-		if (phys && phys->ops.destroy) {
+-			phys->ops.destroy(phys);
+-			--sde_enc->num_phys_encs;
+-			sde_enc->phys_cmd_encs[i] = NULL;
+-		}
+-
+-		phys = sde_enc->phys_encs[i];
+-		if (phys && phys->ops.destroy) {
+-			phys->ops.destroy(phys);
+-			--sde_enc->num_phys_encs;
+-			sde_enc->phys_encs[i] = NULL;
+-		}
+-	}
+-
+-	if (sde_enc->num_phys_encs)
+-		SDE_ERROR_ENC(sde_enc, "expected 0 num_phys_encs not %d\n",
+-				sde_enc->num_phys_encs);
++		struct sde_encoder_phys *vid = sde_enc->phys_vid_encs[i];
++		struct sde_encoder_phys *cmd = sde_enc->phys_cmd_encs[i];
++		struct sde_encoder_phys *active = sde_enc->phys_encs[i];
++
++		/* The active DSI encoder aliases the command or video object. */
++		if (active == vid || active == cmd)
++			active = NULL;
++		if (vid && vid->ops.destroy)
++			vid->ops.destroy(vid);
++		if (cmd && cmd->ops.destroy)
++			cmd->ops.destroy(cmd);
++		if (active && active->ops.destroy)
++			active->ops.destroy(active);
++
++		sde_enc->phys_vid_encs[i] = NULL;
++		sde_enc->phys_cmd_encs[i] = NULL;
++		sde_enc->phys_encs[i] = NULL;
++	}
++
+ 	sde_enc->num_phys_encs = 0;
+ 	mutex_unlock(&sde_enc->enc_lock);
+ 

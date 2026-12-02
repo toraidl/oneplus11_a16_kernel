@@ -7960,3 +7960,42 @@ lacks the aspace fix; it is not run.  Codex GPT-6.2 medium
 (gpt-6.2-sol, reasoningEffort=medium) is analyzing the 4.19 creation
 path and producing the targeted fix plus the next MDP-only test plan;
 the coordinator verifies and builds.
+
+
+## E4F_E5N_SMMU_FIX_20261202
+
+Codex GPT-6.2 (gpt-6.2-sol, reasoningEffort=medium; task
+node:delegated-task:command%3Amcp%3Aaeb00073-b0fa-4405-b362-8f0f1d889031%3Adelegate-task%3Aeb960970-a991-4280-9aaf-90174ffc7071)
+confirmed the E5l root cause from source: the 5.15 vendor display
+driver never instantiates the two Kona display SMMU child platform
+devices, while both readable 4.19 trees create them on demand in
+msm_smmu_device_create() (of_find_compatible_node +
+of_platform_device_create + platform_get_drvdata).  It also identified
+the slub BUG as a double physical-encoder destroy: phys_encs[i]
+aliases phys_vid_encs[i] or phys_cmd_encs[i], and the 5.15
+sde_encoder_destroy() destroys the alias after destroying the typed
+entry; the 4.19 driver only destroys the typed entries.  The
+dsi_display_drm_bridge_init failure path calls sde_encoder_destroy(),
+matching the E5l cut-here immediately after the DSI bridge -22.
+
+Patch 1 (0001-drm-msm-populate-sde-smmu-children.patch) creates only
+available direct qcom,smmu_sde_{unsec,sec,nrt_unsec,nrt_sec} children
+before msm_drm_device_init, adds them to the component match so a
+deferred client blocks aggregate bind, unwinds them with per-child
+devres, and moves the SMMU driver unregister after master removal.
+Patch 2 (0002-drm-msm-sde-destroy-physical-encoders-once.patch) fixes
+the encoder double destroy and is kept for later DSI work; E5n does
+not include it because it creates no encoders.
+
+E5n (review-e5n-mdp-aspace-20261202) is E5m MDP-only plus patch 1
+only: image 413c88af6323d838ccf4be5071dc8e183fcbf6e11b875f9594378aa3955fae23,
+msm_drm.ko d8e0a238ab3d29214a6b5ab92b98946f0362abc46ceaea9c955d050d3f443429.
+Build is clean (no warnings/errors); offline gate PASS (4766 version
+entries, 0 crc mismatch, 0 unresolved, 0 load-order errors), payload
+readback identical to the r47m kernel/E5d DTB with only the ramdisk
+module member replaced.  Codex's patch has a mail-style preamble that
+git apply parses as an empty diff; the committed 0001-clean.patch is
+the `diff --git`-onward part, applied with GNU patch (offset -13/-15
+because E5m differs from the Stage C base).  E5n is built and gated,
+not yet run; the single-run workstation plan and host script are in
+the directory.
