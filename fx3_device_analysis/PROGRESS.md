@@ -9264,3 +9264,22 @@ system-heap BIT(25) allocation returns -ENODEV, which the vendor maps to
 allocator UNSUPPORTED(5); SurfaceFlinger aborts before any HWC commit.
 Evidence in SOL-EVIDENCE.md.  Sol 6.2 (reasoningEffort=max) delegated to
 review the system-heap proxy patch; no device run.
+
+
+## E4F_E5AW_QCOM_DMA_HEAPS_DROPIN_20261202
+
+Verified the SDE imported-framebuffer check: msm_fb_obj_get_attrs()
+requires mem_buf_dma_buf_copy_vmperm() for MSM_BO_EXTBUF, so the generic
+dma-buf system heap is rejected; E5at's internal DRM buffer bypassed it.
+The vendor qcom_system_heap exporter is mem_buf-aware
+(mem_buf_vmperm_alloc + mem_buf_dma_buf_export).  Prebuilt
+qcom_dma_heaps.ko (90768132...) depends on
+mem_buf_dev/secure_buffer/msm_dma_iommu_mapping, all already in the
+E5aw ramdisk, and creates qcom,system before parsing qcom,dma-heaps.
+The E5aw DTB lacks that node, so the probe needs a minimal node or a tiny
+platform-device trigger; the "system" alias will collide with the
+generic heap but qcom,system is registered first.  Proposed E5ax: add
+the module after its deps, patch qseecom ION BIT(25) to qcom,system
+(cached) / qcom,system-uncached (flags 0), rebuild qseecom.ko only, keep
+Image/DTB/vendor/odm.  Kiro CLI Claude Haiku 5.5 (effortLevel=max)
+delegated for a second-opinion review; no device run.
