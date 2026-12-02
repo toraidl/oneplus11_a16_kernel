@@ -1,0 +1,48 @@
+[    6.935502] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=04-11 07:28:47.711   344   344 I adbd    : services.cpp:295       dmesg | grep -aE "FX3SEL E5AI|underflow|rcg didn|PANEL_DEAD|wr_ptr|kickoff timed|reg-dump|deb
+[    6.935517] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=ug-bus|Kernel panic|guard|initial|setcrtc|commit|post_commit|master_release|takeover|dispcc|bit clk|PLL turned|pclk|FX3SEL E5AO|cold|boot_ctl|boot_link|boot_pl
+[    6.935534] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=l|link_request|panel_reset|pps_first|stream_first|fifo_first|delayed_status|pll_on|clock_count|intf_te_fallback|backlight|mismatch" | tail -80
+[    6.935604] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=04-11 07:28:47.711   344   344 I adbd    : services.cpp:295       cat /sys/class/backlight/panel0-backlight/brightness 2>/dev/null
+[    6.935613] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=04-11 07:28:47.711   344   344 I adbd    : services.cpp:295       cat /sys/class/backlight/panel0-backlight/actual_brightness 2>/dev/null
+[    6.935622] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=04-11 07:28:47.711   344   344 I adbd    : services.cpp:295       cat /sys/class/backlight/panel0-backlight/bl_power 2>/dev/null
+[    6.954512] [  T126] FX3SEL E5AO t_ms=6940 watch_heartbeat pid=126 ppid=1 pgid=126 sid=126 worker=221
+[    6.954746] [  T126] FX3SEL E5AO t_ms=6940 worker_status pid=221 status_errno=0 ppid=126 pgid=- sid=- state="S (sleeping)" sigpnd=0000000000000000 shdpnd=0000000000000000 wchan=hrtimer_nanosleep wchan_errno=0
+[    7.775083] [  T470] FBE: fscrypt_initialize_systemwide_keys,start
+[    7.784666] [  T470] FBE: fscrypt_initialize_systemwide_keys,retrieveOrGenerateKey success
+[    7.804513] [  T470] FBE: fscrypt_initialize_systemwide_keys,end
+[    7.946578] [  T123] FX3SEL hb n=15 c=5 dt=7452 ph=c:exit sb=erofs it=0 pr=408 st=9 t1=R/4/1 sw=2733 thr=336 irq=1098,234i,666,419i,588,991,655,173i D0=561:init:jbd2_log_wait_commit nD=1 t1stk=running dstk=561:__switch_to<jbd2_log_wait_commit<jbd2_complete_transaction<ext4_fc_commit<ext4_sync_file<__arm64_sys_fsync
+[    8.016487] [  T402] type=1400 audit(8666928.799:1078): avc:  denied  { search } for  comm="cat" name="backlight" dev="sysfs" ino=90074 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=dir permissive=1
+[    8.177936] [  T144] [drm:dsi_display_validate_status [msm_drm]] *ERROR* mismatch: 0x99
+[    8.180919] [  T144] [drm:sde_connector_check_status_work:3187] FX3SEL E5AO delayed_status conn=32 rc=-22
+[    8.181933] [  T144] [drm:_sde_connector_report_panel_dead:3096] [sde error]esd check failed report PANEL_DEAD conn_id: 32 enc_id: 31
+[    8.954575] [  T126] FX3SEL E5AO t_ms=8940 watch_heartbeat pid=126 ppid=1 pgid=126 sid=126 worker=221
+[    8.954833] [  T126] FX3SEL E5AO t_ms=8940 worker_status pid=221 status_errno=0 ppid=126 pgid=- sid=- state="S (sleeping)" sigpnd=0000000000000000 shdpnd=0000000000000000 wchan=hrtimer_nanosleep wchan_errno=0
+[    8.954850] [  T126] FX3SEL E5AO t_ms=8940 watch_probe_window_end worker=221 check_worker_idle=1
+---
+10.38 59.28
+
+connected
+---
+4095
+0
+0
+---
+[   10.424436] [  T727] NetBpfLoad: skipping prog egress_stats: api 3700 is outside required range [3300, 3610)
+[   10.424441] [  T727] NetBpfLoad: skipping prog egress_stats: kernel version 0x50f00c5 is outside required range [0x4130000, 0x5040000)
+[   10.424446] [  T727] NetBpfLoad: skipping prog egress_stats: kernel version 0x50f00c5 is outside required range [0x4090000, 0x4130000)
+[   10.424455] [  T727] NetBpfLoad: skipping prog cgroupsock_inet_create: kernel version 0x50f00c5 is outside required range [0x40e0000, 0x50a0000)
+[   10.424462] [  T727] NetBpfLoad: skipping prog bind4_inet4_bind: kernel version 0x50f00c5 is outside required range [0x4130000, 0x50f0000)
+[   10.424468] [  T727] NetBpfLoad: skipping prog bind6_inet6_bind: kernel version 0x50f00c5 is outside required range [0x4130000, 0x50f0000)
+[   10.424479] [  T727] NetBpfLoad: skipping prog getsockopt_prog: kernel version 0x50f00c5 is outside required range [0x6120000, 0xffffffff)
+[   10.424484] [  T727] NetBpfLoad: skipping prog getsockopt_prog: kernel version 0x50f00c5 is outside required range [0x6010000, 0x6120000)
+[   10.424489] [  T727] NetBpfLoad: skipping prog getsockopt_prog: kernel version 0x50f00c5 is outside required range [0x6010000, 0x6120000)
+[   10.424496] [  T727] NetBpfLoad: skipping prog getsockopt_prog: kernel version 0x50f00c5 is outside required range [0x5040000, 0x50a0000)
+[   10.424502] [  T727] NetBpfLoad: skipping prog setsockopt_prog: kernel version 0x50f00c5 is outside required range [0x6120000, 0xffffffff)
+[   10.424507] [  T727] NetBpfLoad: skipping prog setsockopt_prog: kernel version 0x50f00c5 is outside required range [0x6010000, 0x6120000)
+[   10.424512] [  T727] NetBpfLoad: skipping prog setsockopt_prog: kernel version 0x50f00c5 is outside required range [0x6010000, 0x6120000)
+[   10.424519] [  T727] NetBpfLoad: skipping prog setsockopt_prog: kernel version 0x50f00c5 is outside required range [0x5040000, 0x50a0000)
+[   10.432147] [  T402] type=1400 audit(1796211447.881:2289): avc:  denied  { read } for  comm="cat" name="status" dev="sysfs" ino=90143 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=file permissive=1
+[   10.432372] [  T402] type=1400 audit(1796211447.881:2290): avc:  denied  { open } for  comm="cat" path="/sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/card0-DSI-1/status" dev="sysfs" ino=90143 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=file permissive=1
+[   10.447115] [  T402] type=1400 audit(1796211447.897:2291): avc:  denied  { search } for  comm="fx3-early-adb" name="a600000.dwc3" dev="sysfs" ino=89670 scontext=u:r:kernel:s0 tcontext=u:object_r:vendor_sysfs_usb_controller:s0 tclass=dir permissive=1
+[   10.455464] [  T402] type=1400 audit(1796211447.905:2292): avc:  denied  { search } for  comm="cat" name="backlight" dev="sysfs" ino=90074 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=dir permissive=1
+[   10.506571] [  T123] FX3SEL hb n=20 c=5 dt=10012 ph=c:exit sb=erofs it=0 pr=408 st=14 t1=S/6/0 sw=4500 thr=368 irq=334i,259,224i,264i,358i,170,273i,163 nD=0 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.8747640064520170260<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   10.518197] [  T402] type=1400 audit(1796211447.965:2293): avc:  denied  { syslog_read } for  comm="dmesg" scontext=u:r:shell:s0 tcontext=u:r:kernel:s0 tclass=system permissive=1

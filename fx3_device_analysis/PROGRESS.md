@@ -8955,3 +8955,28 @@ The E5ar runner was corrected per Sol's TEST-PLAN:
   fault regex includes mismatch/read-status-failed; the post-34 s
   dmesg capture was removed so recovery is not delayed.
 No ALLOW_RUN; one reviewed boot remains.
+
+
+## E4F_E5AR_RUN_20261202
+
+E5ar (49a5d4f0) was booted through the OnePlus 8T OTG host.  Cold
+takeover and frame A still succeeded (boot_ctl_stopped, pll_on=0,
+cold_takeover_ready, panel_reset, pps rc=0, cold_dsi_enable rc=0,
+post_commit valid=1).  No Oops, no underflow, no -110, no RCG/PLL
+warning.
+
+The helper's backlight write failed: at t_ms=3141
+backlight_on level=400 write_errno=2 and every readback errno=2
+(ENOENT).  /sys/class/backlight/panel0-backlight did not exist yet.
+By the T+14 s poll it exists (brightness 4095, bl_power 0).  So the
+single immediate write never reached the driver; this is the "node
+appears late" case, not post-on flag consumption.  The ESD read still
+returned 0x99 at 8.177 s, delayed_status rc=-22 and PANEL_DEAD; the
+runner then did a bounded adb reboot at 19 s (ack=1) and stock returned
+as 6fed273e.  The operator's black screen/reboot was this recovery, not
+a spontaneous crash.
+
+Next E5as: helper-only bounded wait for the backlight class node
+(every 100 ms, up to 4.5 s, before the 8.2 s ESD check), log
+backlight_wait ready/waited_ms, then write 400.  ESD stays enabled;
+only fx3-drm-test changes vs E5ar.
