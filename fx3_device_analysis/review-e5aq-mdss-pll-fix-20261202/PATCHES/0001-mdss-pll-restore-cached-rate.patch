@@ -1,0 +1,15 @@
+--- a/mdss-pll/dsi_pll_7nm.c
++++ b/mdss-pll/dsi_pll_7nm.c
+@@ -1582,7 +1582,11 @@
+ 
+ 	if ((pll->vco_cached_rate != 0) &&
+ 	    (pll->vco_cached_rate == clk_hw_get_rate(hw))) {
+-		rc = hw->init->ops->set_rate(hw, pll->vco_cached_rate,
++		/*
++		 * 5.15 CCF clears hw->init after registration (clk.c), so the
++		 * cached-rate restore must call the driver op directly.
++		 */
++		rc = vco_7nm_set_rate(hw, pll->vco_cached_rate,
+ 				pll->vco_cached_rate);
+ 		if (rc) {
+ 			pr_err("pll(%d) set_rate failed, rc=%d\n",

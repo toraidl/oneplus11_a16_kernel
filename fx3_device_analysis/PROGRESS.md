@@ -8822,3 +8822,21 @@ Optical result not observed by the operator, so no visual pass is
 claimed.  Next: E5aq replaces only mdss-pll.ko, calling
 vco_7nm_set_rate() directly in the cached-rate branch, then one boot
 with the operator watching the full window.
+
+
+## E4F_E5AQ_MDSS_PLL_FIX_20261202
+
+E5aq fixes only the E5ap ESD crash.  Patch
+review-e5aq-mdss-pll-fix-20261202/PATCHES/0001-mdss-pll-restore-cached-rate.patch
+(f662d99a) replaces the 5.15-invalid hw->init->ops->set_rate() call in
+vco_7nm_prepare() with a direct vco_7nm_set_rate() call.  It applies
+with --fuzz=0 to the Stage B mdss-pll source.  E5aq is packed from the
+E5ap image (22435f0a) with exactly one newc record changed
+(mdss-pll.ko); msm_drm, dispcc, helper and options stay byte-identical.
+
+BRIEF.md pins the Stage B module 031e057d, the E5ap base, the ABI and
+one-member delta gates, the disassembly audit (no hw->init read) and a
+34 s one-boot plan that now requires delayed_status and
+after_esd_window with no Oops.  Build handed to Devin Claude Opus 5.5
+medium on the same owner thread.  No device run until the image is
+reviewed.
