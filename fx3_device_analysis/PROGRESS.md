@@ -8358,3 +8358,30 @@ crash-loops with SIGABRT in RenderEngine, abort message "output buffer
 not gpu writeable" (first 13.7 s, repeated).  This links the missing
 AIDL allocator and the absent GPU/KGSL buffers to the SF failure; a
 VINTF declaration alone cannot fix a non-GPU-writable buffer path.
+
+
+## E4F_E5AH_LUNA_GPU_KGSL_20261202
+
+Codex GPT-6 Luna (reasoningEffort=max) produced the read-only KGSL/GPU
+gap review for the E5af/E5t base.  Deliverables:
+review-e5ah-luna-gpu-20261202/{REPORT.md,GAP-TABLE.tsv,PATCHES/,TEST-PLAN.md}.
+
+Leading blockers: (1) 3da0000.kgsl-smmu needs gcc-sm8250.ko and
+gpucc-sm8250.ko (both absent from the E5af loaded modules) and both TBU
+children lack qcom,iova-width=<49> (prior E5b probe -EINVAL);
+(2) 784000.qfprom needs nvmem_qfprom.ko, which is built in dist but
+absent from modules.load and the live boot; (3) 3d6a000.qcom,gmu waits
+on c300000.qcom,qmp-aop, whose edge-QMP path needs IPCC
+(CONFIG_QCOM_IPCC unset).  After suppliers bind, the KGSL probe still
+needs qcom,level on nonzero pwrlevels and direct DDR bus tables /
+gpu_icc_path; the current E5t DTB has neither.  GCC/GPUCC/TBU widths are
+the first-order fixes; QFPROM is a confirmed module gap; the GMU
+mailbox can be zeroed for an enumeration-only probe.  A layered GPU
+overlay and module-load-order delta are proposed but not built or
+ABI-gated.
+
+This connects to E5ag's SurfaceFlinger abort "output buffer not gpu
+writeable": the missing allocator AIDL plus the unbound GPU/KGSL buffer
+path are one dependency chain, not a VINTF-only issue.  No device run,
+build or flash was performed; do not boot the older E5e image (its DTB
+hash differs from the E5t display base).

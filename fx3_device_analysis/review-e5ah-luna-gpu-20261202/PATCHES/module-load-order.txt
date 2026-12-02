@@ -1,0 +1,34 @@
+# GPU-only module/load-order guidance; no Kconfig change is needed for this
+# candidate. Use only modules that pass the exact r47m Image ABI gate.
+#
+# Apply the unified diff in modules.load-e5b-reference.patch only after
+# confirming the E5t candidate's existing modules.load matches its E5b base.
+# The diff adds nvmem_qfprom.ko and moves GCC then GPUCC ahead of arm_smmu.ko.
+# Packaging must also add the module file and regenerate the candidate
+# modules.dep/modules.alias metadata.
+
+# Provider order:
+#   1. Existing clock/regulator providers, including clk-qcom and
+#      gdsc-regulator, before gcc-sm8250.ko; load GCC before GPUCC.
+#      gcc-sm8250.ko supplies the SMMU's gcc_gpu_memnoc_gfx and
+#      gcc_gpu_snoc_dvm_gfx clocks; gpucc-sm8250.ko supplies gpu_cc_ahb.
+#   2. nvmem_qfprom.ko (CONFIG_NVMEM=y, CONFIG_QCOM_QFPROM=m) before
+#      msm_kgsl.ko; its dist artifact is not itself an ABI pass.
+#   3. qcom_iommu_util.ko before arm_smmu.ko, with GCC and GPUCC clocks
+#      registered.
+#   4. Existing ICC providers before msm_kgsl.ko for gpu_icc_path.
+#   5. msm_kgsl.ko last among these providers. It registers the KGSL SMMU
+#      context-bank, GMU and GPU platform component drivers. Device links and
+#      component binding then order their probes against the suppliers.
+
+# No separate gmu.ko or kgsl-smmu.ko exists in this module set:
+# GMU component code is in msm_kgsl.ko; QSMMUv500/TBU code is in arm_smmu.ko.
+# The DT overlay empties the optional GMU AOP mailbox and sets every active
+# pwrlevel's qcom,acd-level to zero, so msm_qmp/qcom_ipcc/qcom_aoss are not
+# needed for this enumeration-only candidate.
+
+# No module config change is proposed:
+# CONFIG_QCOM_QFPROM=m and CONFIG_MSM_QMP=m are enabled; CONFIG_QCOM_IPCC is
+# unset. The current packed QMP node's compatible is valid, but its IPCC path
+# is outside this enumeration test. Do not use the stray qcom_ipcc.ko dist
+# artifact without selecting/building and ABI-gating that configuration.

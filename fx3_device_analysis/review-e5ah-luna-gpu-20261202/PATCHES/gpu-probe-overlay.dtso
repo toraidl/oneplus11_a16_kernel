@@ -1,0 +1,136 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * E5ah GPU-only overlay source. Base is pinned to:
+ *   review-e5t-dsi-build-20261202/dtb-e5s-display.dtb
+ *   SHA-256 8a3ff3f664879d1ae295af34782131ef33ad005ff90dc8b1d9e934ea19728d66
+ * Numeric phandles below were read from that base DTB. This is an overlay,
+ * not a dtc recompile of the vendor DTB. It was not compiled or merged here.
+ */
+/ {
+	fragment@0 {
+		target-path = "/soc/kgsl-smmu@3da0000/gfx_0_tbu@3dc5000";
+		__overlay__ { qcom,iova-width = <49>; };
+	};
+	fragment@1 {
+		target-path = "/soc/kgsl-smmu@3da0000/gfx_1_tbu@3dc9000";
+		__overlay__ { qcom,iova-width = <49>; };
+	};
+
+	fragment@2 {
+		target-path = "/soc/qcom,kgsl-3d0@3d00000";
+		__overlay__ {
+			/* Current-tree phandles: GEM_NOC=0x66a, MC_VIRT=0x66b. */
+			interconnect-names = "gpu_icc_path";
+			interconnects = <0x66a 20 0x66b 512>;
+			qcom,bus-table-ddr7 =
+				<0 781250 1171875 1761718 2136718 2660156
+				 3000000 3972656 5285156 6074218 7046875 8171875>;
+			qcom,bus-table-ddr8 =
+				<0 781250 1171875 1761718 2136718 2660156
+				 3000000 3972656 6074218 7046875 8171875 10687500>;
+			qcom,bus-table-ddr =
+				<0 781250 1171875 1761718 2136718 2660156
+				 3000000 3972656 6074218 7046875 8171875 10687500>;
+			qcom,bus-table-cnoc = <0 100>;
+
+			/* Keep the five recognized Kona clocks; drop stale l3_vote. */
+			clocks = <0x6d 9>, <0x16 0x15>, <0x16 0x25>,
+				 <0x6d 3>, <0x6d 0>;
+			clock-names = "rbbmtimer_clk", "mem_clk", "mem_iface_clk",
+				      "gmu_clk", "gpu_cc_ahb";
+
+			/* Existing memory region phandle 0x637 is pil_gpu_region. */
+			zap-shader { memory-region = <0x637>; };
+		};
+	};
+
+	fragment@3 {
+		target-path = "/soc/qcom,kgsl-iommu@3da0000";
+		__overlay__ {
+			/* Existing GPU CX GDSC phandle. */
+			vddcx-supply = <0x17b>;
+		};
+	};
+
+	fragment@4 {
+		target-path = "/soc/qcom,gmu@3d6a000";
+		__overlay__ {
+			/* Existing KGSL SMMU phandle, secure CB 5. */
+			iommus = <0x180 5 0x400>;
+			qcom,iommu-dma = "disabled";
+			/* Empty mailbox list removes the optional AOP device-link. */
+			mboxes;
+			mbox-names = "";
+		};
+	};
+
+	/* All four speed-bin tables have identical frequency rows in this DTB.
+	 * Map the characterized 587-150 MHz rows to the 5.15 regulator levels.
+	 * The 683 MHz row is made zero and skipped; active rows are reindexed.
+	 */
+	fragment@5 {
+		target-path = "/soc/qcom,kgsl-3d0@3d00000/qcom,gpu-pwrlevel-bins/qcom,gpu-pwrlevels-0";
+		__overlay__ {
+			qcom,initial-pwrlevel = <5>;
+			qcom,throttle-pwrlevel = <0>;
+			qcom,gpu-pwrlevel@0 { reg = <7>; qcom,gpu-freq = <0>; };
+			qcom,gpu-pwrlevel@1 { reg = <0>; qcom,level = <256>; qcom,acd-level = <0>; qcom,bus-freq = <11>; qcom,bus-min = <11>; qcom,bus-max = <11>; };
+			qcom,gpu-pwrlevel@2 { reg = <1>; qcom,level = <224>; qcom,acd-level = <0>; qcom,bus-freq = <8>; qcom,bus-min = <8>; qcom,bus-max = <11>; };
+			qcom,gpu-pwrlevel@3 { reg = <2>; qcom,level = <128>; qcom,acd-level = <0>; qcom,bus-freq = <8>; qcom,bus-min = <6>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@4 { reg = <3>; qcom,level = <128>; qcom,acd-level = <0>; qcom,bus-freq = <5>; qcom,bus-min = <2>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@5 { reg = <4>; qcom,level = <64>; qcom,acd-level = <0>; qcom,bus-freq = <4>; qcom,bus-min = <1>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@6 { reg = <5>; qcom,level = <64>; qcom,acd-level = <0>; qcom,bus-freq = <1>; qcom,bus-min = <1>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@7 { reg = <6>; qcom,bus-freq = <0>; qcom,bus-min = <0>; qcom,bus-max = <0>; };
+		};
+	};
+
+	fragment@6 {
+		target-path = "/soc/qcom,kgsl-3d0@3d00000/qcom,gpu-pwrlevel-bins/qcom,gpu-pwrlevels-1";
+		__overlay__ {
+			qcom,initial-pwrlevel = <5>;
+			qcom,throttle-pwrlevel = <0>;
+			qcom,gpu-pwrlevel@0 { reg = <7>; qcom,gpu-freq = <0>; };
+			qcom,gpu-pwrlevel@1 { reg = <0>; qcom,level = <256>; qcom,acd-level = <0>; qcom,bus-freq = <11>; qcom,bus-min = <11>; qcom,bus-max = <11>; };
+			qcom,gpu-pwrlevel@2 { reg = <1>; qcom,level = <224>; qcom,acd-level = <0>; qcom,bus-freq = <8>; qcom,bus-min = <8>; qcom,bus-max = <11>; };
+			qcom,gpu-pwrlevel@3 { reg = <2>; qcom,level = <128>; qcom,acd-level = <0>; qcom,bus-freq = <8>; qcom,bus-min = <6>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@4 { reg = <3>; qcom,level = <128>; qcom,acd-level = <0>; qcom,bus-freq = <5>; qcom,bus-min = <2>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@5 { reg = <4>; qcom,level = <64>; qcom,acd-level = <0>; qcom,bus-freq = <4>; qcom,bus-min = <1>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@6 { reg = <5>; qcom,level = <64>; qcom,acd-level = <0>; qcom,bus-freq = <1>; qcom,bus-min = <1>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@7 { reg = <6>; qcom,bus-freq = <0>; qcom,bus-min = <0>; qcom,bus-max = <0>; };
+		};
+	};
+
+	fragment@7 {
+		target-path = "/soc/qcom,kgsl-3d0@3d00000/qcom,gpu-pwrlevel-bins/qcom,gpu-pwrlevels-2";
+		__overlay__ {
+			qcom,initial-pwrlevel = <5>;
+			qcom,throttle-pwrlevel = <0>;
+			qcom,gpu-pwrlevel@0 { reg = <7>; qcom,gpu-freq = <0>; };
+			qcom,gpu-pwrlevel@1 { reg = <0>; qcom,level = <256>; qcom,acd-level = <0>; qcom,bus-freq = <11>; qcom,bus-min = <11>; qcom,bus-max = <11>; };
+			qcom,gpu-pwrlevel@2 { reg = <1>; qcom,level = <224>; qcom,acd-level = <0>; qcom,bus-freq = <8>; qcom,bus-min = <8>; qcom,bus-max = <11>; };
+			qcom,gpu-pwrlevel@3 { reg = <2>; qcom,level = <128>; qcom,acd-level = <0>; qcom,bus-freq = <8>; qcom,bus-min = <6>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@4 { reg = <3>; qcom,level = <128>; qcom,acd-level = <0>; qcom,bus-freq = <5>; qcom,bus-min = <2>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@5 { reg = <4>; qcom,level = <64>; qcom,acd-level = <0>; qcom,bus-freq = <4>; qcom,bus-min = <1>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@6 { reg = <5>; qcom,level = <64>; qcom,acd-level = <0>; qcom,bus-freq = <1>; qcom,bus-min = <1>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@7 { reg = <6>; qcom,bus-freq = <0>; qcom,bus-min = <0>; qcom,bus-max = <0>; };
+		};
+	};
+
+	fragment@8 {
+		target-path = "/soc/qcom,kgsl-3d0@3d00000/qcom,gpu-pwrlevel-bins/qcom,gpu-pwrlevels-3";
+		__overlay__ {
+			qcom,initial-pwrlevel = <5>;
+			qcom,throttle-pwrlevel = <0>;
+			qcom,gpu-pwrlevel@0 { reg = <7>; qcom,gpu-freq = <0>; };
+			qcom,gpu-pwrlevel@1 { reg = <0>; qcom,level = <256>; qcom,acd-level = <0>; qcom,bus-freq = <11>; qcom,bus-min = <11>; qcom,bus-max = <11>; };
+			qcom,gpu-pwrlevel@2 { reg = <1>; qcom,level = <224>; qcom,acd-level = <0>; qcom,bus-freq = <8>; qcom,bus-min = <8>; qcom,bus-max = <11>; };
+			qcom,gpu-pwrlevel@3 { reg = <2>; qcom,level = <128>; qcom,acd-level = <0>; qcom,bus-freq = <8>; qcom,bus-min = <6>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@4 { reg = <3>; qcom,level = <128>; qcom,acd-level = <0>; qcom,bus-freq = <5>; qcom,bus-min = <2>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@5 { reg = <4>; qcom,level = <64>; qcom,acd-level = <0>; qcom,bus-freq = <4>; qcom,bus-min = <1>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@6 { reg = <5>; qcom,level = <64>; qcom,acd-level = <0>; qcom,bus-freq = <1>; qcom,bus-min = <1>; qcom,bus-max = <9>; };
+			qcom,gpu-pwrlevel@7 { reg = <6>; qcom,bus-freq = <0>; qcom,bus-min = <0>; qcom,bus-max = <0>; };
+		};
+	};
+};
