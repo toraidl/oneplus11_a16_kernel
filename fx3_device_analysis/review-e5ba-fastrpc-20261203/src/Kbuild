@@ -1,0 +1,4 @@
+obj-m += qcom_q6v5_pas.o frpc-adsprpc.o
+frpc-adsprpc-y := adsprpc.o adsprpc_rpmsg.o
+frpc-adsprpc-$(CONFIG_COMPAT) += adsprpc_compat.o
+ccflags-y += -I$(srctree)/drivers/remoteproc -I$(srctree)/drivers/char

@@ -1,0 +1,49 @@
+--- E5ay
++++ E5ba
+@@ -17257,8 +17257,6 @@
+ 			compatible = "qcom,kona-adsp-pas";
+ 			interrupt-names = "wdog\0fatal\0handover\0ready\0stop-ack";
+ 			interrupts-extended = <0x75 0x06 0x04 0x93 0x00 0x00 0x93 0x02 0x00 0x93 0x01 0x00 0x93 0x03 0x00>;
+-			mbox-names = "adsp-pil";
+-			mboxes = <0x02 0x00>;
+ 			memory-region = <0x92>;
+ 			qcom,complete-ramdump;
+ 			qcom,firmware-name = "adsp";
+@@ -17274,8 +17272,11 @@
+ 			qcom,vdd_cx-uV-uA = <0x180 0x00>;
+ 			qcom,vdd_mx-uV-uA = <0x180 0x00>;
+ 			reg = <0x17300000 0x100>;
++			reg-names = "vdd_cx\0vdd_mx";
+ 			vdd_cx-supply = <0x90>;
++			vdd_cx-uV-uA = <0x180 0x00>;
+ 			vdd_mx-supply = <0x91>;
++			vdd_mx-uV-uA = <0x180 0x00>;
+ 		};
+ 
+ 		qcom,lpm-levels {
+@@ -22645,8 +22646,6 @@
+ 			compatible = "qcom,kona-slpi-pas";
+ 			interrupt-names = "wdog\0fatal\0handover\0ready\0stop-ack";
+ 			interrupts-extended = <0x75 0x09 0x04 0xa2 0x00 0x00 0xa2 0x02 0x00 0xa2 0x01 0x00 0xa2 0x03 0x00>;
+-			mbox-names = "slpi-pil";
+-			mboxes = <0x02 0x00>;
+ 			memory-region = <0xa1>;
+ 			qcom,complete-ramdump;
+ 			qcom,firmware-name = "slpi";
+@@ -22673,8 +22672,6 @@
+ 			compatible = "qcom,kona-cdsp-pas";
+ 			interrupt-names = "wdog\0fatal\0handover\0ready\0stop-ack";
+ 			interrupts-extended = <0x01 0x00 0x242 0x04 0x96 0x00 0x00 0x96 0x02 0x00 0x96 0x01 0x00 0x96 0x03 0x00>;
+-			mbox-names = "cdsp-pil";
+-			mboxes = <0x02 0x00>;
+ 			memory-region = <0x95>;
+ 			qcom,complete-ramdump;
+ 			qcom,firmware-name = "cdsp";
+@@ -22693,6 +22690,7 @@
+ 			qcom,sysmon-id = <0x07>;
+ 			qcom,vdd_cx-uV-uA = <0x180 0x186a0>;
+ 			reg = <0x8300000 0x100000>;
++			status = "disabled";
+ 			vdd_cx-supply = <0x66>;
+ 		};
+ 

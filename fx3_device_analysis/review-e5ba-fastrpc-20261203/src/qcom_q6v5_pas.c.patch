@@ -1,0 +1,70 @@
+--- a/qcom_q6v5_pas.c
++++ b/qcom_q6v5_pas.c
+@@ -758,9 +758,11 @@
+ 	trace_rproc_qcom_event(dev_name(adsp->dev), "dtb_auth_reset", "enter");
+ 	if (adsp->dtb_pas_id || adsp->dtb_fw_name) {
+ 		ret = qcom_scm_pas_auth_and_reset(adsp->dtb_pas_id);
+-		if (ret)
+-			panic("Panicking, auth and reset failed for remoteproc %s dtb\n",
+-				 rproc->name);
++		if (ret) {
++			dev_err(adsp->dev, "%s DTB PAS auth/reset failed: %d\n",
++				rproc->name, ret);
++			goto free_metadata_dtb;
++		}
+ 	}
+ 
+ 	trace_rproc_qcom_event(dev_name(adsp->dev), "Q6_firmware_loading", "enter");
+@@ -780,8 +782,11 @@
+ 	trace_rproc_qcom_event(dev_name(adsp->dev), "Q6_auth_reset", "enter");
+ 
+ 	ret = qcom_scm_pas_auth_and_reset(adsp->pas_id);
+-	if (ret)
+-		panic("Panicking, auth and reset failed for remoteproc %s\n", rproc->name);
++	if (ret) {
++		dev_err(adsp->dev, "%s PAS auth/reset failed: %d\n",
++			rproc->name, ret);
++		goto free_metadata;
++	}
+ 	trace_rproc_qcom_event(dev_name(adsp->dev), "Q6_auth_reset", "exit");
+ 
+ 	/* if needed, signal Q6 to continute booting */
+@@ -802,10 +807,11 @@
+ 
+ 	if (!timeout_disabled) {
+ 		ret = qcom_q6v5_wait_for_start(&adsp->q6v5, msecs_to_jiffies(5000));
+-		if (rproc->recovery_disabled && ret)
+-			panic("Panicking, remoteproc %s failed to bootup.\n", adsp->rproc->name);
+-		else if (ret == -ETIMEDOUT)
+-			dev_err(adsp->dev, "start timed out\n");
++		if (ret) {
++			dev_err(adsp->dev, "%s READY wait failed: %d\n",
++				rproc->name, ret);
++			goto free_metadata;
++		}
+ 	}
+ 
+ free_metadata:
+@@ -967,10 +973,9 @@
+ 
+ 	if (!timeout_disabled) {
+ 		ret = qcom_q6v5_wait_for_start(&adsp->q6v5, msecs_to_jiffies(5000));
+-		if (rproc->recovery_disabled && ret) {
+-			panic("Panicking, remoteproc %s failed to bootup.\n", adsp->rproc->name);
+-		} else if (ret == -ETIMEDOUT) {
+-			dev_err(adsp->dev, "start timed out\n");
++		if (ret) {
++			dev_err(adsp->dev, "%s attach READY wait failed: %d\n",
++				rproc->name, ret);
+ 			goto disable_regs;
+ 		}
+ 	}
+@@ -2162,7 +2167,7 @@
+ 	.firmware_name = "adsp.mdt",
+ 	.pas_id = 1,
+ 	.has_aggre2_clk = false,
+-	.auto_boot = true,
++	.auto_boot = false,
+ 	.ssr_name = "lpass",
+ 	.sysmon_name = "adsp",
+ 	.qmp_name = "adsp",

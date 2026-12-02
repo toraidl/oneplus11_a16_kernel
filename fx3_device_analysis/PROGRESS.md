@@ -9398,3 +9398,22 @@ qcom,kona-*-pas; leave the existing msm_fastrpc/glink nodes.  Caveat:
 FastRPC is necessary but not sufficient for SoundTrigger
 getProperties_2_3(); the audio/LSM (APR/q6, /dev/snd/controlC0,
 Listen/mixer) is a separate larger port.  Plan in DEVIN-C-PLAN.md.
+
+
+## E4F_E5BA_FASTRPC_OFFLINE_20261203
+
+Packed the independent E5BA FastRPC candidate from E5ay. Added IPCC,
+SMP2P and the stock QMP mailbox provider. Removed the three unused PAS
+mailbox links associated with E5az's reported probe deferral. Disabled
+CDSP for this run, exposed stock ADSP supply votes to PAS, and rebuilt
+PAS with helper-owned start and nonfatal READY timeout. The rebuilt
+FastRPC RPMsg client accepts the retained lpass SSR label as ADSP CID 0.
+The helper uses PID 1 root-relative firmware and remoteproc access.
+
+Image SHA-256 d6243072aed5abcb4d768e7257d0ab9c33e9d17dcd3d3efa8a3dcf85eb213f51.
+Frozen E5aw Image, boot-v2 fields and CPIO readback PASS. GATE1–6 PASS
+with 90 modules, 5,981 matched import CRCs and zero unresolved symbols.
+The offline runner fixture passed the FastRPC capture path, unreported
+stock slot, stock return at reboot dispatch +57 s and the one-shot guard.
+Image and device execution remain separate. No device actions in this
+milestone. See review-e5ba-fastrpc-20261203/REPORT.md and SHA256SUMS.
