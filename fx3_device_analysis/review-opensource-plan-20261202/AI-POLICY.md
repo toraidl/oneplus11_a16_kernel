@@ -1,5 +1,7 @@
 # AI-assisted development policy for the SM8250 project
 
+**Adopted 2026-12-02 (DECISIONS.md D4).**
+
 AI assistance is permitted for drafting, code or test suggestions, builds and review support within project access rules. The human author must understand, review and be able to maintain the final change. The human reviewer verifies technical claims at the level at which they are made. A build or AI-generated diagnosis does not verify a runtime claim. Claims are scoped to the actual target and test cohort. Use the approved test gate for high-impact kernel, storage, TEE, DRM, init, USB or power changes.
 
 ## Contribution rules

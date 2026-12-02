@@ -7897,3 +7897,27 @@ cleanup, compliance, sanitization and AI policy were updated.  M0/M1/M5
 remain the gates; each additional device repeats target-specific M0/
 M2/M3 and M1/M5 review.  Only plan documents changed; no device, build
 or source-tree operation.
+
+
+## E4F_OPENSOURCE_DECISIONS_20261202
+
+The project owner locked the four open plan decisions.  D1: tree model
+A, a standalone android_kernel_sm8250 (Kona Android Kernel 5.15,
+branch sm8250/5.15) with a pinned manifest as provenance only; the
+kernel_manifest/kernel_platform layout stays a private/vendor
+reference.  D2: kernel, modules and board DT/DTBO under GPL-2.0-only;
+original userspace helpers and scripts under Apache-2.0; docs under
+CC-BY-4.0; AOSP/vendor/third-party code under its existing terms;
+firmware, stock ROM/partitions, proprietary userspace and uncleared
+vendor binaries are not distributed.  D3: raw run evidence, pre/post
+reserve5, logs, tombstones, pstore, keys, serials/IMEI/MAC/IPs and AI
+prompts remain private; only sanitized summaries/synthetic fixtures are
+public.  D4: AI-POLICY.md adopted as written (human DCO/Signed-off-by,
+scope disclosure, private prompts, independent secure-path review).
+D5: Find X3 PEDM00 first; OnePlus 8T first additional; OnePlus 8/8 Pro/
+9R independent candidates; 9/9 Pro (SM8350) out of scope; per-target
+qualification and target-specific release names.  D6: the remaining
+plan follows the recommendations (ten post-boot actions, M0-M6 gates,
+source-first release, private evidence).  DECISIONS.md added; SUMMARY,
+OPEN-SOURCE-PLAN, TREE-LAYOUT, COMPLIANCE, AI-POLICY and DEVICE-SUPPORT
+updated to reference the locked decisions.

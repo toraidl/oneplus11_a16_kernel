@@ -4,6 +4,8 @@
 
 Use one standalone `android_kernel_sm8250` Git repository based on the rights-reviewed `msm-kernel` 5.15 tree that matches the accepted build. Bring in necessary common-tree changes and vendor source components as separate, attributable import commits. Preserve relevant licensed public ancestry where it can be verified and audited, and retain exact upstream identities if a subtree is imported under a new path. Normalize the layout only after reproducing the accepted cohort. The release tarball must be self-contained for covered sources.
 
+The tree-model decision is locked: standalone `android_kernel_sm8250` with a pinned manifest as provenance only (DECISIONS.md D1). The original `kernel_manifest`/`kernel_platform` layout remains a private/vendor reference and is not the public build entry point.
+
 | Source project in private checkout | Observed revision | Release mapping |
 |---|---|---|
 | `oneplus11_a16/kernel_platform/msm-kernel` | `8b939bbf6d3011c609584555ff690bd1f53af696` | Primary candidate baseline. Audit the modified `arch/arm64/configs/vendor/kona_GKI.config`, `modules.list.msm.kona`, `drivers/soc/qcom/minidump_log.c` and `include/linux/input/qpnp-power-on.h` individually. Preserve only attributable accepted diffs. |
