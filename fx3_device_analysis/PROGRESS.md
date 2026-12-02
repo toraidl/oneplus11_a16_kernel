@@ -8486,3 +8486,41 @@ FB on the same CRTC (atomic commit replaces it); on any probe_stop the
 worker drops master and closes the card fd immediately; the runner adds
 dmesg tails and marks a forced reset as failure.  A-only + guard
 remains, same mode, no B.
+
+
+## E4F_E5AK_GUARD_OK_ATOMIC_EINVAL_20261202
+
+E5ak (5c4b4032; E5aj + primary-plane scan/relax + master release on
+probe_stop) reached the guard and the A buffer:
+
+```
+plane_scan id=58 fb=0 crtc=126 possible=0x3f
+plane_scan id=77 fb=0 crtc=126 possible=0x3f
+atomic_route plane=58 plane_fb=0 plane_crtc=126 active=1 mode_id=224
+debugfs source=private_mount fd_ok=1
+guard_debugfs name="msm_drm ..." enable=0 panic=0 ok=1
+guard_result debugfs=1
+buffer frame=A fb=225 pattern=vertical
+test_only_begin fb=225
+probe_stop step=test_only errno=22
+worker_exit_fail ret=1 drop_master=1
+```
+
+The private debugfs panic guard is validated for the first time.  The
+vendor SDE atomic check rejects the plane-only TEST_ONLY request with
+EINVAL, so no commit and no A frame.  The worker correctly dropped
+master and exited; the watch reaped it.
+
+The runner then false-faulted: poll 2's dmesg tail contained the
+FX3ADB line with the poll's own shell command text
+(reg-dump|debug-bus|Kernel panic), and the fault grep matched its own
+command.  The runner issued adb reboot; the system entered a normal
+shutdown at 14.3 s (servicemanager/vold/hwservicemanager SIGTERM), not a
+panic.  The operator force-reset at ~30 s; stock returned (6a40c911).
+No underflow/RCG/PANEL_DEAD/reg-dump/panic marker was captured.
+
+Next E5al: keep the validated guard and the current 1080x2412 mode, but
+use the legacy DRM_IOCTL_MODE_SETCRTC (the E5ag A path) instead of the
+rejected plane-only atomic request; no B.  Runner must filter FX3ADB
+lines before the fault grep and wait 20-30 s before printing FORCE
+RESET.
