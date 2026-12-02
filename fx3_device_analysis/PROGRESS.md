@@ -8181,3 +8181,38 @@ OPEN.  Recommendation: rotate the lab ADB key pair if session logs
 contain the public authorization line; never publish the helper
 binary or host-key.h.  No release/commit/push or device action by the
 analyst.
+
+
+## E4F_E5Y_DRM_INIT_NO_HELPER_20261202
+
+E5y (02847735; E5t kernel/DTB + E5c/r47m init with a root child and
+`/fx3-drm-test`) booted once and returned to stock #155 cleanly
+(boot_id 39ffd1f2).  The 5.15 boot reached `/dev/dri/card0` and a
+connected `card0-DSI-1`, but no `FX3SEL E5U` or `setcrtc` line appeared
+in dmesg or in 9,389 reserve5 records: the helper never ran.
+
+Cause: the child is forked before Android first-stage `switch_root`
+and polled `/dev/dri/card0` against its own initramfs root.  Android
+moves the `/dev` mount into the system root, so the child's path never
+appears and it exits silently after its 40 s timeout.  This is a
+harness/root-transition failure, not a kernel regression.  The next
+image resolves through PID 1's root and chroots before exec.
+
+
+## E4F_E5Z_DRM_CHILD_RUNS_20261202
+
+E5z (b3e91c8f; E5t kernel/DTB + diagnostic init that follows
+`/proc/1/root` and logs `FX3SEL E5Z`) booted once and returned to
+stock #155 cleanly (boot_id ac9c4a97).  reserve5 proves the child
+exists: `parent_fork a=126`, `child_start`, `helper_open a=3` at
+1.74 s.  No `card_ready`/`card_timeout` follows.
+
+Cause: first-stage init moves `/proc` as well as `/dev` into the
+system root before `switch_root`; path-based `/proc/1/root/...` from
+the child's initramfs root hits an empty mount point and gets ENOENT.
+The 41.7 s timeout is outside the 4 MiB reserve5 ring (full at ~17 s)
+and the short dmesg window, which is why it was not captured.
+`card0-DSI-1` stayed connected, no SMMU/GEM/component/Oops marker, and
+stock returned cleanly.  E5aa pins a `/proc` fd before the move and
+resolves `1/root` relative to it (the early-adb technique); no E5z
+rerun.
