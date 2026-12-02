@@ -1,5 +1,16 @@
 # E5m single-run plan after 09:00 Asia/Shanghai
 
+> **HOLD / SUPERSEDED 2026-12-02.**  The E5l reserve5 tail proved that
+> the first DRM master bind failed because the display SMMU child
+> devices (`qcom,smmu_sde_unsec`/`_sec`) were never created; every
+> aspace lookup returned -22 and the error path hit
+> `kernel BUG at mm/slub.c:369`.  This E5m image was built before that
+> evidence and does not contain the aspace fix, so it would fail SDE
+> hw init at the reg-dma allocation.  Do not run it.  The next image is
+> the E5n MDP-only build with the targeted population fix; its own
+> reviewed test plan replaces this one.  See
+> `../e5l-tail-capture-20261202T010807Z/FINDING.md`.
+
 Execute only after stock recovery and approval of this exact image for
 one temporary boot. Use one host. Keep E5e GPU on hold. The last STOP
 reason was e5l-primary-only-hang. Reconnect and power-cycle physically
