@@ -8715,3 +8715,30 @@ v4.0-v4.3.2, Kona TE fallback), Neon 0002 (7-clock dispcc), new 0003
 (clear sde_dbg_base_reglog before vfree), Neon cold-bind helper and
 the same options.  The build was handed to Devin Claude Opus 5.5
 medium, not Sol.
+
+
+## E4F_E5AO_NEON_TE_ANALYSIS_20261202
+
+Neon completed an independent stock-DTB/tear-off analysis under
+review-e5ao-neon-analysis-20261202/ (REPORT, SOLUTION, TEST-PLAN,
+RISKS and corrected PATCHES).  It predicted the exact E5ao bind
+aborts before the image was built:
+
+- Kona DPU 6.0 has no SDE_PINGPONG_TE, so pp->ops.setup_autorefresh
+  is NULL; quiesce must drive INTF autorefresh and only use PP ops
+  when present.
+- Find X3 is qcom,dsi-phy-v4.1; the link-drop version gate must accept
+  v4.0..v4.3.2 instead of v4.0 only.
+- sync_state holds the three DSI0 RCG parents, not just the four leaf
+  branches; all seven need CLK_DONT_HOLD_STATE before pll_on can clear.
+- The Kona DTB has no qcom,sde-intf-tear-irq-off; the 4.19 tree
+  hardcodes INTF_1/2 TE at 0x6e800/0x6e900, so 5.15 needs that fallback
+  to restore SDE_INTF_TE, vblank and tearcheck.
+- Neon also strengthened the helper clock readout (7 clocks + PLL) and
+  changed the marker prefix to FX3SEL E5AO.
+
+The run then confirmed the first abort exactly: boot_ctl check passed,
+cold_takeover_abort rc=-95, no boot_ctl_stopped, followed by the
+sde_reglog_log Oops.  Neon's corrected 0001/0002 plus a new 0003
+(clear sde_dbg_base_reglog before vfree) and its helper form the E5ap
+patch set.  The build was handed to Devin Claude Opus 5.5 medium.
