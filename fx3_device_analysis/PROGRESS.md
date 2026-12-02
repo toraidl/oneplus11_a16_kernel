@@ -8675,3 +8675,43 @@ persistent flash.  The msm_drm patch remains uncompiled; the stale Sol
 manifest hash 6b7d3dcf differs from the current 9487b5ec and is a build
 gate.  No device command or image build was run by Ergo.  The E5ao
 build was handed to the Sol 6.2 child thread.
+
+
+## E4F_E5AO_BIND_ABORT_20261202
+
+E5ao (db30d1d4; Ergo msm_drm quiesce + E5an dispcc + cold-bind
+helper + fx3_cold_takeover=1) did boot the 5.15 kernel but died in
+msm_drm bind at t~3.09 s; no 5.15 ADB, USB never enumerated, forced
+reset.  Stock recovered: Android 17, boot_completed=1, 4.19.325-perf+,
+boot_id aed34e2b; no flash performed.
+
+Reserve5 post (sha256 7c2663b3..., 1558 records, 63 blocks) shows:
+
+```
+FX3SEL E5T splash_route ctl=1 lm=2 dsc=2
+FX3SEL E5AM boot_ctl id=1 top=0x20000 route=0x2 start=0x0 wb=0x0 cwb=0x0
+FX3SEL E5AM cold_takeover_abort rc=-95
+msm_drm ... kms cont_splash config failed.
+Oops: sde_reglog_log <- sde_reg_write <- sde_hw_sspp_setup_qos_ctrl
+      <- sde_plane_destroy <- drm_mode_config_cleanup <- msm_drm_uninit
+```
+
+There is no boot_ctl_stopped/boot_pll_on/boot_link_dropped/ready
+marker, so the abort is after the CTL check and before the quiesce.
+Root cause: sde_rm_quiesce_boot_cmd() requires every ping-pong's
+setup_autorefresh, but Kona DPU 6.0 only sets SDE_PINGPONG_TE for
+major < 5 (sde_hw_catalog.c:3887), so pp->ops.setup_autorefresh is
+NULL and the function returns -EOPNOTSUPP.  Latent next aborts: the
+PHY is v4.1 but the helper requires v4.0, and the 4-clock dispcc
+module leaves the 3 DSI0 RCG parents holding dsi0pll_vco_clk
+(pll_on=1/-EBUSY).  The missing Kona INTF_TE wiring (0x6e800/0x6e900)
+still explains the vblank -110.  The Oops is a pre-existing uninit
+bug: sde_dbg_destroy() frees sde_dbg_base.reglog but never clears the
+SDE_REG_LOG global sde_dbg_base_reglog, so drm_mode_config_cleanup's
+sde_plane_destroy writes through a freed vmalloc pointer.
+
+Next candidate E5ap: Neon's corrected 0001 (INTF autorefresh, PHY
+v4.0-v4.3.2, Kona TE fallback), Neon 0002 (7-clock dispcc), new 0003
+(clear sde_dbg_base_reglog before vfree), Neon cold-bind helper and
+the same options.  The build was handed to Devin Claude Opus 5.5
+medium, not Sol.
