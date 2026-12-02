@@ -8867,3 +8867,30 @@ Next: Opus 5.5 analyses the ESD read/validation mismatch and the partial
 optical result and proposes E5ar (diagnose/suppress ESD vs fix the read,
 plus a full-frame verification plan).  Phone offline for about an hour;
 later operated through the OnePlus 8T OTG.  No device work until then.
+
+
+## E4F_E5AR_ESD_ANALYSIS_20261202
+
+Opus 5.5 decoded the E5aq ESD failure: the status read returned a real
+byte 0x99, not 0x9f.  Per DCS 0x0A, bit 2 (display on) is clear; the
+panel was powered, sleep-out and in normal mode, but never told
+DISPLAY_ON.  The selected timing is sdc_fhd_120; its on-command has
+0x11 (sleep out) and 0x35 (TE on) but no 0x29.  For this panel 0x29 is
+in qcom,mdss-dsi-post-on-backlight and is sent only from
+oplus_panel_post_on_backlight() on the first non-zero backlight write.
+The helper never wrote a backlight, so the panel stayed display-off;
+the ESD mismatch, PANEL_DEAD and blank screen all follow.  This is the
+first image that actually power-cycles the panel, which is why earlier
+runs never exposed it.
+
+E5ar fix is helper-only: after post_commit match=1, write 400
+(qcom,mdss-brightness-default-level = 0x190) to
+/sys/class/backlight/panel0-backlight/brightness and log a backlight_on
+marker.  That sends DSI_CMD_POST_ON_BACKLIGHT (0x29) plus the
+brightness.  ESD stays enabled; a pass should read 0x9f and report
+delayed_status rc>0.  Only fx3-drm-test changes relative to E5aq
+(60541ea9); all modules, DTB, cmdline and init stay byte-identical.
+
+Deliverables under review-e5ar-esd-analysis-20261202/: REPORT,
+SOLUTION, TEST-PLAN, RISKS and the helper patch/source.  No build or
+device run yet; the build is handed back to the same Opus thread.
