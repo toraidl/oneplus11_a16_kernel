@@ -1,0 +1,40 @@
+[    6.707411] [  T402] type=1400 audit(8668397.279:703): avc:  denied  { open } for  comm="getprop" path="/dev/__properties__/u:object_r:keyguard_config_prop:s0" dev="tmpfs" ino=301 scontext=u:r:toolbox:s0 tcontext=u:object_r:keyguard_config_prop:s0 tclass=file permissive=1
+[    6.707460] [  T402] type=1400 audit(8668397.279:704): avc:  denied  { getattr } for  comm="getprop" path="/dev/__properties__/u:object_r:keyguard_config_prop:s0" dev="tmpfs" ino=301 scontext=u:r:toolbox:s0 tcontext=u:object_r:keyguard_config_prop:s0 tclass=file permissive=1
+[    6.707507] [  T402] type=1400 audit(8668397.279:705): avc:  denied  { map } for  comm="getprop" path="/dev/__properties__/u:object_r:keyguard_config_prop:s0" dev="tmpfs" ino=301 scontext=u:r:toolbox:s0 tcontext=u:object_r:keyguard_config_prop:s0 tclass=file permissive=1
+[    7.122334] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=04-11 07:53:17.693   343   343 I adbd    : services.cpp:295       dmesg | grep -aE "FX3SEL E5AI|underflow|rcg didn|PANEL_DEAD|wr_ptr|kickoff timed|reg-dump|deb
+[    7.122350] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=ug-bus|Kernel panic|guard|initial|setcrtc|commit|post_commit|master_release|takeover|dispcc|bit clk|PLL turned|pclk|FX3SEL E5AO|cold|boot_ctl|boot_link|boot_pl
+[    7.122367] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=l|link_request|panel_reset|pps_first|stream_first|fifo_first|delayed_status|pll_on|clock_count|intf_te_fallback|backlight|mismatch" | tail -80
+[    7.122445] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=04-11 07:53:17.693   343   343 I adbd    : services.cpp:295       cat /sys/class/backlight/panel0-backlight/brightness 2>/dev/null
+[    7.122462] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=04-11 07:53:17.693   343   343 I adbd    : services.cpp:295       cat /sys/class/backlight/panel0-backlight/actual_brightness 2>/dev/null
+[    7.122472] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=04-11 07:53:17.693   343   343 I adbd    : services.cpp:295       cat /sys/class/backlight/panel0-backlight/bl_power 2>/dev/null
+[    7.145469] [  T126] FX3SEL E5AO t_ms=7128 watch_heartbeat pid=126 ppid=1 pgid=126 sid=126 worker=220
+[    7.145751] [  T126] FX3SEL E5AO t_ms=7128 worker_status pid=220 status_errno=0 ppid=126 pgid=- sid=- state="S (sleeping)" sigpnd=0000000000000000 shdpnd=0000000000000000 wchan=hrtimer_nanosleep wchan_errno=0
+---
+8.27 47.56
+
+connected
+---
+4095
+0
+0
+---
+[    8.337871] [    T1] init: Sending SIGKILL to service 'exec 13 (/system/bin/vdc --wait cryptfs init_user0)' (pid 623) process group...
+[    8.338291] [    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_623
+[    8.338596] [  T402] type=1400 audit(8668398.923:954): avc:  denied  { read } for  comm="cat" name="status" dev="sysfs" ino=90120 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=file permissive=1
+[    8.338711] [  T402] type=1400 audit(8668398.923:955): avc:  denied  { open } for  comm="cat" path="/sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/card0-DSI-1/status" dev="sysfs" ino=90120 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=file permissive=1
+[    8.339425] [  T402] type=1400 audit(8668398.923:956): avc:  denied  { add_name } for  comm="init" name="phoenix" scontext=u:r:init:s0 tcontext=u:object_r:proc:s0 tclass=dir permissive=1
+[    8.339520] [  T402] type=1400 audit(8668398.923:957): avc:  denied  { create } for  comm="init" name="phoenix" scontext=u:r:init:s0 tcontext=u:object_r:proc:s0 tclass=file permissive=1
+[    8.342758] [    T1] selinux: SELinux: Skipping restorecon on directory(/data)
+[    8.343720] [    T1] init: starting service 'derive_classpath'...
+[    8.346643] [    T1] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1000/pid_629
+[    8.348940] [    T1] init: ... started service 'derive_classpath' has pid 629
+[    8.348980] [    T1] init: SVC_EXEC service 'derive_classpath' pid 629 (uid 1000 gid 1000+1 context default) started; waiting...
+[    8.355123] [  T402] type=1400 audit(8668398.939:958): avc:  denied  { search } for  comm="cat" name="backlight" dev="sysfs" ino=90051 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=dir permissive=1
+[    8.390682] [    T1] init: Service 'derive_classpath' (pid 629) exited with status 0 waiting took 0.044000 seconds
+[    8.390711] [    T1] init: Sending SIGKILL to service 'derive_classpath' (pid 629) process group...
+[    8.390947] [    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_629
+[    8.392127] [    T1] init: starting service 'art_boot'...
+[    8.393754] [    T1] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_0/pid_634
+[    8.395519] [    T1] init: ... started service 'art_boot' has pid 634
+[    8.395554] [    T1] init: SVC_EXEC service 'art_boot' pid 634 (uid 0 gid 0+0 context default) started; waiting...
+[    8.402912] [  T402] type=1400 audit(8668398.987:959): avc:  denied  { syslog_read } for  comm="dmesg" scontext=u:r:shell:s0 tcontext=u:r:kernel:s0 tclass=system permissive=1

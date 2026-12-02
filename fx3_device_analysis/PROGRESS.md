@@ -8995,3 +8995,23 @@ is still only under post_commit match=1; the debugfs guard is
 byte-identical.  Strict one-member newc delta, static -Werror build,
 reproducible helper, boot v2 and offline-gate GATE1-6 PASS.  No device
 run; the image and run-e5as-8t.sh were pushed to the 8T and hash-checked.
+
+
+## E4F_E5AS_RUN_20261202
+
+E5as (e63dafa4) was booted through the 8T OTG.  Cold takeover and
+frame A still succeeded; no Oops.  The helper waited the full 4500 ms:
+backlight_wait start at 3.327 s, ready=0 waited_ms=4500 errno=2 at
+7.827 s.  The backlight class node appears by 8.27 s (poll:
+brightness=4095, bl_power=0), and the ESD check is at 8.44 s.  So the
+node is ~0.4 s too late for the 4.5 s window and only ~0.2 s ahead of
+ESD.  Extending the helper wait alone would race the ESD check.
+mismatch 0x99 at 8.44 s, delayed_status rc=-22, PANEL_DEAD; the runner
+rebooted at 39 s and stock returned as 97bd8d90.  The operator's black
+screen/reboot was the recovery.
+
+Next E5at: kernel cold-enable sends DISPLAY_ON (0x29) directly after
+the command engine is enabled, guarded by fx3_cold_takeover and command
+mode, with a cold_post_on marker; the helper wait is extended to 6000 ms
+only to write brightness when the node appears.  ESD stays enabled;
+E5at changes msm_drm.ko and fx3-drm-test vs E5as.
