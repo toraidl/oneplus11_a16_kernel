@@ -35,9 +35,11 @@ init: Reboot ending, jumping to kernel
 ```
 
 The helper mounted debugfs at `/debug`.  Android first-stage
-`SwitchRoot` moves `/dev`, `/proc`, `/sys` and `/debug` into the new
-root; `/system/debug` does not exist in this image, so `mount --move`
-failed and init's `PLOG(FATAL)` aborted PID 1.  The
+`SwitchRoot` enumerates **every** mount in the old root (`GetMounts`)
+and moves each to `/system/<path>`; the system root is EROFS, so
+`mkdir("/system/debug")` fails, `mount --move` returns ENOENT, and
+init's `PLOG(FATAL)` aborts PID 1.  Any mount created before
+switch_root would fail the same way, whatever its path.  The
 `clk-rcg2 update_config` WARN and the DSI command failures that follow
 are the DRM shutdown path racing the reboot, not the SETCRTC itself.
 
