@@ -1,0 +1,982 @@
+--- a/apr.c
++++ b/apr.c
+@@ -31,8 +31,12 @@
+ 	struct workqueue_struct *rxwq;
+ 	struct work_struct rx_work;
+ 	struct list_head rx_list;
++	bool stopping;
+ };
+ 
++/* Serialize rpmsg callbacks with publication and teardown of drvdata. */
++static DEFINE_SPINLOCK(apr_rx_endpoint_lock);
++
+ struct apr_rx_buf {
+ 	struct list_head node;
+ 	int len;
+@@ -79,28 +83,31 @@
+ static int apr_callback(struct rpmsg_device *rpdev, void *buf,
+ 				  int len, void *priv, u32 addr)
+ {
+-	struct packet_router *apr = dev_get_drvdata(&rpdev->dev);
++	struct packet_router *apr;
+ 	struct apr_rx_buf *abuf;
+ 	unsigned long flags;
+ 
+-	if (len <= APR_HDR_SIZE) {
+-		dev_err(apr->dev, "APR: Improper apr pkt received:%p %d\n",
+-			buf, len);
++	if (len < (int)APR_HDR_SIZE)
+ 		return -EINVAL;
+-	}
+ 
+-	abuf = kzalloc(sizeof(*abuf) + len, GFP_ATOMIC);
++	abuf = kmalloc(sizeof(*abuf) + len, GFP_ATOMIC);
+ 	if (!abuf)
+ 		return -ENOMEM;
+-
+ 	abuf->len = len;
+ 	memcpy(abuf->buf, buf, len);
+ 
+-	spin_lock_irqsave(&apr->rx_lock, flags);
++	spin_lock_irqsave(&apr_rx_endpoint_lock, flags);
++	apr = dev_get_drvdata(&rpdev->dev);
++	if (!apr || apr->stopping) {
++		spin_unlock_irqrestore(&apr_rx_endpoint_lock, flags);
++		kfree(abuf);
++		return -ESHUTDOWN;
++	}
++	spin_lock(&apr->rx_lock);
+ 	list_add_tail(&abuf->node, &apr->rx_list);
+-	spin_unlock_irqrestore(&apr->rx_lock, flags);
+-
+ 	queue_work(apr->rxwq, &apr->rx_work);
++	spin_unlock(&apr->rx_lock);
++	spin_unlock_irqrestore(&apr_rx_endpoint_lock, flags);
+ 
+ 	return 0;
+ }
+@@ -110,7 +117,7 @@
+ 	uint16_t hdr_size, msg_type, ver, svc_id;
+ 	struct pkt_router_svc *svc;
+ 	struct apr_device *adev;
+-	struct apr_driver *adrv = NULL;
++	struct apr_driver *adrv;
+ 	struct apr_resp_pkt resp;
+ 	struct apr_hdr *hdr;
+ 	unsigned long flags;
+@@ -123,7 +130,7 @@
+ 		return -EINVAL;
+ 
+ 	hdr_size = APR_HDR_FIELD_SIZE_BYTES(hdr->hdr_field);
+-	if (hdr_size < APR_HDR_SIZE) {
++	if (hdr_size < APR_HDR_SIZE || hdr_size > len) {
+ 		dev_err(apr->dev, "APR: Wrong hdr size:%d\n", hdr_size);
+ 		return -EINVAL;
+ 	}
+@@ -150,19 +157,15 @@
+ 	svc_id = hdr->dest_svc;
+ 	spin_lock_irqsave(&apr->svcs_lock, flags);
+ 	svc = idr_find(&apr->svcs_idr, svc_id);
+-	if (svc && svc->dev->driver) {
+-		adev = svc_to_apr_device(svc);
+-		adrv = to_apr_driver(adev->dev.driver);
+-	}
++	adev = svc ? svc_to_apr_device(svc) : NULL;
++	if (adev)
++		get_device(&adev->dev);
+ 	spin_unlock_irqrestore(&apr->svcs_lock, flags);
+-
+-	if (!adrv || !adev) {
+-		dev_err(apr->dev, "APR: service is not registered (%d)\n",
+-			svc_id);
+-		return -EINVAL;
+-	}
++	if (!adev)
++		return -ENODEV;
+ 
+ 	resp.hdr = *hdr;
++	resp.payload = NULL;
+ 	resp.payload_size = hdr->pkt_size - hdr_size;
+ 
+ 	/*
+@@ -172,7 +175,14 @@
+ 	if (resp.payload_size > 0)
+ 		resp.payload = buf + hdr_size;
+ 
+-	adrv->callback(adev, &resp);
++	device_lock(&adev->dev);
++	if (adev->dev.driver) {
++		adrv = to_apr_driver(adev->dev.driver);
++		if (adrv->callback)
++			adrv->callback(adev, &resp);
++	}
++	device_unlock(&adev->dev);
++	put_device(&adev->dev);
+ 
+ 	return 0;
+ }
+@@ -183,20 +193,17 @@
+ 	struct apr_rx_buf *abuf, *b;
+ 	unsigned long flags;
+ 
+-	if (!list_empty(&apr->rx_list)) {
+-		list_for_each_entry_safe(abuf, b, &apr->rx_list, node) {
+-			switch (apr->type) {
+-			case PR_TYPE_APR:
+-				apr_do_rx_callback(apr, abuf);
+-				break;
+-			default:
+-				break;
+-			}
+-			spin_lock_irqsave(&apr->rx_lock, flags);
+-			list_del(&abuf->node);
+-			spin_unlock_irqrestore(&apr->rx_lock, flags);
+-			kfree(abuf);
+-		}
++	LIST_HEAD(received);
++
++	spin_lock_irqsave(&apr->rx_lock, flags);
++	list_splice_init(&apr->rx_list, &received);
++	spin_unlock_irqrestore(&apr->rx_lock, flags);
++
++	list_for_each_entry_safe(abuf, b, &received, node) {
++		if (apr->type == PR_TYPE_APR)
++			apr_do_rx_callback(apr, abuf);
++		list_del(&abuf->node);
++		kfree(abuf);
+ 	}
+ }
+ 
+@@ -235,16 +242,10 @@
+ {
+ 	struct apr_device *adev = to_apr_device(dev);
+ 	struct apr_driver *adrv;
+-	struct packet_router *apr = dev_get_drvdata(adev->dev.parent);
+ 
+-	if (dev->driver) {
+-		adrv = to_apr_driver(dev->driver);
+-		if (adrv->remove)
+-			adrv->remove(adev);
+-		spin_lock(&apr->svcs_lock);
+-		idr_remove(&apr->svcs_idr, adev->svc.id);
+-		spin_unlock(&apr->svcs_lock);
+-	}
++	adrv = to_apr_driver(dev->driver);
++	if (adrv->remove)
++		adrv->remove(adev);
+ }
+ 
+ static int apr_uevent(struct device *dev, struct kobj_uevent_env *env)
+@@ -286,7 +287,7 @@
+ 	svc->id = svc_id;
+ 	svc->pr = apr;
+ 	svc->priv = adev;
+-	svc->dev = dev;
++	svc->dev = &adev->dev;
+ 	spin_lock_init(&svc->lock);
+ 
+ 	adev->domain_id = domain_id;
+@@ -294,6 +295,22 @@
+ 	if (np)
+ 		snprintf(adev->name, APR_NAME_SIZE, "%pOFn", np);
+ 
++
++	adev->dev.bus = &aprbus;
++	adev->dev.parent = dev;
++	adev->dev.of_node = np;
++	adev->dev.release = apr_dev_release;
++	adev->dev.driver = NULL;
++
++	/* Protection domains are optional on older platforms. */
++	ret = of_property_read_string_index(np, "qcom,protection-domain",
++					    1, &adev->service_path);
++	if (ret < 0 && ret != -EINVAL) {
++		kfree(adev);
++		return ret;
++	}
++
++	device_initialize(&adev->dev);
+ 	switch (apr->type) {
+ 	case PR_TYPE_APR:
+ 		dev_set_name(&adev->dev, "aprsvc:%s:%x:%x", adev->name,
+@@ -302,41 +319,28 @@
+ 	default:
+ 		break;
+ 	}
+-
+-	adev->dev.bus = &aprbus;
+-	adev->dev.parent = dev;
+-	adev->dev.of_node = np;
+-	adev->dev.release = apr_dev_release;
+-	adev->dev.driver = NULL;
+-
+ 	spin_lock(&apr->svcs_lock);
+ 	ret = idr_alloc(&apr->svcs_idr, svc, svc_id, svc_id + 1, GFP_ATOMIC);
+ 	spin_unlock(&apr->svcs_lock);
+ 	if (ret < 0) {
+-		dev_err(dev, "idr_alloc failed: %d\n", ret);
+-		goto out;
+-	}
+-
+-	/* Protection domain is optional, it does not exist on older platforms */
+-	ret = of_property_read_string_index(np, "qcom,protection-domain",
+-					    1, &adev->service_path);
+-	if (ret < 0 && ret != -EINVAL) {
+-		dev_err(dev, "Failed to read second value of qcom,protection-domain\n");
+-		goto out;
++		put_device(&adev->dev);
++		return ret;
+ 	}
+ 
+ 	dev_info(dev, "Adding APR dev: %s\n", dev_name(&adev->dev));
+ 
+-	ret = device_register(&adev->dev);
++	ret = device_add(&adev->dev);
+ 	if (ret) {
+-		dev_err(dev, "device_register failed: %d\n", ret);
++		spin_lock(&apr->svcs_lock);
++		idr_remove(&apr->svcs_idr, svc_id);
++		spin_unlock(&apr->svcs_lock);
+ 		put_device(&adev->dev);
+ 	}
+-
+-out:
+ 	return ret;
+ }
+ 
++static void apr_pd_status(int state, char *svc_path, void *priv);
++
+ static int of_apr_add_pd_lookups(struct device *dev)
+ {
+ 	const char *service_name, *service_path;
+@@ -359,6 +363,16 @@
+ 			return ret;
+ 		}
+ 
++		if (!apr->pdr) {
++			apr->pdr = pdr_handle_alloc(apr_pd_status, apr);
++			if (IS_ERR(apr->pdr)) {
++				ret = PTR_ERR(apr->pdr);
++				apr->pdr = NULL;
++				of_node_put(node);
++				return ret;
++			}
++		}
++
+ 		pds = pdr_add_lookup(apr->pdr, service_name, service_path);
+ 		if (IS_ERR(pds) && PTR_ERR(pds) != -EALREADY) {
+ 			dev_err(dev, "pdr add lookup failed: %ld\n", PTR_ERR(pds));
+@@ -422,13 +436,16 @@
+ static int apr_remove_device(struct device *dev, void *svc_path)
+ {
+ 	struct apr_device *adev = to_apr_device(dev);
++	struct packet_router *apr = dev_get_drvdata(dev->parent);
+ 
+-	if (svc_path && adev->service_path) {
+-		if (!strcmp(adev->service_path, (char *)svc_path))
+-			device_unregister(&adev->dev);
+-	} else {
+-		device_unregister(&adev->dev);
+-	}
++	if (svc_path && (!adev->service_path ||
++			 strcmp(adev->service_path, svc_path)))
++		return 0;
++
++	spin_lock(&apr->svcs_lock);
++	idr_remove(&apr->svcs_idr, adev->svc.id);
++	spin_unlock(&apr->svcs_lock);
++	device_unregister(dev);
+ 
+ 	return 0;
+ }
+@@ -447,10 +464,31 @@
+ 	}
+ }
+ 
++static void apr_remove(struct rpmsg_device *rpdev)
++{
++	struct packet_router *apr = dev_get_drvdata(&rpdev->dev);
++	unsigned long flags;
++
++	spin_lock_irqsave(&apr_rx_endpoint_lock, flags);
++	apr->stopping = true;
++	spin_unlock_irqrestore(&apr_rx_endpoint_lock, flags);
++	flush_workqueue(apr->rxwq);
++
++	if (apr->pdr)
++		pdr_handle_release(apr->pdr);
++	device_for_each_child(&rpdev->dev, NULL, apr_remove_device);
++	idr_destroy(&apr->svcs_idr);
++	destroy_workqueue(apr->rxwq);
++	spin_lock_irqsave(&apr_rx_endpoint_lock, flags);
++	dev_set_drvdata(&rpdev->dev, NULL);
++	spin_unlock_irqrestore(&apr_rx_endpoint_lock, flags);
++}
++
+ static int apr_probe(struct rpmsg_device *rpdev)
+ {
+ 	struct device *dev = &rpdev->dev;
+ 	struct packet_router *apr;
++	unsigned long flags;
+ 	int ret;
+ 
+ 	apr = devm_kzalloc(dev, sizeof(*apr), GFP_KERNEL);
+@@ -467,7 +505,6 @@
+ 		return ret;
+ 	}
+ 
+-	dev_set_drvdata(dev, apr);
+ 	apr->ch = rpdev->ept;
+ 	apr->dev = dev;
+ 	apr->rxwq = create_singlethread_workqueue("qcom_apr_rx");
+@@ -477,43 +514,29 @@
+ 	}
+ 	INIT_WORK(&apr->rx_work, apr_rxwq);
+ 
+-	apr->pdr = pdr_handle_alloc(apr_pd_status, apr);
+-	if (IS_ERR(apr->pdr)) {
+-		dev_err(dev, "Failed to init PDR handle\n");
+-		ret = PTR_ERR(apr->pdr);
+-		goto destroy_wq;
+-	}
+-
+ 	INIT_LIST_HEAD(&apr->rx_list);
+ 	spin_lock_init(&apr->rx_lock);
+ 	spin_lock_init(&apr->svcs_lock);
+ 	idr_init(&apr->svcs_idr);
++	spin_lock_irqsave(&apr_rx_endpoint_lock, flags);
++	dev_set_drvdata(dev, apr);
++	spin_unlock_irqrestore(&apr_rx_endpoint_lock, flags);
+ 
+ 	ret = of_apr_add_pd_lookups(dev);
+ 	if (ret)
+ 		goto handle_release;
+ 
+ 	of_register_apr_devices(dev, NULL);
++	dev_info(dev, "FX3E5BH APR channel=%s domain=%d pdr=%s\n",
++		 rpdev->id.name, apr->dest_domain_id, apr->pdr ? "enabled" : "none");
+ 
+ 	return 0;
+ 
+ handle_release:
+-	pdr_handle_release(apr->pdr);
+-destroy_wq:
+-	destroy_workqueue(apr->rxwq);
++	apr_remove(rpdev);
+ 	return ret;
+ }
+ 
+-static void apr_remove(struct rpmsg_device *rpdev)
+-{
+-	struct packet_router *apr = dev_get_drvdata(&rpdev->dev);
+-
+-	pdr_handle_release(apr->pdr);
+-	device_for_each_child(&rpdev->dev, NULL, apr_remove_device);
+-	flush_workqueue(apr->rxwq);
+-	destroy_workqueue(apr->rxwq);
+-}
+-
+ /*
+  * __apr_driver_register() - Client driver registration with aprbus
+  *
+@@ -565,9 +588,10 @@
+ 	int ret;
+ 
+ 	ret = bus_register(&aprbus);
+-	if (!ret)
+-		ret = register_rpmsg_driver(&packet_router_driver);
+-	else
++	if (ret)
++		return ret;
++	ret = register_rpmsg_driver(&packet_router_driver);
++	if (ret)
+ 		bus_unregister(&aprbus);
+ 
+ 	return ret;
+@@ -575,8 +599,8 @@
+ 
+ static void __exit apr_exit(void)
+ {
+-	bus_unregister(&aprbus);
+ 	unregister_rpmsg_driver(&packet_router_driver);
++	bus_unregister(&aprbus);
+ }
+ 
+ subsys_initcall(apr_init);
+--- a/q6core.c
++++ b/q6core.c
+@@ -2,365 +2,270 @@
+ // Copyright (c) 2011-2017, The Linux Foundation. All rights reserved.
+ // Copyright (c) 2018, Linaro Limited
+ 
+-#include <linux/slab.h>
+-#include <linux/wait.h>
+-#include <linux/kernel.h>
++#include <linux/completion.h>
++#include <linux/delay.h>
++#include <linux/jiffies.h>
+ #include <linux/module.h>
+-#include <linux/sched.h>
+ #include <linux/of.h>
+-#include <linux/of_platform.h>
+-#include <linux/jiffies.h>
++#include <linux/slab.h>
+ #include <linux/soc/qcom/apr.h>
++#include <linux/workqueue.h>
++
+ #include "q6core.h"
+ #include "q6dsp-errno.h"
+ 
+-#define ADSP_STATE_READY_TIMEOUT_MS    3000
+-#define Q6_READY_TIMEOUT_MS 100
+-#define AVCS_CMD_ADSP_EVENT_GET_STATE		0x0001290C
+-#define AVCS_CMDRSP_ADSP_EVENT_GET_STATE	0x0001290D
+-#define AVCS_GET_VERSIONS       0x00012905
+-#define AVCS_GET_VERSIONS_RSP   0x00012906
+-#define AVCS_CMD_GET_FWK_VERSION	0x001292c
+-#define AVCS_CMDRSP_GET_FWK_VERSION	0x001292d
+-
+-struct avcs_svc_info {
+-	uint32_t service_id;
+-	uint32_t version;
+-} __packed;
+-
+-struct avcs_cmdrsp_get_version {
+-	uint32_t build_id;
+-	uint32_t num_services;
+-	struct avcs_svc_info svc_api_info[];
+-} __packed;
+-
+-/* for ADSP2.8 and above */
+-struct avcs_svc_api_info {
+-	uint32_t service_id;
+-	uint32_t api_version;
+-	uint32_t api_branch_version;
+-} __packed;
+-
+-struct avcs_cmdrsp_get_fwk_version {
+-	uint32_t build_major_version;
+-	uint32_t build_minor_version;
+-	uint32_t build_branch_version;
+-	uint32_t build_subbranch_version;
+-	uint32_t num_services;
+-	struct avcs_svc_api_info svc_api_info[];
+-} __packed;
++#define AVCS_GET_STATE		0x0001290c
++#define AVCS_GET_STATE_RSP	0x0001290d
++#define AVCS_GET_VERSIONS	0x00012905
++#define AVCS_GET_VERSIONS_RSP	0x00012906
++#define AVCS_GET_FWK_VERSION	0x0001292c
++#define AVCS_GET_FWK_VERSION_RSP	0x0001292d
++#define FX3_APR_REPLY_MS	250
+ 
+ struct q6core {
+ 	struct apr_device *adev;
+-	wait_queue_head_t wait;
+-	uint32_t avcs_state;
+-	struct mutex lock;
+-	bool resp_received;
+-	uint32_t num_services;
+-	struct avcs_cmdrsp_get_fwk_version *fwk_version;
+-	struct avcs_cmdrsp_get_version *svc_version;
+-	bool fwk_version_supported;
+-	bool get_state_supported;
+-	bool get_version_supported;
+-	bool is_version_requested;
++	struct completion reply;
++	struct work_struct diagnostic;
++	spinlock_t rx_lock;
++	u32 token;
++	u32 request;
++	int rc;
++	u32 state;
++	struct q6core_svc_api_info versions[APR_SVC_MAX];
++	unsigned long listed[BITS_TO_LONGS(APR_SVC_MAX)];
++	bool queried_versions;
+ };
+ 
++/* Protect the single CORE endpoint and serialize callers' APR queries. */
++static DEFINE_MUTEX(q6core_lock);
+ static struct q6core *g_core;
+ 
+-static int q6core_callback(struct apr_device *adev, struct apr_resp_pkt *data)
++static int q6core_versions(struct q6core *core, const u32 *payload, size_t words,
++			   bool framework)
+ {
+-	struct q6core *core = dev_get_drvdata(&adev->dev);
+-	struct aprv2_ibasic_rsp_result_t *result;
+-	struct apr_hdr *hdr = &data->hdr;
+-
+-	result = data->payload;
+-	switch (hdr->opcode) {
+-	case APR_BASIC_RSP_RESULT:{
+-		result = data->payload;
+-		switch (result->opcode) {
+-		case AVCS_GET_VERSIONS:
+-			if (result->status == ADSP_EUNSUPPORTED)
+-				core->get_version_supported = false;
+-			core->resp_received = true;
+-			break;
+-		case AVCS_CMD_GET_FWK_VERSION:
+-			if (result->status == ADSP_EUNSUPPORTED)
+-				core->fwk_version_supported = false;
+-			core->resp_received = true;
+-			break;
+-		case AVCS_CMD_ADSP_EVENT_GET_STATE:
+-			if (result->status == ADSP_EUNSUPPORTED)
+-				core->get_state_supported = false;
+-			core->resp_received = true;
+-			break;
+-		}
+-		break;
++	size_t header = framework ? 5 : 2;
++	size_t stride = framework ? 3 : 2;
++	size_t i;
++	u32 count;
++
++	if (words < header)
++		return -EPROTO;
++	count = payload[header - 1];
++	if (count > (words - header) / stride)
++		return -EPROTO;
++
++	for (i = 0; i < count; i++) {
++		const u32 *entry = payload + header + i * stride;
++		u32 id = entry[0];
++
++		if (id >= APR_SVC_MAX)
++			continue;
++		core->versions[id] = (struct q6core_svc_api_info) {
++			.service_id = id,
++			.api_version = entry[1],
++			.api_branch_version = framework ? entry[2] : 0,
++		};
++		__set_bit(id, core->listed);
+ 	}
+-	case AVCS_CMDRSP_GET_FWK_VERSION: {
+-		struct avcs_cmdrsp_get_fwk_version *fwk;
+-
+-		fwk = data->payload;
++	return 0;
++}
+ 
+-		core->fwk_version = kmemdup(data->payload,
+-					    struct_size(fwk, svc_api_info,
+-							fwk->num_services),
+-					    GFP_ATOMIC);
+-		if (!core->fwk_version)
+-			return -ENOMEM;
++static int q6core_callback(struct apr_device *adev, struct apr_resp_pkt *data)
++{
++	struct q6core *core = dev_get_drvdata(&adev->dev);
++	const u32 *payload = data->payload;
++	size_t words = data->payload_size / sizeof(*payload);
++	unsigned long flags;
++	int rc;
+ 
+-		core->fwk_version_supported = true;
+-		core->resp_received = true;
++	if (!core)
++		return -ENODEV;
+ 
++	spin_lock_irqsave(&core->rx_lock, flags);
++	if (!core->request || data->hdr.token != core->token)
++		goto out;
++	switch (data->hdr.opcode) {
++	case APR_BASIC_RSP_RESULT:
++		if (words < 2 || payload[0] != core->request)
++			goto out;
++		if (!payload[1])
++			goto out; /* A successful acknowledgment can precede the reply. */
++		rc = payload[1] == ADSP_EUNSUPPORTED ? -EOPNOTSUPP : -EIO;
+ 		break;
+-	}
+-	case AVCS_GET_VERSIONS_RSP: {
+-		struct avcs_cmdrsp_get_version *v;
+-
+-		v = data->payload;
+-
+-		core->svc_version = kmemdup(data->payload,
+-					    struct_size(v, svc_api_info,
+-							v->num_services),
+-					    GFP_ATOMIC);
+-		if (!core->svc_version)
+-			return -ENOMEM;
+-
+-		core->get_version_supported = true;
+-		core->resp_received = true;
+-
++	case AVCS_GET_STATE_RSP:
++		if (core->request != AVCS_GET_STATE)
++			goto out;
++		rc = words ? 0 : -EPROTO;
++		if (!rc)
++			core->state = payload[0];
+ 		break;
+-	}
+-	case AVCS_CMDRSP_ADSP_EVENT_GET_STATE:
+-		core->get_state_supported = true;
+-		core->avcs_state = result->opcode;
+-
+-		core->resp_received = true;
++	case AVCS_GET_FWK_VERSION_RSP:
++		if (core->request != AVCS_GET_FWK_VERSION)
++			goto out;
++		rc = q6core_versions(core, payload, words, true);
+ 		break;
+-	default:
+-		dev_err(&adev->dev, "Message id from adsp core svc: 0x%x\n",
+-			hdr->opcode);
++	case AVCS_GET_VERSIONS_RSP:
++		if (core->request != AVCS_GET_VERSIONS)
++			goto out;
++		rc = q6core_versions(core, payload, words, false);
+ 		break;
++	default:
++		goto out;
+ 	}
+-
+-	if (core->resp_received)
+-		wake_up(&core->wait);
+-
++	core->request = 0;
++	core->rc = rc;
++	complete(&core->reply);
++out:
++	spin_unlock_irqrestore(&core->rx_lock, flags);
+ 	return 0;
+ }
+ 
+-static int q6core_get_fwk_versions(struct q6core *core)
++static int q6core_query(struct q6core *core, u32 opcode)
+ {
+-	struct apr_device *adev = core->adev;
+-	struct apr_pkt pkt;
++	struct apr_pkt pkt = {
++		.hdr = {
++			.hdr_field = APR_SEQ_CMD_HDR_FIELD,
++			.pkt_size = APR_HDR_SIZE,
++			.opcode = opcode,
++		},
++	};
++	unsigned long flags;
+ 	int rc;
+ 
+-	pkt.hdr.hdr_field = APR_HDR_FIELD(APR_MSG_TYPE_SEQ_CMD,
+-				      APR_HDR_LEN(APR_HDR_SIZE), APR_PKT_VER);
+-	pkt.hdr.pkt_size = APR_HDR_SIZE;
+-	pkt.hdr.opcode = AVCS_CMD_GET_FWK_VERSION;
+-
+-	rc = apr_send_pkt(adev, &pkt);
+-	if (rc < 0)
+-		return rc;
+-
+-	rc = wait_event_timeout(core->wait, (core->resp_received),
+-				msecs_to_jiffies(Q6_READY_TIMEOUT_MS));
+-	if (rc > 0 && core->resp_received) {
+-		core->resp_received = false;
+-
+-		if (!core->fwk_version_supported)
+-			return -ENOTSUPP;
+-		else
+-			return 0;
+-	}
+-
+-
++	spin_lock_irqsave(&core->rx_lock, flags);
++	reinit_completion(&core->reply);
++	core->request = opcode;
++	core->rc = -ETIMEDOUT;
++	pkt.hdr.token = ++core->token;
++	spin_unlock_irqrestore(&core->rx_lock, flags);
++
++	rc = apr_send_pkt(core->adev, &pkt);
++	if (rc >= 0)
++		wait_for_completion_timeout(&core->reply,
++					    msecs_to_jiffies(FX3_APR_REPLY_MS));
++
++	spin_lock_irqsave(&core->rx_lock, flags);
++	core->request = 0;
++	if (rc >= 0)
++		rc = core->rc;
++	spin_unlock_irqrestore(&core->rx_lock, flags);
+ 	return rc;
+ }
+ 
+-static int q6core_get_svc_versions(struct q6core *core)
++int q6core_get_svc_api_info(int svc_id, struct q6core_svc_api_info *ainfo)
+ {
+-	struct apr_device *adev = core->adev;
+-	struct apr_pkt pkt;
+-	int rc;
++	struct q6core *core;
++	int rc = -ENODEV;
+ 
+-	pkt.hdr.hdr_field = APR_HDR_FIELD(APR_MSG_TYPE_SEQ_CMD,
+-				      APR_HDR_LEN(APR_HDR_SIZE), APR_PKT_VER);
+-	pkt.hdr.pkt_size = APR_HDR_SIZE;
+-	pkt.hdr.opcode = AVCS_GET_VERSIONS;
+-
+-	rc = apr_send_pkt(adev, &pkt);
+-	if (rc < 0)
+-		return rc;
+-
+-	rc = wait_event_timeout(core->wait, (core->resp_received),
+-				msecs_to_jiffies(Q6_READY_TIMEOUT_MS));
+-	if (rc > 0 && core->resp_received) {
+-		core->resp_received = false;
+-		return 0;
+-	}
++	if (!ainfo || svc_id < 0 || svc_id >= APR_SVC_MAX)
++		return -EINVAL;
+ 
++	mutex_lock(&q6core_lock);
++	core = g_core;
++	if (!core)
++		goto out;
++	if (!core->queried_versions) {
++		rc = q6core_query(core, AVCS_GET_FWK_VERSION);
++		if (rc == -EOPNOTSUPP || rc == -ETIMEDOUT)
++			rc = q6core_query(core, AVCS_GET_VERSIONS);
++		if (rc)
++			goto out;
++		core->queried_versions = true;
++	}
++	rc = -ENODATA;
++	if (test_bit(svc_id, core->listed)) {
++		*ainfo = core->versions[svc_id];
++		rc = 0;
++	}
++out:
++	mutex_unlock(&q6core_lock);
+ 	return rc;
+ }
++EXPORT_SYMBOL_GPL(q6core_get_svc_api_info);
+ 
+-static bool __q6core_is_adsp_ready(struct q6core *core)
++static int q6core_get_state(u32 *state)
+ {
+-	struct apr_device *adev = core->adev;
+-	struct apr_pkt pkt;
+-	int rc;
+-
+-	core->get_state_supported = false;
++	int rc = -ENODEV;
+ 
+-	pkt.hdr.hdr_field = APR_HDR_FIELD(APR_MSG_TYPE_SEQ_CMD,
+-				      APR_HDR_LEN(APR_HDR_SIZE), APR_PKT_VER);
+-	pkt.hdr.pkt_size = APR_HDR_SIZE;
+-	pkt.hdr.opcode = AVCS_CMD_ADSP_EVENT_GET_STATE;
+-
+-	rc = apr_send_pkt(adev, &pkt);
+-	if (rc < 0)
+-		return false;
+-
+-	rc = wait_event_timeout(core->wait, (core->resp_received),
+-				msecs_to_jiffies(Q6_READY_TIMEOUT_MS));
+-	if (rc > 0 && core->resp_received) {
+-		core->resp_received = false;
+-
+-		if (core->avcs_state)
+-			return true;
++	mutex_lock(&q6core_lock);
++	if (g_core) {
++		rc = q6core_query(g_core, AVCS_GET_STATE);
++		if (!rc)
++			*state = g_core->state;
+ 	}
+-
+-	/* assume that the adsp is up if we not support this command */
+-	if (!core->get_state_supported)
+-		return true;
+-
+-	return false;
++	mutex_unlock(&q6core_lock);
++	return rc;
+ }
+ 
+-/**
+- * q6core_get_svc_api_info() - Get version number of a service.
+- *
+- * @svc_id: service id of the service.
+- * @ainfo: Valid struct pointer to fill svc api information.
+- *
+- * Return: zero on success and error code on failure or unsupported
+- */
+-int q6core_get_svc_api_info(int svc_id, struct q6core_svc_api_info *ainfo)
++bool q6core_is_adsp_ready(void)
+ {
+-	int i;
+-	int ret = -ENOTSUPP;
+-
+-	if (!g_core || !ainfo)
+-		return 0;
+-
+-	mutex_lock(&g_core->lock);
+-	if (!g_core->is_version_requested) {
+-		if (q6core_get_fwk_versions(g_core) == -ENOTSUPP)
+-			q6core_get_svc_versions(g_core);
+-		g_core->is_version_requested = true;
+-	}
+-
+-	if (g_core->fwk_version_supported) {
+-		for (i = 0; i < g_core->fwk_version->num_services; i++) {
+-			struct avcs_svc_api_info *info;
+-
+-			info = &g_core->fwk_version->svc_api_info[i];
+-			if (svc_id != info->service_id)
+-				continue;
+-
+-			ainfo->api_version = info->api_version;
+-			ainfo->api_branch_version = info->api_branch_version;
+-			ret = 0;
+-			break;
+-		}
+-	} else if (g_core->get_version_supported) {
+-		for (i = 0; i < g_core->svc_version->num_services; i++) {
+-			struct avcs_svc_info *info;
+-
+-			info = &g_core->svc_version->svc_api_info[i];
+-			if (svc_id != info->service_id)
+-				continue;
+-
+-			ainfo->api_version = info->version;
+-			ainfo->api_branch_version = 0;
+-			ret = 0;
+-			break;
+-		}
+-	}
++	u32 state;
+ 
+-	mutex_unlock(&g_core->lock);
+-
+-	return ret;
++	return !q6core_get_state(&state) && state;
+ }
+-EXPORT_SYMBOL_GPL(q6core_get_svc_api_info);
++EXPORT_SYMBOL_GPL(q6core_is_adsp_ready);
+ 
+-/**
+- * q6core_is_adsp_ready() - Get status of adsp
+- *
+- * Return: Will be an true if adsp is ready and false if not.
+- */
+-bool q6core_is_adsp_ready(void)
++static void q6core_diagnostic(struct work_struct *work)
+ {
+-	unsigned long  timeout;
+-	bool ret = false;
+-
+-	if (!g_core)
+-		return false;
+-
+-	mutex_lock(&g_core->lock);
+-	timeout = jiffies + msecs_to_jiffies(ADSP_STATE_READY_TIMEOUT_MS);
+-	for (;;) {
+-		if (__q6core_is_adsp_ready(g_core)) {
+-			ret = true;
+-			break;
+-		}
+-
+-		if (!time_after(timeout, jiffies)) {
+-			ret = false;
++	struct q6core *core = container_of(work, struct q6core, diagnostic);
++	struct q6core_svc_api_info lsm = {};
++	u32 state = 0;
++	int attempt, rc;
++
++	for (attempt = 0; attempt < 4; attempt++) {
++		rc = q6core_get_state(&state);
++		if ((!rc && state) || rc == -EOPNOTSUPP || rc == -ENODEV)
+ 			break;
+-		}
++		msleep(125);
+ 	}
+-
+-	mutex_unlock(&g_core->lock);
+-	return ret;
++	dev_info(&core->adev->dev, "FX3E5BH q6core_get_state rc=%d state=%u\n",
++		 rc, state);
++	rc = q6core_get_svc_api_info(APR_SVC_LSM, &lsm);
++	dev_info(&core->adev->dev, "FX3E5BH LSM service version rc=%d api=%#x branch=%#x\n",
++		 rc, lsm.api_version, lsm.api_branch_version);
+ }
+-EXPORT_SYMBOL_GPL(q6core_is_adsp_ready);
+ 
+ static int q6core_probe(struct apr_device *adev)
+ {
+-	g_core = kzalloc(sizeof(*g_core), GFP_KERNEL);
+-	if (!g_core)
+-		return -ENOMEM;
+-
+-	dev_set_drvdata(&adev->dev, g_core);
++	struct q6core *core;
++	int rc = 0;
+ 
+-	mutex_init(&g_core->lock);
+-	g_core->adev = adev;
+-	init_waitqueue_head(&g_core->wait);
+-	return 0;
++	core = devm_kzalloc(&adev->dev, sizeof(*core), GFP_KERNEL);
++	if (!core)
++		return -ENOMEM;
++	core->adev = adev;
++	init_completion(&core->reply);
++	spin_lock_init(&core->rx_lock);
++	INIT_WORK(&core->diagnostic, q6core_diagnostic);
++
++	mutex_lock(&q6core_lock);
++	if (g_core)
++		rc = -EBUSY;
++	else {
++		dev_set_drvdata(&adev->dev, core);
++		g_core = core;
++		schedule_work(&core->diagnostic);
++	}
++	mutex_unlock(&q6core_lock);
++	return rc;
+ }
+ 
+ static int q6core_exit(struct apr_device *adev)
+ {
+ 	struct q6core *core = dev_get_drvdata(&adev->dev);
+ 
+-	if (core->fwk_version_supported)
+-		kfree(core->fwk_version);
+-	if (core->get_version_supported)
+-		kfree(core->svc_version);
+-
++	mutex_lock(&q6core_lock);
+ 	g_core = NULL;
+-	kfree(core);
+-
++	mutex_unlock(&q6core_lock);
++	cancel_work_sync(&core->diagnostic);
+ 	return 0;
+ }
+ 
+-#ifdef CONFIG_OF
+-static const struct of_device_id q6core_device_id[]  = {
++static const struct of_device_id q6core_device_id[] = {
+ 	{ .compatible = "qcom,q6core" },
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, q6core_device_id);
+-#endif
+ 
+ static struct apr_driver qcom_q6core_driver = {
+ 	.probe = q6core_probe,
+@@ -368,10 +273,11 @@
+ 	.callback = q6core_callback,
+ 	.driver = {
+ 		.name = "qcom-q6core",
+-		.of_match_table = of_match_ptr(q6core_device_id),
++		.of_match_table = q6core_device_id,
++		.suppress_bind_attrs = true,
+ 	},
+ };
+ 
+ module_apr_driver(qcom_q6core_driver);
+-MODULE_DESCRIPTION("q6 core");
++MODULE_DESCRIPTION("Q6 CORE service for PEDM00 APR diagnostics");
+ MODULE_LICENSE("GPL v2");

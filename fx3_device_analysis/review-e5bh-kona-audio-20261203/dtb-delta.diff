@@ -1,0 +1,35 @@
+--- E5BF
++++ E5BH
+@@ -16134,8 +16134,32 @@
+ 				};
+ 
+ 				qcom,apr_tal_rpmsg {
++					#address-cells = <0x01>;
++					#size-cells = <0x00>;
++					compatible = "qcom,apr-v2";
++					qcom,apr-domain = <0x04>;
+ 					qcom,glink-channels = "apr_audio_svc";
+ 					qcom,intents = <0x200 0x14>;
++
++					apr-service@3 {
++						compatible = "qcom,q6core";
++						reg = <0x03>;
++					};
++
++					apr-service@4 {
++						compatible = "qcom,q6afe";
++						reg = <0x04>;
++					};
++
++					apr-service@7 {
++						compatible = "qcom,q6asm";
++						reg = <0x07>;
++					};
++
++					apr-service@8 {
++						compatible = "qcom,q6adm";
++						reg = <0x08>;
++					};
+ 				};
+ 
+ 				qcom,msm_fastrpc_rpmsg {

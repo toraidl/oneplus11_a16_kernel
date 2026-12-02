@@ -9532,3 +9532,23 @@ the mocked one-shot 8T runner passed. No device operation ran.
 
 Image SHA-256 cbb78c1796818f12f429a2e75ed0273d8f161b3d11c141f2c8c2995e017eea70.
 See review-e5bg-device-present-20261203/REPORT.md.
+
+## E4F_E5BH_KONA_AUDIO_APR_OFFLINE_20261203
+
+E5BF reached ADSP running with real start rc=0. Stock DT already
+contains the Kona machine, legacy APR channel and Listen topology.
+The local Find X3 OEM APRv2/LSM stack hit ASoC, ION, compress UAPI,
+SSR and codec API differences in the first 5.15 build.
+
+E5BH adds six 5.15 APR/Q6 modules on E5BF and binds CORE, AFE, ASM
+and ADM to the existing apr_audio_svc edge. CORE issues bounded
+state and version reads to identify a real DSP reply and whether
+LSM is present. The legacy sound card/Listen frontend and HAL
+success still need the separate ABI port. Only the APR channel
+subtree changes in the DT before and after stock DTBO #0. Kernel,
+E5BF PAS/ADSP startup, FastRPC and display payload match the base.
+
+Boot-v2 readback, hashes, GATE1–6 with 96 modules/6,167 CRCs and
+the mocked one-shot audio runner passed. No device operation ran.
+Image SHA-256 df36e773de2149499accc23571605f1441825fbe384981efd4f6e27daea3b0a1.
+See review-e5bh-kona-audio-20261203/REPORT.md.

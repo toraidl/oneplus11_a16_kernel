@@ -1,0 +1,20 @@
+Legacy donor
+/home/bruce/oplus_kernel_sm8250/android_kernel_modules_and_devicetree_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/vendor/qcom/opensource/audio-kernel
+
+The donor Kbuild/config selects the following stock stack
+- ipc/apr.c and ipc/apr_tal_rpmsg.c (CONFIG_MSM_QDSP6_APRV2_RPMSG)
+- dsp/q6asm.c, q6adm.c, q6afe.c, q6core.c, q6lsm.c (q6_dlkm)
+- asoc/msm-lsm-client.c, msm-pcm-q6-v2.c, msm-pcm-routing-v2.c (platform_dlkm)
+- asoc/kona.c (machine_dlkm) and the Bolero/WCD/SoundWire codec chain
+
+Representative compile failures from the first local ThinLTO build
+ipc/apr.c:26:10: fatal error: 'soc/qcom/scm.h' file not found
+dsp/audio_pdr.c:8:10: fatal error: 'soc/qcom/service-locator.h' file not found
+dsp/msm_audio_ion.c:19:10: fatal error: 'linux/ion_kernel.h' file not found
+asoc/msm-lsm-client.c:3312:3: error: field designator 'compat_ioctl' does not refer to any field in type 'const struct snd_pcm_ops'
+asoc/msm-lsm-client.c:3342:3: error: field designator 'ops' does not refer to any field in type 'struct snd_soc_component_driver'
+asoc/msm-lsm-client.c:3212:8: error: implicit declaration of function 'snd_pcm_add_usr_ctls' [-Werror,-Wimplicit-function-declaration]
+asoc/msm-pcm-q6-v2.c:1483:19: error: no member named 'cpu_dai_name' in 'struct snd_soc_dai_link'
+asoc/msm-compress-q6-v2.c:235:7: error: use of undeclared identifier 'SNDRV_COMPRESS_RENDER_MODE_AUDIO_MASTER'
+asoc/codecs/wcd-mbhc-v2.c:253:4: error: implicit declaration of function 'snd_soc_component_read32' [-Werror,-Wimplicit-function-declaration]
+asoc/codecs/wcd938x/wcd938x-slave.c:321:49: error: array has incomplete element type 'const struct swr_device_id'
