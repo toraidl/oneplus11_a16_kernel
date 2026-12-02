@@ -1,0 +1,148 @@
+--- E5BD
++++ E5BG
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: Apache-2.0
+ #define _GNU_SOURCE
+-#define FX3_DIAG_TAG "E5BD"
++#define FX3_DIAG_TAG "E5BG"
+ 
+ #include <dirent.h>
+ #include <linux/magic.h>
+@@ -13,9 +13,11 @@
+ #include <sys/vfs.h>
+ #include "pid1-diag-helper.h"
+ 
+-#define TRACE_NAME "fx3e5bd"
++#define TRACE_NAME "fx3e5bg"
+ #define DEBUGFS "sys/kernel/debug"
+ #define DRI DEBUGFS "/dri/0"
++#define BL_DIR "sys/class/backlight/panel0-backlight"
++#define BL_LEVEL 400
+ #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
+ 
+ static DIR *open_dir(int root, const char *path)
+@@ -343,7 +345,7 @@
+ 	} events[] = {
+ 		{ "sde/tracing_mark_write",
+ 		  "trace_name ~ \"*ptr_irq\" || trace_name ~ \"*done_irq\" || "
+-		  "trace_name ~ \"*commit_done*\" || trace_name ~ \"*kickoff*\"\n" },
++		  "trace_name ~ \"*te_irq*\" || trace_name ~ \"*commit_done*\" || trace_name ~ \"*kickoff*\"\n" },
+ 		{ "sde/sde_evtlog",
+ 		  "evtlog_tag ~ \"*ptr*\" || evtlog_tag ~ \"*commit*\" || "
+ 		  "evtlog_tag ~ \"*pp_done*\" || evtlog_tag ~ \"*ctl_done*\" || "
+@@ -426,13 +428,88 @@
+ 	close(instances);
+ }
+ 
+-static void capture_sample(int root, long long point)
++static void bl_record(FILE *out, int fd, const char *phase)
++{
++	static const char *const attrs[] = {
++		"brightness", "actual_brightness", "bl_power", "max_brightness",
++	};
++
++	for (size_t i = 0; i < ARRAY_SIZE(attrs); i++) {
++		char value[48];
++		int rc = read_attr(fd, attrs[i], value, sizeof(value));
++
++		fprintf(out, "t_ms=%lld %s %s=%s rc=%d errno=%d\n", boot_ms(), phase,
++			attrs[i], rc ? "?" : value, rc, rc < 0 ? -rc : 0);
++	}
++}
++
++static void maybe_write_brightness(FILE *out, int root, long long point, bool *attempted)
++{
++	int fd, rc;
++	char enabled[32], max[32], id[64], *end;
++	long level;
++	FILE *light;
++
++	fd = openat(root, BL_DIR, O_PATH | O_DIRECTORY | O_CLOEXEC);
++	if (fd < 0) {
++		fprintf(out, "backlight_open_rc=%d\n", -errno);
++		return;
++	}
++	bl_record(out, fd, *attempted ? "bl_followup" : "bl_pre");
++	if (*attempted || point < 24000)
++		goto done;
++
++	rc = read_attr(root, "sys/class/drm/card0-DSI-1/enabled", enabled, sizeof(enabled));
++	fprintf(out, "dsi_enabled_rc=%d state=%s\n", rc, rc ? "?" : enabled);
++	if (rc || strcmp(enabled, "enabled"))
++		goto done;
++	rc = read_attr(fd, "max_brightness", max, sizeof(max));
++	if (rc)
++		goto done;
++	errno = 0;
++	level = strtol(max, &end, 10);
++	if (errno || end == max || *end || level < BL_LEVEL) {
++		fprintf(out, "bl_limit_invalid raw=%s\n", max);
++		goto done;
++	}
++
++	light = open_output(root, "fx3-e5bg-backlight.txt");
++	if (light) {
++		rc = read_attr(proc_fd, "sys/kernel/random/boot_id", id, sizeof(id));
++		fprintf(light, "boot_id=%s\n", rc ? "?" : id);
++		bl_record(light, fd, "bl_pre");
++		fprintf(light, "t_ms=%lld bl_write_enter level=%d\n", boot_ms(), BL_LEVEL);
++		fflush(light);
++	} else {
++		fprintf(out, "bl_log_open_rc=%d\n", -errno);
++	}
++	*attempted = true;
++	fprintf(out, "t_ms=%lld bl_write_enter level=%d\n", boot_ms(), BL_LEVEL);
++	fflush(out);
++	mark("bl_write_enter level=%d", BL_LEVEL);
++	rc = write_attr(fd, "brightness", "400\n");
++	fprintf(out, "t_ms=%lld bl_write rc=%d errno=%d level=%d\n",
++		boot_ms(), rc, rc < 0 ? -rc : 0, BL_LEVEL);
++	mark("bl_write rc=%d errno=%d level=%d", rc, rc < 0 ? -rc : 0, BL_LEVEL);
++	bl_record(out, fd, "bl_post");
++	fflush(out);
++	if (light) {
++		fprintf(light, "t_ms=%lld bl_write rc=%d errno=%d level=%d\n",
++			boot_ms(), rc, rc < 0 ? -rc : 0, BL_LEVEL);
++		bl_record(light, fd, "bl_post");
++		fclose(light);
++	}
++done:
++	close(fd);
++}
++
++static void capture_sample(int root, long long point, bool *attempted)
+ {
+ 	char name[64], id[64];
+ 	int rc;
+ 	FILE *out;
+ 
+-	snprintf(name, sizeof(name), "fx3-e5bd-kernel-%02lld.txt", point / 1000);
++	snprintf(name, sizeof(name), "fx3-e5bg-kernel-%02lld.txt", point / 1000);
+ 	out = open_output(root, name);
+ 	if (!out) {
+ 		mark("kernel_snapshot target_ms=%lld open_rc=%d", point, -errno);
+@@ -441,6 +518,7 @@
+ 	rc = read_attr(proc_fd, "sys/kernel/random/boot_id", id, sizeof(id));
+ 	fprintf(out, "boot_id=%s target_ms=%lld start_ms=%lld\n",
+ 		rc ? "?" : id, point, boot_ms());
++	maybe_write_brightness(out, root, point, attempted);
+ 	trace_window(out, root);
+ 	dump_file(out, root, DRI "/state", 1024);
+ 	dump_file(out, root, DRI "/clients", 128);
+@@ -460,6 +538,7 @@
+ int main(int argc, char **argv)
+ {
+ 	static const long long points[] = { 8000, 24000, 52000, 80000 };
++	bool brightness_attempted = false;
+ 
+ 	init_diagnostics(argc, argv);
+ 	for (size_t i = 0; i < ARRAY_SIZE(points); i++) {
+@@ -477,7 +556,7 @@
+ 			mark("kernel_snapshot target_ms=%lld root_rc=%d", points[i], root);
+ 			continue;
+ 		}
+-		capture_sample(root, points[i]);
++		capture_sample(root, points[i], &brightness_attempted);
+ 		close(root);
+ 	}
+ 	return 0;

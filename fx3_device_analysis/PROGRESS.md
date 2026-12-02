@@ -9517,3 +9517,18 @@ preserved checkpoints and recorded result 6. No device operation ran.
 
 Image SHA-256 7bb4305180053da7e2444dc64d9717a0901eb8cee667032d7160ca690fdb0886.
 See review-e5bf-fastrpc-start-20261203/REPORT.md.
+
+## E4F_E5BG_DEVICE_PRESENT_OFFLINE_20261203
+
+E5BG combines the E5BD Android display capture with one brightness
+write to 400 through PID 1 root after DSI is enabled. A dedicated
+boot-local file timestamps the write and immediate readback. The
+samples retain FB/CRTC/plane state, sync_file and SDE/DSI capture,
+and include TE IRQ trace markers. E5BD's kernel, DTB and modules
+match exactly. The only ramdisk content change is the display helper.
+
+Boot-v2 readback, GATE1–6 with 71 modules and 4,921 CRCs, hashes, and
+the mocked one-shot 8T runner passed. No device operation ran.
+
+Image SHA-256 cbb78c1796818f12f429a2e75ed0273d8f161b3d11c141f2c8c2995e017eea70.
+See review-e5bg-device-present-20261203/REPORT.md.
