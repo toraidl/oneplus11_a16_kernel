@@ -8216,3 +8216,30 @@ and the short dmesg window, which is why it was not captured.
 stock returned cleanly.  E5aa pins a `/proc` fd before the move and
 resolves `1/root` relative to it (the early-adb technique); no E5z
 rerun.
+
+
+## E4F_E5AC_DRM_SETCRTC_PASS_20261202
+
+E5ac (646e3383; E5t kernel/DTB + init child that mknods `/card0` as
+226:0 in its own root and execs the helper) booted once and returned to
+stock #155 cleanly (boot_id c5355e72).  No `/proc` or chroot
+dependency is needed: the device node is global.
+
+Markers: `mknod_card0 a=0`; `card_probe a=0 b=-19`; `card_ready
+a=17 b=5` at 3.25 s; helper `open_ok path=/card0`; `set_master_ok`;
+connector id=32 connected with 14 modes; 1080x2412 XRGB8888 dumb
+buffer (10,498,048 B); `addfb_ok fb=42`; `setcrtc_before`; the commit
+stack `msm_atomic_commit [msm_drm] <- drm_atomic_commit <-
+drm_atomic_helper_set_config <- drm_mode_setcrtc`; `setcrtc_ok
+conn=32 crtc=126 fb=42`; `commit_alive_25s`.  This is the first
+accepted SETCRTC/DPU atomic commit on the primary DSI path.
+
+Caveats: `display_ready` waited its full 20 s because its second
+GETRESOURCES left crtc/encoder/fb counts non-zero with NULL pointers
+(EFAULT), not because the display was unready; the following scan of
+the same ioctls succeeded.  The helper disappears at ~40 s, before its
+25 s hold ends, with no `commit_done` and no crash line (kill source
+unknown).  No camera proof of visible bars.  card0-DSI-1 stayed
+connected; no SMMU fault, GEM WARN, component block or Oops.  E5ad
+fixes display_ready, reads the DPU crtc status vblank/framecount, and
+adds setsid/signal ignores.
