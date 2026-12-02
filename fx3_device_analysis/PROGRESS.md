@@ -9152,3 +9152,25 @@ the cold DSI bridge pre_enable; the bridge fx3_cold_ready guard, cold
 0x29 and SDE enable=0/panic=0 defaults are kept.  One-member delta vs
 E5au (93 records, 92 identical); kernel/DTB/cmdline identical;
 offline-gate PASS.  No device run yet.
+
+
+## E4F_E5AV_RUN_20261202
+
+E5av (3fab8400; E5au with the premature kickoff_blocked guard removed)
+was booted helper-free via the 8T OTG.  The kernel side stayed healthy
+(evtlog enable:0 panic:0; cold takeover), and no kickoff_blocked marker
+appeared, but there was also no cold_post_on, no ESD read and no HWC
+commit.  The panel stayed black after the brief reset/PPS flash.
+
+Android: vendor.qti.hardware.display.allocator/composer start at
+11.7 s, but SurfaceFlinger and bootanimation cannot find AIDL
+composer3.IComposer/default or allocator.IAllocator/default in VINTF;
+the system is Android 17 while the vendor graphics services are HIDL.
+No AIDL provider means no real HWC commit, so the kernel cold DSI enable
+is never invoked.  The blocker is the system/vendor graphics-HAL cohort,
+not the display driver.
+
+Conclusion: E5at's kernel display bring-up is complete; E5au/E5av show
+the Android HAL mismatch.  A production kernel should restore a proper
+output-readiness gate (or the proven guard).  Next: resolve the Android
+graphics HAL cohort or use a matching system/vendor cohort.

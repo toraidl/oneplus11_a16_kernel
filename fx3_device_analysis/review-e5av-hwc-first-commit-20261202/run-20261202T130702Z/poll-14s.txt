@@ -1,0 +1,38 @@
+[    7.055446] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=04-11 08:59:02.804   343   343 I adbd    : services.cpp:295       dmesg | grep -aE "FX3SEL E5AI|underflow|rcg didn|PANEL_DEAD|wr_ptr|kickoff timed|reg-dump|deb
+[    7.055465] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=ug-bus|Kernel panic|guard|initial|setcrtc|commit|post_commit|master_release|takeover|dispcc|bit clk|PLL turned|pclk|FX3SEL E5AO|cold|boot_ctl|boot_link|boot_pl
+[    7.055485] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=l|link_request|panel_reset|pps_first|stream_first|fifo_first|delayed_status|pll_on|clock_count|intf_te_fallback|backlight|mismatch" | tail -80
+[    7.055599] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=04-11 08:59:02.804   343   343 I adbd    : services.cpp:295       cat /sys/class/backlight/panel0-backlight/brightness 2>/dev/null
+[    7.055619] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=04-11 08:59:02.804   343   343 I adbd    : services.cpp:295       cat /sys/class/backlight/panel0-backlight/actual_brightness 2>/dev/null
+[    7.055635] [  T125] FX3ADB ev=adbd_stderr errno=0 detail=04-11 08:59:02.804   343   343 I adbd    : services.cpp:295       cat /sys/class/backlight/panel0-backlight/bl_power 2>/dev/null
+---
+8.23 47.19
+
+connected
+---
+4095
+0
+0
+---
+04-11 16:59:04.027   625   625 I auditd  : type=1400 audit(0.0:844): avc:  denied  { open } for  comm="cat" path="/sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/card0-DSI-1/status" dev="sysfs" ino=90118 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=file permissive=1
+04-11 16:59:04.027   625   625 I cat     : type=1400 audit(0.0:844): avc:  denied  { open } for  path="/sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/card0-DSI-1/status" dev="sysfs" ino=90118 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=file permissive=1
+---
+[    8.366934] [    T1] selinux: SELinux: Skipping restorecon on directory(/data)
+[    8.367923] [    T1] init: starting service 'derive_classpath'...
+[    8.370888] [    T1] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1000/pid_633
+[    8.373200] [    T1] init: ... started service 'derive_classpath' has pid 633
+[    8.373250] [    T1] init: SVC_EXEC service 'derive_classpath' pid 633 (uid 1000 gid 1000+1 context default) started; waiting...
+[    8.414452] [    T1] init: Service 'derive_classpath' (pid 633) exited with status 0 waiting took 0.043000 seconds
+[    8.414500] [    T1] init: Sending SIGKILL to service 'derive_classpath' (pid 633) process group...
+[    8.414882] [    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_633
+[    8.416226] [    T1] init: starting service 'art_boot'...
+[    8.418995] [    T1] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_0/pid_634
+[    8.421143] [    T1] init: ... started service 'art_boot' has pid 634
+[    8.421174] [    T1] init: SVC_EXEC service 'art_boot' pid 634 (uid 0 gid 0+0 context default) started; waiting...
+[    8.456464] [    T1] init: Service 'art_boot' (pid 634) exited with status 0 waiting took 0.037000 seconds
+[    8.456492] [    T1] init: Sending SIGKILL to service 'art_boot' (pid 634) process group...
+[    8.456748] [    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_634
+[    8.457876] [    T1] init: starting service 'odsign'...
+[    8.460851] [    T1] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_0/pid_635
+[    8.463061] [    T1] init: ... started service 'odsign' has pid 635
+[    8.490830] [  T123] FX3SEL hb n=16 c=5 dt=7947 ph=c:exit sb=erofs it=0 pr=408 st=10 t1=S/7/0 sw=3242 thr=345 irq=611,314i,356i,251i,408,409,372,372 nD=0 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.8747640064520170260<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[    8.491338] [  T401] type=1400 audit(8672344.239:849): avc:  denied  { syslog_read } for  comm="dmesg" scontext=u:r:shell:s0 tcontext=u:r:kernel:s0 tclass=system permissive=1
