@@ -1,0 +1,71 @@
+--- dsi_display_enable cold DISPLAY_ON block ---
+9511-		if (rc) {
+9512-			DSI_ERR("[%s]failed to enable DSI cmd engine, rc=%d\n",
+9513-			       display->name, rc);
+9514-			goto error_disable_panel;
+9515-		}
+9516-	} else {
+9517-		DSI_ERR("[%s] Invalid configuration\n", display->name);
+9518-		rc = -EINVAL;
+9519-		goto error_disable_panel;
+9520-	}
+9521-
+9522-	/*
+9523:	 * This FX3 panel keeps DISPLAY_ON in the OPLUS-only post-on-backlight
+9524-	 * set. Send it after PPS during full command-mode enable.
+9525-	 */
+9526-	if (display->fx3_cold_takeover && !display->poms_pending &&
+9527-	    display->config.panel_mode == DSI_OP_CMD_MODE) {
+9528-		struct dsi_panel *panel = display->panel;
+9529-		struct mipi_dsi_device *dsi = &panel->mipi_device;
+9530-		unsigned long mode_flags;
+9531-
+9532-		mutex_lock(&panel->panel_lock);
+9533-		/* The host returns 0 without sending while recovery is pending. */
+9534-		if (atomic_read(&panel->esd_recovery_pending)) {
+9535-			rc = -EBUSY;
+9536-		} else {
+9537-			mode_flags = dsi->mode_flags;
+9538-			dsi->mode_flags |= MIPI_DSI_MODE_LPM;
+9539-			rc = mipi_dsi_dcs_set_display_on(dsi);
+9540-			dsi->mode_flags = mode_flags;
+9541-		}
+9542-		mutex_unlock(&panel->panel_lock);
+9543-		if (rc) {
+9544-			DSI_ERR("[%s] cold DISPLAY_ON failed, rc=%d\n",
+9545-				display->name, rc);
+9546-			/* Send panel-off commands before tearing down the engine. */
+9547-			(void)dsi_panel_disable(panel);
+9548-			(void)dsi_display_cmd_engine_disable(display);
+9549-			goto error;
+9550-		}
+9551-		pr_info_once("FX3SEL E5AO cold_post_on rc=0 dcs=0x29 lp=1\n");
+9552-	}
+9553-
+9554-	goto error;
+9555-
+9556-error_disable_panel:
+9557-	(void)dsi_panel_disable(display->panel);
+9558-error:
+9559-	mutex_unlock(&display->display_lock);
+9560-
+9561-#ifdef OPLUS_FEATURE_DISPLAY_ADFR
+--- ESD 0x0A receive marker ---
+1024-			} else {
+1025-				memcpy(config->return_buf + start,
+1026-					config->status_buf, lenp[i]);
+1027-				start += lenp[i];
+1028-				if (display->fx3_cold_takeover && cmds[i].msg.tx_len &&
+1029-				    ((const u8 *)cmds[i].msg.tx_buf)[0] == MIPI_DCS_GET_POWER_MODE)
+1030:					pr_info_once("FX3SEL E5AO cold_esd_read cmd=0x0a value=0x%02x\n",
+1031-						     config->status_buf[0]);
+1032-			}
+1033-
+1034-			dsi_ctrl_transfer_unprepare(ctrl->ctrl, cmds[i].ctrl_flags);
+1035-#if defined(CONFIG_PXLW_IRIS)
+1036-		}
+--- imports ---
+                 U mipi_dsi_dcs_set_display_brightness
+                 U mipi_dsi_dcs_set_display_on
+--- no OPLUS post-on dependency ---
+no OPLUS post-on string (expected)

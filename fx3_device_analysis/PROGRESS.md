@@ -9029,3 +9029,21 @@ mipi_dsi_dcs_set_display_on (0x9f71cebe).  Pair it with the 6000 ms
 helper wait; keep brightness on sysfs.  Rewriting the panel on-command
 in DT and a kernel 0x29+0x51 variant were considered but deferred.
 Deliverables under review-e5at-sol-analysis-20261202/.
+
+
+## E4F_E5AT_BUILD_20261202
+
+Built E5at locally from the E5as image with the revised patches:
+E5at-cold-display-on.img sha256
+61e5d6b24ea5f565f7b6a54b573bdc9b21693d3f22281df286ac7f6ff3d50a75,
+79,908,864 B.  Exactly two newc records differ: msm_drm.ko
+45ab9c59 -> e57aacfc (E5ap 0001+0003 + revised 0004 cold LP 0x29 and
+the actual 0x0A receive marker) and fx3-drm-test 746a6352 -> 4d96068e
+(E5as helper + revised 0005 BL_WAIT_MS 6000).  The other 92 records are
+byte-identical; kernel, DTB and cmdline are byte-identical.
+offline-gate GATE1-6 PASS with one new import
+mipi_dsi_dcs_set_display_on (vmlinux, CRC 0x9f71cebe), this_module
+960 and the same vermagic.  The module has no OPLUS post-on string.
+Expected: cold_post_on rc=0 at ~3.3 s, cold_esd_read value=0x9f at the
+ESD check, backlight_wait ready=1 at ~8.2 s, write_errno=0,
+delayed_status rc>0 and full bars from ~8.3 s.  No device run yet.

@@ -1,0 +1,30 @@
+--- a/msm/dsi/dsi_display.c
++++ b/msm/dsi/dsi_display.c
+@@ -9514,6 +9514,27 @@
+ 		goto error_disable_panel;
+ 	}
+ 
++	/*
++	 * FX3 cold takeover: the SDC on-command has no DISPLAY_ON (0x29); the
++	 * panel carries it in qcom,mdss-dsi-post-on-backlight, which is only sent
++	 * on the first backlight update. Send it here so the panel is on before
++	 * the first ESD status read. Callers of dsi_panel_tx_cmd_set() hold
++	 * panel_lock.
++	 */
++	if (display->fx3_cold_takeover && display->panel &&
++	    display->config.panel_mode == DSI_OP_CMD_MODE) {
++		mutex_lock(&display->panel->panel_lock);
++		rc = dsi_panel_tx_cmd_set(display->panel, DSI_CMD_POST_ON_BACKLIGHT);
++		mutex_unlock(&display->panel->panel_lock);
++		if (rc) {
++			DSI_ERR("[%s] cold post-on-backlight failed, rc=%d\n",
++				display->name, rc);
++			goto error_disable_panel;
++		}
++		pr_info_once("FX3SEL E5AO cold_post_on rc=0 count=%u\n",
++			     display->panel->cur_mode->priv_info->cmd_sets[DSI_CMD_POST_ON_BACKLIGHT].count);
++	}
++
+ 	goto error;
+ 
+ error_disable_panel:
