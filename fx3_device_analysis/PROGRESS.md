@@ -8790,3 +8790,35 @@ stock-4.19 0x6e800, so both halves are consistent.
 
 No device was touched and no ALLOW_RUN was created.  One temporary
 fastboot boot is pending coordinator/user review.
+
+
+## E4F_E5AP_RUN_20261202
+
+E5ap (22435f0a; Neon 0001+0002 + reglog 0003) booted 5.15 and reached
+ADB at 14 s.  Reserve5 post (71271b21, 5383 records) shows every old
+blocker cleared:
+
+```
+boot_ctl id=1 top=0x20000 route=0x2 start=0 wb=0 cwb=0
+boot_ctl_stopped id=1
+boot_pll_on=1 phy_ver=3 -> boot_link_dropped rc=0 pll_on=0
+cold_takeover_ready; guard enable=0 panic=0 ok=1
+panel_reset steps=3; pps_first rc=0; cold_dsi_enable rc=0
+setcrtc_result rc=0; post_commit valid=1 match=1
+idle clock_count: all 9 DSI0 clocks prepare=0 enable=0
+```
+
+No FIFO underflow, vblank -110, PANEL_DEAD, RCG or PLL warning.  The
+INTF_TEAR fallback (0x6e800/0x6e900), 7-clock dispcc release and cold
+panel/PPS path all worked.
+
+At 8.171 s the ESD status worker oopsed in vco_7nm_prepare (mdss_pll):
+NULL read at 0x8 from hw->init->ops.  5.15 CCF clears hw->init after
+registration (clk.c:4066); the cached-rate branch is reached because
+E5ap really unprepares the PLL.  E5am/E5an never hit it (PLL stayed
+prepared).  Device unresponsive; forced reset; stock d6b0a17d.
+
+Optical result not observed by the operator, so no visual pass is
+claimed.  Next: E5aq replaces only mdss-pll.ko, calling
+vco_7nm_set_rate() directly in the cached-rate branch, then one boot
+with the operator watching the full window.
