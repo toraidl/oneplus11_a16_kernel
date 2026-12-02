@@ -87,6 +87,36 @@ Use a T3 thread/handoff only when the user will continue in that workspace.
 Deliver the brief, record the thread or worktree identity, stop. Do not track
 or wait.
 
+## Problem Ownership and Context Reuse
+
+Each active problem line has one owner: the agent/model that produced the
+current hypothesis or patch. Follow-ups on that line go back to the same
+owner before another model is tried.
+
+- **Owner continuation (cost-saving).** For the owner's own refinement —
+  new run evidence, a patch revision, a build or log follow-up — continue
+  the existing child thread with `t3_thread_send` on its `childThreadId`.
+  A send to a finished child starts a new task but keeps that thread's
+  earlier context by default; `freshContext: true` would clear it. Reusing
+  the thread preserves the provider session/prefix cache and is cheaper
+  than a new delegate.
+- **Independent review or re-check.** A new review or re-check is a new
+  `delegate_task` with a self-contained brief, not a message into the old
+  run. This is the harness rule and keeps the review unanchored.
+- **Switch owner only on evidence:** a new problem domain, two failed
+  owner attempts on the same blocker, an explicitly falsified hypothesis,
+  or the owner/model being unavailable. Record the reason, the old owner
+  and the new owner's task link with the evidence.
+- **Delta brief.** When continuing or re-delegating, send only the prior
+  conclusion and report path, the new evidence and one specific question.
+  Do not replay the full log or conversation.
+- **Independent parallel analysis** is allowed, but it is a separate
+  `delegate_task` with a different model/thread and must not edit the
+  owner's output directory. Use it to cross-check, not to replace the
+  owner silently.
+- Native `subagent` may continue a same-provider child with `sessionID`;
+  cross-provider T3 delegates continue through the child thread.
+
 ## Worker Task Spec
 
 Every brief is self-contained and written to a file or message, never
