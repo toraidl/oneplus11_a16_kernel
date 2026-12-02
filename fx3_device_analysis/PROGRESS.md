@@ -9702,3 +9702,26 @@ mbox removed, GPU SMMU/TBU attach, or a stubbed provider. At 09:00 pull
 print; do not rerun E5BL without a watchdog. E5BK (Q6 retry with +130 s
 watchdog) is packaged and ready for the next session. See
 review-e5bl-display-gpu2-20261203/RUN-1-FINDING.md.
+
+## E4F_E5BL_HANG_ANALYSIS_20261203
+
+Neon's source-level analysis ranks the E5BL first-KGSL-open hard hang:
+(1) adreno_zap_shader_load -> qcom_mdt_load/qcom_scm_pas_auth_and_reset
+with GPU PASID 13, matching the E5BE in-flight PAS SMC wedge;
+(2) unclocked/mis-powered MMIO SError or NOC bus lockup in
+a6xx_gmu_first_boot/a6xx_gpu_boot (PDC/RSC/GX rail);
+(3) GMU firmware/HFI with the AOP mbox removed and inferred RPMh votes;
+(4) GPU SMMU/TBU iova-width 49; (5) provider stubs/missing firmware
+(clean errors, unlikely). a6xx_first_boot has no happy-path dev_info,
+so pstore either shows SError/Oops, a GMU/HFI/MDT dev_err, or a clean
+cutoff after surfaceflinger (silent SMC/bus wedge).
+
+The AOP mbox should not be re-added: 5.15 has no bound c300000.qcom,qmp-aop
+driver, so it only re-triggers EPROBE_DEFER. Skipping the zap shader is
+diagnostic-only; real Adreno rendering needs the shared qcom_scm_pas_*
+SCM/TEE path fixed. Fallback if pstore is empty: a single msm_kgsl.ko
+build with 11 pr_emerg stages and fx3_kgsl_stop_stage, plus a +60 s boot
+watchdog. At 09:00 capture /sys/fs/pstore first; do not rerun E5BL
+without a watchdog. The 8T also dropped off ADB (likely asleep) before
+E5BK could be staged. See review-e5bl-hang-analysis-20261203/
+HANG-ANALYSIS.md.
