@@ -8327,3 +8327,34 @@ the captured evidence.  The next one-boot plan is read-only:
 service list/check, init.svc states, merged VINTF inventory, lshal,
 dumpsys SurfaceFlinger, APEX/loop and stune status, and a full logcat.
 No device command was run and no existing file was modified.
+
+
+## E4F_E5AG_AB_DSI_FAULT_SF_ALLOC_20261202
+
+E5ag (b4801299; E5af baseline + Neon's two-frame A/B probe) booted once
+to 5.15 ADB and returned to stock #155 cleanly (post boot_id 84bcf3a0).
+The runner first aborted before any write because the attached OnePlus
+8T was selected; it was then bound to the Find X3 PEDM00 serial and the
+same image was run.
+
+A: SETCRTC fb=43 returned 0, GETCRTC fb=43 match=1, but two DSI FIFO
+underflows occurred before the return.  B: same-mode page flip fb=226
+returned 0; flip event cookie 0x4535414700000002 crtc=126 seq=1 was
+delivered and GETCRTC fb=226 match=1.  So the KMS SETCRTC/page-flip
+event route works.  Both vblank samples still fail (errno=4 alarm=1
+advanced=0).  The pclk0 RCG WARN recurs at ~5.92 s and the ESD worker
+reports PANEL_DEAD conn 32 enc 31 at 8.73 s.  Physical A/B visibility
+is still unconfirmed and is the decisive open observation.
+
+The watch/worker (pid 126/223) are alive at 47.2 s, sleeping in
+hrtimer_nanosleep; the earlier ~40 s "kill" was an observation artifact
+(the fd-exec comm was "3", not fx3-drm), not reproduced.
+
+Same boot, late probes: composer3.IComposer/default,
+allocator.IAllocator/default and perf2.IPerf/default are still not found
+at ~60 s; SurfaceFlinger is registered and dumpsys shows a pacesetter
+1080x2412@120 display, but sys.boot_completed is empty at 93 s and SF
+crash-loops with SIGABRT in RenderEngine, abort message "output buffer
+not gpu writeable" (first 13.7 s, repeated).  This links the missing
+AIDL allocator and the absent GPU/KGSL buffers to the SF failure; a
+VINTF declaration alone cannot fix a non-GPU-writable buffer path.
