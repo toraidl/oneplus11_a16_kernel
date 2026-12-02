@@ -1,0 +1,49 @@
+rebuilt=/home/bruce/kernel_build/fx3_device_analysis/review-e5ap-devin-build-20261202/src/clocks/dispcc-sm8250.ko sha256=dd866fe96ed273c77b425d9a8532295b1a0c1a88ef0b27260a6ec6713b5d8767
+stage_a=/home/bruce/kernel_build/fx3_device_analysis/review-r47msg-display-stagea-20261202/dispcc-sm8250.ko sha256=85991c6c4a54a289b7c6a2aa45549724bcc24246f1185636588748fb1627f83b
+sections=278 names/order identical
+clock	section	ops	old_flags	new_flags
+disp_cc_mdss_byte0_clk_src	.rodata..compoundliteral.19	clk_byte2_ops	0x0004	0x4004
+disp_cc_mdss_esc0_clk_src	.rodata..compoundliteral.137	clk_rcg2_ops	0x0004	0x4004
+disp_cc_mdss_pclk0_clk_src	.rodata..compoundliteral.161	clk_pixel_ops	0x0004	0x4004
+disp_cc_mdss_byte0_clk	.rodata..compoundliteral.17	clk_branch2_ops	0x0004	0x4004
+disp_cc_mdss_byte0_intf_clk	.rodata..compoundliteral.28	clk_branch2_ops	0x0004	0x4004
+disp_cc_mdss_esc0_clk	.rodata..compoundliteral.135	clk_branch2_ops	0x0004	0x4004
+disp_cc_mdss_pclk0_clk	.rodata..compoundliteral.159	clk_branch2_ops	0x0004	0x4004
+flag changes=7 (3 RCG + 4 branch), each exactly |= CLK_DONT_HOLD_STATE (0x4000)
+non-debug relocation sections byte-identical: 112
+disp_cc_mdss_byte0_clk: literal .rodata..compoundliteral.17 referenced once, from .data+0x700 inside object disp_cc_mdss_byte0_clk
+disp_cc_mdss_byte0_clk_src: literal .rodata..compoundliteral.19 referenced once, from .data+0x7b0 inside object disp_cc_mdss_byte0_clk_src
+disp_cc_mdss_byte0_intf_clk: literal .rodata..compoundliteral.28 referenced once, from .data+0x8e8 inside object disp_cc_mdss_byte0_intf_clk
+disp_cc_mdss_esc0_clk: literal .rodata..compoundliteral.135 referenced once, from .data+0x1e00 inside object disp_cc_mdss_esc0_clk
+disp_cc_mdss_esc0_clk_src: literal .rodata..compoundliteral.137 referenced once, from .data+0x1eb0 inside object disp_cc_mdss_esc0_clk_src
+disp_cc_mdss_pclk0_clk: literal .rodata..compoundliteral.159 referenced once, from .data+0x2320 inside object disp_cc_mdss_pclk0_clk
+disp_cc_mdss_pclk0_clk_src: literal .rodata..compoundliteral.161 referenced once, from .data+0x23d0 inside object disp_cc_mdss_pclk0_clk_src
+each changed literal is referenced only by its own .data clock object (hw.init)
+provenance_section=.modinfo old_size=470 new_size=464
+provenance_section=.debug_info old_size=111095 new_size=111107
+provenance_section=.rela.debug_info old_size=182040 new_size=182040
+provenance_section=.debug_str old_size=46998 new_size=46983
+provenance_section=.debug_line old_size=21833 new_size=21823
+provenance_section=.rela.debug_line old_size=120 new_size=120
+provenance_section=.note.gnu.build-id old_size=36 new_size=36
+provenance_section=.symtab old_size=17568 new_size=17568
+provenance_symbol=$d.260@.debug_str value 0x7ea2->0x7e35 size 0->0
+provenance_symbol=__UNIQUE_ID_scmversion314@.modinfo value 0x1b7->0x1b7 size 31->25
+provenance_symbol=$d.7@.debug_str value 0x7ea2->0x7e35 size 0->0
+provenance_symbol=$d.9@.debug_line value 0x3646->0x3641 size 0->0
+identical .text size=1184
+identical .plt size=1
+identical .init.plt size=1
+identical .text.ftrace_trampoline size=1
+identical .init.text size=52
+identical .exit.text size=44
+identical .rodata size=5576
+identical .data size=14464
+identical __versions size=1536
+identical .gnu.linkonce.this_module size=960
+identical .rela.gnu.linkonce.this_module size=48
+identical .strtab size=8428
+rebuilt_scmversion=['g20d270b0c99c'] stage_a_scmversion=['gfb862cc14bb2-dirty']
+modinfo identical apart from scmversion: description=['QTI DISPCC SM8250 Driver'], license=['GPL v2'], vermagic=['5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64'], name=['dispcc_sm8250'], depends=['clk-qcom']
+llvm-nm identical; __versions identical (24 CRCs)
+DISPCC 7-clock flag-only delta PASS

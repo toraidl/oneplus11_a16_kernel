@@ -1,0 +1,69 @@
+build-drm: modpost_invocations=1 warnings_or_errors=0
+build-clocks: modpost_invocations=1 warnings_or_errors=0
+kernel_vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+kernel Module.symvers of_node_name_eq: 0x34f46cda of_node_name_eq vmlinux EXPORT_SYMBOL 
+== msm_drm.ko sha256=45ab9c59a5c2ce5dc72381e0bca0d56107f9d3cb00c90ab38fbe0c16220cde22
+filename:       src/display-drivers/msm/msm_drm.ko
+author:         Rob Clark <robdclark@gmail.com
+description:    MSM DRM Driver
+license:        GPL
+license:        GPL v2
+description:    MSM SMMU driver
+vermagic:       5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64
+name:           msm_drm
+depends:        qcom_iommu_util,msm_dma_iommu_mapping,mem_buf_dev,qcom_rpmh,llcc-qcom,spmi-pmic-arb,pinctrl-msm,qcom_va_minidump,qcom-scm
+alias:          of:N*T*Cqcom,mdp4
+alias:          of:N*T*Cqcom,mdp4C*
+alias:          of:N*T*Cqcom,mdss
+alias:          of:N*T*Cqcom,mdssC*
+alias:          of:N*T*Cqcom,sde-kms
+alias:          of:N*T*Cqcom,sde-kmsC*
+alias:          of:N*T*Cqcom,smmu_sde_unsec
+alias:          of:N*T*Cqcom,smmu_sde_unsecC*
+alias:          of:N*T*Cqcom,smmu_sde_sec
+alias:          of:N*T*Cqcom,smmu_sde_secC*
+alias:          of:N*T*Cqcom,smmu_sde_nrt_unsec
+alias:          of:N*T*Cqcom,smmu_sde_nrt_unsecC*
+alias:          of:N*T*Cqcom,smmu_sde_nrt_sec
+alias:          of:N*T*Cqcom,smmu_sde_nrt_secC*
+scmversion:     g20d270b0c99c
+parm:           modeset:Use kernel modesetting [KMS] (1=on (default), 0=disable) (bool)
+parm:           dumpstate:Dump KMS state on errors (bool)
+parm:           vram:Configure VRAM size (for devices without IOMMU/GPUMMU) (charp)
+parm:           reglog:Enable register read/write logging (bool)
+parm:           dsi_display1:msm_drm.dsi_display1=<display node>:<configX> where <display node> is 'secondary dsi display node name' and <configX> where x represents index in the topology list (string)
+parm:           dsi_display0:msm_drm.dsi_display0=<display node>:<configX> where <display node> is 'primary dsi display node name' and <configX> where x represents index in the topology list (string)
+parm:           fx3_cold_takeover:Quiesce the inherited Find X3 command route before KMS (bool)
+parm:           sdecustom:Enable customizations for sde clients (bool)
+vermagic_flags_match_kernel=yes module_release=5.15.197-g8b939bbf6d30-dirty kernel_release=5.15.197-o-g5f6c469e916c-dirty
+section: [67] .gnu.linkonce.this_module PROGBITS 0000000000000000 1841c0 0003c0 00  WA  0   0 64
+section: [68] .rela.gnu.linkonce.this_module RELA 0000000000000000 2521e28 000030 18   I 73  67  8
+symbol: 13650: 0000000000000000   960 OBJECT  GLOBAL DEFAULT    67 __this_module
+this_module_size=960
+module_layout_crc=0x0222dd63
+undefined_symbols=592 versions=593
+== dispcc-sm8250.ko sha256=dd866fe96ed273c77b425d9a8532295b1a0c1a88ef0b27260a6ec6713b5d8767
+filename:       src/clocks/dispcc-sm8250.ko
+description:    QTI DISPCC SM8250 Driver
+license:        GPL v2
+vermagic:       5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64
+name:           dispcc_sm8250
+depends:        clk-qcom
+alias:          of:N*T*Cqcom,sc8180x-dispcc
+alias:          of:N*T*Cqcom,sc8180x-dispccC*
+alias:          of:N*T*Cqcom,sm8150-dispcc
+alias:          of:N*T*Cqcom,sm8150-dispccC*
+alias:          of:N*T*Cqcom,sm8250-dispcc
+alias:          of:N*T*Cqcom,sm8250-dispccC*
+alias:          of:N*T*Cqcom,kona-dispcc
+alias:          of:N*T*Cqcom,kona-dispccC*
+scmversion:     g20d270b0c99c
+vermagic_flags_match_kernel=yes module_release=5.15.197-g8b939bbf6d30-dirty kernel_release=5.15.197-o-g5f6c469e916c-dirty
+section: [268] .gnu.linkonce.this_module PROGBITS 0000000000000000 006f80 0003c0 00  WA  0   0 64
+section: [269] .rela.gnu.linkonce.this_module RELA 0000000000000000 065188 000030 18   I 274 268  8
+symbol: 716: 0000000000000000   960 OBJECT  GLOBAL DEFAULT   268 __this_module
+this_module_size=960
+module_layout_crc=0x0222dd63
+undefined_symbols=23 versions=24
+fx3_cold_takeover:Quiesce the inherited Find X3 command route before KMS (bool)
+                 U of_node_name_eq

@@ -8760,3 +8760,33 @@ The E5ap build was handed to Devin Claude Opus 5.5 medium
 (acpRegistry_devin/claude-opus-5-5-medium, thought_level=medium) in a
 new build directory; Sol is not used for this round.  No device run
 until the image and gates are reviewed.
+
+
+## E4F_E5AP_BUILD_20261202
+
+Devin Claude Opus 5.5 medium built E5ap offline:
+E5ap-cold-takeover.img sha256 22435f0a0f2c985139a37d4445a772322aa3cfcfb5d8824604d4962273038aba,
+79,908,864 B.  Four initramfs members changed: msm_drm.ko 45ab9c59
+(pristine E5t + Neon 0001 + reglog 0003), dispcc-sm8250.ko dd866fe9
+(Stage A + Neon 0002, seven clocks), fx3-drm-test 129ed89e (Neon
+helper), modules.options d8de2285.  Image-r47m, DTB, cmdline, init and
+the other 90 newc records are byte-identical; strict delta PASS.
+
+All nine gates PASS: zero-fuzz apply; one MODPOST each, no undefined
+symbols; of_node_name_eq 0x34f46cda; this_module 960 and
+module_layout CRC 0x0222dd63; boot v2 and six ABI gates PASS (69
+modules, 4773 CRCs); source audit PASS.  The dispcc delta is exactly
+seven clk_init_data flags 0x0004 -> 0x4004 (3 RCG + 4 branches); text,
+data, relocations, __versions and this_module are identical.
+
+The only deviations are benign and verified: the module vermagic
+5.15.197-g8b939bbf6d30-dirty matches the E5al modules that loaded
+successfully in every prior run (flags match the kernel), and the
+helper marker prints enum phy_ver=3 for DSI_PHY_VERSION_4_1 (the brief's
+phy_ver=4 would be v4.2).  The INTF_TEAR fallback is registered for
+INTF_1 at 0x6e800 before SDE_INTF_TE is set; the INTF autorefresh
+control register is at intf+0x2b4 while the TE IRQ block is the
+stock-4.19 0x6e800, so both halves are consistent.
+
+No device was touched and no ALLOW_RUN was created.  One temporary
+fastboot boot is pending coordinator/user review.

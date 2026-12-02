@@ -1,0 +1,242 @@
+--- sde_rm_quiesce_boot_cmd: sde/sde_rm.c:2344-2437
+sde/sde_rm.c:2344: int sde_rm_quiesce_boot_cmd(struct sde_rm *rm,
+sde/sde_rm.c:2345: 		const struct sde_splash_display *splash)
+sde/sde_rm.c:2346: {
+sde/sde_rm.c:2347: 	struct sde_hw_autorefresh disabled = { 0 };
+sde/sde_rm.c:2348: 	struct sde_hw_pingpong *pp[2] = { NULL, NULL };
+sde/sde_rm.c:2349: 	struct sde_hw_intf *intf = NULL;
+sde/sde_rm.c:2350: 	struct sde_hw_ctl *ctl = NULL;
+sde/sde_rm.c:2351: 	struct sde_rm_hw_iter iter;
+sde/sde_rm.c:2352: 	u32 route = BIT(INTF_1 - INTF_0);
+sde/sde_rm.c:2353: 	int i, rc;
+sde/sde_rm.c:2354: 
+sde/sde_rm.c:2355: 	if (splash->ctl_cnt != 1 || splash->lm_cnt != ARRAY_SIZE(pp) ||
+sde/sde_rm.c:2356: 	    splash->dsc_cnt != 2 || splash->vdc_cnt)
+sde/sde_rm.c:2357: 		return -EINVAL;
+sde/sde_rm.c:2358: 
+sde/sde_rm.c:2359: 	sde_rm_init_hw_iter(&iter, 0, SDE_HW_BLK_CTL);
+sde/sde_rm.c:2360: 	while (sde_rm_get_hw(rm, &iter)) {
+sde/sde_rm.c:2361: 		struct sde_hw_ctl *candidate = to_sde_hw_ctl(iter.hw);
+sde/sde_rm.c:2362: 
+sde/sde_rm.c:2363: 		if (candidate->idx == splash->ctl_ids[0]) {
+sde/sde_rm.c:2364: 			ctl = candidate;
+sde/sde_rm.c:2365: 			break;
+sde/sde_rm.c:2366: 		}
+sde/sde_rm.c:2367: 	}
+sde/sde_rm.c:2368: 	if (!ctl)
+sde/sde_rm.c:2369: 		return -ENODEV;
+sde/sde_rm.c:2370: 
+sde/sde_rm.c:2371: 	rc = sde_hw_ctl_check_boot_cmd(ctl, route);
+sde/sde_rm.c:2372: 	if (rc)
+sde/sde_rm.c:2373: 		return rc;
+sde/sde_rm.c:2374: 
+sde/sde_rm.c:2375: 	sde_rm_init_hw_iter(&iter, 0, SDE_HW_BLK_INTF);
+sde/sde_rm.c:2376: 	while (sde_rm_get_hw(rm, &iter)) {
+sde/sde_rm.c:2377: 		struct sde_hw_intf *candidate = to_sde_hw_intf(iter.hw);
+sde/sde_rm.c:2378: 
+sde/sde_rm.c:2379: 		if (candidate->idx == INTF_1) {
+sde/sde_rm.c:2380: 			intf = candidate;
+sde/sde_rm.c:2381: 			break;
+sde/sde_rm.c:2382: 		}
+sde/sde_rm.c:2383: 	}
+sde/sde_rm.c:2384: 	if (!intf || !intf->ops.setup_autorefresh)
+sde/sde_rm.c:2385: 		return -EOPNOTSUPP;
+sde/sde_rm.c:2386: 
+sde/sde_rm.c:2387: 	for (i = 0; i < ARRAY_SIZE(pp); i++) {
+sde/sde_rm.c:2388: 		enum sde_pingpong idx = PINGPONG_MAX;
+sde/sde_rm.c:2389: 
+sde/sde_rm.c:2390: 		sde_rm_init_hw_iter(&iter, 0, SDE_HW_BLK_LM);
+sde/sde_rm.c:2391: 		while (sde_rm_get_hw(rm, &iter)) {
+sde/sde_rm.c:2392: 			struct sde_hw_mixer *lm = to_sde_hw_mixer(iter.hw);
+sde/sde_rm.c:2393: 
+sde/sde_rm.c:2394: 			if (lm->cap->id == splash->lm_ids[i]) {
+sde/sde_rm.c:2395: 				idx = lm->cap->pingpong;
+sde/sde_rm.c:2396: 				break;
+sde/sde_rm.c:2397: 			}
+sde/sde_rm.c:2398: 		}
+sde/sde_rm.c:2399: 		if (idx == PINGPONG_MAX)
+sde/sde_rm.c:2400: 			return -ENODEV;
+sde/sde_rm.c:2401: 
+sde/sde_rm.c:2402: 		sde_rm_init_hw_iter(&iter, 0, SDE_HW_BLK_PINGPONG);
+sde/sde_rm.c:2403: 		while (sde_rm_get_hw(rm, &iter)) {
+sde/sde_rm.c:2404: 			struct sde_hw_pingpong *candidate =
+sde/sde_rm.c:2405: 				to_sde_hw_pingpong(iter.hw);
+sde/sde_rm.c:2406: 
+sde/sde_rm.c:2407: 			if (candidate->idx == idx) {
+sde/sde_rm.c:2408: 				pp[i] = candidate;
+sde/sde_rm.c:2409: 				break;
+sde/sde_rm.c:2410: 			}
+sde/sde_rm.c:2411: 		}
+sde/sde_rm.c:2412: 		if (!pp[i])
+sde/sde_rm.c:2413: 			return -ENODEV;
+sde/sde_rm.c:2414: 	}
+sde/sde_rm.c:2415: 
+sde/sde_rm.c:2416: 	rc = intf->ops.setup_autorefresh(intf, &disabled);
+sde/sde_rm.c:2417: 	if (rc)
+sde/sde_rm.c:2418: 		return rc;
+sde/sde_rm.c:2419: 	if (intf->ops.enable_tearcheck) {
+sde/sde_rm.c:2420: 		rc = intf->ops.enable_tearcheck(intf, false);
+sde/sde_rm.c:2421: 		if (rc)
+sde/sde_rm.c:2422: 			return rc;
+sde/sde_rm.c:2423: 	}
+sde/sde_rm.c:2424: 	for (i = 0; i < ARRAY_SIZE(pp); i++) {
+sde/sde_rm.c:2425: 		if (!pp[i]->ops.setup_autorefresh)
+sde/sde_rm.c:2426: 			continue;
+sde/sde_rm.c:2427: 		rc = pp[i]->ops.setup_autorefresh(pp[i], &disabled);
+sde/sde_rm.c:2428: 		if (rc)
+sde/sde_rm.c:2429: 			return rc;
+sde/sde_rm.c:2430: 	}
+sde/sde_rm.c:2431: 
+sde/sde_rm.c:2432: 	/* Allow at most roughly two 60 Hz periods for an in-flight command. */
+sde/sde_rm.c:2433: 	for (i = 0; i < 16 && ctl->ops.get_start_state(ctl); i++)
+sde/sde_rm.c:2434: 		usleep_range(1000, 2000);
+sde/sde_rm.c:2435: 
+sde/sde_rm.c:2436: 	return sde_hw_ctl_quiesce_boot_cmd(ctl, route);
+sde/sde_rm.c:2437: }
+PASS INTF_1 setup_autorefresh is required and is the call that disables autorefresh
+PASS PP setup_autorefresh is optional (missing op -> continue, not -EOPNOTSUPP)
+PASS the E5ao 'if (!pp[i] || !pp[i]->ops.setup_autorefresh) return -EOPNOTSUPP' gate is absent
+PASS INTF autorefresh is disabled before the CTL quiesce
+--- dsi_display_fx3_drop_boot_link gate: dsi/dsi_display.c:5779-5792
+dsi/dsi_display.c:5779: int dsi_display_fx3_drop_boot_link(struct dsi_display *display)
+dsi/dsi_display.c:5780: {
+dsi/dsi_display.c:5781: 	struct msm_dsi_phy *phy = display->ctrl[0].phy;
+dsi/dsi_display.c:5782: 	int rc, off_rc, pll_on;
+dsi/dsi_display.c:5783: 
+dsi/dsi_display.c:5784: 	if (display->ctrl_count != 1 || !phy || !display->ctrl[0].ctrl ||
+dsi/dsi_display.c:5785: 	    phy->hw.index || phy->hw.version < DSI_PHY_VERSION_4_0 ||
+dsi/dsi_display.c:5786: 	    phy->hw.version > DSI_PHY_VERSION_4_3_2 ||
+dsi/dsi_display.c:5787: 	    display->panel->panel_mode != DSI_OP_CMD_MODE)
+dsi/dsi_display.c:5788: 		return -EOPNOTSUPP;
+dsi/dsi_display.c:5789: 
+dsi/dsi_display.c:5790: 	mutex_lock(&display->display_lock);
+dsi/dsi_display.c:5791: 	display->is_cont_splash_enabled = true;
+dsi/dsi_display.c:5792: 	dsi_display_clk_mngr_update_splash_status(display->clk_mngr, true);
+PASS PHY gate is the range DSI_PHY_VERSION_4_0..DSI_PHY_VERSION_4_3_2
+PASS the v4.0-only equality gate is absent
+--- enum dsi_phy_version: dsi/dsi_phy_hw.h:62-72
+dsi/dsi_phy_hw.h:62: enum dsi_phy_version {
+dsi/dsi_phy_hw.h:63: 	DSI_PHY_VERSION_UNKNOWN,
+dsi/dsi_phy_hw.h:64: 	DSI_PHY_VERSION_3_0, /* 10nm */
+dsi/dsi_phy_hw.h:65: 	DSI_PHY_VERSION_4_0, /* 7nm  */
+dsi/dsi_phy_hw.h:66: 	DSI_PHY_VERSION_4_1, /* 7nm */
+dsi/dsi_phy_hw.h:67: 	DSI_PHY_VERSION_4_2, /* 5nm */
+dsi/dsi_phy_hw.h:68: 	DSI_PHY_VERSION_4_3, /* 5nm */
+dsi/dsi_phy_hw.h:69: 	DSI_PHY_VERSION_4_3_2, /* 4nm */
+dsi/dsi_phy_hw.h:70: 	DSI_PHY_VERSION_5_2, /* 4nm */
+dsi/dsi_phy_hw.h:71: 	DSI_PHY_VERSION_MAX
+dsi/dsi_phy_hw.h:72: };
+PASS DSI_PHY_VERSION_4_1 lies inside [4_0, 4_3_2] (sequential enum, no explicit values)
+PASS enum dsi_phy_version has no explicit initialisers
+PASS pll_on is read after link-clock OFF and a set PLL enable bit fails with -EBUSY
+--- Kona INTF_TEAR fallback and registration: sde/sde_hw_catalog.c:2366-2390
+sde/sde_hw_catalog.c:2366: 
+sde/sde_hw_catalog.c:2367: 		if (prop_exists[INTF_TE_IRQ])
+sde/sde_hw_catalog.c:2368: 			intf->te_irq_offset = PROP_VALUE_ACCESS(prop_value,
+sde/sde_hw_catalog.c:2369: 					INTF_TE_IRQ, i);
+sde/sde_hw_catalog.c:2370: 		else if (IS_KONA_TARGET(sde_cfg->hw_rev) &&
+sde/sde_hw_catalog.c:2371: 			 intf->type == INTF_DSI) {
+sde/sde_hw_catalog.c:2372: 			if (intf->id == INTF_1)
+sde/sde_hw_catalog.c:2373: 				intf->te_irq_offset = 0x6e800;
+sde/sde_hw_catalog.c:2374: 			else if (intf->id == INTF_2)
+sde/sde_hw_catalog.c:2375: 				intf->te_irq_offset = 0x6e900;
+sde/sde_hw_catalog.c:2376: 			if (intf->te_irq_offset)
+sde/sde_hw_catalog.c:2377: 				pr_info("FX3SEL E5AO intf_te_fallback intf=%d off=%#x\n",
+sde/sde_hw_catalog.c:2378: 					intf->id - INTF_0,
+sde/sde_hw_catalog.c:2379: 					intf->te_irq_offset);
+sde/sde_hw_catalog.c:2380: 		}
+sde/sde_hw_catalog.c:2381: 
+sde/sde_hw_catalog.c:2382: 		if (intf->te_irq_offset) {
+sde/sde_hw_catalog.c:2383: 			rc = _add_to_irq_offset_list(sde_cfg,
+sde/sde_hw_catalog.c:2384: 					SDE_INTR_HWBLK_INTF_TEAR,
+sde/sde_hw_catalog.c:2385: 					intf->id, intf->te_irq_offset);
+sde/sde_hw_catalog.c:2386: 			if (rc)
+sde/sde_hw_catalog.c:2387: 				goto end;
+sde/sde_hw_catalog.c:2388: 
+sde/sde_hw_catalog.c:2389: 			set_bit(SDE_INTF_TE, &intf->features);
+sde/sde_hw_catalog.c:2390: 		}
+PASS fallback sets te_irq_offset (0x6e800 INTF_1 / 0x6e900 INTF_2) before the existing if (intf->te_irq_offset) block that registers SDE_INTR_HWBLK_INTF_TEAR and sets SDE_INTF_TE
+PASS 0x6e800 is bound to INTF_1 and 0x6e900 to INTF_2
+--- hw_rev source: sde/sde_hw_catalog.c:5542-5542
+sde/sde_hw_catalog.c:5542: 	rc = sde_hw_ver_parse_dt(dev, np, sde_cfg);
+--- intf parse call: sde/sde_hw_catalog.c:5613-5613
+sde/sde_hw_catalog.c:5613: 	rc = sde_intf_parse_dt(np, sde_cfg);
+PASS hw_rev is parsed before sde_intf_parse_dt (IS_KONA_TARGET is meaningful)
+--- IS_KONA_TARGET: sde/sde_hw_catalog.h:73-73
+sde/sde_hw_catalog.h:73: #define IS_KONA_TARGET(rev) IS_SDE_MAJOR_MINOR_SAME((rev), SDE_HW_VER_600)
+--- INTF ops gated by SDE_INTF_TE: sde/sde_hw_intf.c:979-985
+sde/sde_hw_intf.c:979: 	if (cap & BIT(SDE_INTF_TE)) {
+sde/sde_hw_intf.c:980: 		ops->setup_tearcheck = sde_hw_intf_setup_te_config;
+sde/sde_hw_intf.c:981: 		ops->enable_tearcheck = sde_hw_intf_enable_te;
+sde/sde_hw_intf.c:982: 		ops->update_tearcheck = sde_hw_intf_update_te;
+sde/sde_hw_intf.c:983: 		ops->connect_external_te = sde_hw_intf_connect_external_te;
+sde/sde_hw_intf.c:984: 		ops->get_vsync_info = sde_hw_intf_get_vsync_info;
+sde/sde_hw_intf.c:985: 		ops->setup_autorefresh = sde_hw_intf_setup_autorefresh_config;
+PASS SDE_INTF_TE installs intf setup_tearcheck/enable_tearcheck/setup_autorefresh
+--- loud missing-tearcheck error: sde/sde_encoder_phys_cmd.c:1229-1234
+sde/sde_encoder_phys_cmd.c:1229: 	if (phys_enc->has_intf_te) {
+sde/sde_encoder_phys_cmd.c:1230: 		if (!phys_enc->hw_intf->ops.setup_tearcheck ||
+sde/sde_encoder_phys_cmd.c:1231: 			!phys_enc->hw_intf->ops.enable_tearcheck) {
+sde/sde_encoder_phys_cmd.c:1232: 			SDE_ERROR("FX3SEL E5AO missing tearcheck ops has_intf_te=%d\n",
+sde/sde_encoder_phys_cmd.c:1233: 				  phys_enc->has_intf_te);
+sde/sde_encoder_phys_cmd.c:1234: 			return;
+--- sde_dbg_destroy: sde_dbg.c:2794-2809
+sde_dbg.c:2794: void sde_dbg_destroy(void)
+sde_dbg.c:2795: {
+sde_dbg.c:2796: 	vfree(sde_dbg_base.regbuf.buf);
+sde_dbg.c:2797: 	memset(&sde_dbg_base.regbuf, 0, sizeof(sde_dbg_base.regbuf));
+sde_dbg.c:2798: 	_sde_dbg_debugfs_destroy();
+sde_dbg.c:2799: 	sde_dbg_base_evtlog = NULL;
+sde_dbg.c:2800: 	sde_evtlog_destroy(sde_dbg_base.evtlog);
+sde_dbg.c:2801: 	sde_dbg_base.evtlog = NULL;
+sde_dbg.c:2802: 	sde_dbg_base_reglog = NULL; /* SDE_REG_LOG must not read a freed vmalloc reglog */
+sde_dbg.c:2803: 	sde_reglog_destroy(sde_dbg_base.reglog);
+sde_dbg.c:2804: 	sde_dbg_base.reglog = NULL;
+sde_dbg.c:2805: 	sde_dbg_reg_base_destroy();
+sde_dbg.c:2806: 	sde_dbg_dsi_ctrl_destroy();
+sde_dbg.c:2807: 	sde_dbg_buses_destroy();
+sde_dbg.c:2808: 	mutex_destroy(&sde_dbg_base.mutex);
+sde_dbg.c:2809: }
+PASS sde_dbg_base_reglog = NULL precedes sde_reglog_destroy()
+--- sde_reglog_destroy (the vfree): sde_dbg_evtlog.c:369-375
+sde_dbg_evtlog.c:369: void sde_reglog_destroy(struct sde_dbg_reglog *reglog)
+sde_dbg_evtlog.c:370: {
+sde_dbg_evtlog.c:371: 	if (!reglog)
+sde_dbg_evtlog.c:372: 		return;
+sde_dbg_evtlog.c:373: 
+sde_dbg_evtlog.c:374: 	vfree(reglog);
+sde_dbg_evtlog.c:375: }
+--- sde_reglog_log reader: sde_dbg_evtlog.c:102-110
+sde_dbg_evtlog.c:102: void sde_reglog_log(u8 blk_id, u32 val, u32 addr)
+sde_dbg_evtlog.c:103: {
+sde_dbg_evtlog.c:104: 	struct sde_dbg_reglog_log *log;
+sde_dbg_evtlog.c:105: 	struct sde_dbg_reglog *reglog = sde_dbg_base_reglog;
+sde_dbg_evtlog.c:106: 	int index;
+sde_dbg_evtlog.c:107: 
+sde_dbg_evtlog.c:108: 	if (!reglog || !reglog->enable)
+sde_dbg_evtlog.c:109: 		return;
+sde_dbg_evtlog.c:110: 
+PASS SDE_REG_LOG reader returns early on a NULL global
+--- msm_drm_uninit order (E5ao Oops path): msm_drv.c:506-508
+msm_drv.c:506: 	sde_dbg_destroy();
+msm_drv.c:507: 	debugfs_remove_recursive(priv->debug_root);
+msm_drv.c:508: 	drm_mode_config_cleanup(ddev);
+PASS uninit destroys sde_dbg before drm_mode_config_cleanup (why 0003 is needed)
+--- cold takeover is opt-in and aborts cont-splash on error: sde/sde_kms.c:3777-3783
+sde/sde_kms.c:3777: 	if (fx3_cold_takeover && !state && !sde_in_trusted_vm(sde_kms)) {
+sde/sde_kms.c:3778: 		rc = sde_kms_fx3_cold_takeover(sde_kms);
+sde/sde_kms.c:3779: 		if (rc)
+sde/sde_kms.c:3780: 			SDE_ERROR("FX3SEL E5AO cold_takeover_abort rc=%d\n", rc);
+sde/sde_kms.c:3781: 		return rc;
+sde/sde_kms.c:3782: 	}
+sde/sde_kms.c:3783: 
+--- kickoff guard: sde/sde_kms.c:1382-1388
+sde/sde_kms.c:1382: 	if (fx3_cold_takeover && sde_kms->dsi_display_count == 1 &&
+sde/sde_kms.c:1383: 	    sde_kms->dsi_displays[0] &&
+sde/sde_kms.c:1384: 	    ((struct dsi_display *)sde_kms->dsi_displays[0])->fx3_cold_takeover &&
+sde/sde_kms.c:1385: 	    !((struct dsi_display *)sde_kms->dsi_displays[0])->fx3_cold_ready) {
+sde/sde_kms.c:1386: 		SDE_ERROR("FX3SEL E5AO kickoff_blocked cold DSI prepare/enable failed\n");
+sde/sde_kms.c:1387: 		return;
+sde/sde_kms.c:1388: 	}
+
+SOURCE AUDIT PASS
