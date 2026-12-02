@@ -9139,3 +9139,16 @@ graphics-HAL cohort mismatch, independent of the kernel display path.
 Next E5av: remove the premature kickoff guard so the HWC first commit
 reaches the cold DSI pre_enable; keep the bridge enable readiness guard
 and cold 0x29.  The Android HAL cohort remains a separate qualification.
+
+
+## E4F_E5AV_HWC_FIRST_COMMIT_BUILD_20261202
+
+Built E5av from E5au with only msm_drm.ko changed:
+E5av-hwc-first-commit.img sha256
+3fab8400b41d12db54fec217624f660a815042bc8478e1c3eb2b95f43ea61f51,
+79,011,840 B; msm_drm a4a09289.  The premature kickoff_blocked guard is
+removed from sde_kms_commit() so the first HWC atomic commit can reach
+the cold DSI bridge pre_enable; the bridge fx3_cold_ready guard, cold
+0x29 and SDE enable=0/panic=0 defaults are kept.  One-member delta vs
+E5au (93 records, 92 identical); kernel/DTB/cmdline identical;
+offline-gate PASS.  No device run yet.
