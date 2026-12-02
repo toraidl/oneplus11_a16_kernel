@@ -9477,3 +9477,24 @@ Boot-v2 readback, exact CPIO delta, SHA256SUMS and GATE1–6 passed.
 The offline runner fixture passed the four capture sets, one-shot
 pin and stock return at dispatch +57 s. No device operation was run.
 See review-e5bd-android-composition-20261203/REPORT.md.
+
+
+## E4F_E5BE_FASTRPC_SYSMON_OFFLINE_20261203
+
+The operator's E5BC trace reaches SCM, XO, CX/MX, Q6V5 IRQs and
+SMEM stop. The first negative return is sysmon_setup=-517. The vendor
+QMI initializer converts unavailable AF_QIPCRTR to probe deferral.
+E5BC has CONFIG_QRTR unset and no packed QRTR provider.
+
+E5BE lets only Kona ADSP continue on this sysmon defer and logs
+sysmon_optional=1. Packed qcom_sysmon shutdown and removal are
+NULL-safe. The PAS txn_id reader returns -ENODATA for absent sysmon.
+The only ramdisk replacement is qcom_q6v5_pas.ko. The 128 existing
+imports and the exported CRC match E5BC. Kernel, DTB, command line
+and helper were read back byte-for-byte. GATE1–6 passed with 90
+modules and 5,997 matched CRCs.
+
+Image SHA-256 3b076fb15660b2ff72a4c4a60793b2ea2427ed37a2f3f0c47150e37c95866191.
+Readback and manifest are in review-e5be-fastrpc-sysmon-20261203.
+The runner changes its image pin inputs only. No device operation
+was performed in this milestone.

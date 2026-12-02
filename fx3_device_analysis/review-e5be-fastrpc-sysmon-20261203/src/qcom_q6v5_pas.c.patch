@@ -1,0 +1,33 @@
+--- a/qcom_q6v5_pas.c
++++ b/qcom_q6v5_pas.c
+@@ -397,6 +397,9 @@
+ 	struct platform_device *pdev = container_of(dev, struct platform_device, dev);
+ 	struct qcom_adsp *adsp = (struct qcom_adsp *)platform_get_drvdata(pdev);
+ 
++	if (!adsp->sysmon)
++		return -ENODATA;
++
+ 	return sysfs_emit(buf, "%zu\n", qcom_sysmon_get_txn_id(adsp->sysmon));
+ }
+ static DEVICE_ATTR_RO(txn_id);
+@@ -1469,10 +1472,16 @@
+ 	adsp->sysmon = qcom_add_sysmon_subdev(rproc,
+ 					      desc->sysmon_name,
+ 					      desc->ssctl_id);
+-	fx3_probe_step(&pdev->dev, "sysmon_setup", PTR_ERR_OR_ZERO(adsp->sysmon));
+-	if (IS_ERR(adsp->sysmon)) {
+-		ret = PTR_ERR(adsp->sysmon);
+-		goto detach_proxy_pds;
++	ret = PTR_ERR_OR_ZERO(adsp->sysmon);
++	if (ret == -EPROBE_DEFER && fx3_is_adsp(&pdev->dev)) {
++		fx3_probe_detail(&pdev->dev, "sysmon_setup", ret);
++		dev_warn(&pdev->dev, "ADSP sysmon deferred (%d), continuing without it\n", ret);
++		adsp->sysmon = NULL;
++		fx3_probe_detail(&pdev->dev, "sysmon_optional", 1);
++	} else {
++		fx3_probe_step(&pdev->dev, "sysmon_setup", ret);
++		if (ret)
++			goto detach_proxy_pds;
+ 	}
+ 
+ 	qcom_add_ssr_subdev(rproc, &adsp->ssr_subdev, desc->ssr_name);
