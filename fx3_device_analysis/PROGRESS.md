@@ -9454,3 +9454,26 @@ DTB and command line match E5BA, and its two rebuilt modules retain
 all baseline import and export CRCs. The available E5BA logs do not
 select a supplier change. No device operation in this milestone.
 See review-e5bc-fastrpc-probe-20261203/REPORT.md and SHA256SUMS.
+
+
+## E4F_E5BD_ANDROID_COMPOSITION_OFFLINE_20261203
+
+E5at's reported repeat produced full-panel DRM/KMS color bars.
+E5BB retained a class brightness of 400 while the panel stayed black
+and both nonempty screenshots were fully transparent. An earlier
+E5ay dump showed BootAnimation frame 1210 latched and assigned
+DEVICE. Its partial DRM output left present and scanout unresolved.
+E5ax run 3 discovered the physical display before SoundTrigger
+started its retry loop. The early dark frames also precede that loop.
+The system_server late startup dependency and Android composition
+investigation therefore have independent checkpoints.
+
+E5BD uses the packed E5ax kernel, DTB, and all 71 modules. An init-owned
+helper writes boot-local DRM/DSI, DMA-BUF, KGSL, sync_file and selected
+SDE/vblank/fence trace snapshots. Its 8T runner gathers paired SF and
+framework dumps, logs, and screenshots with command status and boot IDs.
+Image SHA-256 001e0bf9b12a3683a029e3df5edb63d838908709df863b97cd673615c44cb0fb.
+Boot-v2 readback, exact CPIO delta, SHA256SUMS and GATE1–6 passed.
+The offline runner fixture passed the four capture sets, one-shot
+pin and stock return at dispatch +57 s. No device operation was run.
+See review-e5bd-android-composition-20261203/REPORT.md.
