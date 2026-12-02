@@ -1,0 +1,32 @@
+---
+8.04 45.94
+
+connected
+---
+4095
+0
+0
+---
+04-11 16:50:39.859   639   639 I auditd  : type=1400 audit(0.0:1281): avc:  denied  { open } for  comm="cat" path="/sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/card0-DSI-1/status" dev="sysfs" ino=90118 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=file permissive=1
+04-11 16:50:39.859   639   639 I cat     : type=1400 audit(0.0:1281): avc:  denied  { open } for  path="/sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/card0-DSI-1/status" dev="sysfs" ino=90118 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=file permissive=1
+---
+[    8.060203] [    T1] init: SVC_EXEC service 'derive_classpath' pid 637 (uid 1000 gid 1000+1 context default) started; waiting...
+[    8.096794] [  T400] type=1400 audit(8671839.859:1280): avc:  denied  { read } for  comm="cat" name="status" dev="sysfs" ino=90118 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=file permissive=1
+[    8.096891] [  T400] type=1400 audit(8671839.859:1281): avc:  denied  { open } for  comm="cat" path="/sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/card0-DSI-1/status" dev="sysfs" ino=90118 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=file permissive=1
+[    8.109019] [    T1] init: Service 'derive_classpath' (pid 637) exited with status 0 waiting took 0.050000 seconds
+[    8.109056] [    T1] init: Sending SIGKILL to service 'derive_classpath' (pid 637) process group...
+[    8.109343] [    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_637
+[    8.110546] [    T1] init: starting service 'art_boot'...
+[    8.111990] [    T1] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_0/pid_641
+[    8.112630] [  T400] type=1400 audit(8671839.875:1282): avc:  denied  { search } for  comm="cat" name="backlight" dev="sysfs" ino=90049 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=dir permissive=1
+[    8.113683] [    T1] init: ... started service 'art_boot' has pid 641
+[    8.113713] [    T1] init: SVC_EXEC service 'art_boot' pid 641 (uid 0 gid 0+0 context default) started; waiting...
+[    8.157319] [    T1] init: Service 'art_boot' (pid 641) exited with status 0 waiting took 0.045000 seconds
+[    8.157352] [    T1] init: Sending SIGKILL to service 'art_boot' (pid 641) process group...
+[    8.157572] [    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_641
+[    8.158625] [    T1] init: starting service 'odsign'...
+[    8.160070] [    T1] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_0/pid_647
+[    8.161760] [    T1] init: ... started service 'odsign' has pid 647
+[    8.171602] [  T395] logd: logdr: UID=2000 GID=2000 PID=644 n tail=300 logMask=bf pid=0 start=0ns deadline=0ns
+[    8.235031] [  T122] FX3SEL hb n=16 c=1 dt=7689 ph=c:exit sb=erofs it=0 pr=408 st=9 t1=S/7/0 sw=3311 thr=347 irq=623i,239,345i,325,375i,151i,450i,460 nD=0 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.8747640064520170260<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[    8.300574] [  T400] type=1400 audit(8671840.063:1283): avc:  denied  { syslog_read } for  comm="dmesg" scontext=u:r:shell:s0 tcontext=u:r:kernel:s0 tclass=system permissive=1

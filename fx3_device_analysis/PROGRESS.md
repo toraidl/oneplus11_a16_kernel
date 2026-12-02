@@ -9113,3 +9113,29 @@ evtlog enable=0 and panic_on_err=0 defaults), fx3-drm-test removed.
 offline-gate GATE1-6 PASS; one new init build, no new module imports.
 Expected: evtlog_status enable:0 panic:0; cold 0x29 and ESD 0x9f;
 Android HWC ownership to be proved.  No device run yet.
+
+
+## E4F_E5AU_RUN_20261202
+
+E5au helper-free boot via the 8T OTG.  The kernel defaults work:
+evtlog_status enable:0 panic:0 dump:2; cold takeover, TE fallback and
+boot_ctl_stopped/pll_on=0 all present; no Oops or PLL/RCG warning.  But
+the first HWC atomic commit at 11.84 s hit the cold-takeover guard
+"kickoff_blocked cold DSI prepare/enable failed" twice, so
+cold_post_on/0x29, the first ESD read and the frame never ran; the panel
+stayed dark (operator saw only the reset/PPS flash).
+
+Root cause: sde_kms_commit() checks fx3_cold_ready before the bridge
+pre_enable/enable that sets it; the E5at helper's legacy SETCRTC path
+bypassed the guard, the HWC atomic path does not.  The guard is
+premature for a first atomic commit.
+
+Android side: the vendor composer/allocator services start (11.46/11.48
+s), but SurfaceFlinger cannot find the AIDL composer3/allocator in the
+runtime VINTF (13.0 s); bootanimation also fails the allocator lookup
+and GraphicBufferAllocator fails at 37.3 s.  This is a system/vendor
+graphics-HAL cohort mismatch, independent of the kernel display path.
+
+Next E5av: remove the premature kickoff guard so the HWC first commit
+reaches the cold DSI pre_enable; keep the bridge enable readiness guard
+and cold 0x29.  The Android HAL cohort remains a separate qualification.
