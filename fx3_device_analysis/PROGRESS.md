@@ -9578,3 +9578,29 @@ Image SHA-256 761c90b34437a744ca99e7b59d78e1aeb552dcfa36b9459a850e415b8732bd36.
 Boot-v2 readback, exact 2-member CPIO delta, SHA256SUMS and GATE1–6 PASS
 (71 modules, 4,926 matched import CRCs, zero unresolved symbols). No
 device operation ran. See review-e5bh-display-diag-dbv-20261203/REPORT.md.
+
+## E4F_E5BH_AUDIO_RUN1_GLINK_NOT_STARTED_20261203
+
+One reviewed E5BH boot (`df36e773…`) ran on `7f95dee9`. The A4 helper
+started `17300000.qcom,lpass` at +25.7 s: `start_write_rc=0`,
+`state=running`, `ready_wait_rc=0`, every start step 0. qcom_apr,
+q6core, q6afe, q6adm, q6asm and the FastRPC/PDR modules loaded, but the
+AP saw no transport: `/sys/bus/rpmsg/devices` was empty, `/sys/bus/aprbus`
+absent, `/dev/snd` had only `timer`, and no APR/q6core/LSM marker was
+captured. The permissive AVC flood had already wrapped dmesg before the
+65 s sample (capture starts at 62.08 s); the runner then died on toybox
+grep rejecting `\b`, so no result.code, though stock #155 returned
+(`0f7050b2…`, reboot_ack=1).
+
+Root cause is the legacy kona GLINK path. The lpass node has no
+`glink-edge` child, so `qcom_add_glink_subdev()` skips it and
+`glink_probe` is the only SMEM registration path. Its
+`glink_probe_smem_reg()` calls `qcom_glink_smem_register()` but never
+`qcom_glink_smem_start()`; the built `glink_probe.ko` imports
+register/unregister and not start. The edge is therefore created on
+`QCOM_SSR_AFTER_POWERUP` without an IRQ, version handshake or chrdev,
+so remote channel opens are never consumed. E5BI (Sol) will add the
+start call and FX3E5BI markers, keep Image/DTB/helper/other modules
+identical to E5BH, and add `audit=0 log_buf_len=8M` to preserve early
+logs. See review-e5bh-kona-audio-20261203/RUN-1-FINDING.md and
+device-run/.
