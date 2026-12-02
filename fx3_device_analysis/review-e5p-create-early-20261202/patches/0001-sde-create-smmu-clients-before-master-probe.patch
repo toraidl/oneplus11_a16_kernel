@@ -1,0 +1,317 @@
+diff --git a/msm/msm_drv.c b/msm/msm_drv.c
+--- a/msm/msm_drv.c
++++ b/msm/msm_drv.c
+@@ -2266,36 +2266,103 @@
+ 	{}
+ };
+ 
+-static void msm_sde_destroy_smmu_child(void *data)
+-{
+-	of_platform_device_destroy(data, NULL);
+-}
+-
+-static int msm_sde_add_smmu_children(struct device *dev,
+-		struct component_match **match)
++struct msm_sde_smmu_child {
++	struct list_head entry;
++	struct platform_device *pdev;
++};
++
++static LIST_HEAD(msm_sde_smmu_children);
++
++static void msm_sde_remove_smmu_children(void)
++{
++	struct msm_sde_smmu_child *child, *tmp;
++
++	list_for_each_entry_safe_reverse(child, tmp, &msm_sde_smmu_children,
++					 entry) {
++		list_del(&child->entry);
++		if (device_is_registered(&child->pdev->dev))
++			of_platform_device_destroy(&child->pdev->dev, NULL);
++		put_device(&child->pdev->dev);
++		kfree(child);
++	}
++}
++
++static int __init msm_sde_create_smmu_child(struct device_node *node,
++					    struct device_node *parent)
++{
++	struct msm_sde_smmu_child *child;
++	struct platform_device *pdev;
++	int ret = 0;
++
++	pdev = of_find_device_by_node(node);
++	if (pdev) {
++		put_device(&pdev->dev);
++		return 0;
++	}
++
++	pdev = of_find_device_by_node(parent);
++	if (!pdev) {
++		pr_err("missing SDE platform parent for %pOF\n", node);
++		return -ENODEV;
++	}
++
++	child = kzalloc(sizeof(*child), GFP_KERNEL);
++	if (!child) {
++		ret = -ENOMEM;
++		goto put_parent;
++	}
++
++	child->pdev = of_platform_device_create(node, NULL, &pdev->dev);
++	if (!child->pdev) {
++		dev_err(&pdev->dev, "failed to create SDE SMMU child %pOF\n",
++			node);
++		kfree(child);
++		ret = -ENODEV;
++		goto put_parent;
++	}
++
++	get_device(&child->pdev->dev);
++	list_add_tail(&child->entry, &msm_sde_smmu_children);
++
++put_parent:
++	put_device(&pdev->dev);
++	return ret;
++}
++
++static int __init msm_sde_create_smmu_children(void)
++{
++	struct device_node *parent, *node;
++	int ret;
++
++	for_each_compatible_node(parent, NULL, "qcom,sde-kms") {
++		if (!of_device_is_available(parent))
++			continue;
++
++		for_each_available_child_of_node(parent, node) {
++			if (!of_match_node(sde_smmu_child_match, node))
++				continue;
++
++			ret = msm_sde_create_smmu_child(node, parent);
++			if (ret) {
++				of_node_put(node);
++				of_node_put(parent);
++				return ret;
++			}
++		}
++	}
++
++	return 0;
++}
++
++static int msm_sde_match_smmu_children(struct device *dev,
++				       struct component_match **match)
+ {
+ 	struct device_node *node;
+-	struct platform_device *child;
+ 	int ret;
+ 
+ 	for_each_available_child_of_node(dev->of_node, node) {
+ 		if (!of_match_node(sde_smmu_child_match, node))
+ 			continue;
+-
+-		if (!of_node_check_flag(node, OF_POPULATED)) {
+-			child = of_platform_device_create(node, NULL, dev);
+-			if (!child) {
+-				dev_err(dev, "failed to create SDE SMMU child %pOF\n",
+-					node);
+-				ret = -ENODEV;
+-				goto put_node;
+-			}
+-
+-			ret = devm_add_action_or_reset(dev, msm_sde_destroy_smmu_child,
+-						      &child->dev);
+-			if (ret)
+-				goto put_node;
+-		}
+ 
+ 		/* The client list is ready only after the child probes. */
+ 		drm_of_component_match_add(dev, match, compare_of, node);
+@@ -2303,15 +2370,12 @@
+ 			/* Drop the match reference that could not be stored. */
+ 			of_node_put(node);
+ 			ret = PTR_ERR(*match);
+-			goto put_node;
++			of_node_put(node);
++			return ret;
+ 		}
+ 	}
+ 
+ 	return 0;
+-
+-put_node:
+-	of_node_put(node);
+-	return ret;
+ }
+ 
+ /*
+@@ -2328,7 +2392,7 @@
+ 		return ret;
+ 
+ 	if (of_device_is_compatible(pdev->dev.of_node, "qcom,sde-kms")) {
+-		ret = msm_sde_add_smmu_children(&pdev->dev, &match);
++		ret = msm_sde_match_smmu_children(&pdev->dev, &match);
+ 		if (ret)
+ 			return ret;
+ 	}
+@@ -2400,14 +2464,32 @@
+ 
+ static int __init msm_drm_register(void)
+ {
++	int ret;
++
+ 	if (!modeset)
+ 		return -EINVAL;
+ 
+ 	DBG("init");
+-	sde_rsc_rpmh_register();
+-	sde_rsc_register();
+-	msm_smmu_driver_init();
+-	platform_driver_register(&msm_platform_driver);
++	ret = sde_rsc_rpmh_register();
++	if (ret)
++		return ret;
++
++	ret = sde_rsc_register();
++	if (ret)
++		goto unregister_rpmh;
++
++	ret = msm_smmu_driver_init();
++	if (ret)
++		goto unregister_rsc;
++
++	/* Register the clients before the SDE parent enters its probe. */
++	ret = msm_sde_create_smmu_children();
++	if (ret)
++		goto remove_smmu_children;
++
++	ret = platform_driver_register(&msm_platform_driver);
++	if (ret)
++		goto remove_smmu_children;
+ 	dsi_display_register();
+ 	msm_hdcp_register();
+ 	dp_display_register();
+@@ -2415,6 +2497,15 @@
+ 	msm_edp_register();
+ 	msm_hdmi_register();
+ 	return 0;
++
++remove_smmu_children:
++	msm_sde_remove_smmu_children();
++	msm_smmu_driver_cleanup();
++unregister_rsc:
++	sde_rsc_unregister();
++unregister_rpmh:
++	sde_rsc_rpmh_unregister();
++	return ret;
+ }
+ 
+ static void __exit msm_drm_unregister(void)
+@@ -2429,8 +2520,10 @@
+ 	dp_display_unregister();
+ 	dsi_display_unregister();
+ 	platform_driver_unregister(&msm_platform_driver);
++	msm_sde_remove_smmu_children();
+ 	msm_smmu_driver_cleanup();
+ 	sde_rsc_unregister();
++	sde_rsc_rpmh_unregister();
+ }
+ 
+ module_init(msm_drm_register);
+diff --git a/msm/msm_drv.h b/msm/msm_drv.h
+--- a/msm/msm_drv.h
++++ b/msm/msm_drv.h
+@@ -1449,17 +1449,23 @@
+ #endif /* CONFIG_DRM_MSM_DP */
+ 
+ #if IS_ENABLED(CONFIG_DRM_SDE_RSC)
+-void __init sde_rsc_register(void);
+-void __exit sde_rsc_unregister(void);
+-void __init sde_rsc_rpmh_register(void);
++int __init sde_rsc_register(void);
++void sde_rsc_unregister(void);
++int __init sde_rsc_rpmh_register(void);
++void sde_rsc_rpmh_unregister(void);
+ #else
+-static inline void __init sde_rsc_register(void)
+-{
+-}
+-static inline void __exit sde_rsc_unregister(void)
+-{
+-}
+-static inline void __init sde_rsc_rpmh_register(void)
++static inline int __init sde_rsc_register(void)
++{
++	return 0;
++}
++static inline void sde_rsc_unregister(void)
++{
++}
++static inline int __init sde_rsc_rpmh_register(void)
++{
++	return 0;
++}
++static inline void sde_rsc_rpmh_unregister(void)
+ {
+ }
+ #endif /* CONFIG_DRM_SDE_RSC */
+diff --git a/msm/sde_rsc.c b/msm/sde_rsc.c
+--- a/msm/sde_rsc.c
++++ b/msm/sde_rsc.c
+@@ -1913,17 +1913,22 @@
+ 	},
+ };
+ 
+-void __init sde_rsc_register(void)
+-{
+-	platform_driver_register(&sde_rsc_platform_driver);
+-}
+-
+-void __exit sde_rsc_unregister(void)
++int __init sde_rsc_register(void)
++{
++	return platform_driver_register(&sde_rsc_platform_driver);
++}
++
++void sde_rsc_unregister(void)
+ {
+ 	platform_driver_unregister(&sde_rsc_platform_driver);
+ }
+ 
+-void __init sde_rsc_rpmh_register(void)
+-{
+-	platform_driver_register(&sde_rsc_rpmh_driver);
+-}
++int __init sde_rsc_rpmh_register(void)
++{
++	return platform_driver_register(&sde_rsc_rpmh_driver);
++}
++
++void sde_rsc_rpmh_unregister(void)
++{
++	platform_driver_unregister(&sde_rsc_rpmh_driver);
++}
+diff --git a/msm/msm_mmu.h b/msm/msm_mmu.h
+--- a/msm/msm_mmu.h
++++ b/msm/msm_mmu.h
+@@ -82,6 +82,6 @@
+ 
+ /* SDE smmu driver initialize and cleanup functions */
+ int __init msm_smmu_driver_init(void);
+-void __exit msm_smmu_driver_cleanup(void);
++void msm_smmu_driver_cleanup(void);
+ 
+ #endif /* __MSM_MMU_H__ */
+diff --git a/msm/msm_smmu.c b/msm/msm_smmu.c
+--- a/msm/msm_smmu.c
++++ b/msm/msm_smmu.c
+@@ -625,7 +625,7 @@
+ 	return ret;
+ }
+ 
+-void __exit msm_smmu_driver_cleanup(void)
++void msm_smmu_driver_cleanup(void)
+ {
+ 	platform_driver_unregister(&msm_smmu_driver);
+ }
