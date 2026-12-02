@@ -7999,3 +7999,34 @@ the `diff --git`-onward part, applied with GNU patch (offset -13/-15
 because E5m differs from the Stage C base).  E5n is built and gated,
 not yet run; the single-run workstation plan and host script are in
 the directory.
+
+
+## E4F_E5N_RUN_20261202
+
+E5n (413c88af, MDP-only + SMMU child patch 1) was booted once on the
+workstation host.  fastboot transfer finished; the fastboot gadget
+disconnected at 09:37:46 and the 5.15 kernel never enumerated an
+Android/adb gadget.  The host saw stock 22d9:2769 again at 09:38:15
+and the device is on stock 4.19 #155 with new boot_id c74173b7 (watchdog
+reset, no pstore).  Pre-image 68aea7bb, post image 80734a56, tail
+0774dee5; parser valid, 1405 records, 0 lost/gaps, last timestamp
+2.580 s.
+
+The tail ends right after `sde rsc index:0 probed successfully` and
+before any `skip connector`/DSI probe.  In E5l the same point continued
+to the display components and hw init.  E5n's next code is
+msm_pdev_probe -> msm_sde_add_smmu_children -> the first
+of_platform_device_create(qcom,smmu_sde_unsec_cb); no
+`probing device qcom,smmu_sde_unsec` appears, so the hang is inside
+device_add/of_iommu_configure before the msm_smmu probe.  This is a new
+failure introduced by the child-creation timing, not the E5l display
+path.  Prime suspects: arm_smmu_probe_device -> arm_smmu_rpm_get +
+arm_smmu_master_alloc_smes (SMR writes) and device_link_add, and
+creating the child from inside the qcom,sde-kms probe with fw_devlink
+active; 4.19 creates it later in _sde_kms_mmu_init during the component
+bind.
+
+E5n is rejected for runtime and will not be re-run.  ALLOW_RUN is
+consumed.  Codex GPT-6.2 medium gets the new failure point and is asked
+for a revised timing/workaround patch and, if needed, a breadcrumb-only
+diagnostic plan.
