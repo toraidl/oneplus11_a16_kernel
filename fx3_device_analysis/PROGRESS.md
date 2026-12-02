@@ -9070,3 +9070,32 @@ proven. Display bring-up is achieved; next work is cleanup/production:
 remove the helper/early-ADB/reserve5/marker scaffolding, keep the real
 mdss-pll/reglog/TE/cold-takeover/0x29 fixes, and let Android HWC own the
 normal modeset and brightness.
+
+
+## E4F_E5AU_SOL_HANDOFF_REVIEW_20261202
+
+Codex Sol 6.2 reviewed the hard production handoff after E5at.  Key
+findings:
+- sde_connector registers panel0-backlight before the first DRM commit;
+  the helper's ENOENT is best explained by its old initramfs root view
+  after switch_root, not by late kernel registration.  brightness=4095
+  and bl_power=0 are the generic initial request/unblank; the visible
+  frame may come from the kernel 0x51 at bridge enable, so bootloader
+  attribution is not proven.
+- E5at's Android log shows SurfaceFlinger looking up composer3 and
+  allocator instances that are missing from runtime VINTL; HWC
+  ownership is unverified.  Resolve the Android graphics cohort before
+  blaming the display driver.
+- First helper-free image: remove the helper spawn/mknod and the
+  fx3-drm-test member, keep the E5at display sequence, and make the
+  helper's two SDE diagnostic settings (evtlog enable=0, panic=0)
+  driver defaults before DRM publication.
+- Keep the kernel LP 0x29 for the first image; production should use a
+  generic post-link-on-command at the post-enable site, not the panel
+  on-command or OPLUS code.
+- Move Kona TE offsets to DT and remove the hardcoded fallback later;
+  keep the seven CLK_DONT_HOLD_STATE flags until the provider sync
+  lifecycle is fixed.
+
+Deliverables under review-e5au-production-sol-20261202/.  No build or
+device operation.
