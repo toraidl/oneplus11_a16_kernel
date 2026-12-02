@@ -7873,3 +7873,27 @@ human DCO/Signed-off-by, scope disclosure, private prompts, independent
 review of TEE/SCM/DMA/IOMMU/ION/secure changes.  No device/build/commit
 was performed by the planner; the accepted boot cohort and compliance
 sign-off remain pending.
+
+
+## E4F_OPENSOURCE_PLAN_SM8250_20261202
+
+Codex extended the open-source plan to the SM8250 multi-device Android
+5.15 project: display name Kona Android Kernel 5.15, source repo
+android_kernel_sm8250, maintenance branch sm8250/5.15.  Find X3 PEDM00
+is the first bring-up target; OnePlus 8 (instantnoodle), 8 Pro
+(instantnoodlep), 8T (kebab, proposed first additional target) and 9R
+(lemonades) are tracked individually, with further SM8250-family boards
+on onboarding.  The shared kernel/config is common; DTB/DTBO, module
+load policy, firmware pairing and install validation are per target.
+Status progresses candidate -> build verified -> boot verified ->
+release qualified.  Release names are target-specific, e.g.
+sm8250-kernel-v1.0.0-kebab-kb2000-release.zip; source
+android-kernel-sm8250-v1.0.0-source.tar.xz.  The 4.19.325
+android_kernel_oneplus_sm8250 op8.sh (8e94f0df) is the architecture
+reference for a shared kona config and explicit project DTB/DTBO plus
+installer aliases; its dedicated 9R profile is noted.  DEVICE-SUPPORT.md
+was added; the main plan, tree layout, release checklist, summary,
+cleanup, compliance, sanitization and AI policy were updated.  M0/M1/M5
+remain the gates; each additional device repeats target-specific M0/
+M2/M3 and M1/M5 review.  Only plan documents changed; no device, build
+or source-tree operation.
