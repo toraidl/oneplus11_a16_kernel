@@ -8385,3 +8385,32 @@ writeable": the missing allocator AIDL plus the unbound GPU/KGSL buffer
 path are one dependency chain, not a VINTF-only issue.  No device run,
 build or flash was performed; do not boot the older E5e image (its DTB
 hash differs from the E5t display base).
+
+
+## E4F_E5AG_REPEAT_HARD_HANG_20261202
+
+One deliberate repeat of E5ag (b4801299) for optical A/B observation
+found a non-deterministic hard hang.  Stock pre boot_id 84bcf3a0,
+post cd2a2aab.
+
+Timeline: card_ready 3.556 s; A buffer fb=43 3.577 s; setcrtc_begin
+3.604 s; **seven** DSI FIFO underflows 3.623-3.627 s (first run: two);
+setcrtc_result 3.741 s rc=0; GETCRTC match; A vblank fail 4.341 s;
+B page flip fb=226 rc=0 6.241 s; pclk0 RCG WARN 6.259 s; last kmsg
+record 6.799 s (init late-init).  The post reserve5 stops at 6.799 s
+with 3,693 records and no PANEL_DEAD line.
+
+ADB get-state stayed "device" but all adb shell calls hung and
+adb reboot timed out.  A forced power reset returned stock 4.19 #155
+(sys.boot_completed=1, boot_id cd2a2aab).  pstore is empty; no kernel
+panic record.  The first E5ag run (two underflows) survived to 93 s,
+so the hang depends on the extra underflows / B flip+RCG window.
+
+The user's fastboot photo shows a colorful static band across the top
+~1/5 of the panel with normal fastboot text below: residual panel/DSI
+corruption, not the A/B pattern, and the panel is not dead.
+
+Do not repeat this image.  The next boot must use bounded ADB
+commands, a host hard timeout, and a force-reset path.  Evidence and
+the clean run were handed to Claude Opus 5.5 Medium (Devin) for a
+solution; no new image or device run until that solution is reviewed.
