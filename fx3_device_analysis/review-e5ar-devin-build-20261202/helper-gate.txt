@@ -1,0 +1,20 @@
+compiler diagnostics: none (two builds)
+reproducible: byte-identical rebuild sha256=b114f43fc1999f8a798638535e65ca24e61f817a9a53f467700b551d251fb743
+work/fx3-drm-test: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, for Android 35, built by NDK r28c (13676358), with debug_info, not stripped
+strings: present -> /sys/class/backlight/panel0-backlight/brightness
+strings: present -> /sys/class/backlight/panel0-backlight/actual_brightness
+strings: present -> /sys/class/backlight/panel0-backlight/bl_power
+strings: present -> backlight_on level=%d write_errno=%d bl_power=%s power_errno=%d brightness=%s brightness_errno=%d actual=%s actual_errno=%d
+fx3-drm-test.c:553: 	if (match)
+fx3-drm-test.c:554: 		backlight_on();
+fx3-drm-test.c:555: 	return match ? 0 : 2;
+order: post_commit_crtc mark at line 551 precedes backlight_on() at 554, then return
+guard function open_debugfs identical to E5ap (body sha256 prefix 8dcaf4b6180ac8e6)
+guard function write_u32_dbg identical to E5ap (body sha256 prefix d8feab01b2463cdd)
+guard function debugfs_guard identical to E5ap (body sha256 prefix 577fc738b95cc4a9)
+fx3-drm-test.c:410:	if (unshare(CLONE_NEWNS) < 0) {
+fx3-drm-test.c:456:	int erc = write_u32_dbg("dri/0/debug/enable", 0, &enable_back);
+fx3-drm-test.c:457:	int prc = write_u32_dbg("dri/0/debug/panic", 0, &panic_back);
+fx3-drm-test.c:459:		  enable_back == 0 && panic_back == 0;
+fx3-drm-test.c:92:	n = snprintf(line, sizeof(line), "FX3SEL E5AO t_ms=%" PRId64 " %s\n",
+applied diff touches no debugfs/unshare/mount/panic line

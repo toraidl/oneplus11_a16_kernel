@@ -1,0 +1,63 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/review-e5ap-cold-takeover-fix-20261202/PATCHES/fx3-drm-test.c	2026-12-02 17:16:59.689019691 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-e5ar-devin-build-20261202/src/fx3-drm-test.c	2026-12-02 18:16:39.798804439 +0800
+@@ -372,6 +372,8 @@
+ 
+ /* ---- panic guard: debugfs evtlog/panic off in a private mount ns ---- */
+ 
++static void backlight_on(void);
++
+ static int read_text_at(int dirfd, const char *path, char *buf, size_t cap)
+ {
+ 	int fd = openat(dirfd, path, O_RDONLY | O_CLOEXEC);
+@@ -548,6 +550,8 @@
+ 		same_mode(&current.mode, &out.mode);
+ 	mark("post_commit_crtc fb=%u valid=%u match=%u", current.fb_id,
+ 	     current.mode_valid, match);
++	if (match)
++		backlight_on();
+ 	return match ? 0 : 2;
+ 
+ fail:
+@@ -555,6 +559,42 @@
+ 	return 1;
+ }
+ 
++/*
++ * The SDC FHD timing's on-command has sleep-out (0x11) and TE-on (0x35) but
++ * no DISPLAY_ON: the panel sends 0x29 only from DSI_CMD_POST_ON_BACKLIGHT,
++ * i.e. oplus_panel_post_on_backlight() on the first non-zero backlight
++ * (dsi_display_set_backlight).  Without a compositor nobody sets it, so the
++ * panel stays display-off (0x0A reads 0x99) and ESD reports PANEL_DEAD.
++ */
++#define BL_DIR "/sys/class/backlight/panel0-backlight"
++#define BL_LEVEL 400 /* qcom,mdss-brightness-default-level = <0x190> */
++
++static void backlight_on(void)
++{
++	char text[24], power[16] = "-", actual[16] = "-", bright[16] = "-";
++	int fd, rc = 0;
++	size_t len;
++
++	int prc = read_text_at(AT_FDCWD, BL_DIR "/bl_power", power, sizeof(power));
++	fd = open(BL_DIR "/brightness", O_WRONLY | O_CLOEXEC);
++	if (fd < 0) {
++		rc = errno;
++	} else {
++		len = (size_t)snprintf(text, sizeof(text), "%d\n", BL_LEVEL);
++		if (write(fd, text, len) != (ssize_t)len)
++			rc = errno ? errno : EIO;
++		close(fd);
++	}
++	int brc = read_text_at(AT_FDCWD, BL_DIR "/brightness", bright, sizeof(bright));
++	int arc = read_text_at(AT_FDCWD, BL_DIR "/actual_brightness", actual, sizeof(actual));
++	strtok(power, "\n");
++	strtok(bright, "\n");
++	strtok(actual, "\n");
++	mark("backlight_on level=%d write_errno=%d bl_power=%s power_errno=%d "
++	     "brightness=%s brightness_errno=%d actual=%s actual_errno=%d",
++	     BL_LEVEL, rc, power, prc, bright, brc, actual, arc);
++}
++
+ static int supervise(pid_t worker)
+ {
+ 	int status;

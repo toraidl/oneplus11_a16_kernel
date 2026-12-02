@@ -8894,3 +8894,24 @@ delayed_status rc>0.  Only fx3-drm-test changes relative to E5aq
 Deliverables under review-e5ar-esd-analysis-20261202/: REPORT,
 SOLUTION, TEST-PLAN, RISKS and the helper patch/source.  No build or
 device run yet; the build is handed back to the same Opus thread.
+
+
+## E4F_E5AR_BUILD_20261202
+
+Opus built E5ar: E5ar-helper-backlight.img sha256
+49a5d4f08dfb1da446ab71bdadfb87d85993347563fe3ad4b025c6f0d8d02f34,
+79,908,864 B.  It is E5aq (60541ea9) with exactly one newc record
+replaced: fx3-drm-test 129ed89e -> b114f43f (static NDK r28c build of
+the reviewed helper 8016b241 = E5ap helper 464d37db + patch
+54fb5b19).  The other 93 records are raw-byte identical, including
+msm_drm 45ab9c59, dispcc dd866fe9, mdss-pll 8c081250 and options
+d8de2285; Image, DTB and cmdline are byte-identical.  offline-gate
+GATE1-6 PASS with the unchanged module set.
+
+The helper writes 400 (DTS default 0x190) to
+/sys/class/backlight/panel0-backlight/brightness after post_commit
+match=1, sending the panel's POST_ON_BACKLIGHT 0x29, and logs
+backlight_on with bl_power/brightness/actual_brightness readbacks.
+The debugfs guard (private mount ns, enable=0, panic=0) is unchanged.
+No device run; no ALLOW_RUN.  The 34 s/90 s video test is pending the
+phone returning via the OnePlus 8T OTG.
