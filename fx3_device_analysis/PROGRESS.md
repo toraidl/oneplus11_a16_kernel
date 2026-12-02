@@ -8452,3 +8452,37 @@ guard in a private mount, bounded host and force-reset.  E5ak: B1/B2
 and the dispcc clock patch only if E5aj shows the PLL prepared at idle
 and state_synced=0.  No image was built and no device run was made;
 the guard needs explicit approval.
+
+
+## E4F_E5AJ_PRIMARY_EBUSY_FORCED_RESET_20261202
+
+E5aj (5969b15a; Sol A-only/current-mode atomic + Opus private debugfs
+panic guard) reached the helper but stopped before any commit:
+
+```
+initial_crtc crtc=126 fb=0 mode_valid=1
+initial_mode 1080x2412x120cmd clock=347310
+mode_compare initial_listed=1 target_listed=1 target_equal=1
+probe_stop step=primary errno=16
+```
+
+`errno=16` is EBUSY from find_primary: the splash primary plane has a
+non-zero FB, or a second primary plane exists.  No guard, buffer,
+TEST_ONLY, commit or A frame ran.  The worker then idled holding the DRM
+card fd/master; the system stayed alive (watch heartbeats through
+41.4 s), but the bounded adb reboot did not take effect and the operator
+force-reset at ~80 s.  Stock returned (boot_id 0b1cf350); the runner
+wrongly wrote result.code=0, so this is a forced recovery, not a clean
+return.  No PANEL_DEAD/RCG/underflow/kickoff/reg-dump/panic marker
+appears before the reset.
+
+Important: the initial/splash CRTC mode is already 1080x2412x120cmd,
+exactly the E5ag target.  The A-only test would not have changed the
+mode, so the earlier mode-change hypothesis is weakened; if A
+underflows, inspect DSC/PPS, DSI clock/PHY and the commit/kickoff path.
+
+Next E5ak: find_primary logs every primary plane and accepts a splash
+FB on the same CRTC (atomic commit replaces it); on any probe_stop the
+worker drops master and closes the card fd immediately; the runner adds
+dmesg tails and marks a forced reset as failure.  A-only + guard
+remains, same mode, no B.
