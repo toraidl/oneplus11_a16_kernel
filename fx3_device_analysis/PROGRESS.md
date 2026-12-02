@@ -9199,3 +9199,25 @@ healthy, but Android 17 has no AIDL composer3/allocator VINTF providers,
 so no real HWC commit reaches the kernel.  The next actionable blocker
 is the system/vendor graphics HAL cohort, not another helper-removal
 image.  No build or device run by Luna.
+
+
+## E4F_E5AW_GRAPHICS_HAL_REVIEW_20261202
+
+Sol 6.2 reviewed the Android graphics cohort.  The PEDM00 vendor
+supplies HIDL Composer 2.4 and Allocator/Mapper 4.0/3.0; the Android 17
+framework has legacy HIDL clients.  The AIDL lookups are not the root
+cause; the installed service registration and first failed allocation
+remain unverified.  Recommendation: qualify the existing HIDL path,
+verify hashes/runtime registration, and trace the first allocation
+through mapper, gralloc and the ION/dma-buf backend before changing
+providers.  The matching OEM control is PEDM00_14.0.0.3002 ColorOS 14.
+
+Stock 4.19 check (same vendor/odm): Android 17 system + vendor 12
+(ColorOS 14 cohort), HIDL composer@2.4, allocator@3.0/4.0 and mapper@4.0
+all registered; /dev/ion and /dev/dma_heap/system exist; SurfaceFlinger
+shows HWC display 0 at 1080x2412.  The 5.15 kernel config has
+CONFIG_DMABUF_HEAPS=y but CONFIG_DMABUF_HEAPS_SYSTEM is not set (and no
+ION); so the vendor mapper/allocator has no system dma-buf heap and the
+buffer allocation fails.  This is a 5.15 kernel backend/config issue,
+not a vendor/odm change.  Next E5aw: enable DMABUF_HEAPS_SYSTEM, rebuild
+the Image, keep vendor/odm and the display modules/ramdisk.

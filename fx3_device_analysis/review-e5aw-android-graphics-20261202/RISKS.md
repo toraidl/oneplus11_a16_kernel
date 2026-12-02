@@ -1,0 +1,11 @@
+# Risks and decision gates
+
+| Risk | Evidence and control |
+|---|---|
+| Misdiagnosed VINTF mismatch | The running AIDL lookups fail, while staged binaries implement HIDL client paths and matched vendor binaries are HIDL. Confirm exact installed files, merged VINTF, SKU/APEX inputs and registration. Replacing the cohort without this check may retain the same allocation failure. |
+| Mixed stock/ported framework pieces | OEM display extensions, SELinux policy, VNDK/linker namespace and APEX may depend on system_ext/product. Match the whole system side to the intended vendor/ODM. Pin builds and hashes, including actual packed content. |
+| SELinux failures masked by permissive diagnostic boot | Correlate AVCs and enforcing mode with the actual provider, clients, service/hwservice contexts, mapper namespace, device nodes and driver ioctls. Use targeted policy and verify normal enforcing operation before production acceptance. |
+| ION, dma-buf or GPU ABI mismatch | The gralloc backend imports legacy ION API. Check the requested heap mask, heap IDs, flags and kernel return, native handle/UBWC metadata, GPU render context, PRIME/GEM imports, IOMMU and fences. The prior heap probe and E5at CPU buffer cannot substitute for the actual bootanim/HWC workload. |
+| HWC policy or atomic path regression | A registered provider or successful vendor extension transaction can coexist with missing physical-display hotplug, missing DRM master, invalid mode/FB or atomic rejection. Correlate service PID, first transaction and hardware state. |
+| Panel damage or false optical pass | Retain demonstrated route/PLL/TE/panel sequence and known tuple, full panel video, normal post-frame ESD and bounded error handling. A reset flash or static inherited splash gives no present evidence. Ensure production readiness is scoped to the current enable cycle so failed setup cannot start output. |
+| Boot/recovery side effects | A different framework can change app/data state even with a temporary kernel boot. Establish a compatible reversible data/boot arrangement before a stock-cohort or GSI test. Preserve current slot and AVB state under the standing authorization. Save one-shot evidence and verify the original #155 boot and panel after the attempt. |
