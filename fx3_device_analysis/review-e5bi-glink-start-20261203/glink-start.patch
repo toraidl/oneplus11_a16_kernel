@@ -1,0 +1,91 @@
+diff --git a/drivers/rpmsg/qcom_glink_native.c b/drivers/rpmsg/qcom_glink_native.c
+index 419c6193c..bd0aa67fe 100755
+--- a/drivers/rpmsg/qcom_glink_native.c
++++ b/drivers/rpmsg/qcom_glink_native.c
+@@ -1650,6 +1650,8 @@ static int qcom_glink_create_remote(struct qcom_glink *glink,
+ 	CH_INFO(channel, "\n");
+ 
+ 	ret = qcom_glink_send_open_req(glink, channel);
++	pr_info("FX3E5BI tx_open edge=%s channel=%s rc=%d\n",
++		glink->name, channel->name, ret);
+ 	if (ret)
+ 		goto close_link;
+ 
+@@ -2122,6 +2124,8 @@ static int qcom_glink_rx_open(struct qcom_glink *glink, unsigned int rcid,
+ 		create_device = true;
+ 	}
+ 
++	pr_info("FX3E5BI rx_open edge=%s channel=%s rcid=%u\n",
++		glink->name, channel->name, rcid);
+ 	spin_lock_irqsave(&glink->idr_lock, flags);
+ 	ret = idr_alloc(&glink->rcids, channel, rcid, rcid + 1, GFP_ATOMIC);
+ 	if (ret < 0) {
+@@ -2523,6 +2527,8 @@ int qcom_glink_native_start(struct qcom_glink *glink)
+ 					qcom_glink_native_thread_intr,
+ 					IRQF_NO_SUSPEND | IRQF_ONESHOT,
+ 					glink->irqname, glink);
++	pr_info("FX3E5BI native_start edge=%s irq=%d irq_request_rc=%d\n",
++		glink->name, irq, ret);
+ 	if (ret) {
+ 		dev_err(dev, "failed to request IRQ with %d\n", ret);
+ 		return ret;
+@@ -2544,12 +2550,16 @@ int qcom_glink_native_start(struct qcom_glink *glink)
+ 	}
+ 
+ 	ret = qcom_glink_send_version(glink);
++	pr_info("FX3E5BI native_start edge=%s version_send_rc=%d\n",
++		glink->name, ret);
+ 	if (ret) {
+ 		dev_err(glink->dev, "failed to send version: %d\n", ret);
+ 		return ret;
+ 	}
+ 
+ 	ret = qcom_glink_create_chrdev(glink);
++	pr_info("FX3E5BI native_start edge=%s chrdev_rc=%d\n",
++		glink->name, ret);
+ 	if (ret)
+ 		dev_err(glink->dev, "failed to register chrdev\n");
+ 
+diff --git a/drivers/soc/qcom/glink_probe.c b/drivers/soc/qcom/glink_probe.c
+index 25e10dc9a..161b6dff3 100644
+--- a/drivers/soc/qcom/glink_probe.c
++++ b/drivers/soc/qcom/glink_probe.c
+@@ -50,6 +50,7 @@ static int glink_probe_ssr_cb(struct notifier_block *this,
+ 	struct edge_info *einfo = container_of(this, struct edge_info, nb);
+ 
+ 	GLINK_INFO("received %ld for %s\n", code, einfo->ssr_label);
++	pr_info("FX3E5BI SSR label=%s code=%lu\n", einfo->ssr_label, code);
+ 	switch (code) {
+ 	case QCOM_SSR_AFTER_POWERUP:
+ 		trace_rproc_qcom_event(dev_name(einfo->dev),
+@@ -72,15 +73,27 @@ static int glink_probe_ssr_cb(struct notifier_block *this,
+ static int glink_probe_smem_reg(struct edge_info *einfo)
+ {
+ 	struct device *dev = einfo->dev;
++	int ret;
+ 
+ 	einfo->glink = qcom_glink_smem_register(dev, einfo->node);
+-	if (IS_ERR_OR_NULL(einfo->glink)) {
+-		GLINK_ERR(dev, "register failed for %s\n", einfo->ssr_label);
++	ret = einfo->glink ? PTR_ERR_OR_ZERO(einfo->glink) : -ENODEV;
++	pr_info("FX3E5BI SMEM register label=%s rc=%d\n", einfo->ssr_label, ret);
++	if (ret) {
++		GLINK_ERR(dev, "register failed for %s: %d\n", einfo->ssr_label, ret);
+ 		einfo->glink = NULL;
++		return ret;
+ 	}
+ 	GLINK_INFO("register successful for %s\n", einfo->ssr_label);
+ 
+-	return 0;
++	ret = qcom_glink_smem_start(einfo->glink);
++	pr_info("FX3E5BI SMEM start label=%s rc=%d\n", einfo->ssr_label, ret);
++	if (ret) {
++		GLINK_ERR(dev, "start failed for %s: %d\n", einfo->ssr_label, ret);
++		qcom_glink_smem_unregister(einfo->glink);
++		einfo->glink = NULL;
++	}
++
++	return ret;
+ }
+ 
+ static void glink_probe_smem_unreg(struct edge_info *einfo)
