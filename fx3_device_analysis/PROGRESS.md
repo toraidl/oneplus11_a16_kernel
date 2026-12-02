@@ -8414,3 +8414,41 @@ Do not repeat this image.  The next boot must use bounded ADB
 commands, a host hard timeout, and a force-reset path.  Evidence and
 the clean run were handed to Claude Opus 5.5 Medium (Devin) for a
 solution; no new image or device run until that solution is reviewed.
+
+
+## E4F_E5AI_OPUS_SOL_SYNTHESIS_20261202
+
+Two independent analyses of the E5ag A/B and repeat hard hang completed:
+Claude Opus 5.5 Medium (Devin) and Codex GPT-6.2 Sol Medium.  Both
+agree on the terminal path: B hits the WR_PTR timeout at 6.363 s and
+the frame-done timeout at 6.708 s, then the synchronous SDE register
+dump; the repeat stops at 6.799 s.  The source confirms
+sde_encoder_phys_cmd.c calls SDE_DBG_DUMP(0x0, "panic") when no
+recovery listener is registered, and sde_dbg.c:1370 calls panic() when
+panic_on_err is set.  The boot log records evtlog_status
+enable:11, panic:1.  The panic or the dump's debug-bus MMIO is the
+terminal stall; the A underflow precedes B and is the primary display
+fault.
+
+Both reject hard-coding 1440x3216@120 and require preserving the
+GETCRTC/splash mode; both keep the next image display-only and the
+GPU/allocator chain separate; both defer the clock patch and require
+bounded host commands plus a physical force-reset.  Opus proposes a
+debugfs guard (enable=0, panic=0 with readback, recovery-event
+fallback, no commit if the guard fails) and A+B1+B2; Sol proposes A
+only, one plane-only atomic commit at the current mode, with TEST_ONLY
+and no B.
+
+Review findings: the debugfs knobs are real (sde_dbg.c:2591-2593);
+enable=0 makes sde_dbg_dump() return before the dump/panic, and
+panic=0 disables panic_on_err.  Opus's mount is detached, not in a
+private namespace; there is a microsecond SwitchRoot race (E5ad).  Add
+unshare(CLONE_NEWNS) before the mount, or mount only after switch_root.
+CLK_DONT_HOLD_STATE exists in clk-provider.h, so the dispcc patch is
+buildable in principle but deferred.
+
+Recommended E5aj: Sol's no-B/current-mode atomic A plus Opus's panic
+guard in a private mount, bounded host and force-reset.  E5ak: B1/B2
+and the dispcc clock patch only if E5aj shows the PLL prepared at idle
+and state_synced=0.  No image was built and no device run was made;
+the guard needs explicit approval.
