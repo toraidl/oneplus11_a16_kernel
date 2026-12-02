@@ -1,0 +1,45 @@
+diff --git a/msm/msm_drv.c b/msm/msm_drv.c
+--- a/msm/msm_drv.c
++++ b/msm/msm_drv.c
+@@ -2278,12 +2278,16 @@
+ 	struct platform_device *child;
+ 	int ret;
+ 
++	dev_info(dev, "E5N-SDE populate_enter\n");
+ 	for_each_available_child_of_node(dev->of_node, node) {
+ 		if (!of_match_node(sde_smmu_child_match, node))
+ 			continue;
+ 
+ 		if (!of_node_check_flag(node, OF_POPULATED)) {
++			dev_info(dev, "E5N-SDE create_before %pOF\n", node);
+ 			child = of_platform_device_create(node, NULL, dev);
++			dev_info(dev, "E5N-SDE create_after %pOF registered=%d\n",
++				 node, !!child);
+ 			if (!child) {
+ 				dev_err(dev, "failed to create SDE SMMU child %pOF\n",
+ 					node);
+@@ -2307,10 +2311,12 @@
+ 		}
+ 	}
+ 
++	dev_info(dev, "E5N-SDE populate_exit ret=0\n");
+ 	return 0;
+ 
+ put_node:
+ 	of_node_put(node);
++	dev_info(dev, "E5N-SDE populate_exit ret=%d\n", ret);
+ 	return ret;
+ }
+ 
+diff --git a/msm/msm_smmu.c b/msm/msm_smmu.c
+--- a/msm/msm_smmu.c
++++ b/msm/msm_smmu.c
+@@ -539,6 +539,8 @@
+ 	const struct msm_smmu_domain *domain;
+ 	int ret;
+ 
++	dev_info(&pdev->dev, "E5N-SDE client_probe_enter %pOF\n",
++		 pdev->dev.of_node);
+ 	match = of_match_device(msm_smmu_dt_match, &pdev->dev);
+ 	if (!match || !match->data) {
+ 		DISP_DEV_ERR(&pdev->dev, "probe failed as match data is invalid\n");

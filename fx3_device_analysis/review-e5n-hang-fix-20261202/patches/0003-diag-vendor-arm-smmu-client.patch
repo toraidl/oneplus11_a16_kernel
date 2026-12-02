@@ -1,0 +1,89 @@
+diff --git a/drivers/iommu/arm/arm-smmu/arm-smmu.c b/drivers/iommu/arm/arm-smmu/arm-smmu.c
+--- a/drivers/iommu/arm/arm-smmu/arm-smmu.c
++++ b/drivers/iommu/arm/arm-smmu/arm-smmu.c
+@@ -1972,9 +1972,13 @@
+ 	struct arm_smmu_device *smmu = cfg->smmu;
+ 	struct arm_smmu_smr *smrs = smmu->smrs;
+ 	bool config_smrs = !dev_defer_smr_configuration(dev);
++	bool trace = of_device_is_compatible(dev->of_node, "qcom,smmu_sde_unsec") ||
++		     of_device_is_compatible(dev->of_node, "qcom,smmu_sde_sec");
+ 	int i, idx, ret;
+ 
+ 	mutex_lock(&smmu->stream_map_mutex);
++	if (trace)
++		dev_info(dev, "E5N-SMMU stream_lock_acquired\n");
+ 	/* Figure out a viable stream map entry allocation */
+ 	for_each_cfg_sme(cfg, fwspec, i, idx) {
+ 		u16 sid = FIELD_GET(ARM_SMMU_SMR_ID, fwspec->ids[i]);
+@@ -2004,8 +2008,13 @@
+ 	mutex_unlock(&smmu->stream_map_mutex);
+ 
+ 	/* It worked! Now, poke the actual hardware */
+-	for_each_cfg_sme(cfg, fwspec, i, idx)
++	for_each_cfg_sme(cfg, fwspec, i, idx) {
++		if (trace)
++			dev_info(dev, "E5N-SMMU sme_write_before idx=%d\n", idx);
+ 		arm_smmu_write_sme(smmu, idx);
++		if (trace)
++			dev_info(dev, "E5N-SMMU sme_write_after idx=%d\n", idx);
++	}
+ 
+ 	return 0;
+ 
+@@ -2680,7 +2689,12 @@
+ 	struct arm_smmu_device *smmu = NULL;
+ 	struct arm_smmu_master_cfg *cfg;
+ 	struct iommu_fwspec *fwspec = dev_iommu_fwspec_get(dev);
++	bool trace = of_device_is_compatible(dev->of_node, "qcom,smmu_sde_unsec") ||
++		     of_device_is_compatible(dev->of_node, "qcom,smmu_sde_sec");
+ 	int i, ret;
++
++	if (trace)
++		dev_info(dev, "E5N-SMMU probe_enter\n");
+ 
+ 	if (using_legacy_binding) {
+ 		ret = arm_smmu_register_legacy_master(dev, &smmu);
+@@ -2738,18 +2752,34 @@
+ 	while (i--)
+ 		cfg->smendx[i] = INVALID_SMENDX;
+ 
++	if (trace)
++		dev_info(dev, "E5N-SMMU rpm_get_before enabled=%d\n", pm_runtime_enabled(smmu->dev));
+ 	ret = arm_smmu_rpm_get(smmu);
++	if (trace)
++		dev_info(dev, "E5N-SMMU rpm_get_after ret=%d\n", ret);
+ 	if (ret < 0)
+ 		goto out_cfg_free;
+ 
++	if (trace)
++		dev_info(dev, "E5N-SMMU smes_before\n");
+ 	ret = arm_smmu_master_alloc_smes(dev);
++	if (trace)
++		dev_info(dev, "E5N-SMMU smes_after ret=%d\n", ret);
++	if (trace)
++		dev_info(dev, "E5N-SMMU rpm_put_before\n");
+ 	arm_smmu_rpm_put(smmu);
++	if (trace)
++		dev_info(dev, "E5N-SMMU rpm_put_after\n");
+ 
+ 	if (ret)
+ 		goto out_cfg_free;
+ 
++	if (trace)
++		dev_info(dev, "E5N-SMMU link_before\n");
+ 	device_link_add(dev, smmu->dev,
+ 			DL_FLAG_PM_RUNTIME | DL_FLAG_AUTOREMOVE_SUPPLIER);
++	if (trace)
++		dev_info(dev, "E5N-SMMU link_after\n");
+ 
+ 	return &smmu->iommu;
+ 
+@@ -2757,6 +2787,8 @@
+ 	kfree(cfg);
+ out_free:
+ 	iommu_fwspec_free(dev);
++	if (trace)
++		dev_info(dev, "E5N-SMMU probe_error ret=%d\n", ret);
+ 	return ERR_PTR(ret);
+ }
+ 
