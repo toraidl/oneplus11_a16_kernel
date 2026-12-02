@@ -9251,3 +9251,16 @@ first error and the ION heap state are unverified.  Next: a read-only
 diagnostic boot of the same E5aw image, reading /proc/1/root/dev,
 /sys/class/dma_heap and the vendor service fds/logcat.  No vendor/odm
 change.
+
+
+## E4F_E5AW_ION_SYSTEM_HEAP_EVIDENCE_20261202
+
+Stock 4.19 allocator-service holds /dev/ion (fd 3, O_RDONLY) and maps
+VNDK libion.so; it never opens /dev/dma_heap/system.  The stock DTB
+qcom,msm-ion heaps are @25 SYSTEM, @22 DMA, @9 SYSTEM_SECURE,
+@26/@27/@19 DMA.  The 5.15 tree has no ION; the only /dev/ion is the
+qseecom.ko fd-returning ION compat (ids 19/27/26 only), so a normal
+system-heap BIT(25) allocation returns -ENODEV, which the vendor maps to
+allocator UNSUPPORTED(5); SurfaceFlinger aborts before any HWC commit.
+Evidence in SOL-EVIDENCE.md.  Sol 6.2 (reasoningEffort=max) delegated to
+review the system-heap proxy patch; no device run.
