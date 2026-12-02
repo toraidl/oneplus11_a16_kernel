@@ -8980,3 +8980,18 @@ Next E5as: helper-only bounded wait for the backlight class node
 (every 100 ms, up to 4.5 s, before the 8.2 s ESD check), log
 backlight_wait ready/waited_ms, then write 400.  ESD stays enabled;
 only fx3-drm-test changes vs E5ar.
+
+
+## E4F_E5AS_BUILD_20261202
+
+Opus built E5as: E5as-helper-backlight-wait.img sha256
+e63dafa425fb46e6a7809b85448f52549e3a926d2fe631896d9b5da4f62ce41e,
+79,908,864 B.  E5ar with only fx3-drm-test replaced (b114f43f ->
+746a6352).  The helper now logs backlight_wait start, polls
+/sys/class/backlight/panel0-backlight/brightness every 100 ms for up to
+4500 ms, logs ready=0 and returns on timeout, and on ready logs
+waited_ms, writes 400 and logs backlight_on with readbacks.  The call
+is still only under post_commit match=1; the debugfs guard is
+byte-identical.  Strict one-member newc delta, static -Werror build,
+reproducible helper, boot v2 and offline-gate GATE1-6 PASS.  No device
+run; the image and run-e5as-8t.sh were pushed to the 8T and hash-checked.

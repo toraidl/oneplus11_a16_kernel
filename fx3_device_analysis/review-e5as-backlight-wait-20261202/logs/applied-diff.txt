@@ -1,0 +1,48 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/review-e5ar-devin-build-20261202/src/fx3-drm-test.c	2026-12-02 18:16:39.798804439 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-e5as-backlight-wait-20261202/src/fx3-drm-test.c	2026-12-02 19:44:19.990056736 +0800
+@@ -568,12 +568,33 @@
+  */
+ #define BL_DIR "/sys/class/backlight/panel0-backlight"
+ #define BL_LEVEL 400 /* qcom,mdss-brightness-default-level = <0x190> */
++/* E5ar: the backlight class node is registered after the first commit. */
++#define BL_WAIT_MS 4500
++#define BL_POLL_MS 100
+ 
+ static void backlight_on(void)
+ {
+ 	char text[24], power[16] = "-", actual[16] = "-", bright[16] = "-";
+ 	int fd, rc = 0;
+ 	size_t len;
++	int64_t start = boot_ms(), waited;
++	bool ready;
++
++	/* Bounded: one poll every 100 ms, at most 4.5 s, then give up. */
++	mark("backlight_wait start path=%s timeout_ms=%d poll_ms=%d",
++	     BL_DIR "/brightness", BL_WAIT_MS, BL_POLL_MS);
++	for (;;) {
++		ready = access(BL_DIR "/brightness", W_OK) == 0;
++		waited = boot_ms() - start;
++		if (ready || waited >= BL_WAIT_MS)
++			break;
++		(void)sleep_until(boot_ms() + BL_POLL_MS);
++	}
++	if (!ready) {
++		mark("backlight_wait ready=0 waited_ms=%d errno=%d", BL_WAIT_MS, errno);
++		return;
++	}
++	mark("backlight_wait ready=1 waited_ms=%" PRId64, waited);
+ 
+ 	int prc = read_text_at(AT_FDCWD, BL_DIR "/bl_power", power, sizeof(power));
+ 	fd = open(BL_DIR "/brightness", O_WRONLY | O_CLOEXEC);
+@@ -590,9 +611,9 @@
+ 	strtok(power, "\n");
+ 	strtok(bright, "\n");
+ 	strtok(actual, "\n");
+-	mark("backlight_on level=%d write_errno=%d bl_power=%s power_errno=%d "
++	mark("backlight_on level=%d waited_ms=%" PRId64 " write_errno=%d bl_power=%s power_errno=%d "
+ 	     "brightness=%s brightness_errno=%d actual=%s actual_errno=%d",
+-	     BL_LEVEL, rc, power, prc, bright, brc, actual, arc);
++	     BL_LEVEL, waited, rc, power, prc, bright, brc, actual, arc);
+ }
+ 
+ static int supervise(pid_t worker)

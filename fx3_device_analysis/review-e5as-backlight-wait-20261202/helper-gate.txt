@@ -1,0 +1,34 @@
+compiler diagnostics: none (two builds)
+reproducible: byte-identical rebuild sha256=746a6352c8dee404c8e4371bceaa14d5611590e83417f1e993e15732dff0a688
+work/fx3-drm-test: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, for Android 35, built by NDK r28c (13676358), with debug_info, not stripped
+strings: present -> /sys/class/backlight/panel0-backlight/brightness
+strings: present -> /sys/class/backlight/panel0-backlight/actual_brightness
+strings: present -> /sys/class/backlight/panel0-backlight/bl_power
+strings: present -> backlight_on level=%d waited_ms=%ld write_errno=%d bl_power=%s power_errno=%d brightness=%s brightness_errno=%d actual=%s actual_errno=%d
+strings: present -> backlight_wait start path=%s timeout_ms=%d poll_ms=%d
+strings: present -> backlight_wait ready=0 waited_ms=%d errno=%d
+strings: present -> backlight_wait ready=1 waited_ms=%ld
+fx3-drm-test.c:553: 	if (match)
+fx3-drm-test.c:554: 		backlight_on();
+fx3-drm-test.c:555: 	return match ? 0 : 2;
+order: post_commit_crtc mark at line 551 precedes backlight_on() at 554, then return
+guard function open_debugfs identical to E5ap (body sha256 prefix 8dcaf4b6180ac8e6)
+guard function write_u32_dbg identical to E5ap (body sha256 prefix d8feab01b2463cdd)
+guard function debugfs_guard identical to E5ap (body sha256 prefix 577fc738b95cc4a9)
+fx3-drm-test.c:410:	if (unshare(CLONE_NEWNS) < 0) {
+fx3-drm-test.c:456:	int erc = write_u32_dbg("dri/0/debug/enable", 0, &enable_back);
+fx3-drm-test.c:457:	int prc = write_u32_dbg("dri/0/debug/panic", 0, &panic_back);
+fx3-drm-test.c:459:		  enable_back == 0 && panic_back == 0;
+fx3-drm-test.c:92:	n = snprintf(line, sizeof(line), "FX3SEL E5AO t_ms=%" PRId64 " %s\n",
+applied diff touches no debugfs/unshare/mount/panic line
+fx3-drm-test.c:572:#define BL_WAIT_MS 4500
+fx3-drm-test.c:573:#define BL_POLL_MS 100
+backlight_on body line 30:	for (;;) {
+backlight_on body line 31:		ready = access(BL_DIR "/brightness", W_OK) == 0;
+backlight_on body line 33:		if (ready || waited >= BL_WAIT_MS)
+backlight_on body line 35:		(void)sleep_until(boot_ms() + BL_POLL_MS);
+backlight_on body line 38:		mark("backlight_wait ready=0 waited_ms=%d errno=%d", BL_WAIT_MS, errno);
+backlight_on body line 39:		return;
+backlight_on body line 41:	mark("backlight_wait ready=1 waited_ms=%" PRId64, waited);
+backlight_on body line 44:	fd = open(BL_DIR "/brightness", O_WRONLY | O_CLOEXEC);
+wait loop: single for(;;) bounded by waited >= BL_WAIT_MS (4500) with 100 ms sleep; timeout logs ready=0 and returns; open() only after ready=1
