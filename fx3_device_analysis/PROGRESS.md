@@ -9099,3 +9099,17 @@ findings:
 
 Deliverables under review-e5au-production-sol-20261202/.  No build or
 device operation.
+
+
+## E4F_E5AU_HELPER_FREE_BUILD_20261202
+
+Built E5au locally: E5au-helper-free.img sha256
+965beb59eb03b460c4db54cc9ccf784408b778a0a7c51c9a1144a479af8427e8,
+79,011,840 B.  From E5at: init 90d0087e -> c8862abb (init-r46-drm.c
+rebuilt with drm_test_child, /card0 mknod and the clone block removed;
+early ADB/logger/init.stock kept), msm_drm e57aacfc -> 34a5d6c0 (SDE
+evtlog enable=0 and panic_on_err=0 defaults), fx3-drm-test removed.
+94 -> 93 newc records; 91 identical; kernel/DTB/cmdline identical;
+offline-gate GATE1-6 PASS; one new init build, no new module imports.
+Expected: evtlog_status enable:0 panic:0; cold 0x29 and ESD 0x9f;
+Android HWC ownership to be proved.  No device run yet.

@@ -1,0 +1,28 @@
+--- init strings (must not contain helper/card0) ---
+EARLY_ADB_FORK
+EARLY_ADB_PROBE_ACK
+EARLY_ADB_START_FAIL
+/init.stock
+--- init source removed blocks ---
+no helper/card0 references
+--- SDE defaults ---
+2720-
+2721-	sde_dbg_base_evtlog = sde_dbg_base.evtlog;
+2722-	/* FX3 qualification: no SDE evtlog/panic by default without the helper. */
+2723:	sde_dbg_base.evtlog->enable = 0;
+2724-
+2725-	sde_dbg_base.reglog = sde_reglog_init();
+2726-	if (IS_ERR_OR_NULL(sde_dbg_base.reglog))
+2727-		return PTR_ERR(sde_dbg_base.reglog);
+--
+2733-	sde_dbg_base.coredump_reading = false;
+2734-	sde_dbg_base.panic_on_err = DEFAULT_PANIC;
+2735-	/* FX3 qualification: keep the helper's debugfs panic=0 default. */
+2736:	sde_dbg_base.panic_on_err = 0;
+2737-	sde_dbg_base.dump_option = SDE_DBG_DEFAULT_DUMP_MODE;
+2738-	sde_dbg_base.dump_blk_mask = SDE_DBG_BUILT_IN_ALL;
+2739-	memset(&sde_dbg_base.regbuf, 0, sizeof(sde_dbg_base.regbuf));
+2740-	sde_register_md_panic_notifer();
+--- ramdisk helper absence ---
+has fx3-drm-test: False
+init size 22904
