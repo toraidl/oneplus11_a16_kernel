@@ -8524,3 +8524,38 @@ use the legacy DRM_IOCTL_MODE_SETCRTC (the E5ag A path) instead of the
 rejected plane-only atomic request; no B.  Runner must filter FX3ADB
 lines before the fault grep and wait 20-30 s before printing FORCE
 RESET.
+
+
+## E4F_E5AL_GUARD_WORKS_A_ONLY_UNDERFLOW_20261202
+
+E5al (5c98f545; private debugfs guard + legacy SETCRTC at the active
+1080x2412x120 mode, no B) confirmed the guard and localized the fault:
+
+```
+guard_debugfs enable=0 panic=0 ok=1
+buffer frame=A fb=225
+setcrtc_begin 3323 ms
+12 x DSI FIFO underflow 3341-3346 ms
+setcrtc_result rc=0; post_commit match=1
+t=8429 ms  disp_cc_mdss_pclk0_clk_src RCG update timeout
+t=8644 ms  esd check failed report PANEL_DEAD conn=32 enc=31
+master_release_begin/end 12000 ms; worker_idle ret=0
+```
+
+No reg-dump/debug-bus/kickoff/panic marker appeared; the system stayed
+alive with helper/watch through 15.3 s.  The private guard works.  The
+operator force-reset after the 20 s wait; stock returned 81c9d21c;
+result code 6 (forced).
+
+The panel still shows the same top-band corruption, not clean vertical
+bars.  Because the splash mode is already 1080x2412, B is absent, and
+the legacy SETCRTC returns 0 with a matching GETCRTC, the fault is
+below KMS: DSI FIFO/DSC/PHY/pixel clock, then the ESD pclk0 revote and
+PANEL_DEAD.  B, mode change and the atomic API are excluded as causes.
+
+The earlier fastboot photo also showed the top band; that path does not
+use the 5.15 DRM, so a full power-off/on is required before further
+display runs.  If stock/bootloader is still corrupt, stop 5.15 display
+tests and recover the panel state.  If clean, the next iteration is a
+kernel/display investigation of DSC/PPS, DSI byte/pixel clock and PHY
+PLL, not another userspace commit API.
