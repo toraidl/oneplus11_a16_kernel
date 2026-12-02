@@ -9682,3 +9682,23 @@ firmware_class.path, so a650_sqe.fw/a650_gmu.bin/a650_zap.mdt cannot
 load. E5BL (same display base, rebuilt LLCC-disabled msm_kgsl.ko plus
 firmware path) is the runnable follow-up. No device operation was
 performed for E5BJ. See review-e5bj-display-gpu-20261203/REPORT.md.
+
+## E4F_E5BL_DISPLAY_GPU_RUN1_HANG_20261203
+
+E5BL (`db60ae11…`) is E5BH's display Image/ramdisk plus the E5BJ GPU
+DTB, an LLCC/DCVS/mem_buf/minidump-stubbed msm_kgsl.ko, and
+firmware_class.path in extra_cmdline. It booted to 7.7 s uptime but ADB
+vanished by about 16-20 s, at the SurfaceFlinger first-KGSL-open
+window; neither adb nor fastboot returned and the phone hung. No
+/dev/kgsl-3d0, dmesg or pstore was captured. No partition was written;
+a force reset returns stock #155. Device USB is unavailable until about
+09:00 local, so no further device runs before then.
+
+The hang is after the 14.4 s DSI enable and at/near GPU start. Leading
+suspects: zap shader/TEE/SCM (E5e warned to verify TEE separately; E5BE
+already hit an in-flight SMC hang), GMU firmware/HFI start with the AOP
+mbox removed, GPU SMMU/TBU attach, or a stubbed provider. At 09:00 pull
+/sys/fs/pstore before it is overwritten and find the last KGSL/GMU/zap
+print; do not rerun E5BL without a watchdog. E5BK (Q6 retry with +130 s
+watchdog) is packaged and ready for the next session. See
+review-e5bl-display-gpu2-20261203/RUN-1-FINDING.md.
