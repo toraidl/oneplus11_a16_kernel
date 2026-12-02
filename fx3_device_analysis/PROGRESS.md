@@ -9604,3 +9604,34 @@ start call and FX3E5BI markers, keep Image/DTB/helper/other modules
 identical to E5BH, and add `audit=0 log_buf_len=8M` to preserve early
 logs. See review-e5bh-kona-audio-20261203/RUN-1-FINDING.md and
 device-run/.
+
+## E4F_E5BH_DISPLAY_RUN2_STILL_BLACK_20261203
+
+The reviewed E5BH display run returned result 0 and stock #155. The
+user then explicitly approved one manual observation boot of the same
+DBV-fixed image. Both are optically black; on the manual boot the user
+saw one slight flash around the whole screen edge, then black.
+
+The trace proves the panel is enabled and the SDE is presenting:
+0x29 at 14.45 s, DBV 4095 -> 0x0f,0xff and 400 -> 0x01,0x90 (big-endian,
+matching the DT), ESD 0x0A=0x9f continuously, no 0x28/0x10, dis=0,
+allow_bl=1, 2004 commits/1980 kickoffs/1980 pp_done by 80 s, planes=2,
+fb=235:1088x2416. ctl_done stays 0, unresolved. A second live sample
+at 24.7 s reproduced the same state. So the DBV byte order was not the
+black-screen cause.
+
+Android never completes boot: sys.boot_completed is empty and
+init.svc.bootanim=running at 96 s while system_server loops in
+SoundTriggerHw2Compat.getProperties_2_3 (code -19) from about +53 s
+(218 failures by 66 s, 327 by 96 s). The boot animation is only a
+1440x500 strip at y=921 whose frames are 0-7% non-black; the rest of
+the panel is black by design. The visible black is therefore the boot
+animation background over a boot that is stuck on the missing
+audio/SoundTrigger HAL. E5at's colour bars remain the only optical
+success; it lit via the 3.3 s cold path (panel_reset, DSC PPS,
+cold 0x29). The normal path also sends 0x29 at 14.45 s but does not
+emit light, so the remaining difference is the cold/normal enable
+ordering and the incomplete Android boot. Analysis delegated to
+Antigravity Gemini 4 Neon Medium; audio GLINK fix remains with Sol.
+See review-e5bh-display-diag-dbv-20261203/RUN-2-FINDING.md,
+bootanimation-desc.txt and device-run/.

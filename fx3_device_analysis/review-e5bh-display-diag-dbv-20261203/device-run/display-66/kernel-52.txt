@@ -1,0 +1,3332 @@
+boot_id=2d9e600d-81c1-4f86-b8be-89ecf5703ddd target_ms=52000 start_ms=52066
+t_ms=52066 bl_followup brightness=400 rc=0 errno=0
+t_ms=52066 bl_followup actual_brightness=0 rc=0 errno=0
+t_ms=52066 bl_followup bl_power=0 rc=0 errno=0
+t_ms=52066 bl_followup max_brightness=4095 rc=0 errno=0
+
+--- sys/module/msm_drm/parameters/fx3_disp_state ---
+en=1 dis=0 set_pwr=0 pwr_mode=-1 lp_prop=0 allow_bl=1 unset_bl=0 bl_inv=1 bl_req=400 bl_wire=0x9001 esd_0a=0x9f esd_cnt=7 commits=1163 kickoffs=1139 wr_ptr=1139 rd_ptr=4508 pp_done=1139 ctl_done=0 crtc_act=1 planes=2 fb=234:1088x2416 fmt=0x34324258 dropped=0
+
+read_rc=0 errno=0
+
+--- sys/module/msm_drm/parameters/fx3_disp_trace ---
+t=2815 bl_cfg type=2 max=4095 br_max=4095 inv=1 upd=1
+t=3149 commit#1 act=0 lp=-1 planes=0 fb=0:0x0 fmt=0x00000000
+t=3149 commit#2 act=0 lp=-1 planes=0 fb=0:0x0 fmt=0x00000000
+t=3149 commit#3 act=0 lp=-1 planes=0 fb=0:0x0 fmt=0x00000000
+t=3149 commit#4 act=0 lp=-1 planes=0 fb=0:0x0 fmt=0x00000000
+t=3149 commit#5 act=0 lp=-1 planes=0 fb=0:0x0 fmt=0x00000000
+t=14320 dcs_tx op=11 ty=05 lp=1 len=1 p=00,00 rc=0
+t=14450 dcs_tx op=53 ty=15 lp=1 len=2 p=20,00 rc=0
+t=14451 dcs_tx op=55 ty=15 lp=1 len=2 p=00,00 rc=0
+t=14451 dcs_tx op=11 ty=0a lp=1 len=128 p=00,00 rc=0
+t=14451 dcs_tx op=29 ty=05 lp=1 len=1 p=00,00 rc=0
+t=14451 br_pre_en flags=0x0 act=1 en_rc=0
+t=14452 commit#25 act=1 lp=0 planes=2 fb=232:1088x2416 fmt=0x34324241
+t=14452 br_en poms=0
+t=14452 conn_en allow_bl=1 br=4095 poms=0
+t=14453 dcs_tx op=51 ty=39 lp=0 len=3 p=0f,ff rc=0
+t=14453 bl_dcs req=4095 inv=1 wire=0f,ff lp=0 rc=0
+t=14453 bl_upd allow=1 pwr=0 st=0x0 req=4095 lvl=4095 rc=0
+t=18359 dcs_tx op=51 ty=39 lp=0 len=3 p=0f,ff rc=0
+t=18359 bl_dcs req=4095 inv=1 wire=0f,ff lp=0 rc=0
+t=18359 bl_upd allow=1 pwr=0 st=0x0 req=4095 lvl=4095 rc=0
+t=19430 dcs_rx 0a=9f cnt=1 rc=1
+t=24008 dcs_tx op=51 ty=39 lp=0 len=3 p=01,90 rc=0
+t=24014 bl_dcs req=400 inv=1 wire=01,90 lp=0 rc=0
+t=24014 bl_upd allow=1 pwr=0 st=0x0 req=400 lvl=400 rc=0
+t=24545 dcs_rx 0a=9f cnt=2 rc=1
+t=29677 dcs_rx 0a=9f cnt=3 rc=1
+t=34785 dcs_rx 0a=9f cnt=4 rc=1
+t=39906 dcs_rx 0a=9f cnt=5 rc=1
+t=45025 dcs_rx 0a=9f cnt=6 rc=1
+
+read_rc=0 errno=0
+tracefs stop-before-configure rc=0
+tracefs clock boot rc=0
+tracefs buffer_size_kb=64 per CPU rc=0
+tracefs filter sde/tracing_mark_write rc=0
+tracefs enable sde/tracing_mark_write rc=0
+tracefs filter sde/sde_evtlog rc=0
+tracefs enable sde/sde_evtlog rc=0
+tracefs enable sde/sde_hw_fence_status rc=0
+tracefs enable drm/drm_vblank_event rc=0
+tracefs enable drm/drm_vblank_event_delivered rc=0
+tracefs enable dma_fence/dma_fence_wait_start rc=0
+tracefs enable dma_fence/dma_fence_wait_end rc=0
+tracefs enable dma_fence/dma_fence_signaled rc=0
+trace_window_start_ms=52249
+tracefs start rc=0
+trace_window_end_ms=53449 stop_rc=0
+
+--- trace_clock ---
+local global counter uptime perf mono mono_raw [boot]
+
+read_rc=0 errno=0
+
+--- trace ---
+# tracer: nop
+#
+# entries-in-buffer/entries-written: 789/789   #P:8
+#
+#                                _-----=> irqs-off
+#                               / _----=> need-resched
+#                              | / _---=> hardirq/softirq
+#                              || / _--=> preempt-depth
+#                              ||| / _-=> migrate-disable
+#                              |||| /     delay
+#           TASK-PID     CPU#  |||||  TIMESTAMP  FUNCTION
+#              | |         |   |||||     |         |
+          <idle>-0       [000] d.h3.    52.250846: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.250864: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.259200: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.259220: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.267542: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.267561: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.270099: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.270130: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.270141: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.270166: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.270171: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.270193: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [001] d..1.    52.270664: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   subsys_daemon-4883    [000] d.h4.    52.275891: tracing_mark_write: B|4883|wr_ptr_irq|0
+   subsys_daemon-4883    [000] d.h4.    52.275916: tracing_mark_write: E|4883|wr_ptr_irq|0
+   subsys_daemon-4883    [000] d.h4.    52.275919: tracing_mark_write: B|4883|rd_ptr_irq|0
+   subsys_daemon-4883    [000] d.h4.    52.275934: tracing_mark_write: E|4883|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.275941: dma_fence_signaled: driver=sde_fence:conn32:1146 timeline=conn32 context=1 seqno=1146
+ crtc_commit:126-204     [005] .....    52.275945: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+   subsys_daemon-4883    [000] d.h2.    52.282232: tracing_mark_write: B|4883|pp_done_irq|0
+   subsys_daemon-4883    [000] d.h2.    52.282254: tracing_mark_write: E|4883|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.282280: dma_fence_signaled: driver=sde_fence:crtc126:1146 timeline=crtc126 context=3 seqno=1146
+   subsys_daemon-4883    [000] d.h4.    52.284223: tracing_mark_write: B|4883|rd_ptr_irq|0
+   subsys_daemon-4883    [000] d.h4.    52.284241: tracing_mark_write: E|4883|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.292571: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.292590: tracing_mark_write: E|0|rd_ptr_irq|0
+ subsystem_ramdu-4884    [000] d.h2.    52.300918: tracing_mark_write: B|4884|rd_ptr_irq|0
+ subsystem_ramdu-4884    [000] d.h2.    52.300939: tracing_mark_write: E|4884|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.303495: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.303514: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.303524: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.303549: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.303554: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.303597: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [006] d..1.    52.304104: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+ subsystem_ramdu-4884    [000] d.h2.    52.309261: tracing_mark_write: B|4884|wr_ptr_irq|0
+ subsystem_ramdu-4884    [000] d.h2.    52.309285: tracing_mark_write: E|4884|wr_ptr_irq|0
+ subsystem_ramdu-4884    [000] d.h2.    52.309288: tracing_mark_write: B|4884|rd_ptr_irq|0
+ subsystem_ramdu-4884    [000] d.h2.    52.309304: tracing_mark_write: E|4884|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.309311: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+  crtc_event:126-205     [004] d..2.    52.309316: dma_fence_signaled: driver=sde_fence:conn32:1147 timeline=conn32 context=1 seqno=1147
+ subsystem_ramdu-4884    [000] d.h2.    52.315610: tracing_mark_write: B|4884|pp_done_irq|0
+ subsystem_ramdu-4884    [000] d.h2.    52.315634: tracing_mark_write: E|4884|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.315664: dma_fence_signaled: driver=sde_fence:crtc126:1147 timeline=crtc126 context=3 seqno=1147
+ subsystem_ramdu-4884    [000] d.h2.    52.317603: tracing_mark_write: B|4884|rd_ptr_irq|0
+ subsystem_ramdu-4884    [000] d.h2.    52.317622: tracing_mark_write: E|4884|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.325950: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.325976: tracing_mark_write: E|0|rd_ptr_irq|0
+        adsprpcd-1568    [000] d.h2.    52.334300: tracing_mark_write: B|1568|rd_ptr_irq|0
+        adsprpcd-1568    [000] d.h2.    52.334324: tracing_mark_write: E|1568|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.336935: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.336953: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.336963: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.336988: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.336993: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.337035: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [006] d..1.    52.337505: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.342638: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.342662: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.342666: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.342683: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.342688: dma_fence_signaled: driver=sde_fence:conn32:1148 timeline=conn32 context=1 seqno=1148
+ crtc_commit:126-204     [005] .....    52.342694: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    52.348988: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.349014: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.349044: dma_fence_signaled: driver=sde_fence:crtc126:1148 timeline=crtc126 context=3 seqno=1148
+          <idle>-0       [000] d.h3.    52.350970: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.350990: tracing_mark_write: E|0|rd_ptr_irq|0
+     logd.auditd-403     [000] d.h2.    52.359319: tracing_mark_write: B|385|rd_ptr_irq|0
+     logd.auditd-403     [000] d.h2.    52.359341: tracing_mark_write: E|385|rd_ptr_irq|0
+     logd.auditd-403     [000] d.h2.    52.367667: tracing_mark_write: B|385|rd_ptr_irq|0
+     logd.auditd-403     [000] d.h2.    52.367691: tracing_mark_write: E|385|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.370485: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.370503: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.370513: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.370537: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.370542: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.370718: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [006] d..1.    52.371325: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+     logd.auditd-403     [000] d.h4.    52.376010: tracing_mark_write: B|385|wr_ptr_irq|0
+     logd.auditd-403     [000] d.h4.    52.376034: tracing_mark_write: E|385|wr_ptr_irq|0
+     logd.auditd-403     [000] d.h4.    52.376037: tracing_mark_write: B|385|rd_ptr_irq|0
+     logd.auditd-403     [000] d.h4.    52.376053: tracing_mark_write: E|385|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.376063: dma_fence_signaled: driver=sde_fence:conn32:1149 timeline=conn32 context=1 seqno=1149
+ crtc_commit:126-204     [005] .....    52.376071: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+     logd.auditd-403     [000] d.h2.    52.382353: tracing_mark_write: B|385|pp_done_irq|0
+     logd.auditd-403     [000] d.h2.    52.382377: tracing_mark_write: E|385|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.382410: dma_fence_signaled: driver=sde_fence:crtc126:1149 timeline=crtc126 context=3 seqno=1149
+     logd.auditd-403     [000] d.h2.    52.384345: tracing_mark_write: B|385|rd_ptr_irq|0
+     logd.auditd-403     [000] d.h2.    52.384364: tracing_mark_write: E|385|rd_ptr_irq|0
+     logd.auditd-403     [000] d.h2.    52.392692: tracing_mark_write: B|385|rd_ptr_irq|0
+     logd.auditd-403     [000] d.h2.    52.392711: tracing_mark_write: E|385|rd_ptr_irq|0
+     logd.auditd-403     [000] d.h2.    52.401037: tracing_mark_write: B|385|rd_ptr_irq|0
+     logd.auditd-403     [000] d.h2.    52.401059: tracing_mark_write: E|385|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.403674: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.403692: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.403704: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.403729: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.403734: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.403766: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [006] d..1.    52.404300: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+     logd.auditd-403     [000] d.h2.    52.409376: tracing_mark_write: B|385|wr_ptr_irq|0
+     logd.auditd-403     [000] d.h2.    52.409397: tracing_mark_write: E|385|wr_ptr_irq|0
+     logd.auditd-403     [000] d.h2.    52.409400: tracing_mark_write: B|385|rd_ptr_irq|0
+     logd.auditd-403     [000] d.h2.    52.409415: tracing_mark_write: E|385|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.409426: dma_fence_signaled: driver=sde_fence:conn32:1150 timeline=conn32 context=1 seqno=1150
+ crtc_commit:126-204     [005] .....    52.409427: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+     logd.auditd-403     [000] d.h2.    52.415722: tracing_mark_write: B|385|pp_done_irq|0
+     logd.auditd-403     [000] d.h2.    52.415741: tracing_mark_write: E|385|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.415766: dma_fence_signaled: driver=sde_fence:crtc126:1150 timeline=crtc126 context=3 seqno=1150
+     logd.auditd-403     [000] d.h2.    52.417712: tracing_mark_write: B|385|rd_ptr_irq|0
+     logd.auditd-403     [000] d.h2.    52.417728: tracing_mark_write: E|385|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.426061: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.426080: tracing_mark_write: E|0|rd_ptr_irq|0
+          logcat-1097    [000] d.h2.    52.434410: tracing_mark_write: B|1097|rd_ptr_irq|0
+          logcat-1097    [000] d.h2.    52.434433: tracing_mark_write: E|1097|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.437221: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.437241: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.437254: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.437279: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.437284: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.437302: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [006] d..1.    52.437722: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.442747: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.442768: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.442770: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.442784: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.442796: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+  crtc_event:126-205     [004] d..2.    52.442797: dma_fence_signaled: driver=sde_fence:conn32:1151 timeline=conn32 context=1 seqno=1151
+          <idle>-0       [000] d.h3.    52.449089: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.449104: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.449125: dma_fence_signaled: driver=sde_fence:crtc126:1151 timeline=crtc126 context=3 seqno=1151
+          <idle>-0       [000] d.h3.    52.451075: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.451088: tracing_mark_write: E|0|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.459426: tracing_mark_write: B|1027|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.459441: tracing_mark_write: E|1027|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.467779: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.467798: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.470315: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.470333: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.470342: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.470367: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.470372: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.470390: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [006] d..1.    52.470868: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+         rcuop/5-65      [000] d.h2.    52.476111: tracing_mark_write: B|65|wr_ptr_irq|0
+         rcuop/5-65      [000] d.h2.    52.476128: tracing_mark_write: E|65|wr_ptr_irq|0
+         rcuop/5-65      [000] d.h2.    52.476130: tracing_mark_write: B|65|rd_ptr_irq|0
+         rcuop/5-65      [000] d.h2.    52.476141: tracing_mark_write: E|65|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.476149: dma_fence_signaled: driver=sde_fence:conn32:1152 timeline=conn32 context=1 seqno=1152
+ crtc_commit:126-204     [005] .....    52.476151: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    52.482460: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.482475: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.482493: dma_fence_signaled: driver=sde_fence:crtc126:1152 timeline=crtc126 context=3 seqno=1152
+          <idle>-0       [000] d.h3.    52.484448: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.484459: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.492803: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.492820: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.501135: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.501146: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.503691: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.503709: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.503719: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.503744: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.503748: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.503797: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.504222: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.509488: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.509507: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.509509: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.509521: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.509539: dma_fence_signaled: driver=sde_fence:conn32:1153 timeline=conn32 context=1 seqno=1153
+ crtc_commit:126-204     [005] .....    52.509604: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+         sscrpcd-1027    [000] d.h2.    52.515835: tracing_mark_write: B|1027|pp_done_irq|0
+         sscrpcd-1027    [000] d.h2.    52.515853: tracing_mark_write: E|1027|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.515884: dma_fence_signaled: driver=sde_fence:crtc126:1153 timeline=crtc126 context=3 seqno=1153
+          <idle>-0       [000] d.h3.    52.517829: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.517844: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.526170: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.526184: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.534514: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.534527: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.537062: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.537080: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.537090: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.537114: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.537119: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.537155: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.537550: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+         sscrpcd-1027    [000] d.h2.    52.542864: tracing_mark_write: B|1027|wr_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.542881: tracing_mark_write: E|1027|wr_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.542883: tracing_mark_write: B|1027|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.542895: tracing_mark_write: E|1027|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.542904: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+  crtc_event:126-205     [004] d..2.    52.542908: dma_fence_signaled: driver=sde_fence:conn32:1154 timeline=conn32 context=1 seqno=1154
+          <idle>-0       [000] d.h3.    52.549208: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.549224: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.549244: dma_fence_signaled: driver=sde_fence:crtc126:1154 timeline=crtc126 context=3 seqno=1154
+          <idle>-0       [000] d.h3.    52.551193: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.551206: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.559539: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.559551: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.567885: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.567896: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.571137: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.571154: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.571164: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.571189: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.571193: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.571227: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.571752: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.576241: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.576259: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.576261: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.576274: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.576284: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+  crtc_event:126-205     [004] d..2.    52.576286: dma_fence_signaled: driver=sde_fence:conn32:1155 timeline=conn32 context=1 seqno=1155
+          <idle>-0       [000] d.h3.    52.582581: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.582594: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.582617: dma_fence_signaled: driver=sde_fence:crtc126:1155 timeline=crtc126 context=3 seqno=1155
+          <idle>-0       [000] d.h3.    52.584571: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.584582: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.592915: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.592928: tracing_mark_write: E|0|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.601267: tracing_mark_write: B|1027|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.601283: tracing_mark_write: E|1027|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.603843: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.603861: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.603871: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.603895: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.603900: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.603925: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.604378: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.609615: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.609632: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.609635: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.609647: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.609661: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+  crtc_event:126-205     [004] d..2.    52.609662: dma_fence_signaled: driver=sde_fence:conn32:1156 timeline=conn32 context=1 seqno=1156
+          <idle>-0       [000] d.h3.    52.615953: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.615967: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.615985: dma_fence_signaled: driver=sde_fence:crtc126:1156 timeline=crtc126 context=3 seqno=1156
+          <idle>-0       [000] d.h3.    52.617944: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.617957: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.626289: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.626301: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.634644: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.634662: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.637163: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.637180: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.637190: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.637214: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.637219: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.637282: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.637682: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.642981: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.642997: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.642999: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.643009: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.643026: dma_fence_signaled: driver=sde_fence:conn32:1157 timeline=conn32 context=1 seqno=1157
+ crtc_commit:126-204     [005] .....    52.643028: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    52.649326: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.649340: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.649374: dma_fence_signaled: driver=sde_fence:crtc126:1157 timeline=crtc126 context=3 seqno=1157
+          <idle>-0       [000] d.h3.    52.651319: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.651331: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.659668: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.659682: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.668008: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.668019: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.670492: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.670509: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.670518: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.670543: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.670548: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.670593: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.670969: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.676354: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.676369: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.676371: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.676382: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.676397: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+  crtc_event:126-205     [004] d..2.    52.676398: dma_fence_signaled: driver=sde_fence:conn32:1158 timeline=conn32 context=1 seqno=1158
+          <idle>-0       [000] d.h3.    52.682708: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.682724: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.682754: dma_fence_signaled: driver=sde_fence:crtc126:1158 timeline=crtc126 context=3 seqno=1158
+         sscrpcd-1027    [000] d.h2.    52.684697: tracing_mark_write: B|1027|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.684712: tracing_mark_write: E|1027|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.693044: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.693060: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.701384: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.701397: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.703956: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.703974: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.703984: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.704048: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.704053: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.704090: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.704508: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.709731: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.709747: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.709748: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.709759: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.709775: dma_fence_signaled: driver=sde_fence:conn32:1159 timeline=conn32 context=1 seqno=1159
+ crtc_commit:126-204     [005] .....    52.709775: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+         sscrpcd-1027    [000] d.h3.    52.716079: tracing_mark_write: B|1027|pp_done_irq|0
+         sscrpcd-1027    [000] d.h3.    52.716095: tracing_mark_write: E|1027|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.716111: dma_fence_signaled: driver=sde_fence:crtc126:1159 timeline=crtc126 context=3 seqno=1159
+          <idle>-0       [000] d.h3.    52.718075: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.718089: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.726417: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.726430: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.734763: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.734779: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.737283: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.737300: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.737309: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.737333: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.737338: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.737368: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.737756: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+         sscrpcd-1027    [000] d.h2.    52.743111: tracing_mark_write: B|1027|wr_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.743129: tracing_mark_write: E|1027|wr_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.743131: tracing_mark_write: B|1027|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.743143: tracing_mark_write: E|1027|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.743153: dma_fence_signaled: driver=sde_fence:conn32:1160 timeline=conn32 context=1 seqno=1160
+ crtc_commit:126-204     [005] .....    52.743158: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    52.749459: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.749478: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.749505: dma_fence_signaled: driver=sde_fence:crtc126:1160 timeline=crtc126 context=3 seqno=1160
+          <idle>-0       [000] d.h3.    52.751446: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.751460: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.759792: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.759807: tracing_mark_write: E|0|rd_ptr_irq|0
+         rcuop/7-81      [000] d.h2.    52.768145: tracing_mark_write: B|81|rd_ptr_irq|0
+         rcuop/7-81      [000] d.h2.    52.768167: tracing_mark_write: E|81|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.770851: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.770869: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.770879: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.770904: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.770909: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.770918: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [000] d..1.    52.771365: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.776488: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.776508: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.776511: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.776525: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.776527: dma_fence_signaled: driver=sde_fence:conn32:1161 timeline=conn32 context=1 seqno=1161
+ crtc_commit:126-204     [005] .....    52.776536: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    52.782832: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.782852: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.782882: dma_fence_signaled: driver=sde_fence:crtc126:1161 timeline=crtc126 context=3 seqno=1161
+          <idle>-0       [000] d.h3.    52.784817: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.784831: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.793170: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.793187: tracing_mark_write: E|0|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.801517: tracing_mark_write: B|1027|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.801535: tracing_mark_write: E|1027|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.804194: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.804212: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.804222: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.804246: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.804251: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.804276: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.804680: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.809862: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.809881: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.809883: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.809896: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.809904: dma_fence_signaled: driver=sde_fence:conn32:1162 timeline=conn32 context=1 seqno=1162
+ crtc_commit:126-204     [005] .....    52.809905: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    52.816203: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.816223: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.816247: dma_fence_signaled: driver=sde_fence:crtc126:1162 timeline=crtc126 context=3 seqno=1162
+          <idle>-0       [000] d.h3.    52.818189: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.818203: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.826538: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.826552: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.834888: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.834906: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.837444: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.837461: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.837470: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.837495: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.837499: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.837536: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.837925: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.843229: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.843248: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.843249: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.843261: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.843270: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+  crtc_event:126-205     [004] d..2.    52.843276: dma_fence_signaled: driver=sde_fence:conn32:1163 timeline=conn32 context=1 seqno=1163
+          <idle>-0       [000] d.h3.    52.849569: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.849581: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.849600: dma_fence_signaled: driver=sde_fence:crtc126:1163 timeline=crtc126 context=3 seqno=1163
+          <idle>-0       [000] d.h3.    52.851562: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.851574: tracing_mark_write: E|0|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.859911: tracing_mark_write: B|1027|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.859927: tracing_mark_write: E|1027|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.868260: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.868279: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.870858: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.870876: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.870886: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.870910: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.870915: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.870929: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.871336: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.876604: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.876623: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.876625: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.876638: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.876646: dma_fence_signaled: driver=sde_fence:conn32:1164 timeline=conn32 context=1 seqno=1164
+ crtc_commit:126-204     [005] .....    52.876647: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    52.882947: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.882964: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.882992: dma_fence_signaled: driver=sde_fence:crtc126:1164 timeline=crtc126 context=3 seqno=1164
+          <idle>-0       [000] d.h3.    52.884938: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.884952: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.893287: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.893303: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.901627: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.901639: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.904183: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.904201: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.904211: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.904235: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.904240: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.904274: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.904678: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.909974: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.909991: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.909993: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.910005: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.910018: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+  crtc_event:126-205     [004] d..2.    52.910018: dma_fence_signaled: driver=sde_fence:conn32:1165 timeline=conn32 context=1 seqno=1165
+         sscrpcd-1027    [000] d.h2.    52.916321: tracing_mark_write: B|1027|pp_done_irq|0
+         sscrpcd-1027    [000] d.h2.    52.916339: tracing_mark_write: E|1027|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.916364: dma_fence_signaled: driver=sde_fence:crtc126:1165 timeline=crtc126 context=3 seqno=1165
+          <idle>-0       [000] d.h3.    52.918316: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.918331: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.926658: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.926670: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.935002: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.935014: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.937541: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.937558: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.937569: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.937593: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.937597: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.937622: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.938013: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+         sscrpcd-1027    [000] d.h2.    52.943349: tracing_mark_write: B|1027|wr_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.943368: tracing_mark_write: E|1027|wr_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.943370: tracing_mark_write: B|1027|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    52.943381: tracing_mark_write: E|1027|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.943389: dma_fence_signaled: driver=sde_fence:conn32:1166 timeline=conn32 context=1 seqno=1166
+ crtc_commit:126-204     [005] .....    52.943392: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    52.949701: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.949718: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.949739: dma_fence_signaled: driver=sde_fence:crtc126:1166 timeline=crtc126 context=3 seqno=1166
+          <idle>-0       [000] d.h3.    52.951686: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.951699: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.960033: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.960046: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.968376: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.968390: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    52.970828: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.970846: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    52.970856: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.970880: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    52.970885: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    52.970921: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    52.971313: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    52.976727: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.976744: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.976746: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.976758: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    52.976769: dma_fence_signaled: driver=sde_fence:conn32:1167 timeline=conn32 context=1 seqno=1167
+ crtc_commit:126-204     [005] .....    52.976772: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    52.983068: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    52.983080: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    52.983116: dma_fence_signaled: driver=sde_fence:crtc126:1167 timeline=crtc126 context=3 seqno=1167
+          <idle>-0       [000] d.h3.    52.985063: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.985076: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.993407: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    52.993419: tracing_mark_write: E|0|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    53.001751: tracing_mark_write: B|1027|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    53.001766: tracing_mark_write: E|1027|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.004373: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.004391: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.004401: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.004425: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.004430: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.004469: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    53.004867: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    53.010103: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.010120: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.010122: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.010135: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    53.010147: dma_fence_signaled: driver=sde_fence:conn32:1168 timeline=conn32 context=1 seqno=1168
+ crtc_commit:126-204     [005] .....    53.010147: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    53.016441: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    53.016455: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    53.016475: dma_fence_signaled: driver=sde_fence:crtc126:1168 timeline=crtc126 context=3 seqno=1168
+          <idle>-0       [000] d.h3.    53.018432: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.018444: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.026781: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.026792: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.035136: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.035152: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.037641: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.037658: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.037668: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.037692: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.037696: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.037743: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    53.038138: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    53.043473: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.043490: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.043491: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.043502: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    53.043514: dma_fence_signaled: driver=sde_fence:conn32:1169 timeline=conn32 context=1 seqno=1169
+ crtc_commit:126-204     [005] .....    53.043518: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    53.049817: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    53.049829: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    53.049849: dma_fence_signaled: driver=sde_fence:crtc126:1169 timeline=crtc126 context=3 seqno=1169
+          <idle>-0       [000] d.h3.    53.051810: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.051821: tracing_mark_write: E|0|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h3.    53.060164: tracing_mark_write: B|1027|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h3.    53.060187: tracing_mark_write: E|1027|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.068514: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.068531: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.070980: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.070998: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.071007: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.071032: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.071036: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.071068: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    53.071459: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    53.076849: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.076866: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.076867: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.076878: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    53.076889: dma_fence_signaled: driver=sde_fence:conn32:1170 timeline=conn32 context=1 seqno=1170
+ crtc_commit:126-204     [005] .....    53.076892: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    53.083196: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    53.083209: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    53.083240: dma_fence_signaled: driver=sde_fence:crtc126:1170 timeline=crtc126 context=3 seqno=1170
+          <idle>-0       [000] d.h3.    53.085187: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.085198: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.093550: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.093568: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.101880: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.101896: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.104446: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.104464: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.104473: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.104498: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.104503: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.104541: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    53.104955: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    53.110231: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.110250: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.110251: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.110262: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.110275: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+  crtc_event:126-205     [004] d..2.    53.110277: dma_fence_signaled: driver=sde_fence:conn32:1171 timeline=conn32 context=1 seqno=1171
+         sscrpcd-1027    [000] d.h2.    53.116582: tracing_mark_write: B|1027|pp_done_irq|0
+         sscrpcd-1027    [000] d.h2.    53.116600: tracing_mark_write: E|1027|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    53.116619: dma_fence_signaled: driver=sde_fence:crtc126:1171 timeline=crtc126 context=3 seqno=1171
+          <idle>-0       [000] d.h3.    53.118574: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.118590: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.126915: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.126928: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.135256: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.135269: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.137756: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.137774: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.137783: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.137808: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.137813: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.137855: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    53.138259: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+         sscrpcd-1027    [000] d.h2.    53.143608: tracing_mark_write: B|1027|wr_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    53.143626: tracing_mark_write: E|1027|wr_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    53.143628: tracing_mark_write: B|1027|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    53.143641: tracing_mark_write: E|1027|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    53.143649: dma_fence_signaled: driver=sde_fence:conn32:1172 timeline=conn32 context=1 seqno=1172
+ crtc_commit:126-204     [005] .....    53.143649: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    53.149954: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    53.149971: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    53.149988: dma_fence_signaled: driver=sde_fence:crtc126:1172 timeline=crtc126 context=3 seqno=1172
+          <idle>-0       [000] d.h3.    53.151944: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.151957: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.160286: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.160297: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.168633: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.168645: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.171131: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.171153: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.171168: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.171194: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.171204: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.171217: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    53.171622: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    53.176984: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.177001: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.177003: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.177015: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    53.177022: dma_fence_signaled: driver=sde_fence:conn32:1173 timeline=conn32 context=1 seqno=1173
+ crtc_commit:126-204     [005] .....    53.177024: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    53.183327: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    53.183341: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    53.183357: dma_fence_signaled: driver=sde_fence:crtc126:1173 timeline=crtc126 context=3 seqno=1173
+          <idle>-0       [000] d.h3.    53.185316: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.185327: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.193665: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.193677: tracing_mark_write: E|0|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    53.202012: tracing_mark_write: B|1027|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    53.202027: tracing_mark_write: E|1027|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.204541: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.204559: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.204569: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.204594: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.204598: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.204633: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    53.205042: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    53.210358: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.210376: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.210377: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.210390: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    53.210400: dma_fence_signaled: driver=sde_fence:conn32:1174 timeline=conn32 context=1 seqno=1174
+ crtc_commit:126-204     [005] .....    53.210404: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    53.216700: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    53.216714: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    53.216739: dma_fence_signaled: driver=sde_fence:crtc126:1174 timeline=crtc126 context=3 seqno=1174
+          <idle>-0       [000] d.h3.    53.218688: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.218699: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.227035: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.227049: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.235386: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.235402: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.237898: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.237916: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.237925: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.237950: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.237954: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.238001: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    53.238388: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    53.243726: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.243741: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.243743: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.243754: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    53.243762: dma_fence_signaled: driver=sde_fence:conn32:1175 timeline=conn32 context=1 seqno=1175
+ crtc_commit:126-204     [005] .....    53.243768: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    53.250071: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    53.250086: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    53.250110: dma_fence_signaled: driver=sde_fence:crtc126:1175 timeline=crtc126 context=3 seqno=1175
+          <idle>-0       [000] d.h3.    53.252064: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.252077: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.260411: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.260424: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.268749: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.268761: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.271281: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.271298: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.271308: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.271332: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.271337: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.271379: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [000] d..1.    53.271795: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    53.277109: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.277128: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.277130: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.277143: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    53.277150: dma_fence_signaled: driver=sde_fence:conn32:1176 timeline=conn32 context=1 seqno=1176
+ crtc_commit:126-204     [005] .....    53.277151: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    53.283444: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    53.283457: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    53.283476: dma_fence_signaled: driver=sde_fence:crtc126:1176 timeline=crtc126 context=3 seqno=1176
+         sscrpcd-1027    [000] d.h2.    53.285438: tracing_mark_write: B|1027|rd_ptr_irq|0
+         sscrpcd-1027    [000] d.h2.    53.285450: tracing_mark_write: E|1027|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.293784: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.293798: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.302123: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.302135: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.304773: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.304790: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.304800: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.304826: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.304830: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.304881: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    53.305326: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    53.310473: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.310493: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.310494: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.310505: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    53.310514: dma_fence_signaled: driver=sde_fence:conn32:1177 timeline=conn32 context=1 seqno=1177
+ crtc_commit:126-204     [005] .....    53.310518: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    53.316819: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    53.316836: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    53.316857: dma_fence_signaled: driver=sde_fence:crtc126:1177 timeline=crtc126 context=3 seqno=1177
+          <idle>-0       [000] d.h3.    53.318806: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.318818: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.327154: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.327166: tracing_mark_write: E|0|rd_ptr_irq|0
+              ls-4910    [000] d.h2.    53.335502: tracing_mark_write: B|4910|rd_ptr_irq|0
+              ls-4910    [000] d.h2.    53.335521: tracing_mark_write: E|4910|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.338093: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.338112: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.338122: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.338147: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.338152: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.338205: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    53.338671: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+              ls-4910    [000] d.h2.    53.343849: tracing_mark_write: B|4910|wr_ptr_irq|0
+              ls-4910    [000] d.h2.    53.343871: tracing_mark_write: E|4910|wr_ptr_irq|0
+              ls-4910    [000] d.h2.    53.343874: tracing_mark_write: B|4910|rd_ptr_irq|0
+              ls-4910    [000] d.h2.    53.343887: tracing_mark_write: E|4910|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    53.343902: dma_fence_signaled: driver=sde_fence:conn32:1178 timeline=conn32 context=1 seqno=1178
+ crtc_commit:126-204     [005] .....    53.343903: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+              ls-4910    [000] d.h3.    53.350197: tracing_mark_write: B|4910|pp_done_irq|0
+              ls-4910    [000] d.h3.    53.350217: tracing_mark_write: E|4910|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    53.350249: dma_fence_signaled: driver=sde_fence:crtc126:1178 timeline=crtc126 context=3 seqno=1178
+     kworker/0:1-23      [000] d.h3.    53.352184: tracing_mark_write: B|23|rd_ptr_irq|0
+     kworker/0:1-23      [000] d.h3.    53.352197: tracing_mark_write: E|23|rd_ptr_irq|0
+           sleep-4911    [000] d.h4.    53.360528: tracing_mark_write: B|4911|rd_ptr_irq|0
+           sleep-4911    [000] d.h4.    53.360543: tracing_mark_write: E|4911|rd_ptr_irq|0
+           sleep-4911    [000] d.h2.    53.368874: tracing_mark_write: B|4911|rd_ptr_irq|0
+           sleep-4911    [000] d.h2.    53.368892: tracing_mark_write: E|4911|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.371461: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.371480: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.371490: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.371515: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.371519: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.371576: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    53.372054: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    53.377223: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.377243: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.377245: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.377258: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    53.377265: dma_fence_signaled: driver=sde_fence:conn32:1179 timeline=conn32 context=1 seqno=1179
+ crtc_commit:126-204     [005] .....    53.377275: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    53.383564: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    53.383578: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    53.383605: dma_fence_signaled: driver=sde_fence:crtc126:1179 timeline=crtc126 context=3 seqno=1179
+          <idle>-0       [000] d.h3.    53.385553: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.385566: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.393896: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.393909: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.402245: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.402256: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.404804: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.404823: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.404833: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.404857: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.404861: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.404915: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    53.405318: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    53.410594: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.410610: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.410612: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.410624: tracing_mark_write: E|0|rd_ptr_irq|0
+  crtc_event:126-205     [004] d..2.    53.410636: dma_fence_signaled: driver=sde_fence:conn32:1180 timeline=conn32 context=1 seqno=1180
+ crtc_commit:126-204     [005] .....    53.410640: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+          <idle>-0       [000] d.h3.    53.416939: tracing_mark_write: B|0|pp_done_irq|0
+          <idle>-0       [000] d.h3.    53.416956: tracing_mark_write: E|0|pp_done_irq|0
+  crtc_event:126-205     [004] d..2.    53.416985: dma_fence_signaled: driver=sde_fence:crtc126:1180 timeline=crtc126 context=3 seqno=1180
+          <idle>-0       [000] d.h3.    53.418926: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.418939: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.427272: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.427282: tracing_mark_write: E|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.435621: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.435634: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.438120: tracing_mark_write: B|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.438138: tracing_mark_write: E|204|sde_encoder_prepare_for_kickoff|0
+ crtc_commit:126-204     [005] .....    53.438147: tracing_mark_write: B|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.438172: tracing_mark_write: E|204|encoder_kickoff|0
+ crtc_commit:126-204     [005] .....    53.438178: tracing_mark_write: B|204|sde_kms_wait_for_commit_done|0
+  surfaceflinger-1064    [006] d..1.    53.438231: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+   bootanimation-1195    [005] d..1.    53.438677: dma_fence_signaled: driver=stub timeline=stub context=0 seqno=0
+          <idle>-0       [000] d.h3.    53.443973: tracing_mark_write: B|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.443992: tracing_mark_write: E|0|wr_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.443994: tracing_mark_write: B|0|rd_ptr_irq|0
+          <idle>-0       [000] d.h3.    53.444006: tracing_mark_write: E|0|rd_ptr_irq|0
+ crtc_commit:126-204     [005] .....    53.444034: tracing_mark_write: E|204|sde_kms_wait_for_commit_done|0
+  crtc_event:126-205     [004] d..2.    53.444044: dma_fence_signaled: driver=sde_fence:conn32:1181 timeline=conn32 context=1 seqno=1181
+
+read_rc=0 errno=0
+tracefs instance cleanup rc=0
+
+--- sys/kernel/debug/dri/0/state ---
+plane[58]: plane-0
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[77]: plane-1
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[80]: plane-2
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[83]: plane-3
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[86]: plane-4
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[92]: plane-5
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[95]: plane-6
+	crtc=crtc-0
+	fb=149
+		allocated by = HwBinder:909_1
+		refcount=3
+		format=XB24 little-endian (0x34324258)
+		modifier=0x500000000000001
+		size=1088x2416
+		layers:
+			size[0]=1088x2416
+			pitch[0]=4352
+			offset[0]=0
+			obj[0]:
+				name=0
+				refcount=1
+				start=00000000
+				size=10592256
+				imported=yes
+	crtc-pos=540x2412+540+0
+	src-pos=540.000000x2412.000000+540.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[98]: plane-7
+	crtc=crtc-0
+	fb=149
+		allocated by = HwBinder:909_1
+		refcount=3
+		format=XB24 little-endian (0x34324258)
+		modifier=0x500000000000001
+		size=1088x2416
+		layers:
+			size[0]=1088x2416
+			pitch[0]=4352
+			offset[0]=0
+			obj[0]:
+				name=0
+				refcount=1
+				start=00000000
+				size=10592256
+				imported=yes
+	crtc-pos=540x2412+0+0
+	src-pos=540.000000x2412.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[101]: plane-8
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[105]: plane-9
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[108]: plane-10
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[111]: plane-11
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[114]: plane-12
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[117]: plane-13
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[120]: plane-14
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+plane[123]: plane-15
+	crtc=(null)
+	fb=0
+	crtc-pos=0x0+0+0
+	src-pos=0.000000x0.000000+0.000000+0.000000
+	rotation=1
+	normalized-zpos=0
+	color-encoding=ITU-R BT.601 YCbCr
+	color-range=YCbCr limited range
+crtc[126]: crtc-0
+	enable=1
+	active=1
+	self_refresh_active=0
+	planes_changed=1
+	mode_changed=0
+	active_changed=0
+	connectors_changed=0
+	color_mgmt_changed=0
+	plane_mask=c0
+	connector_mask=1
+	encoder_mask=1
+	mode: "1080x2412x120cmd": 120 347310 1080 1144 1146 1194 2412 2414 2416 2424 0x8 0x0
+crtc[179]: crtc-1
+	enable=0
+	active=0
+	self_refresh_active=0
+	planes_changed=0
+	mode_changed=0
+	active_changed=0
+	connectors_changed=0
+	color_mgmt_changed=0
+	plane_mask=0
+	connector_mask=0
+	encoder_mask=0
+	mode: "": 0 0 0 0 0 0 0 0 0 0 0x0 0x0
+crtc[188]: crtc-2
+	enable=0
+	active=0
+	self_refresh_active=0
+	planes_changed=0
+	mode_changed=0
+	active_changed=0
+	connectors_changed=0
+	color_mgmt_changed=0
+	plane_mask=0
+	connector_mask=0
+	encoder_mask=0
+	mode: "": 0 0 0 0 0 0 0 0 0 0 0x0 0x0
+crtc[197]: crtc-3
+	enable=0
+	active=0
+	self_refresh_active=0
+	planes_changed=0
+	mode_changed=0
+	active_changed=0
+	connectors_changed=0
+	color_mgmt_changed=0
+	plane_mask=0
+	connector_mask=0
+	encoder_mask=0
+	mode: "": 0 0 0 0 0 0 0 0 0 0 0x0 0x0
+crtc[206]: crtc-4
+	enable=0
+	active=0
+	self_refresh_active=0
+	planes_changed=0
+	mode_changed=0
+	active_changed=0
+	connectors_changed=0
+	color_mgmt_changed=0
+	plane_mask=0
+	connector_mask=0
+	encoder_mask=0
+	mode: "": 0 0 0 0 0 0 0 0 0 0 0x0 0x0
+crtc[215]: crtc-5
+	enable=0
+	active=0
+	self_refresh_active=0
+	planes_changed=0
+	mode_changed=0
+	active_changed=0
+	connectors_changed=0
+	color_mgmt_changed=0
+	plane_mask=0
+	connector_mask=0
+	encoder_mask=0
+	mode: "": 0 0 0 0 0 0 0 0 0 0 0x0 0x0
+connector[32]: DSI-1
+	crtc=crtc-0
+	self_refresh_aware=0
+	max_requested_bpc=0
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/clients ---
+             command   pid dev master a   uid      magic
+     composer-servic   909   0   y    y  1000          0
+     composer-servic   909   0   n    n  1000          0
+     composer-servic   909   0   n    n  1000          0
+     composer-servic   909   0   n    n  1000          0
+     composer-servic   909   0   n    n  1000          0
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/framebuffer ---
+framebuffer[236]:
+	allocated by = HwBinder:909_1
+	refcount=1
+	format=XB24 little-endian (0x34324258)
+	modifier=0x500000000000001
+	size=1088x2416
+	layers:
+		size[0]=1088x2416
+		pitch[0]=4352
+		offset[0]=0
+		obj[0]:
+			name=0
+			refcount=1
+			start=00000000
+			size=10592256
+			imported=yes
+framebuffer[235]:
+	allocated by = HwBinder:909_1
+	refcount=1
+	format=XB24 little-endian (0x34324258)
+	modifier=0x500000000000001
+	size=1088x2416
+	layers:
+		size[0]=1088x2416
+		pitch[0]=4352
+		offset[0]=0
+		obj[0]:
+			name=0
+			refcount=1
+			start=00000000
+			size=10592256
+			imported=yes
+framebuffer[234]:
+	allocated by = HwBinder:909_1
+	refcount=1
+	format=XB24 little-endian (0x34324258)
+	modifier=0x500000000000001
+	size=1088x2416
+	layers:
+		size[0]=1088x2416
+		pitch[0]=4352
+		offset[0]=0
+		obj[0]:
+			name=0
+			refcount=1
+			start=00000000
+			size=10592256
+			imported=yes
+framebuffer[149]:
+	allocated by = HwBinder:909_1
+	refcount=3
+	format=XB24 little-endian (0x34324258)
+	modifier=0x500000000000001
+	size=1088x2416
+	layers:
+		size[0]=1088x2416
+		pitch[0]=4352
+		offset[0]=0
+		obj[0]:
+			name=0
+			refcount=1
+			start=00000000
+			size=10592256
+			imported=yes
+framebuffer[232]:
+	allocated by = HwBinder:909_1
+	refcount=1
+	format=AB24 little-endian (0x34324241)
+	modifier=0x500000000000001
+	size=1088x2416
+	layers:
+		size[0]=1088x2416
+		pitch[0]=4352
+		offset[0]=0
+		obj[0]:
+			name=0
+			refcount=1
+			start=00000000
+			size=10592256
+			imported=yes
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/encoder31/status ---
+intf:1    vsync:    4679     underrun:       0    mode: command
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/crtc215/status ---
+crtc:215 width:0 height:0
+
+
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/crtc215/fence_status ---
+
+===Release fence===
+drm obj:crtc id:215 type:0xcccccccc done_count:0 commit_count:0
+
+===Retire fence===
+
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/crtc-5/status ---
+
+read_rc=-2 errno=2
+
+--- sys/kernel/debug/dri/0/crtc-5/fence_status ---
+
+read_rc=-2 errno=2
+
+--- sys/kernel/debug/dri/0/crtc206/status ---
+crtc:206 width:0 height:0
+
+
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/crtc206/fence_status ---
+
+===Release fence===
+drm obj:crtc id:206 type:0xcccccccc done_count:0 commit_count:0
+
+===Retire fence===
+
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/crtc-4/status ---
+
+read_rc=-2 errno=2
+
+--- sys/kernel/debug/dri/0/crtc-4/fence_status ---
+
+read_rc=-2 errno=2
+
+--- sys/kernel/debug/dri/0/crtc197/status ---
+crtc:197 width:0 height:0
+
+
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/crtc197/fence_status ---
+
+===Release fence===
+drm obj:crtc id:197 type:0xcccccccc done_count:0 commit_count:0
+
+===Retire fence===
+
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/crtc-3/status ---
+
+read_rc=-2 errno=2
+
+--- sys/kernel/debug/dri/0/crtc-3/fence_status ---
+
+read_rc=-2 errno=2
+
+--- sys/kernel/debug/dri/0/crtc188/status ---
+crtc:188 width:0 height:0
+
+
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/crtc188/fence_status ---
+
+===Release fence===
+drm obj:crtc id:188 type:0xcccccccc done_count:0 commit_count:0
+
+===Retire fence===
+
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/crtc-2/status ---
+
+read_rc=-2 errno=2
+
+--- sys/kernel/debug/dri/0/crtc-2/fence_status ---
+
+read_rc=-2 errno=2
+
+--- sys/kernel/debug/dri/0/crtc179/status ---
+crtc:179 width:0 height:0
+
+
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/crtc179/fence_status ---
+
+===Release fence===
+drm obj:crtc id:179 type:0xcccccccc done_count:0 commit_count:0
+
+===Retire fence===
+
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/crtc-1/status ---
+
+read_rc=-2 errno=2
+
+--- sys/kernel/debug/dri/0/crtc-1/fence_status ---
+
+read_rc=-2 errno=2
+
+--- sys/kernel/debug/dri/0/crtc126/status ---
+crtc:126 width:1080 height:2412
+
+	mixer:0 ctl:0 width:540 height:2412
+	mixer:1 ctl:0 width:540 height:2412
+
+	plane:95 stage:1 rotation:1
+	fb:149 image format:XB24 wxh:1088x2416 cpp[0]:4 cpp[1]:0 cpp[2]:0 cpp[3]:0 
+	modifier:360287970189639681 
+	pitches[0]:    4352 pitches[1]:       0 pitches[2]:       0 pitches[3]:       0 
+	offsets[0]:       0 offsets[1]:       0 offsets[2]:       0 offsets[3]:       0 
+	src_x: 540 src_y:   0 src_w: 540 src_h:2412
+	dst x: 540 dst_y:   0 dst_w: 540 dst_h:2412
+	multirect: mode: 0 index: 0
+	excl_rect: x:   0 y:   0 w:   0 h:   0
+
+	plane:98 stage:1 rotation:1
+	fb:149 image format:XB24 wxh:1088x2416 cpp[0]:4 cpp[1]:0 cpp[2]:0 cpp[3]:0 
+	modifier:360287970189639681 
+	pitches[0]:    4352 pitches[1]:       0 pitches[2]:       0 pitches[3]:       0 
+	offsets[0]:       0 offsets[1]:       0 offsets[2]:       0 offsets[3]:       0 
+	src_x:   0 src_y:   0 src_w: 540 src_h:2412
+	dst x:   0 dst_y:   0 dst_w: 540 dst_h:2412
+	multirect: mode: 0 index: 0
+	excl_rect: x:   0 y:   0 w:   0 h:   0
+
+vblank fps:0 count:6 total:13501ms total_framecount:1182
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/crtc126/fence_status ---
+
+===Release fence===
+drm obj:crtc id:126 type:0xcccccccc done_count:1182 commit_count:1182
+
+===Retire fence===
+drm obj:connector id:32 type:0xc0c0c0c0 done_count:1182 commit_count:1182
+
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/dri/0/crtc-0/status ---
+
+read_rc=-2 errno=2
+
+--- sys/kernel/debug/dri/0/crtc-0/fence_status ---
+
+read_rc=-2 errno=2
+
+DSI directory=qcom,mdss_dsi_oplus20061_samsung_1440_3216_dsc_cmd_dvt_id07
+
+--- dump_info ---
+name = qcom,mdss_dsi_oplus20061_samsung_1440_3216_dsc_cmd_dvt_id07
+	Resolution = 1080(48|64|2|0)x2412(8|2|2|0)@120fps 825600000 Hz
+	CTRL_0:
+		ctrl = dsi-ctrl-0
+		phy = dsi-phy-0
+	Panel = samsung S6E3HC3 dsc cmd mode panel
+	Clock master = dsi-ctrl-0
+
+read_rc=0 errno=0
+
+--- dsi-ctrl-0/state_info ---
+Current State:
+	CTRL_ENGINE = ON
+	VIDEO_ENGINE = OFF
+	COMMAND_ENGINE = ON
+
+Clock Info:
+	BYTE_CLK = 103200000, PIXEL_CLK = 137600000, ESC_CLK = 19200000
+
+read_rc=0 errno=0
+
+--- dsi-phy-0_regulator_min_datarate_bps/state_info ---
+
+read_rc=-20 errno=20
+
+--- dsi-phy-0_allow_phy_power_off/state_info ---
+
+read_rc=-20 errno=20
+
+--- sys/kernel/debug/dma_buf/bufinfo ---
+
+Dma-buf Objects:
+size    	flags   	mode    	count   	exp_name	ino     
+00028672	00000002	00080007	00000003	qseecom_region	00000051	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00032768	00000002	00080007	00000006	qcom,system	00000044	
+	Attached Devices:
+Total 0 devices attached
+
+10592256	00000002	00080007	00000004	qcom,system-uncached	00000043	
+	Attached Devices:
+	ae00000.qcom,mdss_mdp:qcom,smmu_sde_unsec_cb
+Total 1 devices attached
+
+00032768	00000002	00080007	00000006	qcom,system	00000042	
+	Attached Devices:
+Total 0 devices attached
+
+10592256	00000002	00080007	00000004	qcom,system-uncached	00000041	
+	Attached Devices:
+	ae00000.qcom,mdss_mdp:qcom,smmu_sde_unsec_cb
+Total 1 devices attached
+
+00032768	00000002	00080007	00000004	qcom,system	00000040	
+	Attached Devices:
+Total 0 devices attached
+
+10592256	00000002	00080007	00000004	qcom,system-uncached	00000039	
+	Attached Devices:
+	ae00000.qcom,mdss_mdp:qcom,smmu_sde_unsec_cb
+Total 1 devices attached
+
+00032768	00000002	00080007	00000006	qcom,system	00000038	
+	Attached Devices:
+Total 0 devices attached
+
+10592256	00000002	00080007	00000005	qcom,system-uncached	00000037	
+	Attached Devices:
+	ae00000.qcom,mdss_mdp:qcom,smmu_sde_unsec_cb
+Total 1 devices attached
+
+00032768	00000002	00080007	00000006	qcom,system	00000036	
+	Attached Devices:
+Total 0 devices attached
+
+10592256	00000002	00080007	00000004	qcom,system-uncached	00000035	
+	Attached Devices:
+	ae00000.qcom,mdss_mdp:qcom,smmu_sde_unsec_cb
+Total 1 devices attached
+
+00032768	00000002	00080007	00000002	qcom,system	00000024	
+	Attached Devices:
+Total 0 devices attached
+
+10592256	00000002	00080007	00000001	qcom,system-uncached	00000023	
+	Attached Devices:
+Total 0 devices attached
+
+00032768	00000002	00080007	00000002	qcom,system	00000022	
+	Attached Devices:
+Total 0 devices attached
+
+10592256	00000002	00080007	00000001	qcom,system-uncached	00000021	
+	Attached Devices:
+Total 0 devices attached
+
+00004096	00000002	00080007	00000003	qseecom_region	00000020	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00024576	00000002	00080007	00000003	qseecom_region	00000019	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00012288	00000002	00080007	00000003	qseecom_region	00000016	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00004096	00000002	00080007	00000003	qseecom_region	00000014	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00045056	00000002	00080007	00000003	qseecom_region	00000013	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00045056	00000002	00080007	00000003	qseecom_region	00000012	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00045056	00000002	00080007	00000003	qseecom_region	00000011	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00028672	00000002	00080007	00000003	qseecom_region	00000010	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00020480	00000002	00080007	00000003	qseecom_region	00000009	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00004096	00000002	00080007	00000003	qseecom_region	00000008	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00004096	00000002	00080007	00000003	qseecom_region	00000007	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00516096	00000002	00080007	00000003	qseecom_region	00000006	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00020480	00000002	00080007	00000003	qseecom_region	00000005	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00020480	00000002	00080007	00000003	qseecom_region	00000004	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00008192	00000002	00080007	00000003	qseecom_region	00000003	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00020480	00000002	00080007	00000003	qseecom_region	00000002	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+00028672	00000002	00080007	00000003	qseecom_region	00000001	
+	Attached Devices:
+	82400000.qseecom
+Total 1 devices attached
+
+
+Total 32 objects, 75255808 bytes
+
+read_rc=0 errno=0
+
+--- sys/kernel/debug/kgsl/kgsl-3d0/globals ---
+
+read_rc=-2 errno=2
+
+--- proc/interrupts ---
+           CPU0       CPU1       CPU2       CPU3       CPU4       CPU5       CPU6       CPU7       
+ 11:       9646       9454       8428       8511      12409      10613      11639      10479     GICv3  27 Level     arch_timer
+ 13:          0          0          0          0          0          0          0          0     GICv3  38 Level     arch_mem_timer
+ 15:          0          0          0          0          0          0          0          0     GICv3  23 Level     arm-pmu
+ 28:      20997          0          0          0          0          0          0          0     GICv3 297 Level     ufshcd
+ 32:        124          0          0          0          0          0          0          0     GICv3  37 Level     apps_rsc-drv-2
+ 33:          0          0          0          0          0          0          0          0     GICv3 161 Level     disp_rsc-drv-0
+200:          0          0          0          0          0          0          0          0     GICv3  96 Level     arm-smmu global fault
+201:          0          0          0          0          0          0          0          0     GICv3  97 Level     arm-smmu global fault
+206:          0          0          0          0          0          0          0          0     GICv3 133 Level     arm-smmu-context-fault
+207:          0          0          0          0          0          0          0          0     GICv3 134 Level     arm-smmu-context-fault
+300:       5951          0          0          0          0          0          0          0     GICv3 115 Level     msm_drm
+351:          0          0          0          0          0          0          0          0  pmic_arb 101777427 Edge      pm8xxx_rtc_alarm
+352:          0          0          0          0          0          0          0          0  pmic_arb 51380239 Edge      pm-adc5
+365:          0          0          0          0          0          0          0          0  pmic_arb 560988197 Edge      sig-tx
+366:          0          0          0          0          0          0          0          0  pmic_arb 561053733 Edge      sig-rx
+367:          2          0          0          0          0          0          0          0  pmic_arb 561119269 Edge      msg-tx
+368:          4          0          0          0          0          0          0          0  pmic_arb 561184805 Edge      msg-rx
+369:          0          0          0          0          0          0          0          0  pmic_arb 561250341 Edge      msg-tx-failed
+370:          0          0          0          0          0          0          0          0  pmic_arb 561315877 Edge      msg-tx-discarded
+371:          0          0          0          0          0          0          0          0  pmic_arb 561381413 Edge      msg-rx-discarded
+376:         18          0          0          0          0          0          0          0  pmic_arb 588251180 Edge      pm-adc5
+390:          0          0          0          0          0          0          0          0  pmic_arb 1125122124 Edge      pm-adc5
+402:          0          0          0          0          0          0          0          0  spmi-gpio   5 Edge      volume_up
+403:          0          0          0          0          0          0          0          0  spmi-gpio   6 Edge      volume_down
+404:          0          0          0          0          0          0          0          0  pmic_arb 553648158 Edge      chgr-error
+410:          0          0          0          0          0          0          0          0  pmic_arb 554696735 Edge      otg-fail
+413:          0          0          0          0          0          0          0          1  pmic_arb 554958879 Edge      high-duty-cycle
+414:          0          0          0          0          0          0          0          1  pmic_arb 555024415 Edge      input-current-limiting
+416:          0          0          0          0          0          0          0          0  pmic_arb 555745312 Edge      bat-temp
+417:          0          0          0          0          0          0          0          0  pmic_arb 555876384 Edge      bat-ov
+418:          0          0          0          0          0          0          0          0  pmic_arb 555941920 Edge      bat-low
+419:          0          0          0          0          0          0          0          0  pmic_arb 556007456 Edge      bat-therm-or-id-missing
+420:          0          0          0          0          0          0          0          0  pmic_arb 556072992 Edge      bat-terminal-missing
+423:         13          0          0          0          0          0          0          0  pmic_arb 556859425 Edge      usbin-vashdn
+424:         13          0          0          0          0          0          0          0  pmic_arb 556924961 Edge      usbin-uv
+425:          0          0          0          0          0          0          0          0  pmic_arb 556990497 Edge      usbin-ov
+426:          1          0          0          0          0          0          0          0  pmic_arb 557056033 Edge      usbin-plugin
+428:          1          0          0          0          0          0          0          0  pmic_arb 557187105 Edge      usbin-src-change
+429:          0          0          0          0          0          0          0          0  pmic_arb 557252641 Edge      usbin-icl-change
+431:          0          0          0          0          0          0          0          0  pmic_arb 557973538 Edge      dcin-uv
+432:          0          0          0          0          0          0          0          0  pmic_arb 558039074 Edge      dcin-ov
+433:          0          0          0          0          0          0          0          0  pmic_arb 558104610 Edge      dcin-plugin
+435:          0          0          0          0          0          0          0          0  pmic_arb 558235682 Edge      dcin-pon
+436:          0          0          0          0          0          0          0          0  pmic_arb 558301218 Edge      dcin-en
+437:          0          0          0          0          0          0          0          0  pmic_arb 558891043 Edge      typec-or-rid-detect-change
+439:          2          0          0          0          0          0          0          0  pmic_arb 559022115 Edge      typec-cc-state-change
+440:          0          0          0          0          0          0          0          0  pmic_arb 559087651 Edge      typec-vconn-oc
+442:          1          0          0          0          0          0          0          0  pmic_arb 559218723 Edge      typec-attach-detach
+443:          0          0          0          0          0          0          0          0  pmic_arb 559284259 Edge      typec-legacy-cable-detect
+445:          0          0          0          0          0          0          0          0  pmic_arb 559939620 Edge      wdog-snarl
+446:          0          0          0          0          0          0          0          0  pmic_arb 560005156 Edge      wdog-bark
+447:          0          0          0          0          0          0          0          0  pmic_arb 560201764 Edge      smb-en
+448:          0          0          0          0          0          0          0          0  pmic_arb 560332836 Edge      temp-change
+450:          0          0          0          0          0          0          0          0       PDC  11 Level     eud_irq
+451:          4          0          0          0          0          0          0          0     GICv3 162 Level     pwr_event_irq
+452:          0          0          0          0          0          0          0          0       PDC  14 Edge      dp_hs_phy_irq
+453:          0          0          0          0          0          0          0          0       PDC  15 Edge      dm_hs_phy_irq
+454:          0          0          0          0          0          0          0          0       PDC  17 Level     ss_phy_irq
+455:       1734          0          0          0          0          0          0          0     GICv3 165 Level     dwc3
+457:         91          0          0          0          0          0          0          0       sde   4 Edge      dsi_ctrl
+IPI0:      1470       2539       2344       2160       2432       2644       1833        299       Rescheduling interrupts
+IPI1:     41091      42510      43456      44357      37356      42227      35985      42410       Function call interrupts
+IPI2:         0          0          0          0          0          0          0          0       CPU stop interrupts
+IPI3:         0          0          0          0          0          0          0          0       CPU stop (for crash dump) interrupts
+IPI4:         0          0          0          0          0          0          0          0       Timer broadcast interrupts
+IPI5:         6          9         12         17         30         24         61         16       IRQ work interrupts
+IPI6:         0          0          0          0          0          0          0          0       CPU wake-up interrupts
+Err:          0
+
+read_rc=0 errno=0
+
+--- proc/cmdline ---
+stack_depot_disable=on kasan.stacktrace=off kvm-arm.mode=protected cgroup_disable=pressure rcupdate.rcu_expedited=1 rcu_nocbs=0-7 kasan_multi_shot fx3.mod_strict_abi=1 fx3.ufs_no_pm=1 fx3sel.permissive=1 fx3sel.lazy_label=1 fx3sel.hb_ms=250 printk.devkmsg=on androidboot.hardware=qcom androidboot.memcg=1 lpm_levels.sleep_disabled=1 service_locator.enable=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 cgroup.memory=nokmem,nosocket reboot=panic_warm kpti=off buildvariant=user androidboot.vbmeta.device_state=unlocked androidboot.verifiedbootstate=orange androidboot.boot_devices=soc/1d84000.ufshc fx3.odm_manifest_dsds=1              lk_version=V1.0 androidboot.startupmode=hard_reset androidboot.mode=normal printk.disable_uart=1 short_c_feature_sw_status=0 phx_rus_conf.main_on=1 phx_rus_conf.recovery_method=2 phx_rus_conf.kernel_time=240 phx_rus_conf.android_time=250 smooth_soc_switch=0 simcardnum.doublesim=1 androidboot.opt_sim_count=2 saupwk.en=1 androidboot.prjname=20061 esim.status=0 androidboot.verifiedbootstate=orange androidboot.keymaster=1  androidboot.bootdevice=1d84000.ufshc androidboot.fstab_suffix=default androidboot.boot_devices=soc/1d84000.ufshc androidboot.serialno=7f95dee9 androidboot.baseband=mdm msm_drm.dsi_display0=qcom,mdss_dsi_oplus20061_samsung_1440_3216_dsc_cmd_dvt_id07: androidboot.panel_err=0 androidboot.dtbo_idx=0 androidboot.dtb_idx=0 androidboot.mode=fastboot androidboot.recoveryreason=000 androidboot.project_codename=instantnoodle androidboot.hw_version=40 androidboot.rf_version=3 androidboot.prj_version=20061 androidboot.platform_id=356 androidboot.platform_name=SM8250 androidboot.startupmode=hard_reset androidboot.enable_dm_verity=1 androidboot.at_location=factory androidboot.power_cut_test=0 androidboot.secboot=enabled androidboot.battery.absent=false androidboot.rpmb_enable=true androidboot.type=nonrelease androidboot.qe=1 androidboot.prmec=true androidboot.cust=0 oplus.avbkeysha256=2544763afe29a6da3a4a7a41ab88b1fd28a29e38bbd2debea4602b20cd838545©κδύ DΎΠών
+
+read_rc=0 errno=0
+
+--- selected processes ---
+
+process pid=909 executable=/vendor/bin/hw/vendor.qti.hardware.display.composer-service t_ms=53498
+
+--- stat ---
+909 (composer-servic) S 1 909 0 0 -1 1077936384 8941 0 103 0 53 45 0 0 -3 0 8 0 1186 2538049536 8873 18446744073709551615 369750388736 369750897456 549229883104 0 0 0 0 4096 1073775866 0 0 0 17 6 2 1 0 0 0 369750931664 369750931696 370189303808 549229884644 549229884704 549229884704 549229891516 0
+
+read_rc=0 errno=0
+pidfd_open_rc=0
+fd/0 -> /dev/null rc=0
+fd/1 -> /dev/null rc=0
+fd/2 -> /dev/null rc=0
+fd/3 -> socket:[30598] rc=0
+fd/4 -> socket:[42559] rc=0
+fd/5 -> /dev/binderfs/vndbinder rc=0
+fd/6 -> /dev/dri/card0 rc=0
+
+--- fdinfo/6 ---
+pos:	0
+flags:	02400002
+mnt_id:	17
+ino:	761
+
+read_rc=0 errno=0
+fd/7 -> anon_inode:[eventfd] rc=0
+fd/8 -> /dev/dri/card0 rc=0
+
+--- fdinfo/8 ---
+pos:	0
+flags:	02400002
+mnt_id:	17
+ino:	761
+
+read_rc=0 errno=0
+fd/9 -> /dev/dri/card0 rc=0
+
+--- fdinfo/9 ---
+pos:	0
+flags:	02400002
+mnt_id:	17
+ino:	761
+
+read_rc=0 errno=0
+fd/10 -> /dev/dri/card0 rc=0
+
+--- fdinfo/10 ---
+pos:	0
+flags:	02400002
+mnt_id:	17
+ino:	761
+
+read_rc=0 errno=0
+fd/11 -> /dev/dri/card0 rc=0
+
+--- fdinfo/11 ---
+pos:	0
+flags:	02400002
+mnt_id:	17
+ino:	761
+
+read_rc=0 errno=0
+fd/12 -> /sys/kernel/debug/tracing/trace_marker rc=0
+fd/13 -> /dev/binderfs/hwbinder rc=0
+fd/14 -> /dev/ion rc=0
+
+--- fdinfo/14 ---
+pos:	0
+flags:	02400000
+mnt_id:	17
+ino:	734
+
+read_rc=0 errno=0
+fd/15 -> /dmabuf: rc=0
+
+--- fdinfo/15 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	37
+size:	10592256
+count:	5
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/16 -> /dev/ashmem2d9e600d-81c1-4f86-b8be-89ecf5703ddd rc=0
+fd/18 -> /dmabuf: rc=0
+
+--- fdinfo/18 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	35
+size:	10592256
+count:	4
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/19 -> /dmabuf: rc=0
+
+--- fdinfo/19 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	36
+size:	32768
+count:	6
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/21 -> /dev/ashmem2d9e600d-81c1-4f86-b8be-89ecf5703ddd rc=0
+fd/22 -> /dmabuf: rc=0
+
+--- fdinfo/22 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	39
+size:	10592256
+count:	4
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/23 -> /dmabuf: rc=0
+
+--- fdinfo/23 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	40
+size:	32768
+count:	4
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/24 -> socket:[27632] rc=0
+fd/25 -> /dmabuf: rc=0
+
+--- fdinfo/25 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	39
+size:	10592256
+count:	4
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/26 -> /dmabuf: rc=0
+
+--- fdinfo/26 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	41
+size:	10592256
+count:	4
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/27 -> anon_inode:sync_file rc=0
+fd/28 -> /dmabuf: rc=0
+
+--- fdinfo/28 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	37
+size:	10592256
+count:	5
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/29 -> /dmabuf: rc=0
+
+--- fdinfo/29 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	38
+size:	32768
+count:	6
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/30 -> /dmabuf: rc=0
+
+--- fdinfo/30 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	43
+size:	10592256
+count:	4
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/31 -> /dmabuf: rc=0
+
+--- fdinfo/31 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	44
+size:	32768
+count:	6
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/32 -> /dmabuf: rc=0
+
+--- fdinfo/32 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	42
+size:	32768
+count:	6
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/33 -> anon_inode:sync_file rc=0
+fd/34 -> anon_inode:sync_file rc=0
+fd_count=33
+
+--- sys/kernel/debug/kgsl/proc/909/mem ---
+
+read_rc=-2 errno=2
+
+process pid=1064 executable=/system/bin/surfaceflinger t_ms=53500
+
+--- stat ---
+1064 (surfaceflinger) S 1 1064 0 0 -1 1077936384 15679 996 235 0 233 91 1 1 -3 -8 39 0 1253 4429885440 24325 18446744073709551615 424075988992 424080678408 548738235984 0 0 0 0 4096 1073775864 0 0 0 17 6 2 1 0 0 0 424080941056 424080977008 424311320576 548738237756 548738237783 548738237783 548738244573 0
+
+read_rc=0 errno=0
+pidfd_open_rc=0
+fd/0 -> /dev/null rc=0
+fd/1 -> /dev/null rc=0
+fd/2 -> /dev/null rc=0
+fd/3 -> socket:[50440] rc=0
+fd/4 -> /sys/kernel/tracing/trace_marker rc=0
+fd/5 -> /dev/binderfs/binder rc=0
+fd/6 -> /dev/binderfs/hwbinder rc=0
+fd/7 -> anon_inode:[eventfd] rc=0
+fd/8 -> anon_inode:[eventfd] rc=0
+fd/9 -> anon_inode:[eventpoll] rc=0
+fd/10 -> anon_inode:[eventfd] rc=0
+fd/11 -> anon_inode:[eventpoll] rc=0
+fd/12 -> anon_inode:[eventfd] rc=0
+fd/13 -> /dev/blkio/tasks rc=0
+fd/14 -> anon_inode:[eventpoll] rc=0
+fd/15 -> /dev/blkio/tasks rc=0
+fd/16 -> /dev/cpuset/foreground/tasks rc=0
+fd/17 -> /dev/binderfs/hwbinder rc=0
+fd/18 -> /sys/kernel/debug/tracing/trace_marker rc=0
+fd/19 -> /dev/ion rc=0
+
+--- fdinfo/19 ---
+pos:	0
+flags:	02400000
+mnt_id:	17
+ino:	734
+
+read_rc=0 errno=0
+fd/20 -> anon_inode:[eventfd] rc=0
+fd/21 -> anon_inode:[eventpoll] rc=0
+fd/22 -> anon_inode:[timerfd] rc=0
+fd/23 -> anon_inode:[eventpoll] rc=0
+fd/24 -> pipe:[41533] rc=0
+fd/25 -> pipe:[41533] rc=0
+fd/26 -> anon_inode:[eventfd] rc=0
+fd/27 -> anon_inode:[eventpoll] rc=0
+fd/28 -> /dmabuf: rc=0
+
+--- fdinfo/28 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	21
+size:	10592256
+count:	1
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/29 -> /dmabuf: rc=0
+
+--- fdinfo/29 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	22
+size:	32768
+count:	2
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/30 -> /dmabuf: rc=0
+
+--- fdinfo/30 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	23
+size:	10592256
+count:	1
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/31 -> /dmabuf: rc=0
+
+--- fdinfo/31 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	24
+size:	32768
+count:	2
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/32 -> anon_inode:sync_file rc=0
+fd/33 -> socket:[94422] rc=0
+fd/34 -> anon_inode:[eventfd] rc=0
+fd/35 -> anon_inode:[eventpoll] rc=0
+fd/36 -> anon_inode:[timerfd] rc=0
+fd/37 -> anon_inode:[eventpoll] rc=0
+fd/38 -> pipe:[41542] rc=0
+fd/39 -> pipe:[41542] rc=0
+fd/40 -> anon_inode:[eventfd] rc=0
+fd/41 -> anon_inode:[eventpoll] rc=0
+fd/42 -> anon_inode:[eventpoll] rc=0
+fd/43 -> anon_inode:[eventfd] rc=0
+fd/44 -> anon_inode:[eventpoll] rc=0
+fd/45 -> anon_inode:[eventfd] rc=0
+fd/46 -> anon_inode:[eventpoll] rc=0
+fd/47 -> anon_inode:[eventfd] rc=0
+fd/48 -> anon_inode:[eventpoll] rc=0
+fd/49 -> anon_inode:[eventpoll] rc=0
+fd/50 -> anon_inode:[eventfd] rc=0
+fd/51 -> anon_inode:[eventpoll] rc=0
+fd/52 -> anon_inode:[eventfd] rc=0
+fd/53 -> anon_inode:[timerfd] rc=0
+fd/54 -> anon_inode:[eventfd] rc=0
+fd/55 -> pipe:[45705] rc=0
+fd/56 -> anon_inode:[timerfd] rc=0
+fd/57 -> anon_inode:[eventpoll] rc=0
+fd/58 -> pipe:[45704] rc=0
+fd/59 -> pipe:[45704] rc=0
+fd/60 -> anon_inode:[timerfd] rc=0
+fd/61 -> anon_inode:[eventpoll] rc=0
+fd/62 -> pipe:[45705] rc=0
+fd/63 -> socket:[50806] rc=0
+fd/64 -> anon_inode:[eventfd] rc=0
+fd/65 -> anon_inode:[eventpoll] rc=0
+fd/66 -> /dev/ashmem2d9e600d-81c1-4f86-b8be-89ecf5703ddd rc=0
+fd/67 -> /dmabuf: rc=0
+
+--- fdinfo/67 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	39
+size:	10592256
+count:	4
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/68 -> /dmabuf: rc=0
+
+--- fdinfo/68 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	35
+size:	10592256
+count:	4
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/69 -> socket:[50957] rc=0
+fd/70 -> /dmabuf: rc=0
+
+--- fdinfo/70 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	36
+size:	32768
+count:	6
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/71 -> /dev/ashmem2d9e600d-81c1-4f86-b8be-89ecf5703ddd rc=0
+fd/72 -> /dmabuf: rc=0
+
+--- fdinfo/72 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	40
+size:	32768
+count:	4
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/73 -> /dmabuf: rc=0
+
+--- fdinfo/73 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	37
+size:	10592256
+count:	5
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/74 -> /dmabuf: rc=0
+
+--- fdinfo/74 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	38
+size:	32768
+count:	6
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/75 -> anon_inode:sync_file rc=0
+fd/76 -> socket:[73017] rc=0
+fd/77 -> /dmabuf: rc=0
+
+--- fdinfo/77 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	41
+size:	10592256
+count:	4
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/78 -> /dmabuf: rc=0
+
+--- fdinfo/78 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	42
+size:	32768
+count:	6
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/79 -> /dmabuf: rc=0
+
+--- fdinfo/79 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	43
+size:	10592256
+count:	4
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/80 -> /dmabuf: rc=0
+
+--- fdinfo/80 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	44
+size:	32768
+count:	6
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/81 -> anon_inode:sync_file rc=0
+fd/82 -> anon_inode:sync_file rc=0
+fd/83 -> socket:[94424] rc=0
+fd/84 -> anon_inode:sync_file rc=0
+fd/86 -> socket:[73602] rc=0
+fd/87 -> socket:[73604] rc=0
+fd/88 -> anon_inode:sync_file rc=0
+fd/89 -> socket:[94426] rc=0
+fd/90 -> anon_inode:sync_file rc=0
+fd_count=90
+
+--- sys/kernel/debug/kgsl/proc/1064/mem ---
+
+read_rc=-2 errno=2
+
+process pid=1195 executable=/system/bin/bootanimation t_ms=53501
+
+--- stat ---
+1195 (bootanimation) S 1 1195 0 0 -1 1077936384 993033 0 14 0 1065 455 0 0 20 0 6 0 1349 3798536192 24324 18446744073709551615 375942197248 375942248816 549155357184 0 0 0 0 0 1073775864 0 0 0 17 5 0 0 0 0 0 375942262784 375942263416 376181489664 549155358014 549155358040 549155358040 549155364830 0
+
+read_rc=0 errno=0
+pidfd_open_rc=0
+fd/0 -> /dev/null rc=0
+fd/1 -> /dev/null rc=0
+fd/2 -> /dev/null rc=0
+fd/3 -> socket:[48617] rc=0
+fd/4 -> /dev/binderfs/binder rc=0
+fd/5 -> /sys/kernel/tracing/trace_marker rc=0
+fd/6 -> socket:[50956] rc=0
+fd/7 -> socket:[50957] rc=0
+fd/8 -> anon_inode:[eventpoll] rc=0
+fd/9 -> anon_inode:[eventfd] rc=0
+fd/10 -> /dev/binderfs/hwbinder rc=0
+fd/11 -> /dev/ion rc=0
+
+--- fdinfo/11 ---
+pos:	0
+flags:	02400000
+mnt_id:	17
+ino:	734
+
+read_rc=0 errno=0
+fd/12 -> /dev/binderfs/hwbinder rc=0
+fd/13 -> /sys/kernel/debug/tracing/trace_marker rc=0
+fd/14 -> /my_product/media/bootanimation/bootanimation.zip rc=0
+fd/15 -> anon_inode:sync_file rc=0
+fd/16 -> anon_inode:sync_file rc=0
+fd/17 -> /dmabuf: rc=0
+
+--- fdinfo/17 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	35
+size:	10592256
+count:	4
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/18 -> /dmabuf: rc=0
+
+--- fdinfo/18 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	36
+size:	32768
+count:	6
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/19 -> /dmabuf: rc=0
+
+--- fdinfo/19 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	37
+size:	10592256
+count:	5
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/20 -> /dmabuf: rc=0
+
+--- fdinfo/20 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	38
+size:	32768
+count:	6
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/21 -> /dmabuf: rc=0
+
+--- fdinfo/21 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	41
+size:	10592256
+count:	4
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/22 -> /dmabuf: rc=0
+
+--- fdinfo/22 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	42
+size:	32768
+count:	6
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/23 -> /dmabuf: rc=0
+
+--- fdinfo/23 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	43
+size:	10592256
+count:	4
+exp_name:	qcom,system-uncached
+
+read_rc=0 errno=0
+fd/24 -> /dmabuf: rc=0
+
+--- fdinfo/24 ---
+pos:	0
+flags:	02
+mnt_id:	8
+ino:	44
+size:	32768
+count:	6
+exp_name:	qcom,system
+
+read_rc=0 errno=0
+fd/25 -> anon_inode:sync_file rc=0
+fd/26 -> anon_inode:sync_file rc=0
+fd/27 -> anon_inode:sync_file rc=0
+fd/28 -> anon_inode:sync_file rc=0
+fd/29 -> anon_inode:sync_file rc=0
+fd/30 -> anon_inode:sync_file rc=0
+fd/31 -> anon_inode:sync_file rc=0
+fd/32 -> anon_inode:sync_file rc=0
+fd/33 -> anon_inode:sync_file rc=0
+fd/34 -> anon_inode:sync_file rc=0
+fd/35 -> anon_inode:sync_file rc=0
+fd/36 -> anon_inode:sync_file rc=0
+fd/37 -> anon_inode:sync_file rc=0
+fd/38 -> anon_inode:sync_file rc=0
+fd/39 -> anon_inode:sync_file rc=0
+fd/40 -> anon_inode:sync_file rc=0
+fd/41 -> anon_inode:sync_file rc=0
+fd/42 -> anon_inode:sync_file rc=0
+fd/43 -> anon_inode:sync_file rc=0
+fd/44 -> anon_inode:sync_file rc=0
+fd/45 -> anon_inode:sync_file rc=0
+fd/46 -> anon_inode:sync_file rc=0
+fd/47 -> anon_inode:sync_file rc=0
+fd/48 -> anon_inode:sync_file rc=0
+fd/49 -> anon_inode:sync_file rc=0
+fd/50 -> anon_inode:sync_file rc=0
+fd/51 -> anon_inode:sync_file rc=0
+fd/52 -> anon_inode:sync_file rc=0
+fd/53 -> anon_inode:sync_file rc=0
+fd/54 -> anon_inode:sync_file rc=0
+fd/55 -> anon_inode:sync_file rc=0
+fd/56 -> anon_inode:sync_file rc=0
+fd/57 -> anon_inode:sync_file rc=0
+fd/58 -> anon_inode:sync_file rc=0
+fd/59 -> anon_inode:sync_file rc=0
+fd/60 -> anon_inode:sync_file rc=0
+fd/61 -> anon_inode:sync_file rc=0
+fd/62 -> anon_inode:sync_file rc=0
+fd/63 -> anon_inode:sync_file rc=0
+fd/64 -> anon_inode:sync_file rc=0
+fd/65 -> anon_inode:sync_file rc=0
+fd/66 -> anon_inode:sync_file rc=0
+fd/67 -> anon_inode:sync_file rc=0
+fd/68 -> anon_inode:sync_file rc=0
+fd/69 -> anon_inode:sync_file rc=0
+fd/70 -> anon_inode:sync_file rc=0
+fd/71 -> anon_inode:sync_file rc=0
+fd/72 -> anon_inode:sync_file rc=0
+fd/73 -> anon_inode:sync_file rc=0
+fd/74 -> anon_inode:sync_file rc=0
+fd/75 -> anon_inode:sync_file rc=0
+fd/76 -> anon_inode:sync_file rc=0
+fd/77 -> anon_inode:sync_file rc=0
+fd/78 -> anon_inode:sync_file rc=0
+fd/79 -> anon_inode:sync_file rc=0
+fd/80 -> anon_inode:sync_file rc=0
+fd/81 -> anon_inode:sync_file rc=0
+fd/82 -> anon_inode:sync_file rc=0
+fd/83 -> anon_inode:sync_file rc=0
+fd/84 -> anon_inode:sync_file rc=0
+fd/85 -> anon_inode:sync_file rc=0
+fd/86 -> anon_inode:sync_file rc=0
+fd/87 -> anon_inode:sync_file rc=0
+fd/88 -> anon_inode:sync_file rc=0
+fd/89 -> anon_inode:sync_file rc=0
+fd/90 -> anon_inode:sync_file rc=0
+fd/91 -> anon_inode:sync_file rc=0
+fd/92 -> anon_inode:sync_file rc=0
+fd/93 -> anon_inode:sync_file rc=0
+fd/94 -> anon_inode:sync_file rc=0
+fd/95 -> anon_inode:sync_file rc=0
+fd/96 -> anon_inode:sync_file rc=0
+fd/97 -> anon_inode:sync_file rc=0
+fd/98 -> anon_inode:sync_file rc=0
+fd/99 -> anon_inode:sync_file rc=0
+fd/100 -> anon_inode:sync_file rc=0
+fd/101 -> anon_inode:sync_file rc=0
+fd/102 -> anon_inode:sync_file rc=0
+fd/103 -> anon_inode:sync_file rc=0
+fd/104 -> anon_inode:sync_file rc=0
+fd/105 -> anon_inode:sync_file rc=0
+fd/106 -> anon_inode:sync_file rc=0
+fd/107 -> anon_inode:sync_file rc=0
+fd/108 -> anon_inode:sync_file rc=0
+fd/109 -> anon_inode:sync_file rc=0
+fd/110 -> anon_inode:sync_file rc=0
+fd/111 -> anon_inode:sync_file rc=0
+fd/112 -> anon_inode:sync_file rc=0
+fd/113 -> anon_inode:sync_file rc=0
+fd/114 -> anon_inode:sync_file rc=0
+fd/115 -> anon_inode:sync_file rc=0
+fd/116 -> anon_inode:sync_file rc=0
+fd/117 -> anon_inode:sync_file rc=0
+fd/118 -> anon_inode:sync_file rc=0
+fd/119 -> anon_inode:sync_file rc=0
+fd/120 -> anon_inode:sync_file rc=0
+fd/121 -> anon_inode:sync_file rc=0
+fd/122 -> anon_inode:sync_file rc=0
+fd/123 -> anon_inode:sync_file rc=0
+fd/124 -> anon_inode:sync_file rc=0
+fd/125 -> anon_inode:sync_file rc=0
+fd/126 -> anon_inode:sync_file rc=0
+fd/127 -> anon_inode:sync_file rc=0
+fd/128 -> anon_inode:sync_file rc=0
+fd/129 -> anon_inode:sync_file rc=0
+fd/130 -> anon_inode:sync_file rc=0
+fd/131 -> anon_inode:sync_file rc=0
+fd/132 -> anon_inode:sync_file rc=0
+fd/133 -> anon_inode:sync_file rc=0
+fd/134 -> anon_inode:sync_file rc=0
+fd/135 -> anon_inode:sync_file rc=0
+fd/136 -> anon_inode:sync_file rc=0
+fd/137 -> anon_inode:sync_file rc=0
+fd/138 -> anon_inode:sync_file rc=0
+fd/139 -> anon_inode:sync_file rc=0
+fd/140 -> anon_inode:sync_file rc=0
+fd/141 -> anon_inode:sync_file rc=0
+fd/142 -> anon_inode:sync_file rc=0
+fd/143 -> anon_inode:sync_file rc=0
+fd/144 -> anon_inode:sync_file rc=0
+fd/145 -> anon_inode:sync_file rc=0
+fd/146 -> anon_inode:sync_file rc=0
+fd/147 -> anon_inode:sync_file rc=0
+fd/148 -> anon_inode:sync_file rc=0
+fd/149 -> anon_inode:sync_file rc=0
+fd/150 -> anon_inode:sync_file rc=0
+fd/151 -> anon_inode:sync_file rc=0
+fd/152 -> anon_inode:sync_file rc=0
+fd/153 -> anon_inode:sync_file rc=0
+fd/154 -> anon_inode:sync_file rc=0
+fd/155 -> anon_inode:sync_file rc=0
+fd/156 -> anon_inode:sync_file rc=0
+fd/157 -> anon_inode:sync_file rc=0
+fd/158 -> anon_inode:sync_file rc=0
+fd/159 -> anon_inode:sync_file rc=0
+fd/160 -> anon_inode:sync_file rc=0
+fd/161 -> anon_inode:sync_file rc=0
+fd/162 -> anon_inode:sync_file rc=0
+fd/163 -> anon_inode:sync_file rc=0
+fd/164 -> anon_inode:sync_file rc=0
+fd/165 -> anon_inode:sync_file rc=0
+fd/166 -> anon_inode:sync_file rc=0
+fd/167 -> anon_inode:sync_file rc=0
+fd/168 -> anon_inode:sync_file rc=0
+fd/169 -> anon_inode:sync_file rc=0
+fd/170 -> anon_inode:sync_file rc=0
+fd/171 -> anon_inode:sync_file rc=0
+fd/172 -> anon_inode:sync_file rc=0
+fd/173 -> anon_inode:sync_file rc=0
+fd/174 -> anon_inode:sync_file rc=0
+fd/175 -> anon_inode:sync_file rc=0
+fd/176 -> anon_inode:sync_file rc=0
+fd/177 -> anon_inode:sync_file rc=0
+fd/178 -> anon_inode:sync_file rc=0
+fd/179 -> anon_inode:sync_file rc=0
+fd/180 -> anon_inode:sync_file rc=0
+fd/181 -> anon_inode:sync_file rc=0
+fd/182 -> anon_inode:sync_file rc=0
+fd/183 -> anon_inode:sync_file rc=0
+fd/184 -> anon_inode:sync_file rc=0
+fd/185 -> anon_inode:sync_file rc=0
+fd/186 -> anon_inode:sync_file rc=0
+fd/187 -> anon_inode:sync_file rc=0
+fd/188 -> anon_inode:sync_file rc=0
+fd/189 -> anon_inode:sync_file rc=0
+fd/190 -> anon_inode:sync_file rc=0
+fd/191 -> anon_inode:sync_file rc=0
+fd/192 -> anon_inode:sync_file rc=0
+fd/193 -> anon_inode:sync_file rc=0
+fd/194 -> anon_inode:sync_file rc=0
+fd/195 -> anon_inode:sync_file rc=0
+fd/196 -> anon_inode:sync_file rc=0
+fd/197 -> anon_inode:sync_file rc=0
+fd/198 -> anon_inode:sync_file rc=0
+fd/199 -> anon_inode:sync_file rc=0
+fd/200 -> anon_inode:sync_file rc=0
+fd/201 -> anon_inode:sync_file rc=0
+fd/202 -> anon_inode:sync_file rc=0
+fd/203 -> anon_inode:sync_file rc=0
+fd/204 -> anon_inode:sync_file rc=0
+fd/205 -> anon_inode:sync_file rc=0
+fd/206 -> anon_inode:sync_file rc=0
+fd/207 -> anon_inode:sync_file rc=0
+fd/208 -> anon_inode:sync_file rc=0
+fd/209 -> anon_inode:sync_file rc=0
+fd/210 -> anon_inode:sync_file rc=0
+fd/211 -> anon_inode:sync_file rc=0
+fd/212 -> anon_inode:sync_file rc=0
+fd/213 -> anon_inode:sync_file rc=0
+fd/214 -> anon_inode:sync_file rc=0
+fd/215 -> anon_inode:sync_file rc=0
+fd/216 -> anon_inode:sync_file rc=0
+fd/217 -> anon_inode:sync_file rc=0
+fd/218 -> anon_inode:sync_file rc=0
+fd/219 -> anon_inode:sync_file rc=0
+fd/220 -> anon_inode:sync_file rc=0
+fd/221 -> anon_inode:sync_file rc=0
+fd/222 -> anon_inode:sync_file rc=0
+fd/223 -> anon_inode:sync_file rc=0
+fd/224 -> anon_inode:sync_file rc=0
+fd/225 -> anon_inode:sync_file rc=0
+fd/226 -> anon_inode:sync_file rc=0
+fd/227 -> anon_inode:sync_file rc=0
+fd/228 -> anon_inode:sync_file rc=0
+fd/229 -> anon_inode:sync_file rc=0
+fd/230 -> anon_inode:sync_file rc=0
+fd/231 -> anon_inode:sync_file rc=0
+fd/232 -> anon_inode:sync_file rc=0
+fd/233 -> anon_inode:sync_file rc=0
+fd/234 -> anon_inode:sync_file rc=0
+fd/235 -> anon_inode:sync_file rc=0
+fd/236 -> anon_inode:sync_file rc=0
+fd/237 -> anon_inode:sync_file rc=0
+fd/238 -> anon_inode:sync_file rc=0
+fd/239 -> anon_inode:sync_file rc=0
+fd/240 -> anon_inode:sync_file rc=0
+fd/241 -> anon_inode:sync_file rc=0
+fd/242 -> anon_inode:sync_file rc=0
+fd/243 -> anon_inode:sync_file rc=0
+fd/244 -> anon_inode:sync_file rc=0
+fd/245 -> anon_inode:sync_file rc=0
+fd/246 -> anon_inode:sync_file rc=0
+fd/247 -> anon_inode:sync_file rc=0
+fd/248 -> anon_inode:sync_file rc=0
+fd/249 -> anon_inode:sync_file rc=0
+fd/250 -> anon_inode:sync_file rc=0
+fd/251 -> anon_inode:sync_file rc=0
+fd/252 -> anon_inode:sync_file rc=0
+fd/253 -> anon_inode:sync_file rc=0
+fd/254 -> anon_inode:sync_file rc=0
+fd/255 -> anon_inode:sync_file rc=0
+fd/256 -> anon_inode:sync_file rc=0
+fd/257 -> anon_inode:sync_file rc=0
+fd/258 -> anon_inode:sync_file rc=0
+fd/259 -> anon_inode:sync_file rc=0
+fd/260 -> anon_inode:sync_file rc=0
+fd/261 -> anon_inode:sync_file rc=0
+fd/262 -> anon_inode:sync_file rc=0
+fd/263 -> anon_inode:sync_file rc=0
+fd/264 -> anon_inode:sync_file rc=0
+fd/265 -> anon_inode:sync_file rc=0
+fd/266 -> anon_inode:sync_file rc=0
+fd/267 -> anon_inode:sync_file rc=0
+fd/268 -> anon_inode:sync_file rc=0
+fd/269 -> anon_inode:sync_file rc=0
+fd/270 -> anon_inode:sync_file rc=0
+fd/271 -> anon_inode:sync_file rc=0
+fd/272 -> anon_inode:sync_file rc=0
+fd/273 -> anon_inode:sync_file rc=0
+fd/274 -> anon_inode:sync_file rc=0
+fd/275 -> anon_inode:sync_file rc=0
+fd/276 -> anon_inode:sync_file rc=0
+fd/277 -> anon_inode:sync_file rc=0
+fd/278 -> anon_inode:sync_file rc=0
+fd/279 -> anon_inode:sync_file rc=0
+fd/280 -> anon_inode:sync_file rc=0
+fd/281 -> anon_inode:sync_file rc=0
+fd/282 -> anon_inode:sync_file rc=0
+fd/283 -> anon_inode:sync_file rc=0
+fd/284 -> anon_inode:sync_file rc=0
+fd/285 -> anon_inode:sync_file rc=0
+fd/286 -> anon_inode:sync_file rc=0
+fd/287 -> anon_inode:sync_file rc=0
+fd/288 -> anon_inode:sync_file rc=0
+fd/289 -> anon_inode:sync_file rc=0
+fd/290 -> anon_inode:sync_file rc=0
+fd/291 -> anon_inode:sync_file rc=0
+fd/292 -> anon_inode:sync_file rc=0
+fd/293 -> anon_inode:sync_file rc=0
+fd/294 -> anon_inode:sync_file rc=0
+fd/295 -> anon_inode:sync_file rc=0
+fd/296 -> anon_inode:sync_file rc=0
+fd/297 -> anon_inode:sync_file rc=0
+fd/298 -> anon_inode:sync_file rc=0
+fd/299 -> anon_inode:sync_file rc=0
+fd/300 -> anon_inode:sync_file rc=0
+fd/301 -> anon_inode:sync_file rc=0
+fd/302 -> anon_inode:sync_file rc=0
+fd/303 -> anon_inode:sync_file rc=0
+fd/304 -> anon_inode:sync_file rc=0
+fd/305 -> anon_inode:sync_file rc=0
+fd/306 -> anon_inode:sync_file rc=0
+fd/307 -> anon_inode:sync_file rc=0
+fd/308 -> anon_inode:sync_file rc=0
+fd/309 -> anon_inode:sync_file rc=0
+fd/310 -> anon_inode:sync_file rc=0
+fd/311 -> anon_inode:sync_file rc=0
+fd/312 -> anon_inode:sync_file rc=0
+fd/313 -> anon_inode:sync_file rc=0
+fd/314 -> anon_inode:sync_file rc=0
+fd/315 -> anon_inode:sync_file rc=0
+fd/316 -> anon_inode:sync_file rc=0
+fd/317 -> anon_inode:sync_file rc=0
+fd/318 -> anon_inode:sync_file rc=0
+fd/319 -> anon_inode:sync_file rc=0
+fd/320 -> anon_inode:sync_file rc=0
+fd/321 -> anon_inode:sync_file rc=0
+fd/322 -> anon_inode:sync_file rc=0
+fd/323 -> anon_inode:sync_file rc=0
+fd/324 -> anon_inode:sync_file rc=0
+fd/325 -> anon_inode:sync_file rc=0
+fd/326 -> anon_inode:sync_file rc=0
+fd/327 -> anon_inode:sync_file rc=0
+fd/328 -> anon_inode:sync_file rc=0
+fd/329 -> anon_inode:sync_file rc=0
+fd/330 -> anon_inode:sync_file rc=0
+fd/331 -> anon_inode:sync_file rc=0
+fd/332 -> anon_inode:sync_file rc=0
+fd/333 -> anon_inode:sync_file rc=0
+fd/334 -> anon_inode:sync_file rc=0
+fd/335 -> anon_inode:sync_file rc=0
+fd/336 -> anon_inode:sync_file rc=0
+fd/337 -> anon_inode:sync_file rc=0
+fd/338 -> anon_inode:sync_file rc=0
+fd/339 -> anon_inode:sync_file rc=0
+fd/340 -> anon_inode:sync_file rc=0
+fd/341 -> anon_inode:sync_file rc=0
+fd/342 -> anon_inode:sync_file rc=0
+fd/343 -> anon_inode:sync_file rc=0
+fd/344 -> anon_inode:sync_file rc=0
+fd/345 -> anon_inode:sync_file rc=0
+fd/346 -> anon_inode:sync_file rc=0
+fd/347 -> anon_inode:sync_file rc=0
+fd/348 -> anon_inode:sync_file rc=0
+fd/349 -> anon_inode:sync_file rc=0
+fd/350 -> anon_inode:sync_file rc=0
+fd/351 -> anon_inode:sync_file rc=0
+fd/352 -> anon_inode:sync_file rc=0
+fd/353 -> anon_inode:sync_file rc=0
+fd/354 -> anon_inode:sync_file rc=0
+fd/355 -> anon_inode:sync_file rc=0
+fd/356 -> anon_inode:sync_file rc=0
+fd/357 -> anon_inode:sync_file rc=0
+fd/358 -> anon_inode:sync_file rc=0
+fd/359 -> anon_inode:sync_file rc=0
+fd/360 -> anon_inode:sync_file rc=0
+fd/361 -> anon_inode:sync_file rc=0
+fd/362 -> anon_inode:sync_file rc=0
+fd/363 -> anon_inode:sync_file rc=0
+fd/364 -> anon_inode:sync_file rc=0
+fd/365 -> anon_inode:sync_file rc=0
+fd/366 -> anon_inode:sync_file rc=0
+fd/367 -> anon_inode:sync_file rc=0
+fd/368 -> anon_inode:sync_file rc=0
+fd/369 -> anon_inode:sync_file rc=0
+fd/370 -> anon_inode:sync_file rc=0
+fd/371 -> anon_inode:sync_file rc=0
+fd/372 -> anon_inode:sync_file rc=0
+fd/373 -> anon_inode:sync_file rc=0
+fd/374 -> anon_inode:sync_file rc=0
+fd/375 -> anon_inode:sync_file rc=0
+fd/376 -> anon_inode:sync_file rc=0
+fd/377 -> anon_inode:sync_file rc=0
+fd/378 -> anon_inode:sync_file rc=0
+fd/379 -> anon_inode:sync_file rc=0
+fd/380 -> anon_inode:sync_file rc=0
+fd/381 -> anon_inode:sync_file rc=0
+fd/382 -> anon_inode:sync_file rc=0
+fd/383 -> anon_inode:sync_file rc=0
+fd/384 -> anon_inode:sync_file rc=0
+fd/385 -> anon_inode:sync_file rc=0
+fd/386 -> anon_inode:sync_file rc=0
+fd/387 -> anon_inode:sync_file rc=0
+fd/388 -> anon_inode:sync_file rc=0
+fd/389 -> anon_inode:sync_file rc=0
+fd/390 -> anon_inode:sync_file rc=0
+fd/391 -> anon_inode:sync_file rc=0
+fd/392 -> anon_inode:sync_file rc=0
+fd/393 -> anon_inode:sync_file rc=0
+fd/394 -> anon_inode:sync_file rc=0
+fd/395 -> anon_inode:sync_file rc=0
+fd/396 -> anon_inode:sync_file rc=0
+fd/397 -> anon_inode:sync_file rc=0
+fd/398 -> anon_inode:sync_file rc=0
+fd/399 -> anon_inode:sync_file rc=0
+fd/400 -> anon_inode:sync_file rc=0
+fd/401 -> anon_inode:sync_file rc=0
+fd/402 -> anon_inode:sync_file rc=0
+fd/403 -> anon_inode:sync_file rc=0
+fd/404 -> anon_inode:sync_file rc=0
+fd/405 -> anon_inode:sync_file rc=0
+fd/406 -> anon_inode:sync_file rc=0
+fd/407 -> anon_inode:sync_file rc=0
+fd/408 -> anon_inode:sync_file rc=0
+fd/409 -> anon_inode:sync_file rc=0
+fd/410 -> anon_inode:sync_file rc=0
+fd/411 -> anon_inode:sync_file rc=0
+fd/412 -> anon_inode:sync_file rc=0
+fd/413 -> anon_inode:sync_file rc=0
+fd/414 -> anon_inode:sync_file rc=0
+fd/415 -> anon_inode:sync_file rc=0
+fd/416 -> anon_inode:sync_file rc=0
+fd/417 -> anon_inode:sync_file rc=0
+fd/418 -> anon_inode:sync_file rc=0
+fd/419 -> anon_inode:sync_file rc=0
+fd/420 -> anon_inode:sync_file rc=0
+fd/421 -> anon_inode:sync_file rc=0
+fd/422 -> anon_inode:sync_file rc=0
+fd/423 -> anon_inode:sync_file rc=0
+fd/424 -> anon_inode:sync_file rc=0
+fd/425 -> anon_inode:sync_file rc=0
+fd/426 -> anon_inode:sync_file rc=0
+fd/427 -> anon_inode:sync_file rc=0
+fd/428 -> anon_inode:sync_file rc=0
+fd/429 -> anon_inode:sync_file rc=0
+fd/430 -> anon_inode:sync_file rc=0
+fd/431 -> anon_inode:sync_file rc=0
+fd/432 -> anon_inode:sync_file rc=0
+fd/433 -> anon_inode:sync_file rc=0
+fd/434 -> anon_inode:sync_file rc=0
+fd/435 -> anon_inode:sync_file rc=0
+fd/436 -> anon_inode:sync_file rc=0
+fd/437 -> anon_inode:sync_file rc=0
+fd/438 -> anon_inode:sync_file rc=0
+fd/439 -> anon_inode:sync_file rc=0
+fd/440 -> anon_inode:sync_file rc=0
+fd/441 -> anon_inode:sync_file rc=0
+fd/442 -> anon_inode:sync_file rc=0
+fd/443 -> anon_inode:sync_file rc=0
+fd/444 -> anon_inode:sync_file rc=0
+fd/445 -> anon_inode:sync_file rc=0
+fd/446 -> anon_inode:sync_file rc=0
+fd/447 -> anon_inode:sync_file rc=0
+fd/448 -> anon_inode:sync_file rc=0
+fd/449 -> anon_inode:sync_file rc=0
+fd/450 -> anon_inode:sync_file rc=0
+fd/451 -> anon_inode:sync_file rc=0
+fd/452 -> anon_inode:sync_file rc=0
+fd/453 -> anon_inode:sync_file rc=0
+fd/454 -> anon_inode:sync_file rc=0
+fd/455 -> anon_inode:sync_file rc=0
+fd/456 -> anon_inode:sync_file rc=0
+fd/457 -> anon_inode:sync_file rc=0
+fd/458 -> anon_inode:sync_file rc=0
+fd/459 -> anon_inode:sync_file rc=0
+fd/460 -> anon_inode:sync_file rc=0
+fd/461 -> anon_inode:sync_file rc=0
+fd/462 -> anon_inode:sync_file rc=0
+fd/463 -> anon_inode:sync_file rc=0
+fd/464 -> anon_inode:sync_file rc=0
+fd/465 -> anon_inode:sync_file rc=0
+fd/466 -> anon_inode:sync_file rc=0
+fd/467 -> anon_inode:sync_file rc=0
+fd/468 -> anon_inode:sync_file rc=0
+fd/469 -> anon_inode:sync_file rc=0
+fd/470 -> anon_inode:sync_file rc=0
+fd/471 -> anon_inode:sync_file rc=0
+fd/472 -> anon_inode:sync_file rc=0
+fd/473 -> anon_inode:sync_file rc=0
+fd/474 -> anon_inode:sync_file rc=0
+fd/475 -> anon_inode:sync_file rc=0
+fd/476 -> anon_inode:sync_file rc=0
+fd/477 -> anon_inode:sync_file rc=0
+fd/478 -> anon_inode:sync_file rc=0
+fd/479 -> anon_inode:sync_file rc=0
+fd/480 -> anon_inode:sync_file rc=0
+fd/481 -> anon_inode:sync_file rc=0
+fd/482 -> anon_inode:sync_file rc=0
+fd/483 -> anon_inode:sync_file rc=0
+fd/484 -> anon_inode:sync_file rc=0
+fd/485 -> anon_inode:sync_file rc=0
+fd/486 -> anon_inode:sync_file rc=0
+fd/487 -> anon_inode:sync_file rc=0
+fd/488 -> anon_inode:sync_file rc=0
+fd/489 -> anon_inode:sync_file rc=0
+fd/490 -> anon_inode:sync_file rc=0
+fd/491 -> anon_inode:sync_file rc=0
+fd/492 -> anon_inode:sync_file rc=0
+fd/493 -> anon_inode:sync_file rc=0
+fd/494 -> anon_inode:sync_file rc=0
+fd/495 -> anon_inode:sync_file rc=0
+fd/496 -> anon_inode:sync_file rc=0
+fd/497 -> anon_inode:sync_file rc=0
+fd/498 -> anon_inode:sync_file rc=0
+fd/499 -> anon_inode:sync_file rc=0
+fd/500 -> anon_inode:sync_file rc=0
+fd/501 -> anon_inode:sync_file rc=0
+fd/502 -> anon_inode:sync_file rc=0
+fd/503 -> anon_inode:sync_file rc=0
+fd/504 -> anon_inode:sync_file rc=0
+fd/505 -> anon_inode:sync_file rc=0
+fd/506 -> anon_inode:sync_file rc=0
+fd/507 -> anon_inode:sync_file rc=0
+fd/508 -> anon_inode:sync_file rc=0
+fd/509 -> anon_inode:sync_file rc=0
+fd/510 -> anon_inode:sync_file rc=0
+fd/511 -> anon_inode:sync_file rc=0
+fd/512 -> anon_inode:sync_file rc=0
+fd/513 -> anon_inode:sync_file rc=0
+fd/514 -> anon_inode:sync_file rc=0
+fd/515 -> anon_inode:sync_file rc=0
+fd/516 -> anon_inode:sync_file rc=0
+fd/517 -> anon_inode:sync_file rc=0
+fd/518 -> anon_inode:sync_file rc=0
+fd/519 -> anon_inode:sync_file rc=0
+fd/520 -> anon_inode:sync_file rc=0
+fd/521 -> anon_inode:sync_file rc=0
+fd/522 -> anon_inode:sync_file rc=0
+fd/523 -> anon_inode:sync_file rc=0
+fd/524 -> anon_inode:sync_file rc=0
+fd/525 -> anon_inode:sync_file rc=0
+fd/526 -> anon_inode:sync_file rc=0
+fd/527 -> anon_inode:sync_file rc=0
+fd/528 -> anon_inode:sync_file rc=0
+fd/529 -> anon_inode:sync_file rc=0
+fd/530 -> anon_inode:sync_file rc=0
+fd/531 -> anon_inode:sync_file rc=0
+fd/532 -> anon_inode:sync_file rc=0
+fd/533 -> anon_inode:sync_file rc=0
+fd/534 -> anon_inode:sync_file rc=0
+fd/535 -> anon_inode:sync_file rc=0
+fd/536 -> anon_inode:sync_file rc=0
+fd/537 -> anon_inode:sync_file rc=0
+fd/538 -> anon_inode:sync_file rc=0
+fd/539 -> anon_inode:sync_file rc=0
+fd/540 -> anon_inode:sync_file rc=0
+fd/541 -> anon_inode:sync_file rc=0
+fd/542 -> anon_inode:sync_file rc=0
+fd/543 -> anon_inode:sync_file rc=0
+fd/544 -> anon_inode:sync_file rc=0
+fd/545 -> anon_inode:sync_file rc=0
+fd/546 -> anon_inode:sync_file rc=0
+fd/547 -> anon_inode:sync_file rc=0
+fd/548 -> anon_inode:sync_file rc=0
+fd/549 -> anon_inode:sync_file rc=0
+fd/550 -> anon_inode:sync_file rc=0
+fd/551 -> anon_inode:sync_file rc=0
+fd/552 -> anon_inode:sync_file rc=0
+fd/553 -> anon_inode:sync_file rc=0
+fd/554 -> anon_inode:sync_file rc=0
+fd/555 -> anon_inode:sync_file rc=0
+fd/556 -> anon_inode:sync_file rc=0
+fd/557 -> anon_inode:sync_file rc=0
+fd/558 -> anon_inode:sync_file rc=0
+fd/559 -> anon_inode:sync_file rc=0
+fd/560 -> anon_inode:sync_file rc=0
+fd/561 -> anon_inode:sync_file rc=0
+fd/562 -> anon_inode:sync_file rc=0
+fd/563 -> anon_inode:sync_file rc=0
+fd/564 -> anon_inode:sync_file rc=0
+fd/565 -> anon_inode:sync_file rc=0
+fd/566 -> anon_inode:sync_file rc=0
+fd/567 -> anon_inode:sync_file rc=0
+fd/568 -> anon_inode:sync_file rc=0
+fd/569 -> anon_inode:sync_file rc=0
+fd/570 -> anon_inode:sync_file rc=0
+fd/571 -> anon_inode:sync_file rc=0
+fd/572 -> anon_inode:sync_file rc=0
+fd/573 -> anon_inode:sync_file rc=0
+fd/574 -> anon_inode:sync_file rc=0
+fd/575 -> anon_inode:sync_file rc=0
+fd/576 -> anon_inode:sync_file rc=0
+fd/577 -> anon_inode:sync_file rc=0
+fd/578 -> anon_inode:sync_file rc=0
+fd/579 -> anon_inode:sync_file rc=0
+fd/580 -> anon_inode:sync_file rc=0
+fd/581 -> anon_inode:sync_file rc=0
+fd/582 -> anon_inode:sync_file rc=0
+fd/583 -> anon_inode:sync_file rc=0
+fd/584 -> anon_inode:sync_file rc=0
+fd/585 -> anon_inode:sync_file rc=0
+fd/586 -> anon_inode:sync_file rc=0
+fd/587 -> anon_inode:sync_file rc=0
+fd/588 -> anon_inode:sync_file rc=0
+fd/589 -> anon_inode:sync_file rc=0
+fd/590 -> anon_inode:sync_file rc=0
+fd/591 -> anon_inode:sync_file rc=0
+fd/592 -> anon_inode:sync_file rc=0
+fd/593 -> anon_inode:sync_file rc=0
+fd/594 -> anon_inode:sync_file rc=0
+fd/595 -> anon_inode:sync_file rc=0
+fd/596 -> anon_inode:sync_file rc=0
+fd/597 -> anon_inode:sync_file rc=0
+fd/598 -> anon_inode:sync_file rc=0
+fd/599 -> anon_inode:sync_file rc=0
+fd/600 -> anon_inode:sync_file rc=0
+fd/601 -> anon_inode:sync_file rc=0
+fd/602 -> anon_inode:sync_file rc=0
+fd/603 -> anon_inode:sync_file rc=0
+fd/604 -> anon_inode:sync_file rc=0
+fd/605 -> anon_inode:sync_file rc=0
+fd/606 -> anon_inode:sync_file rc=0
+fd/607 -> anon_inode:sync_file rc=0
+fd/608 -> anon_inode:sync_file rc=0
+fd/609 -> anon_inode:sync_file rc=0
+fd/610 -> anon_inode:sync_file rc=0
+fd/611 -> anon_inode:sync_file rc=0
+fd/612 -> anon_inode:sync_file rc=0
+fd/613 -> anon_inode:sync_file rc=0
+fd/614 -> anon_inode:sync_file rc=0
+fd/615 -> anon_inode:sync_file rc=0
+fd/616 -> anon_inode:sync_file rc=0
+fd/617 -> anon_inode:sync_file rc=0
+fd/618 -> anon_inode:sync_file rc=0
+fd/619 -> anon_inode:sync_file rc=0
+fd/620 -> anon_inode:sync_file rc=0
+fd/621 -> anon_inode:sync_file rc=0
+fd/622 -> anon_inode:sync_file rc=0
+fd/623 -> anon_inode:sync_file rc=0
+fd/624 -> anon_inode:sync_file rc=0
+fd/625 -> anon_inode:sync_file rc=0
+fd/626 -> anon_inode:sync_file rc=0
+fd/627 -> anon_inode:sync_file rc=0
+fd/628 -> anon_inode:sync_file rc=0
+fd/629 -> anon_inode:sync_file rc=0
+fd/630 -> anon_inode:sync_file rc=0
+fd/631 -> anon_inode:sync_file rc=0
+fd/632 -> anon_inode:sync_file rc=0
+fd/633 -> anon_inode:sync_file rc=0
+fd/634 -> anon_inode:sync_file rc=0
+fd/635 -> anon_inode:sync_file rc=0
+fd/636 -> anon_inode:sync_file rc=0
+fd/637 -> anon_inode:sync_file rc=0
+fd/638 -> anon_inode:sync_file rc=0
+fd/639 -> anon_inode:sync_file rc=0
+fd/640 -> anon_inode:sync_file rc=0
+fd/641 -> anon_inode:sync_file rc=0
+fd/642 -> anon_inode:sync_file rc=0
+fd/643 -> anon_inode:sync_file rc=0
+fd/644 -> anon_inode:sync_file rc=0
+fd/645 -> anon_inode:sync_file rc=0
+fd/646 -> anon_inode:sync_file rc=0
+fd/647 -> anon_inode:sync_file rc=0
+fd/648 -> anon_inode:sync_file rc=0
+fd/649 -> anon_inode:sync_file rc=0
+fd/650 -> anon_inode:sync_file rc=0
+fd/651 -> anon_inode:sync_file rc=0
+fd/652 -> anon_inode:sync_file rc=0
+fd/653 -> anon_inode:sync_file rc=0
+fd/654 -> anon_inode:sync_file rc=0
+fd/655 -> anon_inode:sync_file rc=0
+fd/656 -> anon_inode:sync_file rc=0
+fd/657 -> anon_inode:sync_file rc=0
+fd/658 -> anon_inode:sync_file rc=0
+fd/659 -> anon_inode:sync_file rc=0
+fd/660 -> anon_inode:sync_file rc=0
+fd/661 -> anon_inode:sync_file rc=0
+fd/662 -> anon_inode:sync_file rc=0
+fd/663 -> anon_inode:sync_file rc=0
+fd/664 -> anon_inode:sync_file rc=0
+fd/665 -> anon_inode:sync_file rc=0
+fd/666 -> anon_inode:sync_file rc=0
+fd/667 -> anon_inode:sync_file rc=0
+fd/668 -> anon_inode:sync_file rc=0
+fd/669 -> anon_inode:sync_file rc=0
+fd/670 -> anon_inode:sync_file rc=0
+fd/671 -> anon_inode:sync_file rc=0
+fd/672 -> anon_inode:sync_file rc=0
+fd/673 -> anon_inode:sync_file rc=0
+fd/674 -> anon_inode:sync_file rc=0
+fd/675 -> anon_inode:sync_file rc=0
+fd/676 -> anon_inode:sync_file rc=0
+fd/677 -> anon_inode:sync_file rc=0
+fd/678 -> anon_inode:sync_file rc=0
+fd/679 -> anon_inode:sync_file rc=0
+fd/680 -> anon_inode:sync_file rc=0
+fd/681 -> anon_inode:sync_file rc=0
+fd/682 -> anon_inode:sync_file rc=0
+fd/683 -> anon_inode:sync_file rc=0
+fd/684 -> anon_inode:sync_file rc=0
+fd/685 -> anon_inode:sync_file rc=0
+fd/686 -> anon_inode:sync_file rc=0
+fd/687 -> anon_inode:sync_file rc=0
+fd/688 -> anon_inode:sync_file rc=0
+fd/689 -> anon_inode:sync_file rc=0
+fd/690 -> anon_inode:sync_file rc=0
+fd/691 -> anon_inode:sync_file rc=0
+fd/692 -> anon_inode:sync_file rc=0
+fd/693 -> anon_inode:sync_file rc=0
+fd/694 -> anon_inode:sync_file rc=0
+fd/695 -> anon_inode:sync_file rc=0
+fd/696 -> anon_inode:sync_file rc=0
+fd/697 -> anon_inode:sync_file rc=0
+fd/698 -> anon_inode:sync_file rc=0
+fd/699 -> anon_inode:sync_file rc=0
+fd/700 -> anon_inode:sync_file rc=0
+fd/701 -> anon_inode:sync_file rc=0
+fd/702 -> anon_inode:sync_file rc=0
+fd/703 -> anon_inode:sync_file rc=0
+fd/704 -> anon_inode:sync_file rc=0
+fd/705 -> anon_inode:sync_file rc=0
+fd/706 -> anon_inode:sync_file rc=0
+fd/707 -> anon_inode:sync_file rc=0
+fd/708 -> anon_inode:sync_file rc=0
+fd/709 -> anon_inode:sync_file rc=0
+fd/710 -> anon_inode:sync_file rc=0
+fd/711 -> anon_inode:sync_file rc=0
+fd/712 -> anon_inode:sync_file rc=0
+fd/713 -> anon_inode:sync_file rc=0
+fd/714 -> anon_inode:sync_file rc=0
+fd/715 -> anon_inode:sync_file rc=0
+fd/716 -> anon_inode:sync_file rc=0
+fd/717 -> anon_inode:sync_file rc=0
+fd/718 -> anon_inode:sync_file rc=0
+fd/719 -> anon_inode:sync_file rc=0
+fd/720 -> anon_inode:sync_file rc=0
+fd/721 -> anon_inode:sync_file rc=0
+fd/722 -> anon_inode:sync_file rc=0
+fd/723 -> anon_inode:sync_file rc=0
+fd/724 -> anon_inode:sync_file rc=0
+fd/725 -> anon_inode:sync_file rc=0
+fd/726 -> anon_inode:sync_file rc=0
+fd/727 -> anon_inode:sync_file rc=0
+fd/728 -> anon_inode:sync_file rc=0
+fd/729 -> anon_inode:sync_file rc=0
+fd/730 -> anon_inode:sync_file rc=0
+fd/731 -> anon_inode:sync_file rc=0
+fd/732 -> anon_inode:sync_file rc=0
+fd/733 -> anon_inode:sync_file rc=0
+fd/734 -> anon_inode:sync_file rc=0
+fd/735 -> anon_inode:sync_file rc=0
+fd/736 -> anon_inode:sync_file rc=0
+fd/737 -> anon_inode:sync_file rc=0
+fd/738 -> anon_inode:sync_file rc=0
+fd/739 -> anon_inode:sync_file rc=0
+fd/740 -> anon_inode:sync_file rc=0
+fd/741 -> anon_inode:sync_file rc=0
+fd/742 -> anon_inode:sync_file rc=0
+fd/743 -> anon_inode:sync_file rc=0
+fd/744 -> anon_inode:sync_file rc=0
+fd/745 -> anon_inode:sync_file rc=0
+fd/746 -> anon_inode:sync_file rc=0
+fd/747 -> anon_inode:sync_file rc=0
+fd/748 -> anon_inode:sync_file rc=0
+fd/749 -> anon_inode:sync_file rc=0
+fd/750 -> anon_inode:sync_file rc=0
+fd/751 -> anon_inode:sync_file rc=0
+fd/752 -> anon_inode:sync_file rc=0
+fd/753 -> anon_inode:sync_file rc=0
+fd/754 -> anon_inode:sync_file rc=0
+fd/755 -> anon_inode:sync_file rc=0
+fd/756 -> anon_inode:sync_file rc=0
+fd/757 -> anon_inode:sync_file rc=0
+fd/758 -> anon_inode:sync_file rc=0
+fd/759 -> anon_inode:sync_file rc=0
+fd/760 -> anon_inode:sync_file rc=0
+fd/761 -> anon_inode:sync_file rc=0
+fd/762 -> anon_inode:sync_file rc=0
+fd/763 -> anon_inode:sync_file rc=0
+fd/764 -> anon_inode:sync_file rc=0
+fd/765 -> anon_inode:sync_file rc=0
+fd/766 -> anon_inode:sync_file rc=0
+fd/767 -> anon_inode:sync_file rc=0
+fd/768 -> anon_inode:sync_file rc=0
+fd/769 -> anon_inode:sync_file rc=0
+fd/770 -> anon_inode:sync_file rc=0
+fd/771 -> anon_inode:sync_file rc=0
+fd/772 -> anon_inode:sync_file rc=0
+fd/773 -> anon_inode:sync_file rc=0
+fd/774 -> anon_inode:sync_file rc=0
+fd/775 -> anon_inode:sync_file rc=0
+fd/776 -> anon_inode:sync_file rc=0
+fd/777 -> anon_inode:sync_file rc=0
+fd/778 -> anon_inode:sync_file rc=0
+fd/779 -> anon_inode:sync_file rc=0
+fd/780 -> anon_inode:sync_file rc=0
+fd/781 -> anon_inode:sync_file rc=0
+fd/782 -> anon_inode:sync_file rc=0
+fd/783 -> anon_inode:sync_file rc=0
+fd/784 -> anon_inode:sync_file rc=0
+fd/785 -> anon_inode:sync_file rc=0
+fd/786 -> anon_inode:sync_file rc=0
+fd/787 -> anon_inode:sync_file rc=0
+fd/788 -> anon_inode:sync_file rc=0
+fd/789 -> anon_inode:sync_file rc=0
+fd/790 -> anon_inode:sync_file rc=0
+fd/791 -> anon_inode:sync_file rc=0
+fd/792 -> anon_inode:sync_file rc=0
+fd/793 -> anon_inode:sync_file rc=0
+fd/794 -> anon_inode:sync_file rc=0
+fd/795 -> anon_inode:sync_file rc=0
+fd/796 -> anon_inode:sync_file rc=0
+fd/797 -> anon_inode:sync_file rc=0
+fd/798 -> anon_inode:sync_file rc=0
+fd/799 -> anon_inode:sync_file rc=0
+fd/800 -> anon_inode:sync_file rc=0
+fd/801 -> anon_inode:sync_file rc=0
+fd/802 -> anon_inode:sync_file rc=0
+fd/803 -> anon_inode:sync_file rc=0
+fd/804 -> anon_inode:sync_file rc=0
+fd/805 -> anon_inode:sync_file rc=0
+fd/806 -> anon_inode:sync_file rc=0
+fd/807 -> anon_inode:sync_file rc=0
+fd/808 -> anon_inode:sync_file rc=0
+fd/809 -> anon_inode:sync_file rc=0
+fd/810 -> anon_inode:sync_file rc=0
+fd/811 -> anon_inode:sync_file rc=0
+fd/812 -> anon_inode:sync_file rc=0
+fd/813 -> anon_inode:sync_file rc=0
+fd/814 -> anon_inode:sync_file rc=0
+fd/815 -> anon_inode:sync_file rc=0
+fd/816 -> anon_inode:sync_file rc=0
+fd/817 -> anon_inode:sync_file rc=0
+fd/818 -> anon_inode:sync_file rc=0
+fd/819 -> anon_inode:sync_file rc=0
+fd/820 -> anon_inode:sync_file rc=0
+fd/821 -> anon_inode:sync_file rc=0
+fd/822 -> anon_inode:sync_file rc=0
+fd/823 -> anon_inode:sync_file rc=0
+fd/824 -> anon_inode:sync_file rc=0
+fd/825 -> anon_inode:sync_file rc=0
+fd/826 -> anon_inode:sync_file rc=0
+fd/827 -> anon_inode:sync_file rc=0
+fd/828 -> anon_inode:sync_file rc=0
+fd/829 -> anon_inode:sync_file rc=0
+fd/830 -> anon_inode:sync_file rc=0
+fd/831 -> anon_inode:sync_file rc=0
+fd/832 -> anon_inode:sync_file rc=0
+fd/833 -> anon_inode:sync_file rc=0
+fd/834 -> anon_inode:sync_file rc=0
+fd/835 -> anon_inode:sync_file rc=0
+fd/836 -> anon_inode:sync_file rc=0
+fd/837 -> anon_inode:sync_file rc=0
+fd/838 -> anon_inode:sync_file rc=0
+fd/839 -> anon_inode:sync_file rc=0
+fd/840 -> anon_inode:sync_file rc=0
+fd/841 -> anon_inode:sync_file rc=0
+fd/842 -> anon_inode:sync_file rc=0
+fd/843 -> anon_inode:sync_file rc=0
+fd/844 -> anon_inode:sync_file rc=0
+fd/845 -> anon_inode:sync_file rc=0
+fd/846 -> anon_inode:sync_file rc=0
+fd/847 -> anon_inode:sync_file rc=0
+fd/848 -> anon_inode:sync_file rc=0
+fd/849 -> anon_inode:sync_file rc=0
+fd/850 -> anon_inode:sync_file rc=0
+fd/851 -> anon_inode:sync_file rc=0
+fd/852 -> anon_inode:sync_file rc=0
+fd/853 -> anon_inode:sync_file rc=0
+fd/854 -> anon_inode:sync_file rc=0
+fd/855 -> anon_inode:sync_file rc=0
+fd/856 -> anon_inode:sync_file rc=0
+fd/857 -> anon_inode:sync_file rc=0
+fd/858 -> anon_inode:sync_file rc=0
+fd/859 -> anon_inode:sync_file rc=0
+fd/860 -> anon_inode:sync_file rc=0
+fd/861 -> anon_inode:sync_file rc=0
+fd/862 -> anon_inode:sync_file rc=0
+fd/863 -> anon_inode:sync_file rc=0
+fd/864 -> anon_inode:sync_file rc=0
+fd/865 -> anon_inode:sync_file rc=0
+fd/866 -> anon_inode:sync_file rc=0
+fd/867 -> anon_inode:sync_file rc=0
+fd/868 -> anon_inode:sync_file rc=0
+fd/869 -> anon_inode:sync_file rc=0
+fd/870 -> anon_inode:sync_file rc=0
+fd/871 -> anon_inode:sync_file rc=0
+fd/872 -> anon_inode:sync_file rc=0
+fd/873 -> anon_inode:sync_file rc=0
+fd/874 -> anon_inode:sync_file rc=0
+fd/875 -> anon_inode:sync_file rc=0
+fd/876 -> anon_inode:sync_file rc=0
+fd/877 -> anon_inode:sync_file rc=0
+fd/878 -> anon_inode:sync_file rc=0
+fd/879 -> anon_inode:sync_file rc=0
+fd/880 -> anon_inode:sync_file rc=0
+fd/881 -> anon_inode:sync_file rc=0
+fd/882 -> anon_inode:sync_file rc=0
+fd/883 -> anon_inode:sync_file rc=0
+fd/884 -> anon_inode:sync_file rc=0
+fd/885 -> anon_inode:sync_file rc=0
+fd/886 -> anon_inode:sync_file rc=0
+fd/887 -> anon_inode:sync_file rc=0
+fd/888 -> anon_inode:sync_file rc=0
+fd/889 -> anon_inode:sync_file rc=0
+fd/890 -> anon_inode:sync_file rc=0
+fd/891 -> anon_inode:sync_file rc=0
+fd/892 -> anon_inode:sync_file rc=0
+fd/893 -> anon_inode:sync_file rc=0
+fd/894 -> anon_inode:sync_file rc=0
+fd/895 -> anon_inode:sync_file rc=0
+fd/896 -> anon_inode:sync_file rc=0
+fd/897 -> anon_inode:sync_file rc=0
+fd/898 -> anon_inode:sync_file rc=0
+fd/899 -> anon_inode:sync_file rc=0
+fd/900 -> anon_inode:sync_file rc=0
+fd/901 -> anon_inode:sync_file rc=0
+fd/902 -> anon_inode:sync_file rc=0
+fd/903 -> anon_inode:sync_file rc=0
+fd/904 -> anon_inode:sync_file rc=0
+fd/905 -> anon_inode:sync_file rc=0
+fd/906 -> anon_inode:sync_file rc=0
+fd/907 -> anon_inode:sync_file rc=0
+fd/908 -> anon_inode:sync_file rc=0
+fd/909 -> anon_inode:sync_file rc=0
+fd/910 -> anon_inode:sync_file rc=0
+fd/911 -> anon_inode:sync_file rc=0
+fd/912 -> anon_inode:sync_file rc=0
+fd/913 -> anon_inode:sync_file rc=0
+fd/914 -> anon_inode:sync_file rc=0
+fd/915 -> anon_inode:sync_file rc=0
+fd/916 -> anon_inode:sync_file rc=0
+fd/917 -> anon_inode:sync_file rc=0
+fd/918 -> anon_inode:sync_file rc=0
+fd/919 -> anon_inode:sync_file rc=0
+fd/920 -> anon_inode:sync_file rc=0
+fd/921 -> anon_inode:sync_file rc=0
+fd/922 -> anon_inode:sync_file rc=0
+fd/923 -> anon_inode:sync_file rc=0
+fd/924 -> anon_inode:sync_file rc=0
+fd/925 -> anon_inode:sync_file rc=0
+fd/926 -> anon_inode:sync_file rc=0
+fd/927 -> anon_inode:sync_file rc=0
+fd/928 -> anon_inode:sync_file rc=0
+fd/929 -> anon_inode:sync_file rc=0
+fd/930 -> anon_inode:sync_file rc=0
+fd/931 -> anon_inode:sync_file rc=0
+fd/932 -> anon_inode:sync_file rc=0
+fd/933 -> anon_inode:sync_file rc=0
+fd/934 -> anon_inode:sync_file rc=0
+fd/935 -> anon_inode:sync_file rc=0
+fd/936 -> anon_inode:sync_file rc=0
+fd/937 -> anon_inode:sync_file rc=0
+fd/938 -> anon_inode:sync_file rc=0
+fd/939 -> anon_inode:sync_file rc=0
+fd/940 -> anon_inode:sync_file rc=0
+fd/941 -> anon_inode:sync_file rc=0
+fd/942 -> anon_inode:sync_file rc=0
+fd/943 -> anon_inode:sync_file rc=0
+fd/944 -> anon_inode:sync_file rc=0
+fd/945 -> anon_inode:sync_file rc=0
+fd/946 -> anon_inode:sync_file rc=0
+fd/947 -> anon_inode:sync_file rc=0
+fd/948 -> anon_inode:sync_file rc=0
+fd/949 -> anon_inode:sync_file rc=0
+fd/950 -> anon_inode:sync_file rc=0
+fd/951 -> anon_inode:sync_file rc=0
+fd/952 -> anon_inode:sync_file rc=0
+fd/953 -> anon_inode:sync_file rc=0
+fd/954 -> anon_inode:sync_file rc=0
+fd/955 -> anon_inode:sync_file rc=0
+fd/956 -> anon_inode:sync_file rc=0
+fd/957 -> anon_inode:sync_file rc=0
+fd/958 -> anon_inode:sync_file rc=0
+fd/959 -> anon_inode:sync_file rc=0
+fd/960 -> anon_inode:sync_file rc=0
+fd/961 -> anon_inode:sync_file rc=0
+fd/962 -> anon_inode:sync_file rc=0
+fd/963 -> anon_inode:sync_file rc=0
+fd/964 -> anon_inode:sync_file rc=0
+fd/965 -> anon_inode:sync_file rc=0
+fd/966 -> anon_inode:sync_file rc=0
+fd/967 -> anon_inode:sync_file rc=0
+fd/968 -> anon_inode:sync_file rc=0
+fd/969 -> anon_inode:sync_file rc=0
+fd/970 -> anon_inode:sync_file rc=0
+fd/971 -> anon_inode:sync_file rc=0
+fd/972 -> anon_inode:sync_file rc=0
+fd/973 -> anon_inode:sync_file rc=0
+fd/974 -> anon_inode:sync_file rc=0
+fd/975 -> anon_inode:sync_file rc=0
+fd/976 -> anon_inode:sync_file rc=0
+fd/977 -> anon_inode:sync_file rc=0
+fd/978 -> anon_inode:sync_file rc=0
+fd/979 -> anon_inode:sync_file rc=0
+fd/980 -> anon_inode:sync_file rc=0
+fd/981 -> anon_inode:sync_file rc=0
+fd/982 -> anon_inode:sync_file rc=0
+fd/983 -> anon_inode:sync_file rc=0
+fd/984 -> anon_inode:sync_file rc=0
+fd/985 -> anon_inode:sync_file rc=0
+fd/986 -> anon_inode:sync_file rc=0
+fd/987 -> anon_inode:sync_file rc=0
+fd/988 -> anon_inode:sync_file rc=0
+fd/989 -> anon_inode:sync_file rc=0
+fd/990 -> anon_inode:sync_file rc=0
+fd/991 -> anon_inode:sync_file rc=0
+fd/992 -> anon_inode:sync_file rc=0
+fd/993 -> anon_inode:sync_file rc=0
+fd/994 -> anon_inode:sync_file rc=0
+fd/995 -> anon_inode:sync_file rc=0
+fd/996 -> anon_inode:sync_file rc=0
+fd/997 -> anon_inode:sync_file rc=0
+fd/998 -> anon_inode:sync_file rc=0
+fd/999 -> anon_inode:sync_file rc=0
+fd/1000 -> anon_inode:sync_file rc=0
+fd/1001 -> anon_inode:sync_file rc=0
+fd/1002 -> anon_inode:sync_file rc=0
+fd/1003 -> anon_inode:sync_file rc=0
+fd/1004 -> anon_inode:sync_file rc=0
+fd/1005 -> anon_inode:sync_file rc=0
+fd/1006 -> anon_inode:sync_file rc=0
+fd/1007 -> anon_inode:sync_file rc=0
+fd/1008 -> anon_inode:sync_file rc=0
+fd/1009 -> anon_inode:sync_file rc=0
+fd/1010 -> anon_inode:sync_file rc=0
+fd/1011 -> anon_inode:sync_file rc=0
+fd/1012 -> anon_inode:sync_file rc=0
+fd/1013 -> anon_inode:sync_file rc=0
+fd/1014 -> anon_inode:sync_file rc=0
+fd/1015 -> anon_inode:sync_file rc=0
+fd/1016 -> anon_inode:sync_file rc=0
+fd/1017 -> anon_inode:sync_file rc=0
+fd/1018 -> anon_inode:sync_file rc=0
+fd/1019 -> anon_inode:sync_file rc=0
+fd/1020 -> anon_inode:sync_file rc=0
+fd/1021 -> anon_inode:sync_file rc=0
+fd/1022 -> anon_inode:sync_file rc=0
+fd/1023 -> anon_inode:sync_file rc=0
+fd_count=1024 capped
+
+--- sys/kernel/debug/kgsl/proc/1195/mem ---
+
+read_rc=-2 errno=2
+
+process pid=2036 executable=system_server t_ms=53514
+
+--- stat ---
+2036 (system_server) S 818 818 0 0 -1 1077936448 143083 0 1197 0 2593 407 0 0 5 -15 153 0 2476 13375164416 169649 18446744073709551615 389148581888 389148586952 549154062304 0 0 0 4612 1 1073775864 0 0 0 17 5 0 0 0 0 0 389148594176 389148594200 389897809920 549154063544 549154063643 549154063643 549154070494 0
+
+read_rc=0 errno=0
+
+--- wchan ---
+futex_wait_queue_me
+read_rc=0 errno=0
+
+--- stack ---
+[<0>] __switch_to+0x164/0x304
+[<0>] futex_wait_queue_me+0x90/0x16c
+[<0>] futex_wait+0x120/0x304
+[<0>] do_futex+0xb0/0x884
+[<0>] __arm64_sys_futex+0x13c/0x18c
+[<0>] invoke_syscall+0x60/0x150
+[<0>] el0_svc_common.llvm.16663307587972335089+0xb8/0xf8
+[<0>] do_el0_svc+0x28/0x98
+[<0>] el0_svc+0x24/0x84
+[<0>] el0t_64_sync_handler+0x88/0xec
+[<0>] el0t_64_sync+0x1b8/0x1bc
+
+read_rc=0 errno=0
+selected_process_count=4
+end_ms=53515
