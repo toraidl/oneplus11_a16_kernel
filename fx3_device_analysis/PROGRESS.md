@@ -8297,3 +8297,33 @@ ioctl is suspected.
 Handed to Antigravity Neon Medium for root cause and the next patch
 set: vblank/TE on cmd-mode DSI, pclk0 RCG update, scanout proof without
 the Android composer, and the ~40 s helper lifetime.
+
+
+## E4F_E5AH_LUNA_BOOT_VINTF_20261202
+
+Codex GPT-6 Luna (reasoningEffort=max) produced the read-only Android 17
+boot/VINTF review of the E5af run.  Deliverables:
+review-e5ah-luna-boot-20261202/{REPORT,BLOCKERS,TEST-PLAN}.md.
+
+Findings: SurfaceFlinger's lookups for
+android.hardware.graphics.composer3.IComposer/default and
+android.hardware.graphics.allocator.IAllocator/default fail with
+"not in the VINTF manifest" at ~79 s, as does
+vendor.qti.hardware.perf2.IPerf/default at 6.65 s and 79.04 s.  The
+logs prove lookup failure but do not prove whether a provider started,
+exited, or registered; no service-list/process history was captured.
+The readable 16 KB stock vendor manifest declares only HIDL
+vendor.qti.hardware.perf@2.2::IPerf/default, and has no composer3 or
+allocator entry.  Stock image strings show QTI/HIDL-era display
+composer/allocator service names, not a standard composer3 AIDL
+provider.  If the vendor side is HIDL-only, declaring it as AIDL would
+be invalid; this may be an Android 17 system vs older vendor API gap,
+not a 5.15 kernel bug.  APEX loop-control errors and the linkerconfig
+input warning recover in this boot; vold/keystore/KeyMint probes are
+too early to classify; audio and ODM init/ueventd gaps look optional;
+the stune MaxPerformance task-profile failure is performance-only.
+sys.boot_completed is empty at 6 s and 13 s; no later value exists in
+the captured evidence.  The next one-boot plan is read-only:
+service list/check, init.svc states, merged VINTF inventory, lshal,
+dumpsys SurfaceFlinger, APEX/loop and stune status, and a full logcat.
+No device command was run and no existing file was modified.
