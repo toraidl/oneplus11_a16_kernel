@@ -1,5 +1,9 @@
 # E5BI run 1: GLINK transport and APR channel up; Q6 reply timed out
 
+Recovery confirmed: a force reset returned stock #155 with boot id
+`87956fa0-e67d-4c50-bb0f-05afd3e89b82`, `sys.boot_completed=1`. No
+partition was written.
+
 Image `914491849e78c664ee9af71ab221ac35e0bc5c4471d4293be9405a5bc9106e87`.
 Single reviewed boot on `7f95dee9`; candidate boot id
 `bf238086-0610-4530-8f50-fbb094ed4e68`. Harness result 6 because stock
