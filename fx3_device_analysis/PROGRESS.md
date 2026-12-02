@@ -9330,3 +9330,19 @@ Display 0; dumpsys display says "Can't find service: display".  The
 (StartAudioService 23:11:59, SoundTrigger 23:12:12); subsys_daemon and
 the camera provider are crash-looping.  Delegated to Codex Sol 6.2 for
 root-cause analysis and a solution; no new image.
+
+
+## E4F_E5AX_SOL_RUN3_VERDICT_20261202
+
+Sol 6.2: E5ax fixed gralloc allocation and reached HWC modeset; the
+30/60 s screencaps are byte-identical and fully transparent (RGBA=0),
+so the leading black-capture cause is SF layer selection/latching or
+capture rendering/readback, not the panel.  Display 0 is a WindowManager
+DisplayContent container, not the SF physical display; the final dumps
+sampled different zygote/system_server restart points.  The confirmed
+Android boot blocker is ColorOS retrying SoundTrigger
+getProperties_2_3() after -ENODEV on the system_server main thread.
+Brightness is panel0-backlight/bl_ctrl_dcs -> DCS 0x51; actual=0 is a
+stub getter; the PM8150L WLED is flash, not the panel.  Next: A
+capture+brightness probe; B boot-only zero-module services.jar override
+for full UI; C real audio/DSP repair.  No new image yet.
