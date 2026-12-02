@@ -8081,3 +8081,29 @@ component_del -> msm_smmu_remove; the watchdog returned stock
 window because of the ring wrap, but E5q does not include 0004, so the
 next Boot 2 (E5r = 0001 + 0002 + 0003 + 0004) targets the plane init
 and should avoid this teardown.  E5q is rejected for runtime.
+
+
+## E4F_E5S_MDP_ONLY_CARD_PASS_20261202
+
+E5s (b8ff75f0; msm_drm 2b340cbf, arm_smmu e4d0216d, DTB
+8a3ff3f6) is the first verified normal 5.15 boot in this sequence.
+One temporary fastboot boot; 5.15 ADB came up at 03:24:01 and the
+phone returned to stock #155 cleanly (boot_id 0c6b3743).
+
+Evidence in the live dmesg and reserve5 tail:
+- FX3SEL handoff-skip-init count=5, display SID 0x820/mask 0x402/cb5.
+- probing device qcom,smmu_sde_unsec; Created domain mdp_ns, secure=0.
+- FX3SEL MDP-only splash identity mapping verified
+  [mem 0x9c000000-0x9e2fffff]; FX3SEL MDP-only S1 enabled.
+- mapped mdp address space; sde hardware revision:0x60000000;
+  Initialized msm_drm 1.4.0 on minor 0.
+- /dev/dri/card0 + renderD128; /sys/class/drm has card0, renderD128,
+  sde-crtc-0..5 and NO connector entries (zero-connector MDP-only card).
+- No msm_smmu_fault, no msm_gem_free_object WARN, no component_del
+  block, no deinit_v1 Oops, no kernel BUG/WARNING; collector 9,381
+  records, 0 loss/gaps.
+
+The fix set is Sol's 0001-0004 + 0006-0008 + 0009a/b and the DTB
+0009c opt-in.  This is the MDP-only milestone; the next phase is the
+primary DSI on this base, then the secure child/DRM-protected path and
+the GPU.  E5s is accepted; further work uses a new image, not a rerun.
