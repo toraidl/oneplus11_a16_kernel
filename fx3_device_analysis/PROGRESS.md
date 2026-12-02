@@ -9283,3 +9283,20 @@ the module after its deps, patch qseecom ION BIT(25) to qcom,system
 (cached) / qcom,system-uncached (flags 0), rebuild qseecom.ko only, keep
 Image/DTB/vendor/odm.  Kiro CLI Claude Haiku 5.5 (effortLevel=max)
 delegated for a second-opinion review; no device run.
+
+
+## E4F_E5AX_QCOM_HEAP_BUILD_20261202
+
+Sol 6.2 decided VMID 0 is acceptable for E5ax's first non-secure HWC
+commit (the Qualcomm exporter uses wrapper flags 0, so exclusive owner
+is true and msm_fb_obj_get_attrs() sets fb_ns=1 without reading the ACL
+VMIDs; the missing qcom,mem-buf node is deferred to the secure/lend
+phase).  Built E5ax from the E5aw Image and the E5av ramdisk:
+qseecom.ko now routes exact BIT(25) to qcom,system/qcom,system-uncached
+(no generic fallback), advertises system id 25 in HEAP_QUERY, and logs
+mask/flags/heap/errno; added the vendor qcom_dma_heaps.ko and a DT-less
+platform-device trigger (qcom_dma_heap_probe.ko) after its three
+providers.  Image 94c4cc16 unchanged, ramdisk 77946613, qseecom 23ac06d1,
+qcom_dma_heaps 90768132, probe 9e4df034, E5ax image 187e664d.  Boot
+readback PASS; offline-gate GATE1-6 PASS (71 modules, 4921 CRCs, 0
+mismatch/unresolved/closure/order errors).  One boot pending.
