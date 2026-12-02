@@ -1,5 +1,14 @@
 # E5al result: guard works, A-only still 12 underflows + PANEL_DEAD
 
+> Correction 2026-12-02 (device owner): the fastboot UI is expected with
+> `fastboot boot` on this Find X3; a normal reboot is clean.  The top
+> band is the 5.15 A/DSI output over or through the bootloader fastboot
+> UI while the kernel fails to take over the display, not persistent
+> panel damage.  The next investigation is display takeover/handoff, not
+> panel recovery.
+
+
+
 Run `e4f-e5al-run-20261202T073256Z`, image
 `5c98f545f1775d0a38285d65eb8398a7ffe57eb06bd8c97955f8be478c042657`.
 Stock pre boot_id `6a40c911`, post `81c9d21c`.
@@ -56,20 +65,21 @@ PANEL_DEAD in the ESD worker.
    path.
 4. **The guard works.**  `enable=0`/`panic=0` prevented the SDE
    register dump/panic; the system survived the display fault.
-5. **The panel may be in a persistent bad state.**  The bootloader
-   fastboot screen showed the same top-band corruption in the earlier
-   photo; that path does not use the 5.15 DRM.  A full power-off/on is
-   needed before further display tests to distinguish a transient
-   panel/DSI state from a hardware/panel issue.
+5. **Correction (device owner): the fastboot UI is expected.**  On this
+   Find X3 a `fastboot boot` leaves the bootloader in fastboot and
+   displays that UI; a normal reboot is clean.  The top band is the
+   5.15 A/DSI output over or through the bootloader fastboot UI while
+   the kernel fails to take over the display, not persistent panel
+   damage.
 
 ## Next
 
-- Full power-off/power-on (not reboot); photograph/describe the stock
-  bootloader and fastboot screen.  If the top band persists in stock,
-  stop 5.15 display runs and recover the panel state first.
-- If the stock bootloader is clean, the next iteration is a
-  kernel/display investigation, not another userspace commit:
-  DSI byte/pixel clock and PHY PLL, DSC/PPS for `1080x2412@120cmd`, the
-  first powered transfer, and the pclk0 RCG/ESD revote.  The
-  `CLK_DONT_HOLD_STATE` dispcc patch is a candidate only after the
-  clock snapshot confirms the held link clock.
+- Do not power-cycle or panel-recover as the primary step; the panel is
+  healthy on a normal reboot.
+- Investigate the display takeover/handoff, not another userspace
+  commit: why the first A does not replace the bootloader fastboot UI,
+  what DSI/panel/splash-route state the bootloader still holds, and why
+  the first transfer underflows.  Then DSC/PPS, DSI byte/pixel clock and
+  PHY PLL, and the pclk0 RCG/ESD revote.  The `CLK_DONT_HOLD_STATE`
+  dispcc patch is a candidate only after the clock snapshot confirms the
+  held link clock.

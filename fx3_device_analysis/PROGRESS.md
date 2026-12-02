@@ -8559,3 +8559,25 @@ display runs.  If stock/bootloader is still corrupt, stop 5.15 display
 tests and recover the panel state.  If clean, the next iteration is a
 kernel/display investigation of DSC/PPS, DSI byte/pixel clock and PHY
 PLL, not another userspace commit API.
+
+
+## E4F_E5AL_CORRECTION_FASTBOOT_UI_20261202
+
+Device-owner correction to E5al: on this Find X3, `fastboot boot` leaves
+the bootloader in fastboot and displays that fastboot UI.  A normal
+reboot is clean; there is no persistent panel/DSI hardware damage.  The
+top band is the 5.15 A/DSI output over or through the bootloader
+fastboot UI while the kernel fails to take over the display.  The
+earlier "persistent panel state / power-cycle" recommendation is
+withdrawn.
+
+E5al's technical result stands: private debugfs guard ok=1; legacy
+SETCRTC at the active 1080x2412 mode returns 0 with post_commit match=1;
+12 DSI FIFO underflows at the first A; pclk0 RCG timeout at 8.43 s and
+PANEL_DEAD at 8.64 s; no reg-dump/panic; system alive; force-reset to
+stock 81c9d21c.
+
+The next investigation is display takeover/handoff (why the first A
+does not replace the bootloader fastboot UI, what DSI/panel/splash-route
+state the bootloader still holds) plus DSC/PPS/DSI clock/PHY, not panel
+recovery.  Sol 6.2's running analysis was steered with this correction.
