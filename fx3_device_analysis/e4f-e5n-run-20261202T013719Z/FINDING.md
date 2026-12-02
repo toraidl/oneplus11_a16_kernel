@@ -109,10 +109,13 @@ of the apps-smmu at child-create time is therefore the leading
 difference to test, alongside the QSMMUv500 TBU power/interconnect
 path and the parent-probe/fw_devlink context.
 
-The 5.15 arm-smmu breadcrumb module in the ramdisk
-(`e2e5a58e…`) has the 68-step probe breadcrumbs, but they cover only
-the SMMU device probe, not `arm_smmu_probe_device()` or the runtime
-resume; a diagnostic rebuild of `arm_smmu.ko` can add those.
+The packaged 5.15 arm-smmu module is `92618390…` (the controlled
+breadcrumb baseline), confirmed by extracting the E5n ramdisk with
+`cpio`.  An earlier ad-hoc cpio parser was off by one byte and produced
+a bogus `e2e5a58e` hash; that reading is withdrawn.  The module has the
+68-step probe breadcrumbs, but they cover only the SMMU device probe,
+not `arm_smmu_probe_device()` or the runtime resume; a diagnostic
+rebuild of `arm_smmu.ko` can add those.
 
 ## State
 
