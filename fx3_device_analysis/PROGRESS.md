@@ -9300,3 +9300,19 @@ providers.  Image 94c4cc16 unchanged, ramdisk 77946613, qseecom 23ac06d1,
 qcom_dma_heaps 90768132, probe 9e4df034, E5ax image 187e664d.  Boot
 readback PASS; offline-gate GATE1-6 PASS (71 modules, 4921 CRCs, 0
 mismatch/unresolved/closure/order errors).  One boot pending.
+
+
+## E4F_E5AX_RUN1_20261202
+
+E5ax boot 1 (image 187e664d, run e4f-e5ax-run-20261202T145328Z): the
+vendor qcom_dma_heaps created qcom,system/qcom,system-uncached; gralloc's
+exact BIT(25) allocations succeeded (10,592,256 B from
+qcom,system-uncached flags 0, 32,768 B from qcom,system flags 1); the
+E5aw GraphicBufferAllocator failure and SF abort are gone.  HWC's first
+commit at 15.0-15.1 s did link_request/stream_first/pps_first/
+cold_post_on/cold_dsi_enable, ESD 0x0A=0x9f at 20.2 s, no SDE plane or
+format error.  BootAnimation frames 20-24 and system_server still
+booting; sys.boot_completed empty at 47 s.  The bottom flicker is the
+bootanimation's early animation, not a failed display backend.  Next:
+120 s diagnostic run with full logcat, SF/display dumps and backlight
+capture.
