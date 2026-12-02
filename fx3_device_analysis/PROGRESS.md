@@ -8107,3 +8107,28 @@ The fix set is Sol's 0001-0004 + 0006-0008 + 0009a/b and the DTB
 0009c opt-in.  This is the MDP-only milestone; the next phase is the
 primary DSI on this base, then the secure child/DRM-protected path and
 the GPU.  E5s is accepted; further work uses a new image, not a rerun.
+
+
+## E4F_OPENSOURCE_M0_PRECURSOR_20261202
+
+Codex Luna Max produced the M0 freeze and M1 inventory for the E5s
+cohort.  E5s is the first accepted Find X3 SM8250 5.15 boot to ADB and
+an MDP-only DRM card, but it is an M0 **precursor**, not the plan's M0
+exit: the capture has no sys.boot_completed=1, no stable visible
+UI/physical-input evidence and no normal data/mount-path checks.
+Android init did launch zygote and services.
+
+All 33 entries in COHORT-SHA256SUMS verify.  The cohort pins the E5s
+image, Image-r47m, msm_drm.ko, arm_smmu.ko, DTB, E5c/E5d ramdisk,
+cmdline, kernel .config/Module.symvers, base DTB/DTBO, toolchain
+executables, pack/verify scripts and the E5s patch series.  Source
+provenance is incomplete: the kernel banner is -dirty and the
+kernel/common worktrees have local changes; the display source is a
+copied tree without a pinned origin; the 69-module initramfs lacks an
+item-by-item source/license ledger; the splash MDP-only patches are
+bring-up-only.  M1 stays blocked until the ten NEXT-ACTIONS close,
+including exact Image inputs, the 69-module ledger, clean
+msm_drm/arm_smmu source correspondence, DTS/DTBO source, initramfs
+member sanitization, toolchain licenses, an M0 candidate plan,
+one authorized M0 run and a formal M1 allowlist review.  No public
+repository, release, raw evidence or device run was produced.
