@@ -9362,3 +9362,17 @@ kthread and tfa98xx ADSP calibration.  The 5.15 adsprpcd
 open_device_node ENOENT is therefore the missing /dev/adsprpc-smd, not
 /dev/fastrpc*.  Full probe in STOCK-AUDIO-DSP-PROBE.txt; the stock
 reference delta was sent to the Devin C task.
+
+
+## E4F_E5AY_A_PLAN_LUNA_20261203
+
+Luna A design (Codex GPT-6 Luna): use a root-owned userspace one-shot
+helper in the E5ay ramdisk, not a kernel module or su.  The host runner
+creates a boot-ID-tagged trigger only after a confirmed HWC present;
+the helper writes 400 (DCS 0x190) exactly once to panel0-backlight,
+records the readback and node/SELinux state, and never writes 4095.
+The run captures full SurfaceFlinger/layer/fence/HWC/DRM/dma-buf/KGSL
+state and uses a non-secure CPU-filled SurfaceComposerClient control
+layer to separate SF capture/readback from the BootAnimation producer
+and scanout.  E5ay stays ramdisk-only; E5ax kernel/DTB/vendor unchanged.
+Devin C (FastRPC/ADSP) still pending.
