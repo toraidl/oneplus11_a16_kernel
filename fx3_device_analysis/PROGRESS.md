@@ -8581,3 +8581,36 @@ The next investigation is display takeover/handoff (why the first A
 does not replace the bootloader fastboot UI, what DSI/panel/splash-route
 state the bootloader still holds) plus DSC/PPS/DSI clock/PHY, not panel
 recovery.  Sol 6.2's running analysis was steered with this correction.
+
+
+## E4F_E5AM_TAKEOVER_PARTIAL_20261202
+
+E5am (ce08366f; Opus helper-only takeover + validated guard, no
+kernel/module change) is a partial success:
+
+```
+takeover_off_result rc=0 getcrtc_rc=0 fb=0 mode_valid=0
+takeover_off_done (500 ms)
+setcrtc_begin frame=A
+dsi bit clk has been configured to 0
+5 x DSI FIFO underflow (E5al: 12)
+setcrtc_result rc=0; post_commit match=1
+PANEL_DEAD at 9.408 s
+master_release at 12 s; worker_idle
+```
+
+No reg-dump/debug-bus/kickoff/panic; the guard works.  The pclk0 RCG
+warning is absent (E5al had it at 8.43 s).  The runner force-reset;
+stock returned 71c13214; result 6.
+
+Optical: the fastboot UI is gone; the panel shows a large corrupted
+vertical band on the left with black elsewhere, i.e. a partial A frame.
+This differs from the previous top-band corruption.
+
+The takeover tears down the inherited fastboot UI and cuts underflows
+from 12 to 5; the remaining fault is the DSI link bit clock 0 at
+pre-kickoff, 5 underflows and PANEL_DEAD.  The next step is the Opus
+dispcc `CLK_DONT_HOLD_STATE` module patch with the same takeover/guard;
+if the bit clock remains 0, Sol's `msm_drm` quiesce patch is fallback.
+The E5an implementation was handed to the Sol 6.2 child thread; no
+device run until its offline image is reviewed and gated.
