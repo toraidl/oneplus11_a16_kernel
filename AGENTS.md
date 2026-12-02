@@ -122,6 +122,12 @@ owner before another model is tried.
 Every brief is self-contained and written to a file or message, never
 assembled from conversation memory:
 
+0. Role: open with the **expertise and responsibility** the worker should
+   adopt, for example "You are a senior Linux kernel IOMMU/display
+   bring-up engineer responsible for…". Do not put the provider, model or
+   effort in the prompt (`You are Codex … (reasoningEffort=max)`); those
+   are set in `target` and recorded in the task link. Repeating them adds
+   no capability and can bias the answer.
 1. Target: absolute repo path, branch, worktree, relevant files.
 2. Change: what to do and what is explicitly out of scope.
 3. Constraints: kernel/device rules, style, do not touch unrelated files.
