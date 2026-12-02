@@ -9316,3 +9316,17 @@ booting; sys.boot_completed empty at 47 s.  The bottom flicker is the
 bootanimation's early animation, not a failed display backend.  Next:
 120 s diagnostic run with full logcat, SF/display dumps and backlight
 capture.
+
+
+## E4F_E5AX_RUN3_BLACK_COMPOSITION_20261202
+
+E5ax backlight/screencap diagnostic: the panel stayed black; the 30 s
+and 60 s screencaps are pure black 1080x2412 PNGs.  The
+panel0-backlight write failed with EACCES (early ADB uid 2000, sysfs
+root-only); actual_brightness=0 and /sys/class/leds is empty.  At 90 s
+the SurfaceFlinger list has only the BootAnimation layers and no
+Display 0; dumpsys display says "Can't find service: display".  The
+30/60 s screenshots predate the SoundTriggerMiddleware loop
+(StartAudioService 23:11:59, SoundTrigger 23:12:12); subsys_daemon and
+the camera provider are crash-looping.  Delegated to Codex Sol 6.2 for
+root-cause analysis and a solution; no new image.

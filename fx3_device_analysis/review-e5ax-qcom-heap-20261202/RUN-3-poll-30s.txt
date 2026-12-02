@@ -1,0 +1,116 @@
+[   18.640289] [ T1615] qsee_ion_ioctl: cmd=0xc0044901 -> ENOTTY
+[   18.655950] [ T1615] qsee_ion_allocate: 23 callbacks suppressed
+[   18.655958] [ T1615] qsee_ion_allocate: mask=0x80000 flags=0x1 size=94208 heap=qsecom_ta
+[   18.689998] [ T1615] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=8192 heap=qsecom
+[   18.736407] [ T1622] qsee_ion_ioctl: cmd=0xc0044901 -> ENOTTY
+[   18.789194] [ T1622] qsee_ion_allocate: mask=0x80000 flags=0x1 size=221184 heap=qsecom_ta
+[   18.850225] [ T1621] qsee_ion_ioctl: cmd=0xc0044901 -> ENOTTY
+[   18.855847] [ T1622] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=618496 heap=qsecom
+[   18.871407] [ T1621] qsee_ion_allocate: mask=0x80000 flags=0x1 size=262144 heap=qsecom_ta
+[   18.936096] [   T63] FX3SEL E5AO cold_esd_read cmd=0x0a value=0x9f
+[   18.936122] [   T63] [drm:sde_connector_check_status_work:3187] FX3SEL E5AO delayed_status conn=32 rc=1
+[   18.955608] [ T1621] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=28672 heap=qsecom
+[   19.122159] [  T392] type=1400 audit(1796224293.725:5194): avc:  denied  { open } for  comm="android.hardwar" path="/dev/__properties__/u:object_r:cold_boot_done_prop:s0" dev="tmpfs" ino=159 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:cold_boot_done_prop:s0 tclass=file permissive=1
+[   19.122261] [  T392] type=1400 audit(1796224293.725:5195): avc:  denied  { getattr } for  comm="android.hardwar" path="/dev/__properties__/u:object_r:cold_boot_done_prop:s0" dev="tmpfs" ino=159 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:cold_boot_done_prop:s0 tclass=file permissive=1
+[   19.122375] [  T392] type=1400 audit(1796224293.725:5196): avc:  denied  { map } for  comm="android.hardwar" path="/dev/__properties__/u:object_r:cold_boot_done_prop:s0" dev="tmpfs" ino=159 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:cold_boot_done_prop:s0 tclass=file permissive=1
+[   19.982044] [  T122] FX3SEL hb n=39 c=1 dt=19484 ph=c:exit sb=erofs it=0 pr=408 st=33 t1=S/2/0 sw=7844 thr=846 irq=878i,494,522,530i,463,437i,259,248 D0=191:crtc_commit:126:sde_encoder_helper_wait_for_irq [msm_drm] nD=1 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.16663307587972335089<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync dstk=191:__switch_to<sde_encoder_helper_wait_for_irq [msm_drm]<_sde_encoder_phys_cmd_wait_for_wr_ptr [msm_drm]<sde_encoder_phys_cmd_wait_for_commit_done [msm_drm]<sde_encoder_wait_for_event [msm_drm]<sde_kms_wait_for_commit_done [msm_drm]
+[   21.520245] [  T122] FX3SEL hb n=42 c=1 dt=21024 ph=c:exit sb=erofs it=0 pr=408 st=36 t1=S/3/0 sw=7859 thr=875 irq=925,430,254i,409i,581,423,341i,304i D0=191:crtc_commit:126:sde_encoder_helper_wait_for_irq [msm_drm] nD=1 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.16663307587972335089<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync dstk=191:__switch_to<kthread_worker_fn<kthread<ret_from_fork
+[   21.564259] [  T392] type=1400 audit(1796224296.309:5365): avc:  denied  { search } for  comm="sh" name="backlight" dev="sysfs" ino=90242 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=dir permissive=1
+[   21.590509] [  T392] type=1400 audit(1796224296.333:5367): avc:  denied  { open } for  comm="cat" path="/sys/devices/platform/soc/ae00000.qcom,mdss_mdp/backlight/panel0-backlight/brightness" dev="sysfs" ino=90249 scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sysfs_graphics:s0 tclass=file permissive=1
+[   22.099344] [ T1126] qsee_ion_allocate: mask=0x2000000 flags=0x1 size=10498048 heap=qcom,system
+[   22.099388] [ T1126] qsee_ion_allocate: mask=0x2000000 flags=0x1 size=32768 heap=qcom,system
+---
+24.14 81.28
+
+running
+connected
+---
+4095
+0
+0
+/sys/class/backlight:
+total 0
+lrwxrwxrwx 1 root root 0 1970-04-11 19:02 panel0-backlight -> ../../devices/platform/soc/ae00000.qcom,mdss_mdp/backlight/panel0-backlight
+
+/sys/class/leds:
+total 0
+---
+
+crw-rw-r-- 1 system system 10, 124 1970-04-11 19:02 /dev/ion
+
+/dev/dma_heap:
+total 0
+crw------- 1 root   root   248,   8 1970-04-11 19:02 qcom,secure-non-pixel
+crw------- 1 root   root   248,   7 1970-04-11 19:02 qcom,secure-pixel
+crw------- 1 root   root   248,   5 1970-04-11 19:02 qcom,system
+crw------- 1 root   root   248,   6 1970-04-11 19:02 qcom,system-uncached
+crw------- 1 root   root   248,   4 1970-04-11 19:02 qseecom_region
+crw------- 1 root   root   248,   2 1970-04-11 19:02 qseecom_ta_region
+cr--r--r-- 1 system system 248,   0 1970-04-11 19:02 system
+cr--r--r-- 1 system system 248,   1 1970-04-11 19:02 system-uncached
+crw------- 1 root   root   248,   3 1970-04-11 19:02 user_contig_region
+---
+124 ion
+---
+12-02 23:11:39.208   744   744 D ApplicationLoaders: Created zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-02 23:11:39.208  1479  1479 I adsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.210   939   939 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.211   939   939 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.211   510   510 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.211   510   510 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.212  1137  1179 I BootAnimation: system is not ready, the frame is: 35
+12-02 23:11:39.220   744   744 D HWUI    : static T *android::ExtensionsLoader<android::uirenderer::HwuiExtFactory>::createInstance(const char *, const char *) [T = android::uirenderer::HwuiExtFactory](64bit) : createExtendedFactory @ libhwuiextimpl.so
+12-02 23:11:39.223  1481  1481 I adsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.223  1481  1481 I adsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.225   744   744 D HWUI    : static void android::ExtensionsLoader<android::uirenderer::HwuiExtFactory>::loadLib(const char *) [T = android::uirenderer::HwuiExtFactory]: Opened libhwuiextimpl.so
+12-02 23:11:39.235  1479  1479 I adsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.235  1479  1479 I adsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.238   510   510 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.239   510   510 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.239   939   939 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.240   939   939 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.246  1137  1179 I BootAnimation: system is not ready, the frame is: 36
+12-02 23:11:39.252  1481  1481 I adsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.252  1481  1481 I adsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.253   744   744 W Resources: Preloaded drawable resource #0x1080312 (android:drawable/dialog_background_material) that varies with configuration!!
+12-02 23:11:39.257   744   744 W Resources: Preloaded color resource #0x1060072 (android:color/system_surface_container_highest_light) that varies with configuration!!
+12-02 23:11:39.257   744   744 W Resources: Preloaded drawable resource #0x1080380 (android:drawable/floating_popup_background) that varies with configuration!!
+12-02 23:11:39.263  1479  1479 I adsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.263  1479  1479 I adsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.267   510   510 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.268   510   510 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.268   939   939 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.269   939   939 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.279  1137  1179 I BootAnimation: system is not ready, the frame is: 37
+12-02 23:11:39.281  1481  1481 I adsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.281  1481  1481 I adsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.284   744   744 W Resources: Preloaded drawable resource #0x10808f2 (android:drawable/progress_horizontal_material) that varies with configuration!!
+12-02 23:11:39.287   744   744 W Resources: Preloaded drawable resource #0x10808f6 (android:drawable/progress_indeterminate_horizontal_material) that varies with configuration!!
+12-02 23:11:39.287  1483  1483 I cdsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.288  1483  1483 I cdsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.290  1479  1479 I adsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.290  1479  1479 I adsprpcd: vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.294   510   510 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+12-02 23:11:39.295   510   510 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:192: rpcmem_deinit_internal: closed ION fd 4
+12-02 23:11:39.297   939   939 I sscrpcd : vendor/qcom/proprietary/adsprpc/src/rpcmem_android.c:159: rpcmem_init_internal: opened ION device fd 4, configured heap IDs: system (0x2000000), contig (0x400000), secure (0x200), secure flags (0x80080000)
+---
+[   24.320237] [  T392] type=1400 audit(1796224299.065:5874): avc:  denied  { read } for  comm="ls" name="leds" dev="sysfs" ino=60913 scontext=u:r:shell:s0 tcontext=u:object_r:sysfs_leds:s0 tclass=dir permissive=1
+[   24.320413] [  T392] type=1400 audit(1796224299.065:5875): avc:  denied  { open } for  comm="ls" path="/sys/class/leds" dev="sysfs" ino=60913 scontext=u:r:shell:s0 tcontext=u:object_r:sysfs_leds:s0 tclass=dir permissive=1
+[   24.393829] [  T392] type=1400 audit(1796224299.137:5876): avc:  denied  { read } for  comm="cat" name="misc" dev="proc" ino=4026531991 scontext=u:r:shell:s0 tcontext=u:object_r:proc_misc:s0 tclass=file permissive=1
+[   24.393971] [  T392] type=1400 audit(1796224299.137:5877): avc:  denied  { open } for  comm="cat" path="/proc/misc" dev="proc" ino=4026531991 scontext=u:r:shell:s0 tcontext=u:object_r:proc_misc:s0 tclass=file permissive=1
+[   24.402849] [  T392] type=1400 audit(1796224299.145:5878): avc:  denied  { add_name } for  comm="main" name="bootprof" scontext=u:r:zygote:s0 tcontext=u:object_r:proc:s0 tclass=dir permissive=1
+[   24.402976] [  T392] type=1400 audit(1796224299.145:5879): avc:  denied  { create } for  comm="main" name="bootprof" scontext=u:r:zygote:s0 tcontext=u:object_r:proc:s0 tclass=file permissive=1
+[   24.421956] [  T392] type=1400 audit(1796224299.165:5880): avc:  denied  { syslog_read } for  comm="dmesg" scontext=u:r:shell:s0 tcontext=u:r:kernel:s0 tclass=system permissive=1
+[   24.427587] [  T123] FX3SEL hb n=47 c=5 dt=23932 ph=c:exit sb=erofs it=0 pr=408 st=41 t1=S/0/0 sw=8001 thr=885 irq=731i,419i,418,385,532,400,413,703i nD=0 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.16663307587972335089<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   24.428699] [  T392] type=1400 audit(1796224299.173:5881): avc:  denied  { read } for  comm="init" path=2F6465762F6B6D7367202864656C6574656429 dev="rootfs" ino=97 scontext=u:r:kernel:s0 tcontext=u:object_r:rootfs:s0 tclass=chr_file permissive=1
+[   24.428816] [  T392] Decoded path for audit(1796224299.173:5881): /dev/kmsg (deleted)
+[   24.428935] [  T392] type=1400 audit(1796224299.173:5882): avc:  denied  { write } for  comm="init" path="/dev/sdf17" dev="tmpfs" ino=21 scontext=u:r:kernel:s0 tcontext=u:object_r:tmpfs:s0 tclass=blk_file permissive=1
+[   24.548987] [  T386] logd: logdr: UID=2000 GID=2000 PID=2018 n tail=300 logMask=bf pid=0 start=0ns deadline=0ns
+[   24.591848] [  T122] FX3SEL hb n=48 c=1 dt=24096 ph=c:exit sb=erofs it=0 pr=408 st=42 t1=S/0/0 sw=8001 thr=884 irq=633i,495,310,286i,485,507i,343i,478 nD=0 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.16663307587972335089<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   24.622781] [    T1] init: Service 'hans' (pid 1777) exited with status 0
+[   24.622821] [    T1] init: Sending SIGKILL to service 'hans' (pid 1777) process group...
+[   24.623329] [    T1] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_1777
+[   24.624880] [    T1] init: starting service 'hans'...
+[   24.628019] [    T1] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1000/pid_2022
+[   24.630360] [    T1] init: ... started service 'hans' has pid 2022
+[   24.673249] [  T392] type=1400 audit(1796224299.417:5883): avc:  denied  { create } for  comm="LocApiMsgTask" scontext=u:r:vendor_hal_gnss_qti:s0 tcontext=u:r:vendor_hal_gnss_qti:s0 tclass=socket permissive=1
