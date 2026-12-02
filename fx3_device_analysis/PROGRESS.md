@@ -8915,3 +8915,23 @@ backlight_on with bl_power/brightness/actual_brightness readbacks.
 The debugfs guard (private mount ns, enable=0, panic=0) is unchanged.
 No device run; no ALLOW_RUN.  The 34 s/90 s video test is pending the
 phone returning via the OnePlus 8T OTG.
+
+
+## E4F_E5AR_SOL_REVIEW_20261202
+
+Codex Sol 6.2 medium independently reviewed the E5aq log and the Opus
+E5ar conclusion.  It agrees that 0x99 means the DISPLAY_ON bit was clear
+at the ESD read, but notes this does not prove 0x29 was never attempted:
+the bridge can request a backlight update during enable, and the post-on
+path can consume its pending flag even when the transfer fails.  E5ar's
+write_errno=0 cannot resolve that ambiguity; actual_brightness=0 is
+expected from the driver stub.  Recommendation: boot the existing E5ar
+image once after correcting the runner, with video; if 0x99 recurs after
+a successful write, instrument both the automatic and helper-triggered
+command paths before adding a fallback send.  Long-term: replace the
+fx3_cold_takeover module parameter with proper splash-adoption vs
+cold-init handoff, move the Kona TE offsets into DT, remove the seven
+CLK_DONT_HOLD_STATE flags only after the provider handoff lifecycle is
+fixed, and keep the mdss-pll/reglog fixes.  Deliverables under
+review-e5ar-sol-analysis-20261202/ (REPORT, NEXT-FIX, TEST-PLAN,
+RISKS).  No build, boot or device operation.
