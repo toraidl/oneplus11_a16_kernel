@@ -8614,3 +8614,35 @@ dispcc `CLK_DONT_HOLD_STATE` module patch with the same takeover/guard;
 if the bit clock remains 0, Sol's `msm_drm` quiesce patch is fallback.
 The E5an implementation was handed to the Sol 6.2 child thread; no
 device run until its offline image is reviewed and gated.
+
+
+## E4F_E5AN_DISPCC_NO_EFFECT_20261202
+
+E5an (f86f096c; exact E5am takeover image with only dispcc-sm8250.ko
+replaced by the CLK_DONT_HOLD_STATE build on pclk0/byte0/byte0_intf/
+esc0; 93 other newc records byte-identical; six ABI gates PASS) is
+indistinguishable from E5am:
+
+```
+takeover_off rc=0 mode_valid=0; 500 ms gap
+setcrtc_begin frame=A
+dsi bit clk cached 0
+5 x DSI FIFO underflow (same as E5am)
+setcrtc_result rc=0; post_commit match=1
+PLL turned on before configuring PHY   t=9.198 s
+PANEL_DEAD conn=32 enc=31              t=9.426 s
+master_release 12 s; worker_idle
+```
+
+No pclk0 RCG warning (E5am also lacked it), no reg-dump/panic; guard
+works.  Force-reset; stock e15f5f4b.  Optical: the same left vertical
+corrupted band / black elsewhere.  The dispcc branch hold is not the
+first-frame or PLL cause.
+
+The remaining fault is the inherited CTL/DSI route and cold panel/PHY
+initialization.  The next offline candidate is E5ao: Sol's msm_drm
+quiesce patch + the dispcc module + the helper takeover/guard.  Neon
+was stopped by the user; the same evidence was handed to Kiro CLI
+amazon-ergo (plan/medium/autopilot off) for an independent analysis and
+solution.  No device run until a reviewed candidate is ready; the stock
+boot backup (edc59e6a...) remains, no flash performed.
