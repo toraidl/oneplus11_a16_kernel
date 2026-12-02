@@ -8157,3 +8157,27 @@ modeset/commit/frame/TE or visible-output capture; this is the
 connector milestone, not a full UI/scanout proof.  E5l's primary-only
 hang is resolved by the E5s fixes plus E5t.  E5t accepted for this
 milestone; no rerun.
+
+
+## E4F_M1_INITRAMFS_TOOLCHAIN_20261202
+
+DeepSeek V4.1 Flash Max produced the M1 initramfs/toolchain
+inventory.  The E5s ramdisk (5f8a0a24) has 93 newc records: 92
+filesystem members incl. the root, 91 payload objects, 82 regular
+files (69 modules + 13 others), 10 directories; no symlinks, device
+nodes or firmware.  Against E5c/E5d (7d14ed96) only msm_drm.ko and
+arm_smmu.ko changed; the other 80 files are byte-identical, so 67
+modules and every helper/config are inherited.  Zero of 82 files are
+approved as public binary payload: 67 inherited modules have no source
+commit map, msm_drm.ko is a copied unpinned vendor tree, init.stock is
+stock/AOSP-derived, oplus.fstab contains an engineer name/email,
+avb/*.avbpubkey are stock/AOSP public keys, and fx3-early-adb embeds a
+716-byte lab ADB public authorization line (no private key/PEM).
+Toolchain gaps: dtc prebuilt has no bundled notice and its AOSP
+METADATA says RESTRICTED with a manifest/checkout revision mismatch;
+ufdt_apply_overlay has no local source/notice; Python scripts lack
+SPDX and offline-gate.py hardcodes the private clang path.  M1 remains
+OPEN.  Recommendation: rotate the lab ADB key pair if session logs
+contain the public authorization line; never publish the helper
+binary or host-key.h.  No release/commit/push or device action by the
+analyst.
