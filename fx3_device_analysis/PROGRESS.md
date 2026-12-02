@@ -8271,3 +8271,29 @@ the display shutdown path racing the reboot, not the SETCRTC.  No SMMU
 fault or panic; pstore empty.  E5ae keeps the helper but mounts
 debugfs at `/fx3d`, outside init's switch_root move list.  The early
 (3.3 s) SETCRTC path remains unproven.
+
+
+## E4F_E5AF_DRM_VBLANK_OPEN_20261202
+
+E5af (9736e0cb; E5t + mknod /card0 init child + helper with fixed
+display_ready, no debugfs, one 1080x2412 SETCRTC, 10 x
+DRM_IOCTL_WAIT_VBLANK with 2 s alarms) booted to 5.15 ADB, ran Android
+services, and returned to stock #155 cleanly (boot_id 381e1e04).
+
+Positive: `display_ready=1 waited_ms=0`, `setcrtc_ok conn=32 crtc=126
+fb=42`, `post getcrtc fb=42 mode_valid=1 1080x2412`, no SMMU fault,
+GEM WARN, component block, Oops or panic.
+
+Negative: all 10 vblank waits timed out (EINTR from the alarm) over
+~32 s, so scanout is not proven; the modes are command-mode DSC, where
+vblank may be TE-driven and not enabled by a bare SETCRTC.  At 8.68 s
+the ESD status worker hit `disp_cc_mdss_pclk0_clk_src: rcg didn't update
+its configuration after 500 us` in `dsi_link_hs_clk_start <-
+dsi_display_check_status`.  The helper also ends at ~40 s wall time
+(second occurrence after E5ac) with no hold_end/commit_done; setsid and
+SIGTERM ignore did not prevent it, so an external SIGKILL or a stuck
+ioctl is suspected.
+
+Handed to Antigravity Neon Medium for root cause and the next patch
+set: vblank/TE on cmd-mode DSI, pclk0 RCG update, scanout proof without
+the Android composer, and the ~40 s helper lifetime.
