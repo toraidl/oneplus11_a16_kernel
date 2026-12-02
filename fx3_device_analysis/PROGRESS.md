@@ -9436,3 +9436,21 @@ brightness-only capture, same-slot stock return at reboot dispatch
 +57 s and the one-shot guard. Optical behavior requires the later
 single temporary boot. See review-e5bb-brightness-20261203/REPORT.md
 and SHA256SUMS.
+
+
+## E4F_E5BC_FASTRPC_PROBE_OFFLINE_20261203
+
+E5BA booted 5.15 and returned to stock #155. IPCC, SMP2P and AOP
+mailbox bound. The lpass deferred entry had an empty reason and the
+early kernel ring was truncated. E5BC adds per-stage instrumentation
+to PAS and Q6V5 and retains the latest lpass probe state in read-only
+module parameters. The PID 1 root helper records supplier state,
+IRQs, deferred reason, the live firmware path and command line in
+tmpfs. It preserves E5BA's one-shot ADSP start and error handling.
+
+Image SHA-256 c9ab7b89856d4b6ecf328943d64e5e691102c721aac5f9785a25ebab9c959958.
+Boot-v2, exact three CPIO replacements and GATE1–6 passed. Image,
+DTB and command line match E5BA, and its two rebuilt modules retain
+all baseline import and export CRCs. The available E5BA logs do not
+select a supplier change. No device operation in this milestone.
+See review-e5bc-fastrpc-probe-20261203/REPORT.md and SHA256SUMS.

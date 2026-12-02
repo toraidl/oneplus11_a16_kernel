@@ -1,0 +1,112 @@
+--- a/qcom_q6v5.c
++++ b/qcom_q6v5.c
+@@ -33,6 +33,9 @@
+ #include "remoteproc_internal.h"
+ #define REMOTEPROC_ADSP "remoteproc-adsp"
+ 
++#define FX3_PROBE_COMPONENT "q6v5"
++#include "fx3-probe-diag.h"
++
+ #if IS_ENABLED(CONFIG_OPLUS_FEATURE_MM_FEEDBACK)
+ #include <soc/oplus/system/oplus_mm_kevent_fb.h>
+ #endif /* CONFIG_OPLUS_FEATURE_MM_FEEDBACK */
+@@ -592,6 +595,7 @@
+ 	int ret;
+ 	struct resource *res;
+ 
++	fx3_probe_begin(&pdev->dev);
+ 	q6v5->rproc = rproc;
+ 	q6v5->dev = &pdev->dev;
+ 	q6v5->crash_reason = crash_reason;
+@@ -611,6 +615,7 @@
+ 
+ 
+ 	q6v5->wdog_irq = platform_get_irq_byname(pdev, "wdog");
++	fx3_probe_step(&pdev->dev, "irq_wdog_lookup", q6v5->wdog_irq);
+ 	if (q6v5->wdog_irq < 0)
+ 		return q6v5->wdog_irq;
+ 
+@@ -618,12 +623,14 @@
+ 					NULL, q6v5_wdog_interrupt,
+ 					IRQF_ONESHOT,
+ 					"q6v5 wdog", q6v5);
++	fx3_probe_step(&pdev->dev, "irq_wdog_request", ret);
+ 	if (ret) {
+ 		dev_err(&pdev->dev, "failed to acquire wdog IRQ\n");
+ 		return ret;
+ 	}
+ 
+ 	q6v5->fatal_irq = platform_get_irq_byname(pdev, "fatal");
++	fx3_probe_step(&pdev->dev, "irq_fatal_lookup", q6v5->fatal_irq);
+ 	if (q6v5->fatal_irq < 0)
+ 		return q6v5->fatal_irq;
+ 
+@@ -631,12 +638,14 @@
+ 					NULL, q6v5_fatal_interrupt,
+ 					IRQF_TRIGGER_RISING | IRQF_ONESHOT,
+ 					"q6v5 fatal", q6v5);
++	fx3_probe_step(&pdev->dev, "irq_fatal_request", ret);
+ 	if (ret) {
+ 		dev_err(&pdev->dev, "failed to acquire fatal IRQ\n");
+ 		return ret;
+ 	}
+ 
+ 	q6v5->ready_irq = platform_get_irq_byname(pdev, "ready");
++	fx3_probe_step(&pdev->dev, "irq_ready_lookup", q6v5->ready_irq);
+ 	if (q6v5->ready_irq < 0)
+ 		return q6v5->ready_irq;
+ 
+@@ -644,12 +653,14 @@
+ 					NULL, q6v5_ready_interrupt,
+ 					IRQF_TRIGGER_RISING | IRQF_ONESHOT,
+ 					"q6v5 ready", q6v5);
++	fx3_probe_step(&pdev->dev, "irq_ready_request", ret);
+ 	if (ret) {
+ 		dev_err(&pdev->dev, "failed to acquire ready IRQ\n");
+ 		return ret;
+ 	}
+ 
+ 	q6v5->handover_irq = platform_get_irq_byname(pdev, "handover");
++	fx3_probe_step(&pdev->dev, "irq_handover_lookup", q6v5->handover_irq);
+ 	if (q6v5->handover_irq < 0)
+ 		return q6v5->handover_irq;
+ 
+@@ -657,6 +668,7 @@
+ 					NULL, q6v5_handover_interrupt,
+ 					IRQF_TRIGGER_RISING | IRQF_ONESHOT,
+ 					"q6v5 handover", q6v5);
++	fx3_probe_step(&pdev->dev, "irq_handover_request", ret);
+ 	if (ret) {
+ 		dev_err(&pdev->dev, "failed to acquire handover IRQ\n");
+ 		return ret;
+@@ -664,6 +676,7 @@
+ 	disable_irq(q6v5->handover_irq);
+ 
+ 	q6v5->stop_irq = platform_get_irq_byname(pdev, "stop-ack");
++	fx3_probe_step(&pdev->dev, "irq_stop_lookup", q6v5->stop_irq);
+ 	if (q6v5->stop_irq < 0)
+ 		return q6v5->stop_irq;
+ 
+@@ -671,12 +684,14 @@
+ 					NULL, q6v5_stop_interrupt,
+ 					IRQF_TRIGGER_RISING | IRQF_ONESHOT,
+ 					"q6v5 stop", q6v5);
++	fx3_probe_step(&pdev->dev, "irq_stop_request", ret);
+ 	if (ret) {
+ 		dev_err(&pdev->dev, "failed to acquire stop-ack IRQ\n");
+ 		return ret;
+ 	}
+ 
+ 	q6v5->state = qcom_smem_state_get(&pdev->dev, "stop", &q6v5->stop_bit);
++	fx3_probe_step(&pdev->dev, "smem_stop", PTR_ERR_OR_ZERO(q6v5->state));
+ 	if (IS_ERR(q6v5->state)) {
+ 		dev_err(&pdev->dev, "failed to acquire stop state\n");
+ 		return PTR_ERR(q6v5->state);
+@@ -691,6 +706,7 @@
+ 	}
+ #endif
+ 	INIT_WORK(&q6v5->crash_handler, qcom_q6v5_crash_handler_work);
++	fx3_probe_detail(&pdev->dev, "ready_for_subdevices", 0);
+ 
+ 	return 0;
+ }

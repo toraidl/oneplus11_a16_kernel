@@ -1,0 +1,194 @@
+--- a/qcom_q6v5_pas.c
++++ b/qcom_q6v5_pas.c
+@@ -38,6 +38,9 @@
+ #include "qcom_q6v5.h"
+ #include "remoteproc_internal.h"
+ 
++#define FX3_PROBE_COMPONENT "pas"
++#include "fx3-probe-diag.h"
++
+ #ifdef OPLUS_FEATURE_MODEM_MINIDUMP
+ #include <net/genetlink.h>
+ #include <linux/netlink.h>
+@@ -1049,6 +1052,7 @@
+ 	int ret;
+ 
+ 	adsp->xo = devm_clk_get(adsp->dev, "xo");
++	fx3_probe_step(adsp->dev, "clk_xo", PTR_ERR_OR_ZERO(adsp->xo));
+ 	if (IS_ERR(adsp->xo)) {
+ 		ret = PTR_ERR(adsp->xo);
+ 		if (ret != -EPROBE_DEFER)
+@@ -1058,6 +1062,7 @@
+ 
+ 	if (adsp->has_aggre2_clk) {
+ 		adsp->aggre2_clk = devm_clk_get(adsp->dev, "aggre2");
++		fx3_probe_step(adsp->dev, "clk_aggre2", PTR_ERR_OR_ZERO(adsp->aggre2_clk));
+ 		if (IS_ERR(adsp->aggre2_clk)) {
+ 			ret = PTR_ERR(adsp->aggre2_clk);
+ 			if (ret != -EPROBE_DEFER)
+@@ -1080,6 +1085,7 @@
+ 
+ 	adsp->reg_cnt = of_property_count_strings(adsp->dev->of_node,
+ 						  "reg-names");
++	fx3_probe_detail(adsp->dev, "reg_names_count", adsp->reg_cnt);
+ 	if (adsp->reg_cnt <= 0) {
+ 		dev_err(adsp->dev, "No regulators added!\n");
+ 		return 0;
+@@ -1096,6 +1102,7 @@
+ 					      i, &reg_name);
+ 
+ 		adsp->regs[i].reg = devm_regulator_get(adsp->dev, reg_name);
++		fx3_probe_step(adsp->dev, reg_name, PTR_ERR_OR_ZERO(adsp->regs[i].reg));
+ 		if (IS_ERR(adsp->regs[i].reg)) {
+ 			dev_err(adsp->dev, "failed to get %s reg\n", reg_name);
+ 			return PTR_ERR(adsp->regs[i].reg);
+@@ -1109,6 +1116,7 @@
+ 		rc = of_property_read_u32_array(adsp->dev->of_node, uv_ua,
+ 						uv_ua_vals,
+ 						ARRAY_SIZE(uv_ua_vals));
++		fx3_probe_detail(adsp->dev, uv_ua, rc);
+ 		if (rc) {
+ 			dev_err(adsp->dev, "Failed to read uVuA value(rc:%d)\n",
+ 				rc);
+@@ -1309,18 +1317,26 @@
+ 	const struct rproc_ops *ops = &adsp_ops;
+ 	char md_dev_name[32];
+ 	int ret;
+-	bool signal_aop;
++	bool signal_aop, scm_available;
+ 
++	fx3_probe_begin(&pdev->dev);
+ 	desc = of_device_get_match_data(&pdev->dev);
++	fx3_probe_detail(&pdev->dev, "match_data", desc ? 0 : -EINVAL);
+ 	if (!desc)
+ 		return -EINVAL;
+ 
+-	if (!qcom_scm_is_available())
++	scm_available = qcom_scm_is_available();
++	fx3_probe_step(&pdev->dev, "scm_available", scm_available ? 0 : -EPROBE_DEFER);
++	if (!scm_available)
+ 		return -EPROBE_DEFER;
+ 
+ 	fw_name = desc->firmware_name;
+ 	ret = of_property_read_string(pdev->dev.of_node, "firmware-name",
+ 				      &fw_name);
++	if (fx3_is_adsp(&pdev->dev))
++		dev_info(&pdev->dev, "FX3E5BC pas match pas_id=%d firmware=%s auto_boot=%d\n",
++			 desc->pas_id, fw_name, desc->auto_boot);
++	fx3_probe_step(&pdev->dev, "firmware_name", ret == -EINVAL ? 0 : ret);
+ 	if (ret < 0 && ret != -EINVAL)
+ 		return ret;
+ 
+@@ -1345,6 +1361,7 @@
+ 
+ 	rproc = rproc_alloc(&pdev->dev, pdev->name, ops, fw_name, sizeof(*adsp));
+ 
++	fx3_probe_detail(&pdev->dev, "rproc_alloc", rproc ? 0 : -ENOMEM);
+ 	if (!rproc) {
+ 		dev_err(&pdev->dev, "unable to allocate remoteproc\n");
+ 		return -ENOMEM;
+@@ -1364,6 +1381,7 @@
+ 	adsp->pas_id = desc->pas_id;
+ 	adsp->dtb_pas_id = desc->dtb_pas_id;
+ 	ret = qcom_rproc_alloc_dtb_firmware(adsp, desc->dtb_firmware_name);
++	fx3_probe_step(&pdev->dev, "dtb_firmware", ret);
+ 	if (ret)
+ 		goto free_rproc;
+ 	adsp->has_aggre2_clk = desc->has_aggre2_clk;
+@@ -1378,35 +1396,43 @@
+ 	platform_set_drvdata(pdev, adsp);
+ 
+ 	ret = device_init_wakeup(adsp->dev, true);
++	fx3_probe_step(&pdev->dev, "wakeup", ret);
+ 	if (ret)
+ 		goto free_dtb_firmware;
+ 
+ 	ret = adsp_alloc_memory_region(adsp);
++	fx3_probe_step(&pdev->dev, "memory_region", ret);
+ 	if (ret)
+ 		goto deinit_wakeup_source;
+ 
+ 	ret = adsp_setup_32b_dma_allocs(adsp);
++	fx3_probe_step(&pdev->dev, "dma_setup", ret);
+ 	if (ret)
+ 		goto deinit_wakeup_source;
+ 
+ 	ret = adsp_init_clock(adsp);
++	fx3_probe_detail(&pdev->dev, "clocks", ret);
+ 	if (ret)
+ 		goto deinit_wakeup_source;
+ 
+ 	ret = adsp_init_regulator(adsp);
++	fx3_probe_detail(&pdev->dev, "regulators", ret);
+ 	if (ret)
+ 		goto deinit_wakeup_source;
+ 
+ 	adsp_init_bus_scaling(adsp);
++	fx3_probe_detail(&pdev->dev, "bus_scaling_setup", 0);
+ 
+ 	ret = adsp_pds_attach(&pdev->dev, adsp->active_pds,
+ 			      desc->active_pd_names);
++	fx3_probe_step(&pdev->dev, "active_power_domains", ret);
+ 	if (ret < 0)
+ 		goto deinit_wakeup_source;
+ 	adsp->active_pd_count = ret;
+ 
+ 	ret = adsp_pds_attach(&pdev->dev, adsp->proxy_pds,
+ 			      desc->proxy_pd_names);
++	fx3_probe_step(&pdev->dev, "proxy_power_domains", ret);
+ 	if (ret < 0)
+ 		goto detach_active_pds;
+ 	adsp->proxy_pd_count = ret;
+@@ -1414,14 +1440,17 @@
+ 	signal_aop = of_property_read_bool(pdev->dev.of_node,
+ 			"qcom,signal-aop");
+ 
++	fx3_probe_detail(&pdev->dev, "signal_aop", signal_aop);
+ 	if (signal_aop) {
+ 		adsp->qmp = qmp_get(adsp->dev);
++		fx3_probe_step(&pdev->dev, "qmp_get", PTR_ERR_OR_ZERO(adsp->qmp));
+ 		if (IS_ERR_OR_NULL(adsp->qmp))
+ 			goto detach_proxy_pds;
+ 	}
+ 
+ 	ret = qcom_q6v5_init(&adsp->q6v5, pdev, rproc, desc->crash_reason_smem,
+ 			     qcom_pas_handover);
++	fx3_probe_detail(&pdev->dev, "q6v5_init", ret);
+ 
+ 	if (ret)
+ 		goto detach_proxy_pds;
+@@ -1434,17 +1463,22 @@
+ 
+ 	timeout_disabled = qcom_pil_timeouts_disabled();
+ 	qcom_add_glink_subdev(rproc, &adsp->glink_subdev, desc->ssr_name);
++	fx3_probe_detail(&pdev->dev, "glink_setup_called", 0);
+ 	qcom_add_smd_subdev(rproc, &adsp->smd_subdev);
++	fx3_probe_detail(&pdev->dev, "smd_setup_called", 0);
+ 	adsp->sysmon = qcom_add_sysmon_subdev(rproc,
+ 					      desc->sysmon_name,
+ 					      desc->ssctl_id);
++	fx3_probe_step(&pdev->dev, "sysmon_setup", PTR_ERR_OR_ZERO(adsp->sysmon));
+ 	if (IS_ERR(adsp->sysmon)) {
+ 		ret = PTR_ERR(adsp->sysmon);
+ 		goto detach_proxy_pds;
+ 	}
+ 
+ 	qcom_add_ssr_subdev(rproc, &adsp->ssr_subdev, desc->ssr_name);
++	fx3_probe_detail(&pdev->dev, "ssr_setup_called", 0);
+ 	ret = device_create_file(adsp->dev, &dev_attr_txn_id);
++	fx3_probe_step(&pdev->dev, "txn_id", ret);
+ 	if (ret)
+ 		goto remove_subdevs;
+ 
+@@ -1454,9 +1488,11 @@
+ 		dev_err(&pdev->dev, "Unable to create %s minidump device.\n", md_dev_name);
+ 
+ 	ret = rproc_add(rproc);
++	fx3_probe_step(&pdev->dev, "rproc_add", ret);
+ 	if (ret)
+ 		goto destroy_minidump_dev;
+ 
++	fx3_probe_detail(&pdev->dev, "bound", 0);
+ 	return 0;
+ 
+ destroy_minidump_dev:
