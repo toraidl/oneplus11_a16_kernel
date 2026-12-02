@@ -9221,3 +9221,15 @@ ION); so the vendor mapper/allocator has no system dma-buf heap and the
 buffer allocation fails.  This is a 5.15 kernel backend/config issue,
 not a vendor/odm change.  Next E5aw: enable DMABUF_HEAPS_SYSTEM, rebuild
 the Image, keep vendor/odm and the display modules/ramdisk.
+
+
+## E4F_E5AW_DMAHEAP_BUILD_20261202
+
+Rebuilt the 5.15 Image from the r47 baseline copy with only
+CONFIG_DMABUF_HEAPS_SYSTEM=y; the original unrelated config options are
+preserved (no olddefconfig).  Image 94c4cc16..., vmlinux e301aa12...,
+Module.symvers b728e000... unchanged.  Packed E5aw-dmaheap.img
+92e081d4... from E5av with the new Image and the same helper-free
+ramdisk/modules/DTB/cmdline; boot readback and offline-gate GATE1-6
+PASS.  Expected /dev/dma_heap/system, vendor mapper/allocator success,
+HWC commit, cold 0x29/ESD 0x9f and Android UI.  No device run yet.

@@ -1,0 +1,3528 @@
+  SYNC    include/config/auto.conf
+  HOSTCC  scripts/basic/fixdep
+  HOSTCC  scripts/kconfig/conf.o
+  HOSTCC  scripts/kconfig/expr.o
+  HOSTCC  scripts/kconfig/confdata.o
+  HOSTCC  scripts/kconfig/lexer.lex.o
+  HOSTCC  scripts/kconfig/menu.o
+  HOSTCC  scripts/kconfig/parser.tab.o
+  HOSTCC  scripts/kconfig/preprocess.o
+  HOSTCC  scripts/kconfig/symbol.o
+  HOSTCC  scripts/kconfig/util.o
+  HOSTLD  scripts/kconfig/conf
+*
+* Restart config...
+*
+*
+* General setup
+*
+Compile also drivers which will not load (COMPILE_TEST) [N/y/?] n
+Compile the kernel with warnings as errors (WERROR) [Y/n/?] y
+Local version - append to kernel release (LOCALVERSION) [] 
+Automatically append version information to the version string (LOCALVERSION_AUTO) [Y/n/?] y
+Build ID Salt (BUILD_SALT) [] 
+Default init path (DEFAULT_INIT) [] 
+Default hostname (DEFAULT_HOSTNAME) [(none)] (none)
+Support for paging of anonymous memory (swap) (SWAP) [Y/n/?] y
+System V IPC (SYSVIPC) [N/y/?] n
+POSIX Message Queues (POSIX_MQUEUE) [N/y/?] n
+General notification queue (WATCH_QUEUE) [N/y/?] n
+Enable process_vm_readv/writev syscalls (CROSS_MEMORY_ATTACH) [Y/n/?] y
+uselib syscall (USELIB) [N/y/?] n
+Auditing support (AUDIT) [Y/n/?] y
+Preemption Model
+  1. No Forced Preemption (Server) (PREEMPT_NONE)
+  2. Voluntary Kernel Preemption (Desktop) (PREEMPT_VOLUNTARY)
+> 3. Preemptible Kernel (Low-Latency Desktop) (PREEMPT)
+choice[1-3?]: 3
+Core Scheduling for SMT (SCHED_CORE) [N/y/?] n
+CPU isolation (CPU_ISOLATION) [Y/n/?] y
+Kernel .config support (IKCONFIG) [Y/n/m/?] y
+  Enable access to .config through /proc/config.gz (IKCONFIG_PROC) [Y/n/?] y
+Enable kernel headers through /sys/kernel/kheaders.tar.xz (IKHEADERS) [Y/n/m/?] y
+Kernel log buffer size (16 => 64KB, 17 => 128KB) (LOG_BUF_SHIFT) [17] 17
+CPU kernel log buffer size contribution (13 => 8 KB, 17 => 128KB) (LOG_CPU_MAX_BUF_SHIFT) [12] 12
+Temporary per-CPU printk log buffer size (12 => 4KB, 13 => 8KB) (PRINTK_SAFE_LOG_BUF_SHIFT) [13] 13
+Printk indexing debugfs interface (PRINTK_INDEX) [N/y/?] n
+Checkpoint/restore support (CHECKPOINT_RESTORE) [N/y/?] n
+Automatic process group scheduling (SCHED_AUTOGROUP) [N/y/?] n
+Improve RT scheduling during long softint execution (RT_SOFTINT_OPTIMIZATION) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Enable deprecated sysfs features to support old userspace tools (SYSFS_DEPRECATED) [N/y/?] n
+Kernel->user space relay support (formerly relayfs) (RELAY) [Y/n/?] y
+Initial RAM filesystem and RAM disk (initramfs/initrd) support (BLK_DEV_INITRD) [Y/?] y
+  Initramfs source file(s) (INITRAMFS_SOURCE) [] 
+  Support initial ramdisk/ramfs compressed using gzip (RD_GZIP) [Y/n/?] y
+  Support initial ramdisk/ramfs compressed using bzip2 (RD_BZIP2) [N/y/?] n
+  Support initial ramdisk/ramfs compressed using LZMA (RD_LZMA) [N/y/?] n
+  Support initial ramdisk/ramfs compressed using XZ (RD_XZ) [N/y/?] n
+  Support initial ramdisk/ramfs compressed using LZO (RD_LZO) [N/y/?] n
+  Support initial ramdisk/ramfs compressed using LZ4 (RD_LZ4) [Y/n/?] y
+  Support initial ramdisk/ramfs compressed using ZSTD (RD_ZSTD) [Y/n/?] y
+Boot config support (BOOT_CONFIG) [Y/n/?] y
+Compiler optimization level
+> 1. Optimize for performance (-O2) (CC_OPTIMIZE_FOR_PERFORMANCE)
+  2. Optimize for size (-Os) (CC_OPTIMIZE_FOR_SIZE)
+choice[1-2?]: 1
+Enable membarrier() system call (MEMBARRIER) [Y/n/?] y
+Load all symbols for debugging/ksymoops (KALLSYMS) [Y/?] y
+  Include all symbols in kallsyms (KALLSYMS_ALL) [Y/n/?] y
+Enable userfaultfd() system call (USERFAULTFD) [Y/n/?] y
+Enable kcmp() system call (KCMP) [Y/?] y
+Enable rseq() system call (RSEQ) [N/y/?] n
+Embedded system (EMBEDDED) [Y/n/?] y
+PC/104 support (PC104) [N/y/?] n
+Enable VM event counters for /proc/vmstat (VM_EVENT_COUNTERS) [Y/n/?] y
+Enable SLUB debugging support (SLUB_DEBUG) [Y/?] y
+Disable heap randomization (COMPAT_BRK) [N/y/?] n
+Choose SLAB allocator
+  1. SLAB (SLAB)
+> 2. SLUB (Unqueued Allocator) (SLUB)
+  3. SLOB (Simple Allocator) (SLOB)
+choice[1-3?]: 2
+Allow slab caches to be merged (SLAB_MERGE_DEFAULT) [N/y/?] n
+Randomize slab freelist (SLAB_FREELIST_RANDOM) [Y/n/?] y
+Harden slab freelist metadata (SLAB_FREELIST_HARDENED) [Y/n/?] y
+Page allocator randomization (SHUFFLE_PAGE_ALLOCATOR) [Y/n/?] y
+SLUB per cpu partial cache (SLUB_CPU_PARTIAL) [Y/n/?] y
+Profiling support (PROFILING) [Y/n/?] y
+*
+* Platform selection
+*
+Actions Semi Platforms (ARCH_ACTIONS) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Allwinner sunxi 64-bit SoC Family (ARCH_SUNXI) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Annapurna Labs Alpine platform (ARCH_ALPINE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Apple Silicon SoC family (ARCH_APPLE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Broadcom BCM2835 family (ARCH_BCM2835) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Broadcom BCM4908 family (ARCH_BCM4908) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Broadcom iProc SoC Family (ARCH_BCM_IPROC) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Marvell Berlin SoC Family (ARCH_BERLIN) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Bitmain SoC Platforms (ARCH_BITMAIN) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Broadcom Set-Top-Box SoCs (ARCH_BRCMSTB) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+ARMv8 based Samsung Exynos SoC family (ARCH_EXYNOS) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+ARMv8 based Microchip Sparx5 SoC family (ARCH_SPARX5) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Texas Instruments Inc. K3 multicore SoC architecture (ARCH_K3) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+ARMv8 based Freescale Layerscape SoC family (ARCH_LAYERSCAPE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+LG Electronics LG1K SoC Family (ARCH_LG1K) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Hisilicon SoC Family (ARCH_HISI) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Keem Bay SoC (ARCH_KEEMBAY) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+MediaTek SoC Family (ARCH_MEDIATEK) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Amlogic Platforms (ARCH_MESON) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Marvell EBU SoC Family (ARCH_MVEBU) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+ARMv8 based NXP i.MX SoC family (ARCH_MXC) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Qualcomm Platforms (ARCH_QCOM) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Realtek Platforms (ARCH_REALTEK) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Renesas SoC Platforms (ARCH_RENESAS) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Rockchip Platforms (ARCH_ROCKCHIP) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+NXP S32 SoC Family (ARCH_S32) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+AMD Seattle SoC Family (ARCH_SEATTLE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Intel's SoCFPGA ARMv8 Families (ARCH_INTEL_SOCFPGA) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Socionext SynQuacer SoC Family (ARCH_SYNQUACER) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+NVIDIA Tegra SoC Family (ARCH_TEGRA) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Spreadtrum SoC platform (ARCH_SPRD) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Cavium Inc. Thunder SoC Family (ARCH_THUNDER) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Cavium ThunderX2 Server Processors (ARCH_THUNDER2) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Socionext UniPhier SoC Family (ARCH_UNIPHIER) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+ARMv8 software model (Versatile Express) (ARCH_VEXPRESS) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Toshiba Visconti SoC Family (ARCH_VISCONTI) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+AppliedMicro X-Gene SOC Family (ARCH_XGENE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Xilinx ZynqMP Family (ARCH_ZYNQMP) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* ARM errata workarounds via the alternatives framework
+*
+Cortex-A53: 826319: System might deadlock if a write cannot complete until read data is accepted (ARM64_ERRATUM_826319) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A53: 827319: Data cache clean instructions might cause overlapping transactions to the interconnect (ARM64_ERRATUM_827319) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A53: 824069: Cache line might not be marked as clean after a CleanShared snoop (ARM64_ERRATUM_824069) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A53: 819472: Store exclusive instructions might cause data corruption (ARM64_ERRATUM_819472) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A57: 832075: possible deadlock on mixing exclusive memory accesses with device loads (ARM64_ERRATUM_832075) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A57: 834220: Stage 2 translation fault might be incorrectly reported in presence of a Stage 1 fault (ARM64_ERRATUM_834220) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A53: 843419: A load or store might access an incorrect address (ARM64_ERRATUM_843419) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A55: 1024718: Update of DBM/AP bits without break before make might result in incorrect update (ARM64_ERRATUM_1024718) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A76: 1165522: Speculative AT instruction using out-of-context translation regime could cause subsequent request to generate an incorrect translation (ARM64_ERRATUM_1165522) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A57/A72: 1319537: Speculative AT instruction using out-of-context translation regime could cause subsequent request to generate an incorrect translation (ARM64_ERRATUM_1319367) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A55: 1530923: Speculative AT instruction using out-of-context translation regime could cause subsequent request to generate an incorrect translation (ARM64_ERRATUM_1530923) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A55: Completion of affected memory accesses might not be guaranteed by completion of a TLBI (ARM64_ERRATUM_2441007) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A76: Modification of the translation table for a virtual address might lead to read-after-read ordering violation (ARM64_ERRATUM_1286807) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A76: Software Step might prevent interrupt recognition (ARM64_ERRATUM_1463225) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A77: 1508412: workaround deadlock on sequence of NC/Device load and store exclusive or PAR read (ARM64_ERRATUM_1508412) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A710: 2054223: workaround TSB instruction failing to flush trace (ARM64_ERRATUM_2054223) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Neoverse-N2: 2067961: workaround TSB instruction failing to flush trace (ARM64_ERRATUM_2067961) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A510: Completion of affected memory accesses might not be guaranteed by completion of a TLBI (ARM64_ERRATUM_2441009) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-A510: 2457168: workaround for AMEVCNTR01 incrementing incorrectly (ARM64_ERRATUM_2457168) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cortex-*/Neoverse-*: workaround for MSR SSBS not self-synchronizing (ARM64_ERRATUM_3194386) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cavium erratum 22375, 24313 (CAVIUM_ERRATUM_22375) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Cavium erratum 23154: Access to ICC_IAR1_EL1 is not sync'ed (CAVIUM_ERRATUM_23154) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Fujitsu-A64FX erratum E#010001: Undefined fault may occur wrongly (FUJITSU_ERRATUM_010001) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Hip07 161600802: Erroneous redistributor VLPI base (HISILICON_ERRATUM_161600802) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Falkor E1003: Incorrect translation due to ASID change (QCOM_FALKOR_ERRATUM_1003) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Falkor E1009: Prematurely complete a DSB after a TLBI (QCOM_FALKOR_ERRATUM_1009) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+QDF2400 E0065: Incorrect GITS_TYPER.ITT_Entry_size (QCOM_QDF2400_ERRATUM_0065) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Falkor E1041: Speculative instruction fetches might cause errant memory access (QCOM_FALKOR_ERRATUM_E1041) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+NVIDIA Carmel CNP: CNP on Carmel semantically different than ARM cores (NVIDIA_CARMEL_CNP_ERRATUM) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Socionext Synquacer: Workaround for GICv3 pre-ITS (SOCIONEXT_SYNQUACER_PREITS) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+*
+* Kernel Features
+*
+Page size
+> 1. 4KB (ARM64_4K_PAGES) (NEW)
+  2. 16KB (ARM64_16K_PAGES) (NEW)
+  3. 64KB (ARM64_64K_PAGES) (NEW)
+choice[1-3?]: 
+Error in reading or end of file.
+Virtual address space size
+> 1. 39-bit (ARM64_VA_BITS_39) (NEW)
+  2. 48-bit (ARM64_VA_BITS_48) (NEW)
+choice[1-2?]: 
+Error in reading or end of file.
+Physical address space size
+> 1. 48-bit (ARM64_PA_BITS_48) (NEW)
+choice[1]: 1
+Endianness
+> 1. Build little-endian kernel (CPU_LITTLE_ENDIAN) (NEW)
+choice[1]: 1
+Multi-core scheduler support (SCHED_MC) [Y/n/?] y
+SMT scheduler support (SCHED_SMT) [Y/n/?] y
+Maximum number of CPUs (2-4096) (NR_CPUS) [32] 32
+Support for hot-pluggable CPUs (HOTPLUG_CPU) [Y/?] y
+NUMA Memory Allocation and Scheduler Support (NUMA) [N/y/?] n
+Timer frequency
+  1. 100 HZ (HZ_100)
+> 2. 250 HZ (HZ_250)
+  3. 300 HZ (HZ_300)
+  4. 1000 HZ (HZ_1000)
+choice[1-4?]: 2
+Enable paravirtualization code (PARAVIRT) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Paravirtual steal time accounting (PARAVIRT_TIME_ACCOUNTING) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+kexec system call (KEXEC) [Y/n/?] y
+kexec file based system call (KEXEC_FILE) [Y/n/?] y
+  Verify kernel signature during kexec_file_load() syscall (KEXEC_SIG) [N/y/?] n
+Build kdump crash kernel (CRASH_DUMP) [N/y/?] n
+Xen guest support on ARM64 (XEN) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Unmap kernel when running in userspace (aka "KAISER") (UNMAP_KERNEL_AT_EL0) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Mitigate Spectre style attacks against branch history (MITIGATE_SPECTRE_BRANCH_HISTORY) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Apply r/o permissions of VM areas also to their linear aliases (RODATA_FULL_DEFAULT_ENABLED) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Emulate Privileged Access Never using TTBR0_EL1 switching (ARM64_SW_TTBR0_PAN) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Enable the tagged user addresses syscall ABI (ARM64_TAGGED_ADDR_ABI) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+*
+* Kernel support for 32-bit EL0
+*
+Kernel support for 32-bit EL0 (COMPAT) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* ARMv8.1 architectural features
+*
+Support for hardware updates of the Access and Dirty page flags (ARM64_HW_AFDBM) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Enable support for Privileged Access Never (PAN) (ARM64_PAN) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Atomic instructions (ARM64_USE_LSE_ATOMICS) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+*
+* ARMv8.2 architectural features
+*
+Enable support for persistent memory (ARM64_PMEM) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Enable support for RAS CPU Extensions (ARM64_RAS_EXTN) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Enable support for Common Not Private (CNP) translations (ARM64_CNP) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+*
+* ARMv8.3 architectural features
+*
+Enable support for pointer authentication (ARM64_PTR_AUTH) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+  Use pointer authentication for kernel (ARM64_PTR_AUTH_KERNEL) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+*
+* ARMv8.4 architectural features
+*
+Enable support for the Activity Monitors Unit CPU extension (ARM64_AMU_EXTN) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Enable support for tlbi range feature (ARM64_TLB_RANGE) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Enable support for MPAM (ARM64_MPAM) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* ARMv8.5 architectural features
+*
+Branch Target Identification support (ARM64_BTI) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+  Use Branch Target Identification for kernel (ARM64_BTI_KERNEL) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Enable support for E0PD (ARM64_E0PD) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Enable support for random number generation (ARCH_RANDOM) [Y/n/?] y
+Memory Tagging Extension support (ARM64_MTE) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+*
+* ARMv8.7 architectural features
+*
+Enable support for Enhanced Privileged Access Never (EPAN) (ARM64_EPAN) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+ARM Scalable Vector Extension support (ARM64_SVE) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Use PLTs to allow module memory to spill over into vmalloc area (ARM64_MODULE_PLTS) [Y/?] (NEW) y
+Support for NMI-like interrupts (ARM64_PSEUDO_NMI) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Build a relocatable kernel image (RELOCATABLE) [Y/?] y
+Randomize the address of the kernel image (RANDOMIZE_BASE) [Y/n/?] y
+  Randomize the module region over a 2 GB range (RANDOMIZE_MODULE_REGION_FULL) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+*
+* Boot options
+*
+Default kernel command string (CMDLINE) [] (NEW) 
+Error in reading or end of file.
+
+UEFI runtime support (EFI) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+  Enable support for SMBIOS (DMI) tables (DMI) [N/y/?] n
+*
+* ARM CPU Idle Drivers
+*
+Generic ARM/ARM64 CPU idle Driver (ARM_CPUIDLE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+PSCI CPU idle Driver (ARM_PSCI_CPUIDLE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* CPU Frequency scaling
+*
+CPU Frequency scaling (CPU_FREQ) [Y/n/?] y
+  CPU frequency transition statistics (CPU_FREQ_STAT) [Y/n/?] y
+  CPU frequency time-in-state statistics (CPU_FREQ_TIMES) [Y/n/?] y
+  Default CPUFreq governor
+    1. performance (CPU_FREQ_DEFAULT_GOV_PERFORMANCE)
+    2. powersave (CPU_FREQ_DEFAULT_GOV_POWERSAVE)
+    3. userspace (CPU_FREQ_DEFAULT_GOV_USERSPACE)
+    4. ondemand (CPU_FREQ_DEFAULT_GOV_ONDEMAND) (NEW)
+    5. conservative (CPU_FREQ_DEFAULT_GOV_CONSERVATIVE) (NEW)
+  > 6. schedutil (CPU_FREQ_DEFAULT_GOV_SCHEDUTIL)
+  choice[1-6?]: 
+Error in reading or end of file.
+  'performance' governor (CPU_FREQ_GOV_PERFORMANCE) [Y/?] y
+  'powersave' governor (CPU_FREQ_GOV_POWERSAVE) [Y/n/m/?] y
+  'userspace' governor for userspace frequency scaling (CPU_FREQ_GOV_USERSPACE) [N/m/y/?] n
+  'ondemand' cpufreq policy governor (CPU_FREQ_GOV_ONDEMAND) [N/m/y/?] n
+  'conservative' cpufreq governor (CPU_FREQ_GOV_CONSERVATIVE) [Y/n/m/?] y
+  'schedutil' cpufreq policy governor (CPU_FREQ_GOV_SCHEDUTIL) [Y/?] y
+  *
+  * CPU frequency scaling drivers
+  *
+  Generic DT based cpufreq driver (CPUFREQ_DT) [N/m/y/?] n
+  Dummy CPU frequency driver (CPUFREQ_DUMMY) [N/m/y/?] n
+*
+* Kernel-based Virtual Machine (KVM) support
+*
+Kernel-based Virtual Machine (KVM) support (KVM) [Y/n/?] y
+  Debug mode for non-VHE EL2 object (NVHE_EL2_DEBUG) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+  Stage-2 Memory Protection Unit support (KVM_S2MPU) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* ARM64 Accelerated Cryptographic Algorithms
+*
+ARM64 Accelerated Cryptographic Algorithms (ARM64_CRYPTO) [Y/?] (NEW) y
+  SHA-224/SHA-256 digest algorithm for arm64 (CRYPTO_SHA256_ARM64) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  SHA-384/SHA-512 digest algorithm for arm64 (CRYPTO_SHA512_ARM64) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  SHA-1 digest algorithm (ARMv8 Crypto Extensions) (CRYPTO_SHA1_ARM64_CE) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  SHA-224/SHA-256 digest algorithm (ARMv8 Crypto Extensions) (CRYPTO_SHA2_ARM64_CE) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  SHA-384/SHA-512 digest algorithm (ARMv8 Crypto Extensions) (CRYPTO_SHA512_ARM64_CE) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  SHA3 digest algorithm (ARMv8.2 Crypto Extensions) (CRYPTO_SHA3_ARM64) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  SM3 digest algorithm (ARMv8.2 Crypto Extensions) (CRYPTO_SM3_ARM64_CE) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  SM4 symmetric cipher (ARMv8.2 Crypto Extensions) (CRYPTO_SM4_ARM64_CE) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  GHASH/AES-GCM using ARMv8 Crypto Extensions (CRYPTO_GHASH_ARM64_CE) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  POLYVAL using ARMv8 Crypto Extensions (for HCTR2) (CRYPTO_POLYVAL_ARM64_CE) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  AES core cipher using scalar instructions (CRYPTO_AES_ARM64) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  AES core cipher using ARMv8 Crypto Extensions (CRYPTO_AES_ARM64_CE) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  AES in CCM mode using ARMv8 Crypto Extensions (CRYPTO_AES_ARM64_CE_CCM) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  AES in ECB/CBC/CTR/XTS/XCTR modes using ARMv8 Crypto Extensions (CRYPTO_AES_ARM64_CE_BLK) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  AES in ECB/CBC/CTR/XTS/XCTR modes using NEON instructions (CRYPTO_AES_ARM64_NEON_BLK) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  ChaCha20, XChaCha20, and XChaCha12 stream ciphers using NEON instructions (CRYPTO_CHACHA20_NEON) [Y/?] (NEW) y
+  Poly1305 hash function using scalar or NEON instructions (CRYPTO_POLY1305_NEON) [Y/?] (NEW) y
+  NHPoly1305 hash function using NEON instructions (for Adiantum) (CRYPTO_NHPOLY1305_NEON) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  AES in ECB/CBC/CTR/XTS modes using bit-sliced NEON algorithm (CRYPTO_AES_ARM64_BS) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* General architecture-dependent options
+*
+Kprobes (KPROBES) [Y/n/?] y
+Optimize very unlikely/likely branches (JUMP_LABEL) [Y/n/?] y
+  Static key selftest (STATIC_KEYS_SELFTEST) [N/y/?] n
+Enable seccomp to safely execute untrusted bytecode (SECCOMP) [Y/n/?] y
+  Show seccomp filter cache status in /proc/pid/seccomp_cache (SECCOMP_CACHE_DEBUG) [N/y/?] n
+Stack Protector buffer overflow detection (STACKPROTECTOR) [Y/n/?] y
+  Strong Stack Protector (STACKPROTECTOR_STRONG) [Y/n/?] y
+Clang Shadow Call Stack (SHADOW_CALL_STACK) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Link Time Optimization (LTO)
+> 1. None (LTO_NONE)
+choice[1]: 1
+Number of bits to use for ASLR of mmap base address (ARCH_MMAP_RND_BITS) [18] (NEW) 
+Error in reading or end of file.
+
+Provide system calls for 32-bit time_t (COMPAT_32BIT_TIME) [Y/n/?] y
+Use a virtually-mapped stack (VMAP_STACK) [Y/n/?] y
+Randomize kernel stack offset on syscall entry (RANDOMIZE_KSTACK_OFFSET_DEFAULT) [N/y/?] n
+Locking event counts collection (LOCK_EVENT_COUNTS) [N/y/?] n
+Use RELR relocation packing (RELR) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+PGO support (ARCH_SUPPORTS_PGO_CLANG) [N/y/?] n
+*
+* Memory Management options
+*
+Sparse Memory virtual memmap (SPARSEMEM_VMEMMAP) [Y/?] y
+Allow for memory hot-add (MEMORY_HOTPLUG) [Y/n/?] y
+  Online the newly added memory blocks by default (MEMORY_HOTPLUG_DEFAULT_ONLINE) [N/y/?] n
+Allow for memory hot remove (MEMORY_HOTREMOVE) [Y/n/?] y
+Allow for balloon memory compaction/migration (BALLOON_COMPACTION) [Y/?] y
+Allow for memory compaction (COMPACTION) [Y/?] y
+Free page reporting (PAGE_REPORTING) [Y/?] y
+Page migration (MIGRATION) [Y/?] y
+Enable KSM for page merging (KSM) [N/y/?] n
+Low address space to protect from user allocation (DEFAULT_MMAP_MIN_ADDR) [32768] 32768
+Enable recovery from hardware memory errors (MEMORY_FAILURE) [N/y/?] n
+Transparent Hugepage Support (TRANSPARENT_HUGEPAGE) [Y/n/?] y
+  Transparent Hugepage Support sysfs defaults
+    1. always (TRANSPARENT_HUGEPAGE_ALWAYS)
+  > 2. madvise (TRANSPARENT_HUGEPAGE_MADVISE)
+  choice[1-2?]: 2
+Enable cleancache driver to cache clean pages if tmem is present (CLEANCACHE) [Y/n/?] y
+Enable frontswap to cache swap pages if tmem is present (FRONTSWAP) [N/y/?] n
+Contiguous Memory Allocator (CMA) [Y/n/?] y
+  CMA debug messages (DEVELOPMENT) (CMA_DEBUG) [N/y/?] n
+  CMA debugfs interface (CMA_DEBUGFS) [Y/n/?] y
+  CMA information through sysfs interface (CMA_SYSFS) [N/y/?] n
+  Maximum count of the CMA areas (CMA_AREAS) [32] 32
+Common API for compressed memory storage (ZPOOL) [N/m/y/?] n
+Memory allocator for compressed pages (ZSMALLOC) [M/n/y/?] m
+  Export zsmalloc statistics (ZSMALLOC_STAT) [N/y/?] n
+Defer initialisation of struct pages to kthreads (DEFERRED_STRUCT_PAGE_INIT) [N/y/?] n
+Enable idle page tracking (IDLE_PAGE_TRACKING) [N/y/?] n
+Support DMA zone (ZONE_DMA) [N/y/?] n
+Support DMA32 zone (ZONE_DMA32) [Y/n/?] y
+Device memory (pmem, HMM, etc...) hotplug support (ZONE_DEVICE) [N/y/?] n
+Collect percpu memory statistics (PERCPU_STATS) [N/y/?] n
+Enable infrastructure for get_user_pages()-related unit tests (GUP_TEST) [N/y/?] n
+Read-only THP for filesystems (EXPERIMENTAL) (READ_ONLY_THP_FOR_FS) [N/y/?] n
+Anonymous VMA name support (ANON_VMA_NAME) [Y/n/?] y
+Multi-Gen LRU (LRU_GEN) [Y/n/?] y
+  Enable by default (LRU_GEN_ENABLED) [N/y/?] n
+  Full stats for debugging (LRU_GEN_STATS) [N/y/?] n
+Memfd ashmem ioctl compatibility support (MEMFD_ASHMEM_SHIM) [Y/n/?] y
+Speculative page faults (SPECULATIVE_PAGE_FAULT) [Y/n/?] y
+Cont Pte Hugepage support (CONT_PTE_HUGEPAGE) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+  Cont Pte Hugepage support on EXT4 (CONT_PTE_HUGEPAGE_ON_EXT4) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+  Cont Pte Hugepage support on QEMU (CONT_PTE_HUGEPAGE_ON_QEMU) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+  Cont Pte Hugepage support 64K ZRAM (CONT_PTE_HUGEPAGE_64K_ZRAM) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+*
+* CAN Device Drivers
+*
+Virtual Local CAN Interface (vcan) (CAN_VCAN) [N/m/y/?] n
+Virtual CAN Tunnel (vxcan) (CAN_VXCAN) [N/m/y/?] n
+Serial / USB serial CAN Adaptors (slcan) (CAN_SLCAN) [N/m/y/?] n
+Platform CAN drivers with Netlink support (CAN_DEV) [Y/n/m/?] y
+  CAN bit-timing calculation (CAN_CALC_BITTIMING) [Y/n/?] y
+  Support for Freescale FLEXCAN based chips (CAN_FLEXCAN) [N/m/y/?] n
+  Aeroflex Gaisler GRCAN and GRHCAN CAN devices (CAN_GRCAN) [N/m/y/?] n
+  Kvaser PCIe FD cards (CAN_KVASER_PCIEFD) [N/m/y/?] n
+  Xilinx CAN (CAN_XILINXCAN) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  IFI CAN_FD IP (CAN_IFI_CANFD) [N/m/y/?] n
+  PEAK-System PCAN-PCIe FD cards (CAN_PEAK_PCIEFD) [N/m/y/?] n
+  Softing Gmbh CAN generic support (CAN_SOFTING) [N/m/y/?] n
+CAN devices debugging messages (CAN_DEBUG_DEVICES) [N/y/?] n
+*
+* PCI controller drivers
+*
+Faraday Technology FTPCI100 PCI controller (PCI_FTPCI100) [N/y/?] n
+Generic PCI host controller (PCI_HOST_GENERIC) [Y/n/m/?] y
+Xilinx AXI PCIe host bridge support (PCIE_XILINX) [N/y/?] n
+X-Gene PCIe controller (PCI_XGENE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Altera PCIe controller (PCIE_ALTERA) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+Cavium Thunder PCIe controller to off-chip devices (PCI_HOST_THUNDER_PEM) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Cavium Thunder ECAM controller to on-chip devices on pass-1.x silicon (PCI_HOST_THUNDER_ECAM) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Microchip AXI PCIe host bridge support (PCIE_MICROCHIP_HOST) [N/y/?] n
+*
+* DesignWare PCI Core Support
+*
+Platform bus based DesignWare PCIe Controller - Host mode (PCIE_DW_PLAT_HOST) [N/y/?] n
+Platform bus based DesignWare PCIe Controller - Endpoint mode (PCIE_DW_PLAT_EP) [Y/n/?] y
+HiSilicon Hip05 and Hip06 SoCs PCIe controllers (PCI_HISI) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+HiSilicon Kirin series SoCs PCIe controllers (PCIE_KIRIN) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+MESON PCIe controller (PCI_MESON) [N/m/y/?] n
+Amazon Annapurna Labs PCIe controller (PCIE_AL) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* Bus devices
+*
+Broadcom STB GISB bus arbiter (BRCMSTB_GISB_ARB) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+CZ.NIC Turris Mox module configuration bus (MOXTET) [N/m/y/?] n
+Versatile Express configuration bus (VEXPRESS_CONFIG) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+Modem Host Interface (MHI) bus (MHI_BUS) [N/m/y/?] n
+*
+* ARM System Control and Management Interface Protocol
+*
+ARM System Control and Management Interface (SCMI) Message Protocol (ARM_SCMI_PROTOCOL) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* Firmware Drivers
+*
+ARM System Control and Power Interface (SCPI) Message Protocol (ARM_SCPI_PROTOCOL) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+ARM Software Delegated Exception Interface (SDEI) (ARM_SDE_INTERFACE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Add firmware-provided memory map to sysfs (FIRMWARE_MEMMAP) [N/y/?] n
+QEMU fw_cfg device support in sysfs (FW_CFG_SYSFS) [N/m/y/?] n
+Mark VGA/VBE/EFI FB as generic system framebuffer (SYSFB_SIMPLEFB) [N/y/?] n
+Arm Firmware Framework for Armv8-A (ARM_FFA_TRANSPORT) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* EFI (Extensible Firmware Interface) Support
+*
+Register efivars backend for pstore (EFI_VARS_PSTORE) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+  Disable using efivars as a pstore backend by default (EFI_VARS_PSTORE_DEFAULT_DISABLE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Enable the DTB loader (EFI_ARMSTUB_DTB_LOADER) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Enable the command line initrd loader (EFI_GENERIC_STUB_INITRD_CMDLINE_LOADER) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+EFI Bootloader Control (EFI_BOOTLOADER_CONTROL) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+EFI capsule loader (EFI_CAPSULE_LOADER) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+EFI Runtime Service Tests Support (EFI_TEST) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+Reset memory attack mitigation (RESET_ATTACK_MITIGATION) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Clear Busmaster bit on PCI bridges during ExitBootServices() (EFI_DISABLE_PCI_DMA) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+ARM PSCI checker (ARM_PSCI_CHECKER) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+SoC bus device for the ARM SMCCC SOC_ID (ARM_SMCCC_SOC_ID) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+*
+* Misc devices
+*
+Analog Devices Digital Potentiometers (AD525X_DPOT) [N/m/y/?] n
+Dummy IRQ handler (DUMMY_IRQ) [N/m/y/?] n
+Sensable PHANToM (PCI) (PHANTOM) [N/m/y/?] n
+TI Flash Media interface support (TIFM_CORE) [N/m/y/?] n
+Integrated Circuits ICS932S401 (ICS932S401) [N/m/y/?] n
+Enclosure Services (ENCLOSURE_SERVICES) [N/m/y/?] n
+HiSilicon Hi6421v600 IRQ and powerkey (HI6421V600_IRQ) [N/m/y/?] n
+Channel interface driver for the HP iLO processor (HP_ILO) [N/m/y/?] n
+Medfield Avago APDS9802 ALS Sensor module (APDS9802ALS) [N/m/y/?] n
+Intersil ISL29003 ambient light sensor (ISL29003) [N/m/y/?] n
+Intersil ISL29020 ambient light sensor (ISL29020) [N/m/y/?] n
+Taos TSL2550 ambient light sensor (SENSORS_TSL2550) [N/m/y/?] n
+BH1770GLC / SFH7770 combined ALS - Proximity sensor (SENSORS_BH1770) [N/m/y/?] n
+APDS990X combined als and proximity sensors (SENSORS_APDS990X) [N/m/y/?] n
+Honeywell HMC6352 compass (HMC6352) [N/m/y/?] n
+Dallas DS1682 Total Elapsed Time Recorder with Alarm (DS1682) [N/m/y/?] n
+Lattice ECP3 FPGA bitstream configuration via SPI (LATTICE_ECP3_CONFIG) [N/m/y/?] n
+Generic on-chip SRAM driver (SRAM) [Y/n/?] y
+Synopsys DesignWare xData PCIe driver (DW_XDATA_PCIE) [N/m/y/?] n
+PCI Endpoint Test driver (PCI_ENDPOINT_TEST) [N/m/y/?] n
+Xilinx SDFEC 16 (XILINX_SDFEC) [N/m/y/?] n
+Per-UID statistics (UID_SYS_STATS) [Y/n/?] y
+USB GPIO Hub on HiSilicon Hikey 960/970 Platform (HISI_HIKEY_USB) [N/m/y/?] n
+Open Profile for DICE driver (OPEN_DICE) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+ENE CB710/720 Flash memory card reader support (CB710_CORE) [N/m/y/?] n
+STMicroeletronics LIS3LV02Dx three-axis digital accelerometer (SPI) (SENSORS_LIS3_SPI) [N/m/y/?] n
+STMicroeletronics LIS3LV02Dx three-axis digital accelerometer (I2C) (SENSORS_LIS3_I2C) [N/m/y/?] n
+Altera FPGA firmware download module (ALTERA_STAPL) [N/m/y/?] n
+Line Echo Canceller support (ECHO) [N/m/y/?] n
+Support for Broadcom VK Accelerators (BCM_VK) [N/m/y/?] n
+Alcor Micro/Alcor Link PCI-E card reader (MISC_ALCOR_PCI) [N/m/y/?] n
+Realtek PCI-E card reader (MISC_RTSX_PCI) [N/m/y/?] n
+Realtek USB card reader (MISC_RTSX_USB) [N/m/y/?] n
+HabanaAI accelerators (habanalabs) (HABANA_AI) [N/m/y/?] n
+Accelerator Framework for User Land (UACCE) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+pvpanic device support (PVPANIC) [N/y/?] n
+*
+* Ethernet driver support
+*
+Ethernet driver support (ETHERNET) [Y/n/?] y
+  3Com devices (NET_VENDOR_3COM) [Y/n/?] y
+    3c590/3c900 series (592/595/597) "Vortex/Boomerang" support (VORTEX) [N/m/y/?] n
+    3cr990 series "Typhoon" support (TYPHOON) [N/m/y/?] n
+  Adaptec devices (NET_VENDOR_ADAPTEC) [Y/n/?] y
+    Adaptec Starfire/DuraLAN support (ADAPTEC_STARFIRE) [N/m/y/?] n
+  Agere devices (NET_VENDOR_AGERE) [Y/n/?] y
+    Agere ET-1310 Gigabit Ethernet support (ET131X) [N/m/y/?] n
+  Alacritech devices (NET_VENDOR_ALACRITECH) [Y/n/?] y
+    Alacritech Slicoss support (SLICOSS) [N/m/y/?] n
+  Alteon devices (NET_VENDOR_ALTEON) [Y/n/?] y
+    Alteon AceNIC/3Com 3C985/NetGear GA620 Gigabit support (ACENIC) [N/m/y/?] n
+  Altera Triple-Speed Ethernet MAC support (ALTERA_TSE) [N/m/y/?] n
+  Amazon Devices (NET_VENDOR_AMAZON) [Y/n/?] y
+    Elastic Network Adapter (ENA) support (ENA_ETHERNET) [N/m/y/?] n
+  AMD devices (NET_VENDOR_AMD) [Y/n/?] y
+    AMD 8111 (new PCI LANCE) support (AMD8111_ETH) [N/m/y/?] n
+    AMD PCnet32 PCI support (PCNET32) [N/m/y/?] n
+    AMD 10GbE Ethernet driver (AMD_XGBE) [N/m/y/?] n
+  aQuantia devices (NET_VENDOR_AQUANTIA) [Y/n/?] y
+    aQuantia AQtion(tm) Support (AQTION) [N/m/y/?] n
+  ARC devices (NET_VENDOR_ARC) [Y/n/?] y
+  Atheros devices (NET_VENDOR_ATHEROS) [Y/n/?] y
+    Atheros L2 Fast Ethernet support (ATL2) [N/m/y/?] n
+    Atheros/Attansic L1 Gigabit Ethernet support (ATL1) [N/m/y/?] n
+    Atheros L1E Gigabit Ethernet support (ATL1E) [N/m/y/?] n
+    Atheros L1C Gigabit Ethernet support (ATL1C) [N/m/y/?] n
+    Qualcomm Atheros AR816x/AR817x support (ALX) [N/m/y/?] n
+  Broadcom devices (NET_VENDOR_BROADCOM) [Y/n/?] y
+    Broadcom 440x/47xx ethernet support (B44) [N/m/y/?] n
+    Broadcom GENET internal MAC support (BCMGENET) [N/m/y/?] n
+    QLogic bnx2 support (BNX2) [N/m/y/?] n
+    QLogic CNIC support (CNIC) [N/m/y/?] n
+    Broadcom Tigon3 support (TIGON3) [N/m/y/?] n
+    Broadcom NetXtremeII 10Gb support (BNX2X) [N/m/y/?] n
+    Broadcom SYSTEMPORT internal MAC support (SYSTEMPORT) [N/m/y/?] n
+    Broadcom NetXtreme-C/E support (BNXT) [N/m/y/?] n
+  Cadence devices (NET_VENDOR_CADENCE) [Y/n/?] y
+    Cadence MACB/GEM support (MACB) [N/m/y/?] n
+  Cavium ethernet drivers (NET_VENDOR_CAVIUM) [Y/n/?] y
+    Thunder Physical function driver (THUNDER_NIC_PF) [N/m/y/?] n
+    Thunder Virtual function driver (THUNDER_NIC_VF) [N/m/y/?] n
+    Thunder MAC interface driver (BGX) (THUNDER_NIC_BGX) [N/m/y/?] n
+    Thunder MAC interface driver (RGX) (THUNDER_NIC_RGX) [N/m/y/?] n
+    Cavium PTP coprocessor as PTP clock (CAVIUM_PTP) [N/m/y/?] n
+    Cavium LiquidIO support (LIQUIDIO) [N/m/y/?] n
+    Cavium LiquidIO VF support (LIQUIDIO_VF) [N/m/y/?] n
+  Chelsio devices (NET_VENDOR_CHELSIO) [Y/n/?] y
+    Chelsio 10Gb Ethernet support (CHELSIO_T1) [N/m/y/?] n
+    Chelsio Communications T3 10Gb Ethernet support (CHELSIO_T3) [N/m/y/?] n
+    Chelsio Communications T4/T5/T6 Ethernet support (CHELSIO_T4) [N/m/y/?] n
+    Chelsio Communications T4/T5/T6 Virtual Function Ethernet support (CHELSIO_T4VF) [N/m/y/?] n
+  Cisco devices (NET_VENDOR_CISCO) [Y/n/?] y
+    Cisco VIC Ethernet NIC Support (ENIC) [N/m/y/?] n
+  Cortina Gemini devices (NET_VENDOR_CORTINA) [Y/n/?] y
+    Gemini Gigabit Ethernet support (GEMINI_ETHERNET) [N/m/y/?] n
+  Dave ethernet support (DNET) (DNET) [N/m/y/?] n
+  Digital Equipment devices (NET_VENDOR_DEC) [Y/n/?] y
+    DEC - Tulip devices (NET_TULIP) [N/y/?] n
+  D-Link devices (NET_VENDOR_DLINK) [Y/n/?] y
+    DL2000/TC902x/IP1000A-based Gigabit Ethernet support (DL2K) [N/m/y/?] n
+    Sundance Alta support (SUNDANCE) [N/m/y/?] n
+  Emulex devices (NET_VENDOR_EMULEX) [Y/n/?] y
+    ServerEngines' 10Gbps NIC - BladeEngine (BE2NET) [N/m/y/?] n
+  EZchip devices (NET_VENDOR_EZCHIP) [Y/n/?] y
+    EZchip NPS management enet support (EZCHIP_NPS_MANAGEMENT_ENET) [N/m/y/?] n
+  Google Devices (NET_VENDOR_GOOGLE) [Y/n/?] y
+    Google Virtual NIC (gVNIC) support (GVE) [N/m/y/?] n
+  Hisilicon devices (NET_VENDOR_HISILICON) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+    Hisilicon HIX5HD2 Family Network Device Support (HIX5HD2_GMAC) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+    Hisilicon Fast Ethernet MAC device support (HISI_FEMAC) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+    HISILICON P04 Ethernet support (HIP04_ETH) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+    Hisilicon HNS DSAF device Support (HNS_DSAF) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+    Hisilicon HNS Ethernet Device Support (HNS_ENET) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+    Hisilicon Network Subsystem Support HNS3 (Framework) (HNS3) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  Huawei devices (NET_VENDOR_HUAWEI) [Y/n/?] y
+    Huawei Intelligent PCIE Network Interface Card (HINIC) [N/m/y/?] n
+  Intel (82586/82593/82596) devices (NET_VENDOR_I825XX) [Y/n/?] y
+  Intel devices (NET_VENDOR_INTEL) [Y/n/?] y
+    Intel(R) PRO/100+ support (E100) [N/m/y/?] n
+    Intel(R) PRO/1000 Gigabit Ethernet support (E1000) [N/m/y/?] n
+    Intel(R) PRO/1000 PCI-Express Gigabit Ethernet support (E1000E) [N/m/y/?] n
+    Intel(R) 82575/82576 PCI-Express Gigabit Ethernet support (IGB) [N/m/y/?] n
+    Intel(R) 82576 Virtual Function Ethernet support (IGBVF) [N/m/y/?] n
+    Intel(R) PRO/10GbE support (IXGB) [N/m/y/?] n
+    Intel(R) 10GbE PCI Express adapters support (IXGBE) [N/m/y/?] n
+    Intel(R) 10GbE PCI Express Virtual Function Ethernet support (IXGBEVF) [N/m/y/?] n
+    Intel(R) Ethernet Controller XL710 Family support (I40E) [N/m/y/?] n
+    Intel(R) Ethernet Adaptive Virtual Function support (I40EVF) [N/m/y/?] n
+    Intel(R) Ethernet Connection E800 Series Support (ICE) [N/m/y/?] n
+    Intel(R) FM10000 Ethernet Switch Host Interface Support (FM10K) [N/m/y/?] n
+    Intel(R) Ethernet Controller I225-LM/I225-V support (IGC) [N/m/y/?] n
+  JMicron(R) PCI-Express Gigabit Ethernet support (JME) [N/m/y/?] n
+  LiteX devices (NET_VENDOR_LITEX) [Y/n/?] y
+    LiteX Ethernet support (LITEX_LITEETH) [N/m/y/?] n
+  Marvell devices (NET_VENDOR_MARVELL) [Y/n/?] y
+    Marvell MDIO interface support (MVMDIO) [N/m/y/?] n
+    Marvell Yukon Gigabit Ethernet support (SKGE) [N/m/y/?] n
+    Marvell Yukon 2 support (SKY2) [N/m/y/?] n
+    Marvell OcteonTX2 RVU Admin Function driver (OCTEONTX2_AF) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+    Marvell OcteonTX2 NIC Physical Function driver (OCTEONTX2_PF) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  Mellanox devices (NET_VENDOR_MELLANOX) [Y/n/?] y
+    Mellanox Technologies 1/10/40Gbit Ethernet support (MLX4_EN) [N/m/y/?] n
+    Mellanox 5th generation network adapters (ConnectX series) core driver (MLX5_CORE) [N/m/y/?] n
+    Mellanox Technologies Switch ASICs support (MLXSW_CORE) [N/m/y/?] n
+    Mellanox Technologies firmware flash module (MLXFW) [N/m/y/?] n
+  Micrel devices (NET_VENDOR_MICREL) [Y/n/?] y
+    Micrel KSZ8841/42 with generic bus interface (KS8842) [N/m/y/?] n
+    Micrel KS8851 SPI (KS8851) [N/m/y/?] n
+    Micrel KS8851 MLL (KS8851_MLL) [N/m/y/?] n
+    Micrel KSZ8841/2 PCI (KSZ884X_PCI) [N/m/y/?] n
+  Microchip devices (NET_VENDOR_MICROCHIP) [Y/n/?] y
+    ENC28J60 support (ENC28J60) [N/m/y/?] n
+    ENCX24J600 support (ENCX24J600) [N/m/y/?] n
+    LAN743x support (LAN743X) [N/m/y/?] n
+  Microsemi devices (NET_VENDOR_MICROSEMI) [Y/n/?] y
+  Microsoft Network Devices (NET_VENDOR_MICROSOFT) [Y/n/?] y
+  Myricom devices (NET_VENDOR_MYRI) [Y/n/?] y
+    Myricom Myri-10G Ethernet support (MYRI10GE) [N/m/y/?] n
+  Myson MTD-8xx PCI Ethernet support (FEALNX) [N/m/y/?] n
+  National Instruments Devices (NET_VENDOR_NI) [Y/n/?] y
+    National Instruments XGE management enet support (NI_XGE_MANAGEMENT_ENET) [N/m/y/?] n
+  National Semiconductor devices (NET_VENDOR_NATSEMI) [Y/n/?] y
+    National Semiconductor DP8381x series PCI Ethernet support (NATSEMI) [N/m/y/?] n
+    National Semiconductor DP83820 support (NS83820) [N/m/y/?] n
+  Neterion (Exar) devices (NET_VENDOR_NETERION) [Y/n/?] y
+    Neterion (Exar) Xframe 10Gb Ethernet Adapter (S2IO) [N/m/y/?] n
+    Neterion (Exar) X3100 Series 10GbE PCIe Server Adapter (VXGE) [N/m/y/?] n
+  Netronome(R) devices (NET_VENDOR_NETRONOME) [Y/n/?] y
+    Netronome(R) NFP4000/NFP6000 NIC driver (NFP) [N/m/y/?] n
+  National Semiconductor 8390 devices (NET_VENDOR_8390) [Y/n/?] y
+    PCI NE2000 and clones support (see help) (NE2K_PCI) [N/m/y/?] n
+  NVIDIA devices (NET_VENDOR_NVIDIA) [Y/n/?] y
+    nForce Ethernet support (FORCEDETH) [N/m/y/?] n
+  OKI Semiconductor devices (NET_VENDOR_OKI) [Y/n/?] y
+  OpenCores 10/100 Mbps Ethernet MAC support (ETHOC) [N/m/y/?] n
+  Packet Engines devices (NET_VENDOR_PACKET_ENGINES) [Y/n/?] y
+    Packet Engines Hamachi GNIC-II support (HAMACHI) [N/m/y/?] n
+    Packet Engines Yellowfin Gigabit-NIC support (YELLOWFIN) [N/m/y/?] n
+  Pensando devices (NET_VENDOR_PENSANDO) [Y/n/?] y
+    Pensando Ethernet IONIC Support (IONIC) [N/m/y/?] n
+  QLogic devices (NET_VENDOR_QLOGIC) [Y/n/?] y
+    QLogic QLA3XXX Network Driver Support (QLA3XXX) [N/m/y/?] n
+    QLOGIC QLCNIC 1/10Gb Converged Ethernet NIC Support (QLCNIC) [N/m/y/?] n
+    NetXen Multi port (1/10) Gigabit Ethernet NIC (NETXEN_NIC) [N/m/y/?] n
+    QLogic QED 25/40/100Gb core driver (QED) [N/m/y/?] n
+  QLogic BR-series devices (NET_VENDOR_BROCADE) [Y/n/?] y
+    QLogic BR-series 1010/1020/1860 10Gb Ethernet Driver support (BNA) [N/m/y/?] n
+  Qualcomm devices (NET_VENDOR_QUALCOMM) [Y/n/?] y
+    Qualcomm Atheros QCA7000 SPI support (QCA7000_SPI) [N/m/y/?] n
+    Qualcomm Atheros QCA7000 UART support (QCA7000_UART) [N/m/y/?] n
+    Qualcomm Technologies, Inc. EMAC Gigabit Ethernet support (QCOM_EMAC) [N/m/y/?] n
+  RDC devices (NET_VENDOR_RDC) [Y/n/?] y
+    RDC R6040 Fast Ethernet Adapter support (R6040) [N/m/y/?] n
+  Realtek devices (NET_VENDOR_REALTEK) [Y/n/?] y
+    RealTek RTL-8139 C+ PCI Fast Ethernet Adapter support (8139CP) [N/m/y/?] n
+    RealTek RTL-8129/8130/8139 PCI Fast Ethernet Adapter support (8139TOO) [N/m/y/?] n
+    Realtek 8169/8168/8101/8125 ethernet support (R8169) [N/m/y/?] n
+  Renesas devices (NET_VENDOR_RENESAS) [Y/n/?] y
+  Rocker devices (NET_VENDOR_ROCKER) [Y/n/?] y
+  Samsung Ethernet devices (NET_VENDOR_SAMSUNG) [Y/n/?] y
+    Samsung 10G/2.5G/1G SXGBE Ethernet driver (SXGBE_ETH) [N/m/y/?] n
+  SEEQ devices (NET_VENDOR_SEEQ) [Y/n/?] y
+  Silan devices (NET_VENDOR_SILAN) [Y/n/?] y
+    Silan SC92031 PCI Fast Ethernet Adapter driver (SC92031) [N/m/y/?] n
+  Silicon Integrated Systems (SiS) devices (NET_VENDOR_SIS) [Y/n/?] y
+    SiS 900/7016 PCI Fast Ethernet Adapter support (SIS900) [N/m/y/?] n
+    SiS190/SiS191 gigabit ethernet support (SIS190) [N/m/y/?] n
+  Solarflare devices (NET_VENDOR_SOLARFLARE) [Y/n/?] y
+    Solarflare SFC9000/SFC9100/EF100-family support (SFC) [N/m/y/?] n
+    Solarflare SFC4000 support (SFC_FALCON) [N/m/y/?] n
+  SMC (SMSC)/Western Digital devices (NET_VENDOR_SMSC) [Y/n/?] y
+    SMC 91C9x/91C1xxx support (SMC91X) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+    SMC EtherPower II (EPIC100) [N/m/y/?] n
+    SMSC LAN911x/LAN921x families embedded ethernet support (SMSC911X) [N/m/y/?] n
+    SMSC LAN9420 PCI ethernet adapter support (SMSC9420) [N/m/y/?] n
+  Socionext ethernet drivers (NET_VENDOR_SOCIONEXT) [Y/n/?] y
+  STMicroelectronics devices (NET_VENDOR_STMICRO) [Y/n/?] y
+    STMicroelectronics Multi-Gigabit Ethernet driver (STMMAC_ETH) [N/m/y/?] n
+  Sun devices (NET_VENDOR_SUN) [Y/n/?] y
+    Sun Happy Meal 10/100baseT support (HAPPYMEAL) [N/m/y/?] n
+    Sun GEM support (SUNGEM) [N/m/y/?] n
+    Sun Cassini support (CASSINI) [N/m/y/?] n
+    Sun Neptune 10Gbit Ethernet support (NIU) [N/m/y/?] n
+  Synopsys devices (NET_VENDOR_SYNOPSYS) [Y/n/?] y
+    Synopsys DWC Enterprise Ethernet (XLGMAC) driver support (DWC_XLGMAC) [N/m/y/?] n
+  Tehuti devices (NET_VENDOR_TEHUTI) [Y/n/?] y
+    Tehuti Networks 10G Ethernet (TEHUTI) [N/m/y/?] n
+  Texas Instruments (TI) devices (NET_VENDOR_TI) [Y/n/?] y
+    TI CPSW Phy mode Selection (DEPRECATED) (TI_CPSW_PHY_SEL) [N/y/?] n
+    TI ThunderLAN support (TLAN) [N/m/y/?] n
+  VIA devices (NET_VENDOR_VIA) [Y/n/?] y
+    VIA Rhine support (VIA_RHINE) [N/m/y/?] n
+    VIA Velocity support (VIA_VELOCITY) [N/m/y/?] n
+  WIZnet devices (NET_VENDOR_WIZNET) [Y/n/?] y
+    WIZnet W5100 Ethernet support (WIZNET_W5100) [N/m/y/?] n
+    WIZnet W5300 Ethernet support (WIZNET_W5300) [N/m/y/?] n
+  Xilinx devices (NET_VENDOR_XILINX) [Y/n/?] y
+    Xilinx 10/100 Ethernet Lite support (XILINX_EMACLITE) [N/m/y/?] n
+    Xilinx 10/100/1000 AXI Ethernet support (XILINX_AXI_EMAC) [N/m/y/?] n
+    Xilinx LL TEMAC (LocalLink Tri-mode Ethernet MAC) driver (XILINX_LL_TEMAC) [N/m/y/?] n
+*
+* Hardware I/O ports
+*
+Serial I/O support (SERIO) [Y/?] y
+Serial port line discipline (SERIO_SERPORT) [Y/n/m/?] y
+AMBA KMI keyboard controller (SERIO_AMBAKMI) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+PCI PS/2 keyboard and PS/2 mouse controller (SERIO_PCIPS2) [N/m/y/?] n
+PS/2 driver library (SERIO_LIBPS2) [Y/?] y
+Raw access to serio ports (SERIO_RAW) [N/m/y/?] n
+Altera UP PS/2 controller (SERIO_ALTERA_PS2) [N/m/y/?] n
+TQC PS/2 multiplexer (SERIO_PS2MULT) [N/m/y/?] n
+ARC PS/2 support (SERIO_ARC_PS2) [N/m/y/?] n
+GRLIB APBPS2 PS/2 keyboard/mouse controller (SERIO_APBPS2) [N/m/y/?] n
+GPIO PS/2 bit banging driver (SERIO_GPIO_PS2) [N/m/y/?] n
+User space serio port driver support (USERIO) [N/m/y/?] n
+Gameport support (GAMEPORT) [N/m/y/?] n
+*
+* Serial drivers
+*
+8250/16550 and compatible serial support (SERIAL_8250) [Y/n/m/?] y
+  Support 8250_core.* kernel options (DEPRECATED) (SERIAL_8250_DEPRECATED_OPTIONS) [N/y/?] n
+  Support for variants of the 16550A serial port (SERIAL_8250_16550A_VARIANTS) [Y/n/?] y
+  Support for Fintek F81216A LPC to 4 UART RS485 API (SERIAL_8250_FINTEK) [N/y/?] n
+  Console on 8250/16550 and compatible serial port (SERIAL_8250_CONSOLE) [Y/n/?] y
+  DMA support for 16550 compatible UART controllers (SERIAL_8250_DMA) [Y/n/?] y
+  8250/16550 PCI device support (SERIAL_8250_PCI) [Y/n/m/?] y
+    8250/16550 Exar/Commtech PCI/PCIe device support (SERIAL_8250_EXAR) [N/m/y/?] n
+  Maximum number of 8250/16550 serial ports (SERIAL_8250_NR_UARTS) [32] 32
+  Number of 8250/16550 serial ports to register at runtime (SERIAL_8250_RUNTIME_UARTS) [0] 0
+  Extended 8250/16550 serial driver options (SERIAL_8250_EXTENDED) [N/y/?] n
+Support for Synopsys DesignWare 8250 quirks (SERIAL_8250_DW) [Y/n/m/?] y
+Ralink RT288x/RT305x/RT3662/RT3883 serial port support (SERIAL_8250_RT288X) [N/y/?] n
+Devicetree based probing for 8250 ports (SERIAL_OF_PLATFORM) [Y/n/m/?] y
+*
+* Non-8250 serial port support
+*
+ARM AMBA PL010 serial port support (SERIAL_AMBA_PL010) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+ARM AMBA PL011 serial port support (SERIAL_AMBA_PL011) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+Early console using ARM semihosting (SERIAL_EARLYCON_ARM_SEMIHOST) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Samsung SoC serial support (SERIAL_SAMSUNG) [Y/n/m/?] y
+  Support for console on Samsung SoC serial port (SERIAL_SAMSUNG_CONSOLE) [Y/n/?] y
+MAX3100 support (SERIAL_MAX3100) [N/m/y/?] n
+MAX310X support (SERIAL_MAX310X) [N/m/y/?] n
+Xilinx uartlite serial port support (SERIAL_UARTLITE) [N/m/y/?] n
+Digi International NEO and Classic PCI Support (SERIAL_JSM) [N/m/y/?] n
+SiFive UART support (SERIAL_SIFIVE) [N/m/y/?] n
+SCCNXP serial port support (SERIAL_SCCNXP) [N/m/y/?] n
+SC16IS7xx serial support (SERIAL_SC16IS7XX) [N/m/y/?] n
+Broadcom BCM63xx/BCM33xx UART support (SERIAL_BCM63XX) [N/m/y/?] n
+Altera JTAG UART support (SERIAL_ALTERA_JTAGUART) [N/m/y/?] n
+Altera UART support (SERIAL_ALTERA_UART) [N/m/y/?] n
+Cadence (Xilinx Zynq) UART support (SERIAL_XILINX_PS_UART) [N/m/y/?] n
+ARC UART driver support (SERIAL_ARC) [N/m/y/?] n
+Comtrol RocketPort EXPRESS/INFINITY support (SERIAL_RP2) [N/m/y/?] n
+Freescale lpuart serial port support (SERIAL_FSL_LPUART) [N/m/y/?] n
+Freescale LINFlexD UART serial port support (SERIAL_FSL_LINFLEXUART) [N/m/y/?] n
+Conexant Digicolor CX92xxx USART serial port support (SERIAL_CONEXANT_DIGICOLOR) [N/m/y/?] n
+Support for Spreadtrum serial (SERIAL_SPRD) [Y/n/m/?] y
+  Spreadtrum UART console support (SERIAL_SPRD_CONSOLE) [Y/n/?] y
+*
+* Character devices
+*
+Enable TTY (TTY) [Y/n/?] y
+  Virtual terminal (VT) [N/y/?] n
+  Unix98 PTY support (UNIX98_PTYS) [Y/n/?] y
+  Legacy (BSD) PTY support (LEGACY_PTYS) [N/y/?] n
+  Automatically load TTY Line Disciplines (LDISC_AUTOLOAD) [Y/n/?] y
+  Non-standard serial port support (SERIAL_NONSTANDARD) [N/y/?] n
+  GSM MUX line discipline support (EXPERIMENTAL) (N_GSM) [N/m/y/?] n
+  HSDPA Broadband Wireless Data Card - Globe Trotter (NOZOMI) [N/m/y/?] n
+  NULL TTY driver (NULL_TTY) [N/m/y/?] n
+  ARM JTAG DCC console (HVC_DCC) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+TTY driver to output user messages via printk (TTY_PRINTK) [N/m/y/?] n
+Virtio console (VIRTIO_CONSOLE) [N/m/y/?] n
+*
+* Hardware Random Number Generator Core support
+*
+Hardware Random Number Generator Core support (HW_RANDOM) [Y/n/m/?] y
+  Timer IOMEM HW Random Number Generator support (HW_RANDOM_TIMERIOMEM) [N/m/y/?] n
+  Silex Insight BA431 Random Number Generator support (HW_RANDOM_BA431) [N/m/y/?] n
+  VirtIO Random Number Generator support (HW_RANDOM_VIRTIO) [N/m/y/?] n
+  Arm CryptoCell True Random Number Generator support (HW_RANDOM_CCTRNG) [N/m/y/?] n
+  Xiphera FPGA based True Random Number Generator support (HW_RANDOM_XIPHERA) [N/m/y/?] n
+  Arm SMCCC TRNG firmware interface support (HW_RANDOM_ARM_SMCCC_TRNG) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+Applicom intelligent fieldbus card support (APPLICOM) [N/m/y/?] n
+/dev/mem virtual device support (DEVMEM) [N/y/?] n
+/dev/port character device (DEVPORT) [N/y/?] n
+Xillybus generic FPGA interface (XILLYBUS) [N/m/y/?] n
+XillyUSB: Xillybus generic FPGA interface for USB (XILLYUSB) [N/m/y/?] n
+Initialize RNG using CPU RNG instructions (RANDOM_TRUST_CPU) [Y/n/?] y
+Initialize RNG using bootloader-supplied seed (RANDOM_TRUST_BOOTLOADER) [Y/n/?] y
+*
+* I2C Hardware Bus support
+*
+*
+* PC SMBus host controller drivers
+*
+ALI 1535 (I2C_ALI1535) [N/m/y/?] n
+ALI 1563 (I2C_ALI1563) [N/m/y/?] n
+ALI 15x3 (I2C_ALI15X3) [N/m/y/?] n
+AMD 756/766/768/8111 and nVidia nForce (I2C_AMD756) [N/m/y/?] n
+AMD 8111 (I2C_AMD8111) [N/m/y/?] n
+Intel 82801 (ICH/PCH) (I2C_I801) [N/m/y/?] n
+Intel SCH SMBus 1.0 (I2C_ISCH) [N/m/y/?] n
+Intel PIIX4 and compatible (ATI/AMD/Serverworks/Broadcom/SMSC) (I2C_PIIX4) [N/m/y/?] n
+Nvidia nForce2, nForce3 and nForce4 (I2C_NFORCE2) [N/m/y/?] n
+NVIDIA GPU I2C controller (I2C_NVIDIA_GPU) [N/m/y/?] n
+SiS 5595 (I2C_SIS5595) [N/m/y/?] n
+SiS 630/730/964 (I2C_SIS630) [N/m/y/?] n
+SiS 96x (I2C_SIS96X) [N/m/y/?] n
+VIA VT82C586B (I2C_VIA) [N/m/y/?] n
+VIA VT82C596/82C686/82xx and CX700/VX8xx/VX900 (I2C_VIAPRO) [N/m/y/?] n
+*
+* I2C system bus drivers (mostly embedded / system-on-chip)
+*
+Cadence I2C Controller (I2C_CADENCE) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+CBUS I2C driver (I2C_CBUS_GPIO) [N/m/y/?] n
+Synopsys DesignWare Platform (I2C_DESIGNWARE_PLATFORM) [N/m/y/?] n
+Synopsys DesignWare PCI (I2C_DESIGNWARE_PCI) [N/m/y/?] n
+EMMA Mobile series I2C adapter (I2C_EMEV2) [N/m/y/?] n
+GPIO-based bitbanging I2C (I2C_GPIO) [N/m/y/?] n
+ST-Ericsson Nomadik/Ux500 I2C Controller (I2C_NOMADIK) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+OpenCores I2C Controller (I2C_OCORES) [N/m/y/?] n
+PCA9564/PCA9665 as platform device (I2C_PCA_PLATFORM) [N/m/y/?] n
+Rockchip RK3xxx I2C adapter (I2C_RK3X) [N/m/y/?] n
+Simtec Generic I2C interface (I2C_SIMTEC) [N/m/y/?] n
+Cavium ThunderX I2C bus support (I2C_THUNDERX) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+Xilinx I2C Controller (I2C_XILINX) [N/m/y/?] n
+*
+* External I2C/SMBus adapter drivers
+*
+Diolan U2C-12 USB adapter (I2C_DIOLAN_U2C) [N/m/y/?] n
+Silicon Labs CP2615 USB sound card and I2C adapter (I2C_CP2615) [N/m/y/?] n
+RobotFuzz Open Source InterFace USB adapter (I2C_ROBOTFUZZ_OSIF) [N/m/y/?] n
+TAOS evaluation module (I2C_TAOS_EVM) [N/m/y/?] n
+Tiny-USB adapter (I2C_TINY_USB) [N/m/y/?] n
+*
+* Other I2C/SMBus bus drivers
+*
+Virtio I2C Adapter (I2C_VIRTIO) [N/m/y/?] n
+*
+* SPI support
+*
+SPI support (SPI) [Y/n/?] y
+  Debug support for SPI drivers (SPI_DEBUG) [N/y/?] n
+  SPI memory extension (SPI_MEM) [Y/n/?] y
+  *
+  * SPI Master Controller Drivers
+  *
+  Altera SPI Controller platform driver (SPI_ALTERA) [N/m/y/?] n
+  Analog Devices AXI SPI Engine controller (SPI_AXI_SPI_ENGINE) [N/m/y/?] n
+  Utilities for Bitbanging SPI masters (SPI_BITBANG) [N/m/y/?] n
+  Cadence SPI controller (SPI_CADENCE) [N/m/y/?] n
+  Cadence Quad SPI controller (SPI_CADENCE_QUADSPI) [N/m/y/?] n
+  DesignWare SPI controller core support (SPI_DESIGNWARE) [N/m/y/?] n
+  NXP Flex SPI controller (SPI_NXP_FLEXSPI) [N/m/y/?] n
+  GPIO-based bitbanging SPI Master (SPI_GPIO) [N/m/y/?] n
+  Freescale SPI controller and Aeroflex Gaisler GRLIB SPI controller (SPI_FSL_SPI) [N/m/y/?] n
+  OpenCores tiny SPI (SPI_OC_TINY) [N/m/y/?] n
+  ARM AMBA PL022 SSP controller (SPI_PL022) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  PXA2xx SSP SPI master (SPI_PXA2XX) [N/m/y/?] n
+  Rockchip SPI controller driver (SPI_ROCKCHIP) [N/m/y/?] n
+  NXP SC18IS602/602B/603 I2C to SPI bridge (SPI_SC18IS602) [N/m/y/?] n
+  SiFive SPI controller (SPI_SIFIVE) [N/m/y/?] n
+  Macronix MX25F0A SPI controller (SPI_MXIC) [N/m/y/?] n
+  Cavium ThunderX SPI controller (SPI_THUNDERX) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  Analog Devices AD-FMCOMMS1-EBZ SPI-I2C-bridge driver (SPI_XCOMM) [N/m/y/?] n
+  Xilinx SPI controller common module (SPI_XILINX) [N/m/y/?] n
+  Xilinx ZynqMP GQSPI controller (SPI_ZYNQMP_GQSPI) [N/m/y/?] n
+  AMD SPI controller (SPI_AMD) [N/m/y/?] n
+  *
+  * SPI Multiplexer support
+  *
+  SPI multiplexer support (SPI_MUX) [N/m/y/?] n
+  *
+  * SPI Protocol Masters
+  *
+  User mode SPI device driver support (SPI_SPIDEV) [N/m/y/?] n
+  spi loopback test framework support (SPI_LOOPBACK_TEST) [N/m/?] n
+  Infineon TLE62X0 (for power switching) (SPI_TLE62X0) [N/m/y/?] n
+  SPI slave protocol handlers (SPI_SLAVE) [N/y/?] n
+*
+* PTP clock support
+*
+PTP clock support (PTP_1588_CLOCK) [Y/n/m/?] y
+*
+* Enable PHYLIB and NETWORK_PHY_TIMESTAMPING to see the additional clocks.
+*
+KVM virtual PTP clock (PTP_1588_CLOCK_KVM) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+IDT 82P33xxx PTP clock (PTP_1588_CLOCK_IDT82P33) [N/m/y/?] n
+IDT CLOCKMATRIX as PTP clock (PTP_1588_CLOCK_IDTCM) [N/m/y/?] n
+*
+* Memory mapped GPIO drivers
+*
+GPIO driver for 74xx-ICs with MMIO access (GPIO_74XX_MMIO) [N/m/y/?] n
+Altera GPIO (GPIO_ALTERA) [N/m/y/?] n
+Cadence GPIO support (GPIO_CADENCE) [N/m/y/?] n
+Synopsys DesignWare APB GPIO driver (GPIO_DWAPB) [N/m/y/?] n
+Faraday FTGPIO010 GPIO (GPIO_FTGPIO010) [N/y/?] n
+Generic memory-mapped GPIO controller support (MMIO platform device) (GPIO_GENERIC_PLATFORM) [Y/n/m/?] y
+Aeroflex Gaisler GRGPIO support (GPIO_GRGPIO) [N/m/y/?] n
+Nintendo Wii (Hollywood) GPIO (GPIO_HLWD) [N/m/y/?] n
+Xylon LogiCVC GPIO support (GPIO_LOGICVC) [N/m/y/?] n
+GPIO support for Fujitsu MB86S7x Platforms (GPIO_MB86S7X) [N/m/y/?] n
+PrimeCell PL061 GPIO support (GPIO_PL061) [Y/?] (NEW) y
+SAMA5D2 PIOBU GPIO support (GPIO_SAMA5D2_PIOBU) [N/m/y/?] n
+SiFive GPIO support (GPIO_SIFIVE) [N/y/?] n
+GPIO based on SYSCON (GPIO_SYSCON) [N/m/y/?] n
+APM X-Gene GPIO controller support (GPIO_XGENE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Xilinx GPIO support (GPIO_XILINX) [N/m/y/?] n
+GPIO support for AMD Fusion Controller Hub (G-series SOCs) (GPIO_AMD_FCH) [N/m/y/?] n
+*
+* Board level reset or power off
+*
+Board level reset or power off (POWER_RESET) [Y/?] y
+  Broadcom STB reset driver (POWER_RESET_BRCMSTB) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+  GPIO power-off driver (POWER_RESET_GPIO) [N/y/?] n
+  GPIO restart driver (POWER_RESET_GPIO_RESTART) [N/y/?] n
+  LTC2952 PowerPath power-off driver (POWER_RESET_LTC2952) [N/y/?] n
+  Regulator subsystem power-off driver (POWER_RESET_REGULATOR) [N/y/?] n
+  Restart power-off driver (POWER_RESET_RESTART) [N/y/?] n
+  APM SoC X-Gene reset driver (POWER_RESET_XGENE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+  Generic SYSCON regmap reset driver (POWER_RESET_SYSCON) [Y/n/?] y
+  Generic SYSCON regmap poweroff driver (POWER_RESET_SYSCON_POWEROFF) [N/y/?] n
+  Generic SYSCON regmap reboot mode driver (SYSCON_REBOOT_MODE) [N/m/y/?] n
+  Generic NVMEM reboot mode driver (NVMEM_REBOOT_MODE) [N/m/y/?] n
+*
+* Watchdog Timer Support
+*
+Watchdog Timer Support (WATCHDOG) [Y/n/?] y
+  WatchDog Timer Driver Core (WATCHDOG_CORE) [Y/n/m/?] y
+  Disable watchdog shutdown on close (WATCHDOG_NOWAYOUT) [N/y/?] n
+  Update boot-enabled watchdog until userspace takes over (WATCHDOG_HANDLE_BOOT_ENABLED) [Y/n/?] y
+  Timeout value for opening watchdog device (WATCHDOG_OPEN_TIMEOUT) [0] 0
+  Read different watchdog information through sysfs (WATCHDOG_SYSFS) [N/y/?] n
+  Enable watchdog hrtimer-based pretimeouts (WATCHDOG_HRTIMER_PRETIMEOUT) [N/y/?] n
+  *
+  * Watchdog Pretimeout Governors
+  *
+  Enable watchdog pretimeout governors (WATCHDOG_PRETIMEOUT_GOV) [N/y/?] n
+  *
+  * Watchdog Device Drivers
+  *
+  Software watchdog (SOFT_WATCHDOG) [N/m/y/?] n
+  Watchdog device controlled through GPIO-line (GPIO_WATCHDOG) [N/m/y/?] n
+  Xilinx Watchdog timer (XILINX_WATCHDOG) [N/m/y/?] n
+  Zodiac RAVE Watchdog Timer (ZIIRAVE_WATCHDOG) [N/m/y/?] n
+  ARM SP805 Watchdog (ARM_SP805_WATCHDOG) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  ARM SBSA Generic Watchdog (ARM_SBSA_WATCHDOG) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  Cadence Watchdog Timer (CADENCE_WATCHDOG) [N/m/y/?] n
+  Synopsys DesignWare watchdog (DW_WATCHDOG) [N/m/y/?] n
+  Max63xx watchdog (MAX63XX_WATCHDOG) [N/m/y/?] n
+  ARM Secure Monitor Call based watchdog support (ARM_SMC_WATCHDOG) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  ALi M7101 PMU Computer Watchdog (ALIM7101_WDT) [N/m/y/?] n
+  Intel 6300ESB Timer/Watchdog (I6300ESB_WDT) [N/m/y/?] n
+  MEN A21 VME CPU Carrier Board Watchdog Timer (MEN_A21_WDT) [N/m/y/?] n
+  *
+  * PCI-based Watchdog Cards
+  *
+  Berkshire Products PCI-PC Watchdog (PCIPCWATCHDOG) [N/m/y/?] n
+  PCI-WDT500/501 Watchdog timer (WDTPCI) [N/m/y/?] n
+  *
+  * USB-based Watchdog Cards
+  *
+  Berkshire Products USB-PC Watchdog (USBPCWATCHDOG) [N/m/y/?] n
+*
+* ARM devices
+*
+ARM HDLCD (DRM_HDLCD) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+ARM Mali Display Processor (DRM_MALI_DISPLAY) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+ARM Komeda display driver (DRM_KOMEDA) [N/m/y/?] n
+*
+* Graphics support
+*
+VGA Arbitration (VGA_ARB) [N/y/?] n
+ATI Radeon (DRM_RADEON) [N/m/y/?] n
+AMD GPU (DRM_AMDGPU) [N/m/y/?] n
+Nouveau (NVIDIA) cards (DRM_NOUVEAU) [N/m/y/?] n
+Virtual GEM provider (DRM_VGEM) [N/m/y/?] n
+Virtual KMS (EXPERIMENTAL) (DRM_VKMS) [N/m/y/?] n
+DRM driver for VMware Virtual GPU (DRM_VMWGFX) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+DisplayLink (DRM_UDL) [N/m/y/?] n
+AST server chips (DRM_AST) [N/m/y/?] n
+Matrox G200 (DRM_MGAG200) [N/m/y/?] n
+R-Car Gen3 and RZ/G2 DU HDMI Encoder Support (DRM_RCAR_DW_HDMI) [N/m/y/?] n
+R-Car DU LVDS Encoder Support (DRM_RCAR_USE_LVDS) [N/y/?] n
+QXL virtual GPU (DRM_QXL) [N/m/y/?] n
+Virtio GPU driver (DRM_VIRTIO_GPU) [N/m/y/?] n
+ETNAVIV (DRM support for Vivante GPU IP cores) (DRM_ETNAVIV) [N/m/y/?] n
+DRM Support for Hisilicon Hibmc (DRM_HISI_HIBMC) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+DRM Support for Hisilicon Kirin series SoCs Platform (DRM_HISI_KIRIN) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+ARC PGU (DRM_ARCPGU) [N/m/y/?] n
+DRM Support for bochs dispi vga interface (qemu stdvga) (DRM_BOCHS) [N/m/y/?] n
+Cirrus driver for QEMU emulated device (DRM_CIRRUS_QEMU) [N/m/y/?] n
+GM12U320 driver for USB projectors (DRM_GM12U320) [N/m/y/?] n
+Simple framebuffer driver (DRM_SIMPLEDRM) [N/m/y/?] n
+DRM support for HX8357D display panels (TINYDRM_HX8357D) [N/m/y/?] n
+DRM support for ILI9225 display panels (TINYDRM_ILI9225) [N/m/y/?] n
+DRM support for ILI9341 display panels (TINYDRM_ILI9341) [N/m/y/?] n
+DRM support for ILI9486 display panels (TINYDRM_ILI9486) [N/m/y/?] n
+DRM support for MI0283QT (TINYDRM_MI0283QT) [N/m/y/?] n
+DRM support for Pervasive Displays RePaper panels (V231) (TINYDRM_REPAPER) [N/m/y/?] n
+DRM support for Sitronix ST7586 display panels (TINYDRM_ST7586) [N/m/y/?] n
+DRM support for Sitronix ST7715R/ST7735R display panels (TINYDRM_ST7735R) [N/m/y/?] n
+DRM Support for PL111 CLCD Controller (DRM_PL111) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+LIMA (DRM support for ARM Mali 400/450 GPU) (DRM_LIMA) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+Panfrost (DRM support for ARM Mali Midgard/Bifrost GPUs) (DRM_PANFROST) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+DRM Support for TI Keystone (DRM_TIDSS) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+GUD USB Display (DRM_GUD) [N/m/y/?] n
+*
+* USB Physical Layer drivers
+*
+NOP USB Transceiver Driver (NOP_USB_XCEIV) [N/m/y/?] n
+GPIO based peripheral-only VBUS sensing 'transceiver' (USB_GPIO_VBUS) [N/m/y/?] n
+NXP ISP1301 USB transceiver support (USB_ISP1301) [N/m/y/?] n
+Generic ULPI Transceiver Driver (USB_ULPI) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* MMC/SD/SDIO card support
+*
+MMC/SD/SDIO card support (MMC) [Y/n/m/?] y
+  HW reset support for eMMC (PWRSEQ_EMMC) [N/m/y/?] n
+  Simple HW reset support for MMC (PWRSEQ_SIMPLE) [N/m/y/?] n
+  MMC block device driver (MMC_BLOCK) [Y/n/m/?] y
+    Number of minors per block device (MMC_BLOCK_MINORS) [8] 8
+  SDIO UART/GPS class support (SDIO_UART) [N/m/y/?] n
+  MMC host test driver (MMC_TEST) [N/m/y/?] n
+  MMC Crypto Engine Support (MMC_CRYPTO) [Y/n/?] y
+  *
+  * MMC/SD/SDIO Host Controller Drivers
+  *
+  MMC host drivers debugging (MMC_DEBUG) [N/y/?] n
+  ARM AMBA Multimedia Card Interface support (MMC_ARMMMCI) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  Secure Digital Host Controller Interface support (MMC_SDHCI) [Y/n/m/?] y
+    SDHCI support on PCI bus (MMC_SDHCI_PCI) [N/m/y/?] n
+    SDHCI platform and OF driver helper (MMC_SDHCI_PLTFM) [Y/n/m/?] y
+      SDHCI OF support for the Arasan SDHCI controllers (MMC_SDHCI_OF_ARASAN) [N/m/y/?] n
+      SDHCI OF support for the ASPEED SDHCI controller (MMC_SDHCI_OF_ASPEED) [N/m/y/?] n
+      SDHCI OF support for the Atmel SDMMC controller (MMC_SDHCI_OF_AT91) [N/m/y/?] n
+      SDHCI OF support for the Synopsys DWC MSHC (MMC_SDHCI_OF_DWCMSHC) [N/m/y/?] n
+      SDHCI support for the Cadence SD/SDIO/eMMC controller (MMC_SDHCI_CADENCE) [N/m/y/?] n
+  SDHCI support for Fujitsu Semiconductor F_SDH30 (MMC_SDHCI_F_SDH30) [N/m/y/?] n
+  SDHCI support for Socionext Milbeaut Serieas using F_SDH30 (MMC_SDHCI_MILBEAUT) [N/m/y/?] n
+  TI Flash Media MMC/SD Interface support (MMC_TIFM_SD) [N/m/y/?] n
+  MMC/SD/SDIO over SPI (MMC_SPI) [N/m/y/?] n
+  ENE CB710 MMC/SD Interface support (MMC_CB710) [N/m/y/?] n
+  VIA SD/MMC Card Reader Driver (MMC_VIA_SDMMC) [N/m/y/?] n
+  Synopsys DesignWare Memory Card Interface (MMC_DW) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  VUB300 USB to SDIO/SD/MMC Host Controller support (MMC_VUB300) [N/m/y/?] n
+  USB SD Host Controller (USHC) support (MMC_USHC) [N/m/y/?] n
+  Renesas USDHI6ROL0 SD/SDIO Host Controller support (MMC_USDHI6ROL0) [N/m/y/?] n
+  Command Queue Host Controller Interface support (MMC_CQHCI) [N/m/y/?] n
+  MMC Host Software Queue support (MMC_HSQ) [N/m/y/?] n
+  Toshiba Type A SD/MMC Card Interface Driver (MMC_TOSHIBA_PCI) [N/m/y/?] n
+  MediaTek SD/MMC Card Interface support (MMC_MTK) [N/m/y/?] n
+  Marvell Xenon eMMC/SD/SDIO SDHCI driver (MMC_SDHCI_XENON) [N/m/y/?] n
+*
+* EDAC (Error Detection And Correction) reporting
+*
+EDAC (Error Detection And Correction) reporting (EDAC) [Y/n/m/?] y
+  EDAC legacy sysfs (EDAC_LEGACY_SYSFS) [Y/n/?] y
+  Debugging (EDAC_DEBUG) [N/y/?] n
+  Cavium ThunderX EDAC (EDAC_THUNDERX) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  APM X-Gene SoC (EDAC_XGENE) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  ARM DMC-520 ECC (EDAC_DMC520) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* Real Time Clock
+*
+Real Time Clock (RTC_CLASS) [Y/n/?] y
+  Set system time from RTC on startup and resume (RTC_HCTOSYS) [Y/n/?] y
+    RTC used to set the system time (RTC_HCTOSYS_DEVICE) [rtc0] rtc0
+  Set the RTC time based on NTP synchronization (RTC_SYSTOHC) [Y/n/?] y
+    RTC used to synchronize NTP adjustment (RTC_SYSTOHC_DEVICE) [rtc0] rtc0
+  RTC debug support (RTC_DEBUG) [N/y/?] n
+  RTC non volatile storage support (RTC_NVMEM) [Y/n/?] y
+  *
+  * RTC interfaces
+  *
+  /sys/class/rtc/rtcN (sysfs) (RTC_INTF_SYSFS) [Y/n/?] y
+  /proc/driver/rtc (procfs for rtcN) (RTC_INTF_PROC) [Y/n/?] y
+  /dev/rtcN (character devices) (RTC_INTF_DEV) [Y/n/?] y
+    RTC UIE emulation on dev interface (RTC_INTF_DEV_UIE_EMUL) [N/y/?] n
+  Test driver/device (RTC_DRV_TEST) [N/m/y/?] n
+  *
+  * I2C RTC drivers
+  *
+  Abracon AB-RTCMC-32.768kHz-B5ZE-S3 (RTC_DRV_ABB5ZES3) [N/m/y/?] n
+  Abracon AB-RTCMC-32.768kHz-EOZ9 (RTC_DRV_ABEOZ9) [N/m/y/?] n
+  Abracon ABx80x (RTC_DRV_ABX80X) [N/m/y/?] n
+  Dallas/Maxim DS1307/37/38/39/40/41, ST M41T00, EPSON RX-8025, ISL12057 (RTC_DRV_DS1307) [N/m/y/?] n
+  Dallas/Maxim DS1374 (RTC_DRV_DS1374) [N/m/y/?] n
+  Dallas/Maxim DS1672 (RTC_DRV_DS1672) [N/m/y/?] n
+  Haoyu Microelectronics HYM8563 (RTC_DRV_HYM8563) [N/m/y/?] n
+  Maxim MAX6900 (RTC_DRV_MAX6900) [N/m/y/?] n
+  Ricoh R2025S/D, RS5C372A/B, RV5C386, RV5C387A (RTC_DRV_RS5C372) [N/m/y/?] n
+  Intersil ISL1208 (RTC_DRV_ISL1208) [N/m/y/?] n
+  Intersil ISL12022 (RTC_DRV_ISL12022) [N/m/y/?] n
+  Intersil ISL12026 (RTC_DRV_ISL12026) [N/m/y/?] n
+  Xicor/Intersil X1205 (RTC_DRV_X1205) [N/m/y/?] n
+  NXP PCF8523 (RTC_DRV_PCF8523) [N/m/y/?] n
+  NXP PCF85063 (RTC_DRV_PCF85063) [N/m/y/?] n
+  NXP PCF85363 (RTC_DRV_PCF85363) [N/m/y/?] n
+  Philips PCF8563/Epson RTC8564 (RTC_DRV_PCF8563) [N/m/y/?] n
+  Philips PCF8583 (RTC_DRV_PCF8583) [N/m/y/?] n
+  ST M41T62/65/M41T80/81/82/83/84/85/87 and compatible (RTC_DRV_M41T80) [N/m/y/?] n
+  TI BQ32000 (RTC_DRV_BQ32K) [N/m/y/?] n
+  Seiko Instruments S-35390A (RTC_DRV_S35390A) [N/m/y/?] n
+  Ramtron FM3130 (RTC_DRV_FM3130) [N/m/y/?] n
+  Epson RX8010SJ (RTC_DRV_RX8010) [N/m/y/?] n
+  Epson RX-8571/RX-8581 (RTC_DRV_RX8581) [N/m/y/?] n
+  Epson RX-8025SA/NB (RTC_DRV_RX8025) [N/m/y/?] n
+  EM Microelectronic EM3027 (RTC_DRV_EM3027) [N/m/y/?] n
+  Micro Crystal RV3028 (RTC_DRV_RV3028) [N/m/y/?] n
+  Micro Crystal RV3032 (RTC_DRV_RV3032) [N/m/y/?] n
+  Micro Crystal RV8803, Epson RX8900 (RTC_DRV_RV8803) [N/m/y/?] n
+  ZXW Shenzhen whwave SD3078 (RTC_DRV_SD3078) [N/m/y/?] n
+  *
+  * SPI RTC drivers
+  *
+  ST M41T93 (RTC_DRV_M41T93) [N/m/y/?] n
+  ST M41T94 (RTC_DRV_M41T94) [N/m/y/?] n
+  Dallas/Maxim DS1302 (RTC_DRV_DS1302) [N/m/y/?] n
+  Dallas/Maxim DS1305/DS1306 (RTC_DRV_DS1305) [N/m/y/?] n
+  Dallas/Maxim DS1343/DS1344 (RTC_DRV_DS1343) [N/m/y/?] n
+  Dallas/Maxim DS1347 (RTC_DRV_DS1347) [N/m/y/?] n
+  Dallas/Maxim DS1390/93/94 (RTC_DRV_DS1390) [N/m/y/?] n
+  Maxim MAX6916 (RTC_DRV_MAX6916) [N/m/y/?] n
+  Epson RTC-9701JE (RTC_DRV_R9701) [N/m/y/?] n
+  Epson RX-4581 (RTC_DRV_RX4581) [N/m/y/?] n
+  Ricoh RS5C348A/B (RTC_DRV_RS5C348) [N/m/y/?] n
+  Maxim MAX6902 (RTC_DRV_MAX6902) [N/m/y/?] n
+  NXP PCF2123 (RTC_DRV_PCF2123) [N/m/y/?] n
+  Microchip MCP795 (RTC_DRV_MCP795) [N/m/y/?] n
+  *
+  * SPI and I2C RTC drivers
+  *
+  Dallas/Maxim DS3232/DS3234 (RTC_DRV_DS3232) [N/m/y/?] n
+  NXP PCF2127 (RTC_DRV_PCF2127) [N/m/y/?] n
+  Micro Crystal RV3029/3049 (RTC_DRV_RV3029C2) [N/m/y/?] n
+  Epson RX-6110 (RTC_DRV_RX6110) [N/m/y/?] n
+  *
+  * Platform RTC drivers
+  *
+  Dallas DS1286 (RTC_DRV_DS1286) [N/m/y/?] n
+  Dallas DS1511 (RTC_DRV_DS1511) [N/m/y/?] n
+  Maxim/Dallas DS1553 (RTC_DRV_DS1553) [N/m/y/?] n
+  Dallas/Maxim DS1685 Family (RTC_DRV_DS1685_FAMILY) [N/m/y/?] n
+  Maxim/Dallas DS1742/1743 (RTC_DRV_DS1742) [N/m/y/?] n
+  Maxim/Dallas DS2404 (RTC_DRV_DS2404) [N/m/y/?] n
+  EFI RTC (RTC_DRV_EFI) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  Simtek STK17TA8 (RTC_DRV_STK17TA8) [N/m/y/?] n
+  ST M48T86/Dallas DS12887 (RTC_DRV_M48T86) [N/m/y/?] n
+  ST M48T35 (RTC_DRV_M48T35) [N/m/y/?] n
+  ST M48T59/M48T08/M48T02 (RTC_DRV_M48T59) [N/m/y/?] n
+  Oki MSM6242 (RTC_DRV_MSM6242) [N/m/y/?] n
+  TI BQ4802 (RTC_DRV_BQ4802) [N/m/y/?] n
+  Ricoh RP5C01 (RTC_DRV_RP5C01) [N/m/y/?] n
+  EM Microelectronic V3020 (RTC_DRV_V3020) [N/m/y/?] n
+  Xilinx Zynq Ultrascale+ MPSoC RTC (RTC_DRV_ZYNQMP) [N/m/y/?] n
+  *
+  * on-CPU RTC drivers
+  *
+  ARM AMBA PL030 RTC (RTC_DRV_PL030) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  ARM AMBA PL031 RTC (RTC_DRV_PL031) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  Cadence RTC driver (RTC_DRV_CADENCE) [N/m/y/?] n
+  Faraday Technology FTRTC010 RTC (RTC_DRV_FTRTC010) [N/m/y/?] n
+  EPSON TOYOCOM RTC-7301SF/DG (RTC_DRV_R7301) [N/m/y/?] n
+  *
+  * HID Sensor RTC drivers
+  *
+  Goldfish Real Time Clock (RTC_DRV_GOLDFISH) [N/m/y/?] n
+*
+* DMA Engine support
+*
+DMA Engine support (DMADEVICES) [Y/?] y
+  DMA Engine debugging (DMADEVICES_DEBUG) [N/y/?] n
+  *
+  * DMA Devices
+  *
+  Altera / Intel mSGDMA Engine (ALTERA_MSGDMA) [N/m/y/?] n
+  ARM PrimeCell PL080 or PL081 support (AMBA_PL08X) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+  Synopsys DesignWare AXI DMA support (DW_AXI_DMAC) [N/m/y/?] n
+  Freescale eDMA engine support (FSL_EDMA) [N/m/y/?] n
+  NXP Layerscape qDMA engine support (FSL_QDMA) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  Intel integrated DMA 64-bit support (INTEL_IDMA64) [N/m/y/?] n
+  Marvell XOR engine version 2 support  (MV_XOR_V2) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+  DMA API Driver for PL330 (PL330_DMA) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  PLX ExpressLane PEX Switch DMA Engine Support (PLX_DMA) [N/m/y/?] n
+  Xilinx AXI DMAS Engine (XILINX_DMA) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  Xilinx ZynqMP DMA Engine (XILINX_ZYNQMP_DMA) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  Xilinx DPDMA Engine (XILINX_ZYNQMP_DPDMA) [N/m/y/?] n
+  Qualcomm Technologies HIDMA Management support (QCOM_HIDMA_MGMT) [N/m/y/?] n
+  Qualcomm Technologies HIDMA Channel support (QCOM_HIDMA) [N/m/y/?] n
+  Synopsys DesignWare AHB DMA platform driver (DW_DMAC) [N/m/y/?] n
+  Synopsys DesignWare AHB DMA PCI driver (DW_DMAC_PCI) [N/m/y/?] n
+  Synopsys DesignWare eDMA controller driver (DW_EDMA) [N/m/y/?] n
+  Synopsys DesignWare eDMA PCIe driver (DW_EDMA_PCIE) [N/m/y/?] n
+  Sifive PDMA controller driver (SF_PDMA) [N/m/y/?] n
+  *
+  * DMA Clients
+  *
+  Async_tx: Offload support for the async_tx api (ASYNC_TX_DMA) [N/y/?] n
+  DMA Test client (DMATEST) [N/m/y/?] n
+*
+* Common Clock Framework
+*
+Common Clock Framework (COMMON_CLK) [Y/?] y
+  Ti LMK04832 JESD204B Compliant Clock Jitter Cleaner (LMK04832) [N/m/y/?] n
+  Maxim 9485 Programmable Clock Generator (COMMON_CLK_MAX9485) [N/m/y/?] n
+  Clock driver for SiLabs 5341 and 5340 A/B/C/D devices (COMMON_CLK_SI5341) [N/m/y/?] n
+  Clock driver for SiLabs 5351A/B/C (COMMON_CLK_SI5351) [N/m/y/?] n
+  Clock driver for SiLabs 514 devices (COMMON_CLK_SI514) [N/m/y/?] n
+  Clock driver for SiLabs 544 devices (COMMON_CLK_SI544) [N/m/y/?] n
+  Clock driver for SiLabs 570 and compatible devices (COMMON_CLK_SI570) [N/m/y/?] n
+  Clock driver for TI CDCE706 clock synthesizer (COMMON_CLK_CDCE706) [N/m/y/?] n
+  Clock driver for TI CDCE913/925/937/949 devices (COMMON_CLK_CDCE925) [N/m/y/?] n
+  Clock driver for CS2000 Fractional-N Clock Synthesizer & Clock Multiplier (COMMON_CLK_CS2000_CP) [N/m/y/?] n
+  AXI clkgen driver (COMMON_CLK_AXI_CLKGEN) [N/m/y/?] n
+  Clock driver for APM XGene SoC (COMMON_CLK_XGENE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+  Clock driver for PWMs used as clock outputs (COMMON_CLK_PWM) [N/m/y/?] n
+  Clock driver for IDT VersaClock 5,6 devices (COMMON_CLK_VC5) [N/m/y/?] n
+  Clock driver for Memory Mapped Fixed values (COMMON_CLK_FIXED_MMIO) [N/y/?] n
+  Xilinx VCU logicoreIP Init (XILINX_VCU) [N/m/y/?] n
+*
+* Clock Source drivers
+*
+Sun4i timer driver (SUN4I_TIMER) [Y/n/?] y
+Enable ARM architected timer event stream generation by default (ARM_ARCH_TIMER_EVTSTREAM) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Workaround for Freescale/NXP Erratum A-008585 (FSL_ERRATUM_A008585) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Workaround for Hisilicon Erratum 161010101 (HISILICON_ERRATUM_161010101) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Workaround for Cortex-A73 erratum 858921 (ARM64_ERRATUM_858921) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+Support for Dual Timer SP804 module (ARM_TIMER_SP804) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Microchip PIT64B support (MICROCHIP_PIT64B) [N/y/?] n
+*
+* Mailbox Hardware Support
+*
+Mailbox Hardware Support (MAILBOX) [Y/n/?] y
+  ARM MHU Mailbox (ARM_MHU) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  ARM MHUv2 Mailbox (ARM_MHU_V2) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  Platform MHU Mailbox (PLATFORM_MHU) [N/m/y/?] n
+  ARM PL320 Mailbox (PL320_MBOX) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+  Altera Mailbox (ALTERA_MBOX) [N/m/y/?] n
+  Mailbox Test Client (MAILBOX_TEST) [N/m/y/?] n
+*
+* Generic IOMMU Pagetable Support
+*
+ARMv7/v8 Long Descriptor Format (IOMMU_IO_PGTABLE_LPAE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+ARMv7/v8 Short Descriptor Format (IOMMU_IO_PGTABLE_ARMV7S) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* IOMMU Hardware Support
+*
+IOMMU Hardware Support (IOMMU_SUPPORT) [Y/n/?] y
+  Export IOMMU internals in DebugFS (IOMMU_DEBUGFS) [N/y/?] n
+  IOMMU default domain type
+  > 1. Translated - Strict (IOMMU_DEFAULT_DMA_STRICT) (NEW)
+    2. Translated - Lazy (IOMMU_DEFAULT_DMA_LAZY) (NEW)
+    3. Passthrough (IOMMU_DEFAULT_PASSTHROUGH) (NEW)
+  choice[1-3?]: 
+Error in reading or end of file.
+  ARM Ltd. System MMU (SMMU) Support (ARM_SMMU) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  ARM Ltd. System MMU Version 3 (SMMUv3) Support (ARM_SMMU_V3) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  Virtio IOMMU driver (VIRTIO_IOMMU) [N/m/y/?] n
+*
+* Broadcom SoC drivers
+*
+Broadcom STB SoC drivers (SOC_BRCMSTB) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* NXP/Freescale QorIQ SoC drivers
+*
+QUICC Engine (QE) framework support (QUICC_ENGINE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Freescale RCPM support (FSL_RCPM) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* PHY Subsystem
+*
+PHY Core (GENERIC_PHY) [Y/n/?] y
+APM X-Gene 15Gbps PHY support (PHY_XGENE) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+CAN transceiver PHY (PHY_CAN_TRANSCEIVER) [N/m/y/?] n
+Broadcom Kona USB2 PHY Driver (BCM_KONA_USB2_PHY) [N/m/y/?] n
+Cadence Torrent PHY driver (PHY_CADENCE_TORRENT) [N/m/y/?] n
+Cadence D-PHY Support (PHY_CADENCE_DPHY) [N/m/y/?] n
+Cadence Sierra PHY Driver (PHY_CADENCE_SIERRA) [N/m/y/?] n
+Cadence Salvo PHY Driver (PHY_CADENCE_SALVO) [N/m/y/?] n
+Freescale i.MX8M USB3 PHY (PHY_FSL_IMX8MQ_USB) [N/m/y/?] n
+Mixel MIPI DSI PHY support (PHY_MIXEL_MIPI_DPHY) [N/m/y/?] n
+Marvell USB HSIC 28nm PHY Driver (PHY_PXA_28NM_HSIC) [N/m/y/?] n
+Marvell USB 2.0 28nm PHY Driver (PHY_PXA_28NM_USB2) [N/m/y/?] n
+CPCAP PMIC USB PHY driver (PHY_CPCAP_USB) [N/m/y/?] n
+Motorola Mapphone MDM6600 modem USB PHY driver (PHY_MAPPHONE_MDM6600) [N/m/y/?] n
+SerDes PHY driver for Microsemi Ocelot (PHY_OCELOT_SERDES) [N/m/y/?] n
+*
+* Performance monitor support
+*
+ARM CCI PMU driver (ARM_CCI_PMU) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+ARM CCN driver support (ARM_CCN) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+Arm CMN-600 PMU support (ARM_CMN) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+ARM PMU framework (ARM_PMU) [Y/n/?] (NEW) 
+Error in reading or end of file.
+
+ARM DynamIQ Shared Unit (DSU) PMU (ARM_DSU_PMU) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+Enable support for the ARMv8.2 Statistical Profiling Extension (ARM_SPE_PMU) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* Pseudo filesystems
+*
+/proc file system support (PROC_FS) [Y/n/?] y
+  /proc/kcore support (PROC_KCORE) [N/y/?] n
+  Sysctl support (/proc/sys) (PROC_SYSCTL) [Y/n/?] y
+  Enable /proc page monitoring (PROC_PAGE_MONITOR) [Y/n/?] y
+Include /proc/<pid>/task/<tid>/children file (PROC_CHILDREN) [N/y/?] n
+sysfs file system support (SYSFS) [Y/?] y
+Tmpfs virtual memory file system support (former shm fs) (TMPFS) [Y/n/?] y
+  Tmpfs POSIX Access Control Lists (TMPFS_POSIX_ACL) [N/y/?] n
+  Tmpfs extended attributes (TMPFS_XATTR) [N/y/?] n
+  Use 64-bit ino_t by default in tmpfs (TMPFS_INODE64) [N/y/?] n
+HugeTLB file system support (HUGETLBFS) [N/y/?] n
+Userspace-driven configuration filesystem (CONFIGFS_FS) [Y/?] y
+EFI Variable filesystem (EFIVAR_FS) [M/n/y/?] (NEW) 
+Error in reading or end of file.
+
+*
+* Hardware crypto devices
+*
+Hardware crypto devices (CRYPTO_HW) [Y/n/?] y
+  Support for Microchip / Atmel ECC hw accelerator (CRYPTO_DEV_ATMEL_ECC) [N/m/y/?] n
+  Support for Microchip / Atmel SHA accelerator and RNG (CRYPTO_DEV_ATMEL_SHA204A) [N/m/y/?] n
+  Support for AMD Secure Processor (CRYPTO_DEV_CCP) [N/y/?] n
+  Support for Cavium CNN55XX driver (CRYPTO_DEV_NITROX_CNN55XX) [N/m/y/?] n
+  Cavium ZIP driver (CRYPTO_DEV_CAVIUM_ZIP) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  VirtIO crypto driver (CRYPTO_DEV_VIRTIO) [N/m/y/?] n
+  Inside Secure's SafeXcel cryptographic engine driver (CRYPTO_DEV_SAFEXCEL) [N/m/y/?] n
+  Support for ARM TrustZone CryptoCell family of security processors (CRYPTO_DEV_CCREE) [N/m/y/?] n
+  Support for Hisilicon SEC crypto block cipher accelerator (CRYPTO_DEV_HISI_SEC) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  Support for amlogic cryptographic offloader (CRYPTO_DEV_AMLOGIC_GXL) [N/m/y/?] n
+*
+* Library routines
+*
+Generic bitfield packing and unpacking (PACKING) [N/y/?] n
+CORDIC algorithm (CORDIC) [N/m/y/?] n
+Simple prime number generator for testing (PRIME_NUMBERS) [N/m/y/?] n
+Access I/O in non-MMIO mode (INDIRECT_PIO) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Register read/write tracing (TRACE_MMIO_ACCESS) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+CRC-CCITT functions (CRC_CCITT) [Y/?] y
+CRC16 functions (CRC16) [Y/?] y
+CRC calculation for the T10 Data Integrity Field (CRC_T10DIF) [N/m/y/?] n
+CRC ITU-T V.41 functions (CRC_ITU_T) [N/m/y/?] n
+CRC32/CRC32c functions (CRC32) [Y/?] y
+  CRC32 perform self test on init (CRC32_SELFTEST) [N/m/y/?] n
+  CRC32 implementation
+  > 1. Slice by 8 bytes (CRC32_SLICEBY8)
+    2. Slice by 4 bytes (CRC32_SLICEBY4)
+    3. Sarwate's Algorithm (one byte at a time) (CRC32_SARWATE)
+    4. Classic Algorithm (one bit at a time) (CRC32_BIT)
+  choice[1-4?]: 1
+CRC64 functions (CRC64) [N/m/y/?] n
+CRC4 functions (CRC4) [N/m/y/?] n
+CRC7 functions (CRC7) [N/m/y/?] n
+CRC32c (Castagnoli, et al) Cyclic Redundancy-Check (LIBCRC32C) [Y/?] y
+CRC8 function (CRC8) [Y/n/m/?] y
+PRNG perform self test on init (RANDOM32_SELFTEST) [N/y/?] n
+XZ decompression support (XZ_DEC) [Y/n/m/?] y
+  x86 BCJ filter decoder (XZ_DEC_X86) [Y/n/?] y
+  PowerPC BCJ filter decoder (XZ_DEC_POWERPC) [Y/n/?] y
+  IA-64 BCJ filter decoder (XZ_DEC_IA64) [Y/n/?] y
+  ARM BCJ filter decoder (XZ_DEC_ARM) [Y/n/?] y
+  ARM-Thumb BCJ filter decoder (XZ_DEC_ARMTHUMB) [Y/n/?] y
+  SPARC BCJ filter decoder (XZ_DEC_SPARC) [Y/n/?] y
+  MicroLZMA decoder (XZ_DEC_MICROLZMA) [N/y/?] n
+XZ decompressor tester (XZ_DEC_TEST) [N/m/y/?] n
+DMA Restricted Pool (DMA_RESTRICTED_POOL) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+DMA Contiguous Memory Allocator (DMA_CMA) [Y/n/?] y
+  Enable separate DMA Contiguous Memory Area for each NUMA Node (DMA_PERNUMA_CMA) [N/y/?] n
+  *
+  * Default contiguous memory area size:
+  *
+  Size in Mega Bytes (CMA_SIZE_MBYTES) [16] 16
+  Selected region size
+  > 1. Use mega bytes value only (CMA_SIZE_SEL_MBYTES)
+    2. Use percentage value only (CMA_SIZE_SEL_PERCENTAGE)
+    3. Use lower value (minimum) (CMA_SIZE_SEL_MIN)
+    4. Use higher value (maximum) (CMA_SIZE_SEL_MAX)
+  choice[1-4?]: 1
+  Maximum PAGE_SIZE order of alignment for contiguous buffers (CMA_ALIGNMENT) [8] 8
+Enable debugging of DMA-API usage (DMA_API_DEBUG) [N/y/?] n
+Enable benchmarking of streaming DMA mapping (DMA_MAP_BENCHMARK) [N/y/?] n
+glob self-test on init (GLOB_SELFTEST) [N/m/y/?] n
+IRQ polling library (IRQ_POLL) [N/y/?] n
+stack depot hash size (12 => 4KB, 20 => 1024KB) (STACK_HASH_ORDER) [12] 12
+*
+* Undefined behaviour sanity checker
+*
+Undefined behaviour sanity checker (UBSAN) [Y/n/?] y
+  On Sanitizer warnings, abort the running kernel code (UBSAN_TRAP) [Y/n/?] y
+  Perform array index bounds checking (UBSAN_BOUNDS) [Y/n/?] y
+  Perform array local bounds checking (UBSAN_LOCAL_BOUNDS) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+  Perform checking for bit-shift overflows (UBSAN_SHIFT) [N/y/?] n
+  Perform checking for integer divide-by-zero (UBSAN_DIV_ZERO) [N/y/?] n
+  Perform checking for unreachable code (UBSAN_UNREACHABLE) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+  Perform checking for non-boolean values used as boolean (UBSAN_BOOL) [N/y/?] n
+  Perform checking for out of bounds enum values (UBSAN_ENUM) [N/y/?] n
+  Enable instrumentation for the entire kernel (UBSAN_SANITIZE_ALL) [Y/n/?] y
+  Module for testing for undefined behavior detection (TEST_UBSAN) [N/m/?] n
+*
+* KASAN: runtime memory debugger
+*
+KASAN: runtime memory debugger (KASAN) [Y/n/?] y
+  KASAN mode
+  > 1. Generic mode (KASAN_GENERIC)
+    2. Software tag-based mode (KASAN_SW_TAGS) (NEW)
+    3. Hardware tag-based mode (KASAN_HW_TAGS) (NEW)
+  choice[1-3?]: 
+Error in reading or end of file.
+  Instrumentation type
+  > 1. Outline instrumentation (KASAN_OUTLINE)
+    2. Inline instrumentation (KASAN_INLINE)
+  choice[1-2?]: 1
+  Enable stack instrumentation (unsafe) (KASAN_STACK) [Y/n/?] y
+  Check accesses to vmalloc allocations (KASAN_VMALLOC) [Y/?] y
+  KUnit-incompatible tests of KASAN bug detection capabilities (KASAN_MODULE_TEST) [N/m/?] n
+*
+* arm64 Debugging
+*
+Write the current PID to the CONTEXTIDR register (PID_IN_CONTEXTIDR) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+UEFI debugging (DEBUG_EFI) [N/y/?] (NEW) 
+Error in reading or end of file.
+
+Relocation testing module (ARM64_RELOC_TEST) [N/m/?] (NEW) 
+Error in reading or end of file.
+
+*
+* CoreSight Tracing Support
+*
+CoreSight Tracing Support (CORESIGHT) [N/m/y/?] (NEW) 
+Error in reading or end of file.
+
+  DESCEND bpf/resolve_btfids
+clang   -o /home/bruce/kernel_build/fx3_device_analysis/review-e5aw-dmaheap-20261202/kernel/tools/bpf/resolve_btfids/fixdep /home/bruce/kernel_build/fx3_device_analysis/review-e5aw-dmaheap-20261202/kernel/tools/bpf/resolve_btfids/fixdep-in.o
+  CC      scripts/mod/empty.o
+  CC      scripts/mod/devicetable-offsets.s
+  MKELF   scripts/mod/elfconfig.h
+  HOSTCC  scripts/mod/modpost.o
+  HOSTCC  scripts/mod/file2alias.o
+  HOSTCC  scripts/mod/sumversion.o
+scripts/mod/modpost.c:843:10: warning: initializing 'char *' with an expression of type 'const char *' discards qualifiers [-Wincompatible-pointer-types-discards-qualifiers]
+                        char *here = strstr(sym, bare);
+                              ^      ~~~~~~~~~~~~~~~~~
+rm -f /home/bruce/kernel_build/fx3_device_analysis/review-e5aw-dmaheap-20261202/kernel/tools/bpf/resolve_btfids/libsubcmd/libsubcmd.a && llvm-ar rcs /home/bruce/kernel_build/fx3_device_analysis/review-e5aw-dmaheap-20261202/kernel/tools/bpf/resolve_btfids/libsubcmd/libsubcmd.a /home/bruce/kernel_build/fx3_device_analysis/review-e5aw-dmaheap-20261202/kernel/tools/bpf/resolve_btfids/libsubcmd/libsubcmd-in.o
+1 warning generated.
+  HOSTLD  scripts/mod/modpost
+  CC      kernel/bounds.s
+  CALL    scripts/atomic/check-atomics.sh
+  UPD     include/generated/bounds.h
+  CC      arch/arm64/kernel/asm-offsets.s
+  UPD     include/generated/asm-offsets.h
+  CALL    scripts/checksyscalls.sh
+  LDS     arch/arm64/kernel/vdso/vdso.lds
+  CC      arch/arm64/kernel/vdso/vgettimeofday.o
+  AS      arch/arm64/kernel/vdso/note.o
+  AS      arch/arm64/kernel/vdso/sigreturn.o
+  LD      arch/arm64/kernel/vdso/vdso.so.dbg
+  VDSOSYM include/generated/vdso-offsets.h
+  OBJCOPY arch/arm64/kernel/vdso/vdso.so
+  CC      init/main.o
+  CHK     include/generated/compile.h
+  CC      init/do_mounts.o
+  CC      init/do_mounts_rd.o
+  CC      init/do_mounts_initrd.o
+  CC      init/initramfs.o
+  CC      init/calibrate.o
+  CC      init/init_task.o
+  CC      init/version.o
+  AS      usr/initramfs_data.o
+  AR      usr/built-in.a
+  CC      arch/arm64/net/bpf_jit_comp.o
+  CC      arch/arm64/mm/dma-mapping.o
+  AS      arch/arm64/kernel/head.o
+  CC      arch/arm64/mm/extable.o
+  LDS     arch/arm64/kernel/vmlinux.lds
+  CC      kernel/fork.o
+  CC      kernel/exec_domain.o
+  CC      arch/arm64/kernel/debug-monitors.o
+  CC      kernel/panic.o
+  CC      certs/system_keyring.o
+  CC      arch/arm64/mm/fault.o
+  CC      arch/arm64/mm/init.o
+  CC      arch/arm64/kvm/hyp-constants.s
+  CC      mm/filemap.o
+  AR      arch/arm64/net/built-in.a
+  CC      mm/mempool.o
+  AS      arch/arm64/crypto/chacha-neon-core.o
+  AS      certs/system_certificates.o
+  CC      certs/common.o
+  CC      arch/arm64/crypto/chacha-neon-glue.o
+  CC      arch/arm64/kvm/hyp/vhe/timer-sr.o
+  AR      certs/built-in.a
+  CC      arch/arm64/kvm/hyp/nvhe/timer-sr.nvhe.o
+  CC      arch/arm64/kvm/hyp/nvhe/sysreg-sr.nvhe.o
+  AS      arch/arm64/kernel/entry.o
+  CC      mm/oom_kill.o
+  AR      init/built-in.a
+  CC      kernel/cpu.o
+  CC      arch/arm64/kernel/irq.o
+  AS      arch/arm64/crypto/poly1305-core.o
+  AS      arch/arm64/mm/cache.o
+  CC      arch/arm64/crypto/poly1305-glue.o
+  CC      arch/arm64/kernel/fpsimd.o
+  CC      arch/arm64/mm/copypage.o
+  CC      arch/arm64/kvm/hyp/vhe/sysreg-sr.o
+  AR      arch/arm64/kvm/iommu/built-in.a
+  CC      kernel/exit.o
+  CC      arch/arm64/kvm/hyp/nvhe/debug-sr.nvhe.o
+  CC      arch/arm64/kvm/hyp/nvhe/switch.nvhe.o
+  CC      fs/open.o
+  AR      arch/arm64/crypto/built-in.a
+  CC      arch/arm64/kvm/hyp/pgtable.o
+  CC      arch/arm64/mm/flush.o
+  CC      arch/arm64/kvm/hyp/vhe/debug-sr.o
+  CC      arch/arm64/kvm/hyp/vhe/switch.o
+  CC      arch/arm64/mm/ioremap.o
+  CC      arch/arm64/kvm/hyp/nvhe/tlb.nvhe.o
+  CC      arch/arm64/kernel/entry-common.o
+  CC      mm/fadvise.o
+  CC      fs/read_write.o
+  CC      kernel/softirq.o
+  AS      arch/arm64/kernel/entry-fpsimd.o
+  CC      arch/arm64/kvm/../../../virt/kvm/kvm_main.o
+  CC      fs/file_table.o
+  CC      arch/arm64/kvm/hyp/vhe/tlb.o
+  AS      arch/arm64/kvm/hyp/nvhe/hyp-init.nvhe.o
+  CC      arch/arm64/kernel/process.o
+  AS      arch/arm64/kvm/hyp/nvhe/host.nvhe.o
+  CC      arch/arm64/mm/mem_encrypt.o
+  CC      arch/arm64/kvm/hyp/nvhe/hyp-main.nvhe.o
+  CC      arch/arm64/kvm/hyp/vhe/../vgic-v3-sr.o
+  CC      arch/arm64/mm/mmap.o
+  CC      mm/maccess.o
+  CC      fs/super.o
+  AR      ipc/built-in.a
+  CC      arch/arm64/kvm/hyp/nvhe/hyp-smp.nvhe.o
+  CC      mm/page-writeback.o
+  CC      arch/arm64/mm/pgd.o
+  CC      arch/arm64/kvm/hyp/vhe/../aarch32.o
+  CC      arch/arm64/kvm/../../../virt/kvm/coalesced_mmio.o
+  CC      kernel/resource.o
+  CC      arch/arm64/mm/mmu.o
+  CC      arch/arm64/kernel/ptrace.o
+  CC      security/keys/gc.o
+  CC      security/keys/key.o
+  CC      arch/arm64/kvm/hyp/nvhe/psci-relay.nvhe.o
+  CC      mm/readahead.o
+  CC      arch/arm64/kvm/hyp/vhe/../vgic-v2-cpuif-proxy.o
+  AS      arch/arm64/kvm/hyp/vhe/../entry.o
+  CC      arch/arm64/kvm/hyp/nvhe/early_alloc.nvhe.o
+  CC      arch/arm64/kernel/setup.o
+  CC      fs/char_dev.o
+  CC      fs/stat.o
+  CC      kernel/sysctl.o
+  CC      security/keys/keyring.o
+  AS      arch/arm64/kvm/hyp/vhe/../fpsimd.o
+  AS      arch/arm64/kvm/hyp/vhe/../hyp-entry.o
+  CC      arch/arm64/kvm/hyp/nvhe/stub.nvhe.o
+  CC      arch/arm64/kvm/hyp/vhe/../exception.o
+  CC      kernel/capability.o
+  CC      arch/arm64/kvm/hyp/nvhe/page_alloc.nvhe.o
+  AS      arch/arm64/kvm/hyp/nvhe/cache.nvhe.o
+  CC      arch/arm64/kernel/signal.o
+  CC      arch/arm64/kernel/sys.o
+  CC      arch/arm64/mm/context.o
+  CC      security/commoncap.o
+  CC      mm/swap.o
+  AR      arch/arm64/kvm/hyp/vhe/built-in.a
+  CC      arch/arm64/kvm/hyp/nvhe/ffa.nvhe.o
+  CC      security/min_addr.o
+  CC      crypto/api.o
+  CC      fs/exec.o
+  CC      kernel/ptrace.o
+  AS      arch/arm64/mm/proc.o
+  CC      arch/arm64/mm/pageattr.o
+  CC      security/keys/keyctl.o
+  CC      security/keys/permission.o
+  CC      arch/arm64/mm/trans_pgd.o
+  CC      arch/arm64/kernel/stacktrace.o
+  CC      arch/arm64/kernel/time.o
+  CC      arch/arm64/kernel/traps.o
+  CC      arch/arm64/kvm/hyp/nvhe/setup.nvhe.o
+  CC      crypto/cipher.o
+  CC      arch/arm64/kernel/io.o
+  CC      kernel/user.o
+  CC      kernel/signal.o
+  CC      arch/arm64/kvm/../../../virt/kvm/eventfd.o
+  CC      arch/arm64/mm/mteswap.o
+  CC      security/keys/process_keys.o
+  CC      arch/arm64/kvm/hyp/nvhe/mm.nvhe.o
+  CC      kernel/sys.o
+  CC      arch/arm64/kvm/../../../virt/kvm/vfio.o
+  CC      arch/arm64/kernel/vdso.o
+  CC      crypto/compress.o
+  CC      crypto/crypto_engine.o
+  CC      fs/pipe.o
+  CC      arch/arm64/mm/kasan_init.o
+  CC      arch/arm64/kvm/hyp/nvhe/mem_protect.nvhe.o
+  CC      mm/truncate.o
+  AS      arch/arm64/kernel/hyp-stub.o
+  CC      security/keys/request_key.o
+  CC      arch/arm64/kernel/psci.o
+  CC      arch/arm64/kvm/hyp/nvhe/sys_regs.nvhe.o
+  CC      kernel/umh.o
+  CC      security/security.o
+  AR      arch/arm64/mm/built-in.a
+  CC      crypto/algapi.o
+  CC      arch/arm64/kernel/cpu_ops.o
+  CC      block/bdev.o
+  CC      kernel/workqueue.o
+  CC      fs/namei.o
+  CC      security/keys/request_key_auth.o
+  CC      arch/arm64/kvm/hyp/nvhe/pkvm.nvhe.o
+  CC      arch/arm64/kvm/hyp/nvhe/iommu.nvhe.o
+  CC      arch/arm64/kernel/return_address.o
+  CC      security/keys/user_defined.o
+  CC      crypto/scatterwalk.o
+  CC      mm/vmscan.o
+  CC      arch/arm64/kernel/cpuinfo.o
+  CC      crypto/proc.o
+  CC      arch/arm64/kvm/hyp/nvhe/../vgic-v3-sr.nvhe.o
+  CC      block/fops.o
+  CC      block/bio.o
+  CC      arch/arm64/kernel/cpu_errata.o
+  CC      security/keys/proc.o
+  CC      security/keys/sysctl.o
+  CC      crypto/aead.o
+  CC      io_uring/io_uring.o
+  CC      security/keys/keyctl_pkey.o
+  CC      arch/arm64/kernel/cpufeature.o
+  CC      arch/arm64/kernel/alternative.o
+  CC      arch/arm64/kvm/hyp/nvhe/../aarch32.nvhe.o
+  CC      arch/arm64/kernel/cacheinfo.o
+  CC      drivers/irqchip/irqchip.o
+  AR      security/keys/built-in.a
+  CC      security/inode.o
+  CC      block/elevator.o
+  CC      arch/arm64/kvm/hyp/nvhe/../vgic-v2-cpuif-proxy.nvhe.o
+  CC      crypto/geniv.o
+  CC      crypto/skcipher.o
+  CC      fs/fcntl.o
+  CC      kernel/pid.o
+  CC      arch/arm64/kvm/../../../virt/kvm/irqchip.o
+  CC      drivers/irqchip/irq-gic.o
+  CC      security/selinux/avc.o
+  AS      arch/arm64/kvm/hyp/nvhe/../entry.nvhe.o
+  AS      arch/arm64/kvm/hyp/nvhe/../fpsimd.nvhe.o
+  AS      arch/arm64/kvm/hyp/nvhe/../hyp-entry.nvhe.o
+  CC      arch/arm64/kernel/smp.o
+  CC      block/blk-core.o
+  CC      arch/arm64/kvm/hyp/nvhe/../exception.nvhe.o
+  CC      arch/arm64/kvm/hyp/nvhe/../pgtable.nvhe.o
+  CC      block/blk-sysfs.o
+  CC      fs/ioctl.o
+  CC      drivers/irqchip/irq-gic-common.o
+  CC      crypto/seqiv.o
+  CC      security/selinux/hooks.o
+  CC      kernel/task_work.o
+  AS      arch/arm64/kvm/hyp/nvhe/../../../lib/clear_page.nvhe.o
+  AS      arch/arm64/kvm/hyp/nvhe/../../../lib/copy_page.nvhe.o
+  CC      drivers/irqchip/irq-gic-v2m.o
+  CC      fs/readdir.o
+  CC      kernel/extable.o
+  AS      arch/arm64/kvm/hyp/nvhe/../../../lib/memcpy.nvhe.o
+  CC      crypto/echainiv.o
+  AS      arch/arm64/kvm/hyp/nvhe/../../../lib/memset.nvhe.o
+  LDS     arch/arm64/kvm/hyp/nvhe/hyp.lds
+  LD      arch/arm64/kvm/hyp/nvhe/kvm_nvhe.tmp.o
+  HYPREL  arch/arm64/kvm/hyp/nvhe/hyp-reloc.S
+  AS      arch/arm64/kvm/hyp/nvhe/hyp-reloc.o
+  CC      arch/arm64/kernel/smp_spin_table.o
+  LD      arch/arm64/kvm/hyp/nvhe/kvm_nvhe.rel.o
+  HYPCOPY arch/arm64/kvm/hyp/nvhe/kvm_nvhe.o
+  AR      arch/arm64/kvm/hyp/nvhe/built-in.a
+  AR      arch/arm64/kvm/hyp/built-in.a
+  CC      arch/arm64/kvm/../../../virt/kvm/binary_stats.o
+io_uring/io_uring.c:6906:12: error: stack frame size (2560) exceeds limit (2048) in 'io_issue_sqe' [-Werror,-Wframe-larger-than]
+static int io_issue_sqe(struct io_kiocb *req, unsigned int issue_flags)
+           ^
+  CC      drivers/irqchip/irq-gic-v3.o
+  CC      kernel/params.o
+  CC      fs/select.o
+  CC      crypto/ahash.o
+  CC      block/blk-flush.o
+  CC      arch/arm64/kernel/topology.o
+  CC      drivers/bus/simple-pm-bus.o
+  CC      arch/arm64/kvm/iommu.o
+  CC      arch/arm64/kvm/arm.o
+  AR      drivers/bus/mhi/host/built-in.a
+  AS      arch/arm64/kernel/smccc-call.o
+  AR      drivers/bus/mhi/built-in.a
+  AR      drivers/bus/built-in.a
+  CC      arch/arm64/kernel/syscall.o
+  CC      kernel/kthread.o
+  CC      mm/shmem.o
+  CC      block/blk-settings.o
+  CC      arch/arm64/kvm/mmu.o
+1 error generated.
+make[1]: *** [scripts/Makefile.build:287: io_uring/io_uring.o] Error 1
+make: *** [Makefile:1981: io_uring] Error 2
+make: *** Waiting for unfinished jobs....
+  CC      arch/arm64/kvm/mmio.o
+  CC      crypto/shash.o
+  CC      fs/dcache.o
+  CC      drivers/irqchip/irq-gic-v3-mbi.o
+  CC      arch/arm64/kernel/proton-pack.o
+  CC      arch/arm64/kernel/idreg-override.o
+  CC      security/lsm_audit.o
+  CC      security/selinux/selinuxfs.o
+  CC      drivers/irqchip/irq-gic-v3-its.o
+  CC      kernel/sys_ni.o
+  CC      block/blk-ioc.o
+  CC      drivers/phy/phy-core.o
+  CC      arch/arm64/kernel/idle.o
+  CC      kernel/nsproxy.o
+  CC      arch/arm64/kvm/psci.o
+  CC      crypto/akcipher.o
+  CC      security/selinux/netlink.o
+  CC      arch/arm64/kernel/patching.o
+  CC      fs/inode.o
+  CC      block/blk-map.o
+  CC      block/blk-exec.o
+  CC      kernel/notifier.o
+  CC      block/blk-merge.o
+  CC      crypto/kpp.o
+  CC      arch/arm64/kernel/module.o
+  CC      arch/arm64/kvm/perf.o
+  CC      security/selinux/nlmsgtab.o
+  CC      drivers/phy/phy-core-mipi-dphy.o
+  CC      mm/util.o
+  CC      arch/arm64/kernel/module-plts.o
+  CC      crypto/rsapubkey.asn1.o
+  CC      crypto/rsaprivkey.asn1.o
+  CC      arch/arm64/kvm/hypercalls.o
+  CC      kernel/ksysfs.o
+  CC      crypto/rsa.o
+  CC      block/blk-timeout.o
+  CC      drivers/irqchip/irq-gic-v3-its-platform-msi.o
+  AR      drivers/phy/allwinner/built-in.a
+  CC      kernel/cred.o
+  CC      arch/arm64/kernel/perf_regs.o
+  CC      security/selinux/netif.o
+  AR      drivers/phy/amlogic/built-in.a
+  CC      crypto/rsa_helper.o
+  AR      drivers/phy/broadcom/built-in.a
+  AR      drivers/phy/cadence/built-in.a
+  AR      drivers/phy/freescale/built-in.a
+  AR      drivers/phy/hisilicon/built-in.a
+  CC      arch/arm64/kvm/pvtime.o
+  AR      drivers/phy/ingenic/built-in.a
+  AR      drivers/phy/intel/built-in.a
+  CC      arch/arm64/kernel/perf_callchain.o
+  AR      drivers/phy/lantiq/built-in.a
+  AR      drivers/phy/marvell/built-in.a
+  AR      drivers/phy/mediatek/built-in.a
+  CC      block/blk-lib.o
+  AR      drivers/phy/microchip/built-in.a
+  AR      drivers/phy/motorola/built-in.a
+  CC      block/blk-mq.o
+  CC      crypto/rsa-pkcs1pad.o
+  AR      drivers/phy/mscc/built-in.a
+  CC      drivers/irqchip/irq-gic-v4.o
+  AR      drivers/phy/qualcomm/built-in.a
+  AR      drivers/phy/ralink/built-in.a
+  AR      drivers/phy/renesas/built-in.a
+  AR      drivers/phy/rockchip/built-in.a
+  AR      drivers/phy/samsung/built-in.a
+  AR      drivers/phy/socionext/built-in.a
+  AR      drivers/phy/st/built-in.a
+  AR      drivers/phy/tegra/built-in.a
+  AR      drivers/phy/ti/built-in.a
+  AR      drivers/phy/xilinx/built-in.a
+  AR      drivers/phy/built-in.a
+  CC      mm/mmzone.o
+  CC      fs/attr.o
+  CC      fs/bad_inode.o
+  CC      mm/vmstat.o
+  CC      drivers/irqchip/irq-gic-v3-its-pci-msi.o
+  CC      arch/arm64/kvm/inject_fault.o
+  CC      arch/arm64/kernel/perf_event.o
+  CC      crypto/acompress.o
+  CC      kernel/reboot.o
+  CC      crypto/scompress.o
+  CC      security/selinux/netnode.o
+  CC      arch/arm64/kernel/hw_breakpoint.o
+  CC      drivers/irqchip/irq-partition-percpu.o
+  AS      arch/arm64/kernel/sleep.o
+  CC      fs/file.o
+  CC      block/blk-mq-tag.o
+  CC      arch/arm64/kvm/va_layout.o
+  CC      arch/arm64/kvm/handle_exit.o
+  CC      crypto/algboss.o
+  AR      drivers/irqchip/built-in.a
+  CC      drivers/pinctrl/core.o
+  CC      arch/arm64/kernel/suspend.o
+  CC      block/blk-stat.o
+  CC      kernel/async.o
+  CC      security/selinux/netport.o
+  CC      security/safesetid/lsm.o
+  CC      mm/backing-dev.o
+  CC      security/device_cgroup.o
+  CC      crypto/testmgr.o
+  CC      arch/arm64/kernel/cpuidle.o
+  CC      arch/arm64/kvm/guest.o
+  CC      kernel/range.o
+  CC      kernel/smpboot.o
+  CC      security/safesetid/securityfs.o
+  CC      block/blk-mq-sysfs.o
+  CC      fs/filesystems.o
+  CC      arch/arm64/kernel/jump_label.o
+  CC      mm/mm_init.o
+  CC      security/selinux/status.o
+  CC      arch/arm64/kernel/efi.o
+  CC      drivers/pinctrl/pinctrl-utils.o
+  CC      drivers/pinctrl/pinmux.o
+  CC      crypto/cmac.o
+  AR      security/safesetid/built-in.a
+  CC      crypto/hmac.o
+  CC      kernel/ucount.o
+  CC      block/blk-mq-cpumap.o
+  CC      arch/arm64/kvm/debug.o
+  AS      arch/arm64/kernel/efi-entry.o
+  CC      mm/percpu.o
+  CC      kernel/regset.o
+  AS      arch/arm64/kernel/efi-rt-wrapper.o
+  CC      fs/namespace.o
+  CC      arch/arm64/kernel/pci.o
+  CC      arch/arm64/kernel/kaslr.o
+  CC      crypto/xcbc.o
+  CC      crypto/crypto_null.o
+  CC      security/selinux/ss/ebitmap.o
+  CC      kernel/delayacct.o
+  CC      drivers/pinctrl/pinconf.o
+  CC      drivers/pinctrl/devicetree.o
+  CC      kernel/kmod.o
+  CC      block/blk-mq-sched.o
+  CC      arch/arm64/kvm/reset.o
+  CC      arch/arm64/kernel/hibernate.o
+  CC      kernel/groups.o
+  CC      crypto/md5.o
+  CC      kernel/sched/core.o
+  CC      security/integrity/iint.o
+  CC      drivers/pinctrl/pinconf-generic.o
+  CC      security/selinux/ss/hashtab.o
+  CC      arch/arm64/kvm/sys_regs.o
+  CC      crypto/sha1_generic.o
+  AS      arch/arm64/kernel/hibernate-asm.o
+  CC      security/integrity/integrity_audit.o
+  CC      arch/arm64/kernel/elfcore.o
+  CC      mm/slab_common.o
+  CC      security/selinux/ss/symtab.o
+  CC      arch/arm64/kernel/machine_kexec.o
+  CC      block/ioctl.o
+  CC      drivers/pinctrl/pinctrl-single.o
+  CC      security/selinux/ss/sidtab.o
+  CC      crypto/sha256_generic.o
+  AR      security/integrity/built-in.a
+  CC      security/selinux/ss/avtab.o
+  CC      fs/seq_file.o
+  CC      fs/xattr.o
+  AS      arch/arm64/kernel/relocate_kernel.o
+  AS      arch/arm64/kernel/cpu-reset.o
+  CC      crypto/sha512_generic.o
+  CC      arch/arm64/kernel/machine_kexec_file.o
+  CC      fs/libfs.o
+  AR      drivers/pinctrl/actions/built-in.a
+  AR      drivers/pinctrl/bcm/built-in.a
+  AR      drivers/pinctrl/freescale/built-in.a
+  AR      drivers/pinctrl/mvebu/built-in.a
+  CC      arch/arm64/kvm/vgic-sys-reg-v3.o
+  AR      drivers/pinctrl/nomadik/built-in.a
+  AR      drivers/pinctrl/sprd/built-in.a
+  AR      drivers/pinctrl/ti/built-in.a
+  AR      drivers/pinctrl/mediatek/built-in.a
+  AR      drivers/pinctrl/cirrus/built-in.a
+  AR      drivers/pinctrl/built-in.a
+  CC      block/genhd.o
+  CC      security/selinux/ss/policydb.o
+  CC      drivers/gpio/gpiolib.o
+  CC      drivers/pwm/core.o
+  CC      arch/arm64/kernel/kexec_image.o
+  CC      crypto/blake2b_generic.o
+  CC      drivers/gpio/gpiolib-devres.o
+  CC      mm/compaction.o
+  CC      arch/arm64/kvm/fpsimd.o
+  CC      drivers/gpio/gpiolib-legacy.o
+  CC      arch/arm64/kernel/crash_core.o
+  CC      crypto/gf128mul.o
+  CC      fs/fs-writeback.o
+  CC      crypto/ecb.o
+  CC      arch/arm64/kernel/pointer_auth.o
+  CC      drivers/pwm/sysfs.o
+  CC      block/ioprio.o
+  CC      arch/arm64/kvm/pmu.o
+  CC      kernel/sched/loadavg.o
+  CC      arch/arm64/kernel/mte.o
+  CC      arch/arm64/kvm/pkvm.o
+  AR      drivers/pwm/built-in.a
+  CC      drivers/gpio/gpiolib-of.o
+  CC      crypto/cbc.o
+  CC      security/selinux/ss/services.o
+  CC      block/badblocks.o
+  CC      block/partitions/core.o
+  CC      arch/arm64/kvm/arch_timer.o
+  CC      crypto/cts.o
+  AS      arch/arm64/kernel/vdso-wrap.o
+  CC      arch/arm64/kernel/probes/kprobes.o
+  CC      arch/arm64/kvm/trng.o
+  CC      drivers/gpio/gpiolib-cdev.o
+  CC      drivers/gpio/gpio-mmio.o
+  CC      kernel/sched/clock.o
+  CC      mm/vmacache.o
+  CC      crypto/xts.o
+  CC      arch/arm64/kernel/probes/decode-insn.o
+  CC      mm/interval_tree.o
+  CC      block/partitions/msdos.o
+  CC      block/partitions/efi.o
+  CC      arch/arm64/kvm/vgic/vgic.o
+  CC      kernel/locking/mutex.o
+  AS      arch/arm64/kernel/probes/kprobes_trampoline.o
+  CC      crypto/ctr.o
+  CC      arch/arm64/kernel/probes/simulate-insn.o
+  CC      fs/pnode.o
+  CC      security/selinux/ss/conditional.o
+  CC      kernel/sched/cputime.o
+  CC      drivers/gpio/gpio-pl061.o
+  OBJCOPY arch/arm64/kernel/efi-entry.stub.o
+  CC      arch/arm64/kernel/probes/uprobes.o
+  AR      block/partitions/built-in.a
+  CC      block/blk-rq-qos.o
+  CC      mm/list_lru.o
+  CC      kernel/locking/semaphore.o
+  CC      crypto/adiantum.o
+  CC      arch/arm64/kvm/vgic/vgic-init.o
+  CC      fs/splice.o
+  CC      mm/workingset.o
+  AR      arch/arm64/kernel/probes/built-in.a
+  AR      arch/arm64/kernel/built-in.a
+  CC      kernel/locking/rwsem.o
+  AR      drivers/gpio/built-in.a
+  CC      block/disk-events.o
+  CC      drivers/video/hdmi.o
+  CC      security/selinux/ss/mls.o
+  CC      drivers/pci/access.o
+  CC      crypto/nhpoly1305.o
+  CC      kernel/sched/idle.o
+  CC      arch/arm64/kvm/vgic/vgic-irqfd.o
+  CC      drivers/video/backlight/backlight.o
+  CC      drivers/pci/bus.o
+  CC      crypto/gcm.o
+  CC      mm/debug.o
+  CC      mm/gup.o
+  CC      arch/arm64/kvm/vgic/vgic-v2.o
+  CC      block/bsg.o
+  CC      kernel/locking/percpu-rwsem.o
+  CC      block/bsg-lib.o
+  CC      security/selinux/ss/context.o
+  CC      kernel/sched/fair.o
+  CC      fs/sync.o
+  CC      crypto/ccm.o
+  CC      fs/utimes.o
+  AR      drivers/video/backlight/built-in.a
+  CC      drivers/video/fbdev/core/fb_cmdline.o
+  CC      drivers/pci/probe.o
+  CC      arch/arm64/kvm/vgic/vgic-v3.o
+  CC      kernel/locking/spinlock.o
+  CC      security/selinux/vendor_hooks.o
+  CC      arch/arm64/kvm/vgic/vgic-v4.o
+  CC      block/blk-cgroup.o
+  CC      kernel/locking/osq_lock.o
+  CC      crypto/chacha20poly1305.o
+  CC      fs/d_path.o
+  AR      drivers/video/fbdev/core/built-in.a
+  AR      drivers/video/fbdev/omap2/omapfb/dss/built-in.a
+  AR      drivers/video/fbdev/omap2/omapfb/displays/built-in.a
+  AR      drivers/video/fbdev/omap2/omapfb/built-in.a
+  AR      drivers/video/fbdev/omap2/built-in.a
+  AR      drivers/video/fbdev/built-in.a
+  CC      drivers/video/display_timing.o
+  CC      arch/arm64/kvm/vgic/vgic-mmio.o
+  CC      drivers/video/videomode.o
+  CC      mm/mmap_lock.o
+  CC      kernel/locking/qspinlock.o
+  AR      security/selinux/built-in.a
+  AR      security/built-in.a
+  CC      kernel/power/qos.o
+  CC      fs/stack.o
+  CC      drivers/pci/host-bridge.o
+  CC      crypto/des_generic.o
+  CC      drivers/video/of_display_timing.o
+  CC      kernel/locking/rtmutex_api.o
+  CC      kernel/locking/qrwlock.o
+  CC      crypto/aes_generic.o
+  CC      crypto/chacha_generic.o
+  CC      fs/fs_struct.o
+  CC      mm/pgsize_migration.o
+  CC      arch/arm64/kvm/vgic/vgic-mmio-v2.o
+  CC      drivers/video/of_videomode.o
+  CC      drivers/pci/remove.o
+  CC      block/blk-cgroup-rwstat.o
+  CC      fs/statfs.o
+  CC      kernel/sched/rt.o
+  CC      kernel/power/main.o
+  CC      crypto/poly1305_generic.o
+  CC      mm/highmem.o
+  AR      kernel/locking/built-in.a
+  CC      kernel/sched/deadline.o
+  AR      drivers/video/built-in.a
+  CC      kernel/printk/printk.o
+  CC      kernel/irq/irqdesc.o
+  CC      arch/arm64/kvm/vgic/vgic-mmio-v3.o
+  CC      crypto/deflate.o
+  CC      drivers/pci/pci.o
+  CC      drivers/pci/pci-driver.o
+  CC      block/blk-throttle.o
+  CC      mm/memory.o
+  CC      fs/fs_pin.o
+  CC      crypto/crc32c_generic.o
+  CC      kernel/power/process.o
+  CC      arch/arm64/kvm/vgic/vgic-kvm-device.o
+  CC      kernel/irq/handle.o
+  CC      fs/nsfs.o
+  CC      crypto/crc32_generic.o
+  CC      kernel/irq/manage.o
+  CC      kernel/printk/printk_safe.o
+  CC      kernel/power/suspend.o
+  CC      kernel/power/hibernate.o
+  CC      fs/fs_types.o
+  CC      kernel/sched/wait.o
+  CC      block/blk-ioprio.o
+  CC      arch/arm64/kvm/vgic/vgic-its.o
+  CC      fs/fs_context.o
+  CC      crypto/authenc.o
+  CC      kernel/printk/printk_ringbuffer.o
+  CC      block/blk-iocost.o
+  CC      block/mq-deadline.o
+  CC      fs/fs_parser.o
+  CC      kernel/power/snapshot.o
+  CC      kernel/irq/spurious.o
+  CC      drivers/pci/search.o
+  AR      kernel/printk/built-in.a
+  CC      drivers/pci/pci-sysfs.o
+  CC      drivers/pci/rom.o
+  CC      crypto/authencesn.o
+  CC      kernel/sched/wait_bit.o
+  CC      arch/arm64/kvm/vgic/vgic-debug.o
+  AR      drivers/idle/built-in.a
+  CC      kernel/irq/resend.o
+  AR      drivers/char/ipmi/built-in.a
+  CC      block/kyber-iosched.o
+  CC      fs/fsopen.o
+  CC      fs/init.o
+  CC      fs/kernel_read_file.o
+  CC      drivers/pci/setup-res.o
+  CC      arch/arm64/kvm/pmu-emul.o
+  CC      crypto/lzo.o
+  CC      kernel/irq/chip.o
+  CC      fs/remap_range.o
+  CC      kernel/power/swap.o
+  CC      mm/mincore.o
+  CC      kernel/rcu/update.o
+  CC      mm/mlock.o
+  CC      kernel/rcu/sync.o
+  CC      kernel/sched/swait.o
+  CC      crypto/lzo-rle.o
+  CC      block/bfq-iosched.o
+  CC      block/bfq-wf2q.o
+  CC      drivers/pci/irq.o
+  AR      arch/arm64/kvm/built-in.a
+  AR      arch/arm64/built-in.a
+  CC      block/bfq-cgroup.o
+  CC      fs/buffer.o
+  CC      crypto/lz4.o
+  CC      kernel/irq/dummychip.o
+  CC      kernel/irq/devres.o
+  CC      kernel/power/user.o
+  CC      crypto/rng.o
+  CC      mm/mmap.o
+  CC      fs/direct-io.o
+  CC      drivers/pci/vpd.o
+  CC      mm/mmu_gather.o
+  CC      kernel/sched/completion.o
+  CC      kernel/sched/cpupri.o
+  CC      kernel/irq/generic-chip.o
+  CC      kernel/rcu/srcutree.o
+  CC      drivers/pci/setup-bus.o
+  CC      kernel/power/wakelock.o
+  CC      crypto/ansi_cprng.o
+  CC      kernel/irq/autoprobe.o
+  CC      block/blk-mq-pci.o
+  CC      kernel/sched/cpudeadline.o
+  CC      crypto/drbg.o
+  AR      kernel/livepatch/built-in.a
+  CC      kernel/power/poweroff.o
+  CC      fs/mpage.o
+  CC      kernel/dma/mapping.o
+  CC      kernel/irq/irqdomain.o
+  CC      kernel/rcu/tree.o
+  CC      kernel/dma/direct.o
+  CC      kernel/power/wakeup_reason.o
+  CC      block/blk-mq-virtio.o
+  CC      kernel/power/energy_model.o
+  CC      kernel/sched/topology.o
+  CC      crypto/jitterentropy.o
+  CC      crypto/jitterentropy-kcapi.o
+  CC      drivers/pci/vc.o
+  CC      mm/mprotect.o
+  CC      kernel/dma/ops_helpers.o
+  CC      drivers/pci/mmap.o
+  CC      crypto/ghash-generic.o
+  CC      drivers/pci/setup-irq.o
+  CC      block/blk-mq-debugfs.o
+  CC      kernel/irq/proc.o
+  CC      block/blk-pm.o
+  AR      kernel/power/built-in.a
+  CC      block/keyslot-manager.o
+  CC      kernel/dma/dummy.o
+  CC      fs/proc_namespace.o
+  CC      crypto/zstd.o
+  CC      fs/notify/fsnotify.o
+  CC      kernel/irq/cpuhotplug.o
+  CC      drivers/pci/msi.o
+  CC      mm/mremap.o
+  CC      kernel/dma/contiguous.o
+  CC      kernel/sched/stop_task.o
+  CC      kernel/irq/pm.o
+  CC      crypto/ecc.o
+  CC      drivers/amba/bus.o
+  CC      fs/notify/notification.o
+  CC      crypto/essiv.o
+  CC      block/blk-crypto.o
+  CC      block/blk-crypto-fallback.o
+  CC      fs/notify/group.o
+  CC      kernel/irq/msi.o
+  CC      kernel/dma/coherent.o
+  CC      kernel/sched/pelt.o
+  CC      mm/msync.o
+  CC      kernel/rcu/rcu_segcblist.o
+  CC      drivers/pci/pcie/portdrv_core.o
+  AR      drivers/amba/built-in.a
+  CC      drivers/pci/pcie/portdrv_pci.o
+  CC      block/holder.o
+  CC      fs/notify/mark.o
+  CC      fs/notify/fdinfo.o
+  CC      kernel/irq/ipi.o
+  CC      kernel/dma/swiotlb.o
+  CC      kernel/dma/pool.o
+  CC      mm/page_vma_mapped.o
+  CC      kernel/entry/kvm.o
+  CC      drivers/pci/pcie/err.o
+  AR      kernel/rcu/built-in.a
+  CC      drivers/pci/pcie/rcec.o
+  CC      drivers/pci/pcie/aspm.o
+  CC      kernel/irq/affinity.o
+  CC      crypto/ecdh.o
+  CC      crypto/ecdh_helper.o
+  CC      block/vendor_hooks.o
+  AR      fs/notify/dnotify/built-in.a
+  CC      fs/notify/inotify/inotify_fsnotify.o
+  CC      kernel/dma/remap.o
+  CC      fs/notify/inotify/inotify_user.o
+  AR      kernel/entry/built-in.a
+  AR      fs/notify/fanotify/built-in.a
+  CC      kernel/kcmp.o
+  CC      mm/pagewalk.o
+  AR      kernel/irq/built-in.a
+  CC      drivers/pci/pcie/aer.o
+  CC      mm/pgtable-generic.o
+  CC      kernel/sched/stats.o
+  CC      kernel/sched/debug.o
+  CC      crypto/asymmetric_keys/asymmetric_type.o
+  CC      crypto/asymmetric_keys/restrict.o
+  AR      kernel/dma/built-in.a
+  CC      kernel/sched/cpuacct.o
+  CC      fs/eventpoll.o
+  AR      block/built-in.a
+  CC      drivers/dma/dmaengine.o
+  AR      drivers/soc/aspeed/built-in.a
+  CC      drivers/clk/clk-devres.o
+  CC      crypto/asymmetric_keys/signature.o
+  AR      drivers/soc/bcm/bcm63xx/built-in.a
+  AR      drivers/soc/bcm/built-in.a
+  AR      fs/notify/inotify/built-in.a
+  AR      fs/notify/built-in.a
+  AR      drivers/soc/fsl/built-in.a
+  AR      drivers/soc/imx/built-in.a
+  AR      drivers/soc/ixp4xx/built-in.a
+  CC      drivers/virtio/virtio.o
+  AR      drivers/soc/mediatek/built-in.a
+  AR      drivers/soc/amlogic/built-in.a
+  CC      drivers/pci/pcie/pme.o
+  CC      drivers/soc/qcom/smem_state.o
+  CC      mm/rmap.o
+  CC      mm/vmalloc.o
+  CC      mm/process_vm_access.o
+  AR      drivers/soc/renesas/built-in.a
+  CC      crypto/asymmetric_keys/public_key.o
+  CC      drivers/dma/virt-dma.o
+  CC      drivers/clk/clk-bulk.o
+  AR      drivers/pci/pcie/built-in.a
+  CC      drivers/pci/proc.o
+  CC      kernel/sched/cpufreq.o
+  AR      drivers/soc/qcom/built-in.a
+  AR      drivers/soc/sunxi/built-in.a
+  AR      drivers/soc/ti/built-in.a
+  CC      drivers/virtio/virtio_ring.o
+  AR      drivers/soc/xilinx/built-in.a
+  CC      drivers/soc/oplus/storage/common/io_metrics/procfs.o
+  CC      crypto/hash_info.o
+  CC      drivers/clk/clkdev.o
+  CC      kernel/freezer.o
+  CC      fs/anon_inodes.o
+  CC      crypto/asymmetric_keys/x509.asn1.o
+  CC      crypto/asymmetric_keys/x509_akid.asn1.o
+  CC      drivers/dma/of-dma.o
+  AR      drivers/dma/idxd/built-in.a
+  CC      crypto/asymmetric_keys/x509_cert_parser.o
+  CC      drivers/pci/slot.o
+  CC      drivers/regulator/core.o
+  CC      drivers/soc/oplus/storage/common/io_metrics/io_metrics_entry.o
+  CC      fs/signalfd.o
+  CC      crypto/asymmetric_keys/x509_public_key.o
+  CC      drivers/clk/clk.o
+  CC      drivers/pci/of.o
+  CC      kernel/sched/cpufreq_schedutil.o
+  CC      crypto/asymmetric_keys/pkcs7.asn1.o
+  AR      drivers/virtio/built-in.a
+  AR      drivers/dma/mediatek/built-in.a
+  CC      kernel/profile.o
+  AR      drivers/dma/qcom/built-in.a
+  AR      drivers/dma/ti/built-in.a
+  CC      kernel/stacktrace.o
+  AR      drivers/dma/xilinx/built-in.a
+  AR      drivers/dma/built-in.a
+  CC      mm/page_alloc.o
+  CC      drivers/soc/oplus/storage/common/fmonitor/oplus_file_monitor.o
+  CC      drivers/soc/oplus/storage/common/io_metrics/block_metrics.o
+  CC      crypto/asymmetric_keys/pkcs7_parser.o
+  CC      drivers/regulator/dummy.o
+  CC      fs/timerfd.o
+  CC      crypto/asymmetric_keys/pkcs7_trust.o
+  CC      drivers/pci/quirks.o
+  CC      drivers/pci/ats.o
+  CC      fs/eventfd.o
+  CC      crypto/asymmetric_keys/pkcs7_verify.o
+  CC      drivers/pci/iov.o
+  AR      drivers/soc/oplus/storage/common/fmonitor/built-in.a
+  CC      drivers/pci/syscall.o
+  CC      drivers/soc/oplus/storage/common/io_metrics/f2fs_metrics.o
+  CC      drivers/pci/ecam.o
+  CC      kernel/sched/membarrier.o
+  AR      crypto/asymmetric_keys/built-in.a
+  AR      crypto/built-in.a
+  CC      drivers/pci/endpoint/pci-epc-core.o
+  CC      drivers/regulator/fixed-helper.o
+  CC      fs/userfaultfd.o
+  CC      drivers/soc/oplus/storage/common/io_metrics/ufs_metrics.o
+  CC      drivers/soc/oplus/storage/common/io_metrics/abnormal_io.o
+  CC      drivers/regulator/helpers.o
+  CC      drivers/regulator/devres.o
+  CC      kernel/sched/isolation.o
+  CC      kernel/sched/psi.o
+  CC      drivers/clk/clk-divider.o
+  CC      drivers/clk/clk-fixed-factor.o
+  CC      drivers/pci/endpoint/pci-epf-core.o
+  CC      drivers/pci/endpoint/pci-epc-mem.o
+  CC      drivers/pci/controller/pci-host-common.o
+  CC      drivers/clk/clk-fixed-rate.o
+  CC      drivers/regulator/irq_helpers.o
+  CC      kernel/sched/vendor_hooks.o
+  CC      drivers/regulator/of_regulator.o
+  AR      drivers/soc/oplus/storage/common/io_metrics/built-in.a
+  AR      drivers/soc/oplus/storage/built-in.a
+  AR      drivers/soc/built-in.a
+  CC      drivers/pci/controller/pci-host-generic.o
+  CC      drivers/clk/clk-gate.o
+  AR      drivers/pci/endpoint/functions/built-in.a
+  AR      drivers/pci/controller/mobiveil/built-in.a
+  CC      drivers/pci/controller/dwc/pcie-designware.o
+  CC      drivers/reset/core.o
+  CC      fs/aio.o
+  AR      drivers/pci/endpoint/built-in.a
+  CC      fs/crypto/crypto.o
+  CC      fs/verity/enable.o
+  CC      mm/shuffle.o
+  CC      drivers/regulator/fixed.o
+  CC      fs/crypto/fname.o
+  CC      drivers/clk/clk-multiplier.o
+  AR      drivers/reset/hisilicon/built-in.a
+  CC      fs/crypto/hkdf.o
+  CC      drivers/clk/clk-mux.o
+  CC      mm/init-mm.o
+  CC      drivers/tty/tty_io.o
+  AR      drivers/reset/built-in.a
+  CC      drivers/tty/n_tty.o
+  CC      drivers/pci/controller/dwc/pcie-designware-ep.o
+  AR      drivers/regulator/built-in.a
+  CC      drivers/tty/tty_ioctl.o
+  CC      fs/verity/hash_algs.o
+  AR      drivers/pci/switch/built-in.a
+  CC      drivers/clk/clk-composite.o
+  CC      fs/verity/init.o
+  CC      kernel/time/time.o
+  CC      fs/crypto/hooks.o
+  CC      mm/memblock.o
+  CC      mm/memory_hotplug.o
+  CC      kernel/time/timer.o
+  CC      fs/verity/measure.o
+  AR      kernel/sched/built-in.a
+  CC      drivers/clk/clk-fractional-divider.o
+  CC      drivers/pci/controller/dwc/pcie-designware-plat.o
+  CC      kernel/futex/core.o
+  CC      kernel/smp.o
+  CC      kernel/module.o
+  CC      fs/verity/open.o
+  CC      fs/crypto/keyring.o
+  CC      drivers/tty/tty_ldisc.o
+  AR      drivers/pci/controller/dwc/built-in.a
+  CC      drivers/tty/tty_buffer.o
+  AR      drivers/pci/controller/built-in.a
+  AR      drivers/pci/built-in.a
+  CC      fs/verity/read_metadata.o
+  CC      drivers/clk/clk-gpio.o
+  CC      kernel/module_signing.o
+  CC      mm/madvise.o
+  CC      drivers/clk/clk-conf.o
+  CC      kernel/module_signature.o
+  CC      fs/locks.o
+  CC      mm/page_io.o
+  CC      fs/crypto/keysetup.o
+  CC      fs/binfmt_misc.o
+  CC      kernel/time/hrtimer.o
+  CC      drivers/tty/tty_port.o
+  CC      fs/verity/verify.o
+  CC      fs/verity/signature.o
+  AR      drivers/clk/actions/built-in.a
+  AR      drivers/clk/analogbits/built-in.a
+  AR      drivers/clk/bcm/built-in.a
+  AR      kernel/futex/built-in.a
+  AR      drivers/clk/imgtec/built-in.a
+  CC      fs/binfmt_script.o
+  AR      drivers/clk/imx/built-in.a
+  AR      drivers/clk/ingenic/built-in.a
+  AR      drivers/clk/mediatek/built-in.a
+  AR      drivers/clk/mstar/built-in.a
+  AR      drivers/clk/mvebu/built-in.a
+  AR      drivers/clk/ralink/built-in.a
+  AR      drivers/clk/renesas/built-in.a
+  AR      drivers/clk/socfpga/built-in.a
+  AR      drivers/clk/sprd/built-in.a
+  AR      drivers/clk/ti/built-in.a
+  AR      drivers/clk/versatile/built-in.a
+  AR      drivers/clk/xilinx/built-in.a
+  AR      drivers/clk/built-in.a
+  CC      kernel/gki_module.o
+  CC      kernel/kallsyms.o
+  CC      fs/crypto/keysetup_v1.o
+  CC      fs/crypto/policy.o
+  CC      fs/crypto/bio.o
+  CC      drivers/tty/tty_mutex.o
+  CC      fs/crypto/inline_crypt.o
+  CC      mm/swap_state.o
+  AR      fs/verity/built-in.a
+  CC      kernel/time/timekeeping.o
+  CC      fs/binfmt_elf.o
+  CC      drivers/char/mem.o
+  CC      fs/mbcache.o
+  CC      drivers/char/random.o
+  CC      drivers/tty/tty_ldsem.o
+  CC      drivers/char/misc.o
+  AR      drivers/char/agp/built-in.a
+  CC      drivers/char/hw_random/core.o
+  CC      drivers/tty/tty_baudrate.o
+  AR      drivers/iommu/amd/built-in.a
+  AR      drivers/iommu/intel/built-in.a
+  AR      drivers/iommu/arm/arm-smmu/built-in.a
+  AR      drivers/iommu/arm/arm-smmu-v3/built-in.a
+  CC      mm/swapfile.o
+  AR      drivers/iommu/arm/built-in.a
+  AR      fs/crypto/built-in.a
+  CC      drivers/iommu/iommu.o
+  CC      mm/swap_slots.o
+  CC      drivers/tty/tty_jobctrl.o
+  CC      fs/posix_acl.o
+  CC      fs/coredump.o
+  CC      drivers/tty/n_null.o
+  CC      kernel/time/ntp.o
+  CC      mm/dmapool.o
+  CC      drivers/char/hw_random/arm_smccc_trng.o
+  CC      drivers/tty/pty.o
+  CC      mm/sparse.o
+  CC      drivers/tty/tty_audit.o
+  CC      mm/sparse-vmemmap.o
+  CC      mm/mmu_notifier.o
+  CC      mm/slub.o
+  AR      drivers/char/hw_random/built-in.a
+  AR      drivers/char/built-in.a
+  CC      drivers/tty/sysrq.o
+  CC      fs/drop_caches.o
+  CC      kernel/time/clocksource.o
+  AR      drivers/gpu/vga/built-in.a
+  CC      mm/kasan/common.o
+  AR      drivers/tty/vt/built-in.a
+  CC      drivers/iommu/iommu-traces.o
+  CC      drivers/iommu/iommu-sysfs.o
+  CC      mm/kasan/report.o
+  CC      drivers/gpu/drm/drm_bridge_connector.o
+  CC      drivers/tty/hvc/hvc_console.o
+  CC      drivers/gpu/drm/drm_crtc_helper.o
+  CC      fs/iomap/trace.o
+  CC      kernel/time/jiffies.o
+  CC      drivers/tty/serial/serial_core.o
+  CC      drivers/tty/serdev/core.o
+  CC      mm/kasan/init.o
+  CC      mm/kasan/generic.o
+  CC      drivers/tty/serial/earlycon.o
+  CC      drivers/iommu/dma-iommu.o
+  CC      fs/iomap/buffered-io.o
+  CC      kernel/time/timer_list.o
+  AR      drivers/tty/hvc/built-in.a
+  CC      kernel/time/timeconv.o
+  CC      drivers/tty/serial/8250/8250_core.o
+  CC      drivers/tty/serial/samsung_tty.o
+  CC      drivers/gpu/drm/drm_dp_helper.o
+  CC      drivers/tty/serdev/serdev-ttyport.o
+  CC      mm/kasan/report_generic.o
+  CC      drivers/tty/serial/8250/8250_port.o
+  CC      mm/kasan/shadow.o
+  CC      kernel/time/timecounter.o
+  CC      kernel/time/alarmtimer.o
+  AR      drivers/tty/serdev/built-in.a
+  CC      drivers/gpu/drm/drm_dsc.o
+  CC      drivers/iommu/iova.o
+  CC      kernel/time/posix-timers.o
+  CC      drivers/gpu/drm/drm_probe_helper.o
+  CC      mm/kasan/quarantine.o
+  CC      kernel/crash_core.o
+  CC      drivers/gpu/trace/trace_gpu_mem.o
+  CC      drivers/tty/serial/8250/8250_dma.o
+  CC      fs/iomap/direct-io.o
+  CC      mm/kfence/core.o
+  CC      drivers/tty/serial/8250/8250_dwlib.o
+  AR      mm/kasan/built-in.a
+  CC      mm/kfence/report.o
+  CC      fs/iomap/fiemap.o
+  CC      mm/migrate.o
+  CC      kernel/kexec_core.o
+  CC      drivers/iommu/of_iommu.o
+  CC      kernel/time/posix-cpu-timers.o
+  CC      drivers/gpu/drm/drm_plane_helper.o
+  AR      drivers/gpu/trace/built-in.a
+  CC      drivers/gpu/drm/drm_dp_mst_topology.o
+  CC      drivers/tty/serial/8250/8250_pci.o
+  CC      fs/iomap/iter.o
+  AR      drivers/iommu/built-in.a
+  CC      fs/iomap/seek.o
+  CC      fs/iomap/swapfile.o
+  AR      mm/kfence/built-in.a
+  CC      drivers/gpu/drm/drm_atomic_helper.o
+  CC      drivers/gpu/drm/drm_kms_helper_common.o
+  CC      kernel/time/posix-clock.o
+  CC      drivers/tty/serial/8250/8250_early.o
+  CC      drivers/gpu/drm/drm_dp_dual_mode_helper.o
+  CC      drivers/gpu/drm/drm_simple_kms_helper.o
+  CC      drivers/gpu/drm/drm_modeset_helper.o
+  CC      drivers/gpu/drm/drm_scdc_helper.o
+  CC      drivers/gpu/drm/drm_gem_atomic_helper.o
+  AR      fs/iomap/built-in.a
+  CC      fs/quota/dquot.o
+  CC      kernel/time/itimer.o
+  CC      drivers/tty/serial/8250/8250_fsl.o
+  CC      mm/huge_memory.o
+  CC      fs/proc/task_mmu.o
+  CC      drivers/tty/serial/8250/8250_dw.o
+  CC      kernel/time/clockevents.o
+  CC      drivers/gpu/drm/drm_gem_framebuffer_helper.o
+  CC      fs/quota/quota_v2.o
+  CC      fs/proc/inode.o
+  CC      drivers/base/component.o
+  AR      drivers/tty/ipwireless/built-in.a
+  CC      kernel/kexec.o
+  CC      drivers/tty/serial/8250/8250_of.o
+  CC      kernel/time/tick-common.o
+  CC      kernel/kexec_file.o
+  CC      kernel/cgroup/cgroup.o
+  CC      fs/quota/quota_tree.o
+  CC      drivers/base/core.o
+  CC      drivers/gpu/drm/drm_atomic_state_helper.o
+  CC      fs/proc/root.o
+  AR      drivers/tty/serial/8250/built-in.a
+  CC      drivers/tty/serial/sprd_serial.o
+  CC      fs/proc/base.o
+  CC      drivers/base/bus.o
+  CC      fs/proc/generic.o
+  CC      drivers/gpu/drm/drm_damage_helper.o
+  CC      fs/quota/quota.o
+  CC      kernel/time/tick-broadcast.o
+  CC      drivers/base/dd.o
+  CC      drivers/tty/serial/serial_mctrl_gpio.o
+  CC      mm/khugepaged.o
+  CC      kernel/utsname.o
+  CC      kernel/time/tick-broadcast-hrtimer.o
+  CC      kernel/time/sched_clock.o
+  CC      drivers/base/syscore.o
+  CC      fs/quota/kqid.o
+  CC      drivers/gpu/drm/drm_format_helper.o
+  CC      fs/kernfs/mount.o
+  CC      drivers/base/driver.o
+  CC      fs/sysfs/file.o
+  CC      fs/proc/array.o
+  AR      drivers/tty/serial/built-in.a
+  AR      drivers/tty/built-in.a
+  CC      fs/sysfs/dir.o
+  AR      fs/quota/built-in.a
+  CC      fs/proc/fd.o
+  CC      kernel/time/tick-oneshot.o
+  CC      kernel/time/tick-sched.o
+  CC      drivers/gpu/drm/drm_self_refresh_helper.o
+  CC      fs/kernfs/inode.o
+  CC      fs/sysfs/symlink.o
+  CC      drivers/block/brd.o
+  CC      drivers/block/loop.o
+  CC      fs/proc/proc_tty.o
+  CC      fs/proc/cmdline.o
+  CC      drivers/base/class.o
+  CC [M]  drivers/block/zram/zcomp.o
+  CC      mm/page_counter.o
+  CC      mm/memcontrol.o
+  CC      fs/proc/consoles.o
+  CC      fs/kernfs/dir.o
+  CC [M]  drivers/block/zram/zram_drv.o
+  CC      kernel/time/vsyscall.o
+  CC      fs/sysfs/mount.o
+  CC      kernel/cgroup/rstat.o
+  CC      drivers/gpu/drm/bridge/panel.o
+  CC      fs/proc/cpuinfo.o
+  CC      drivers/gpu/drm/drm_fb_cma_helper.o
+  CC      drivers/gpu/drm/drm_aperture.o
+  CC      drivers/base/platform.o
+  CC      kernel/time/timekeeping_debug.o
+drivers/block/loop.c:1837:12: error: stack frame size (2624) exceeds limit (2048) in 'lo_ioctl' [-Werror,-Wframe-larger-than]
+static int lo_ioctl(struct block_device *bdev, fmode_t mode,
+           ^
+  CC      fs/sysfs/group.o
+1 error generated.
+make[2]: *** [scripts/Makefile.build:287: drivers/block/loop.o] Error 1
+make[2]: *** Waiting for unfinished jobs....
+  CC      kernel/time/namespace.o
+  CC      fs/proc/devices.o
+  CC      kernel/cgroup/namespace.o
+  LD [M]  drivers/block/zram/zram.o
+make[1]: *** [scripts/Makefile.build:549: drivers/block] Error 2
+make[1]: *** Waiting for unfinished jobs....
+  CC      fs/kernfs/file.o
+  CC      fs/proc/interrupts.o
+  CC      fs/proc/loadavg.o
+  UPD     kernel/config_data
+  CC      fs/proc/meminfo.o
+  CC      mm/vmpressure.o
+  AR      kernel/time/built-in.a
+  CC      drivers/base/cpu.o
+  AR      fs/sysfs/built-in.a
+  CHK     kernel/kheaders_data.tar.xz
+  CC      kernel/cgroup/cgroup-v1.o
+  CC      kernel/stop_machine.o
+  GEN     kernel/kheaders_data.tar.xz
+  CC      drivers/gpu/drm/drm_auth.o
+  CC      fs/proc/stat.o
+  CC      fs/kernfs/symlink.o
+  CC      drivers/base/firmware.o
+  CC      drivers/base/init.o
+  CC      drivers/base/map.o
+  CC      mm/swap_cgroup.o
+  CC      mm/page_owner.o
+  CC      fs/proc/uptime.o
+  AR      fs/kernfs/built-in.a
+  CC      drivers/gpu/drm/drm_cache.o
+  CC      drivers/gpu/drm/drm_file.o
+  CC      kernel/cgroup/freezer.o
+  CC      mm/page_pinner.o
+  CC      drivers/gpu/drm/drm_gem.o
+  CC      kernel/audit.o
+  CC      drivers/base/devres.o
+  CC      fs/proc/util.o
+  CC      fs/proc/version.o
+  CC      fs/configfs/inode.o
+  CC      mm/cleancache.o
+  CC      kernel/cgroup/legacy_freezer.o
+  CC      fs/proc/softirqs.o
+  CC      kernel/auditfilter.o
+  CC      kernel/cgroup/cpuset.o
+  CC      fs/configfs/file.o
+  CC      drivers/base/attribute_container.o
+  CC      mm/page_isolation.o
+  CC      fs/proc/namespaces.o
+  CC      fs/devpts/inode.o
+  CC      drivers/gpu/drm/drm_ioctl.o
+  CC      mm/early_ioremap.o
+  CC      fs/configfs/dir.o
+  CC      mm/cma.o
+  CC      drivers/base/transport_class.o
+  CC      fs/proc/self.o
+  CC      drivers/gpu/drm/drm_irq.o
+  CC      kernel/auditsc.o
+  CC      mm/balloon_compaction.o
+  CC      kernel/audit_watch.o
+  AR      fs/devpts/built-in.a
+  CC      drivers/base/topology.o
+  CC      kernel/audit_fsnotify.o
+  CC      fs/proc/thread_self.o
+  CC      fs/configfs/symlink.o
+  CC      drivers/base/container.o
+  AR      kernel/cgroup/built-in.a
+  CC      fs/configfs/mount.o
+  CC      fs/proc/proc_sysctl.o
+  CC      drivers/gpu/drm/drm_drv.o
+  CC      drivers/gpu/drm/drm_sysfs.o
+  CC      drivers/base/property.o
+  CC      fs/configfs/item.o
+  CC      drivers/gpu/drm/drm_hashtab.o
+  CC      drivers/gpu/drm/drm_mm.o
+  CC      fs/ext4/balloc.o
+  CC      mm/page_ext.o
+  CC      mm/cma_debug.o
+  CC      kernel/audit_tree.o
+  CC      fs/ext4/bitmap.o
+  AR      fs/configfs/built-in.a
+  CC      drivers/gpu/drm/drm_crtc.o
+  CC      drivers/base/cacheinfo.o
+  CC      fs/jbd2/transaction.o
+  CC      mm/userfaultfd.o
+  CC      drivers/base/swnode.o
+  CC      fs/proc/proc_net.o
+  CC      drivers/base/power/sysfs.o
+  CC      drivers/base/power/generic_ops.o
+  CC      fs/ext4/block_validity.o
+  CC      fs/ext4/dir.o
+  CC      fs/proc/kmsg.o
+  CC      drivers/base/power/common.o
+  CC      drivers/base/power/qos.o
+  CC      drivers/gpu/drm/drm_fourcc.o
+  CC      fs/ramfs/inode.o
+  CC      fs/jbd2/commit.o
+  CC      drivers/gpu/drm/drm_modes.o
+  CC      mm/damon/core.o
+  CC      drivers/base/firmware_loader/fallback_table.o
+  CC      drivers/base/memory.o
+  CC      fs/proc/page.o
+  CC      drivers/gpu/drm/drm_edid.o
+  CC      fs/ext4/ext4_jbd2.o
+  CC      fs/ramfs/file-mmu.o
+  CC      drivers/base/firmware_loader/main.o
+  CC      kernel/kprobes.o
+  CC      drivers/base/power/runtime.o
+  AR      fs/ramfs/built-in.a
+  CC      fs/fat/cache.o
+  CC      fs/proc/bootconfig.o
+  CC      fs/exfat/inode.o
+  CC      mm/damon/prmtv-common.o
+  CC      fs/jbd2/recovery.o
+  CC      fs/ext4/extents.o
+  CC      mm/usercopy.o
+  AR      fs/proc/built-in.a
+  CC      fs/fat/dir.o
+  CC      drivers/base/power/wakeirq.o
+  CC      fs/exfat/namei.o
+  CC      drivers/base/firmware_loader/fallback.o
+  CC      drivers/base/power/main.o
+  CC      fs/jbd2/checkpoint.o
+  CC      mm/damon/paddr.o
+  CC      mm/damon/reclaim.o
+  CC      fs/jbd2/revoke.o
+  CC      drivers/base/module.o
+  AR      drivers/base/firmware_loader/builtin/built-in.a
+  AR      drivers/base/firmware_loader/built-in.a
+  CC      mm/memfd.o
+  CC      fs/fat/fatent.o
+  CC      fs/fat/file.o
+  CC      kernel/hung_task.o
+  CC      fs/exfat/dir.o
+  CC      kernel/watchdog.o
+  CC      drivers/gpu/drm/drm_displayid.o
+  CC      fs/jbd2/journal.o
+  AR      mm/damon/built-in.a
+  CC      drivers/base/power/wakeup.o
+  CC      drivers/gpu/drm/drm_encoder_slave.o
+  CC      mm/memfd-ashmem-shim.o
+  CC      fs/fat/inode.o
+  CC      kernel/seccomp.o
+  CC      kernel/relay.o
+  CC      fs/fat/misc.o
+  CC      fs/exfat/super.o
+  CC      kernel/utsname_sysctl.o
+  CC      fs/ext4/extents_status.o
+  CC      mm/page_reporting.o
+  CC      drivers/base/hypervisor.o
+  CC      drivers/gpu/drm/drm_trace_points.o
+  CC      fs/exfat/fatent.o
+  CC      drivers/base/power/wakeup_stats.o
+  CC      mm/cont_pte_hugepage.o
+  CC      fs/fat/nfs.o
+  CC      fs/exportfs/expfs.o
+  CC      fs/fat/namei_vfat.o
+  CC      drivers/gpu/drm/drm_prime.o
+  AR      fs/jbd2/built-in.a
+  CC      fs/ext4/file.o
+  CC      fs/ext4/fsmap.o
+  CC      fs/exfat/cache.o
+  CC      fs/nls/nls_base.o
+  CC      drivers/base/power/clock_ops.o
+  AR      fs/exportfs/built-in.a
+  CC      fs/nls/nls_cp437.o
+  CC      fs/nls/nls_cp737.o
+  CC      fs/nls/nls_cp775.o
+  CC      drivers/gpu/drm/drm_rect.o
+  CC      fs/exfat/nls.o
+  CC      fs/fat/namei_msdos.o
+  CC      fs/unicode/utf8-norm.o
+  CC      drivers/gpu/drm/drm_vma_manager.o
+  CC      fs/ext4/fsync.o
+  CC      fs/ext4/hash.o
+  AR      drivers/base/power/built-in.a
+  CC      fs/nls/nls_cp850.o
+  CC      drivers/base/regmap/regmap.o
+  CC      drivers/base/soc.o
+  CC      mm/fileprotect.o
+  CC      drivers/gpu/drm/drm_flip_work.o
+  CC      fs/unicode/utf8-core.o
+  CC      fs/exfat/misc.o
+  CC      fs/nls/nls_cp852.o
+  AR      fs/fat/built-in.a
+  CC      drivers/base/pinctrl.o
+  CC      kernel/taskstats.o
+  CC      fs/ext4/ialloc.o
+  CC      kernel/tsacct.o
+  CC      fs/nls/nls_cp855.o
+  CC      fs/exfat/file.o
+  CC      fs/exfat/balloc.o
+  CC      drivers/base/regmap/regcache.o
+  CC      drivers/gpu/drm/drm_modeset_lock.o
+  AR      fs/unicode/built-in.a
+  CC      drivers/gpu/drm/drm_atomic.o
+  CC      drivers/base/devcoredump.o
+  CC [M]  mm/zsmalloc.o
+  CC      fs/nls/nls_cp857.o
+  CC      drivers/base/platform-msi.o
+  CC      drivers/base/arch_topology.o
+  CC      fs/nls/nls_cp860.o
+  AR      fs/exfat/built-in.a
+  CC      fs/nls/nls_cp861.o
+  CC      fs/ext4/indirect.o
+  CC      fs/fuse/dev.o
+  CC      fs/overlayfs/super.o
+  CC      fs/fuse/dir.o
+  AR      drivers/base/test/built-in.a
+  CC      drivers/base/trace.o
+  CC      fs/fuse/file.o
+  CC      fs/nls/nls_cp862.o
+  CC      drivers/base/regmap/regcache-rbtree.o
+  AR      mm/built-in.a
+  CC      fs/ext4/inline.o
+  CC      fs/nls/nls_cp863.o
+  CC      drivers/gpu/drm/drm_bridge.o
+  CC      drivers/gpu/drm/drm_framebuffer.o
+  CC      drivers/base/regmap/regcache-flat.o
+  CC      kernel/tracepoint.o
+  CC      fs/overlayfs/namei.o
+  CC      fs/nls/nls_cp864.o
+  CC      kernel/trace/trace_clock.o
+  CC      drivers/base/regmap/regmap-debugfs.o
+  CC      drivers/base/regmap/regmap-i2c.o
+  CC      fs/nls/nls_cp865.o
+  CC      fs/overlayfs/util.o
+  CC      drivers/gpu/drm/drm_connector.o
+  CC      kernel/trace/ring_buffer.o
+  CC      fs/nls/nls_cp866.o
+  CC      kernel/trace/trace.o
+  CC      kernel/irq_work.o
+  CC      fs/ext4/inode.o
+  CC      kernel/cpu_pm.o
+  CC      fs/ext4/ioctl.o
+  CC      fs/fuse/inode.o
+  CC      fs/nls/nls_cp869.o
+  CC      drivers/base/regmap/regmap-spi.o
+  CC      fs/overlayfs/inode.o
+  CC      fs/overlayfs/file.o
+  CC      fs/overlayfs/dir.o
+  CC      fs/nls/nls_cp874.o
+  CC      fs/nls/nls_cp932.o
+  CC      drivers/gpu/drm/drm_blend.o
+  CC      drivers/gpu/drm/drm_encoder.o
+  CC      fs/fuse/control.o
+  CC      fs/nls/nls_euc-jp.o
+  CC      fs/overlayfs/readdir.o
+  CC      drivers/base/regmap/regmap-mmio.o
+  CC      kernel/bpf/core.o
+  CC      drivers/base/regmap/regmap-irq.o
+  CC      fs/incfs/data_mgmt.o
+  CC      fs/nls/nls_cp936.o
+  CC      fs/fuse/xattr.o
+  CC      drivers/gpu/drm/drm_mode_object.o
+  CC      fs/overlayfs/copy_up.o
+  CC      fs/overlayfs/export.o
+  CC      fs/incfs/format.o
+  CC      fs/nls/nls_cp949.o
+  AR      drivers/base/regmap/built-in.a
+  AR      drivers/base/built-in.a
+  CC      fs/debugfs/inode.o
+  CC      fs/ext4/mballoc.o
+  CC      fs/incfs/integrity.o
+  CC      kernel/trace/trace_output.o
+  CC      fs/nls/nls_cp950.o
+  AR      fs/overlayfs/built-in.a
+  CC      kernel/trace/trace_seq.o
+  CC      kernel/events/core.o
+  CC      fs/fuse/acl.o
+  CC      kernel/events/ring_buffer.o
+  CC      kernel/bpf/syscall.o
+  CC      fs/incfs/main.o
+  CC      drivers/gpu/drm/drm_property.o
+  CC      fs/debugfs/file.o
+  CC      fs/nls/nls_cp1250.o
+  CC      fs/incfs/pseudo_files.o
+  CC      fs/nls/nls_cp1251.o
+  CC      fs/fuse/readdir.o
+  CC      kernel/trace/trace_stat.o
+  CC      fs/nls/nls_ascii.o
+  CC      fs/nls/nls_iso8859-1.o
+  CC      kernel/jump_label.o
+  CC      kernel/iomem.o
+  CC      fs/nls/nls_iso8859-2.o
+  CC      fs/incfs/sysfs.o
+  CC      drivers/gpu/drm/drm_plane.o
+  CC      kernel/trace/trace_printk.o
+  AR      fs/debugfs/built-in.a
+  CC      kernel/trace/pid_list.o
+  CC      fs/fuse/ioctl.o
+  CC      fs/nls/nls_iso8859-3.o
+  CC      fs/incfs/vfs.o
+  CC      kernel/oplus_cpu/sched/sched_tune/tune.o
+  CC      drivers/gpu/drm/drm_color_mgmt.o
+  CC      fs/tracefs/inode.o
+  CC      fs/ext4/migrate.o
+  CC      fs/nls/nls_iso8859-4.o
+  CC      kernel/trace/tracing_map.o
+  CC      fs/fuse/passthrough.o
+  CC      fs/nls/nls_iso8859-5.o
+  CC      kernel/bpf/verifier.o
+  CC      fs/nls/nls_iso8859-6.o
+  AR      fs/tracefs/built-in.a
+  CC      drivers/gpu/drm/drm_print.o
+  CC      fs/ext4/mmp.o
+  CC      fs/incfs/verity.o
+  CC      fs/fuse/backing.o
+  CC      fs/nls/nls_iso8859-7.o
+  CC      kernel/trace/trace_sched_switch.o
+  CC      fs/ext4/move_extent.o
+  CC      fs/ext4/namei.o
+  AR      kernel/oplus_cpu/sched/sched_tune/built-in.a
+  CC      drivers/gpu/drm/drm_dumb_buffers.o
+  CC      fs/fuse/virtio_fs.o
+  AR      fs/incfs/built-in.a
+  GZIP    kernel/config_data.gz
+  CC      fs/nls/nls_cp1255.o
+  CC      fs/pstore/inode.o
+  CC      fs/f2fs/dir.o
+  CC      kernel/trace/trace_nop.o
+  CC      drivers/gpu/drm/drm_mode_config.o
+  CC      fs/ext4/page-io.o
+  CC      fs/nls/nls_iso8859-9.o
+  CC      fs/pstore/platform.o
+  CC      fs/nls/nls_iso8859-13.o
+  CC      fs/pstore/pmsg.o
+  CC      kernel/bpf/inode.o
+  CC      kernel/trace/blktrace.o
+  CC      fs/nls/nls_iso8859-14.o
+  CC      kernel/events/callchain.o
+  AR      fs/fuse/built-in.a
+  CC      fs/ext4/readpage.o
+  CC      fs/nls/nls_iso8859-15.o
+  CC      fs/nls/nls_koi8-r.o
+  CC      fs/pstore/ram.o
+  CC      fs/f2fs/file.o
+  CC      fs/pstore/ram_core.o
+  CC      drivers/gpu/drm/drm_vblank.o
+  CC      kernel/trace/trace_events.o
+  CC      kernel/trace/trace_export.o
+  CC      fs/nls/nls_koi8-u.o
+  CC      fs/ext4/resize.o
+  CC      kernel/events/hw_breakpoint.o
+  CC      drivers/gpu/drm/drm_syncobj.o
+  CC      kernel/bpf/helpers.o
+  CC      kernel/bpf/tnum.o
+  CC      fs/nls/nls_koi8-ru.o
+  AR      fs/pstore/built-in.a
+  CC      kernel/bpf/bpf_iter.o
+  CC      drivers/gpu/drm/drm_lease.o
+  CC      fs/nls/nls_utf8.o
+  CC      kernel/bpf/map_iter.o
+  CC      fs/nls/mac-celtic.o
+  CC      kernel/events/uprobes.o
+  CC      fs/ext4/super.o
+  CC      kernel/bpf/task_iter.o
+  CC      fs/f2fs/inode.o
+  CC      kernel/bpf/prog_iter.o
+  CC      drivers/gpu/drm/drm_writeback.o
+  CC      fs/nls/mac-centeuro.o
+  CC      fs/nls/mac-croatian.o
+  CC      fs/nls/mac-cyrillic.o
+  CC      kernel/trace/trace_event_perf.o
+  CC      kernel/trace/trace_events_filter.o
+  CC      kernel/trace/trace_events_trigger.o
+  CC      kernel/trace/trace_eprobe.o
+  CC      kernel/trace/trace_events_synth.o
+  CC      fs/nls/mac-gaelic.o
+  CC      kernel/bpf/hashtab.o
+  CC      drivers/gpu/drm/drm_client.o
+  CC      fs/nls/mac-greek.o
+  AR      kernel/events/built-in.a
+  CC      drivers/gpu/drm/drm_client_modeset.o
+  CC      kernel/bpf/arraymap.o
+  CC      kernel/bpf/percpu_freelist.o
+  CC      drivers/gpu/drm/drm_atomic_uapi.o
+  CC      fs/nls/mac-iceland.o
+  CC      kernel/bpf/bpf_lru_list.o
+  CC      fs/nls/mac-inuit.o
+  CC      fs/nls/mac-romanian.o
+  CC      drivers/gpu/drm/drm_hdcp.o
+  CC      kernel/trace/trace_events_hist.o
+  CC      fs/erofs/super.o
+  CC      fs/erofs/inode.o
+  CC      fs/nls/mac-roman.o
+  CC      fs/nls/mac-turkish.o
+  CC      fs/erofs/data.o
+  CC      kernel/bpf/lpm_trie.o
+  CC      kernel/bpf/map_in_map.o
+  CC      fs/f2fs/namei.o
+  CC      drivers/gpu/drm/drm_managed.o
+  CC      fs/f2fs/hash.o
+  AR      fs/nls/built-in.a
+  CC      kernel/bpf/local_storage.o
+  CC      kernel/bpf/queue_stack_maps.o
+  CC      fs/erofs/namei.o
+  CC      kernel/bpf/ringbuf.o
+  CC      drivers/gpu/drm/drm_vblank_work.o
+  CC      drivers/gpu/drm/drm_gem_cma_helper.o
+  CC      fs/ext4/symlink.o
+  CC      drivers/gpu/drm/drm_gem_shmem_helper.o
+  CC      fs/f2fs/super.o
+  CC      fs/erofs/dir.o
+  CC      fs/erofs/utils.o
+  CC      fs/erofs/pcpubuf.o
+  CC      kernel/bpf/bpf_local_storage.o
+  CC      fs/ext4/sysfs.o
+  CC      kernel/configs.o
+  CC      kernel/kheaders.o
+  CC      fs/erofs/sysfs.o
+  CC      fs/f2fs/inline.o
+  CC      kernel/trace/bpf_trace.o
+  CC      fs/f2fs/checkpoint.o
+  CC      fs/f2fs/gc.o
+  CC      fs/ext4/xattr.o
+  CC      kernel/bpf/bpf_task_storage.o
+  CC      drivers/gpu/drm/drm_panel.o
+  CC      fs/erofs/xattr.o
+  CC      drivers/gpu/drm/drm_of.o
+  CC      fs/f2fs/data.o
+  CC      kernel/bpf/disasm.o
+  CC      kernel/bpf/trampoline.o
+  CC      kernel/bpf/btf.o
+  CC      fs/erofs/decompressor.o
+  CC      drivers/gpu/drm/drm_pci.o
+  CC      fs/erofs/zmap.o
+  CC      fs/ext4/xattr_hurd.o
+  CC      fs/erofs/zdata.o
+  CC      kernel/trace/trace_kprobe.o
+  CC      drivers/gpu/drm/drm_debugfs.o
+  CC      kernel/bpf/dispatcher.o
+  CC      kernel/bpf/devmap.o
+  CC      kernel/bpf/cpumap.o
+  CC      fs/ext4/xattr_trusted.o
+  CC      fs/ext4/xattr_user.o
+  CC      fs/ext4/fast_commit.o
+  CC      fs/f2fs/node.o
+  CC      fs/ext4/orphan.o
+  CC [M]  fs/efivarfs/inode.o
+  CC      kernel/trace/error_report-traces.o
+  CC      drivers/gpu/drm/drm_debugfs_crc.o
+  AR      fs/erofs/built-in.a
+  CC      drivers/gpu/drm/drm_mipi_dsi.o
+  CC      kernel/trace/power-traces.o
+  CC      kernel/bpf/offload.o
+  CC      fs/f2fs/segment.o
+  CC [M]  fs/efivarfs/file.o
+  CC      fs/f2fs/recovery.o
+  CC [M]  fs/efivarfs/super.o
+  CC      fs/ext4/acl.o
+  CC      drivers/gpu/drm/drm_panel_orientation_quirks.o
+  CC      kernel/bpf/net_namespace.o
+  CC      kernel/bpf/stackmap.o
+  CC      kernel/bpf/cgroup.o
+  LD [M]  fs/efivarfs/efivarfs.o
+  AR      drivers/gpu/drm/arm/built-in.a
+  CC      kernel/bpf/reuseport_array.o
+  CC      fs/ext4/xattr_security.o
+  CC      kernel/trace/rpm-traces.o
+  CC      fs/ext4/verity.o
+  CC      kernel/bpf/sysfs_btf.o
+  CC      drivers/gpu/drm/ttm/ttm_tt.o
+  CC      drivers/gpu/drm/ttm/ttm_bo.o
+  CC      drivers/gpu/drm/ttm/ttm_bo_util.o
+  CC      drivers/gpu/drm/ttm/ttm_bo_vm.o
+  CC      drivers/gpu/drm/ttm/ttm_module.o
+  CC      drivers/gpu/drm/ttm/ttm_execbuf_util.o
+  CC      drivers/gpu/drm/ttm/ttm_range_manager.o
+  AR      fs/ext4/built-in.a
+  CC      kernel/trace/trace_dynevent.o
+  AR      drivers/gpu/drm/rcar-du/built-in.a
+  CC      drivers/gpu/drm/ttm/ttm_resource.o
+  CC      kernel/trace/trace_probe.o
+  CC      drivers/gpu/drm/ttm/ttm_pool.o
+  CC      kernel/trace/trace_uprobe.o
+  CC      drivers/gpu/drm/ttm/ttm_device.o
+  CC      fs/f2fs/shrinker.o
+  CC      kernel/bpf/bpf_struct_ops.o
+  CC      kernel/bpf/bpf_fuse.o
+  CC      drivers/gpu/drm/ttm/ttm_sys_manager.o
+  CC      kernel/bpf/dmabuf_iter.o
+  AR      drivers/gpu/drm/omapdrm/built-in.a
+  CC      fs/f2fs/extent_cache.o
+  AR      drivers/gpu/drm/tilcdc/built-in.a
+  CC      fs/f2fs/sysfs.o
+  AR      drivers/gpu/drm/imx/built-in.a
+  AR      drivers/gpu/drm/i2c/built-in.a
+  CC      fs/f2fs/debug.o
+  CC      fs/f2fs/xattr.o
+  AR      drivers/gpu/drm/panel/built-in.a
+  CC      fs/f2fs/acl.o
+  AR      drivers/gpu/drm/bridge/analogix/built-in.a
+  AR      drivers/gpu/drm/bridge/cadence/built-in.a
+  AR      drivers/gpu/drm/bridge/synopsys/built-in.a
+  AR      drivers/gpu/drm/hisilicon/built-in.a
+  AR      drivers/gpu/drm/bridge/built-in.a
+  AR      drivers/gpu/drm/tiny/built-in.a
+  AR      drivers/gpu/drm/xlnx/built-in.a
+  CC      fs/f2fs/verity.o
+  AR      drivers/gpu/drm/gud/built-in.a
+  CC      fs/f2fs/compress.o
+  CC      fs/f2fs/iostat.o
+  CC      fs/f2fs/lz4armv8/lz4accel.o
+  AR      drivers/gpu/drm/ttm/built-in.a
+  AR      drivers/gpu/drm/built-in.a
+  AR      kernel/trace/built-in.a
+  AR      drivers/gpu/built-in.a
+  AS      fs/f2fs/lz4armv8/lz4armv8.o
+make: *** [Makefile:1981: drivers] Error 2
+  AR      kernel/bpf/built-in.a
+  AR      kernel/built-in.a
+  AR      fs/f2fs/built-in.a
+  AR      fs/built-in.a
