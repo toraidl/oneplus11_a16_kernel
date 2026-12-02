@@ -32,10 +32,18 @@ log "image=$IMG_SHA key=$K"
 
 "$ADB" kill-server >/dev/null 2>&1
 "$ADB" start-server >/dev/null 2>&1 || die "adb start-server failed"
-S=$("$ADB" devices | awk 'NR>1 && $2=="device"{print $1; exit}')
-[ -n "$S" ] || die "no authorized stock ADB device"
-MODEL=$("$ADB" -s "$S" shell getprop ro.product.model | tr -d '\r')
-DEVICE=$("$ADB" -s "$S" shell getprop ro.product.device | tr -d '\r')
+S=""
+for t in $("$ADB" devices | awk 'NR>1 && $2=="device"{print $1}'); do
+  M=$("$ADB" -s "$t" shell getprop ro.product.model 2>/dev/null | tr -d '\r')
+  D=$("$ADB" -s "$t" shell getprop ro.product.device 2>/dev/null | tr -d '\r')
+  if [ "$M" = PEDM00 ] && [ "$D" = OP4E5D ]; then
+    [ -n "$S" ] && die "multiple Find X3 devices"
+    S=$t
+  fi
+done
+[ -n "$S" ] || die "no authorized Find X3 ADB device"
+MODEL=PEDM00
+DEVICE=OP4E5D
 KERNEL=$("$ADB" -s "$S" shell uname -r | tr -d '\r')
 BOOT=$("$ADB" -s "$S" shell getprop sys.boot_completed | tr -d '\r')
 VSTATE=$("$ADB" -s "$S" shell cat /proc/cmdline | tr ' ' '\n' | grep '^androidboot.vbmeta.device_state=' | cut -d= -f2 | tr -d '\r')
@@ -66,8 +74,10 @@ log "pre $(cat "$RUN/pre.sha256")"
 "$ADB" -s "$S" reboot bootloader || die "reboot bootloader failed"
 FS=""
 for _ in $(seq 1 40); do
-  FS=$("$FB" devices 2>/dev/null | awk 'NR==1{print $1}')
-  [ -n "$FS" ] && break
+  if "$FB" devices 2>/dev/null | awk '{print $1}' | grep -qx "$S"; then
+    FS=$S
+    break
+  fi
   sleep 1
 done
 [ -n "$FS" ] || die "device did not reach fastboot"
@@ -78,16 +88,13 @@ log "fastboot boot rc=$? output=$(tr '\n' ' ' < "$RUN/fastboot-boot.txt")"
 LIVE=0
 RECOVERED=0
 for _ in $(seq 1 120); do
-  T=$("$ADB" devices | awk 'NR>1 && $2=="device"{print $1; exit}')
-  if [ -n "$T" ]; then
-    R=$("$ADB" -s "$T" shell uname -r 2>/dev/null | tr -d '\r')
-    case "$R" in
-      5.15*) S=$T; LIVE=1; log "5.15 ADB up serial=$S"; break ;;
-      4.19*)
-        B=$("$ADB" -s "$T" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
-        if [ "$B" = 1 ]; then S=$T; RECOVERED=1; log "stock recovered by watchdog serial=$S"; break; fi ;;
-    esac
-  fi
+  R=$("$ADB" -s "$S" shell uname -r 2>/dev/null | tr -d '\r')
+  case "$R" in
+    5.15*) LIVE=1; log "5.15 ADB up serial=$S"; break ;;
+    4.19*)
+      B=$("$ADB" -s "$S" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+      if [ "$B" = 1 ]; then RECOVERED=1; log "stock recovered by watchdog serial=$S"; break; fi ;;
+  esac
   sleep 1
 done
 
@@ -123,12 +130,9 @@ fi
 
 STOCK=0
 for _ in $(seq 1 120); do
-  T=$("$ADB" devices | awk 'NR>1 && $2=="device"{print $1; exit}')
-  if [ -n "$T" ]; then
-    R=$("$ADB" -s "$T" shell uname -r 2>/dev/null | tr -d '\r')
-    B=$("$ADB" -s "$T" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
-    case "$R" in 4.19*) [ "$B" = 1 ] && { S=$T; STOCK=1; break; } ;; esac
-  fi
+  R=$("$ADB" -s "$S" shell uname -r 2>/dev/null | tr -d '\r')
+  B=$("$ADB" -s "$S" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+  case "$R" in 4.19*) [ "$B" = 1 ] && { STOCK=1; break; } ;; esac
   sleep 1
 done
 if [ "$STOCK" != 1 ]; then
