@@ -1,0 +1,11 @@
+# E5t risks and review gates
+
+| Area | Remaining risk and gate |
+|---|---|
+| Panel rails, reset and brightness | The primary's declared supplies, reset GPIO, pinctrl and backlight type must match the effective PEDM00 DT and selected panel. No override of bias/BLAS, reset pulse, brightness or voltages. Failed primary route aborts before the cold fallback that would remove the panel probe vote. |
+| PHY, PLL and GDSC | First real DSI link power can still stall a clock/provider or an MMIO read. Keep E5s inherited external Kona PLL/provider modules. Verify dependencies, DSI0 PHY v4.1, CTRL v2.4 I/O bases, DSI refgen/1.2 V/0.9 V votes and link-clock parents in the package. A before-without-after marker localizes a boundary if it survives. |
+| Pre-clock IRQ | Vendor sequence requests CTRL IRQ before link clocks and disables the newly requested line afterward. A pending IRQ may access DSI_INT_CTRL in the window. This is a candidate, not a proven E5l fault. Switch the IRQ order only after localized evidence, since that may change the splash transition. |
+| SMMU and splash | Keep E5s direct map, early-map/safe S1 transition and read-only reservation on unsecure CB5. Require DSI0 CTL/LM evidence and no recurrent splash faults. The map stays for the domain lifetime through failure and first commit. Do not unload or unbind live display drivers. |
+| CTL/LM/DSC and command mode | Route discovery accepts the first CTL identified for the exact DSI0 interface. Simultaneous multiple CTLs reporting that interface, a route mismatch or inconsistent LM/DSC layout invalidates success. TE timing, first scanout, PPS, refresh and command DMA still require runtime evidence. |
+| Encoder and DSI command buffers | E5s validation did not exercise encoder destruction or the display TX buffer path. The candidate fixes the two known ownership defects. Other existing DSI bind/unbind errors can still interrupt the trial, especially after live clocks and host registration. Secure display transitions are outside the test. |
+| Diagnostics | The 80 ms flush window matches the prior FX3SEL design and adds bounded time in sleepable paths. A complete SoC wedge may defeat the on-device collector. Missing markers alone cannot prove a specific failing register. |

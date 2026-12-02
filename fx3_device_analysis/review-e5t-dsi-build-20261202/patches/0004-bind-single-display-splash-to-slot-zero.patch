@@ -1,0 +1,51 @@
+diff --git a/msm/sde/sde_rm.c b/msm/sde/sde_rm.c
+--- a/msm/sde/sde_rm.c
++++ b/msm/sde/sde_rm.c
+@@ -2256,7 +2256,7 @@
+ 	struct sde_kms *sde_kms = NULL;
+ 	struct sde_hw_mdp *hw_mdp;
+ 	struct sde_splash_display *splash_display;
+-	u8 intf_sel;
++	u32 intf_sel, primary_intf = 0;
+ 
+ 	if (!priv || !rm || !cat || !splash_data) {
+ 		SDE_ERROR("invalid input parameters\n");
+@@ -2278,6 +2278,24 @@
+ 
+ 	hw_mdp = sde_rm_get_mdp(rm);
+ 
++	/* The borrowed Kona splash is the single-link primary on DSI0. */
++	if (splash_data->num_splash_displays == 1 &&
++	    splash_data->splash_display[0].splash &&
++	    splash_data->splash_display[0].splash->domain_owned) {
++		int i;
++
++		for (i = 0; i < cat->intf_count; i++) {
++			if (cat->intf[i].type == INTF_DSI &&
++			    cat->intf[i].controller_id == 0) {
++				primary_intf = BIT(cat->intf[i].id - INTF_0);
++				break;
++			}
++		}
++
++		if (!primary_intf)
++			return -ENODEV;
++	}
++
+ 	sde_rm_init_hw_iter(&iter_c, 0, SDE_HW_BLK_CTL);
+ 	while (_sde_rm_get_hw_locked(rm, &iter_c)
+ 			&& (splash_disp_count < splash_data->num_splash_displays)) {
+@@ -2289,9 +2307,11 @@
+ 		}
+ 
+ 		intf_sel = ctl->ops.get_ctl_intf(ctl);
+-		if (intf_sel) {
++		if (intf_sel && (!primary_intf || intf_sel == primary_intf)) {
+ 			splash_display =
+-				&splash_data->splash_display[index ? 1 : 0];
++				&splash_data->splash_display[
++					splash_data->num_splash_displays == 1 ?
++					0 : (index ? 1 : 0)];
+ 			SDE_DEBUG("finding resources for display=%d ctl=%d\n",
+ 					index, iter_c.blk->id - CTL_0);
+ 

@@ -1,0 +1,46 @@
+diff --git a/msm/msm_drv.c b/msm/msm_drv.c
+--- a/msm/msm_drv.c
++++ b/msm/msm_drv.c
+@@ -2077,7 +2077,8 @@
+ 				break;
+ 
+ 			/* No component can bind a connector this build lacks. */
+-			if (of_device_is_compatible(node, "qcom,dsi-display") ||
++			if ((of_device_is_compatible(node, "qcom,dsi-display") &&
++			     !of_node_name_eq(node, "qcom,dsi-display-primary")) ||
+ 			    of_device_is_compatible(node, "qcom,wb-display") ||
+ 			    !of_device_is_available(node) ||
+ 			    (!IS_ENABLED(CONFIG_DRM_MSM_DP) &&
+diff --git a/msm/dsi/dsi_display.c b/msm/dsi/dsi_display.c
+--- a/msm/dsi/dsi_display.c
++++ b/msm/dsi/dsi_display.c
+@@ -6460,8 +6460,8 @@
+ 		goto end;
+ 	}
+ 
+-	if (of_device_is_compatible(pdev->dev.of_node, "qcom,dsi-display")) {
+-		dev_info(&pdev->dev, "E5m: skip DSI display probe\n");
++	if (!of_node_name_eq(pdev->dev.of_node, "qcom,dsi-display-primary")) {
++		dev_info(&pdev->dev, "E5t: skip non-primary DSI display\n");
+ 		return -ENODEV;
+ 	}
+ 
+@@ -9803,6 +9803,9 @@
+ 	iris_i2c_bus_init();
+ #endif
+ 
++	dsi_phy_drv_register();
++	dsi_ctrl_drv_register();
++
+ 	dsi_display_parse_boot_display_selection();
+ 
+ 	platform_driver_register(&dsi_display_driver);
+@@ -9811,6 +9814,8 @@
+ void __exit dsi_display_unregister(void)
+ {
+ 	platform_driver_unregister(&dsi_display_driver);
++	dsi_ctrl_drv_unregister();
++	dsi_phy_drv_unregister();
+ #if defined(CONFIG_PXLW_IRIS)
+ 	iris_i2c_bus_exit();
+ 	iris_pure_i2c_bus_exit();
