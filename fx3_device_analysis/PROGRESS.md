@@ -8030,3 +8030,32 @@ E5n is rejected for runtime and will not be re-run.  ALLOW_RUN is
 consumed.  Codex GPT-6.2 medium gets the new failure point and is asked
 for a revised timing/workaround patch and, if needed, a breadcrumb-only
 diagnostic plan.
+
+
+## E4F_E5M_OOPS_AND_LUNA_ANALYSIS_20261202
+
+Independent Codex Luna Max log analysis (read-only) corrected the E5m
+control interpretation.  E5m does not stop at the reg-dma aspace
+error; it continues to DRM object setup, where sde_plane_init reports
+"no valid formats for plane", _sde_kms_drm_obj_init fails and
+_sde_kms_hw_init_blocks logs "modeset init failed: -22".  The unwind
+then Oopses at deinit_v1+0x24: init_v1() stores the ERR_PTR(-22) from
+alloc_reg_dma_buf_v1() in the static last_cmd_buf_db/sb slot and
+returns 0 (AHB fallback), while deinit_v1() checks only non-NULL and
+dealloc_reg_dma_v1() dereferences dma_buf->buf at -22.  This is a
+separate error-unwind defect from the missing aspace and the empty
+plane format list.
+
+Luna also showed the E5o missing breadcrumbs are inconclusive: the
+reserve5 producer watermark is ahead of the committed sequence (E5o
+1408 vs 1405, E5n 1461 vs 1405, E5m 1485 vs 1464), there is no partial
+on-disk block, and the committed stream is valid; the marker may be in
+an uncommitted RAM tail lost at watchdog reset.  A durable commit is
+needed for the next diagnostic.  The E5m control remains strong
+evidence that the E5n/E5o 2.6 s stop is specific to patch 1, but not a
+proof without a committed boundary marker.
+
+Report: review-e5p-luna-log-analysis-20261202/LOG-ANALYSIS.md and
+NEXT-STEP.md.  E5p (0001) is built and gated but not run; Luna's
+ERR_PTR and plane-format findings are sent to Neon (owner) for the
+next solution revision.
