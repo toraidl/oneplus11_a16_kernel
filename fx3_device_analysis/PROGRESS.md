@@ -8059,3 +8059,25 @@ Report: review-e5p-luna-log-analysis-20261202/LOG-ANALYSIS.md and
 NEXT-STEP.md.  E5p (0001) is built and gated but not run; Luna's
 ERR_PTR and plane-format findings are sent to Neon (owner) for the
 next solution revision.
+
+
+## E4F_E5Q_SMMU_HANDOFF_PASS_20261202
+
+E5q (368d97b9; msm_drm 881e058d, arm_smmu 9a88252d) booted once.
+Neon's 0001 arm-smmu handoff + 0002 module-init unsecure client fixed
+the original 2.6 s hang: the apps-smmu imported five firmware streams
+(FX3SEL handoff-skip-init count=5), including the display stream
+SID 0x820/mask 0x402/cb5, and the unsecure client created, probed,
+allocated SME idx=6 pinned=1 cb=5, and wrote context bank 5 with the
+80 ms durable markers.  No stall at child creation.
+
+The run then failed in the failed-hw-init teardown: the ring was
+overwritten by a non-fatal SMMU fault burst on the cont-splash IOVA
+0x9c4c6e00/0x9c5fxxxx, and at 3.604 s the log shows a
+msm_gem_free_object+0x234 WARNING/BUG in _sde_kms_hw_destroy ->
+sde_kms_hw_init -> msm_drm_bind, followed by T1 blocking in
+component_del -> msm_smmu_remove; the watchdog returned stock
+(0b4da8be).  The known plane-format failure is not in the persisted
+window because of the ring wrap, but E5q does not include 0004, so the
+next Boot 2 (E5r = 0001 + 0002 + 0003 + 0004) targets the plane init
+and should avoid this teardown.  E5q is rejected for runtime.
