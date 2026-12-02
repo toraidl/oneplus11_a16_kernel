@@ -1,0 +1,33 @@
+diff --git a/msm/msm_gem_vma.c b/msm/msm_gem_vma.c
+--- a/msm/msm_gem_vma.c
++++ b/msm/msm_gem_vma.c
+@@ -48,13 +48,13 @@
+ 
+ 	ret = aspace->mmu->funcs->map_dma_buf(aspace->mmu, sgt,
+ 			DMA_BIDIRECTIONAL, flags);
+-	if (!ret)
+-		vma->iova = sg_dma_address(sgt->sgl);
+-
+-	/* Get a reference to the aspace to keep it around */
++	if (ret)
++		return ret;
++
++	vma->iova = sg_dma_address(sgt->sgl);
+ 	kref_get(&aspace->kref);
+ 
+-	return ret;
++	return 0;
+ }
+ 
+ static void smmu_aspace_destroy(struct msm_gem_address_space *aspace)
+@@ -197,9 +197,7 @@
+ 	struct msm_gem_address_space *aspace = container_of(kref,
+ 			struct msm_gem_address_space, kref);
+ 
+-	drm_mm_takedown(&aspace->mm);
+-	if (aspace->mmu)
+-		aspace->mmu->funcs->destroy(aspace->mmu);
++	aspace->ops->destroy(aspace);
+ 	kfree(aspace);
+ }
+ 

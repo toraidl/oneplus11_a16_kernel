@@ -1,0 +1,26 @@
+diff --git a/msm/msm_smmu.c b/msm/msm_smmu.c
+--- a/msm/msm_smmu.c
++++ b/msm/msm_smmu.c
+@@ -238,10 +238,9 @@
+ static void msm_smmu_destroy(struct msm_mmu *mmu)
+ {
+ 	struct msm_smmu *smmu = to_msm_smmu(mmu);
+-	struct platform_device *pdev = to_platform_device(smmu->client_dev);
+-
+-	if (smmu->client_dev)
+-		platform_device_unregister(pdev);
++
++	/* The platform driver owns the client; this wrapper only borrows it. */
++	put_device(smmu->client_dev);
+ 	kfree(smmu);
+ }
+ 
+@@ -444,7 +443,7 @@
+ 		return (void *)client_dev ? : ERR_PTR(-ENODEV);
+ 	}
+ 
+-	smmu->client_dev = client_dev;
++	smmu->client_dev = get_device(client_dev);
+ 	msm_mmu_init(&smmu->base, dev, &funcs);
+ 
+ 	return &smmu->base;

@@ -1,0 +1,74 @@
+diff --git a/msm/msm_smmu.c b/msm/msm_smmu.c
+--- a/msm/msm_smmu.c
++++ b/msm/msm_smmu.c
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include <linux/module.h>
++#include <linux/of_address.h>
+ #include <linux/of_platform.h>
+ #include <linux/pm_runtime.h>
+ #include <linux/qcom-dma-mapping.h>
+@@ -135,6 +136,44 @@
+ }
+ 
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0))
++static int msm_smmu_check_mdp_splash(struct msm_smmu_client *client)
++{
++	struct device_node *np = client->dev->of_node;
++	struct device_node *splash;
++	struct resource res;
++	resource_size_t addr;
++	unsigned long granule;
++	int ret;
++
++	if (!of_find_property(np, "qcom,mdp-only-splash-memory", NULL))
++		return 0;
++
++	splash = of_parse_phandle(np, "qcom,mdp-only-splash-memory", 0);
++	if (!splash)
++		return -EINVAL;
++
++	ret = of_address_to_resource(splash, 0, &res);
++	of_node_put(splash);
++	if (ret)
++		return ret;
++
++	if (!client->domain->pgsize_bitmap)
++		return -EINVAL;
++
++	granule = 1UL << __ffs(client->domain->pgsize_bitmap);
++	if (res.end < res.start || !IS_ALIGNED(res.start, granule) ||
++	    !IS_ALIGNED(resource_size(&res), granule))
++		return -EINVAL;
++
++	for (addr = res.start; addr < res.end; addr += granule)
++		if (iommu_iova_to_phys(client->domain, addr) != addr)
++			return -EIO;
++
++	dev_info(client->dev, "FX3SEL MDP-only splash identity mapping verified %pR\n",
++		 &res);
++	return 0;
++}
++
+ static int msm_enable_smmu_translations(struct msm_mmu *mmu)
+ {
+ 	struct msm_smmu *smmu = to_msm_smmu(mmu);
+@@ -144,7 +183,17 @@
+ 	if (!client || !client->domain)
+ 		return -ENODEV;
+ 
++	ret = msm_smmu_check_mdp_splash(client);
++	if (ret) {
++		DISP_DEV_ERR(client->dev, "FX3SEL MDP-only splash mapping check failed: %d\n",
++				ret);
++		return ret;
++	}
++
+ 	ret = qcom_iommu_enable_s1_translation(client->domain);
++	if (!ret && of_find_property(client->dev->of_node,
++				     "qcom,mdp-only-splash-memory", NULL))
++		dev_info(client->dev, "FX3SEL MDP-only S1 enabled\n");
+ 	if (ret)
+ 		DRM_ERROR("enable iommu s1 translations failed:%d\n", ret);
+ 

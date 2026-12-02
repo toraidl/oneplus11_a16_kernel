@@ -1,0 +1,31 @@
+diff --git a/msm/sde/sde_hw_catalog.c b/msm/sde/sde_hw_catalog.c
+--- a/msm/sde/sde_hw_catalog.c
++++ b/msm/sde/sde_hw_catalog.c
+@@ -1686,6 +1686,7 @@ static int _sde_sspp_setup_dmas(struct device_node *np,
+ 		dgm_count = of_get_child_count(snp);
+ 		if (dgm_count > 0) {
+ 			struct device_node *dgm_snp;
++			int dgm_idx = 0;
+ 
+ 			if (dgm_count > SSPP_SUBBLK_COUNT_MAX) {
+ 				SDE_ERROR("too many dgm subblocks defined");
+@@ -1700,12 +1701,15 @@ static int _sde_sspp_setup_dmas(struct device_node *np,
+ 					rc = PTR_ERR(props_tmp);
+ 					props_tmp = NULL;
+ 					goto end;
+-				} else if (!props_tmp->exists[DMA_SUBBLOCK_INDEX]) {
+-					SDE_ERROR("dgm sub-block index must be defined");
+-					goto end;
+ 				}
+ 
+-				i = PROP_VALUE_ACCESS(props_tmp->values, DMA_SUBBLOCK_INDEX, 0);
++				if (props_tmp->exists[DMA_SUBBLOCK_INDEX]) {
++					i = PROP_VALUE_ACCESS(props_tmp->values,
++							      DMA_SUBBLOCK_INDEX, 0);
++				} else {
++					/* Legacy 4.19 DT omits cell-index on dgm@N nodes. */
++					i = dgm_idx++;
++				}
+ 				if (i >= SSPP_SUBBLK_COUNT_MAX) {
+ 					SDE_ERROR("dgm sub-block index greater than max: %d", i);
+ 					goto end;

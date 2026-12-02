@@ -1,0 +1,73 @@
+diff --git a/drivers/iommu/arm/arm-smmu/arm-smmu.c b/drivers/iommu/arm/arm-smmu/arm-smmu.c
+--- a/drivers/iommu/arm/arm-smmu/arm-smmu.c
++++ b/drivers/iommu/arm/arm-smmu/arm-smmu.c
+@@ -3312,6 +3312,56 @@ static int arm_smmu_handoff_cbs(struct arm_smmu_device *smmu)
+ 	return 0;
+ }
+ #else
++static int arm_smmu_handoff_skip_init_cbs(struct arm_smmu_device *smmu)
++{
++	u32 i, smr, s2cr, handed_off = 0;
++	struct arm_smmu_smr smrs;
++	enum arm_smmu_s2cr_type type;
++	u8 cbndx;
++
++	for (i = 0; i < smmu->num_mapping_groups; ++i) {
++		smr = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_SMR(i));
++		s2cr = arm_smmu_gr0_read(smmu, ARM_SMMU_GR0_S2CR(i));
++
++		if (smmu->features & ARM_SMMU_FEAT_EXIDS) {
++			smrs.valid = FIELD_GET(ARM_SMMU_S2CR_EXIDVALID, s2cr);
++			if (!smrs.valid)
++				continue;
++			smrs.id = FIELD_GET(ARM_SMMU_SMR_ID, smr);
++			smrs.mask = FIELD_GET(ARM_SMMU_SMR_MASK, smr);
++		} else {
++			smrs.valid = FIELD_GET(ARM_SMMU_SMR_VALID, smr);
++			if (!smrs.valid)
++				continue;
++			smrs.id = FIELD_GET(ARM_SMMU_SMR_ID, smr);
++			smrs.mask = FIELD_GET(ARM_SMMU_SMR_MASK,
++					      smr & ~ARM_SMMU_SMR_VALID);
++		}
++
++		type = FIELD_GET(ARM_SMMU_S2CR_TYPE, s2cr);
++		cbndx = FIELD_GET(ARM_SMMU_S2CR_CBNDX, s2cr);
++
++		smmu->smrs[i] = smrs;
++		smmu->s2crs[i].group = NULL;
++		smmu->s2crs[i].count = 0;
++		smmu->s2crs[i].type = type;
++		smmu->s2crs[i].privcfg = FIELD_GET(ARM_SMMU_S2CR_PRIVCFG, s2cr);
++		smmu->s2crs[i].cbndx = cbndx;
++		smmu->s2crs[i].pinned = true;
++
++		if (type == S2CR_TYPE_TRANS && cbndx < smmu->num_context_banks)
++			bitmap_set(smmu->context_map, cbndx, 1);
++
++		handed_off++;
++		dev_info(smmu->dev,
++			 "FX3SEL handoff-skip-init idx=%u smr=0x%08x id=0x%x mask=0x%x s2cr=0x%08x type=%u cb=%u\n",
++			 i, smr, smrs.id, smrs.mask, s2cr, type, cbndx);
++	}
++
++	dev_info(smmu->dev, "FX3SEL handoff-skip-init done count=%u\n", handed_off);
++	return 0;
++}
++
+ static int arm_smmu_handoff_cbs(struct arm_smmu_device *smmu)
+ {
+ 	u32 i, smr, s2cr;
+@@ -3322,8 +3372,11 @@ static int arm_smmu_handoff_cbs(struct arm_smmu_device *smmu)
+ 	const __be32 *cell;
+ 
+ 	cell = of_get_property(smmu->dev->of_node, "qcom,handoff-smrs", NULL);
+-	if (!cell)
++	if (!cell) {
++		if (smmu->options & ARM_SMMU_OPT_SKIP_INIT)
++			return arm_smmu_handoff_skip_init_cbs(smmu);
+ 		return 0;
++	}
+ 
+ 	num_handoff_smrs = of_property_count_elems_of_size(smmu->dev->of_node,
+ 					"qcom,handoff-smrs", sizeof(u32) * 2);
