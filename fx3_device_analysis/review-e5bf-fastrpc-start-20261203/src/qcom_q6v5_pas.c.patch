@@ -1,0 +1,178 @@
+--- a/qcom_q6v5_pas.c
++++ b/qcom_q6v5_pas.c
+@@ -41,6 +41,28 @@
+ #define FX3_PROBE_COMPONENT "pas"
+ #include "fx3-probe-diag.h"
+ 
++/* Retain both call boundaries if the printk ring wraps during start. */
++static char fx3_start_trace[2048] = "not_started";
++module_param_string(fx3_start_trace, fx3_start_trace, sizeof(fx3_start_trace), 0444);
++MODULE_PARM_DESC(fx3_start_trace, "Latest Kona ADSP start steps and results");
++
++static void fx3_start_step(struct device *dev, const char *step, int rc)
++{
++	size_t used;
++
++	if (!fx3_is_adsp(dev))
++		return;
++
++	kernel_param_lock(THIS_MODULE);
++	if (!strcmp(step, "start_begin"))
++		fx3_start_trace[0] = '\0';
++	used = strlen(fx3_start_trace);
++	scnprintf(fx3_start_trace + used, sizeof(fx3_start_trace) - used,
++		  "%s%s=%d", used ? ";" : "", step, rc);
++	kernel_param_unlock(THIS_MODULE);
++	dev_info(dev, "FX3E5BF %s rc=%d\n", step, rc);
++}
++
+ #ifdef OPLUS_FEATURE_MODEM_MINIDUMP
+ #include <net/genetlink.h>
+ #include <linux/netlink.h>
+@@ -723,22 +745,35 @@
+ static int adsp_start(struct rproc *rproc)
+ {
+ 	struct qcom_adsp *adsp = (struct qcom_adsp *)rproc->priv;
++	bool kona_adsp = fx3_is_adsp(adsp->dev);
++	bool use_timeout = kona_adsp || !timeout_disabled;
+ 	int i, ret;
+ 	const struct firmware *fw = NULL;
+ 
+ 	trace_rproc_qcom_event(dev_name(adsp->dev), "adsp_start", "enter");
+ 
+-	qcom_q6v5_prepare(&adsp->q6v5);
++	fx3_start_step(adsp->dev, "start_begin", 0);
++	fx3_start_step(adsp->dev, "prepare_enter", 0);
++	ret = qcom_q6v5_prepare(&adsp->q6v5);
++	fx3_start_step(adsp->dev, "prepare_rc", ret);
++	if (ret)
++		goto exit;
+ 
++	fx3_start_step(adsp->dev, "bus_vote_enter", 0);
+ 	ret = do_bus_scaling(adsp, true);
++	fx3_start_step(adsp->dev, "bus_vote_rc", ret);
+ 	if (ret < 0)
+ 		goto disable_irqs;
+ 
++	fx3_start_step(adsp->dev, "active_pd_enter", 0);
+ 	ret = adsp_pds_enable(adsp, adsp->active_pds, adsp->active_pd_count);
++	fx3_start_step(adsp->dev, "active_pd_rc", ret);
+ 	if (ret < 0)
+ 		goto unscale_bus;
+ 
++	fx3_start_step(adsp->dev, "proxy_pd_enter", 0);
+ 	ret = adsp_pds_enable(adsp, adsp->proxy_pds, adsp->proxy_pd_count);
++	fx3_start_step(adsp->dev, "proxy_pd_rc", ret);
+ 	if (ret < 0)
+ 		goto disable_active_pds;
+ 
+@@ -748,22 +783,32 @@
+ 			goto disable_proxy_pds;
+ 	}
+ 
++	fx3_start_step(adsp->dev, "xo_enable_enter", 0);
+ 	ret = clk_prepare_enable(adsp->xo);
++	fx3_start_step(adsp->dev, "xo_enable_rc", ret);
+ 	if (ret)
+ 		goto disable_load_state;
+ 
++	fx3_start_step(adsp->dev, "aggre2_enable_enter", 0);
+ 	ret = clk_prepare_enable(adsp->aggre2_clk);
++	fx3_start_step(adsp->dev, "aggre2_enable_rc", ret);
+ 	if (ret)
+ 		goto disable_xo_clk;
+ 
++	fx3_start_step(adsp->dev, "regulator_enable_enter", 0);
+ 	ret = enable_regulators(adsp);
++	fx3_start_step(adsp->dev, "regulator_enable_rc", ret);
+ 	if (ret)
+ 		goto disable_aggre2_clk;
+ 
++	fx3_start_step(adsp->dev, "scm_bw_enter", 0);
+ 	scm_pas_enable_bw();
++	fx3_start_step(adsp->dev, "scm_bw_done", 0);
+ 	trace_rproc_qcom_event(dev_name(adsp->dev), "dtb_auth_reset", "enter");
+ 	if (adsp->dtb_pas_id || adsp->dtb_fw_name) {
++		fx3_start_step(adsp->dev, "dtb_auth_reset_enter", 0);
+ 		ret = qcom_scm_pas_auth_and_reset(adsp->dtb_pas_id);
++		fx3_start_step(adsp->dev, "dtb_auth_reset_rc", ret);
+ 		if (ret) {
+ 			dev_err(adsp->dev, "%s DTB PAS auth/reset failed: %d\n",
+ 				rproc->name, ret);
+@@ -772,13 +817,17 @@
+ 	}
+ 
+ 	trace_rproc_qcom_event(dev_name(adsp->dev), "Q6_firmware_loading", "enter");
++	fx3_start_step(adsp->dev, "request_firmware_enter", 0);
+ 	ret = request_firmware(&fw, rproc->firmware, adsp->dev);
++	fx3_start_step(adsp->dev, "request_firmware_rc", ret);
+ 	if (ret)
+ 		goto free_metadata_dtb;
+ 
++	fx3_start_step(adsp->dev, "mdt_load_enter", 0);
+ 	ret = qcom_mdt_load_no_free(adsp->dev, fw, rproc->firmware, adsp->pas_id,
+ 				    adsp->mem_region, adsp->mem_phys, adsp->mem_size,
+ 				    &adsp->mem_reloc, adsp->dma_phys_below_32b, adsp->mdata);
++	fx3_start_step(adsp->dev, "mdt_load_rc", ret);
+ 	if (ret)
+ 		goto free_firmware;
+ 
+@@ -787,7 +836,9 @@
+ 	adsp_add_coredump_segments(adsp, fw);
+ 	trace_rproc_qcom_event(dev_name(adsp->dev), "Q6_auth_reset", "enter");
+ 
++	fx3_start_step(adsp->dev, "pas_auth_reset_enter", 0);
+ 	ret = qcom_scm_pas_auth_and_reset(adsp->pas_id);
++	fx3_start_step(adsp->dev, "pas_auth_reset_rc", ret);
+ 	if (ret) {
+ 		dev_err(adsp->dev, "%s PAS auth/reset failed: %d\n",
+ 			rproc->name, ret);
+@@ -797,7 +848,7 @@
+ 
+ 	/* if needed, signal Q6 to continute booting */
+ 	if (adsp->q6v5.rmb_base) {
+-		for (i = 0; i < RMB_POLL_MAX_TIMES || timeout_disabled; i++) {
++		for (i = 0; i < RMB_POLL_MAX_TIMES || !use_timeout; i++) {
+ 			if (readl_relaxed(adsp->q6v5.rmb_base + RMB_BOOT_WAIT_REG)) {
+ 				writel_relaxed(1, adsp->q6v5.rmb_base + RMB_BOOT_CONT_REG);
+ 				break;
+@@ -806,13 +857,19 @@
+ 		}
+ 
+ 		if (!readl_relaxed(adsp->q6v5.rmb_base + RMB_BOOT_WAIT_REG)) {
++			if (kona_adsp) {
++				ret = -ETIMEDOUT;
++				fx3_start_step(adsp->dev, "rmb_wait_rc", ret);
++			}
+ 			dev_err(adsp->dev, "Didn't get rmb signal from  %s\n", rproc->name);
+ 			goto free_metadata;
+ 		}
+ 	}
+ 
+-	if (!timeout_disabled) {
++	if (use_timeout) {
++		fx3_start_step(adsp->dev, "ready_wait_enter", 0);
+ 		ret = qcom_q6v5_wait_for_start(&adsp->q6v5, msecs_to_jiffies(5000));
++		fx3_start_step(adsp->dev, "ready_wait_rc", ret);
+ 		if (ret) {
+ 			dev_err(adsp->dev, "%s READY wait failed: %d\n",
+ 				rproc->name, ret);
+@@ -821,8 +878,10 @@
+ 	}
+ 
+ free_metadata:
++	fx3_start_step(adsp->dev, "metadata_cleanup_enter", ret);
+ 	qcom_mdt_free_metadata(adsp->dev, adsp->pas_id, adsp->mdata,
+ 					adsp->dma_phys_below_32b, ret);
++	fx3_start_step(adsp->dev, "metadata_cleanup_done", ret);
+ free_firmware:
+ 	if (fw)
+ 		release_firmware(fw);
+@@ -855,6 +914,7 @@
+ disable_irqs:
+ 	qcom_q6v5_unprepare(&adsp->q6v5);
+ exit:
++	fx3_start_step(adsp->dev, "start_exit", ret);
+ 	trace_rproc_qcom_event(dev_name(adsp->dev), "adsp_start", "exit");
+ 	return ret;
+ }

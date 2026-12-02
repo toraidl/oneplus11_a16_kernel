@@ -9498,3 +9498,22 @@ Image SHA-256 3b076fb15660b2ff72a4c4a60793b2ea2427ed37a2f3f0c47150e37c95866191.
 Readback and manifest are in review-e5be-fastrpc-sysmon-20261203.
 The runner changes its image pin inputs only. No device operation
 was performed in this milestone.
+
+## E4F_E5BF_FASTRPC_START_OFFLINE_20261203
+
+E5BE demonstrated lpass binding and registered remoteproc0. Its
+saved sample shows offline and firmware_rc=-1 before ADB loss.
+E5BF replaces the diagnostic helper and the PAS module. It sets and
+reads back the firmware path through PID 1 root, collects probe/start
+checkpoints at device +10/+18/+24 s, and observes one explicit start
+after +25.5 s. Kona ADSP READY and the independent observer have
+separate 5 s and 8 s limits. A wedged in-flight SMC can require an
+operator reset.
+
+The kernel, DTB, boot-v2 command fields and other CPIO entries match
+E5BE. PAS retains 128 imported and one exported CRC. GATE1–6, hash
+readback and the mocked 8T runner passed. The simulated T+28 loss
+preserved checkpoints and recorded result 6. No device operation ran.
+
+Image SHA-256 7bb4305180053da7e2444dc64d9717a0901eb8cee667032d7160ca690fdb0886.
+See review-e5bf-fastrpc-start-20261203/REPORT.md.
