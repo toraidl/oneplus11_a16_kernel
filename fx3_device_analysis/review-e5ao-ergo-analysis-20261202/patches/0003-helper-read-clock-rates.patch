@@ -1,0 +1,24 @@
+--- a/fx3-drm-test.c
++++ b/fx3-drm-test.c
+@@ -471,14 +471,17 @@
+ 	for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+-		char path[128], prep[32], enable[32];
+-		int prc, erc;
++		char path[128], prep[32], enable[32], rate[32];
++		int prc, erc, rrc;
+ 
+ 		snprintf(path, sizeof(path), "clk/%s/clk_prepare_count", names[i]);
+ 		prc = read_text_at(dbg_fd, path, prep, sizeof(prep));
+ 		snprintf(path, sizeof(path), "clk/%s/clk_enable_count", names[i]);
+ 		erc = read_text_at(dbg_fd, path, enable, sizeof(enable));
+-		mark("clock_count phase=%s clk=%s prepare=%ld enable=%ld prepare_errno=%d enable_errno=%d",
+-		     phase, names[i], prc ? -1 : strtol(prep, NULL, 10),
+-		     erc ? -1 : strtol(enable, NULL, 10), prc, erc);
++		snprintf(path, sizeof(path), "clk/%s/clk_rate", names[i]);
++		rrc = read_text_at(dbg_fd, path, rate, sizeof(rate));
++		mark("clock_count phase=%s clk=%s rate=%ld prepare=%ld enable=%ld rate_errno=%d prepare_errno=%d enable_errno=%d",
++		     phase, names[i], rrc ? -1 : strtol(rate, NULL, 10),
++		     prc ? -1 : strtol(prep, NULL, 10),
++		     erc ? -1 : strtol(enable, NULL, 10), rrc, prc, erc);
+ 	}
+ }

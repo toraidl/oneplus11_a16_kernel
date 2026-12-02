@@ -8646,3 +8646,32 @@ was stopped by the user; the same evidence was handed to Kiro CLI
 amazon-ergo (plan/medium/autopilot off) for an independent analysis and
 solution.  No device run until a reviewed candidate is ready; the stock
 boot backup (edc59e6a...) remains, no flash performed.
+
+
+## E4F_E5AO_ERGO_COLD_TAKEOVER_20261202
+
+Kiro CLI Amazon Ergo completed an independent read-only analysis of the
+E5al/E5am/E5an plateau.  Deliverables:
+review-e5ao-ergo-analysis-20261202/{REPORT,SOLUTION,TEST-PLAN,RISKS}.md
+and patches/ (msm_drm quiesce 9487b5ec, dispcc c1b63bfd, helper clock
+rate reads b3167b07, full cold-bind helper bf5e063a, modules.options
+append d50edfa, strict newc verifier).
+
+Key mechanism: the helper CRTC-off removes the fastboot UI but does not
+clear `cont_splash_enabled`.  The DSI skip predicate is
+`is_cont_splash_enabled`; only `dsi_display_splash_res_cleanup()` clears
+it, not the CRTC-off/unprepare path.  So A still skips the cold panel
+reset/PRE_ON/PPS/PHY/PLL and link-rate programming.  The E5am
+`_sde_encoder_phys_wait_for_vsync_on_autorefresh_busy: invalid params`
+is the physical encoder splash flag, not a TE error.  The 5 underflows
+and left band are downstream; the 9.198 s PLL warning is the status
+worker's idle restart, not the first-A cause.  E5an rules out the
+dispcc branch hold as a standalone fix.  `dsi bit clk 0` is a cached
+field.
+
+Recommendation: Sol's coordinated cold takeover (msm_drm quiesce +
+dispcc + Sol cold-bind helper + `msm_drm fx3_cold_takeover=1`), not a
+persistent flash.  The msm_drm patch remains uncompiled; the stale Sol
+manifest hash 6b7d3dcf differs from the current 9487b5ec and is a build
+gate.  No device command or image build was run by Ergo.  The E5ao
+build was handed to the Sol 6.2 child thread.

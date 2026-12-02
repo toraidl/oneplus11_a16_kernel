@@ -1,0 +1,497 @@
+--- a/msm/dsi/dsi_catalog.h
++++ b/msm/dsi/dsi_catalog.h
+@@ -109,6 +109,7 @@
+ void dsi_phy_hw_v3_0_toggle_resync_fifo(struct dsi_phy_hw *phy);
+ 
+ /* Definitions for 7nm PHY hardware driver */
++int dsi_phy_hw_v4_0_is_pll_on(struct dsi_phy_hw *phy);
+ void dsi_phy_hw_v4_0_enable(struct dsi_phy_hw *phy, struct dsi_phy_cfg *cfg);
+ void dsi_phy_hw_v4_0_disable(struct dsi_phy_hw *phy, struct dsi_phy_cfg *cfg);
+ int dsi_phy_hw_v4_0_wait_for_lane_idle(struct dsi_phy_hw *phy, u32 lanes);
+--- a/msm/dsi/dsi_ctrl.c
++++ b/msm/dsi/dsi_ctrl.c
+@@ -1121,6 +1121,14 @@
+ 		  byte_clk_rate, byte_intf_clk_rate);
+ 	DSI_CTRL_DEBUG(dsi_ctrl, "pclk_rate = %llu\n", pclk_rate);
+ 	SDE_EVT32(dsi_ctrl->cell_index, bit_rate, byte_clk_rate, pclk_rate);
++
++	if (dsi_ctrl->cell_index == 0 && config->panel_mode == DSI_OP_CMD_MODE)
++		pr_info_once("FX3SEL E5AM link_request h=%u v=%u fps=%u phy=%u lanes=%u wire_bpp=%u per_lane=%llu byte=%llu byte_intf=%llu pix=%llu override=%llu transfer=%llu\n",
++			     timing->h_active, timing->v_active, timing->refresh_rate,
++			     host_cfg->phy_type, num_of_lanes, bpp,
++			     bit_rate_per_lane, byte_clk_rate, byte_intf_clk_rate,
++			     pclk_rate, (u64)config->bit_clk_rate_hz_override,
++			     dsi_transfer_time_us);
+ 
+ 	dsi_ctrl->clk_freq.byte_clk_rate = byte_clk_rate;
+ 	dsi_ctrl->clk_freq.byte_intf_clk_rate = byte_intf_clk_rate;
+--- a/msm/dsi/dsi_ctrl_hw_cmn.c
++++ b/msm/dsi/dsi_ctrl_hw_cmn.c
+@@ -676,6 +676,15 @@
+ 		data |= 0x1;
+ 		DSI_W32(ctrl, DSI_COMMAND_MODE_NULL_INSERTION_CTRL, data);
+ 	}
++
++	if (ctrl->index == 0)
++		pr_info_once("FX3SEL E5AM stream_first h=%u v=%u roi=%u,%u %ux%u dsc=%u wide=%u slice_bytes=%u pkt=%u ctrl=%#x total=%#x comp=%#x/%#x\n",
++			     mode->h_active, mode->v_active, roi ? roi->x : 0,
++			     roi ? roi->y : 0, roi ? roi->w : mode->h_active,
++			     roi ? roi->h : mode->v_active,
++			     dsi_dsc_compression_enabled(mode), ctrl->widebus_support,
++			     bytes_in_slice, pkt_per_line, stream_ctrl,
++			     stream_total, reg_ctrl, reg_ctrl2);
+ 
+ 	DSI_CTRL_HW_DBG(ctrl, "stream_ctrl 0x%x stream_total 0x%x\n",
+ 			stream_ctrl, stream_total);
+@@ -1351,6 +1360,14 @@
+ 	if (dsi_status & BIT(31))
+ 		errors |= DSI_INTERLEAVE_OP_CONTENTION;
+ 
++	if (ctrl->index == 0 && (errors & (DSI_CMD_MDP_FIFO_UNDERFLOW |
++	    DSI_CMD_DMA_FIFO_UNDERFLOW | DSI_DLN0_HS_FIFO_UNDERFLOW |
++	    DSI_DLN1_HS_FIFO_UNDERFLOW | DSI_DLN2_HS_FIFO_UNDERFLOW |
++	    DSI_DLN3_HS_FIFO_UNDERFLOW)))
++		pr_info_once("FX3SEL E5AM fifo_first errors=%#llx fifo=%#x phy=%#x ack=%#x timeout=%#x clk=%#x dsi=%#x\n",
++			     errors, fifo_status, dln0_phy_err, ack_error,
++			     timeout_errors, clk_error, dsi_status);
++
+ 	DSI_CTRL_HW_DBG(ctrl, "Error status = 0x%llx, phy=0x%x, fifo=0x%x\n",
+ 		 errors, dln0_phy_err, fifo_status);
+ 	DSI_CTRL_HW_DBG(ctrl, "ack=0x%x, timeout=0x%x, clk=0x%x, dsi=0x%x\n",
+--- a/msm/dsi/dsi_display.c
++++ b/msm/dsi/dsi_display.c
+@@ -18,6 +18,7 @@
+ #include "dsi_panel.h"
+ #include "dsi_ctrl.h"
+ #include "dsi_ctrl_hw.h"
++#include "dsi_catalog.h"
+ #include "dsi_drm.h"
+ #include "dsi_clk.h"
+ #include "dsi_pwr.h"
+@@ -5771,6 +5772,57 @@
+ 	return rc;
+ }
+ 
++/*
++ * The MDP source has been stopped. Pair a rate-preserving inherited link
++ * vote before the ordinary cold prepare path is allowed to reset the PHY.
++ */
++int dsi_display_fx3_drop_boot_link(struct dsi_display *display)
++{
++	struct msm_dsi_phy *phy = display->ctrl[0].phy;
++	int rc, off_rc, pll_on;
++
++	if (display->ctrl_count != 1 || !phy || !display->ctrl[0].ctrl ||
++	    phy->hw.index || phy->hw.version != DSI_PHY_VERSION_4_0 ||
++	    display->panel->panel_mode != DSI_OP_CMD_MODE)
++		return -EOPNOTSUPP;
++
++	mutex_lock(&display->display_lock);
++	display->is_cont_splash_enabled = true;
++	dsi_display_clk_mngr_update_splash_status(display->clk_mngr, true);
++
++	rc = dsi_display_clk_ctrl(display->dsi_clk_handle, DSI_CORE_CLK, DSI_CLK_ON);
++	if (rc)
++		goto clear_splash;
++
++	rc = dsi_display_clk_ctrl(display->dsi_clk_handle, DSI_LINK_CLK, DSI_CLK_ON);
++	if (!rc) {
++		dev_info(&display->pdev->dev, "FX3SEL E5AM boot_pll_on=%d\n",
++			 dsi_phy_hw_v4_0_is_pll_on(&phy->hw));
++		rc = dsi_display_soft_reset(display);
++		off_rc = dsi_display_clk_ctrl(display->dsi_clk_handle,
++					     DSI_LINK_CLK, DSI_CLK_OFF);
++		if (!rc)
++			rc = off_rc;
++
++		pll_on = dsi_phy_hw_v4_0_is_pll_on(&phy->hw);
++		dev_info(&display->pdev->dev,
++			 "FX3SEL E5AM boot_link_dropped rc=%d pll_on=%d\n",
++			 rc, pll_on);
++		if (!rc && pll_on)
++			rc = -EBUSY;
++	}
++
++	off_rc = dsi_display_clk_ctrl(display->dsi_clk_handle, DSI_CORE_CLK, DSI_CLK_OFF);
++	if (!rc)
++		rc = off_rc;
++
++clear_splash:
++	dsi_display_clk_mngr_update_splash_status(display->clk_mngr, false);
++	display->is_cont_splash_enabled = false;
++	mutex_unlock(&display->display_lock);
++	return rc;
++}
++
+ /**
+  * dsi_display_cont_splash_config() - Initialize resources for continuous splash
+  * @dsi_display:    Pointer to dsi display
+--- a/msm/dsi/dsi_display.h
++++ b/msm/dsi/dsi_display.h
+@@ -211,6 +211,8 @@
+ 	const char *display_type;
+ 	struct list_head list;
+ 	bool is_cont_splash_enabled;
++	bool fx3_cold_takeover;
++	bool fx3_cold_ready;
+ 	bool sw_te_using_wd;
+ 	struct mutex display_lock;
+ 	int disp_te_gpio;
+@@ -818,6 +820,7 @@
+  * Returns:     Zero on success
+  */
+ int dsi_display_cont_splash_res_disable(void *display);
++int dsi_display_fx3_drop_boot_link(struct dsi_display *display);
+ 
+ /*
+  * dsi_display_get_panel_vfp - get panel vsync
+--- a/msm/dsi/dsi_drm.c
++++ b/msm/dsi/dsi_drm.c
+@@ -258,6 +258,11 @@
+ 	}
+ 	SDE_ATRACE_END("dsi_display_enable");
+ 
++	if (c_bridge->display->fx3_cold_takeover && !c_bridge->display->fx3_cold_ready) {
++		c_bridge->display->fx3_cold_ready = !rc;
++		DSI_INFO("FX3SEL E5AM cold_dsi_enable rc=%d\n", rc);
++	}
++
+ 	rc = dsi_display_splash_res_cleanup(c_bridge->display);
+ 	if (rc)
+ 		DSI_ERR("Continuous splash pipeline cleanup failed, rc=%d\n",
+@@ -282,6 +287,9 @@
+ 		return;
+ 	}
+ 	display = c_bridge->display;
++
++	if (display && display->fx3_cold_takeover && !display->fx3_cold_ready)
++		return;
+ 
+ 	rc = dsi_display_post_enable(display);
+ 	if (rc)
+--- a/msm/dsi/dsi_panel.c
++++ b/msm/dsi/dsi_panel.c
+@@ -358,6 +358,9 @@
+ 			usleep_range(r_config->sequence[i].sleep_ms * 1000,
+ 				(r_config->sequence[i].sleep_ms * 1000) + 100);
+ 	}
++
++	if (r_config->count)
++		pr_info_once("FX3SEL E5AM panel_reset steps=%u\n", r_config->count);
+ 
+ skip_reset_gpio:
+ 	if (gpio_is_valid(panel->bl_config.en_gpio)) {
+@@ -5257,6 +5260,16 @@
+ 	}
+ #endif
+ 	rc = dsi_panel_tx_cmd_set(panel, DSI_CMD_SET_PPS);
++	if (priv_info->dsc_enabled) {
++		const struct drm_dsc_config *dsc = &priv_info->dsc.config;
++
++		pr_info_once("FX3SEL E5AM pps_first rc=%d pic=%ux%u slice=%ux%u bpc=%u bpp_x16=%u chunk=%u slices_per_packet=%u\n",
++			     rc, dsc->pic_width, dsc->pic_height, dsc->slice_width,
++			     dsc->slice_height, dsc->bits_per_component,
++			     dsc->bits_per_pixel, dsc->slice_chunk_size,
++			     priv_info->dsc.slice_per_pkt);
++	}
++
+ 	if (rc) {
+ 		DSI_ERR("[%s] failed to send DSI_CMD_SET_PPS cmds, rc=%d\n",
+ 			panel->name, rc);
+--- a/msm/dsi/dsi_phy_hw_v4_0.c
++++ b/msm/dsi/dsi_phy_hw_v4_0.c
+@@ -115,7 +115,7 @@
+ #define DSI_DYN_REFRESH_PLL_UPPER_ADDR         (0x094)
+ #define DSI_DYN_REFRESH_PLL_UPPER_ADDR2        (0x098)
+ 
+-static int dsi_phy_hw_v4_0_is_pll_on(struct dsi_phy_hw *phy)
++int dsi_phy_hw_v4_0_is_pll_on(struct dsi_phy_hw *phy)
+ {
+ 	u32 data = 0;
+ 
+--- a/msm/sde/sde_connector.c
++++ b/msm/sde/sde_connector.c
+@@ -3183,6 +3183,8 @@
+ 	}
+ 
+ 	rc = conn->ops.check_status(&conn->base, conn->display, false);
++	pr_info_once("FX3SEL E5AM delayed_status conn=%u rc=%d\n",
++		     conn->base.base.id, rc);
+ 	mutex_unlock(&conn->lock);
+ 
+ 	if (rc > 0) {
+--- a/msm/sde/sde_hw_ctl.c
++++ b/msm/sde/sde_hw_ctl.c
+@@ -1156,6 +1156,62 @@
+ 	return 0;
+ }
+ 
++int sde_hw_ctl_check_boot_cmd(struct sde_hw_ctl *ctl, u32 route)
++{
++	struct sde_hw_blk_reg_map *c = &ctl->hw;
++	u32 top, intf, start, wb, cwb;
++
++	if (!ctl->ops.setup_intf_cfg_v1 || !ctl->ops.get_ctl_intf)
++		return -EOPNOTSUPP;
++
++	top = SDE_REG_READ(c, CTL_TOP);
++	intf = ctl->ops.get_ctl_intf(ctl);
++	start = ctl->ops.get_start_state(ctl);
++	wb = SDE_REG_READ(c, CTL_WB_ACTIVE);
++	cwb = SDE_REG_READ(c, CTL_CWB_ACTIVE);
++	pr_info("FX3SEL E5AM boot_ctl id=%d top=%#x route=%#x start=%#x wb=%#x cwb=%#x\n",
++		ctl->idx, top, intf, start, wb, cwb);
++	if (intf != route || !(top & BIT(17)) || wb || cwb)
++		return -EINVAL;
++
++	return 0;
++}
++
++int sde_hw_ctl_quiesce_boot_cmd(struct sde_hw_ctl *ctl, u32 route)
++{
++	struct sde_hw_intf_cfg_v1 empty = { 0 };
++	struct sde_hw_blk_reg_map *c = &ctl->hw;
++	int rc;
++
++	/* The caller has stopped autorefresh and checked the sole route. */
++	if (ctl->ops.get_ctl_intf(ctl) != route)
++		return -EINVAL;
++	if (ctl->ops.get_start_state(ctl))
++		return -EBUSY;
++
++	rc = ctl->ops.reset(ctl);
++	if (rc)
++		return rc;
++
++	ctl->ops.clear_all_blendstages(ctl);
++	rc = ctl->ops.setup_intf_cfg_v1(ctl, &empty);
++	if (rc)
++		return rc;
++
++	SDE_REG_WRITE(c, CTL_DSC_ACTIVE, 0);
++	ctl->ops.clear_pending_flush(ctl);
++	wmb();
++
++	/* Do not start another transfer from the firmware's layers. */
++	if (ctl->ops.get_ctl_intf(ctl) || ctl->ops.get_start_state(ctl) ||
++	    SDE_REG_READ(c, CTL_DSC_ACTIVE) ||
++	    SDE_REG_READ(c, CTL_FETCH_PIPE_ACTIVE))
++		return -EIO;
++
++	pr_info("FX3SEL E5AM boot_ctl_stopped id=%d\n", ctl->idx);
++	return 0;
++}
++
+ static int sde_hw_ctl_reset_post_disable(struct sde_hw_ctl *ctx,
+ 		struct sde_hw_intf_cfg_v1 *cfg, u32 merge_3d_idx)
+ {
+--- a/msm/sde/sde_hw_ctl.h
++++ b/msm/sde/sde_hw_ctl.h
+@@ -587,6 +587,9 @@
+ 	return container_of(hw, struct sde_hw_ctl, hw);
+ }
+ 
++int sde_hw_ctl_check_boot_cmd(struct sde_hw_ctl *ctl, u32 route);
++int sde_hw_ctl_quiesce_boot_cmd(struct sde_hw_ctl *ctl, u32 route);
++
+ /**
+  * sde_hw_ctl_init(): Initializes the ctl_path hw driver object.
+  * should be called before accessing every ctl path registers.
+--- a/msm/sde/sde_kms.c
++++ b/msm/sde/sde_kms.c
+@@ -124,6 +124,10 @@
+  */
+ static bool sdecustom = true;
+ module_param(sdecustom, bool, 0400);
++
++static bool fx3_cold_takeover;
++module_param(fx3_cold_takeover, bool, 0400);
++MODULE_PARM_DESC(fx3_cold_takeover, "Quiesce the inherited Find X3 command route before KMS");
+ MODULE_PARM_DESC(sdecustom, "Enable customizations for sde clients");
+ 
+ static int sde_kms_hw_init(struct msm_kms *kms);
+@@ -1372,6 +1376,14 @@
+ 
+ 	if (!sde_kms_power_resource_is_enabled(sde_kms->dev)) {
+ 		SDE_ERROR("power resource is not enabled\n");
++		return;
++	}
++
++	if (fx3_cold_takeover && sde_kms->dsi_display_count == 1 &&
++	    sde_kms->dsi_displays[0] &&
++	    ((struct dsi_display *)sde_kms->dsi_displays[0])->fx3_cold_takeover &&
++	    !((struct dsi_display *)sde_kms->dsi_displays[0])->fx3_cold_ready) {
++		SDE_ERROR("FX3SEL E5AM kickoff_blocked cold DSI prepare/enable failed\n");
+ 		return;
+ 	}
+ 
+@@ -3693,6 +3705,45 @@
+ 	return cur_mode;
+ }
+ 
++static int sde_kms_fx3_cold_takeover(struct sde_kms *sde_kms)
++{
++	struct sde_splash_display *boot = &sde_kms->splash_data.splash_display[0];
++	struct dsi_display *display;
++	int rc;
++
++	if (sde_kms->dsi_display_count != 1)
++		return -ENODEV;
++	display = sde_kms->dsi_displays[0];
++	if (!display ||
++	    display->ctrl_count != 1 || !display->panel ||
++	    !display->panel->panel_of_node ||
++	    !of_node_name_eq(display->panel->panel_of_node,
++		   "qcom,mdss_dsi_oplus20061_samsung_1440_3216_dsc_cmd_dvt_id07") ||
++	    sde_kms->splash_data.num_splash_displays != 1 ||
++	    !boot->cont_splash_enabled || !boot->splash ||
++	    !boot->splash->domain_owned)
++		return -ENODEV;
++
++	rc = pm_runtime_resume_and_get(sde_kms->dev->dev);
++	if (rc < 0)
++		return rc;
++
++	rc = sde_rm_quiesce_boot_cmd(&sde_kms->rm, boot);
++	if (!rc)
++		rc = dsi_display_fx3_drop_boot_link(display);
++	if (!rc)
++		rc = dsi_display_cont_splash_res_disable(display);
++	if (!rc) {
++		/* The domain retains the borrowed identity map and reservation. */
++		_sde_kms_free_splash_display_data(sde_kms, boot);
++		display->fx3_cold_takeover = true;
++		DRM_INFO("FX3SEL E5AM cold_takeover_ready\n");
++	}
++
++	pm_runtime_put_sync(sde_kms->dev->dev);
++	return rc;
++}
++
+ static int sde_kms_cont_splash_config(struct msm_kms *kms,
+ 		struct drm_atomic_state *state)
+ {
+@@ -3721,6 +3772,13 @@
+ 	if (!dev) {
+ 		SDE_ERROR("invalid device\n");
+ 		return -EINVAL;
++	}
++
++	if (fx3_cold_takeover && !state && !sde_in_trusted_vm(sde_kms)) {
++		rc = sde_kms_fx3_cold_takeover(sde_kms);
++		if (rc)
++			SDE_ERROR("FX3SEL E5AM cold_takeover_abort rc=%d\n", rc);
++		return rc;
+ 	}
+ 
+ 	rc = sde_kms_vm_trusted_cont_splash_res_init(sde_kms);
+--- a/msm/sde/sde_rm.c
++++ b/msm/sde/sde_rm.c
+@@ -2341,6 +2341,96 @@
+ 	return 0;
+ }
+ 
++int sde_rm_quiesce_boot_cmd(struct sde_rm *rm,
++		const struct sde_splash_display *splash)
++{
++	struct sde_hw_autorefresh disabled = { 0 };
++	struct sde_hw_pingpong *pp[2] = { NULL, NULL };
++	struct sde_hw_intf *intf = NULL;
++	struct sde_hw_ctl *ctl = NULL;
++	struct sde_rm_hw_iter iter;
++	u32 route = BIT(INTF_1 - INTF_0);
++	int i, rc;
++
++	if (splash->ctl_cnt != 1 || splash->lm_cnt != ARRAY_SIZE(pp) ||
++	    splash->dsc_cnt != 2 || splash->vdc_cnt)
++		return -EINVAL;
++
++	sde_rm_init_hw_iter(&iter, 0, SDE_HW_BLK_CTL);
++	while (sde_rm_get_hw(rm, &iter)) {
++		struct sde_hw_ctl *candidate = to_sde_hw_ctl(iter.hw);
++
++		if (candidate->idx == splash->ctl_ids[0]) {
++			ctl = candidate;
++			break;
++		}
++	}
++	if (!ctl)
++		return -ENODEV;
++
++	rc = sde_hw_ctl_check_boot_cmd(ctl, route);
++	if (rc)
++		return rc;
++
++	sde_rm_init_hw_iter(&iter, 0, SDE_HW_BLK_INTF);
++	while (sde_rm_get_hw(rm, &iter)) {
++		struct sde_hw_intf *candidate = to_sde_hw_intf(iter.hw);
++
++		if (candidate->idx == INTF_1) {
++			intf = candidate;
++			break;
++		}
++	}
++	if (!intf)
++		return -ENODEV;
++
++	for (i = 0; i < ARRAY_SIZE(pp); i++) {
++		enum sde_pingpong idx = PINGPONG_MAX;
++
++		sde_rm_init_hw_iter(&iter, 0, SDE_HW_BLK_LM);
++		while (sde_rm_get_hw(rm, &iter)) {
++			struct sde_hw_mixer *lm = to_sde_hw_mixer(iter.hw);
++
++			if (lm->cap->id == splash->lm_ids[i]) {
++				idx = lm->cap->pingpong;
++				break;
++			}
++		}
++		if (idx == PINGPONG_MAX)
++			return -ENODEV;
++
++		sde_rm_init_hw_iter(&iter, 0, SDE_HW_BLK_PINGPONG);
++		while (sde_rm_get_hw(rm, &iter)) {
++			struct sde_hw_pingpong *candidate =
++				to_sde_hw_pingpong(iter.hw);
++
++			if (candidate->idx == idx) {
++				pp[i] = candidate;
++				break;
++			}
++		}
++		if (!pp[i] || !pp[i]->ops.setup_autorefresh)
++			return -EOPNOTSUPP;
++	}
++
++	if (intf->ops.setup_autorefresh) {
++		rc = intf->ops.setup_autorefresh(intf, &disabled);
++		if (rc)
++			return rc;
++	}
++	for (i = 0; i < ARRAY_SIZE(pp); i++) {
++		rc = pp[i]->ops.setup_autorefresh(pp[i], &disabled);
++		if (rc)
++			return rc;
++	}
++
++	/* Allow at most roughly two 60 Hz periods for an in-flight command. */
++	for (i = 0; i < 16 && ctl->ops.get_start_state(ctl); i++)
++		usleep_range(1000, 2000);
++
++	return sde_hw_ctl_quiesce_boot_cmd(ctl, route);
++}
++
+ static struct drm_connector *_sde_rm_get_connector(
+ 		struct drm_encoder *enc)
+ {
+--- a/msm/sde/sde_rm.h
++++ b/msm/sde/sde_rm.h
+@@ -319,6 +319,8 @@
+  * @Return: true on match found, false on no match found
+  */
+ bool sde_rm_get_hw(struct sde_rm *rm, struct sde_rm_hw_iter *iter);
++int sde_rm_quiesce_boot_cmd(struct sde_rm *rm,
++		const struct sde_splash_display *splash);
+ 
+ /**
+  * sde_rm_request_hw_blk - retrieve the requested hardware block
