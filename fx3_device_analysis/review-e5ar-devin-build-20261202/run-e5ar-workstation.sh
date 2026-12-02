@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# E5ap one reviewed boot: corrected cold takeover (Neon 0001 + 0002 + 0003).
-# Every ADB call is bounded. Capture ends at 34 s; stock must be back by
-# 90 s from the fastboot invocation. No second boot. No flash.
+# E5ar one reviewed boot: E5aq + helper backlight/0x29 only.
+# Single monotonic host deadline from the fastboot invocation:
+#   T+34 s  end of candidate capture / start recovery
+#   T+90 s  stock #155 recovery must be verified
+# Preserve the untouched reserve5/pstore BEFORE clearing the tail.
+# Every adb/fastboot call is capped to the remaining phase budget.
+# No flash, no second boot, no retransmit.
 set -u
 
 D=$(cd -- "$(dirname -- "$0")" && pwd)
@@ -19,7 +23,11 @@ RUN=$F/e4f-e5ar-run-$(date -u +%Y%m%dT%H%M%SZ)
 mkdir -p "$RUN"
 log() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" | tee -a "$RUN/run.log"; }
 die() { log "ABORT: $*"; exit 2; }
-elapsed() { echo $(( $(date +%s) - T0 )); }
+now() { echo "$SECONDS"; }
+elapsed() { echo $(( SECONDS - T0 )); }
+cap_left() { local n=$(( 34 - (SECONDS - T0) )); [ "$n" -lt 1 ] && n=1; echo "$n"; }
+rec_left() { local n=$(( 90 - (SECONDS - T0) )); [ "$n" -lt 1 ] && n=1; echo "$n"; }
+tmo() { local max=$1 left=$2; [ "$left" -lt "$max" ] && echo "$left" || echo "$max"; }
 
 [ -x "$ADB" ] || die "adb missing"
 [ -x "$FB" ] || die "fastboot missing"
@@ -31,6 +39,7 @@ grep -q "$IMG_SHA" "$D/ALLOW_RUN" || die "ALLOW_RUN does not name this image"
 K=$(awk '{print $1}' "$KEYDIR/.android/adbkey.pub" | base64 -d 2>/dev/null | sha256sum | awk '{print $1}')
 [ "$K" = "$KEY_SHA" ] || die "host key hash mismatch"
 log "image=$IMG_SHA key=$K"
+log "VIDEO MUST BE RECORDING NOW: whole panel + bezel, stopwatch/clock in frame"
 
 "$ADB" kill-server >/dev/null 2>&1
 "$ADB" start-server >/dev/null 2>&1 || die "adb start-server failed"
@@ -64,12 +73,17 @@ BLK=$(timeout 5 "$ADB" -s "$S" shell su -c 'readlink -f /dev/block/by-name/oplus
 [ -n "$BLK" ] || BLK=/dev/block/sdf17
 SIZE=$(timeout 5 "$ADB" -s "$S" shell su -c "blockdev --getsize64 $BLK" | tr -d '\r')
 [ "$SIZE" = 67108864 ] || die "reserve5 size $SIZE"
+
+# 1. Preserve the untouched previous log/pstore before any preparation.
+log "capture untouched reserve5/pstore (do not clear yet)"
+timeout 90 "$ADB" -s "$S" exec-out su -c "cat $BLK" > "$RUN/reserve5-pre-untouched.img" || die "untouched pre image failed"
+[ -s "$RUN/reserve5-pre-untouched.img" ] || die "empty untouched pre image"
+sha256sum "$RUN/reserve5-pre-untouched.img" > "$RUN/pre-untouched.sha256"
+timeout 15 "$ADB" -s "$S" exec-out su -c 'tar -C /sys/fs/pstore -cf - . 2>/dev/null' > "$RUN/pstore-pre-untouched.tar" 2>/dev/null || true
+
+# 2. Authorized tail preparation only after the untouched dump is archived.
 log "reserve5=$BLK size=$SIZE clear tail_mb=62"
 timeout 8 "$ADB" -s "$S" shell su -c "dd if=/dev/zero of=$BLK bs=1048576 seek=62 count=2 conv=notrunc 2>/dev/null" || die "tail clear failed"
-timeout 90 "$ADB" -s "$S" exec-out su -c "cat $BLK" > "$RUN/oplusreserve5-pre.img" || die "pre image failed"
-[ -s "$RUN/oplusreserve5-pre.img" ] || die "empty pre image"
-sha256sum "$RUN/oplusreserve5-pre.img" > "$RUN/pre.sha256"
-log "pre $(cat "$RUN/pre.sha256")"
 
 timeout 8 "$ADB" -s "$S" reboot bootloader || die "reboot bootloader failed"
 FS=""
@@ -80,14 +94,15 @@ done
 [ -n "$FS" ] || die "device did not reach fastboot"
 log "fastboot serial=$FS"
 
-T0=$(date +%s)
-timeout 60 "$FB" -s "$FS" boot "$IMG" > "$RUN/fastboot-boot.txt" 2>&1
+T0=$SECONDS
+timeout 30 "$FB" -s "$FS" boot "$IMG" > "$RUN/fastboot-boot.txt" 2>&1
 FB_RC=$?
 log "fastboot boot rc=$FB_RC elapsed=$(elapsed)s output=$(tr '\n' ' ' < "$RUN/fastboot-boot.txt")"
 
 LIVE=0
 while [ "$(elapsed)" -lt 28 ]; do
-  R=$(timeout 3 "$ADB" -s "$S" shell uname -r 2>/dev/null | tr -d '\r')
+  T=$(tmo 3 "$(cap_left)")
+  R=$(timeout "$T" "$ADB" -s "$S" shell uname -r 2>/dev/null | tr -d '\r')
   case "$R" in
     5.15*) LIVE=1; log "5.15 ADB up serial=$S at $(elapsed)s"; break ;;
     4.19*) : ;;
@@ -99,16 +114,18 @@ FAULT=0
 if [ "$LIVE" = 1 ]; then
   TMO=0
   while [ "$(elapsed)" -lt 34 ]; do
+    T=$(tmo 4 "$(cap_left)")
     O="$RUN/poll-$(elapsed)s.txt"
-    timeout 4 "$ADB" -s "$S" shell '
-      dmesg | grep -aE "FX3SEL E5AI|underflow|rcg didn|PANEL_DEAD|wr_ptr|kickoff timed|reg-dump|debug-bus|Kernel panic|guard|initial|setcrtc|commit|post_commit|master_release|takeover|dispcc|bit clk|PLL turned|pclk|FX3SEL E5AO|cold|boot_ctl|boot_link|boot_pll|link_request|panel_reset|pps_first|stream_first|fifo_first|delayed_status|pll_on|clock_count|intf_te_fallback|backlight" | tail -60
+    timeout "$T" "$ADB" -s "$S" shell '
+      dmesg | grep -aE "FX3SEL E5AI|underflow|rcg didn|PANEL_DEAD|wr_ptr|kickoff timed|reg-dump|debug-bus|Kernel panic|guard|initial|setcrtc|commit|post_commit|master_release|takeover|dispcc|bit clk|PLL turned|pclk|FX3SEL E5AO|cold|boot_ctl|boot_link|boot_pll|link_request|panel_reset|pps_first|stream_first|fifo_first|delayed_status|pll_on|clock_count|intf_te_fallback|backlight|mismatch" | tail -80
       echo ---
       cat /proc/uptime
       getprop sys.boot_completed
       cat /sys/class/drm/card0-DSI-1/status 2>/dev/null
       echo ---
-      cat /sys/module/msm_drm/parameters/fx3_cold_takeover 2>/dev/null
-      cat /sys/bus/platform/devices/af00000.qcom,dispcc/state_synced 2>/dev/null
+      cat /sys/class/backlight/panel0-backlight/brightness 2>/dev/null
+      cat /sys/class/backlight/panel0-backlight/actual_brightness 2>/dev/null
+      cat /sys/class/backlight/panel0-backlight/bl_power 2>/dev/null
       echo ---
       dmesg | tail -20' > "$O" 2>&1
     rc=$?
@@ -117,46 +134,61 @@ if [ "$LIVE" = 1 ]; then
       FAULT=1; log "FAULT marker at $(elapsed)s"; break
     fi
     if [ "$TMO" -ge 2 ]; then FAULT=1; log "ADB shell timeout x2 at $(elapsed)s"; break; fi
-    sleep 2
+    sleep 1
   done
-  timeout 6 "$ADB" -s "$S" shell dmesg > "$RUN/live-dmesg.txt" 2>&1 || true
   grep -aE 'FX3SEL E5AO (intf_te_fallback|boot_ctl|boot_ctl_stopped|boot_pll_on|boot_link_dropped|cold_takeover_ready|panel_reset|pps_first|stream_first|fifo_first|cold_dsi_enable|delayed_status)|backlight_on' \
-    "$RUN/live-dmesg.txt" > "$RUN/markers.txt" 2>/dev/null || true
-  log "markers captured: $(wc -l < "$RUN/markers.txt") lines"
-  if [ "$FAULT" = 0 ]; then
-    timeout 5 "$ADB" -s "$S" reboot >/dev/null 2>&1 || log "bounded reboot did not return"
-  fi
+    "$RUN"/poll-*.txt > "$RUN/markers.txt" 2>/dev/null || true
+  log "markers captured: $(wc -l < "$RUN/markers.txt") lines; fault=$FAULT live=$LIVE"
 else
   log "NO 5.15 ADB by 28 s - likely early bind/panic; do not retransmit"
 fi
 
+# Recovery starts at T+34 (or immediately after an early fault). Always try a
+# bounded reboot if a fresh candidate shell answers; otherwise ask the operator.
+REBOOT_ACK=0
+if [ "$LIVE" = 1 ]; then
+  T=$(tmo 5 "$(rec_left)")
+  timeout "$T" "$ADB" -s "$S" reboot > "$RUN/reboot.txt" 2>&1 && REBOOT_ACK=1
+  log "bounded reboot ack=$REBOOT_ACK at $(elapsed)s"
+fi
+
 STOCK=0
-FORCED=0
+PROMPTED=0
+if [ "$REBOOT_ACK" = 0 ]; then
+  PROMPTED=1
+  log "REBOOT NOT ACKNOWLEDGED - FORCE RESET NOW (power 10-15 s) elapsed=$(elapsed)s"
+fi
 while [ "$(elapsed)" -lt 90 ]; do
-  R=$(timeout 3 "$ADB" -s "$S" shell uname -r 2>/dev/null | tr -d '\r')
-  B=$(timeout 3 "$ADB" -s "$S" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+  T=$(tmo 3 "$(rec_left)")
+  R=$(timeout "$T" "$ADB" -s "$S" shell uname -r 2>/dev/null | tr -d '\r')
+  T=$(tmo 3 "$(rec_left)")
+  B=$(timeout "$T" "$ADB" -s "$S" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
   case "$R" in 4.19*) [ "$B" = 1 ] && { STOCK=1; break; } ;; esac
-  if [ "$(elapsed)" -ge 38 ] && [ $(( $(elapsed) % 6 )) -eq 0 ]; then
-    FORCED=1; log "STOCK NOT BACK - FORCE RESET NOW (power 10-15 s) elapsed=$(elapsed)s"
+  if [ "$REBOOT_ACK" = 0 ] && [ $(( $(elapsed) % 8 )) -eq 0 ]; then
+    log "STOCK NOT BACK - FORCE RESET NOW (power 10-15 s) elapsed=$(elapsed)s"
   fi
   sleep 1
 done
 
+FORCED=0
+if [ "$STOCK" = 1 ] && [ "$REBOOT_ACK" = 0 ] && [ "$PROMPTED" = 1 ]; then
+  FORCED=1
+fi
 if [ "$STOCK" = 1 ]; then
   NEWID=$(timeout 4 "$ADB" -s "$S" shell cat /proc/sys/kernel/random/boot_id | tr -d '\r')
   log "stock returned boot_id=$NEWID live=$LIVE fault=$FAULT forced=$FORCED"
   printf 'serial=%s\nkernel=%s\nboot_completed=1\nboot_id=%s\n' "$S" \
     "$(timeout 4 "$ADB" -s "$S" shell uname -r | tr -d '\r')" "$NEWID" > "$RUN/identity-post.txt"
-  timeout 90 "$ADB" -s "$S" exec-out su -c "cat $BLK" > "$RUN/oplusreserve5-post.img" || log "post image failed"
-  if [ -s "$RUN/oplusreserve5-post.img" ]; then
-    sha256sum "$RUN/oplusreserve5-post.img" > "$RUN/post.sha256"
-    dd if="$RUN/oplusreserve5-post.img" of="$RUN/oplusreserve5-post-tail.img" bs=1048576 skip=62 count=2 status=none
-    sha256sum "$RUN/oplusreserve5-post-tail.img" > "$RUN/post-tail.sha256"
+  timeout 90 "$ADB" -s "$S" exec-out su -c "cat $BLK" > "$RUN/reserve5-post.img" || log "post image failed"
+  if [ -s "$RUN/reserve5-post.img" ]; then
+    sha256sum "$RUN/reserve5-post.img" > "$RUN/post.sha256"
+    dd if="$RUN/reserve5-post.img" of="$RUN/reserve5-post-tail.img" bs=1048576 skip=62 count=2 status=none
+    sha256sum "$RUN/reserve5-post-tail.img" > "$RUN/post-tail.sha256"
     python3 "$F/phase2-ufs-e4f-reserve5-20261130/tools/parse_reserve5_log.py" \
-      "$RUN/oplusreserve5-post.img" > "$RUN/parse.json" 2> "$RUN/parse.err" || true
+      "$RUN/reserve5-post.img" > "$RUN/parse.json" 2> "$RUN/parse.err" || true
     log "post=$(cat "$RUN/post.sha256")"
   fi
-  timeout 10 "$ADB" -s "$S" exec-out su -c 'tar -C /sys/fs/pstore -cf - . 2>/dev/null' > "$RUN/pstore.tar" 2>/dev/null || true
+  timeout 15 "$ADB" -s "$S" exec-out su -c 'tar -C /sys/fs/pstore -cf - . 2>/dev/null' > "$RUN/pstore-post.tar" 2>/dev/null || true
 else
   log "stock did not return within 90 s; preserve evidence and force-reset"
 fi

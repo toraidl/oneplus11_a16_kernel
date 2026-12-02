@@ -8935,3 +8935,23 @@ CLK_DONT_HOLD_STATE flags only after the provider handoff lifecycle is
 fixed, and keep the mdss-pll/reglog fixes.  Deliverables under
 review-e5ar-sol-analysis-20261202/ (REPORT, NEXT-FIX, TEST-PLAN,
 RISKS).  No build, boot or device operation.
+
+
+## E4F_E5AR_RUNNER_CORRECTION_20261202
+
+The E5ar runner was corrected per Sol's TEST-PLAN:
+- it captures reserve5-pre-untouched and pstore-pre-untouched BEFORE
+  clearing the reserve5 tail; the previous evidence is preserved;
+- T0 is set at the fastboot invocation and one monotonic deadline
+  governs the 34 s capture and 90 s recovery;
+- every adb/fastboot call is capped to the remaining phase budget;
+  fastboot boot is capped at 30 s and is never retransmitted;
+- recovery always attempts a bounded reboot after an early stop or at
+  T+34, executes for every post-boot return code, prompts the operator
+  immediately when the reboot is unacknowledged, and records a forced
+  recovery only if stock returns without an acknowledged reboot after
+  the prompt;
+- the polls capture backlight brightness/actual/bl_power and the
+  fault regex includes mismatch/read-status-failed; the post-34 s
+  dmesg capture was removed so recovery is not delayed.
+No ALLOW_RUN; one reviewed boot remains.
