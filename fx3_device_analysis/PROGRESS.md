@@ -9376,3 +9376,25 @@ state and uses a non-secure CPU-filled SurfaceComposerClient control
 layer to separate SF capture/readback from the BootAnimation producer
 and scanout.  E5ay stays ramdisk-only; E5ax kernel/DTB/vendor unchanged.
 Devin C (FastRPC/ADSP) still pending.
+
+
+## E4F_E5AY_C_PLAN_DEVIN_20261203
+
+Devin SWE-2.1 MAX (thought_level=max): the missing node is
+/dev/adsprpc-smd, not /dev/fastrpc*.  The correct 5.15 driver is the
+vendor frpc-adsprpc.ko from
+oneplus11_a16/kernel_platform/msm-kernel/drivers/char/adsprpc.c (legacy
+Qualcomm 'R' ioctl ABI), not upstream drivers/misc/fastrpc.c; a
+matching-vermagic build already exists in
+review-e5s-sol-splash-20261202/work/vendor-out/drivers/char/frpc-adsprpc.ko.
+The transport needs ADSP remoteproc -> GLINK -> rpmsg; stock DT uses
+qcom,pil-tz-generic but the 5.15 qcom_q6v5_pas matches qcom,kona-adsp-pas
+/cdsp-pas/slpi-pas.  E5ay repair: add the 16-module recursive closure
+(qcom_aoss, qcom_smd, qcom_glink, qcom_glink_smem, rproc_qcom_common,
+qmi_helpers, qcom_sysmon, qcom_pil_info, qcom_ramdump, oplus_mdmrst,
+qcom_q6v5, qcom_q6v5_pas, pdr_interface, frpc-adsprpc) after
+mdt_loader.ko, frpc-adsprpc last; patch lpass/turing/ssc compatibles to
+qcom,kona-*-pas; leave the existing msm_fastrpc/glink nodes.  Caveat:
+FastRPC is necessary but not sufficient for SoundTrigger
+getProperties_2_3(); the audio/LSM (APR/q6, /dev/snd/controlC0,
+Listen/mixer) is a separate larger port.  Plan in DEVIN-C-PLAN.md.
