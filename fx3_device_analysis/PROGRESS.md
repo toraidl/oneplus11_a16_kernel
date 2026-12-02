@@ -9417,3 +9417,22 @@ The offline runner fixture passed the FastRPC capture path, unreported
 stock slot, stock return at reboot dispatch +57 s and the one-shot guard.
 Image and device execution remain separate. No device actions in this
 milestone. See review-e5ba-fastrpc-20261203/REPORT.md and SHA256SUMS.
+
+
+## E4F_E5BB_BRIGHTNESS_OFFLINE_20261203
+
+Packed the separate E5BB brightness diagnostic from E5ax. E5az 45,
+60 and 90 s snapshots all show brightness 4095, actual brightness
+zero and bl_power zero. The corresponding 1080x2412 RGBA captures
+have alpha extrema (0, 0). E5BB replaces the early init wrapper and
+adds one PID 1 root-relative brightness write of 400 with exact errno
+and immediate/delayed readbacks. E5ax DTB and all 71 module payloads
+match packed E5BB, including msm_drm.
+
+Image SHA-256 3b76c0e10cd4c266f6fd1de745a88aa8ffaa13401f6dfec6d8430c2ec15abf37.
+Boot-v2 and CPIO readback PASS. GATE1–6 PASS with 4,921 matched import
+CRCs and zero unresolved symbols. The offline runner fixture passed
+brightness-only capture, same-slot stock return at reboot dispatch
++57 s and the one-shot guard. Optical behavior requires the later
+single temporary boot. See review-e5bb-brightness-20261203/REPORT.md
+and SHA256SUMS.
