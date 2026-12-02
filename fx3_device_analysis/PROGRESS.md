@@ -9552,3 +9552,29 @@ Boot-v2 readback, hashes, GATE1–6 with 96 modules/6,167 CRCs and
 the mocked one-shot audio runner passed. No device operation ran.
 Image SHA-256 df36e773de2149499accc23571605f1441825fbe384981efd4f6e27daea3b0a1.
 See review-e5bh-kona-audio-20261203/REPORT.md.
+
+## E4F_E5BH_DISPLAY_DIAG_DBV_OFFLINE_20261203
+
+E5BG verified rooted brightness write 400 (`bl_write rc=0`, retained at
++52/+80 s) with BootAnimation visible/DEVICE/frame 1406, `dumpsys display`
+Display 0 `state=UNKNOWN`, and a brief bottom flash followed by black.
+Code audit of `msm_drm` and `panel_id07.dts` (`S6E3HC3`) shows the panel
+uses big-endian 2-byte DCS 0x51 (`51 0f 1f`) while `qcom,mdss-dsi-bl-inverted-dbv`
+is absent from DT, causing `400` (`0x0190`) to transmit `{0x90, 0x01}`
+(effective 12-bit DBV `0x001`). Separately, auditd dmesg flooding hid
+the ~15 s flash/black DCS and display-power transitions.
+
+E5BH builds independently of ADSP from E5BG with two CPIO replacements:
+`lib/modules/5.15/msm_drm.ko` (enables big-endian `bl_inverted_dbv` for
+`S6E3HC3` and exposes audit-immune read-only `fx3_disp_state` and
+`fx3_disp_trace` module parameters recording bridge/power/backlight/DCS
+0x10/0x11/0x28/0x29/0x51/0x53/0x55/0x0A and SDE commit/kickoff/wr_ptr/
+rd_ptr/pp_done/ctl_done/plane/FB state) and `fx3-drm-test` (captures
+`/dev/fx3-e5bh-disp-trace.txt` at +8/+16/+20/+24 pre+post BL/+32/+52/+80 s
+alongside E5BG's full snapshots and one-shot 400 write). Kernel Image,
+DTB, both cmdline fields and the other 70 modules match E5BG byte-for-byte.
+
+Image SHA-256 761c90b34437a744ca99e7b59d78e1aeb552dcfa36b9459a850e415b8732bd36.
+Boot-v2 readback, exact 2-member CPIO delta, SHA256SUMS and GATE1–6 PASS
+(71 modules, 4,926 matched import CRCs, zero unresolved symbols). No
+device operation ran. See review-e5bh-display-diag-dbv-20261203/REPORT.md.

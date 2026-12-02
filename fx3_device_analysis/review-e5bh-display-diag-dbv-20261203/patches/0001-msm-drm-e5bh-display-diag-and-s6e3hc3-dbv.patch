@@ -1,0 +1,557 @@
+diff -ruN '--exclude=*.o' '--exclude=*.ko' '--exclude=*.cmd' '--exclude=*.d' '--exclude=*.mod*' '--exclude=*.symversions' '--exclude=*.orig' '--exclude=modules.order' '--exclude=Module.symvers' /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/dsi/dsi_ctrl.c /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/dsi/dsi_ctrl.c
+--- /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/dsi/dsi_ctrl.c	2026-12-02 17:22:49.525526942 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/dsi/dsi_ctrl.c	2026-12-03 06:04:56.200135867 +0800
+@@ -22,6 +22,7 @@
+ #include "dsi_panel.h"
+ 
+ #include "sde_dbg.h"
++#include "fx3_disp_diag.h"
+ 
+ #ifdef OPLUS_FEATURE_DISPLAY
+ #include "../oplus/oplus_display_interface.h"
+@@ -3573,6 +3574,33 @@
+ 					rc);
+ 	}
+ 
++	if (cmd->msg.tx_buf && cmd->msg.tx_len >= 1) {
++		const u8 *tx = cmd->msg.tx_buf;
++		u8 op = tx[0];
++		bool rd = !!(cmd->ctrl_flags & DSI_CTRL_CMD_READ);
++
++		if (op == 0x0a && rd) {
++			u8 rx0 = (rc > 0 && cmd->msg.rx_buf) ?
++				((const u8 *)cmd->msg.rx_buf)[0] : 0;
++			int prev = atomic_xchg(&fx3_disp_last_esd_0a, rx0);
++			int cnt = atomic_inc_return(&fx3_disp_esd_cnt);
++
++			if (cnt <= 6 || prev != rx0 || rc <= 0)
++				fx3_disp_log("dcs_rx 0a=%02x cnt=%d rc=%d",
++					     rx0, cnt, rc);
++		} else if (!rd && (op == 0x10 || op == 0x11 || op == 0x28 ||
++				   op == 0x29 || op == 0x51 || op == 0x53 ||
++				   op == 0x55)) {
++			u8 p1 = cmd->msg.tx_len > 1 ? tx[1] : 0;
++			u8 p2 = cmd->msg.tx_len > 2 ? tx[2] : 0;
++
++			fx3_disp_log("dcs_tx op=%02x ty=%02x lp=%d len=%zu p=%02x,%02x rc=%d",
++				     op, cmd->msg.type,
++				     !!(cmd->msg.flags & MIPI_DSI_MSG_USE_LPM),
++				     cmd->msg.tx_len, p1, p2, rc);
++		}
++	}
++
+ 	dsi_ctrl_update_state(dsi_ctrl, DSI_CTRL_OP_CMD_TX, 0x0);
+ 
+ 	mutex_unlock(&dsi_ctrl->ctrl_lock);
+diff -ruN '--exclude=*.o' '--exclude=*.ko' '--exclude=*.cmd' '--exclude=*.d' '--exclude=*.mod*' '--exclude=*.symversions' '--exclude=*.orig' '--exclude=modules.order' '--exclude=Module.symvers' /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/dsi/dsi_display.c /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/dsi/dsi_display.c
+--- /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/dsi/dsi_display.c	2026-12-02 20:23:48.468708253 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/dsi/dsi_display.c	2026-12-03 06:05:28.038676518 +0800
+@@ -23,6 +23,7 @@
+ #include "dsi_drm.h"
+ #include "dsi_clk.h"
+ #include "dsi_pwr.h"
++#include "fx3_disp_diag.h"
+ #include "sde_dbg.h"
+ #include "dsi_parser.h"
+ 
+@@ -1676,6 +1677,10 @@
+ 	}
+ 
+ 	SDE_EVT32(display->panel->power_mode, power_mode, rc);
++	atomic_inc(&fx3_disp_set_power_cnt);
++	atomic_set(&fx3_disp_last_power_mode, power_mode);
++	fx3_disp_log("set_pwr %d->%d rc=%d",
++		     display->panel->power_mode, power_mode, rc);
+ 	DSI_DEBUG("Power mode transition from %d to %d %s",
+ 			display->panel->power_mode, power_mode,
+ 			rc ? "failed" : "successful");
+diff -ruN '--exclude=*.o' '--exclude=*.ko' '--exclude=*.cmd' '--exclude=*.d' '--exclude=*.mod*' '--exclude=*.symversions' '--exclude=*.orig' '--exclude=modules.order' '--exclude=Module.symvers' /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/dsi/dsi_drm.c /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/dsi/dsi_drm.c
+--- /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/dsi/dsi_drm.c	2026-12-02 17:22:49.526733939 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/dsi/dsi_drm.c	2026-12-03 06:05:02.108050630 +0800
+@@ -20,6 +20,7 @@
+ 
+ #include "msm_drv.h"
+ #include "sde_encoder.h"
++#include "fx3_disp_diag.h"
+ 
+ #ifdef OPLUS_FEATURE_DISPLAY_ADFR
+ #include "../oplus/oplus_adfr.h"
+@@ -257,6 +258,9 @@
+ 		(void)dsi_display_unprepare(c_bridge->display);
+ 	}
+ 	SDE_ATRACE_END("dsi_display_enable");
++	fx3_disp_log("br_pre_en flags=0x%x act=%d en_rc=%d",
++		     c_bridge->dsi_mode.dsi_mode_flags,
++		     bridge->encoder->crtc->state->active_changed ? 1 : 0, rc);
+ 
+ 	if (c_bridge->display->fx3_cold_takeover && !c_bridge->display->fx3_cold_ready) {
+ 		c_bridge->display->fx3_cold_ready = !rc;
+@@ -296,8 +300,11 @@
+ 		DSI_ERR("[%d] DSI display post enabled failed, rc=%d\n",
+ 		       c_bridge->id, rc);
+ 
+-	if (display)
++	if (display) {
+ 		display->enabled = true;
++		atomic_inc(&fx3_disp_enables);
++		fx3_disp_log("br_en poms=%d", display->poms_pending ? 1 : 0);
++	}
+ 
+ 	if (display && display->drm_conn) {
+ 		sde_connector_helper_bridge_enable(display->drm_conn);
+@@ -328,8 +335,11 @@
+ 	}
+ 	display = c_bridge->display;
+ 
+-	if (display)
++	if (display) {
+ 		display->enabled = false;
++		atomic_inc(&fx3_disp_disables);
++		fx3_disp_log("br_dis poms=%d", display->poms_pending ? 1 : 0);
++	}
+ 
+ 	if (display && display->drm_conn) {
+ 		conn_state = to_sde_connector_state(display->drm_conn->state);
+@@ -383,6 +393,7 @@
+ 		sde_connector_helper_bridge_post_disable(display->drm_conn);
+ 
+ 	rc = dsi_display_unprepare(c_bridge->display);
++	fx3_disp_log("br_post_dis unprep_rc=%d", rc);
+ 	if (rc) {
+ 		DSI_ERR("[%d] DSI display unprepare failed, rc=%d\n",
+ 		       c_bridge->id, rc);
+diff -ruN '--exclude=*.o' '--exclude=*.ko' '--exclude=*.cmd' '--exclude=*.d' '--exclude=*.mod*' '--exclude=*.symversions' '--exclude=*.orig' '--exclude=modules.order' '--exclude=Module.symvers' /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/dsi/dsi_panel.c /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/dsi/dsi_panel.c
+--- /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/dsi/dsi_panel.c	2026-12-02 17:22:49.527006225 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/dsi/dsi_panel.c	2026-12-03 06:04:27.060556276 +0800
+@@ -14,6 +14,7 @@
+ #include "dsi_panel.h"
+ #include "dsi_ctrl_hw.h"
+ #include "dsi_parser.h"
++#include "fx3_disp_diag.h"
+ #include "sde_dbg.h"
+ #include "sde_dsc_helper.h"
+ #include "sde_vdc_helper.h"
+@@ -801,21 +802,31 @@
+ 	if (panel->oplus_priv.vidmode_backlight_async_wait_enable)
+ 		atomic_set(&panel->vidmode_backlight_async_wait, 0);
+ #else /* OPLUS_FEATURE_DISPLAY */
+-	if (panel->bl_config.bl_inverted_dbv)
+-		bl_lvl = (((bl_lvl & 0xff) << 8) | (bl_lvl >> 8));
++	{
++		u32 req_lvl = bl_lvl;
++
++		if (panel->bl_config.bl_inverted_dbv)
++			bl_lvl = (((bl_lvl & 0xff) << 8) | (bl_lvl >> 8));
+ 
+ #if defined(CONFIG_PXLW_IRIS)
+-	if (iris_is_chip_supported() && iris_is_pt_mode(panel))
+-		rc = iris_update_backlight(bl_lvl);
+-	else
++		if (iris_is_chip_supported() && iris_is_pt_mode(panel))
++			rc = iris_update_backlight(bl_lvl);
++		else
+ #endif
+-	rc = mipi_dsi_dcs_set_display_brightness(dsi, bl_lvl);
++		rc = mipi_dsi_dcs_set_display_brightness(dsi, bl_lvl);
+ #if defined(CONFIG_PXLW_IRIS)
+-	if (iris_is_chip_supported() && !iris_is_pt_mode(panel))
+-		rc = iris_update_backlight_value(bl_lvl);
++		if (iris_is_chip_supported() && !iris_is_pt_mode(panel))
++			rc = iris_update_backlight_value(bl_lvl);
+ #endif
+-	if (rc < 0)
+-		DSI_ERR("failed to update dcs backlight:%d\n", bl_lvl);
++		atomic_set(&fx3_disp_last_bl_req, (int)req_lvl);
++		atomic_set(&fx3_disp_last_bl_wire, (int)(bl_lvl & 0xffff));
++		fx3_disp_log("bl_dcs req=%u inv=%d wire=%02x,%02x lp=%d rc=%d",
++			     req_lvl, panel->bl_config.bl_inverted_dbv ? 1 : 0,
++			     bl_lvl & 0xff, (bl_lvl >> 8) & 0xff,
++			     panel->bl_config.lp_mode ? 1 : 0, rc);
++		if (rc < 0)
++			DSI_ERR("failed to update dcs backlight:%d\n", bl_lvl);
++	}
+ #endif /* OPLUS_FEATURE_DISPLAY */
+ 
+ 	if (unlikely(panel->bl_config.lp_mode))
+@@ -3331,6 +3342,17 @@
+ 
+ 	panel->bl_config.bl_inverted_dbv = utils->read_bool(utils->data,
+ 		"qcom,mdss-dsi-bl-inverted-dbv");
++	if (!panel->bl_config.bl_inverted_dbv && panel->name &&
++	    strstr(panel->name, "S6E3HC3")) {
++		panel->bl_config.bl_inverted_dbv = true;
++		DSI_INFO("FX3SEL E5BH S6E3HC3 big-endian DBV enabled\n");
++	}
++	atomic_set(&fx3_disp_bl_inv, panel->bl_config.bl_inverted_dbv ? 1 : 0);
++	fx3_disp_log("bl_cfg type=%d max=%u br_max=%u inv=%d upd=%d",
++		     panel->bl_config.type, panel->bl_config.bl_max_level,
++		     panel->bl_config.brightness_max_level,
++		     panel->bl_config.bl_inverted_dbv ? 1 : 0,
++		     panel->bl_config.bl_update);
+ 
+ #ifdef OPLUS_FEATURE_DISPLAY
+ 	rc = oplus_panel_parse_bl_config(panel);
+diff -ruN '--exclude=*.o' '--exclude=*.ko' '--exclude=*.cmd' '--exclude=*.d' '--exclude=*.mod*' '--exclude=*.symversions' '--exclude=*.orig' '--exclude=modules.order' '--exclude=Module.symvers' /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/fx3_disp_diag.h /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/fx3_disp_diag.h
+--- /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/fx3_disp_diag.h	1970-01-01 08:00:00.000000000 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/fx3_disp_diag.h	2026-12-03 06:03:37.466271795 +0800
+@@ -0,0 +1,34 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef _FX3_DISP_DIAG_H_
++#define _FX3_DISP_DIAG_H_
++
++#include <linux/atomic.h>
++
++extern atomic_t fx3_disp_enables;
++extern atomic_t fx3_disp_disables;
++extern atomic_t fx3_disp_set_power_cnt;
++extern atomic_t fx3_disp_last_power_mode;
++extern atomic_t fx3_disp_allow_bl;
++extern atomic_t fx3_disp_unset_bl;
++extern atomic_t fx3_disp_last_bl_req;
++extern atomic_t fx3_disp_last_bl_wire;
++extern atomic_t fx3_disp_bl_inv;
++extern atomic_t fx3_disp_last_esd_0a;
++extern atomic_t fx3_disp_esd_cnt;
++extern atomic_t fx3_disp_commits;
++extern atomic_t fx3_disp_kickoffs;
++extern atomic_t fx3_disp_wr_ptr_irqs;
++extern atomic_t fx3_disp_rd_ptr_irqs;
++extern atomic_t fx3_disp_pp_done_irqs;
++extern atomic_t fx3_disp_ctl_done_irqs;
++extern atomic_t fx3_disp_last_crtc_active;
++extern atomic_t fx3_disp_last_plane_cnt;
++extern atomic_t fx3_disp_last_fb_id;
++extern atomic_t fx3_disp_last_fb_w;
++extern atomic_t fx3_disp_last_fb_h;
++extern atomic_t fx3_disp_last_fb_fmt;
++extern atomic_t fx3_disp_last_lp_prop;
++
++void fx3_disp_log(const char *fmt, ...);
++
++#endif /* _FX3_DISP_DIAG_H_ */
+diff -ruN '--exclude=*.o' '--exclude=*.ko' '--exclude=*.cmd' '--exclude=*.d' '--exclude=*.mod*' '--exclude=*.symversions' '--exclude=*.orig' '--exclude=modules.order' '--exclude=Module.symvers' /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/sde/sde_connector.c /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/sde/sde_connector.c
+--- /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/sde/sde_connector.c	2026-12-02 17:22:49.527443259 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/sde/sde_connector.c	2026-12-03 06:05:33.557596894 +0800
+@@ -7,6 +7,7 @@
+ #define pr_fmt(fmt)	"[drm:%s:%d] " fmt, __func__, __LINE__
+ #include "msm_drv.h"
+ #include "sde_dbg.h"
++#include "fx3_disp_diag.h"
+ 
+ #include "sde_kms.h"
+ #include "sde_connector.h"
+@@ -222,8 +223,14 @@
+ 
+ 	if (!c_conn->allow_bl_update) {
+ 		c_conn->unset_bl_level = bl_lvl;
++		atomic_set(&fx3_disp_allow_bl, 0);
++		atomic_set(&fx3_disp_unset_bl, bl_lvl);
++		fx3_disp_log("bl_upd allow=0 pwr=%d st=0x%x req=%d lvl=%d",
++			     bd->props.power, bd->props.state,
++			     bd->props.brightness, bl_lvl);
+ 		return 0;
+ 	}
++	atomic_set(&fx3_disp_allow_bl, 1);
+ 
+ 	sde_vm_lock(sde_kms);
+ 
+@@ -246,6 +253,10 @@
+ 		if (!rc)
+ 			sde_dimming_bl_notify(c_conn, &display->panel->bl_config);
+ 		c_conn->unset_bl_level = 0;
++		atomic_set(&fx3_disp_unset_bl, 0);
++		fx3_disp_log("bl_upd allow=1 pwr=%d st=0x%x req=%d lvl=%d rc=%d",
++			     bd->props.power, bd->props.state,
++			     bd->props.brightness, bl_lvl, rc);
+ 	}
+ #else /* OPLUS_FEATURE_DISPLAY */
+ 	// Add for apollo to cache brightness
+@@ -1339,6 +1350,8 @@
+ 	}
+ 
+ 	c_conn->allow_bl_update = false;
++	atomic_set(&fx3_disp_allow_bl, 0);
++	fx3_disp_log("conn_dis allow_bl=0 poms=%d", poms_pending ? 1 : 0);
+ }
+ 
+ void sde_connector_helper_bridge_post_disable(struct drm_connector *connector)
+@@ -1375,6 +1388,10 @@
+ 		sde_encoder_wait_for_event(c_conn->encoder,
+ 				MSM_ENC_TX_COMPLETE);
+ 	c_conn->allow_bl_update = true;
++	atomic_set(&fx3_disp_allow_bl, 1);
++	fx3_disp_log("conn_en allow_bl=1 br=%d poms=%d",
++		     c_conn->bl_device ? c_conn->bl_device->props.brightness : -1,
++		     display->poms_pending ? 1 : 0);
+ 
+ 	if (!sde_in_trusted_vm(sde_kms) && c_conn->bl_device && !display->poms_pending) {
+ 		c_conn->bl_device->props.power = FB_BLANK_UNBLANK;
+diff -ruN '--exclude=*.o' '--exclude=*.ko' '--exclude=*.cmd' '--exclude=*.d' '--exclude=*.mod*' '--exclude=*.symversions' '--exclude=*.orig' '--exclude=modules.order' '--exclude=Module.symvers' /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/sde/sde_encoder_phys_cmd.c /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/sde/sde_encoder_phys_cmd.c
+--- /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/sde/sde_encoder_phys_cmd.c	2026-12-02 17:22:49.527998542 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/sde/sde_encoder_phys_cmd.c	2026-12-03 06:05:39.894505468 +0800
+@@ -10,6 +10,7 @@
+ #include "sde_core_irq.h"
+ #include "sde_formats.h"
+ #include "sde_trace.h"
++#include "fx3_disp_diag.h"
+ #if defined(CONFIG_PXLW_IRIS)
+ #include "dsi_iris_api.h"
+ #endif
+@@ -300,6 +301,7 @@
+ 	if (!phys_enc)
+ 		return;
+ 
++	atomic_inc(&fx3_disp_ctl_done_irqs);
+ 	SDE_ATRACE_BEGIN("ctl_done_irq");
+ 
+ 	_sde_encoder_phys_signal_frame_done(phys_enc);
+@@ -314,6 +316,7 @@
+ 	if (!phys_enc || !phys_enc->hw_pp)
+ 		return;
+ 
++	atomic_inc(&fx3_disp_pp_done_irqs);
+ 	SDE_ATRACE_BEGIN("pp_done_irq");
+ 
+ 	_sde_encoder_phys_signal_frame_done(phys_enc);
+@@ -364,6 +367,8 @@
+ 	if (!phys_enc || !phys_enc->hw_pp || !phys_enc->hw_intf || !phys_enc->hw_ctl)
+ 		return;
+ 
++	atomic_inc(&fx3_disp_rd_ptr_irqs);
++
+ #if defined(CONFIG_PXLW_IRIS) || defined(CONFIG_PXLW_SOFT_IRIS)
+ 	if (iris_is_chip_supported() || iris_is_softiris_supported()) {
+ 		conn = to_sde_connector(phys_enc->connector);
+@@ -449,6 +454,7 @@
+ 	if (!phys_enc || !phys_enc->hw_ctl)
+ 		return;
+ 
++	atomic_inc(&fx3_disp_wr_ptr_irqs);
+ 	SDE_ATRACE_BEGIN("wr_ptr_irq");
+ 	ctl = phys_enc->hw_ctl;
+ 	qsync_mode = sde_connector_get_qsync_mode(phys_enc->connector);
+@@ -1617,6 +1623,7 @@
+ 		SDE_ERROR("invalid encoder\n");
+ 		return -EINVAL;
+ 	}
++	atomic_inc(&fx3_disp_kickoffs);
+ 	SDE_DEBUG_CMDENC(cmd_enc, "pp %d\n", phys_enc->hw_pp->idx - PINGPONG_0);
+ 
+ 	phys_enc->frame_trigger_mode = params->frame_trigger_mode;
+diff -ruN '--exclude=*.o' '--exclude=*.ko' '--exclude=*.cmd' '--exclude=*.d' '--exclude=*.mod*' '--exclude=*.symversions' '--exclude=*.orig' '--exclude=modules.order' '--exclude=Module.symvers' /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/sde/sde_kms.c /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/sde/sde_kms.c
+--- /home/bruce/kernel_build/fx3_device_analysis/review-e5av-hwc-first-commit-20261202/src/display-drivers/msm/sde/sde_kms.c	2026-12-02 21:04:32.001669771 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/sde/sde_kms.c	2026-12-03 06:04:22.703619135 +0800
+@@ -130,6 +130,163 @@
+ MODULE_PARM_DESC(fx3_cold_takeover, "Quiesce the inherited Find X3 command route before KMS");
+ MODULE_PARM_DESC(sdecustom, "Enable customizations for sde clients");
+ 
++#include "fx3_disp_diag.h"
++
++atomic_t fx3_disp_enables = ATOMIC_INIT(0);
++atomic_t fx3_disp_disables = ATOMIC_INIT(0);
++atomic_t fx3_disp_set_power_cnt = ATOMIC_INIT(0);
++atomic_t fx3_disp_last_power_mode = ATOMIC_INIT(-1);
++atomic_t fx3_disp_allow_bl = ATOMIC_INIT(0);
++atomic_t fx3_disp_unset_bl = ATOMIC_INIT(0);
++atomic_t fx3_disp_last_bl_req = ATOMIC_INIT(-1);
++atomic_t fx3_disp_last_bl_wire = ATOMIC_INIT(-1);
++atomic_t fx3_disp_bl_inv = ATOMIC_INIT(-1);
++atomic_t fx3_disp_last_esd_0a = ATOMIC_INIT(-1);
++atomic_t fx3_disp_esd_cnt = ATOMIC_INIT(0);
++atomic_t fx3_disp_commits = ATOMIC_INIT(0);
++atomic_t fx3_disp_kickoffs = ATOMIC_INIT(0);
++atomic_t fx3_disp_wr_ptr_irqs = ATOMIC_INIT(0);
++atomic_t fx3_disp_rd_ptr_irqs = ATOMIC_INIT(0);
++atomic_t fx3_disp_pp_done_irqs = ATOMIC_INIT(0);
++atomic_t fx3_disp_ctl_done_irqs = ATOMIC_INIT(0);
++atomic_t fx3_disp_last_crtc_active = ATOMIC_INIT(-1);
++atomic_t fx3_disp_last_plane_cnt = ATOMIC_INIT(0);
++atomic_t fx3_disp_last_fb_id = ATOMIC_INIT(0);
++atomic_t fx3_disp_last_fb_w = ATOMIC_INIT(0);
++atomic_t fx3_disp_last_fb_h = ATOMIC_INIT(0);
++atomic_t fx3_disp_last_fb_fmt = ATOMIC_INIT(0);
++atomic_t fx3_disp_last_lp_prop = ATOMIC_INIT(-1);
++
++#define FX3_DISP_HEAD_MAX 1536
++#define FX3_DISP_TAIL_MAX 2048
++
++static DEFINE_SPINLOCK(fx3_disp_log_lock);
++static char fx3_disp_head[FX3_DISP_HEAD_MAX];
++static size_t fx3_disp_head_len;
++static char fx3_disp_tail[FX3_DISP_TAIL_MAX];
++static size_t fx3_disp_tail_len;
++static unsigned int fx3_disp_dropped;
++
++void fx3_disp_log(const char *fmt, ...)
++{
++	char line[160];
++	va_list args;
++	int n;
++	unsigned long flags;
++	u64 ms = div_u64(ktime_get_boottime_ns(), 1000000ULL);
++
++	n = scnprintf(line, sizeof(line), "t=%llu ", (unsigned long long)ms);
++	va_start(args, fmt);
++	n += vscnprintf(line + n, sizeof(line) - n, fmt, args);
++	va_end(args);
++	if (n < (int)sizeof(line) - 1) {
++		line[n++] = '\n';
++		line[n] = '\0';
++	} else {
++		line[sizeof(line) - 2] = '\n';
++		n = sizeof(line) - 1;
++	}
++
++	spin_lock_irqsave(&fx3_disp_log_lock, flags);
++	if (fx3_disp_head_len + n <= FX3_DISP_HEAD_MAX) {
++		memcpy(fx3_disp_head + fx3_disp_head_len, line, n);
++		fx3_disp_head_len += n;
++	} else {
++		if (n >= FX3_DISP_TAIL_MAX) {
++			memcpy(fx3_disp_tail, line, FX3_DISP_TAIL_MAX - 1);
++			fx3_disp_tail_len = FX3_DISP_TAIL_MAX - 1;
++			fx3_disp_dropped++;
++		} else {
++			if (fx3_disp_tail_len + n > FX3_DISP_TAIL_MAX) {
++				size_t cut = fx3_disp_tail_len + n - FX3_DISP_TAIL_MAX;
++				char *nl = memchr(fx3_disp_tail + cut, '\n',
++						  fx3_disp_tail_len - cut);
++
++				if (nl)
++					cut = (size_t)(nl - fx3_disp_tail) + 1;
++				else
++					cut = fx3_disp_tail_len;
++				memmove(fx3_disp_tail, fx3_disp_tail + cut,
++					fx3_disp_tail_len - cut);
++				fx3_disp_tail_len -= cut;
++				fx3_disp_dropped++;
++			}
++			memcpy(fx3_disp_tail + fx3_disp_tail_len, line, n);
++			fx3_disp_tail_len += n;
++		}
++	}
++	spin_unlock_irqrestore(&fx3_disp_log_lock, flags);
++}
++
++static int fx3_disp_state_get(char *buf, const struct kernel_param *kp)
++{
++	return scnprintf(buf, PAGE_SIZE,
++		"en=%d dis=%d set_pwr=%d pwr_mode=%d lp_prop=%d allow_bl=%d unset_bl=%d "
++		"bl_inv=%d bl_req=%d bl_wire=0x%04x esd_0a=0x%02x esd_cnt=%d "
++		"commits=%d kickoffs=%d wr_ptr=%d rd_ptr=%d pp_done=%d ctl_done=%d "
++		"crtc_act=%d planes=%d fb=%d:%dx%d fmt=0x%08x dropped=%u\n",
++		atomic_read(&fx3_disp_enables),
++		atomic_read(&fx3_disp_disables),
++		atomic_read(&fx3_disp_set_power_cnt),
++		atomic_read(&fx3_disp_last_power_mode),
++		atomic_read(&fx3_disp_last_lp_prop),
++		atomic_read(&fx3_disp_allow_bl),
++		atomic_read(&fx3_disp_unset_bl),
++		atomic_read(&fx3_disp_bl_inv),
++		atomic_read(&fx3_disp_last_bl_req),
++		atomic_read(&fx3_disp_last_bl_wire) & 0xffff,
++		atomic_read(&fx3_disp_last_esd_0a) & 0xff,
++		atomic_read(&fx3_disp_esd_cnt),
++		atomic_read(&fx3_disp_commits),
++		atomic_read(&fx3_disp_kickoffs),
++		atomic_read(&fx3_disp_wr_ptr_irqs),
++		atomic_read(&fx3_disp_rd_ptr_irqs),
++		atomic_read(&fx3_disp_pp_done_irqs),
++		atomic_read(&fx3_disp_ctl_done_irqs),
++		atomic_read(&fx3_disp_last_crtc_active),
++		atomic_read(&fx3_disp_last_plane_cnt),
++		atomic_read(&fx3_disp_last_fb_id),
++		atomic_read(&fx3_disp_last_fb_w),
++		atomic_read(&fx3_disp_last_fb_h),
++		(u32)atomic_read(&fx3_disp_last_fb_fmt),
++		fx3_disp_dropped);
++}
++
++static int fx3_disp_trace_get(char *buf, const struct kernel_param *kp)
++{
++	unsigned long flags;
++	size_t off = 0;
++
++	spin_lock_irqsave(&fx3_disp_log_lock, flags);
++	if (fx3_disp_head_len) {
++		size_t n = min(fx3_disp_head_len, (size_t)(PAGE_SIZE - 64));
++
++		memcpy(buf + off, fx3_disp_head, n);
++		off += n;
++	}
++	if (fx3_disp_dropped)
++		off += scnprintf(buf + off, PAGE_SIZE - off,
++				 "... dropped=%u ...\n", fx3_disp_dropped);
++	if (fx3_disp_tail_len && off + 1 < PAGE_SIZE) {
++		size_t n = min(fx3_disp_tail_len, (size_t)(PAGE_SIZE - off - 1));
++
++		memcpy(buf + off, fx3_disp_tail, n);
++		off += n;
++	}
++	buf[off] = '\0';
++	spin_unlock_irqrestore(&fx3_disp_log_lock, flags);
++	return (int)off;
++}
++
++static const struct kernel_param_ops fx3_disp_state_ops = {
++	.get = fx3_disp_state_get,
++};
++static const struct kernel_param_ops fx3_disp_trace_ops = {
++	.get = fx3_disp_trace_get,
++};
++module_param_cb(fx3_disp_state, &fx3_disp_state_ops, NULL, 0444);
++module_param_cb(fx3_disp_trace, &fx3_disp_trace_ops, NULL, 0444);
++
+ static int sde_kms_hw_init(struct msm_kms *kms);
+ static int _sde_kms_mmu_destroy(struct sde_kms *sde_kms);
+ static int _sde_kms_mmu_init(struct sde_kms *sde_kms);
+@@ -1381,6 +1538,49 @@
+ 
+ 	SDE_ATRACE_BEGIN("sde_kms_commit");
+ 	for_each_old_crtc_in_state(old_state, crtc, old_crtc_state, i) {
++		int cnum = atomic_inc_return(&fx3_disp_commits);
++		int pcnt = 0;
++		u32 fb_id = 0, fb_w = 0, fb_h = 0, fb_fmt = 0;
++		int lp_prop = -1;
++		struct drm_plane *plane;
++		struct drm_connector *conn;
++		struct drm_connector_state *old_cstate;
++		int ci;
++		int prev_act, prev_pcnt, prev_fb, prev_lp;
++
++		drm_for_each_plane(plane, crtc->dev) {
++			if (plane->state && plane->state->crtc == crtc &&
++			    plane->state->fb) {
++				if (!pcnt) {
++					fb_id = plane->state->fb->base.id;
++					fb_w = plane->state->fb->width;
++					fb_h = plane->state->fb->height;
++					fb_fmt = plane->state->fb->format ?
++						plane->state->fb->format->format : 0;
++				}
++				pcnt++;
++			}
++		}
++		for_each_old_connector_in_state(old_state, conn, old_cstate, ci) {
++			if (conn->state && conn->state->crtc == crtc)
++				lp_prop = sde_connector_get_property(conn->state,
++								     CONNECTOR_PROP_LP);
++		}
++		prev_act = atomic_xchg(&fx3_disp_last_crtc_active,
++				       crtc->state->active ? 1 : 0);
++		prev_pcnt = atomic_xchg(&fx3_disp_last_plane_cnt, pcnt);
++		prev_fb = atomic_xchg(&fx3_disp_last_fb_id, (int)fb_id);
++		atomic_set(&fx3_disp_last_fb_w, (int)fb_w);
++		atomic_set(&fx3_disp_last_fb_h, (int)fb_h);
++		atomic_set(&fx3_disp_last_fb_fmt, (int)fb_fmt);
++		prev_lp = atomic_xchg(&fx3_disp_last_lp_prop, lp_prop);
++		if (cnum <= 5 || prev_act != (crtc->state->active ? 1 : 0) ||
++		    prev_pcnt != pcnt || prev_lp != lp_prop ||
++		    (prev_fb == 0 && fb_id != 0)) {
++			fx3_disp_log("commit#%d act=%d lp=%d planes=%d fb=%u:%ux%u fmt=0x%08x",
++				     cnum, crtc->state->active ? 1 : 0, lp_prop,
++				     pcnt, fb_id, fb_w, fb_h, fb_fmt);
++		}
+ 		if (crtc->state->active) {
+ 			SDE_EVT32(DRMID(crtc), old_state);
+ 			sde_crtc_commit_kickoff(crtc, old_crtc_state);
