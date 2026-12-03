@@ -1,0 +1,243 @@
+--- v2/src/fx3-drm-test-v2.c
++++ v2.1/src/fx3-drm-test-v2.1.c
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: Apache-2.0
+ #define _GNU_SOURCE
+-#define FX3_DIAG_TAG "E5D9V2"
++#define FX3_DIAG_TAG "E5D9V21"
+ 
+ #include <dirent.h>
+ #include <stdbool.h>
+@@ -22,24 +22,35 @@
+ #define OBSERVE_MS 8000
+ #define WATCHDOG_S 180
+ #define WATCHDOG_CANCEL "dev/fx3-e5bq-watchdog.cancel"
++#define START_TRIGGER "data/local/tmp/fx3_adsp_start"
++#define START_TRIGGER_CONTENT "start\n"
++#define TRIGGER_POLL_MS 100
+ 
+ static int sink = -1;
+ 
+ static void record(const char *fmt, ...)
+ {
+-	char buf[2500];
++	char buf[2500], kmsg[1024];
+ 	int prefix, n;
+ 	va_list ap;
+ 
+-	if (sink < 0)
+-		return;
+ 	prefix = snprintf(buf, sizeof(buf), "t_ms=%lld ", boot_ms());
++	if (prefix < 0 || (size_t)prefix >= sizeof(buf))
++		return;
+ 	va_start(ap, fmt);
+ 	n = vsnprintf(buf + prefix, sizeof(buf) - (size_t)prefix, fmt, ap);
+ 	va_end(ap);
+ 	if (n >= 0 && (size_t)(n + prefix) < sizeof(buf) - 1) {
+ 		buf[prefix + n] = '\n';
+-		(void)write(sink, buf, (size_t)(prefix + n + 1));
++		if (sink >= 0)
++			(void)write(sink, buf, (size_t)(prefix + n + 1));
++		if (kmsg_fd >= 0) {
++			int kn = snprintf(kmsg, sizeof(kmsg), "FX3SEL " FX3_DIAG_TAG " %.*s\n",
++					  900, buf);
++
++			if (kn > 0 && (size_t)kn < sizeof(kmsg))
++				(void)write(kmsg_fd, kmsg, (size_t)kn);
++		}
+ 	}
+ }
+ 
+@@ -62,7 +73,41 @@
+ static void watchdog_run(void)
+ {
+ 	const struct timespec deadline = { .tv_sec = WATCHDOG_S };
+-	int rc;
++	pid_t syncer;
++	int rc, status;
++
++	if (setsid() < 0) {
++		record("watchdog setsid_rc=%d; watchdog disabled", -errno);
++		mark("watchdog setsid_rc=%d; watchdog disabled", -errno);
++		_exit(1);
++	}
++	record("watchdog detached sid=%ld deadline_s=%d", (long)getsid(0), WATCHDOG_S);
++	record("watchdog sync_early fork_enter");
++	syncer = fork();
++	if (!syncer) {
++		sync();
++		record("watchdog sync_early done");
++		_exit(0);
++	}
++	if (syncer < 0) {
++		record("watchdog sync_early fork_rc=%d; watchdog continues", -errno);
++	} else {
++		while (boot_ms() < (long long)WATCHDOG_S * 1000) {
++			pid_t finished = waitpid(syncer, &status, WNOHANG);
++
++			if (finished == syncer) {
++				record("watchdog sync_early reaped status=%d", status);
++				break;
++			}
++			if (finished < 0 && errno != EINTR) {
++				record("watchdog sync_early waitpid_rc=%d", -errno);
++				break;
++			}
++			pause_ms(TRIGGER_POLL_MS);
++		}
++		if (boot_ms() >= (long long)WATCHDOG_S * 1000)
++			record("watchdog sync_early still_running_at_deadline; watchdog continues");
++	}
+ 
+ 	do {
+ 		rc = clock_nanosleep(CLOCK_BOOTTIME, TIMER_ABSTIME, &deadline, NULL);
+@@ -73,11 +118,6 @@
+ 	}
+ 
+ 	rc = watchdog_cancelled();
+-	if (!rc) {
+-		mark("FX3E5C4 watchdog syncing before reboot");
+-		sync();
+-		rc = watchdog_cancelled();
+-	}
+ 	if (rc) {
+ 		mark("FX3E5C4 watchdog cancel_check=%d", rc);
+ 		_exit(rc < 0);
+@@ -97,9 +137,9 @@
+ 	if (!child)
+ 		watchdog_run();
+ 	if (child < 0)
+-		mark("FX3E5C4 watchdog fork_rc=%d", -errno);
++		record("watchdog fork_rc=%d", -errno);
+ 	else
+-		record("FX3E5C4 watchdog armed pid=%ld deadline_s=%d",
++		record("watchdog_armed pid=%ld deadline_s=%d",
+ 		       (long)child, WATCHDOG_S);
+ }
+ 
+@@ -296,6 +336,11 @@
+ 	if (!worker) {
+ 		char state[32];
+ 
++		if (setsid() < 0) {
++			record("start_worker setsid_rc=%d; start not attempted", -errno);
++			_exit(1);
++		}
++		record("start_worker detached sid=%ld", (long)getsid(0));
+ 		record("start_write_enter name=" ADSP);
+ 		rc = write_attr(adsp, "state", "start\n");
+ 		record("start_write_rc=%d errno=%d", rc, rc < 0 ? -rc : 0);
+@@ -333,6 +378,42 @@
+ 	return 1;
+ }
+ 
++/* Return 1 only after consuming one exact, regular-file trigger; 0 means
++ * absent, and a negative errno/value means present but invalid or unreadable. */
++static int consume_start_trigger(int root)
++{
++	char content[sizeof(START_TRIGGER_CONTENT) + 1];
++	ssize_t n;
++	struct stat st;
++	int fd, rc;
++
++	fd = openat(root, START_TRIGGER, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
++	if (fd < 0)
++		return errno == ENOENT ? 0 : -errno;
++	if (fstat(fd, &st) < 0) {
++		rc = -errno;
++		close(fd);
++		return rc;
++	}
++	if (!S_ISREG(st.st_mode)) {
++		close(fd);
++		return -EINVAL;
++	}
++	do {
++		n = read(fd, content, sizeof(content));
++	} while (n < 0 && errno == EINTR);
++	rc = n < 0 ? -errno : 0;
++	close(fd);
++	if (rc)
++		return rc;
++	if ((size_t)n != sizeof(START_TRIGGER_CONTENT) - 1 ||
++	    memcmp(content, START_TRIGGER_CONTENT, sizeof(START_TRIGGER_CONTENT) - 1))
++		return -EINVAL;
++	if (unlinkat(root, START_TRIGGER, 0) < 0)
++		return -errno;
++	return 1;
++}
++
+ /* E5C4: start the stock vendor.pd_mapper binary from this early helper.
+  * Zero first-stage fstab change: the helper follows PID 1 across switch_root
+  * via /proc/1/root (pid1_root()), so /vendor is visible post-switch. The
+@@ -407,9 +488,16 @@
+ 	static const char *const labels[] = { "4", "5.5", "6", "7", "10", "18", "24" };
+ 	size_t point = 0;
+ 	int fw = -ENOENT, param = -EAGAIN, adsp_rc = -ENOENT;
+-	bool configured = false;
++	bool configured = false, trigger_seen = false, bad_trigger_logged = false;
+ 
+ 	init_diagnostics(argc, argv);
++	if (setsid() < 0) {
++		record("helper setsid_rc=%d; trigger poll aborted", -errno);
++		mark("helper setsid_rc=%d; trigger poll aborted", -errno);
++		return 1;
++	}
++	record("helper_detached sid=%ld; bounded trigger poll will not hold init",
++	       (long)getsid(0));
+ 	while (boot_ms() < PREFLIGHT_END) {
+ 		int root = pid1_root(), adsp;
+ 
+@@ -442,16 +530,30 @@
+ 			snapshot(root, adsp, labels[point], fw, param, "not_sent");
+ 			point++;
+ 		}
+-		if (adsp >= 0 && !fw && !param && boot_ms() >= START_FLOOR) {
++		if (!trigger_seen) {
++			int trigger_rc = consume_start_trigger(root);
++
++			if (trigger_rc == 1) {
++				trigger_seen = true;
++				record("start_trigger_consumed path=/" START_TRIGGER " content=start\\n");
++			} else if (trigger_rc < 0 && !bad_trigger_logged) {
++				bad_trigger_logged = true;
++				record("start_trigger_invalid path=/" START_TRIGGER " rc=%d; waiting for a valid trigger",
++				       trigger_rc);
++			}
++		}
++		if (trigger_seen && boot_ms() >= START_FLOOR && adsp >= 0 && !fw && !param) {
+ 			char state[32];
+ 			int rc = read_attr(adsp, "state", state, sizeof(state));
+-			int start_rc;
++			int start_rc = rc;
+ 
+ 			if (!rc && !strcmp(state, "offline"))
+ 				start_rc = start_and_observe(root, adsp);
+ 			else {
+-				record("start_not_sent state_rc=%d state=%s", rc, rc ? "?" : state);
+-				start_rc = rc;
++				record("start_not_sent state_rc=%d state=%s reason=triggered_but_not_offline",
++				       rc, rc ? "?" : state);
++				if (!rc)
++					start_rc = -EALREADY;
+ 			}
+ 			if (!start_rc)
+ 				spawn_pd_mapper(root);
+@@ -464,11 +566,11 @@
+ 		if (adsp >= 0)
+ 			close(adsp);
+ 		close(root);
+-		pause_ms(100);
++		pause_ms(TRIGGER_POLL_MS);
+ 	}
+-	record("preflight_deadline fw_rc=%d param_rc=%d adsp_rc=%d start_result=not_sent",
+-	       fw, param, adsp_rc);
+-	mark("preflight_deadline sink_rc=%d fw_rc=%d param_rc=%d adsp_rc=%d",
+-	     sink < 0 ? sink : 0, fw, param, adsp_rc);
+-	return 1;
++	record("trigger_poll_timeout deadline_ms=%d interval_ms=%d trigger_seen=%d start_result=not_sent fw_rc=%d param_rc=%d adsp_rc=%d fallback=safe_baseline",
++	       PREFLIGHT_END, TRIGGER_POLL_MS, trigger_seen, fw, param, adsp_rc);
++	mark("trigger_poll_timeout deadline_ms=%d trigger_seen=%d fallback=safe_baseline",
++	     PREFLIGHT_END, trigger_seen);
++	return 0;
+ }

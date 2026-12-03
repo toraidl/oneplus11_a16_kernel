@@ -10945,3 +10945,17 @@ start default-OFF behind explicit trigger, populate
 separately gated, kmsg stream from second zero. Building the
 safe-baseline v2.1 now (observability + trigger-gating only;
 ignition itself stays for phase 2 after oplusreserve).
+
+## E4F_V21_PACK_20261204
+
+v2.1 safe-baseline packed: `96742dbe…` (95.7 MB), verify
+green on re-run, Image `94c4cc16` identical, ramdisk delta
+exactly one CPIO member (/fx3-drm-test). Trigger: exact
+`start\n` at /data/local/tmp/fx3_adsp_start, 100 ms poll to
+T+44s, safe fallback; watchdog + worker detached, diag to
+kmsg+tmpfs. FIRST-BOOT-CHECKLIST.md staged (W0/W1 OFF,
+trigger once post-W1, W2/W3 to T+165, pstore/reserve
+recipe). BLOCKED on hands: phone still USB-hung from v2 run;
+needs physical power-cycle to stock first. Next: user wakes
+-> power-cycle -> stock verify -> v2.1 boot (ALLOW_RUN-5) ->
+trigger at T+20 -> oplusreserve phase 2.

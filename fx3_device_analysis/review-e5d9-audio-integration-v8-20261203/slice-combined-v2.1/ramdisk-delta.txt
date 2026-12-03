@@ -1,0 +1,16 @@
+v2 -> v2.1 packed ramdisk comparison
+
+Method: unpack both boot images, split each bootconfig footer, decompress the
+ramdisk CPIO, and compare every member name, mode, and byte sequence.
+
+CPIO members compared: 150
+Changed members: 1
+
+Only changed member: /fx3-drm-test (mode 0755)
+  v2:   2,180,064 bytes, SHA-256 11f8d1c5587bdeba2b996529065ba77bcb157d2a795f1456aec4d1d2dcb71ef7
+  v2.1: 2,181,808 bytes, SHA-256 1b84746278a388841c8f1f8e6cc89dae603ac61b9aa92722ab365fd72c46a0f1
+
+All other CPIO members: identical names, modes, and contents.
+DTB: identical to v2, SHA-256 8f5378f8da963857d58a7c5ddf65acfb29fcc399015355915b617d354b45dfae
+Kernel Image: identical to v1/v2, SHA-256 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53
+Bootconfig readback: byte-for-byte identical to v2; vendor-first firmware path, 4M log buffer, audit 0.
