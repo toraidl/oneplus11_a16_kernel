@@ -10120,6 +10120,20 @@ hang-free, which is the property E5BY lacked). Run expects mapper PID,
 `NEW_SERVER 0x40` v1 i1, `pdr_locate instance=74 rc=0`, notifier UP
 `ispdup=1`. See review-e5c0-audio-pdmapper-20261203/.
 
+## E4F_E5C2_KGSL_STOP7_RUN1_20261203
+
+E5C2 (`1b1f617a…`, only msm_kgsl.ko differs from E5C1: compiled
+stop_stage=7) booted once from stock #155. At 24.5 s:
+`fx3_kgsl_stop_stage=7`, `fx3_kgsl_last_stage=6`,
+`fx3_kgsl_done_stage=6`, `fx3_kgsl_wdt_sec=0`,
+`firmware_class.path=/vendor/firmware`, `/dev/kgsl-3d0` 505,0 0666,
+`preemption_init ret=0` on both attempts. `done_stage=6` proves stage
+6 (`gmu_hfi_start`) exited ret=0; stage 7 is deliberately not entered.
+Phone returned to stock #155 (`271aff74…`) normally. Next: E5C3 with
+compiled stop_stage=8 (only msm_kgsl.ko), expected stage 7 (MMU OOB
+HFI) EXIT ret=0, stage 8 STOP, `done_stage=7`. See
+review-e5c2-kgsl-stop7-20261203/RUN-1-FINDING.md and run1/.
+
 ## E4F_E5BX_KGSL_STOP4_RUN1_20261203
 
 E5BX (`72de2c72…`, only msm_kgsl.ko differs from E5BW: compiled
