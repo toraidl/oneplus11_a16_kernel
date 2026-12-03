@@ -10499,3 +10499,16 @@ screencap stays black (readback limitation; optical is ground
 truth). E5D5 (drop ADRENO_APRIV) stays the production fault fix;
 garble needs buffer/UBWC decode. Stock return 5bf7df71. See
 review-e5d0-kgsl-full-20261203/RUN-5-FINDING.md and run5/.
+
+## E4F_E5D5_DISPLAY_RUN1_20261203
+
+E5D5 (`b38d2255…`, single DT property 0x400->0x40000000) booted
+from stock #155; candidate alive past 67 s, stock return
+`2d656cf6…` normal. M1: perfcounter=1 control, restart pid 3142
+alive 28 s+, faultcount flat at 2, 1194 commits/1170 kickoffs,
+real gpubusy, esd 0x9f; SF shows BootAnimation layers on a
+verified compressed plane. Optical: CLEAN moving logo — first
+ever on 5.15 (assets stock, kernel/pipeline candidate, NOT
+stock). SDE decode config implicated independent of APRIV;
+production carries the corrected encoding. See
+review-e5d5-display-ubwc-20261203/RUN-1-FINDING.md and run1/.
