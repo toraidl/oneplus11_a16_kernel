@@ -1,0 +1,60 @@
+--- a/audio-kernel/oppo/driver/audio_extend_drv.c
++++ b/audio-kernel/oppo/driver/audio_extend_drv.c
+@@ -232,6 +232,17 @@
+ 	return 0;
+ }
+ 
++static bool extend_codec_dai_ready(const char *codec_name,
++				   const char *dai_name)
++{
++	struct snd_soc_dai_link_component dlc = {
++		.name = codec_name,
++		.dai_name = dai_name,
++	};
++
++	return snd_soc_find_dai_with_mutex(&dlc) != NULL;
++}
++
+ static void extend_codec_be_dailink(struct codec_prop_info *codec_info, struct snd_soc_dai_link *dailink, size_t size)
+ {
+ 	int i2s_id = 0;
+@@ -258,14 +269,17 @@
+ 
+ 	if (!strcmp(codec_info->codec_vendor, extend_codec_vendor[CODEC_VENDOR_NXP])) {
+ 		if (codec_info->dev_cnt == 1) {
+-			if (snd_soc_lookup_component(NULL, codec_info->codec_name[0])) {
++			if (extend_codec_dai_ready(codec_info->codec_name[0],
++				   codec_info->codec_dai_name[0])) {
+ 				pr_info("%s: use %s mono dailink replace\n", __func__, codec_info->codec_vendor);
+ 				dailink[i2s_id*2].codecs[0].name = codec_info->codec_name[0];
+ 				dailink[i2s_id*2].codecs[0].dai_name = codec_info->codec_dai_name[0];
+ 			}
+ 		} else if (codec_info->dev_cnt == 2) {
+-			if (snd_soc_lookup_component(NULL, codec_info->codec_name[0])
+-				|| snd_soc_lookup_component(NULL, codec_info->codec_name[1])) {
++			if (extend_codec_dai_ready(codec_info->codec_name[0],
++					   codec_info->codec_dai_name[0]) &&
++			    extend_codec_dai_ready(codec_info->codec_name[1],
++					   codec_info->codec_dai_name[1])) {
+ 				pr_info("%s: use %s stereo dailink replace\n", __func__, codec_info->codec_vendor);
+ 				for (i = 0; i < codec_info->dev_cnt; i++) {
+ 					tfa98xx_dails[i].name = codec_info->codec_name[i];
+@@ -278,10 +292,14 @@
+ 			}
+ 		} else if (codec_info->dev_cnt == 4) {
+ 		    /*modified for tfa98xx 4PA tdm audio support*/
+-			if (snd_soc_lookup_component(NULL, codec_info->codec_name[0])
+-				|| snd_soc_lookup_component(NULL, codec_info->codec_name[1])
+-				|| snd_soc_lookup_component(NULL, codec_info->codec_name[2])
+-				|| snd_soc_lookup_component(NULL, codec_info->codec_name[3])) {
++			if (extend_codec_dai_ready(codec_info->codec_name[0],
++					   codec_info->codec_dai_name[0]) &&
++			    extend_codec_dai_ready(codec_info->codec_name[1],
++					   codec_info->codec_dai_name[1]) &&
++			    extend_codec_dai_ready(codec_info->codec_name[2],
++					   codec_info->codec_dai_name[2]) &&
++			    extend_codec_dai_ready(codec_info->codec_name[3],
++					   codec_info->codec_dai_name[3])) {
+ 				pr_info("%s: use %s stereo dailink replace\n", __func__, codec_info->codec_vendor);
+ 				for (i = 0; i < codec_info->dev_cnt; i++) {
+ 					tfa98xx_tdm_dails[i].name = codec_info->codec_name[i];

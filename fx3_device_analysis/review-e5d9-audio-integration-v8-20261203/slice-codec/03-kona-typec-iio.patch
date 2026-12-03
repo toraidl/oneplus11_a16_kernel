@@ -1,0 +1,19 @@
+--- a/vendor/qcom/proprietary/devicetree-4.19/21623/kona-audio.dtsi
++++ b/vendor/qcom/proprietary/devicetree-4.19/21623/kona-audio.dtsi
+@@ -1,4 +1,5 @@
+ #include <dt-bindings/clock/qcom,audio-ext-clk.h>
++#include <dt-bindings/iio/qti_power_supply_iio.h>
+ #include "msm-audio-lpass.dtsi"
+ 
+ &msm_audio_ion {
+@@ -70,6 +71,10 @@
+ &q6core {
+ 	kona_snd: sound {
+ 		compatible = "qcom,kona-asoc-snd";
++		/* 5.15 SMB5 IIO replaces the removed TYPEC_MODE psy property. */
++		io-channels = <&pm8150b_charger PSY_IIO_TYPEC_MODE>;
++		io-channel-names = "usb_typec_mode";
++		oplus,mbhc-use-usbc-detect = <1>;
+ 		qcom,mi2s-audio-intf = <1>;
+ 		qcom,auxpcm-audio-intf = <1>;
+ 		qcom,tdm-audio-intf = <1>;

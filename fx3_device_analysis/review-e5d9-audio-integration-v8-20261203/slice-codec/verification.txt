@@ -1,0 +1,81 @@
+WCD938x / MBHC slice verification
+Run date: 2026-12-04 (offline)
+
+Pinned input identity
+---------------------
+Compiler: Android Clang r450784e 14.0.7
+Target: oneplus11_a16/kernel_platform/msm-kernel, arm64, LLVM=1, LLVM_IAS=1
+Flags: KCFLAGS=-ferror-limit=0 -Werror -DOPLUS_ARCH_EXTENDS
+Scratch tree: /tmp/opencode/port-codec/audio-kernel
+Scratch O= tree: /tmp/opencode/port-codec/vendor-out
+.config SHA-256: 1be9c51b559fc69d0110954ddebfc6e0996b2ea74f973a3754538c4d16212ec1
+base Module.symvers SHA-256: b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f
+base effective.dtb SHA-256: 0c74a041be690c327dd6f9a8e35cba32ea53d15607f7e7f785b8927a76b374bb
+The .config and base Module.symvers hashes match slice-machine/verification.txt.
+
+Strict module-link results
+--------------------------
+Provider build: M=audio-kernel/asoc/codecs; strict MODPOST exit 0.
+  Output modules: wcd_core_dlkm.ko, mbhc_dlkm.ko.
+  Compiler lines confirm wcd-mbhc-v2.o, wcd-mbhc-adc.o, and wcdcal-hwdep.o compiled with -Werror.
+WCD938x build: M=audio-kernel/asoc/codecs/wcd938x; strict MODPOST exit 0.
+  Output modules: wcd938x_dlkm.ko, wcd938x_slave_dlkm.ko.
+Kona build: M=audio-kernel/asoc; strict MODPOST exit 0.
+  Output module: machine_dlkm.ko. MODPOST was forced by removing only the scratch asoc/Module.symvers and regenerated successfully.
+NXP helper: audio_extend_drv.o compiled under -Werror, exit 0.
+No ERROR: modpost or WARNING: modpost lines appear in the three strict final logs.
+
+The provider build supplied the target kernel's modules-only symvers, the scratch-built target SoundWire symvers, and the actual target touchscreen export CRC for switch_headset_state. The WCD938x and machine builds used the generated provider/peer symvers plus the target FSA4480 provider symvers. These are external target providers, not substitute function bodies.
+
+The separate broad aggregate build used to collect peer exports was run with KBUILD_MODPOST_WARN=1 and still reported unrelated out-of-slice imports (including get_boot_mode, qcom_dump, PDR helpers, and msm_gpio_mpm_wake_set). The strict results above cover only the requested provider, WCD938x, and machine module slices.
+
+All ten imported WCD938x symbols in provider Module.symvers
+-----------------------------------------------------------
+0xda915d60 wcd_mbhc_init                 mbhc_dlkm
+0x9f70cfed wcd_mbhc_deinit               mbhc_dlkm
+0x2d5f5f1a wcd_mbhc_start                mbhc_dlkm
+0xe34bb483 wcd_mbhc_stop                 mbhc_dlkm
+0xcfb41d84 wcd_mbhc_get_impedance         mbhc_dlkm
+0x9df709eb wcd_cls_h_init                 wcd_core_dlkm
+0x2f0c6080 wcd_cls_h_fsm                  wcd_core_dlkm
+0xc5dfdcc4 wcd_clsh_set_hph_mode          wcd_core_dlkm
+0xe750852b wcdcal_get_fw_cal              wcd_core_dlkm
+0x9c675946 wcd_cal_create_hwdep           wcd_core_dlkm
+
+Built module SHA-256
+--------------------
+7724925a8ddd521cc1c98aa4a994bb7543bb4fbb65e474055bebb334f5f2e1cf  wcd_core_dlkm.ko
+292981e3422952687d0e68c5a6c29a42341e0a95130d231e7fe8a26af9fec8f6  mbhc_dlkm.ko
+0faf43b6ef223e07e39da49db7477d287f337b7a99d14761f58193ff591209dd  wcd938x_dlkm.ko
+23bd3890197125185fa3fe0ea37be41d7585b7756535ba349464ade47462159f  machine_dlkm.ko
+
+Kona / DT proof
+---------------
+Patched effective tree fdtget readback:
+  sound.io-channels: 7ad 1
+  sound.io-channel-names: usb_typec_mode
+  sound.oplus,mbhc-use-usbc-detect: 1
+  oplus speaker names: tfa98xx.2-0035 tfa98xx.2-0034
+  oplus speaker DAI names: tfa98xx-aif-2-35 tfa98xx-aif-2-34
+The 7ad provider is pm8150b_charger and index 1 is PSY_IIO_TYPEC_MODE.
+DTC rebuilt the decompiled effective tree; warning count was 1686 before and after, with no new warning signatures. This is a round-trip syntax/readback check of the effective tree, not a complete source-DT build.
+
+Re-run of the v8 static link audit against patched effective.dtb and byte-identical preprocessed Kona link tables:
+  active links: 103
+  selectors: cpu by name 36; platform by phandle 103; codec by name 38; cpu by phandle 67; codec by phandle 65
+  all referenced phandles enabled: yes
+  listen FE links retaining userspace PCM eligibility: 8
+  DT audio routes: 89; after existing WSA filter: 87
+  OEM extension: enabled; speaker-vendor nxp; i2s-id 2
+Kona source is byte-identical to the v8 machine slice; snd_soc_register_card() is called at line 8841. The strict machine module resolves its imports through MODPOST. No runtime card registration or audio behavior was exercised.
+
+Other checks
+------------
+- class-H wcd-clsh.c is byte-identical to the read-only OEM source.
+- 01, 02 and 04 patch files pass reverse dry-run against their modified scratch/shared targets.
+- 03-kona-typec-iio.patch passes forward dry-run/application against a temporary copy of the read-only source DTSI.
+- No device, commit, or push was used.
+
+Workspace boundary
+------------------
+No files in the `oneplus11_a16` repository were edited by this slice. At final inspection its tracked `kernel_platform/qcom/proprietary/devicetree/Makefile` already had a separate local diff; it was left untouched. The slice deliverables are the six files in this directory. The canonical shared header extension is already present in the shared location and is supplied here as patch 04; this task did not create a commit.
