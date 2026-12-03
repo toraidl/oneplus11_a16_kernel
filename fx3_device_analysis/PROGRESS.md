@@ -10880,3 +10880,18 @@ rerouted again: antigravity/gemini-4-neon (accepted, running).
 If that fails, fallback = free-pool first-pass analysis, with
 premium diagnosis flagged for operator top-up. Still zero
 touch on codex quota (Luna preserved) and Devin (weekly out).
+
+## E4F_NEON_DX_IN_20261204
+
+Neon (antigravity) prescription landed, archived:
+slice-combined/run1/NEON-DX-RUN1.md. Headline: ADSP never
+booted = NO start trigger (auto_boot=false + display-only
+helper + subsystem_get NULL stub) + firmware path missing
+mnt/image; PLUS orphaned msm-audio-apr subtree (no driver
+since apr_dlkm dropped — needs ADSP-UP-gated populater in
+q6_dlkm), svc_id=3 collision (restore q6core_is_adsp_ready
+into q6_dlkm, drop early q6core.ko), missing LSM/MVM
+services in DT; ring fix = bootconfig (4M/audit=0, no Image
+rebuild) + LOG_BUF_SHIFT=21 at next rebuild; FX3MOD benign
+(4.19 files); next watch to T+165s. Implementing Fix 1-3
+via Luna (codex quota as reserved).
