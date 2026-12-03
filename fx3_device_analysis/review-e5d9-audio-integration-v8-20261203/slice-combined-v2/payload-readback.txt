@@ -1,0 +1,14 @@
+E5D9 combined boot.img packed readback
+boot.img sha256 c534b5256e468c4f186b6b7ea089d7b1e55d0a575136849d456f703b568b1798 size 95698944: PASS
+fits 96 MiB boot partition (headroom 4964352 B): PASS
+kernel Image byte-identical to E5D9 (94c4cc16): PASS
+header sizes, section extents, zero padding exact: PASS
+header: only size fields and one log_buf_len=16M->1M token differ; other bootargs identical in order: PASS
+DTB == v5 stage_dtb(E5D9 DTB) 8f5378f8da963857d58a7c5ddf65acfb29fcc399015355915b617d354b45dfae, raw+stock-overlay validate_dt, UBWC 0x40000000, display nodes intact: PASS
+bootconfig readback has vendor-first firmware path, log_buf_len=4M, audit=0: PASS
+original display helper carried byte-identically as an executable 0755 sidecar: PASS
+all unchanged E5D9 members byte-identical except intentional list/helper deltas; q6core.ko omitted: PASS
+21 v5 transports byte-identical to v5 reference; q6core.ko omitted; 29 v8 + 3 providers == ko/: PASS
+modules.load = E5D9 list + 53 active additions (124, dep-ordered); q6core.ko and alias omitted: PASS
+32 new modules carry E5 vermagic o-g5f6c469e916c; none g8b939bb: PASS
+offline-gate.py on the ramdisk extracted from boot.img (footer split; tool cannot gunzip a footer): RESULT PASS: PASS

@@ -10895,3 +10895,11 @@ services in DT; ring fix = bootconfig (4M/audit=0, no Image
 rebuild) + LOG_BUF_SHIFT=21 at next rebuild; FX3MOD benign
 (4.19 files); next watch to T+165s. Implementing Fix 1-3
 via Luna (codex quota as reserved).
+
+## E4F_V2_PACK_20261204
+
+Luna Fix1-3 + v2 pack delivered: `c534b525…` (95.7 MB),
+verify green on re-run, Image `94c4cc16` identical,
+bootconfig (vendor-first fw path, 4M, audit 0) + merged
+helper (E5C4 start trigger, watchdog 180s) readback-proven.
+ALLOW_RUN-4 issued; booting with W0-W3 to T+165s.
