@@ -16,12 +16,21 @@ Host Booting-OKAY 06:45:17 UTC (optical reference for the user video).
   `crtc_act=1`, `commits=25 kickoffs=1 pp_done=1`,
   `esd_0a=0x9f` (cnt 5→16), `fb=232:1088x2416
   fmt=0x34324241`, DSI enabled, `bl_req=400`. Frozen at
-  commits=25 through 97 s — pipe live but idle, no new frames.
-- **M0 FALSE (GPU never renders):** `gpu_model=Adreno650`,
-  contexts 1,2,3 exist, but `gpubusy 0/0` twice; 1.25 MB logcat
-  has ZERO `Adreno|stub the gpu|GLES|RenderEngine|BootAnimation`
-  lines (note: no `stub the gpu` either — the E5BH stub cause is
-  gone at kernel level, but nothing uses the GPU).
+  commits=25 **with `kickoffs=1` (idle, no producer — E5BH with a
+  running animation reached 1980; one black frame then idle is
+  correct SF behaviour)** through 97 s.
+- **M0 TRUE for SurfaceFlinger; bootanimation undetermined (correction
+  per Opus review):** SF's renderer reads `GLES: Qualcomm, Adreno
+  (TM) 650, OpenGL ES 3.2 V@0502.46` (`display-36/sf-full.txt:937`;
+  E5BH-stub had an empty renderer name). SF holds three KGSL
+  contexts' worth of command/GPU buffers plus one imported 10.6 MB
+  output buffer, 3 open `/dev/kgsl-3d0` fds and 19 fences
+  (`display-96/helper.txt:2334-2366`). `gpubusy 0` is expected with
+  nothing to draw. The "zero Adreno/stub/GLES/BootAnimation lines"
+  claim is weakened: `logcat-66.txt` covers only ~1 s
+  (14:46:46.3–47.2, ~85 s uptime), ~5000 lines of it SoundTrigger
+  spam. Vendor graphics DOES use KGSL; the "M0-false → KGSL
+  interface" premise is refuted by this capture.
 - **M2 FALSE:** three screencaps (36 s, C1, 96 s) byte-identical
   (`e1496ee9…`, 10245 B) — static black read-back.
 - **M3/M4 UNAVAILABLE (not negative):** `service call
@@ -38,22 +47,22 @@ Host Booting-OKAY 06:45:17 UTC (optical reference for the user video).
   SoundTrigger VINTF loop (logcat).
 - SF active mode 1080x2412@120, 14 modes, HWC missed frames 0.
 
-## Backlight anomaly (flag, not verdict)
+## Backlight: `actual_brightness=0` is a stub getter (correction per Opus
+review) — the driver's `get_brightness` is hard-coded `return 0`.
+The 400 was confirmed sent (`dcs_tx op=51 p=01,90 rc=0` at 24.020 s,
+`bl_upd lvl=400 rc=0`, health reads stay `0x9f`). With zero layers,
+brightness cannot explain black. No action.
 
-`brightness=400 bl_power=0` but `actual_brightness=0` at 44–58 s
-(helper saw 4095/0/0 at 8 s). Request accepted + unblank, but the
-driver reports zero actual. Even with frames flowing, emission is
-suspect. Needs Opus ruling: stale actual node vs genuinely
-unpushed backlight.
+## Per the decision table (re-scored per Opus review)
 
-## Per the decision table
-
-M0 false → vendor graphics driver can't use KGSL despite
-done_stage=11 → **KGSL-interface investigation** (Opus/Sol).
-M1 true + M3 unavailable (not false) → **E5D2 NOT triggered**;
-the pipe is already proven live by state counters, a new msm_drm
-trace would add little. M2 false + zero layers + early
-bootanim exit → content/composer side, not scanout.
+M0 TRUE for SF (Adreno 650 renderer, KGSL contexts/buffers/fences);
+only bootanimation undetermined. M1 true + idle (`kickoffs=1`) =
+pipeline proven, not stalled. **The black screen is caused by the
+boot animation exiting, not by KGSL.** E5D2 stays off (re-trigger
+only: live producer + black panel; `dis>0`/en-drop; or M3-black
+with runnable root control). Next: run 3 boot-animation lifecycle
+on unchanged E5D0 (streams + 0.5 s poll + controlled restart),
+pending ALLOW_RUN-3.
 
 ## Deviations from the A+ runbook (all neutral or covered)
 
