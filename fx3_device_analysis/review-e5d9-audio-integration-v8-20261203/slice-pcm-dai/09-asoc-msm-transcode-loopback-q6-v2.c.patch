@@ -1,0 +1,124 @@
+--- a/asoc/msm-transcode-loopback-q6-v2.c
++++ b/asoc/msm-transcode-loopback-q6-v2.c
+@@ -23,6 +23,31 @@
+ #include <sound/tlv.h>
+ #include <sound/compress_params.h>
+ #include <sound/compress_offload.h>
++
++#ifndef SND_AUDIOCODEC_AC3
++#define SND_AUDIOCODEC_AC3                   ((__u32) 0x00000015)
++#endif
++#ifndef SND_AUDIOCODEC_EAC3
++#define SND_AUDIOCODEC_EAC3                  ((__u32) 0x00000019)
++#endif
++#ifndef SND_AUDIOCODEC_TRUEHD
++#define SND_AUDIOCODEC_TRUEHD                ((__u32) 0x00000024)
++#endif
++#ifndef SNDRV_COMPRESS_RENDER_MODE_AUDIO_MASTER
++#define SNDRV_COMPRESS_RENDER_MODE_AUDIO_MASTER 0
++#define SNDRV_COMPRESS_RENDER_MODE_STC_MASTER 1
++#define SNDRV_COMPRESS_RENDER_MODE_TTP 2
++#endif
++#ifndef SNDRV_COMPRESS_RENDER_MODE
++#define SNDRV_COMPRESS_RENDER_MODE 6
++#define SNDRV_COMPRESS_RENDER_WINDOW 8
++#define SNDRV_COMPRESS_START_DELAY 9
++#define SNDRV_COMPRESS_LATENCY_MODE 12
++#endif
++#ifndef SNDRV_COMPRESS_LEGACY_LATENCY_MODE
++#define SNDRV_COMPRESS_LEGACY_LATENCY_MODE 0
++#define SNDRV_COMPRESS_LOW_LATENCY_MODE 1
++#endif
+ #include <sound/compress_driver.h>
+ #include <dsp/msm_audio_ion.h>
+ #include <dsp/apr_audio-v2.h>
+@@ -1269,7 +1294,9 @@
+ 
+ 	pr_debug("%s: added new compr FE with name %s, id %d, cpu dai %s, device no %d\n", __func__,
+ 						rtd->dai_link->name, rtd->dai_link->id,
+-						rtd->dai_link->cpu_dai_name, rtd->pcm->device);
++						(rtd->dai_link->cpus && rtd->dai_link->num_cpus) ?
++						rtd->dai_link->cpus[0].dai_name : "?",
++						rtd->pcm->device);
+ 
+ 	ctl_len = strlen(mixer_ctl_name) + 1 + strlen(deviceNo) + 1;
+ 	mixer_str = kzalloc(ctl_len, GFP_KERNEL);
+@@ -1685,15 +1712,60 @@
+ 	return 0;
+ }
+ 
+-static struct snd_compr_ops msm_transcode_loopback_ops = {
+-	.open			= msm_transcode_loopback_open,
+-	.free			= msm_transcode_loopback_free,
+-	.trigger		= msm_transcode_loopback_trigger,
+-	.set_params		= msm_transcode_loopback_set_params,
+-	.get_caps		= msm_transcode_loopback_get_caps,
+-	.set_metadata		= msm_transcode_loopback_set_metadata,
++static int msm_transcode_compr_open(struct snd_soc_component *component,
++				    struct snd_compr_stream *stream)
++{
++	return msm_transcode_loopback_open(stream);
++}
++
++static int msm_transcode_compr_free(struct snd_soc_component *component,
++				    struct snd_compr_stream *stream)
++{
++	return msm_transcode_loopback_free(stream);
++}
++
++static int msm_transcode_compr_trigger(struct snd_soc_component *component,
++				       struct snd_compr_stream *stream, int cmd)
++{
++	return msm_transcode_loopback_trigger(stream, cmd);
++}
++
++static int msm_transcode_compr_set_params(struct snd_soc_component *component,
++					  struct snd_compr_stream *stream,
++					  struct snd_compr_params *params)
++{
++	return msm_transcode_loopback_set_params(stream, params);
++}
++
++static int msm_transcode_compr_get_caps(struct snd_soc_component *component,
++					struct snd_compr_stream *stream,
++					struct snd_compr_caps *caps)
++{
++	return msm_transcode_loopback_get_caps(stream, caps);
++}
++
++static int msm_transcode_compr_set_metadata(struct snd_soc_component *component,
++					    struct snd_compr_stream *stream,
++					    struct snd_compr_metadata *metadata)
++{
++	return msm_transcode_loopback_set_metadata(stream, metadata);
++}
++
++static const struct snd_compress_ops msm_transcode_loopback_ops = {
++	.open			= msm_transcode_compr_open,
++	.free			= msm_transcode_compr_free,
++	.trigger		= msm_transcode_compr_trigger,
++	.set_params		= msm_transcode_compr_set_params,
++	.get_caps		= msm_transcode_compr_get_caps,
++	.set_metadata		= msm_transcode_compr_set_metadata,
+ };
+ 
++static int msm_transcode_loopback_pcm_construct(struct snd_soc_component *component,
++						struct snd_soc_pcm_runtime *rtd)
++{
++	return msm_transcode_loopback_new(rtd);
++}
++
+ 
+ static int msm_transcode_loopback_probe(struct snd_soc_component *component)
+ {
+@@ -1729,8 +1801,8 @@
+ static struct snd_soc_component_driver msm_soc_component = {
+ 	.name		= DRV_NAME,
+ 	.probe		= msm_transcode_loopback_probe,
+-	.compr_ops	= &msm_transcode_loopback_ops,
+-	.pcm_new	= msm_transcode_loopback_new,
++	.compress_ops	= &msm_transcode_loopback_ops,
++	.pcm_construct	= msm_transcode_loopback_pcm_construct,
+ 	.remove		= msm_transcode_loopback_remove,
+ };
+ 

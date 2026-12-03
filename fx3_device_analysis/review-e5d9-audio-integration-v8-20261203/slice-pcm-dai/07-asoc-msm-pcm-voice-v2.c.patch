@@ -1,0 +1,82 @@
+--- a/asoc/msm-pcm-voice-v2.c
++++ b/asoc/msm-pcm-voice-v2.c
+@@ -735,16 +735,6 @@
+ 			     msm_voice_rec_config_put),
+ };
+ 
+-static const struct snd_pcm_ops msm_pcm_ops = {
+-	.open			= msm_pcm_open,
+-	.hw_params		= msm_pcm_hw_params,
+-	.close			= msm_pcm_close,
+-	.prepare		= msm_pcm_prepare,
+-	.trigger		= msm_pcm_trigger,
+-	.ioctl			= msm_pcm_ioctl,
+-	.compat_ioctl		= msm_pcm_ioctl,
+-};
+-
+ 
+ static int msm_asoc_pcm_new(struct snd_soc_pcm_runtime *rtd)
+ {
+@@ -765,10 +755,60 @@
+ 	return 0;
+ }
+ 
++static int msm_component_open(struct snd_soc_component *component,
++					 struct snd_pcm_substream *substream)
++{
++	return msm_pcm_open(substream);
++}
++
++static int msm_component_hw_params(struct snd_soc_component *component,
++					 struct snd_pcm_substream *substream,
++					 struct snd_pcm_hw_params *params)
++{
++	return msm_pcm_hw_params(substream, params);
++}
++
++static int msm_component_close(struct snd_soc_component *component,
++					 struct snd_pcm_substream *substream)
++{
++	return msm_pcm_close(substream);
++}
++
++static int msm_component_prepare(struct snd_soc_component *component,
++					 struct snd_pcm_substream *substream)
++{
++	return msm_pcm_prepare(substream);
++}
++
++static int msm_component_trigger(struct snd_soc_component *component,
++					 struct snd_pcm_substream *substream, int cmd)
++{
++	return msm_pcm_trigger(substream, cmd);
++}
++
++static int msm_component_ioctl(struct snd_soc_component *component,
++				      struct snd_pcm_substream *substream,
++				      unsigned int cmd, void *arg)
++{
++	return msm_pcm_ioctl(substream, cmd, arg);
++}
++
++static int msm_asoc_pcm_construct(struct snd_soc_component *component,
++					 struct snd_soc_pcm_runtime *rtd)
++{
++	return msm_asoc_pcm_new(rtd);
++}
++
++
+ static struct snd_soc_component_driver msm_soc_component = {
+ 	.name		= DRV_NAME,
+-	.ops		= &msm_pcm_ops,
+-	.pcm_new	= msm_asoc_pcm_new,
++	.open		= msm_component_open,
++	.hw_params		= msm_component_hw_params,
++	.close		= msm_component_close,
++	.prepare		= msm_component_prepare,
++	.trigger		= msm_component_trigger,
++	.ioctl		= msm_component_ioctl,
++	.pcm_construct	= msm_asoc_pcm_construct,
+ 	.probe		= msm_pcm_voice_probe,
+ };
+ 

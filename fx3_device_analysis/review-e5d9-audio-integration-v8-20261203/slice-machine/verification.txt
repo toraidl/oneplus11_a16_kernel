@@ -1,0 +1,136 @@
+Pinned inputs and applied patches
+Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)
+Target: x86_64-unknown-linux-gnu
+1be9c51b559fc69d0110954ddebfc6e0996b2ea74f973a3754538c4d16212ec1  /tmp/e5d9-v8-machine.MurUtZ/vendor-out/.config
+b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f  /tmp/e5d9-v8-machine.MurUtZ/vendor-out/Module.symvers
+0c74a041be690c327dd6f9a8e35cba32ea53d15607f7e7f785b8927a76b374bb  /tmp/e5d9-v8-machine.MurUtZ/effective.dtb
+fb4a94bf05ac9c98b640ed1c68de85d85d045dbed9cc42cec3e2327f7b91d430  /tmp/e5d9-v8-machine.MurUtZ/kona.v6.c
+94903c015ace6b7a04ede9210b757353a4844b0413a53269be756bcbb63ee90a  /tmp/e5d9-v8-machine.MurUtZ/dailink_extends.v6.h
+01ebd11e942d64fe4199ef2719981adac52b4f6bdde1c649771a4c9f5429a579  /home/bruce/kernel_build/fx3_device_analysis/review-e5d9-audio-integration-v8-20261203/slice-machine/01-kona-registration.patch
+1d65da5ac93806d078807da50e2f71c3666472c73c4e5c0f1c37a610dbd93fe3  /home/bruce/kernel_build/fx3_device_analysis/review-e5d9-audio-integration-v8-20261203/slice-machine/02-kona-factory-links.patch
+Both patches applied to read-only donor copies plus P1b. Byte comparison against built sources passed.
+
+Kbuild command wrapper
+#!/usr/bin/env bash
+set -euo pipefail
+work=$(cd -- "$(dirname -- "$0")" && pwd)
+platform=/home/bruce/kernel_build/oneplus11_a16/kernel_platform
+export PATH="$platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin:$platform/prebuilts/kernel-build-tools/linux-x86/bin:$PATH"
+export LC_ALL=C
+make -C "$platform/msm-kernel" O="$work/vendor-out" M="$work/audio" ARCH=arm64 LLVM=1 LLVM_IAS=1 \
+    CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT="$work/audio" \
+    TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -Werror -DOPLUS_ARCH_EXTENDS' \
+    CONFIG_SND_SOC_KONA=m CONFIG_SND_SOC_WCD938X=m -j6 --output-sync=target "$@"
+
+Factory-test variant
+  CC [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/kona.o
+Kona with factory-test links rc=0
+
+Targeted clean compiles of unchanged aux and OEM files
++ for name in wcd938x wcd938x-mbhc wcd938x-slave
++ unlink audio/asoc/codecs/wcd938x/wcd938x.o
++ ./build M=/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x wcd938x.o
+  CC [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x.o
++ for name in wcd938x wcd938x-mbhc wcd938x-slave
++ unlink audio/asoc/codecs/wcd938x/wcd938x-mbhc.o
++ ./build M=/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x wcd938x-mbhc.o
+  CC [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x-mbhc.o
++ for name in wcd938x wcd938x-mbhc wcd938x-slave
++ unlink audio/asoc/codecs/wcd938x/wcd938x-slave.o
++ ./build M=/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x wcd938x-slave.o
+  CC [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x-slave.o
++ unlink audio/asoc/codecs/wsa881x.o
++ ./build M=/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs wsa881x.o
+  CC [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wsa881x.o
++ unlink audio/oppo/driver/audio_extend_drv.o
++ ./build M=/tmp/e5d9-v8-machine.MurUtZ/audio/oppo/driver audio_extend_drv.o
+  CC [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/oppo/driver/audio_extend_drv.o
++ printf '%s\n' 'WCD, WSA and OEM targeted objects rc=0'
+WCD, WSA and OEM targeted objects rc=0
+
+Effective topology intersected with Clang-preprocessed link descriptors
+compiled template arrays: {'msm_common_dai_links': 33, 'msm_bolero_fe_dai_links': 1, 'msm_common_misc_fe_dai_links': 6, 'msm_common_be_dai_links': 10, 'msm_tdm_be_dai_links': 12, 'msm_wcn_be_dai_links': 2, 'msm_wcn_btfm_be_dai_links': 3, 'ext_disp_be_dai_link': 2, 'msm_mi2s_be_dai_links': 12, 'msm_auxpcm_be_dai_links': 12, 'msm_wsa_cdc_dma_be_dai_links': 3, 'msm_rx_tx_cdc_dma_be_dai_links': 6, 'msm_va_cdc_dma_be_dai_links': 3, 'msm_afe_rxtx_lb_be_dai_link': 1, 'msm_stub_fe_dai_links': 1, 'msm_stub_be_dai_links': 2}
+selected order and counts: [('msm_common_dai_links', 33), ('msm_bolero_fe_dai_links', 1), ('msm_common_misc_fe_dai_links', 6), ('msm_common_be_dai_links', 10), ('msm_wsa_cdc_dma_be_dai_links', 3), ('msm_rx_tx_cdc_dma_be_dai_links', 6), ('msm_va_cdc_dma_be_dai_links', 3), ('msm_mi2s_be_dai_links', 12), ('msm_auxpcm_be_dai_links', 12), ('ext_disp_be_dai_link', 2), ('msm_wcn_be_dai_links', 2), ('msm_afe_rxtx_lb_be_dai_link', 1), ('msm_tdm_be_dai_links', 12)]
+active links: 103
+selectors: {'cpu by name': 36, 'platform by phandle': 103, 'codec by name': 38, 'cpu by phandle': 67, 'codec by phandle': 65}
+enabled referenced phandles: True
+Listen FE links retaining userspace PCM eligibility: 8
+aux codec: /soc/qcom,msm-audio-apr/qcom,q6core-audio/bolero-cdc/wcd938x-codec with 0 WSA aux devices
+DT audio routes: 89 kept after WSA filter: 87
+OEM codec extension /soc/oplus,audio-drv ['okay']
+oplus,speaker-vendor ['nxp']
+oplus,speaker-i2s-id 2
+oplus,speaker-codec-name ['tfa98xx.2-0035', 'tfa98xx.2-0034']
+oplus,speaker-codec-dai-name ['tfa98xx-aif-2-35', 'tfa98xx-aif-2-34']
+
+Machine MODPOST peer interface inputs
+0x4516b40a	fsa4480_switch_event	drivers/soc/qcom/fsa4480-i2c	EXPORT_SYMBOL	
+0x8e342118	wcd938x_get_codec_variant	audio/asoc/codecs/wcd938x/wcd938x_dlkm	EXPORT_SYMBOL	
+0x7a43d0a3	wcd938x_info_create_codec_entry	audio/asoc/codecs/wcd938x/wcd938x_dlkm	EXPORT_SYMBOL	
+0x7f9a9e26	wcd938x_mbhc_hs_detect	audio/asoc/codecs/wcd938x/wcd938x_dlkm	EXPORT_SYMBOL	
+./build CONFIG_SND_SOC_WCD938X= "KBUILD_EXTRA_SYMBOLS=$work/v6-support.symvers $work/fsa4480.symvers $work/wcd938x-machine-interface.symvers" modules
+  CC [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/ipc/apr_v2.o
+  CC [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/ipc/apr_tal_rpmsg.o
+  CC [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/ipc/apr.o
+  CC [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/kona.o
+  AR [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/machine_dlkm.o
+  AR [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/ipc/apr_dlkm.o
+  LTO [M] /tmp/e5d9-v8-machine.MurUtZ/audio/ipc/apr_dlkm.lto.o
+  LTO [M] /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/machine_dlkm.lto.o
+  MODPOST /tmp/e5d9-v8-machine.MurUtZ/audio/Module.symvers
+  LD [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/machine_dlkm.ko
+  LD [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/ipc/apr_dlkm.ko
+  BTF [M] /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/machine_dlkm.ko
+  BTF [M] /tmp/e5d9-v8-machine.MurUtZ/audio/ipc/apr_dlkm.ko
+strict machine MODPOST rc=0
+39a13a5a48ba0ac071d628ba0453b67971e938b2d7583e34ea5479e052541ff0  /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/machine_dlkm.ko
+5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64
+snd_event_dlkm,fsa4480-i2c,wcd_core_dlkm,wcd938x_dlkm,wsa881x_dlkm,swr_dlkm,q6_dlkm,bolero_cdc_dlkm,wsa_macro_dlkm
+  [692] .gnu.linkonce.this_module PROGBITS 0000000000000000 01f300 0003c0 00  WA  0   0 64
+  [693] .rela.gnu.linkonce.this_module RELA 0000000000000000 0daeb0 000030 18   I 698 692  8
+	{ 0x222dd63, "module_layout" },
+                 U anon_inode_getfile
+                 U snd_info_create_card_entry
+                 U snd_info_create_module_entry
+                 U snd_info_free_entry
+                 U snd_soc_register_card
+                 U snd_soc_unregister_card
+                 U wcd938x_get_codec_variant
+                 U wcd938x_info_create_codec_entry
+                 U wcd938x_mbhc_hs_detect
+Legacy online-state import absent.
+
+Strict cohort MODPOST with original WCD938x consumer imports enabled
+./build "KBUILD_EXTRA_SYMBOLS=$work/v6-support.symvers $work/fsa4480.symvers" modules
+  AR [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_dlkm.o
+  AR [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_slave_dlkm.o
+  LTO [M] /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_slave_dlkm.lto.o
+  LTO [M] /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_dlkm.lto.o
+  MODPOST /tmp/e5d9-v8-machine.MurUtZ/audio/Module.symvers
+ERROR: modpost: "wcdcal_get_fw_cal" [/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "wcd_mbhc_init" [/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "wcd_mbhc_deinit" [/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "wcd_mbhc_stop" [/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "wcd_mbhc_start" [/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "wcd_mbhc_get_impedance" [/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "wcd_cls_h_init" [/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "wcd_cal_create_hwdep" [/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "wcd_clsh_set_hph_mode" [/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "wcd_cls_h_fsm" [/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+full v6 probe cohort with machine and WCD938x rc=2
+
+Unchanged common MBHC provider compile
+  CC [M]  /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd-mbhc-v2.o
+/tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd-mbhc-v2.c:2025:4: error: use of undeclared identifier 'POWER_SUPPLY_PROP_TYPEC_MODE'; did you mean 'POWER_SUPPLY_PROP_TYPE'?
+                        POWER_SUPPLY_PROP_TYPEC_MODE, &mode);
+                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                        POWER_SUPPLY_PROP_TYPE
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/power_supply.h:168:2: note: 'POWER_SUPPLY_PROP_TYPE' declared here
+        POWER_SUPPLY_PROP_TYPE, /* use power_supply.type instead */
+        ^
+1 error generated.
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs/wcd-mbhc-v2.o] Error 1
+make[1]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/Makefile:2022: /tmp/e5d9-v8-machine.MurUtZ/audio/asoc/codecs] Error 2
+make: *** [Makefile:239: __sub-make] Error 2
+unchanged common MBHC source rc=2
+Forward apply with --whitespace=error and compiled source byte comparison passed.

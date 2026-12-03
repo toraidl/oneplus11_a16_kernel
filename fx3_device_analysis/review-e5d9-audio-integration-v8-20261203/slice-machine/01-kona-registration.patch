@@ -1,0 +1,3019 @@
+--- a/asoc/kona.c
++++ b/asoc/kona.c
+@@ -3,8 +3,10 @@
+  * Copyright (c) 2016-2020, The Linux Foundation. All rights reserved.
+  */
+ 
++#include <linux/anon_inodes.h>
+ #include <linux/clk.h>
+ #include <linux/delay.h>
++#include <linux/file.h>
+ #include <linux/gpio.h>
+ #include <linux/of_gpio.h>
+ #include <linux/platform_device.h>
+@@ -12,7 +14,10 @@
+ #include <linux/io.h>
+ #include <linux/module.h>
+ #include <linux/input.h>
++#include <linux/kref.h>
+ #include <linux/of_device.h>
++#include <linux/poll.h>
++#include <linux/rcupdate.h>
+ #include <linux/soc/qcom/fsa4480-i2c.h>
+ #include <sound/core.h>
+ #include <sound/soc.h>
+@@ -23,6 +28,7 @@
+ #include <soc/snd_event.h>
+ #include <dsp/audio_notifier.h>
+ #include <soc/swr-common.h>
++#include <soc/soundwire.h>
+ #include <dsp/q6afe-v2.h>
+ #include <dsp/q6core.h>
+ #include "device_event.h"
+@@ -56,22 +62,28 @@
+ #include <linux/regulator/consumer.h>
+ #endif /* OPLUS_BUG_COMPATIBILITY */
+ 
++/*
++ * File-scope component templates. Copy them before OF resolution or the OEM
++ * MI2S/TDM hook replaces a codec.
++ */
++#define KONA_LINK(cpu_dai, platform, codec, codec_dai) \
++	.cpus = (struct snd_soc_dai_link_component[]) { \
++		{ .dai_name = cpu_dai }, \
++	}, .num_cpus = 1, \
++	.platforms = (struct snd_soc_dai_link_component[]) { \
++		{ .name = platform }, \
++	}, .num_platforms = 1, \
++	.codecs = (struct snd_soc_dai_link_component[]) { \
++		{ .name = codec, .dai_name = codec_dai }, \
++	}, .num_codecs = 1
++
++#define KONA_FE(cpu_dai, platform) \
++	KONA_LINK(cpu_dai, platform, "snd-soc-dummy", "snd-soc-dummy-dai")
++
+ #ifdef OPLUS_FEATURE_AUDIO_FTM
+ #include "dailink_extends.h"
+-
+ #endif /* OPLUS_FEATURE_AUDIO_FTM */
+ 
+-static struct snd_soc_component *kona_find_component_by_node(struct device_node *np)
+-{
+-	struct snd_soc_dai_link_component dlc = { .of_node = np };
+-	struct snd_soc_dai *dai;
+-
+-	dai = snd_soc_find_dai_with_mutex(&dlc);
+-	return dai ? dai->component : NULL;
+-}
+-
+-extern void snd_soc_card_change_online_state(struct snd_soc_card *card, int online);
+-
+ #define DRV_NAME "kona-asoc-snd"
+ #define __CHIPSET__ "KONA "
+ #define MSM_DAILINK_NAME(name) (__CHIPSET__#name)
+@@ -216,8 +228,17 @@
+ 	AFE_LOOPBACK_TX_IDX = 0,
+ 	AFE_LOOPBACK_TX_IDX_MAX,
+ };
++struct kona_ssr_state {
++	struct kref ref;
++	wait_queue_head_t wait;
++	atomic_t changed;
++	bool offline;
++};
++
+ struct msm_asoc_mach_data {
+ 	struct snd_info_entry *codec_root;
++	struct snd_info_entry *state_entry;
++	struct kona_ssr_state *ssr;
+ 	int usbc_en2_gpio; /* used by gpio driver API */
+ 	int lito_v2_enabled;
+ 	struct device_node *dmic01_gpio_p; /* used by pinctrl API */
+@@ -254,15 +275,6 @@
+ 	EXT_DISP_RX_IDX_MAX,
+ };
+ 
+-struct msm_wsa881x_dev_info {
+-	struct device_node *of_node;
+-	u32 index;
+-};
+-
+-struct aux_codec_dev_info {
+-	struct device_node *of_node;
+-	u32 index;
+-};
+ 
+ struct dev_config {
+ 	u32 sample_rate;
+@@ -995,17 +1007,12 @@
+ static SOC_ENUM_SINGLE_EXT_DECL(afe_loopback_tx_chs, afe_loopback_tx_ch_text);
+ 
+ static bool is_initial_boot;
+-static bool codec_reg_done;
+-static struct snd_soc_aux_dev *msm_aux_dev;
+-static struct snd_soc_codec_conf *msm_codec_conf;
+-static struct snd_soc_card snd_soc_card_kona_msm;
+ static int dmic_0_1_gpio_cnt;
+ static int dmic_2_3_gpio_cnt;
+ static int dmic_4_5_gpio_cnt;
+ 
+ #ifdef OPLUS_ARCH_EXTENDS
+ void extend_codec_i2s_be_dailinks(struct snd_soc_dai_link *dailink, size_t size);
+-static void (*extend_i2s_be_dailinks_func)(struct snd_soc_dai_link *dailink, size_t size);
+ #endif /* OPLUS_ARCH_EXTENDS */
+ 
+ static void *def_wcd_mbhc_cal(void);
+@@ -5148,6 +5155,8 @@
+ 	char wsa_cdc_name[DEV_NAME_STR_LEN];
+ 	struct snd_soc_component *component = NULL;
+ 	struct snd_soc_dai_link *dai_link = rtd->dai_link;
++	struct snd_soc_card *card = rtd->card;
++	struct snd_soc_component *aux;
+         struct msm_asoc_mach_data *pdata =
+ 			snd_soc_card_get_drvdata(rtd->card);
+ 
+@@ -5193,22 +5202,22 @@
+ 		/* When first WSA component is retrieved adjust looping
+ 		   variable such that the next time only the remaining part
+ 		   of the array is traversed */
+-		for (j = n; j < rtd->card->num_aux_devs; j++)
+-		{
+-			if (msm_codec_conf[j].name_prefix != NULL ) {
+-				if (strstr(msm_codec_conf[j].name_prefix,
+-					"Left")) {
+-					component = kona_find_component_by_node(msm_aux_dev[j].dlc.of_node);
+-					n = j+1;
+-					break;
+-				}
+-				else if (strstr(msm_codec_conf[j].name_prefix,
+-					"Right")) {
+-					component = kona_find_component_by_node(msm_aux_dev[j].dlc.of_node);
+-					n = j+1;
++		component = NULL;
++		for (j = n; j < card->num_aux_devs; j++) {
++			const char *prefix = card->codec_conf[j].name_prefix;
++
++			if (!prefix || (!strstr(prefix, "Left") &&
++					!strstr(prefix, "Right")))
++				continue;
++
++			for_each_card_auxs(card, aux) {
++				if (aux->dev->of_node == card->aux_dev[j].dlc.of_node) {
++					component = aux;
+ 					break;
+ 				}
+ 			}
++			n = j + 1;
++			break;
+ 		}
+ 
+ 		if (!component) {
+@@ -5955,14 +5964,14 @@
+     
+ 	for (i = 0; i < rtd->card->num_aux_devs; i++)
+ 	{
+-		if (msm_aux_dev[i].dlc.name != NULL ) {
+-			if (strstr(msm_aux_dev[i].dlc.name, "wsa"))
++		if (rtd->card->aux_dev[i].dlc.name != NULL ) {
++			if (strstr(rtd->card->aux_dev[i].dlc.name, "wsa"))
+ 				continue;
+ 		}
+ 
+-		if (msm_aux_dev[i].dlc.of_node) {
++		if (rtd->card->aux_dev[i].dlc.of_node) {
+ 			pdev = of_find_device_by_node(
+-					msm_aux_dev[i].dlc.of_node);
++					rtd->card->aux_dev[i].dlc.of_node);
+ 
+ 			if (pdev)
+ 				data = (char*) of_device_get_match_data(
+@@ -6010,14 +6019,14 @@
+ 	}
+          for (i = 0; i < rtd->card->num_aux_devs; i++)
+ 	{
+-		if (msm_aux_dev[i].dlc.name != NULL ) {
+-			if (strstr(msm_aux_dev[i].dlc.name, "wsa"))
++		if (rtd->card->aux_dev[i].dlc.name != NULL ) {
++			if (strstr(rtd->card->aux_dev[i].dlc.name, "wsa"))
+ 				continue;
+ 		}
+ 
+-		if (msm_aux_dev[i].dlc.of_node) {
++		if (rtd->card->aux_dev[i].dlc.of_node) {
+ 			pdev = of_find_device_by_node(
+-					msm_aux_dev[i].dlc.of_node);
++					rtd->card->aux_dev[i].dlc.of_node);
+ 
+ 			if (pdev)
+ 				data = (char*) of_device_get_match_data(
+@@ -6077,11 +6086,11 @@
+ 			ret = 0;
+ 			goto err;
+ 		}
++		entry->mode = S_IFDIR | 0555;
+ 		pdata->codec_root = entry;
+ 	}
+ 	bolero_info_create_codec_entry(pdata->codec_root, component);
+ 	bolero_register_wake_irq(component, false);
+-	codec_reg_done = true;
+ 	return 0;
+ err:
+ 	return ret;
+@@ -6128,13 +6137,12 @@
+ }
+ 
+ /* Digital audio interface glue - connects codec <---> CPU */
+-static struct snd_soc_dai_link msm_common_dai_links[] = {
++static const struct snd_soc_dai_link msm_common_dai_links[] = {
+ 	/* FrontEnd DAI Links */
+ 	{/* hw:x,0 */
+ 		.name = MSM_DAILINK_NAME(Media1),
+ 		.stream_name = "MultiMedia1",
+-
+-
++		KONA_FE("MultiMedia1", "msm-pcm-dsp.0"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+@@ -6150,8 +6158,7 @@
+ 	{/* hw:x,1 */
+ 		.name = MSM_DAILINK_NAME(Media2),
+ 		.stream_name = "MultiMedia2",
+-
+-
++		KONA_FE("MultiMedia2", "msm-pcm-dsp.0"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+@@ -6167,14 +6174,12 @@
+ 	{/* hw:x,2 */
+ 		.name = "VoiceMMode1",
+ 		.stream_name = "VoiceMMode1",
+-
+-
++		KONA_FE("VoiceMMode1", "msm-pcm-voice"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+ 			    SND_SOC_DPCM_TRIGGER_POST},
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 		.ignore_pmdown_time = 1,
+ 
+@@ -6184,8 +6189,7 @@
+ 	{/* hw:x,3 */
+ 		.name = "MSM VoIP",
+ 		.stream_name = "VoIP",
+-
+-
++		KONA_FE("VoIP", "msm-voip-dsp"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+@@ -6201,8 +6205,7 @@
+ 	{/* hw:x,4 */
+ 		.name = MSM_DAILINK_NAME(ULL),
+ 		.stream_name = "MultiMedia3",
+-
+-
++		KONA_FE("MultiMedia3", "msm-pcm-dsp.2"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+@@ -6217,10 +6220,8 @@
+ 	{/* hw:x,5 */
+ 		.name = "MSM AFE-PCM RX",
+ 		.stream_name = "AFE-PROXY RX",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.241", "msm-pcm-afe",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.dpcm_playback = 1,
+ 		.ignore_suspend = 1,
+ 		/* this dainlink has playback support */
+@@ -6229,18 +6230,15 @@
+ 	{/* hw:x,6 */
+ 		.name = "MSM AFE-PCM TX",
+ 		.stream_name = "AFE-PROXY TX",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.240", "msm-pcm-afe",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.dpcm_capture = 1,
+ 		.ignore_suspend = 1,
+ 	},
+ 	{/* hw:x,7 */
+ 		.name = MSM_DAILINK_NAME(Compress1),
+ 		.stream_name = "Compress1",
+-
+-
++		KONA_FE("MultiMedia4", "msm-compress-dsp"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+@@ -6257,14 +6255,12 @@
+ 	{/* hw:x,8 */
+ 		.name = "AUXPCM Hostless",
+ 		.stream_name = "AUXPCM Hostless",
+-
+-
++		KONA_FE("AUXPCM_HOSTLESS", "msm-pcm-hostless"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+ 			SND_SOC_DPCM_TRIGGER_POST},
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 		/* this dainlink has playback support */
+ 		.ignore_pmdown_time = 1,
+@@ -6274,8 +6270,7 @@
+ 	{/* hw:x,9 */
+ 		.name = MSM_DAILINK_NAME(LowLatency),
+ 		.stream_name = "MultiMedia5",
+-
+-
++		KONA_FE("MultiMedia5", "msm-pcm-dsp.1"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+@@ -6292,13 +6287,11 @@
+ 	{/* hw:x,10 */
+ 		.name = "Listen 1 Audio Service",
+ 		.stream_name = "Listen 1 Audio Service",
+-
+-
++		KONA_FE("LSM1", "msm-lsm-client"),
+ 		.dynamic = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = { SND_SOC_DPCM_TRIGGER_POST,
+ 			     SND_SOC_DPCM_TRIGGER_POST },
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 
+ 
+@@ -6308,8 +6301,7 @@
+ 	{/* hw:x,11 */
+ 		.name = MSM_DAILINK_NAME(Compress2),
+ 		.stream_name = "Compress2",
+-
+-
++		KONA_FE("MultiMedia7", "msm-compress-dsp"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+@@ -6324,8 +6316,7 @@
+ 	{/* hw:x,12 */
+ 		.name = MSM_DAILINK_NAME(MultiMedia10),
+ 		.stream_name = "MultiMedia10",
+-
+-
++		KONA_FE("MultiMedia10", "msm-pcm-dsp.1"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+@@ -6341,8 +6332,7 @@
+ 	{/* hw:x,13 */
+ 		.name = MSM_DAILINK_NAME(ULL_NOIRQ),
+ 		.stream_name = "MM_NOIRQ",
+-
+-
++		KONA_FE("MultiMedia8", "msm-pcm-dsp-noirq"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+@@ -6360,13 +6350,11 @@
+ 	{/* hw:x,14 */
+ 		.name = "HDMI_RX_HOSTLESS",
+ 		.stream_name = "HDMI_RX_HOSTLESS",
+-
+-
++		KONA_FE("HDMI_HOSTLESS", "msm-pcm-hostless"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+ 			SND_SOC_DPCM_TRIGGER_POST},
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 		.ignore_pmdown_time = 1,
+ 
+@@ -6375,14 +6363,12 @@
+ 	{/* hw:x,15 */
+ 		.name = "VoiceMMode2",
+ 		.stream_name = "VoiceMMode2",
+-
+-
++		KONA_FE("VoiceMMode2", "msm-pcm-voice"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+ 			    SND_SOC_DPCM_TRIGGER_POST},
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 		.ignore_pmdown_time = 1,
+ 
+@@ -6393,13 +6379,11 @@
+ 	{/* hw:x,16 */
+ 		.name = "Listen 2 Audio Service",
+ 		.stream_name = "Listen 2 Audio Service",
+-
+-
++		KONA_FE("LSM2", "msm-lsm-client"),
+ 		.dynamic = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = { SND_SOC_DPCM_TRIGGER_POST,
+ 				 SND_SOC_DPCM_TRIGGER_POST },
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 
+ 
+@@ -6408,13 +6392,11 @@
+ 	{/* hw:x,17 */
+ 		.name = "Listen 3 Audio Service",
+ 		.stream_name = "Listen 3 Audio Service",
+-
+-
++		KONA_FE("LSM3", "msm-lsm-client"),
+ 		.dynamic = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = { SND_SOC_DPCM_TRIGGER_POST,
+ 				 SND_SOC_DPCM_TRIGGER_POST },
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 
+ 
+@@ -6423,13 +6405,11 @@
+ 	{/* hw:x,18 */
+ 		.name = "Listen 4 Audio Service",
+ 		.stream_name = "Listen 4 Audio Service",
+-
+-
++		KONA_FE("LSM4", "msm-lsm-client"),
+ 		.dynamic = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = { SND_SOC_DPCM_TRIGGER_POST,
+ 				 SND_SOC_DPCM_TRIGGER_POST },
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 
+ 
+@@ -6438,13 +6418,11 @@
+ 	{/* hw:x,19 */
+ 		.name = "Listen 5 Audio Service",
+ 		.stream_name = "Listen 5 Audio Service",
+-
+-
++		KONA_FE("LSM5", "msm-lsm-client"),
+ 		.dynamic = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = { SND_SOC_DPCM_TRIGGER_POST,
+ 				 SND_SOC_DPCM_TRIGGER_POST },
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 
+ 
+@@ -6453,13 +6431,11 @@
+ 	{/* hw:x,20 */
+ 		.name = "Listen 6 Audio Service",
+ 		.stream_name = "Listen 6 Audio Service",
+-
+-
++		KONA_FE("LSM6", "msm-lsm-client"),
+ 		.dynamic = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = { SND_SOC_DPCM_TRIGGER_POST,
+ 				 SND_SOC_DPCM_TRIGGER_POST },
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 
+ 
+@@ -6468,13 +6444,11 @@
+ 	{/* hw:x,21 */
+ 		.name = "Listen 7 Audio Service",
+ 		.stream_name = "Listen 7 Audio Service",
+-
+-
++		KONA_FE("LSM7", "msm-lsm-client"),
+ 		.dynamic = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = { SND_SOC_DPCM_TRIGGER_POST,
+ 				 SND_SOC_DPCM_TRIGGER_POST },
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 
+ 
+@@ -6483,13 +6457,11 @@
+ 	{/* hw:x,22 */
+ 		.name = "Listen 8 Audio Service",
+ 		.stream_name = "Listen 8 Audio Service",
+-
+-
++		KONA_FE("LSM8", "msm-lsm-client"),
+ 		.dynamic = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = { SND_SOC_DPCM_TRIGGER_POST,
+ 				 SND_SOC_DPCM_TRIGGER_POST },
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 
+ 
+@@ -6498,8 +6470,7 @@
+ 	{/* hw:x,23 */
+ 		.name = MSM_DAILINK_NAME(Media9),
+ 		.stream_name = "MultiMedia9",
+-
+-
++		KONA_FE("MultiMedia9", "msm-pcm-dsp.0"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+@@ -6515,8 +6486,7 @@
+ 	{/* hw:x,24 */
+ 		.name = MSM_DAILINK_NAME(Compress4),
+ 		.stream_name = "Compress4",
+-
+-
++		KONA_FE("MultiMedia11", "msm-compress-dsp"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+@@ -6531,8 +6501,7 @@
+ 	{/* hw:x,25 */
+ 		.name = MSM_DAILINK_NAME(Compress5),
+ 		.stream_name = "Compress5",
+-
+-
++		KONA_FE("MultiMedia12", "msm-compress-dsp"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+@@ -6547,8 +6516,7 @@
+ 	{/* hw:x,26 */
+ 		.name = MSM_DAILINK_NAME(Compress6),
+ 		.stream_name = "Compress6",
+-
+-
++		KONA_FE("MultiMedia13", "msm-compress-dsp"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+@@ -6563,8 +6531,7 @@
+ 	{/* hw:x,27 */
+ 		.name = MSM_DAILINK_NAME(Compress7),
+ 		.stream_name = "Compress7",
+-
+-
++		KONA_FE("MultiMedia14", "msm-compress-dsp"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+@@ -6579,8 +6546,7 @@
+ 	{/* hw:x,28 */
+ 		.name = MSM_DAILINK_NAME(Compress8),
+ 		.stream_name = "Compress8",
+-
+-
++		KONA_FE("MultiMedia15", "msm-compress-dsp"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+@@ -6595,8 +6561,7 @@
+ 	{/* hw:x,29 */
+ 		.name = MSM_DAILINK_NAME(ULL_NOIRQ_2),
+ 		.stream_name = "MM_NOIRQ_2",
+-
+-
++		KONA_FE("MultiMedia16", "msm-pcm-dsp-noirq"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+@@ -6613,14 +6578,12 @@
+ 	{/* hw:x,30 */
+ 		.name = "CDC_DMA Hostless",
+ 		.stream_name = "CDC_DMA Hostless",
+-
+-
++		KONA_FE("CDC_DMA_HOSTLESS", "msm-pcm-hostless"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+ 			    SND_SOC_DPCM_TRIGGER_POST},
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 		 /* this dailink has playback support */
+ 		.ignore_pmdown_time = 1,
+@@ -6630,8 +6593,7 @@
+ 	{/* hw:x,31 */
+ 		.name = "TX3_CDC_DMA Hostless",
+ 		.stream_name = "TX3_CDC_DMA Hostless",
+-
+-
++		KONA_FE("TX3_CDC_DMA_HOSTLESS", "msm-pcm-hostless"),
+ 		.dynamic = 1,
+ 		#ifdef OPLUS_FEATURE_AUDIO_FTM
+ 		.dpcm_playback = 1,
+@@ -6639,7 +6601,6 @@
+ 		.dpcm_capture = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+ 			    SND_SOC_DPCM_TRIGGER_POST},
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 
+ 
+@@ -6647,13 +6608,11 @@
+ 	{/* hw:x,32 */
+ 		.name = "Tertiary MI2S TX_Hostless",
+ 		.stream_name = "Tertiary MI2S_TX Hostless Capture",
+-
+-
++		KONA_FE("TERT_MI2S_TX_HOSTLESS", "msm-pcm-hostless"),
+ 		.dynamic = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+ 				SND_SOC_DPCM_TRIGGER_POST},
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 		.ignore_pmdown_time = 1,
+ 
+@@ -6661,28 +6620,24 @@
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link msm_bolero_fe_dai_links[] = {
++static const struct snd_soc_dai_link msm_bolero_fe_dai_links[] = {
+ 	{/* hw:x,33 */
+ 		.name = LPASS_BE_WSA_CDC_DMA_TX_0,
+ 		.stream_name = "WSA CDC DMA0 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45057", "msm-pcm-hostless",
++			  "bolero_codec", "wsa_macro_vifeedback"),
+ 		.id = MSM_BACKEND_DAI_WSA_CDC_DMA_TX_0,
+ 		.be_hw_params_fixup = msm_be_hw_params_fixup,
+ 		.ignore_suspend = 1,
+-		.no_pcm = 1,
+ 		.ops = &msm_cdc_dma_be_ops,
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link msm_common_misc_fe_dai_links[] = {
++static const struct snd_soc_dai_link msm_common_misc_fe_dai_links[] = {
+ 	{/* hw:x,34 */
+ 		.name = MSM_DAILINK_NAME(ASM Loopback),
+ 		.stream_name = "MultiMedia6",
+-
+-
++		KONA_FE("MultiMedia6", "msm-pcm-loopback"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+@@ -6691,21 +6646,18 @@
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+ 			    SND_SOC_DPCM_TRIGGER_POST},
+ 		.ignore_suspend = 1,
+-		.no_pcm = 1,
+ 		.ignore_pmdown_time = 1,
+ 		.id = MSM_FRONTEND_DAI_MULTIMEDIA6,
+ 	},
+ 	{/* hw:x,35 */
+ 		.name = "USB Audio Hostless",
+ 		.stream_name = "USB Audio Hostless",
+-
+-
++		KONA_FE("USBAUDIO_HOSTLESS", "msm-pcm-hostless"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+ 			    SND_SOC_DPCM_TRIGGER_POST},
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 		.ignore_pmdown_time = 1,
+ 
+@@ -6714,14 +6666,12 @@
+ 	{/* hw:x,36 */
+ 		.name = "SLIMBUS_7 Hostless",
+ 		.stream_name = "SLIMBUS_7 Hostless",
+-
+-
++		KONA_FE("SLIMBUS7_HOSTLESS", "msm-pcm-hostless"),
+ 		.dynamic = 1,
+ 		.dpcm_capture = 1,
+ 		.dpcm_playback = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+ 			    SND_SOC_DPCM_TRIGGER_POST},
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 		.ignore_pmdown_time = 1,
+ 
+@@ -6730,8 +6680,7 @@
+ 	{/* hw:x,37 */
+ 		.name = "Compress Capture",
+ 		.stream_name = "Compress9",
+-
+-
++		KONA_FE("MultiMedia17", "msm-compress-dsp"),
+ 		.dynamic = 1,
+ 		.dpcm_capture = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+@@ -6745,14 +6694,12 @@
+ 	{/* hw:x,38 */
+ 		.name = "SLIMBUS_8 Hostless",
+ 		.stream_name = "SLIMBUS_8 Hostless",
+-
+-
++		KONA_FE("SLIMBUS8_HOSTLESS", "msm-pcm-hostless"),
+ 		.dynamic = 1,
+ 		.dpcm_capture = 1,
+ 		.dpcm_playback = 1,
+ 		.trigger = {SND_SOC_DPCM_TRIGGER_POST,
+ 			    SND_SOC_DPCM_TRIGGER_POST},
+-		.no_pcm = 1,
+ 		.ignore_suspend = 1,
+ 		.ignore_pmdown_time = 1,
+ 
+@@ -6761,14 +6708,11 @@
+ 	{/* hw:x,39 */
+ 		.name = LPASS_BE_TX_CDC_DMA_TX_5,
+ 		.stream_name = "TX CDC DMA5 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45115", "msm-pcm-hostless",
++			  "bolero_codec", "tx_macro_tx3"),
+ 		.id = MSM_BACKEND_DAI_TX_CDC_DMA_TX_5,
+ 		.be_hw_params_fixup = msm_be_hw_params_fixup,
+ 		.ignore_suspend = 1,
+-		.no_pcm = 1,
+ 		.ops = &msm_cdc_dma_be_ops,
+ 	},
+ 	#ifdef OPLUS_FEATURE_AUDIO_FTM
+@@ -6780,15 +6724,13 @@
+ 	#endif /* OPLUS_FEATURE_AUDIO_FTM */
+ };
+ 
+-static struct snd_soc_dai_link msm_common_be_dai_links[] = {
++static const struct snd_soc_dai_link msm_common_be_dai_links[] = {
+ 	/* Backend AFE DAI Links */
+ 	{
+ 		.name = LPASS_BE_AFE_PCM_RX,
+ 		.stream_name = "AFE Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.224", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_AFE_PCM_RX,
+@@ -6800,10 +6742,8 @@
+ 	{
+ 		.name = LPASS_BE_AFE_PCM_TX,
+ 		.stream_name = "AFE Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.225", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_AFE_PCM_TX,
+@@ -6814,10 +6754,8 @@
+ 	{
+ 		.name = LPASS_BE_INCALL_RECORD_TX,
+ 		.stream_name = "Voice Uplink Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.32772", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_INCALL_RECORD_TX,
+@@ -6828,10 +6766,8 @@
+ 	{
+ 		.name = LPASS_BE_INCALL_RECORD_RX,
+ 		.stream_name = "Voice Downlink Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.32771", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_INCALL_RECORD_RX,
+@@ -6842,10 +6778,8 @@
+ 	{
+ 		.name = LPASS_BE_VOICE_PLAYBACK_TX,
+ 		.stream_name = "Voice Farend Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.32773", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_VOICE_PLAYBACK_TX,
+@@ -6857,10 +6791,8 @@
+ 	{
+ 		.name = LPASS_BE_VOICE2_PLAYBACK_TX,
+ 		.stream_name = "Voice2 Farend Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.32770", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_VOICE2_PLAYBACK_TX,
+@@ -6873,10 +6805,8 @@
+ 	{
+ 		.name = LPASS_BE_PROXY_TX,
+ 		.stream_name = "Proxy Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.8195", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_PROXY_TX,
+@@ -6886,10 +6816,8 @@
+ 	{
+ 		.name = LPASS_BE_PROXY_RX,
+ 		.stream_name = "Proxy Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.8194", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_PROXY_RX,
+@@ -6900,10 +6828,8 @@
+ 	{
+ 		.name = LPASS_BE_USB_AUDIO_RX,
+ 		.stream_name = "USB Audio Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.28672", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.dynamic = 1,
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+@@ -6915,10 +6841,8 @@
+ 	{
+ 		.name = LPASS_BE_USB_AUDIO_TX,
+ 		.stream_name = "USB Audio Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.28673", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_USB_TX,
+@@ -6928,14 +6852,12 @@
+ };
+ 
+ 
+-static struct snd_soc_dai_link msm_tdm_be_dai_links[] = {
++static const struct snd_soc_dai_link msm_tdm_be_dai_links[] = {
+ 	{
+ 		.name = LPASS_BE_PRI_TDM_RX_0,
+ 		.stream_name = "Primary TDM0 Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-tdm.36864", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_PRI_TDM_RX_0,
+@@ -6947,10 +6869,8 @@
+ 	{
+ 		.name = LPASS_BE_PRI_TDM_TX_0,
+ 		.stream_name = "Primary TDM0 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-tdm.36865", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_PRI_TDM_TX_0,
+@@ -6961,10 +6881,8 @@
+ 	{
+ 		.name = LPASS_BE_SEC_TDM_RX_0,
+ 		.stream_name = "Secondary TDM0 Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-tdm.36880", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_SEC_TDM_RX_0,
+@@ -6976,10 +6894,8 @@
+ 	{
+ 		.name = LPASS_BE_SEC_TDM_TX_0,
+ 		.stream_name = "Secondary TDM0 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-tdm.36881", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_SEC_TDM_TX_0,
+@@ -6990,10 +6906,8 @@
+ 	{
+ 		.name = LPASS_BE_TERT_TDM_RX_0,
+ 		.stream_name = "Tertiary TDM0 Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-tdm.36896", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_TERT_TDM_RX_0,
+@@ -7005,10 +6919,8 @@
+ 	{
+ 		.name = LPASS_BE_TERT_TDM_TX_0,
+ 		.stream_name = "Tertiary TDM0 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-tdm.36897", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_TERT_TDM_TX_0,
+@@ -7019,10 +6931,8 @@
+ 	{
+ 		.name = LPASS_BE_QUAT_TDM_RX_0,
+ 		.stream_name = "Quaternary TDM0 Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-tdm.36912", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_QUAT_TDM_RX_0,
+@@ -7034,10 +6944,8 @@
+ 	{
+ 		.name = LPASS_BE_QUAT_TDM_TX_0,
+ 		.stream_name = "Quaternary TDM0 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-tdm.36913", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_QUAT_TDM_TX_0,
+@@ -7048,10 +6956,8 @@
+ 	{
+ 		.name = LPASS_BE_QUIN_TDM_RX_0,
+ 		.stream_name = "Quinary TDM0 Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-tdm.36928", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_QUIN_TDM_RX_0,
+@@ -7063,10 +6969,8 @@
+ 	{
+ 		.name = LPASS_BE_QUIN_TDM_TX_0,
+ 		.stream_name = "Quinary TDM0 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-tdm.36929", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_QUIN_TDM_TX_0,
+@@ -7077,10 +6981,8 @@
+ 	{
+ 		.name = LPASS_BE_SEN_TDM_RX_0,
+ 		.stream_name = "Senary TDM0 Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-tdm.36944", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_SEN_TDM_RX_0,
+@@ -7092,10 +6994,8 @@
+ 	{
+ 		.name = LPASS_BE_SEN_TDM_TX_0,
+ 		.stream_name = "Senary TDM0 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-tdm.36945", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_SEN_TDM_TX_0,
+@@ -7105,13 +7005,12 @@
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link msm_wcn_be_dai_links[] = {
++static const struct snd_soc_dai_link msm_wcn_be_dai_links[] = {
+ 	{
+ 		.name = LPASS_BE_SLIMBUS_7_RX,
+ 		.stream_name = "Slimbus7 Playback",
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.16398", "msm-pcm-routing",
++			  "btfmslim_slave", "btfm_bt_sco_a2dp_slim_rx"),
+ 		/* BT codec driver determines capabilities based on
+ 		 * dai name, bt codecdai name should always contains
+ 		 * supported usecase information
+@@ -7130,10 +7029,8 @@
+ 	{
+ 		.name = LPASS_BE_SLIMBUS_7_TX,
+ 		.stream_name = "Slimbus7 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.16399", "msm-pcm-routing",
++			  "btfmslim_slave", "btfm_bt_sco_slim_tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_SLIMBUS_7_TX,
+@@ -7143,13 +7040,12 @@
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link msm_wcn_btfm_be_dai_links[] = {
++static const struct snd_soc_dai_link msm_wcn_btfm_be_dai_links[] = {
+ 	{
+ 		.name = LPASS_BE_SLIMBUS_7_RX,
+ 		.stream_name = "Slimbus7 Playback",
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.16398", "msm-pcm-routing",
++			  "btfmslim_slave", "btfm_bt_sco_a2dp_slim_rx"),
+ 		/* BT codec driver determines capabilities based on
+ 		 * dai name, bt codecdai name should always contains
+ 		 * supported usecase information
+@@ -7168,10 +7064,8 @@
+ 	{
+ 		.name = LPASS_BE_SLIMBUS_7_TX,
+ 		.stream_name = "Slimbus7 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.16399", "msm-pcm-routing",
++			  "btfmslim_slave", "btfm_bt_sco_slim_tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_SLIMBUS_7_TX,
+@@ -7182,10 +7076,8 @@
+ 	{
+ 		.name = LPASS_BE_SLIMBUS_8_TX,
+ 		.stream_name = "Slimbus8 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.16401", "msm-pcm-routing",
++			  "btfmslim_slave", "btfm_fm_slim_tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_SLIMBUS_8_TX,
+@@ -7195,15 +7087,13 @@
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link ext_disp_be_dai_link[] = {
++static const struct snd_soc_dai_link ext_disp_be_dai_link[] = {
+ 	/* DISP PORT BACK END DAI Link */
+ 	{
+ 		.name = LPASS_BE_DISPLAY_PORT,
+ 		.stream_name = "Display Port Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dp.0", "msm-pcm-routing",
++			  "msm-ext-disp-audio-codec-rx", "msm_dp_audio_codec_rx_dai"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_DISPLAY_PORT_RX,
+@@ -7215,10 +7105,8 @@
+ 	{
+ 		.name = LPASS_BE_DISPLAY_PORT1,
+ 		.stream_name = "Display Port1 Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dp.1", "msm-pcm-routing",
++			  "msm-ext-disp-audio-codec-rx", "msm_dp_audio_codec_rx1_dai"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_DISPLAY_PORT_RX_1,
+@@ -7228,14 +7116,12 @@
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link msm_mi2s_be_dai_links[] = {
++static const struct snd_soc_dai_link msm_mi2s_be_dai_links[] = {
+ 	{
+ 		.name = LPASS_BE_PRI_MI2S_RX,
+ 		.stream_name = "Primary MI2S Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-mi2s.0", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_PRI_MI2S_RX,
+@@ -7247,10 +7133,8 @@
+ 	{
+ 		.name = LPASS_BE_PRI_MI2S_TX,
+ 		.stream_name = "Primary MI2S Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-mi2s.0", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_PRI_MI2S_TX,
+@@ -7261,10 +7145,8 @@
+ 	{
+ 		.name = LPASS_BE_SEC_MI2S_RX,
+ 		.stream_name = "Secondary MI2S Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-mi2s.1", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_SECONDARY_MI2S_RX,
+@@ -7276,10 +7158,8 @@
+ 	{
+ 		.name = LPASS_BE_SEC_MI2S_TX,
+ 		.stream_name = "Secondary MI2S Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-mi2s.1", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_SECONDARY_MI2S_TX,
+@@ -7290,10 +7170,8 @@
+ 	{
+ 		.name = LPASS_BE_TERT_MI2S_RX,
+ 		.stream_name = "Tertiary MI2S Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-mi2s.2", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_TERTIARY_MI2S_RX,
+@@ -7305,10 +7183,8 @@
+ 	{
+ 		.name = LPASS_BE_TERT_MI2S_TX,
+ 		.stream_name = "Tertiary MI2S Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-mi2s.2", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_TERTIARY_MI2S_TX,
+@@ -7319,10 +7195,8 @@
+ 	{
+ 		.name = LPASS_BE_QUAT_MI2S_RX,
+ 		.stream_name = "Quaternary MI2S Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-mi2s.3", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_QUATERNARY_MI2S_RX,
+@@ -7334,10 +7208,8 @@
+ 	{
+ 		.name = LPASS_BE_QUAT_MI2S_TX,
+ 		.stream_name = "Quaternary MI2S Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-mi2s.3", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_QUATERNARY_MI2S_TX,
+@@ -7348,10 +7220,8 @@
+ 	{
+ 		.name = LPASS_BE_QUIN_MI2S_RX,
+ 		.stream_name = "Quinary MI2S Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-mi2s.4", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_QUINARY_MI2S_RX,
+@@ -7363,10 +7233,8 @@
+ 	{
+ 		.name = LPASS_BE_QUIN_MI2S_TX,
+ 		.stream_name = "Quinary MI2S Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-mi2s.4", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_QUINARY_MI2S_TX,
+@@ -7377,10 +7245,8 @@
+ 	{
+ 		.name = LPASS_BE_SENARY_MI2S_RX,
+ 		.stream_name = "Senary MI2S Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-mi2s.5", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_SENARY_MI2S_RX,
+@@ -7392,10 +7258,8 @@
+ 	{
+ 		.name = LPASS_BE_SENARY_MI2S_TX,
+ 		.stream_name = "Senary MI2S Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-mi2s.5", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_SENARY_MI2S_TX,
+@@ -7405,15 +7269,13 @@
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link msm_auxpcm_be_dai_links[] = {
++static const struct snd_soc_dai_link msm_auxpcm_be_dai_links[] = {
+ 	/* Primary AUX PCM Backend DAI Links */
+ 	{
+ 		.name = LPASS_BE_AUXPCM_RX,
+ 		.stream_name = "AUX PCM Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.1", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_AUXPCM_RX,
+@@ -7425,10 +7287,8 @@
+ 	{
+ 		.name = LPASS_BE_AUXPCM_TX,
+ 		.stream_name = "AUX PCM Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.1", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_AUXPCM_TX,
+@@ -7440,10 +7300,8 @@
+ 	{
+ 		.name = LPASS_BE_SEC_AUXPCM_RX,
+ 		.stream_name = "Sec AUX PCM Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.2", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_SEC_AUXPCM_RX,
+@@ -7455,10 +7313,8 @@
+ 	{
+ 		.name = LPASS_BE_SEC_AUXPCM_TX,
+ 		.stream_name = "Sec AUX PCM Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.2", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_SEC_AUXPCM_TX,
+@@ -7470,10 +7326,8 @@
+ 	{
+ 		.name = LPASS_BE_TERT_AUXPCM_RX,
+ 		.stream_name = "Tert AUX PCM Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.3", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_TERT_AUXPCM_RX,
+@@ -7484,10 +7338,8 @@
+ 	{
+ 		.name = LPASS_BE_TERT_AUXPCM_TX,
+ 		.stream_name = "Tert AUX PCM Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.3", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_TERT_AUXPCM_TX,
+@@ -7499,10 +7351,8 @@
+ 	{
+ 		.name = LPASS_BE_QUAT_AUXPCM_RX,
+ 		.stream_name = "Quat AUX PCM Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.4", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_QUAT_AUXPCM_RX,
+@@ -7513,10 +7363,8 @@
+ 	{
+ 		.name = LPASS_BE_QUAT_AUXPCM_TX,
+ 		.stream_name = "Quat AUX PCM Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.4", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_QUAT_AUXPCM_TX,
+@@ -7528,10 +7376,8 @@
+ 	{
+ 		.name = LPASS_BE_QUIN_AUXPCM_RX,
+ 		.stream_name = "Quin AUX PCM Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.5", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_QUIN_AUXPCM_RX,
+@@ -7542,10 +7388,8 @@
+ 	{
+ 		.name = LPASS_BE_QUIN_AUXPCM_TX,
+ 		.stream_name = "Quin AUX PCM Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.5", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_QUIN_AUXPCM_TX,
+@@ -7557,10 +7401,8 @@
+ 	{
+ 		.name = LPASS_BE_SEN_AUXPCM_RX,
+ 		.stream_name = "Sen AUX PCM Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.6", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_SEN_AUXPCM_RX,
+@@ -7571,10 +7413,8 @@
+ 	{
+ 		.name = LPASS_BE_SEN_AUXPCM_TX,
+ 		.stream_name = "Sen AUX PCM Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.6", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_SEN_AUXPCM_TX,
+@@ -7584,15 +7424,13 @@
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link msm_wsa_cdc_dma_be_dai_links[] = {
++static const struct snd_soc_dai_link msm_wsa_cdc_dma_be_dai_links[] = {
+ 	/* WSA CDC DMA Backend DAI Links */
+ 	{
+ 		.name = LPASS_BE_WSA_CDC_DMA_RX_0,
+ 		.stream_name = "WSA CDC DMA0 Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45056", "msm-pcm-routing",
++			  "bolero_codec", "wsa_macro_rx1"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		#ifndef OPLUS_FEATURE_PLATFORM_LITO
+@@ -7607,10 +7445,8 @@
+ 	{
+ 		.name = LPASS_BE_WSA_CDC_DMA_RX_1,
+ 		.stream_name = "WSA CDC DMA1 Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45058", "msm-pcm-routing",
++			  "bolero_codec", "wsa_macro_rx_mix"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_WSA_CDC_DMA_RX_1,
+@@ -7622,10 +7458,8 @@
+ 	{
+ 		.name = LPASS_BE_WSA_CDC_DMA_TX_1,
+ 		.stream_name = "WSA CDC DMA1 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45059", "msm-pcm-routing",
++			  "bolero_codec", "wsa_macro_echo"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_WSA_CDC_DMA_TX_1,
+@@ -7635,15 +7469,13 @@
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link msm_rx_tx_cdc_dma_be_dai_links[] = {
++static const struct snd_soc_dai_link msm_rx_tx_cdc_dma_be_dai_links[] = {
+ 	/* RX CDC DMA Backend DAI Links */
+ 	{
+ 		.name = LPASS_BE_RX_CDC_DMA_RX_0,
+ 		.stream_name = "RX CDC DMA0 Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45104", "msm-pcm-routing",
++			  "bolero_codec", "rx_macro_rx1"),
+ 		.dynamic = 1,
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+@@ -7656,10 +7488,8 @@
+ 	{
+ 		.name = LPASS_BE_RX_CDC_DMA_RX_1,
+ 		.stream_name = "RX CDC DMA1 Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45106", "msm-pcm-routing",
++			  "bolero_codec", "rx_macro_rx2"),
+ 		.dynamic = 1,
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+@@ -7672,10 +7502,8 @@
+ 	{
+ 		.name = LPASS_BE_RX_CDC_DMA_RX_2,
+ 		.stream_name = "RX CDC DMA2 Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45108", "msm-pcm-routing",
++			  "bolero_codec", "rx_macro_rx3"),
+ 		.dynamic = 1,
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+@@ -7688,10 +7516,8 @@
+ 	{
+ 		.name = LPASS_BE_RX_CDC_DMA_RX_3,
+ 		.stream_name = "RX CDC DMA3 Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45110", "msm-pcm-routing",
++			  "bolero_codec", "rx_macro_rx4"),
+ 		.dynamic = 1,
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+@@ -7705,10 +7531,8 @@
+ 	{
+ 		.name = LPASS_BE_TX_CDC_DMA_TX_3,
+ 		.stream_name = "TX CDC DMA3 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45111", "msm-pcm-routing",
++			  "bolero_codec", "tx_macro_tx1"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_TX_CDC_DMA_TX_3,
+@@ -7719,10 +7543,8 @@
+ 	{
+ 		.name = LPASS_BE_TX_CDC_DMA_TX_4,
+ 		.stream_name = "TX CDC DMA4 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45113", "msm-pcm-routing",
++			  "bolero_codec", "tx_macro_tx2"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_TX_CDC_DMA_TX_4,
+@@ -7732,14 +7554,12 @@
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link msm_va_cdc_dma_be_dai_links[] = {
++static const struct snd_soc_dai_link msm_va_cdc_dma_be_dai_links[] = {
+ 	{
+ 		.name = LPASS_BE_VA_CDC_DMA_TX_0,
+ 		.stream_name = "VA CDC DMA0 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45089", "msm-pcm-routing",
++			  "bolero_codec", "va_macro_tx1"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		#ifdef OPLUS_FEATURE_PLATFORM_LITO
+@@ -7753,10 +7573,8 @@
+ 	{
+ 		.name = LPASS_BE_VA_CDC_DMA_TX_1,
+ 		.stream_name = "VA CDC DMA1 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45091", "msm-pcm-routing",
++			  "bolero_codec", "va_macro_tx2"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_VA_CDC_DMA_TX_1,
+@@ -7767,10 +7585,8 @@
+ 	{
+ 		.name = LPASS_BE_VA_CDC_DMA_TX_2,
+ 		.stream_name = "VA CDC DMA2 Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-cdc-dma-dev.45093", "msm-pcm-routing",
++			  "bolero_codec", "va_macro_tx3"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_VA_CDC_DMA_TX_2,
+@@ -7780,14 +7596,12 @@
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link msm_afe_rxtx_lb_be_dai_link[] = {
++static const struct snd_soc_dai_link msm_afe_rxtx_lb_be_dai_link[] = {
+ 	{
+ 		.name = LPASS_BE_AFE_LOOPBACK_TX,
+ 		.stream_name = "AFE Loopback Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-dev.24577", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_AFE_LOOPBACK_TX,
+@@ -7797,106 +7611,99 @@
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link msm_kona_dai_links[
+-			ARRAY_SIZE(msm_common_dai_links) +
+-			ARRAY_SIZE(msm_bolero_fe_dai_links) +
+-			ARRAY_SIZE(msm_common_misc_fe_dai_links) +
+-			ARRAY_SIZE(msm_common_be_dai_links) +
+-			ARRAY_SIZE(msm_mi2s_be_dai_links) +
+-			ARRAY_SIZE(msm_auxpcm_be_dai_links) +
+-			ARRAY_SIZE(msm_wsa_cdc_dma_be_dai_links) +
+-			ARRAY_SIZE(msm_rx_tx_cdc_dma_be_dai_links) +
+-			ARRAY_SIZE(msm_va_cdc_dma_be_dai_links) +
+-			ARRAY_SIZE(ext_disp_be_dai_link) +
+-			ARRAY_SIZE(msm_wcn_be_dai_links) +
+-			ARRAY_SIZE(msm_afe_rxtx_lb_be_dai_link) +
+-			ARRAY_SIZE(msm_wcn_btfm_be_dai_links) +
+-			ARRAY_SIZE(msm_tdm_be_dai_links)];
+-
+-static int msm_populate_dai_link_component_of_node(
+-					struct snd_soc_card *card)
+-{
+-	int i, index, ret = 0;
+-	struct device *cdev = card->dev;
+-	struct snd_soc_dai_link *dai_link = card->dai_link;
+-	struct device_node *np;
++#define KONA_MAX_LINKS (\
++			ARRAY_SIZE(msm_common_dai_links) + \
++			ARRAY_SIZE(msm_bolero_fe_dai_links) + \
++			ARRAY_SIZE(msm_common_misc_fe_dai_links) + \
++			ARRAY_SIZE(msm_common_be_dai_links) + \
++			ARRAY_SIZE(msm_mi2s_be_dai_links) + \
++			ARRAY_SIZE(msm_auxpcm_be_dai_links) + \
++			ARRAY_SIZE(msm_wsa_cdc_dma_be_dai_links) + \
++			ARRAY_SIZE(msm_rx_tx_cdc_dma_be_dai_links) + \
++			ARRAY_SIZE(msm_va_cdc_dma_be_dai_links) + \
++			ARRAY_SIZE(ext_disp_be_dai_link) + \
++			ARRAY_SIZE(msm_wcn_be_dai_links) + \
++			ARRAY_SIZE(msm_afe_rxtx_lb_be_dai_link) + \
++			ARRAY_SIZE(msm_wcn_btfm_be_dai_links) + \
++			ARRAY_SIZE(msm_tdm_be_dai_links))
+ 
+-	if (!cdev) {
+-		dev_err(cdev, "%s: Sound card device memory NULL\n", __func__);
+-		return -ENODEV;
++/* Hold each OF reference until after the card is unregistered. */
++static void kona_put_of_node(void *node)
++{
++	of_node_put(node);
++}
++
++static struct device_node *kona_parse_phandle(struct device *dev,
++					     const char *property, int index)
++{
++	struct device_node *node;
++	int ret;
++
++	node = of_parse_phandle(dev->of_node, property, index);
++	if (!node)
++		return ERR_PTR(-EINVAL);
++
++	ret = devm_add_action_or_reset(dev, kona_put_of_node, node);
++	return ret ? ERR_PTR(ret) : node;
++}
++
++static int kona_resolve_component(struct device *dev,
++				  struct snd_soc_dai_link_component *dlc,
++				  const char *names, const char *phandles,
++				  bool cpu, bool required)
++{
++	const char **name = cpu ? &dlc->dai_name : &dlc->name;
++	struct device_node *node;
++	int index;
++
++	if (dlc->of_node || !*name)
++		return 0;
++
++	index = of_property_match_string(dev->of_node, names, *name);
++	if (index < 0) {
++		if (!required)
++			return 0;
++		return dev_err_probe(dev, -EINVAL, "%s missing from %s\n", *name, names);
+ 	}
+ 
+-	for (i = 0; i < card->num_links; i++) {
+-		if (dai_link[i].platforms[0].of_node && dai_link[i].cpus[0].of_node)
+-			continue;
++	node = kona_parse_phandle(dev, phandles, index);
++	if (IS_ERR(node))
++		return dev_err_probe(dev, PTR_ERR(node), "Invalid %s for %s\n",
++				     phandles, *name);
++	dlc->of_node = node;
++	*name = NULL;
++	return 0;
++}
+ 
+-		/* populate platform_of_node for snd card dai links */
+-		if (dai_link[i].platforms[0].name &&
+-		    !dai_link[i].platforms[0].of_node) {
+-			index = of_property_match_string(cdev->of_node,
+-						"asoc-platform-names",
+-						dai_link[i].platforms[0].name);
+-			if (index < 0) {
+-				dev_err(cdev, "%s: No match found for platform name: %s\n",
+-					__func__, dai_link[i].platforms[0].name);
+-				ret = index;
+-				goto err;
+-			}
+-			np = of_parse_phandle(cdev->of_node, "asoc-platform",
+-					      index);
+-			if (!np) {
+-				dev_err(cdev, "%s: retrieving phandle for platform %s, index %d failed\n",
+-					__func__, dai_link[i].platforms[0].name,
+-					index);
+-				ret = -ENODEV;
+-				goto err;
+-			}
+-			dai_link[i].platforms[0].of_node = np;
+-			dai_link[i].platforms[0].name = NULL;
+-		}
++static int msm_populate_dai_link_component_of_node(struct snd_soc_card *card)
++{
++	struct snd_soc_dai_link_component *dlc;
++	struct snd_soc_dai_link *link;
++	int i, j, ret;
+ 
+-		/* populate cpu_of_node for snd card dai links */
+-		if (dai_link[i].cpus[0].dai_name && !dai_link[i].cpus[0].of_node) {
+-			index = of_property_match_string(cdev->of_node,
+-						 "asoc-cpu-names",
+-						 dai_link[i].cpus[0].dai_name);
+-			if (index >= 0) {
+-				np = of_parse_phandle(cdev->of_node, "asoc-cpu",
+-						index);
+-				if (!np) {
+-					dev_err(cdev, "%s: retrieving phandle for cpu dai %s failed\n",
+-						__func__,
+-						dai_link[i].cpus[0].dai_name);
+-					ret = -ENODEV;
+-					goto err;
+-				}
+-				dai_link[i].cpus[0].of_node = np;
+-				dai_link[i].cpus[0].dai_name = NULL;
+-			}
++	for_each_card_prelinks(card, i, link) {
++		for_each_link_platforms(link, j, dlc) {
++			ret = kona_resolve_component(card->dev, dlc,
++						     "asoc-platform-names",
++						     "asoc-platform", false, true);
++			if (ret)
++				return ret;
+ 		}
+-
+-		/* populate codec_of_node for snd card dai links */
+-		if (dai_link[i].codecs[0].name && !dai_link[i].codecs[0].of_node) {
+-			index = of_property_match_string(cdev->of_node,
+-						 "asoc-codec-names",
+-						 dai_link[i].codecs[0].name);
+-			if (index < 0)
+-				continue;
+-			np = of_parse_phandle(cdev->of_node, "asoc-codec",
+-					      index);
+-			if (!np) {
+-				dev_err(cdev, "%s: retrieving phandle for codec %s failed\n",
+-					__func__, dai_link[i].codecs[0].name);
+-				ret = -ENODEV;
+-				goto err;
+-			}
+-			dai_link[i].codecs[0].of_node = np;
+-			dai_link[i].codecs[0].name = NULL;
++		for_each_link_cpus(link, j, dlc) {
++			ret = kona_resolve_component(card->dev, dlc, "asoc-cpu-names",
++						     "asoc-cpu", true, false);
++			if (ret)
++				return ret;
++		}
++		for_each_link_codecs(link, j, dlc) {
++			ret = kona_resolve_component(card->dev, dlc, "asoc-codec-names",
++						     "asoc-codec", false, false);
++			if (ret)
++				return ret;
+ 		}
+ 	}
+ 
+-err:
+-	return ret;
++	return 0;
+ }
+ 
+ static int msm_audrx_stub_init(struct snd_soc_pcm_runtime *rtd)
+@@ -7931,17 +7738,12 @@
+ 	.hw_params = msm_snd_stub_hw_params,
+ };
+ 
+-struct snd_soc_card snd_soc_card_stub_msm = {
+-	.name		= "kona-stub-snd-card",
+-};
+-
+-static struct snd_soc_dai_link msm_stub_fe_dai_links[] = {
++static const struct snd_soc_dai_link msm_stub_fe_dai_links[] = {
+ 	/* FrontEnd DAI Links */
+ 	{
+ 		.name = "MSMSTUB Media1",
+ 		.stream_name = "MultiMedia1",
+-
+-
++		KONA_FE("MultiMedia1", "msm-pcm-dsp.0"),
+ 		.dynamic = 1,
+ 		.dpcm_playback = 1,
+ 		.dpcm_capture = 1,
+@@ -7956,15 +7758,13 @@
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link msm_stub_be_dai_links[] = {
++static const struct snd_soc_dai_link msm_stub_be_dai_links[] = {
+ 	/* Backend DAI Links */
+ 	{
+ 		.name = LPASS_BE_AUXPCM_RX,
+ 		.stream_name = "AUX PCM Playback",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.1", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-rx"),
+ 		.no_pcm = 1,
+ 		.dpcm_playback = 1,
+ 		.id = MSM_BACKEND_DAI_AUXPCM_RX,
+@@ -7977,10 +7777,8 @@
+ 	{
+ 		.name = LPASS_BE_AUXPCM_TX,
+ 		.stream_name = "AUX PCM Capture",
+-
+-
+-
+-
++		KONA_LINK("msm-dai-q6-auxpcm.1", "msm-pcm-routing",
++			  "msm-stub-codec.1", "msm-stub-tx"),
+ 		.no_pcm = 1,
+ 		.dpcm_capture = 1,
+ 		.id = MSM_BACKEND_DAI_AUXPCM_TX,
+@@ -7990,9 +7788,77 @@
+ 	},
+ };
+ 
+-static struct snd_soc_dai_link msm_stub_dai_links[
+-			 ARRAY_SIZE(msm_stub_fe_dai_links) +
+-			 ARRAY_SIZE(msm_stub_be_dai_links)];
++static int kona_copy_components(struct device *dev,
++				struct snd_soc_dai_link_component **components,
++				unsigned int count)
++{
++	*components = devm_kmemdup(dev, *components, sizeof(**components) * count,
++				  GFP_KERNEL);
++	return *components ? 0 : -ENOMEM;
++}
++
++static int kona_copy_dai_links(struct device *dev, struct snd_soc_dai_link *links,
++			       unsigned int count)
++{
++	struct snd_soc_dai_link *link;
++	unsigned int i;
++	int ret;
++
++	for (i = 0; i < count; i++) {
++		link = &links[i];
++		ret = kona_copy_components(dev, &link->cpus, link->num_cpus);
++		if (ret)
++			return ret;
++		ret = kona_copy_components(dev, &link->platforms, link->num_platforms);
++		if (ret)
++			return ret;
++		ret = kona_copy_components(dev, &link->codecs, link->num_codecs);
++		if (ret)
++			return ret;
++	}
++
++	return 0;
++}
++
++#ifdef OPLUS_ARCH_EXTENDS
++static void kona_put_audio_extend(void *data)
++{
++	symbol_put(extend_codec_i2s_be_dailinks);
++}
++
++static int kona_extend_dai_links(struct device *dev, struct snd_soc_dai_link *links,
++				 unsigned int count)
++{
++	typeof(&extend_codec_i2s_be_dailinks) extend;
++	struct snd_soc_dai_link_component *codecs;
++	unsigned int i;
++	int ret;
++
++	extend = symbol_request(extend_codec_i2s_be_dailinks);
++	if (!extend)
++		return 0;
++
++	ret = devm_add_action_or_reset(dev, kona_put_audio_extend, NULL);
++	if (ret)
++		return ret;
++
++	extend(links, count);
++
++	/* The extender can install its own shared stereo or quad codec array. */
++	for (i = 0; i < count; i++) {
++		if (links[i].num_codecs == 1)
++			continue;
++
++		codecs = links[i].codecs;
++		ret = kona_copy_components(dev, &codecs, links[i].num_codecs);
++		if (ret)
++			return ret;
++		links[i].codecs = codecs;
++	}
++
++	return 0;
++}
++#endif /* OPLUS_ARCH_EXTENDS */
+ 
+ static const struct of_device_id kona_asoc_machine_of_match[]  = {
+ 	{ .compatible = "qcom,kona-asoc-snd",
+@@ -8002,13 +7868,14 @@
+ 	{},
+ };
+ 
+-static struct snd_soc_card *populate_snd_card_dailinks(struct device *dev)
++static int populate_snd_card_dailinks(struct snd_soc_card *card,
++				      struct device *dev)
+ {
+-	struct snd_soc_card *card = NULL;
+-	struct snd_soc_dai_link *dailink = NULL;
+-	int len_1 = 0;
+-	int len_2 = 0;
++	struct snd_soc_dai_link *dailink;
+ 	int total_links = 0;
++#ifdef OPLUS_ARCH_EXTENDS
++	int mi2s_start = -1, tdm_start = -1;
++#endif
+ 	int rc = 0;
+ 	u32 mi2s_audio_intf = 0;
+ 	u32 auxpcm_audio_intf = 0;
+@@ -8026,19 +7893,22 @@
+ 	if (!match) {
+ 		dev_err(dev, "%s: No DT match found for sound card\n",
+ 			__func__);
+-		return NULL;
++		return -ENODEV;
+ 	}
+ 
++	dailink = devm_kcalloc(dev, KONA_MAX_LINKS, sizeof(*dailink), GFP_KERNEL);
++	if (!dailink)
++		return -ENOMEM;
++
+ 	if (!strcmp(match->data, "codec")) {
+-		card = &snd_soc_card_kona_msm;
+ 
+-		memcpy(msm_kona_dai_links + total_links,
++		memcpy(dailink + total_links,
+ 		       msm_common_dai_links,
+ 		       sizeof(msm_common_dai_links));
+ 		total_links += ARRAY_SIZE(msm_common_dai_links);
+ 
+ 		#ifndef OPLUS_FEATURE_PLATFORM_LITO
+-		memcpy(msm_kona_dai_links + total_links,
++		memcpy(dailink + total_links,
+ 		       msm_bolero_fe_dai_links,
+ 		       sizeof(msm_bolero_fe_dai_links));
+ 		total_links +=
+@@ -8054,7 +7924,7 @@
+ 				dev_dbg(dev, "%s(): WSA macro in bolero codec present\n",
+ 					__func__);
+ 
+-				memcpy(msm_kona_dai_links + total_links,
++				memcpy(dailink + total_links,
+ 				       msm_bolero_fe_dai_links,
+ 				       sizeof(msm_bolero_fe_dai_links));
+ 				total_links +=
+@@ -8063,18 +7933,18 @@
+ 		}
+ 		#endif /* OPLUS_FEATURE_PLATFORM_LITO */
+ 
+-		memcpy(msm_kona_dai_links + total_links,
++		memcpy(dailink + total_links,
+ 		       msm_common_misc_fe_dai_links,
+ 		       sizeof(msm_common_misc_fe_dai_links));
+ 		total_links += ARRAY_SIZE(msm_common_misc_fe_dai_links);
+ 
+-		memcpy(msm_kona_dai_links + total_links,
++		memcpy(dailink + total_links,
+ 		       msm_common_be_dai_links,
+ 		       sizeof(msm_common_be_dai_links));
+ 		total_links += ARRAY_SIZE(msm_common_be_dai_links);
+ 
+ 		#ifndef OPLUS_FEATURE_PLATFORM_LITO
+-		memcpy(msm_kona_dai_links + total_links,
++		memcpy(dailink + total_links,
+ 		       msm_wsa_cdc_dma_be_dai_links,
+ 		       sizeof(msm_wsa_cdc_dma_be_dai_links));
+ 		total_links +=
+@@ -8083,7 +7953,7 @@
+ 		if (wsa_bolero_codec) {
+ 			dev_dbg(dev, "%s(): WSAmacro in bolero codec present\n",
+ 				__func__);
+-			memcpy(msm_kona_dai_links + total_links,
++			memcpy(dailink + total_links,
+ 			       msm_wsa_cdc_dma_be_dai_links,
+ 			       sizeof(msm_wsa_cdc_dma_be_dai_links));
+ 			total_links +=
+@@ -8091,13 +7961,13 @@
+ 		}
+ 		#endif /* OPLUS_FEATURE_PLATFORM_LITO */
+ 
+-		memcpy(msm_kona_dai_links + total_links,
++		memcpy(dailink + total_links,
+ 		       msm_rx_tx_cdc_dma_be_dai_links,
+ 		       sizeof(msm_rx_tx_cdc_dma_be_dai_links));
+ 		total_links +=
+ 			ARRAY_SIZE(msm_rx_tx_cdc_dma_be_dai_links);
+ 
+-		memcpy(msm_kona_dai_links + total_links,
++		memcpy(dailink + total_links,
+ 		       msm_va_cdc_dma_be_dai_links,
+ 		       sizeof(msm_va_cdc_dma_be_dai_links));
+ 		total_links +=
+@@ -8111,12 +7981,9 @@
+ 		} else {
+ 			if (mi2s_audio_intf) {
+ 				#ifdef OPLUS_ARCH_EXTENDS
+-				extend_i2s_be_dailinks_func = symbol_request(extend_codec_i2s_be_dailinks);
+-				if (extend_i2s_be_dailinks_func) {
+-					extend_i2s_be_dailinks_func(msm_mi2s_be_dai_links, ARRAY_SIZE(msm_mi2s_be_dai_links));
+-				}
++				mi2s_start = total_links;
+ 				#endif /* OPLUS_ARCH_EXTENDS */
+-				memcpy(msm_kona_dai_links + total_links,
++				memcpy(dailink + total_links,
+ 					msm_mi2s_be_dai_links,
+ 					sizeof(msm_mi2s_be_dai_links));
+ 				total_links +=
+@@ -8132,7 +7999,7 @@
+ 				__func__);
+ 		} else {
+ 			if (auxpcm_audio_intf) {
+-				memcpy(msm_kona_dai_links + total_links,
++				memcpy(dailink + total_links,
+ 					msm_auxpcm_be_dai_links,
+ 					sizeof(msm_auxpcm_be_dai_links));
+ 				total_links +=
+@@ -8145,7 +8012,7 @@
+ 		if (!rc && val) {
+ 			dev_dbg(dev, "%s(): ext disp audio support present\n",
+ 				__func__);
+-			memcpy(msm_kona_dai_links + total_links,
++			memcpy(dailink + total_links,
+ 			       ext_disp_be_dai_link,
+ 			       sizeof(ext_disp_be_dai_link));
+ 			total_links += ARRAY_SIZE(ext_disp_be_dai_link);
+@@ -8155,7 +8022,7 @@
+ 		if (!rc && val) {
+ 			dev_dbg(dev, "%s(): WCN BT support present\n",
+ 				__func__);
+-			memcpy(msm_kona_dai_links + total_links,
++			memcpy(dailink + total_links,
+ 			       msm_wcn_be_dai_links,
+ 			       sizeof(msm_wcn_be_dai_links));
+ 			total_links += ARRAY_SIZE(msm_wcn_be_dai_links);
+@@ -8164,7 +8031,7 @@
+ 		rc = of_property_read_u32(dev->of_node, "qcom,afe-rxtx-lb",
+ 				&val);
+ 		if (!rc && val) {
+-			memcpy(msm_kona_dai_links + total_links,
++			memcpy(dailink + total_links,
+ 				msm_afe_rxtx_lb_be_dai_link,
+ 				sizeof(msm_afe_rxtx_lb_be_dai_link));
+ 			total_links +=
+@@ -8175,15 +8042,10 @@
+ 				&val);
+ 		if (!rc && val) {
+ 			#ifdef OPLUS_ARCH_EXTENDS
+-			/* Add for oplus extend aduio which use tdm */
+-			extend_i2s_be_dailinks_func = symbol_request(extend_codec_i2s_be_dailinks);
+-			if (extend_i2s_be_dailinks_func) {
+-				extend_i2s_be_dailinks_func(msm_tdm_be_dai_links, ARRAY_SIZE(msm_tdm_be_dai_links));
+-			}
+-			dev_err(dev, "%s: msm_tdm_be_dai_links enter val = %d\n",__func__,val);
++			tdm_start = total_links;
+ 			#endif /* OPLUS_ARCH_EXTENDS */
+ 
+-			memcpy(msm_kona_dai_links + total_links,
++			memcpy(dailink + total_links,
+ 				msm_tdm_be_dai_links,
+ 				sizeof(msm_tdm_be_dai_links));
+ 			total_links +=
+@@ -8197,36 +8059,44 @@
+ 				__func__);
+ 		} else {
+ 			if (wcn_btfm_intf) {
+-				memcpy(msm_kona_dai_links + total_links,
++				memcpy(dailink + total_links,
+ 					msm_wcn_btfm_be_dai_links,
+ 					sizeof(msm_wcn_btfm_be_dai_links));
+ 				total_links +=
+ 					ARRAY_SIZE(msm_wcn_btfm_be_dai_links);
+ 			}
+ 		}
+-		dailink = msm_kona_dai_links;
+-	} else if(!strcmp(match->data, "stub_codec")) {
+-		card = &snd_soc_card_stub_msm;
+-		len_1 = ARRAY_SIZE(msm_stub_fe_dai_links);
+-		len_2 = len_1 + ARRAY_SIZE(msm_stub_be_dai_links);
+-
+-		memcpy(msm_stub_dai_links,
+-		       msm_stub_fe_dai_links,
+-		       sizeof(msm_stub_fe_dai_links));
+-		memcpy(msm_stub_dai_links + len_1,
+-		       msm_stub_be_dai_links,
++	} else {
++		card->name = "kona-stub-snd-card";
++		memcpy(dailink, msm_stub_fe_dai_links, sizeof(msm_stub_fe_dai_links));
++		total_links = ARRAY_SIZE(msm_stub_fe_dai_links);
++		memcpy(dailink + total_links, msm_stub_be_dai_links,
+ 		       sizeof(msm_stub_be_dai_links));
+-
+-		dailink = msm_stub_dai_links;
+-		total_links = len_2;
++		total_links += ARRAY_SIZE(msm_stub_be_dai_links);
+ 	}
+ 
+-	if (card) {
+-		card->dai_link = dailink;
+-		card->num_links = total_links;
++	rc = kona_copy_dai_links(dev, dailink, total_links);
++	if (rc)
++		return rc;
++
++#ifdef OPLUS_ARCH_EXTENDS
++	if (mi2s_start >= 0) {
++		rc = kona_extend_dai_links(dev, dailink + mi2s_start,
++					   ARRAY_SIZE(msm_mi2s_be_dai_links));
++		if (rc)
++			return rc;
++	}
++	if (tdm_start >= 0) {
++		rc = kona_extend_dai_links(dev, dailink + tdm_start,
++					   ARRAY_SIZE(msm_tdm_be_dai_links));
++		if (rc)
++			return rc;
+ 	}
++#endif
+ 
+-	return card;
++	card->dai_link = dailink;
++	card->num_links = total_links;
++	return 0;
+ }
+ 
+ static int msm_wsa881x_init(struct snd_soc_component *component)
+@@ -8299,6 +8169,7 @@
+ 			ret = 0;
+ 			goto err;
+ 		}
++		entry->mode = S_IFDIR | 0555;
+ 		pdata->codec_root = entry;
+ 	}
+ 	if (strnstr(component->name, "wsa883x", sizeof(component->name)))
+@@ -8341,6 +8212,7 @@
+ 			ret = 0;
+ 			goto mbhc_cfg_cal;
+ 		}
++		entry->mode = S_IFDIR | 0555;
+ 		pdata->codec_root = entry;
+ 	}
+ 	if (!strncmp(component->driver->name, "wcd937x", 7)) {
+@@ -8389,326 +8261,135 @@
+ 	return ret;
+ }
+ 
+-static int msm_init_aux_dev(struct platform_device *pdev,
+-				struct snd_soc_card *card)
++static int kona_filter_wsa_routes(struct snd_soc_card *card)
+ {
+-	struct device_node *wsa_of_node;
+-	struct device_node *aux_codec_of_node;
+-	u32 wsa_max_devs;
+-	u32 wsa_dev_cnt;
+-	u32 codec_max_aux_devs = 0;
+-	u32 codec_aux_dev_cnt = 0;
+-	int i;
+-	struct msm_wsa881x_dev_info *wsa881x_dev_info = NULL;
+-	struct aux_codec_dev_info *aux_cdc_dev_info = NULL;
+-	const char *auxdev_name_prefix[1];
+-	char *dev_name_str = NULL;
+-	int found = 0;
+-	int codecs_found = 0;
+-	int ret = 0;
++	const struct snd_soc_dapm_route *route;
++	struct snd_soc_dapm_route *routes;
++	int i, count = 0;
++
++	routes = devm_kcalloc(card->dev, card->num_of_dapm_routes,
++			      sizeof(*routes), GFP_KERNEL);
++	if (!routes)
++		return -ENOMEM;
+ 
++	/* The stock DT carries these two routes even with no WSA881x devices. */
++	for (i = 0; i < card->num_of_dapm_routes; i++) {
++		route = &card->of_dapm_routes[i];
++		if ((!strcmp(route->sink, "SpkrLeft IN") &&
++		     !strcmp(route->source, "WSA_SPK1 OUT")) ||
++		    (!strcmp(route->sink, "SpkrRight IN") &&
++		     !strcmp(route->source, "WSA_SPK2 OUT")))
++			continue;
+ 
++		routes[count++] = *route;
++	}
++	card->of_dapm_routes = routes;
++	card->num_of_dapm_routes = count;
++	return 0;
++}
+ 
++static int msm_init_aux_dev(struct platform_device *pdev,
++			    struct snd_soc_card *card)
++{
++	struct msm_asoc_mach_data *pdata = snd_soc_card_get_drvdata(card);
++	struct device *dev = &pdev->dev;
++	struct snd_soc_aux_dev *aux;
++	struct snd_soc_codec_conf *conf;
++	struct device_node *node;
++	struct swr_device *swr;
++	u32 wsa_max = 0, codec_max = 0;
++	int wsa_count = 0, codec_count = 0, found = 0;
++	int i, ret;
+ #ifdef CONFIG_SND_SOC_SIA81XX
+ 	const char *codec_vendor;
+-	int rc = 0;
+-	int sia81xx_aux_num = 0;
+-	int sia81xx_codec_conf_num = 0;
+-#endif /* CONFIG_SND_SOC_SIA81XX */
+-
+-	/* Get maximum WSA device count for this platform */
+-	ret = of_property_read_u32(pdev->dev.of_node,
+-				   "qcom,wsa-max-devs", &wsa_max_devs);
+-	if (ret) {
+-		dev_info(&pdev->dev,
+-			 "%s: wsa-max-devs property missing in DT %s, ret = %d\n",
+-			 __func__, pdev->dev.of_node->full_name, ret);
+-		wsa_max_devs = 0;
+-		goto codec_aux_dev;
+-	}
+-	if (wsa_max_devs == 0) {
+-		dev_warn(&pdev->dev,
+-			 "%s: Max WSA devices is 0 for this target?\n",
+-			 __func__);
+-		goto codec_aux_dev;
+-	}
+-
+-	/* Get count of WSA device phandles for this platform */
+-	wsa_dev_cnt = of_count_phandle_with_args(pdev->dev.of_node,
+-						 "qcom,wsa-devs", NULL);
+-	if (wsa_dev_cnt == -ENOENT) {
+-		dev_warn(&pdev->dev, "%s: No wsa device defined in DT.\n",
+-			 __func__);
+-		goto err;
+-	} else if (wsa_dev_cnt <= 0) {
+-		dev_err(&pdev->dev,
+-			"%s: Error reading wsa device from DT. wsa_dev_cnt = %d\n",
+-			__func__, wsa_dev_cnt);
+-		ret = -EINVAL;
+-		goto err;
+-	}
+-
+-	/*
+-	 * Expect total phandles count to be NOT less than maximum possible
+-	 * WSA count. However, if it is less, then assign same value to
+-	 * max count as well.
+-	 */
+-	if (wsa_dev_cnt < wsa_max_devs) {
+-		dev_dbg(&pdev->dev,
+-			"%s: wsa_max_devs = %d cannot exceed wsa_dev_cnt = %d\n",
+-			__func__, wsa_max_devs, wsa_dev_cnt);
+-		wsa_max_devs = wsa_dev_cnt;
+-	}
+-
+-	/* Make sure prefix string passed for each WSA device */
+-	ret = of_property_count_strings(pdev->dev.of_node,
+-					"qcom,wsa-aux-dev-prefix");
+-	if (ret != wsa_dev_cnt) {
+-		dev_err(&pdev->dev,
+-			"%s: expecting %d wsa prefix. Defined only %d in DT\n",
+-			__func__, wsa_dev_cnt, ret);
+-		ret = -EINVAL;
+-		goto err;
+-	}
+-
+-	/*
+-	 * Alloc mem to store phandle and index info of WSA device, if already
+-	 * registered with ALSA core
+-	 */
+-	wsa881x_dev_info = devm_kcalloc(&pdev->dev, wsa_max_devs,
+-					sizeof(struct msm_wsa881x_dev_info),
+-					GFP_KERNEL);
+-	if (!wsa881x_dev_info) {
+-		ret = -ENOMEM;
+-		goto err;
+-	}
+-
+-	/*
+-	 * search and check whether all WSA devices are already
+-	 * registered with ALSA core or not. If found a node, store
+-	 * the node and the index in a local array of struct for later
+-	 * use.
+-	 */
+-	for (i = 0; i < wsa_dev_cnt; i++) {
+-		wsa_of_node = of_parse_phandle(pdev->dev.of_node,
+-					    "qcom,wsa-devs", i);
+-		if (unlikely(!wsa_of_node)) {
+-			/* we should not be here */
+-			dev_err(&pdev->dev,
+-				"%s: wsa dev node is not present\n",
+-				__func__);
+-			ret = -EINVAL;
+-			goto err;
+-		}
+-		if (kona_find_component_by_node(wsa_of_node)) {
+-			/* WSA device registered with ALSA core */
+-			wsa881x_dev_info[found].of_node = wsa_of_node;
+-			wsa881x_dev_info[found].index = i;
+-			found++;
+-			if (found == wsa_max_devs)
+-				break;
+-		}
+-	}
+-
+-	if (found < wsa_max_devs) {
+-		dev_dbg(&pdev->dev,
+-			"%s: failed to find %d components. Found only %d\n",
+-			__func__, wsa_max_devs, found);
+-		return -EPROBE_DEFER;
+-	}
+-	dev_info(&pdev->dev,
+-		"%s: found %d wsa881x devices registered with ALSA core\n",
+-		__func__, found);
+-
+-codec_aux_dev:
+-	/* Get maximum aux codec device count for this platform */
+-	ret = of_property_read_u32(pdev->dev.of_node,
+-				   "qcom,codec-max-aux-devs",
+-				   &codec_max_aux_devs);
+-	if (ret) {
+-		dev_err(&pdev->dev,
+-			 "%s: codec-max-aux-devs property missing in DT %s, ret = %d\n",
+-			 __func__, pdev->dev.of_node->full_name, ret);
+-		codec_max_aux_devs = 0;
+-		goto aux_dev_register;
+-	}
+-	if (codec_max_aux_devs == 0) {
+-		dev_dbg(&pdev->dev,
+-			 "%s: Max aux codec devices is 0 for this target?\n",
+-			 __func__);
+-		goto aux_dev_register;
+-	}
+-
+-	/* Get count of aux codec device phandles for this platform */
+-	codec_aux_dev_cnt = of_count_phandle_with_args(
+-				pdev->dev.of_node,
+-				"qcom,codec-aux-devs", NULL);
+-	if (codec_aux_dev_cnt == -ENOENT) {
+-		dev_warn(&pdev->dev, "%s: No aux codec defined in DT.\n",
+-			 __func__);
+-		goto err;
+-	} else if (codec_aux_dev_cnt <= 0) {
+-		dev_err(&pdev->dev,
+-			"%s: Error reading aux codec device from DT, dev_cnt=%d\n",
+-			__func__, codec_aux_dev_cnt);
+-		ret = -EINVAL;
+-		goto err;
+-	}
++	int sia_aux = 0, sia_conf = 0;
++#endif
+ 
+-	/*
+-	 * Expect total phandles count to be NOT less than maximum possible
+-	 * AUX device count. However, if it is less, then assign same value to
+-	 * max count as well.
+-	 */
+-	if (codec_aux_dev_cnt < codec_max_aux_devs) {
+-		dev_dbg(&pdev->dev,
+-			"%s: codec_max_aux_devs = %d cannot exceed codec_aux_dev_cnt = %d\n",
+-			__func__, codec_max_aux_devs,
+-			codec_aux_dev_cnt);
+-		codec_max_aux_devs = codec_aux_dev_cnt;
+-	}
++	of_property_read_u32(dev->of_node, "qcom,wsa-max-devs", &wsa_max);
++	if (wsa_max) {
++		wsa_count = of_count_phandle_with_args(dev->of_node, "qcom,wsa-devs", NULL);
++		if (wsa_count <= 0 ||
++		    of_property_count_strings(dev->of_node, "qcom,wsa-aux-dev-prefix") != wsa_count)
++			return dev_err_probe(dev, -EINVAL, "Invalid WSA devices or prefixes\n");
+ 
+-	/*
+-	 * Alloc mem to store phandle and index info of aux codec
+-	 * if already registered with ALSA core
+-	 */
+-	aux_cdc_dev_info = devm_kcalloc(&pdev->dev, codec_aux_dev_cnt,
+-				sizeof(struct aux_codec_dev_info),
+-				GFP_KERNEL);
+-	if (!aux_cdc_dev_info) {
+-		ret = -ENOMEM;
+-		goto err;
+-	}
+-
+-	/*
+-	 * search and check whether all aux codecs are already
+-	 * registered with ALSA core or not. If found a node, store
+-	 * the node and the index in a local array of struct for later
+-	 * use.
+-	 */
+-	for (i = 0; i < codec_aux_dev_cnt; i++) {
+-		aux_codec_of_node = of_parse_phandle(pdev->dev.of_node,
+-					    "qcom,codec-aux-devs", i);
+-		if (unlikely(!aux_codec_of_node)) {
+-			/* we should not be here */
+-			dev_err(&pdev->dev,
+-				"%s: aux codec dev node is not present\n",
+-				__func__);
+-			ret = -EINVAL;
+-			goto err;
+-		}
+-		if (kona_find_component_by_node(aux_codec_of_node)) {
+-			/* AUX codec registered with ALSA core */
+-			aux_cdc_dev_info[codecs_found].of_node =
+-						aux_codec_of_node;
+-			aux_cdc_dev_info[codecs_found].index = i;
+-			codecs_found++;
+-		}
++		wsa_max = min_t(u32, wsa_max, wsa_count);
++	} else {
++		ret = kona_filter_wsa_routes(card);
++		if (ret)
++			return ret;
+ 	}
++	pdata->wsa_max_devs = wsa_max;
+ 
+-	if (codecs_found < codec_aux_dev_cnt) {
+-		dev_dbg(&pdev->dev,
+-			"%s: failed to find %d components. Found only %d\n",
+-			__func__, codec_aux_dev_cnt, codecs_found);
+-		return -EPROBE_DEFER;
++	/* In the donor, a nonzero maximum enables all listed aux codecs. */
++	of_property_read_u32(dev->of_node, "qcom,codec-max-aux-devs", &codec_max);
++	if (codec_max) {
++		codec_count = of_count_phandle_with_args(dev->of_node,
++						       "qcom,codec-aux-devs", NULL);
++		if (codec_count <= 0)
++			return dev_err_probe(dev, -EINVAL, "Invalid auxiliary codec list\n");
+ 	}
+-	dev_info(&pdev->dev,
+-		"%s: found %d AUX codecs registered with ALSA core\n",
+-		__func__, codecs_found);
+-
+-aux_dev_register:
+-	card->num_aux_devs = wsa_max_devs + codec_aux_dev_cnt;
+-	card->num_configs = wsa_max_devs + codec_aux_dev_cnt;
+ 
++	card->num_aux_devs = wsa_max + codec_count;
++	card->num_configs = card->num_aux_devs;
+ #ifdef CONFIG_SND_SOC_SIA81XX
+-	rc = of_property_read_string(pdev->dev.of_node,
+-			"oplus,speaker-vendor", &codec_vendor);
+-	if (!rc) {
+-		if (!strcmp(codec_vendor, "sia81xx")) {
+-			sia81xx_aux_num = soc_sia81xx_get_aux_num(pdev);
+-			sia81xx_codec_conf_num = soc_sia81xx_get_codec_conf_num(pdev);
+-			card->num_aux_devs += sia81xx_aux_num;
+-			card->num_configs += sia81xx_codec_conf_num;
+-		}
++	if (!of_property_read_string(dev->of_node, "oplus,speaker-vendor", &codec_vendor) &&
++	    !strcmp(codec_vendor, "sia81xx")) {
++		sia_aux = soc_sia81xx_get_aux_num(pdev);
++		sia_conf = soc_sia81xx_get_codec_conf_num(pdev);
++		card->num_aux_devs += sia_aux;
++		card->num_configs += sia_conf;
+ 	}
+ #endif
++	if (!card->num_aux_devs && !card->num_configs)
++		return 0;
+ 
+-	/* Alloc array of AUX devs struct */
+-	msm_aux_dev = devm_kcalloc(&pdev->dev, card->num_aux_devs,
+-				       sizeof(struct snd_soc_aux_dev),
+-				       GFP_KERNEL);
+-	if (!msm_aux_dev) {
+-		ret = -ENOMEM;
+-		goto err;
+-	}
++	aux = devm_kcalloc(dev, card->num_aux_devs, sizeof(*aux), GFP_KERNEL);
++	conf = devm_kcalloc(dev, card->num_configs, sizeof(*conf), GFP_KERNEL);
++	if (!aux || !conf)
++		return -ENOMEM;
+ 
+-	/* Alloc array of codec conf struct */
+-	msm_codec_conf = devm_kcalloc(&pdev->dev, card->num_configs,
+-					  sizeof(struct snd_soc_codec_conf),
+-					  GFP_KERNEL);
+-	if (!msm_codec_conf) {
+-		ret = -ENOMEM;
+-		goto err;
+-	}
++	/* Keep the donor's first registered WSA devices in DT order. */
++	for (i = 0; i < wsa_count && found < wsa_max; i++) {
++		node = kona_parse_phandle(dev, "qcom,wsa-devs", i);
++		if (IS_ERR(node))
++			return PTR_ERR(node);
+ 
+-	for (i = 0; i < wsa_max_devs; i++) {
+-		dev_name_str = devm_kzalloc(&pdev->dev, DEV_NAME_STR_LEN,
+-					    GFP_KERNEL);
+-		if (!dev_name_str) {
+-			ret = -ENOMEM;
+-			goto err;
+-		}
+-
+-		ret = of_property_read_string_index(pdev->dev.of_node,
+-						    "qcom,wsa-aux-dev-prefix",
+-						    wsa881x_dev_info[i].index,
+-						    auxdev_name_prefix);
+-		if (ret) {
+-			dev_err(&pdev->dev,
+-				"%s: failed to read wsa aux dev prefix, ret = %d\n",
+-				__func__, ret);
+-			ret = -EINVAL;
+-			goto err;
+-		}
++		swr = get_matching_swr_slave_device(node);
++		if (!swr || !snd_soc_lookup_component(&swr->dev, NULL))
++			continue;
+ 
+-		snprintf(dev_name_str, strlen("wsa881x.%d"), "wsa881x.%d", i);
+-		msm_aux_dev[i].dlc.name = dev_name_str;
+-		msm_aux_dev[i].dlc.name = NULL;
+-		msm_aux_dev[i].dlc.of_node =
+-					wsa881x_dev_info[i].of_node;
+-		msm_aux_dev[i].init = msm_wsa881x_init;
+-		msm_codec_conf[i].dlc.name = NULL;
+-		msm_codec_conf[i].name_prefix = auxdev_name_prefix[0];
+-		msm_codec_conf[i].dlc.of_node =
+-				wsa881x_dev_info[i].of_node;
+-	}
++		ret = of_property_read_string_index(dev->of_node, "qcom,wsa-aux-dev-prefix",
++						   i, &conf[found].name_prefix);
++		if (ret)
++			return ret;
+ 
+-#ifdef CONFIG_SND_SOC_SIA81XX
+-	if (!rc) {
+-		if (!strcmp(codec_vendor, "sia81xx")) {
+-        		soc_sia81xx_init(pdev, msm_aux_dev + 1, sia81xx_aux_num,
+-                                msm_codec_conf + 1, sia81xx_codec_conf_num);
+-		}
++		aux[found].dlc.of_node = node;
++		aux[found].init = msm_wsa881x_init;
++		conf[found].dlc.of_node = node;
++		found++;
+ 	}
+-#endif
++	if (found < wsa_max)
++		return -EPROBE_DEFER;
+ 
+-	for (i = 0; i < codec_aux_dev_cnt; i++) {
+-		msm_aux_dev[wsa_max_devs + i].dlc.name = NULL;
+-		msm_aux_dev[wsa_max_devs + i].dlc.name = NULL;
+-		msm_aux_dev[wsa_max_devs + i].dlc.of_node =
+-					aux_cdc_dev_info[i].of_node;
+-		msm_aux_dev[wsa_max_devs + i].init =  msm_aux_codec_init;
+-		msm_codec_conf[wsa_max_devs + i].dlc.name = NULL;
+-		msm_codec_conf[wsa_max_devs + i].name_prefix =
+-						NULL;
+-		msm_codec_conf[wsa_max_devs + i].dlc.of_node =
+-				aux_cdc_dev_info[i].of_node;
++	/* ASoC binds these phandles by component, including DAI-less codecs. */
++	for (i = 0; i < codec_count; i++) {
++		node = kona_parse_phandle(dev, "qcom,codec-aux-devs", i);
++		if (IS_ERR(node))
++			return PTR_ERR(node);
++
++		aux[found + i].dlc.of_node = node;
++		aux[found + i].init = msm_aux_codec_init;
++		conf[found + i].dlc.of_node = node;
+ 	}
+ 
+-	card->codec_conf = msm_codec_conf;
+-	card->aux_dev = msm_aux_dev;
+-err:
+-	return ret;
++#ifdef CONFIG_SND_SOC_SIA81XX
++	if (sia_aux || sia_conf)
++		soc_sia81xx_init(pdev, aux + wsa_max + codec_count, sia_aux,
++				conf + wsa_max + codec_count, sia_conf);
++#endif
++	card->codec_conf = conf;
++	card->aux_dev = aux;
++	return 0;
+ }
+ 
+ static void msm_i2s_auxpcm_init(struct platform_device *pdev)
+@@ -8767,47 +8448,152 @@
+ 	}
+ }
+ 
+-static int kona_ssr_enable(struct device *dev, void *data)
++static void kona_state_free(struct kref *ref)
+ {
+-	struct platform_device *pdev = to_platform_device(dev);
+-	struct snd_soc_card *card = platform_get_drvdata(pdev);
+-	int ret = 0;
++	struct kona_ssr_state *ssr = container_of(ref, struct kona_ssr_state, ref);
+ 
+-	if (!card) {
+-		dev_err(dev, "%s: card is NULL\n", __func__);
+-		ret = -EINVAL;
+-		goto err;
+-	}
++	kfree(ssr);
++}
+ 
+-	if (!strcmp(card->name, "kona-stub-snd-card")) {
+-		/* TODO */
+-		dev_dbg(dev, "%s: TODO \n", __func__);
+-	}
++static void kona_state_put(void *data)
++{
++	struct kona_ssr_state *ssr = data;
+ 
+-	snd_soc_card_change_online_state(card, 1);
+-	dev_dbg(dev, "%s: setting snd_card to ONLINE\n", __func__);
++	kref_put(&ssr->ref, kona_state_free);
++}
+ 
+-err:
+-	return ret;
++static int kona_state_file_release(struct inode *inode, struct file *file)
++{
++	kona_state_put(file->private_data);
++	return 0;
+ }
+ 
+-static void kona_ssr_disable(struct device *dev, void *data)
++static const struct file_operations kona_state_file_ops = {
++	.owner = THIS_MODULE,
++	.release = kona_state_file_release,
++};
++
++static int kona_state_open(struct snd_info_entry *entry,
++			   unsigned short mode, void **private)
+ {
+-	struct platform_device *pdev = to_platform_device(dev);
+-	struct snd_soc_card *card = platform_get_drvdata(pdev);
++	struct kona_ssr_state *ssr = entry->private_data;
++	struct file *hold;
+ 
+-	if (!card) {
+-		dev_err(dev, "%s: card is NULL\n", __func__);
+-		return;
+-	}
++	/*
++	 * Procfs can call release on disconnect while poll/select still own
++	 * waitqueue entries. Their poll table will pin this file and the queue.
++	 */
++	hold = anon_inode_getfile("kona-state", &kona_state_file_ops, ssr, O_RDONLY);
++	if (IS_ERR(hold))
++		return PTR_ERR(hold);
++
++	kref_get(&ssr->ref);
++	*private = hold;
++	return 0;
++}
+ 
+-	dev_dbg(dev, "%s: setting snd_card to OFFLINE\n", __func__);
+-	snd_soc_card_change_online_state(card, 0);
++static int kona_state_release(struct snd_info_entry *entry,
++			      unsigned short mode, void *private)
++{
++	fput(private);
++	return 0;
++}
+ 
+-	if (!strcmp(card->name, "kona-stub-snd-card")) {
+-		/* TODO */
+-		dev_dbg(dev, "%s: TODO \n", __func__);
+-	}
++static ssize_t kona_state_read(struct snd_info_entry *entry, void *private,
++			       struct file *file, char __user *buf, size_t count,
++			       loff_t pos)
++{
++	struct kona_ssr_state *ssr = entry->private_data;
++	const char *state = READ_ONCE(ssr->offline) ? "OFFLINE\n" : "ONLINE\n";
++
++	return simple_read_from_buffer(buf, count, &pos, state, strlen(state));
++}
++
++static __poll_t kona_state_poll(struct snd_info_entry *entry, void *private,
++				struct file *file, poll_table *wait)
++{
++	struct kona_ssr_state *ssr = entry->private_data;
++
++	poll_wait(private, &ssr->wait, wait);
++	if (atomic_xchg(&ssr->changed, 0))
++		return EPOLLIN | EPOLLPRI | EPOLLRDNORM;
++	return 0;
++}
++
++static const struct snd_info_entry_ops kona_state_ops = {
++	.open = kona_state_open,
++	.release = kona_state_release,
++	.read = kona_state_read,
++	.poll = kona_state_poll,
++};
++
++static int kona_card_probe(struct snd_soc_card *card)
++{
++	struct msm_asoc_mach_data *pdata = snd_soc_card_get_drvdata(card);
++
++	/* The ASoC core can recreate the ALSA card on component rebind. */
++	pdata->codec_root = NULL;
++	return 0;
++}
++
++static int kona_card_late_probe(struct snd_soc_card *card)
++{
++	struct msm_asoc_mach_data *pdata = snd_soc_card_get_drvdata(card);
++	struct snd_info_entry *entry;
++
++	if (!IS_ENABLED(CONFIG_SND_PROC_FS))
++		return 0;
++
++	entry = snd_info_create_card_entry(card->snd_card, "state", NULL);
++	if (!entry)
++		return -ENOMEM;
++
++	entry->size = 16; /* Stock snd_card state proc size. */
++	entry->content = SNDRV_INFO_CONTENT_DATA;
++	entry->c.ops = &kona_state_ops;
++	entry->private_data = pdata->ssr;
++	pdata->state_entry = entry;
++	/* snd_card_register() publishes the card's proc entries. */
++	return 0;
++}
++
++static int kona_card_remove(struct snd_soc_card *card)
++{
++	struct msm_asoc_mach_data *pdata = snd_soc_card_get_drvdata(card);
++
++	pdata->codec_root = NULL;
++	if (!pdata->state_entry)
++		return 0;
++
++	/* ASoC has disconnected the card and drained active proc operations. */
++	snd_info_free_entry(pdata->state_entry);
++	pdata->state_entry = NULL;
++	/* wake_up_pollfree() is not exported by this kernel. */
++	__wake_up(&pdata->ssr->wait, TASK_NORMAL, 0,
++		  poll_to_key(EPOLLHUP | POLLFREE));
++	synchronize_rcu();
++	return 0;
++}
++
++static void kona_change_online_state(struct kona_ssr_state *ssr, bool online)
++{
++	WRITE_ONCE(ssr->offline, !online);
++	/* Publish the state before setting the donor's one-bit poll latch. */
++	atomic_xchg(&ssr->changed, 1);
++	wake_up_interruptible(&ssr->wait);
++}
++
++static int kona_ssr_enable(struct device *dev, void *data)
++{
++	kona_change_online_state(data, true);
++	dev_dbg(dev, "setting snd_card to ONLINE\n");
++	return 0;
++}
++
++static void kona_ssr_disable(struct device *dev, void *data)
++{
++	kona_change_online_state(data, false);
++	dev_dbg(dev, "setting snd_card to OFFLINE\n");
+ }
+ 
+ static const struct snd_event_ops kona_ssr_ops = {
+@@ -8824,24 +8610,35 @@
+ 	return (dev->of_node && dev->of_node == node);
+ }
+ 
+-static int msm_audio_ssr_register(struct device *dev)
++static int msm_audio_ssr_register(struct device *dev,
++				  struct msm_asoc_mach_data *pdata)
+ {
+-	struct device_node *np = dev->of_node;
+ 	struct snd_event_clients *ssr_clients = NULL;
+-	struct device_node *node = NULL;
++	struct device_node **nodes;
+ 	int ret = 0;
+-	int i = 0;
++	int i, count;
+ 
+-	for (i = 0; ; i++) {
+-		node = of_parse_phandle(np, "qcom,msm_audio_ssr_devs", i);
+-		if (!node)
+-			break;
+-		snd_event_mstr_add_client(&ssr_clients,
+-					msm_audio_ssr_compare, node);
++	count = of_count_phandle_with_args(dev->of_node, "qcom,msm_audio_ssr_devs", NULL);
++	if (count <= 0)
++		return count ? count : -EINVAL;
++	nodes = devm_kcalloc(dev, count, sizeof(*nodes), GFP_KERNEL);
++	if (!nodes)
++		return -ENOMEM;
++
++	for (i = 0; i < count; i++) {
++		nodes[i] = kona_parse_phandle(dev, "qcom,msm_audio_ssr_devs", i);
++		if (IS_ERR(nodes[i]))
++			return PTR_ERR(nodes[i]);
++	}
++	for (i = 0; i < count; i++) {
++		snd_event_mstr_add_client(&ssr_clients, msm_audio_ssr_compare, nodes[i]);
++		if (IS_ERR(ssr_clients))
++			return PTR_ERR(ssr_clients);
+ 	}
++	devm_kfree(dev, nodes);
+ 
+ 	ret = snd_event_master_register(dev, &kona_ssr_ops,
+-					ssr_clients, NULL);
++					ssr_clients, pdata->ssr);
+ 	if (!ret)
+ 		snd_event_notify(dev, SND_EVENT_UP);
+ 
+@@ -8980,12 +8777,28 @@
+ 				"qcom,lito-is-v2-enabled",
+ 				&pdata->lito_v2_enabled);
+ 
+-	card = populate_snd_card_dailinks(&pdev->dev);
+-	if (!card) {
+-		dev_err(&pdev->dev, "%s: Card uninitialized\n", __func__);
+-		ret = -EINVAL;
+-		goto err;
+-	}
++	card = devm_kzalloc(&pdev->dev, sizeof(*card), GFP_KERNEL);
++	if (!card)
++		return -ENOMEM;
++
++	ret = populate_snd_card_dailinks(card, &pdev->dev);
++	if (ret)
++		return ret;
++
++	pdata->ssr = kzalloc(sizeof(*pdata->ssr), GFP_KERNEL);
++	if (!pdata->ssr)
++		return -ENOMEM;
++	kref_init(&pdata->ssr->ref);
++	init_waitqueue_head(&pdata->ssr->wait);
++	atomic_set(&pdata->ssr->changed, 0);
++	ret = devm_add_action_or_reset(&pdev->dev, kona_state_put, pdata->ssr);
++	if (ret)
++		return ret;
++
++	card->owner = THIS_MODULE;
++	card->probe = kona_card_probe;
++	card->late_probe = kona_card_late_probe;
++	card->remove = kona_card_remove;
+ 
+ 	card->dev = &pdev->dev;
+ 	platform_set_drvdata(pdev, card);
+@@ -9006,10 +8819,8 @@
+ 	}
+ 
+ 	ret = msm_populate_dai_link_component_of_node(card);
+-	if (ret) {
+-		ret = -EPROBE_DEFER;
++	if (ret)
+ 		goto err;
+-	}
+ 
+ 	#ifdef OPLUS_BUG_COMPATIBILITY
+ 	if (of_get_property(card->dev->of_node, "snd_bob-supply", NULL)) {
+@@ -9027,28 +8838,14 @@
+ 	if (ret)
+ 		goto err;
+ 
+-	ret = devm_snd_soc_register_card(&pdev->dev, card);
+-	if (ret == -EPROBE_DEFER) {
+-		if (codec_reg_done)
+-			ret = -EINVAL;
+-		goto err;
+-	} else if (ret) {
+-		dev_err(&pdev->dev, "%s: snd_soc_register_card failed (%d)\n",
+-			__func__, ret);
++	ret = snd_soc_register_card(card);
++	if (ret) {
++		dev_err_probe(&pdev->dev, ret, "Sound card registration failed\n");
+ 		goto err;
+ 	}
+ 	dev_info(&pdev->dev, "%s: Sound card %s registered\n",
+ 		 __func__, card->name);
+ 
+-	/* Get maximum WSA device count for this platform */
+-	ret = of_property_read_u32(pdev->dev.of_node,
+-				   "qcom,wsa-max-devs", &pdata->wsa_max_devs);
+-	if (ret) {
+-		dev_err(&pdev->dev, "%s: No DT match for wsa max devs\n",
+-				__func__);
+-		pdata->wsa_max_devs = 0;
+-	}
+-
+ 	ret = of_property_read_u32(pdev->dev.of_node, "qcom,tdm-max-slots",
+ 				   &pdata->tdm_max_slots);
+ 	if (ret) {
+@@ -9177,7 +8974,7 @@
+ 	pdata->lpass_audio_hw_vote = lpass_audio_hw_vote;
+ 	pdata->core_audio_vote_count = 0;
+ 
+-	ret = msm_audio_ssr_register(&pdev->dev);
++	ret = msm_audio_ssr_register(&pdev->dev, pdata);
+ 	if (ret)
+ 		pr_err("%s: Registration with SND event FWK failed ret = %d\n",
+ 			__func__, ret);
+@@ -9190,7 +8987,7 @@
+ 
+ 	return 0;
+ err:
+-	devm_kfree(&pdev->dev, pdata);
++	platform_set_drvdata(pdev, NULL);
+ 	return ret;
+ }
+ 
+@@ -9200,6 +8997,7 @@
+ 
+ 	snd_event_master_deregister(&pdev->dev);
+ 	snd_soc_unregister_card(card);
++	platform_set_drvdata(pdev, NULL);
+ 	msm_i2s_auxpcm_deinit();
+ 
+ 	#ifdef OPLUS_BUG_STABILITY
