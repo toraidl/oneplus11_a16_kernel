@@ -10853,3 +10853,12 @@ RING-BUFFER FAILURE: log_buf_len=1M header edit did not stick
 (ring ~40-100 s, early dmesg only via first-ADB luck, cmdline
 still denied). Next image: LOG_BUF_SHIFT=20 compile-time
 (bootloader-proof). Full package -> Neon High for prescription.
+
+## E4F_NEON_DX_20261204
+
+Run1 package -> Neon High (Devin gemini-4-neon-high,
+thought high): [task link in thread]. Questions: PAS-bound-
+never-booted root cause, apr-UNBOUND nature, zero SWR slaves,
+adsprpcd -EUSERS storm, SWT-absent stance, FX3MOD transients,
+LOG_BUF_SHIFT=20 capture hardening. Deliverable: ranked fix
+prescription for next image. Sol quota untouched.
