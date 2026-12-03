@@ -10434,3 +10434,17 @@ E5D3 stays off. Next: Sol KGSL-owner brief (Opus section 2:
 decode stall packet, rank a-f, single toggle as E5D5 or no-build
 dmesg-grep capture). RUN-4-FINDING amended; snap verdict files
 reworded; parser compiles OK (Opus ran a different copy).
+
+## E4F_E5D4_AUDIO_RUN1_20261203
+
+E5D4 (`bd3a90ce…`) booted from stock #155; candidate alive past 70 s,
+watchdog return to stock `1298e385…` normal. M1 CONFIRMED:
+gate start 6.87 s, 5 APR holds, listener_match txn=0 at 6.967 s,
+wire reply qmi_type=2, pdr_listener_result result=0 state=0x1FFFFFFF
+origin=remote, ispdup=1 same second; apr_allow at 17.13 s, post-gate
+APR answered rc=0. QMI-first chain completes in <100 ms; production
+direction is QMI-first ordering. Indications (0x21 x3) arrived on
+wire, none consumed locally; sensor-PD attach still -1 (orthogonal);
+daemon handoff is userspace work. Early window fully captured
+(first-adb 12.48 s, ring from 0.0). See
+review-e5d4-audio-glinkhold-20261203/RUN-1-FINDING.md and run1/.
