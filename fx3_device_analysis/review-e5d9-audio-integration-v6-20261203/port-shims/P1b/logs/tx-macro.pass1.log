@@ -1,0 +1,597 @@
+make: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
+make[4]: *** No rule to make target '/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.o'.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:539: __build] Error 2
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: /tmp/opencode/port-P1b/audio-kernel/asoc] Error 2
+make[4]: *** No rule to make target '/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.o'.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:539: __build] Error 2
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: /tmp/opencode/port-P1b/audio-kernel/asoc/codecs] Error 2
+  CC [M]  /tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.o
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:469:6: error: implicit declaration of function 'snd_soc_component_read32' [-Werror,-Wimplicit-function-declaration]
+        if (snd_soc_component_read32(component, adc_mux_reg) & SWR_MIC) {
+            ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:469:6: note: did you mean 'snd_soc_component_read'?
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-component.h:344:14: note: 'snd_soc_component_read' declared here
+unsigned int snd_soc_component_read(struct snd_soc_component *component,
+             ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:510:11: error: implicit declaration of function 'snd_soc_component_read32' [-Werror,-Wimplicit-function-declaration]
+                adc_n = snd_soc_component_read32(component, adc_reg) &
+                        ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:885:12: error: implicit declaration of function 'snd_soc_component_read32' [-Werror,-Wimplicit-function-declaration]
+                value = (snd_soc_component_read32(component,
+                         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:997:31: error: implicit declaration of function 'snd_soc_component_read32' [-Werror,-Wimplicit-function-declaration]
+        tx_priv->amic_sample_rate = (snd_soc_component_read32(component,
+                                     ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1556:2: error: implicit declaration of function 'SND_SOC_DAPM_MICBIAS_E' [-Werror,-Wimplicit-function-declaration]
+        SND_SOC_DAPM_MICBIAS_E("TX MIC BIAS1", SND_SOC_NOPM, 0, 0,
+        ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1559:2: error: designator in initializer for scalar type 'const char *'
+        SND_SOC_DAPM_ADC_E("TX DMIC0", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1563:2: error: designator in initializer for scalar type 'const char *'
+        SND_SOC_DAPM_ADC_E("TX DMIC1", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1567:2: error: field designator 'id' does not refer to any field in type 'struct list_head'
+        SND_SOC_DAPM_ADC_E("TX DMIC2", NULL, SND_SOC_NOPM, 0, 0,
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:4: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1567:2: error: field designator 'name' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:28: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+                                 ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1567:2: error: field designator 'sname' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:43: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+                                                ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1567:2: error: field designator 'reg' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:251:2: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:79:3: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .reg = wreg, .mask = 1, .shift = wshift, \
+         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1567:2: error: field designator 'mask' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:251:2: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:79:16: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .reg = wreg, .mask = 1, .shift = wshift, \
+                      ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1567:2: error: field designator 'shift' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:251:2: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:79:27: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .reg = wreg, .mask = 1, .shift = wshift, \
+                                 ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1567:2: error: field designator 'on_val' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:251:2: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:80:3: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .on_val = winvert ? 0 : 1, .off_val = winvert ? 1 : 0
+         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1567:2: error: field designator 'off_val' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:251:2: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:80:30: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .on_val = winvert ? 0 : 1, .off_val = winvert ? 1 : 0
+                                    ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1567:2: error: field designator 'event' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:252:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        .event = wevent, .event_flags = wflags}
+         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1567:2: error: field designator 'event_flags' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:252:20: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        .event = wevent, .event_flags = wflags}
+                          ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1571:2: error: designator in initializer for scalar type 'struct snd_soc_dapm_context *'
+        SND_SOC_DAPM_ADC_E("TX DMIC3", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1575:2: error: designator in initializer for scalar type 'void *'
+        SND_SOC_DAPM_ADC_E("TX DMIC4", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1579:2: error: designator in initializer for scalar type 'struct regulator *'
+        SND_SOC_DAPM_ADC_E("TX DMIC5", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1583:2: error: designator in initializer for scalar type 'struct pinctrl *'
+        SND_SOC_DAPM_ADC_E("TX DMIC6", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1587:2: error: designator in initializer for scalar type 'int'
+        SND_SOC_DAPM_ADC_E("TX DMIC7", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1591:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_MIC0"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1592:2: error: designator in initializer for scalar type 'unsigned int'
+        SND_SOC_DAPM_INPUT("TX SWR_MIC1"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1593:2: error: designator in initializer for scalar type 'unsigned int'
+        SND_SOC_DAPM_INPUT("TX SWR_MIC2"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1594:2: error: designator in initializer for scalar type 'unsigned int'
+        SND_SOC_DAPM_INPUT("TX SWR_MIC3"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1595:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_MIC4"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1596:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_MIC5"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1597:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_MIC6"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1598:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_MIC7"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1599:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_MIC8"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1600:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_MIC9"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1601:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_MIC10"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1602:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_MIC11"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1604:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_MUX_E("TX DEC0 MUX", SND_SOC_NOPM,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:171:3: note: expanded from macro 'SND_SOC_DAPM_MUX_E'
+{       .id = snd_soc_dapm_mux, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1610:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_MUX_E("TX DEC1 MUX", SND_SOC_NOPM,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:171:3: note: expanded from macro 'SND_SOC_DAPM_MUX_E'
+{       .id = snd_soc_dapm_mux, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1616:2: error: designator in initializer for scalar type 'int'
+        SND_SOC_DAPM_MUX_E("TX DEC2 MUX", SND_SOC_NOPM,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:171:3: note: expanded from macro 'SND_SOC_DAPM_MUX_E'
+{       .id = snd_soc_dapm_mux, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1622:2: error: designator in initializer for scalar type 'int (*)(struct snd_soc_dapm_widget *)'
+        SND_SOC_DAPM_MUX_E("TX DEC3 MUX", SND_SOC_NOPM,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:171:3: note: expanded from macro 'SND_SOC_DAPM_MUX_E'
+{       .id = snd_soc_dapm_mux, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1628:2: error: designator in initializer for scalar type 'unsigned short'
+        SND_SOC_DAPM_SUPPLY_S("TX_MCLK", 0, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:185:3: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+{       .id = snd_soc_dapm_supply, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1556:2: error: suggest braces around initialization of subobject [-Werror,-Wmissing-braces]
+        SND_SOC_DAPM_MICBIAS_E("TX MIC BIAS1", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        {
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1743:2: error: designator in initializer for scalar type 'const char *'
+        SND_SOC_DAPM_ADC_E("TX DMIC0", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1747:2: error: designator in initializer for scalar type 'const char *'
+        SND_SOC_DAPM_ADC_E("TX DMIC1", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1751:2: error: field designator 'id' does not refer to any field in type 'struct list_head'
+        SND_SOC_DAPM_ADC_E("TX DMIC2", NULL, SND_SOC_NOPM, 0, 0,
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:4: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1751:2: error: field designator 'name' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:28: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+                                 ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1751:2: error: field designator 'sname' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:43: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+                                                ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1751:2: error: field designator 'reg' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:251:2: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:79:3: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .reg = wreg, .mask = 1, .shift = wshift, \
+         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1751:2: error: field designator 'mask' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:251:2: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:79:16: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .reg = wreg, .mask = 1, .shift = wshift, \
+                      ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1751:2: error: field designator 'shift' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:251:2: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:79:27: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .reg = wreg, .mask = 1, .shift = wshift, \
+                                 ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1751:2: error: field designator 'on_val' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:251:2: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:80:3: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .on_val = winvert ? 0 : 1, .off_val = winvert ? 1 : 0
+         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1751:2: error: field designator 'off_val' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:251:2: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:80:30: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .on_val = winvert ? 0 : 1, .off_val = winvert ? 1 : 0
+                                    ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1751:2: error: field designator 'event' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:252:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        .event = wevent, .event_flags = wflags}
+         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1751:2: error: field designator 'event_flags' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:252:20: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+        .event = wevent, .event_flags = wflags}
+                          ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1755:2: error: designator in initializer for scalar type 'struct snd_soc_dapm_context *'
+        SND_SOC_DAPM_ADC_E("TX DMIC3", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1759:2: error: designator in initializer for scalar type 'void *'
+        SND_SOC_DAPM_ADC_E("TX DMIC4", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1763:2: error: designator in initializer for scalar type 'struct regulator *'
+        SND_SOC_DAPM_ADC_E("TX DMIC5", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1767:2: error: designator in initializer for scalar type 'struct pinctrl *'
+        SND_SOC_DAPM_ADC_E("TX DMIC6", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1771:2: error: designator in initializer for scalar type 'int'
+        SND_SOC_DAPM_ADC_E("TX DMIC7", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:250:3: note: expanded from macro 'SND_SOC_DAPM_ADC_E'
+{       .id = snd_soc_dapm_adc, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1775:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_ADC0"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1776:2: error: designator in initializer for scalar type 'unsigned int'
+        SND_SOC_DAPM_INPUT("TX SWR_ADC1"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1777:2: error: designator in initializer for scalar type 'unsigned int'
+        SND_SOC_DAPM_INPUT("TX SWR_ADC2"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1778:2: error: designator in initializer for scalar type 'unsigned int'
+        SND_SOC_DAPM_INPUT("TX SWR_ADC3"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1779:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_DMIC0"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1780:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_DMIC1"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1781:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_DMIC2"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1782:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_DMIC3"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1783:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_DMIC4"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1784:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_DMIC5"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1785:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_DMIC6"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1786:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_INPUT("TX SWR_DMIC7"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:56:3: note: expanded from macro 'SND_SOC_DAPM_INPUT'
+{       .id = snd_soc_dapm_input, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1788:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_MUX_E("TX DEC0 MUX", SND_SOC_NOPM,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:171:3: note: expanded from macro 'SND_SOC_DAPM_MUX_E'
+{       .id = snd_soc_dapm_mux, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1794:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_MUX_E("TX DEC1 MUX", SND_SOC_NOPM,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:171:3: note: expanded from macro 'SND_SOC_DAPM_MUX_E'
+{       .id = snd_soc_dapm_mux, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1800:2: error: designator in initializer for scalar type 'int'
+        SND_SOC_DAPM_MUX_E("TX DEC2 MUX", SND_SOC_NOPM,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:171:3: note: expanded from macro 'SND_SOC_DAPM_MUX_E'
+{       .id = snd_soc_dapm_mux, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1806:2: error: designator in initializer for scalar type 'int (*)(struct snd_soc_dapm_widget *)'
+        SND_SOC_DAPM_MUX_E("TX DEC3 MUX", SND_SOC_NOPM,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:171:3: note: expanded from macro 'SND_SOC_DAPM_MUX_E'
+{       .id = snd_soc_dapm_mux, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1812:2: error: designator in initializer for scalar type 'unsigned short'
+        SND_SOC_DAPM_MUX_E("TX DEC4 MUX", SND_SOC_NOPM,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:171:3: note: expanded from macro 'SND_SOC_DAPM_MUX_E'
+{       .id = snd_soc_dapm_mux, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1818:2: error: designator in initializer for scalar type 'int (*)(struct snd_soc_dapm_widget *, struct snd_kcontrol *, int)'
+        SND_SOC_DAPM_MUX_E("TX DEC5 MUX", SND_SOC_NOPM,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:171:3: note: expanded from macro 'SND_SOC_DAPM_MUX_E'
+{       .id = snd_soc_dapm_mux, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1824:2: error: designator in initializer for scalar type 'int'
+        SND_SOC_DAPM_MUX_E("TX DEC6 MUX", SND_SOC_NOPM,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:171:3: note: expanded from macro 'SND_SOC_DAPM_MUX_E'
+{       .id = snd_soc_dapm_mux, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1830:2: error: designator in initializer for scalar type 'const struct snd_kcontrol_new *'
+        SND_SOC_DAPM_MUX_E("TX DEC7 MUX", SND_SOC_NOPM,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:171:3: note: expanded from macro 'SND_SOC_DAPM_MUX_E'
+{       .id = snd_soc_dapm_mux, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1836:2: error: designator in initializer for scalar type 'struct snd_kcontrol **'
+        SND_SOC_DAPM_SUPPLY_S("TX_MCLK", 0, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:185:3: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+{       .id = snd_soc_dapm_supply, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1839:2: error: field designator 'id' does not refer to any field in type 'struct snd_soc_dobj'
+        SND_SOC_DAPM_SUPPLY_S("TX_SWR_CLK", 0, SND_SOC_NOPM, 0, 0,
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:185:4: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+{       .id = snd_soc_dapm_supply, .name = wname, \
+         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1839:2: error: field designator 'name' does not refer to any field in type 'struct snd_soc_dobj'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:185:31: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+{       .id = snd_soc_dapm_supply, .name = wname, \
+                                    ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1839:2: error: field designator 'reg' does not refer to any field in type 'struct snd_soc_dobj'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:186:2: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:79:3: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .reg = wreg, .mask = 1, .shift = wshift, \
+         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1839:2: error: field designator 'mask' does not refer to any field in type 'struct snd_soc_dobj'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:186:2: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:79:16: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .reg = wreg, .mask = 1, .shift = wshift, \
+                      ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1839:2: error: field designator 'shift' does not refer to any field in type 'struct snd_soc_dobj'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:186:2: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:79:27: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .reg = wreg, .mask = 1, .shift = wshift, \
+                                 ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1839:2: error: field designator 'on_val' does not refer to any field in type 'struct snd_soc_dobj'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:186:2: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:80:3: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .on_val = winvert ? 0 : 1, .off_val = winvert ? 1 : 0
+         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1839:2: error: field designator 'off_val' does not refer to any field in type 'struct snd_soc_dobj'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:186:2: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:80:30: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .on_val = winvert ? 0 : 1, .off_val = winvert ? 1 : 0
+                                    ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1839:2: error: field designator 'event' does not refer to any field in type 'struct snd_soc_dobj'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:187:3: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        .event = wevent, .event_flags = wflags, .subseq = wsubseq}
+         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1839:2: error: field designator 'event_flags' does not refer to any field in type 'struct snd_soc_dobj'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:187:20: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        .event = wevent, .event_flags = wflags, .subseq = wsubseq}
+                          ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1839:2: error: field designator 'subseq' does not refer to any field in type 'struct snd_soc_dobj'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:187:43: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        .event = wevent, .event_flags = wflags, .subseq = wsubseq}
+                                                 ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1843:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+        SND_SOC_DAPM_SUPPLY_S("VA_SWR_CLK", 0, SND_SOC_NOPM, 0, 0,
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:185:3: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+{       .id = snd_soc_dapm_supply, .name = wname, \
+        ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1843:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:185:30: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+{       .id = snd_soc_dapm_supply, .name = wname, \
+                                   ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1843:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:186:2: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:79:2: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .reg = wreg, .mask = 1, .shift = wshift, \
+        ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1843:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:186:2: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:79:15: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .reg = wreg, .mask = 1, .shift = wshift, \
+                     ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1843:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:186:2: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:79:26: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .reg = wreg, .mask = 1, .shift = wshift, \
+                                ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1843:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:186:2: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:80:2: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .on_val = winvert ? 0 : 1, .off_val = winvert ? 1 : 0
+        ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1843:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:186:2: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        SND_SOC_DAPM_INIT_REG_VAL(wreg, wshift, winvert), \
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:80:29: note: expanded from macro 'SND_SOC_DAPM_INIT_REG_VAL'
+        .on_val = winvert ? 0 : 1, .off_val = winvert ? 1 : 0
+                                   ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1843:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:187:2: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        .event = wevent, .event_flags = wflags, .subseq = wsubseq}
+        ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1843:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:187:19: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        .event = wevent, .event_flags = wflags, .subseq = wsubseq}
+                         ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1843:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:187:42: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+        .event = wevent, .event_flags = wflags, .subseq = wsubseq}
+                                                ^
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:1740:2: error: suggest braces around initialization of subobject [-Werror,-Wmissing-braces]
+        SND_SOC_DAPM_MICBIAS_E("TX MIC BIAS1", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        {
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:2911:5: error: invalid application of 'sizeof' to an incomplete type 'const struct snd_soc_dapm_widget[]'
+                                ARRAY_SIZE(tx_macro_dapm_widgets_common));
+                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/array_size.h:11:32: note: expanded from macro 'ARRAY_SIZE'
+#define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]) + __must_be_array(arr))
+                               ^~~~~
+/tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.c:2932:6: error: invalid application of 'sizeof' to an incomplete type 'const struct snd_soc_dapm_widget[]'
+                                        ARRAY_SIZE(tx_macro_dapm_widgets));
+                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/array_size.h:11:32: note: expanded from macro 'ARRAY_SIZE'
+#define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]) + __must_be_array(arr))
+                               ^~~~~
+101 errors generated.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: /tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero/tx-macro.o] Error 1
+make[3]: Target '__build' not remade because of errors.
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: /tmp/opencode/port-P1b/audio-kernel/asoc/codecs/bolero] Error 2
+make[2]: Target '__build' not remade because of errors.
+make[1]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/Makefile:2022: /tmp/opencode/port-P1b/audio-kernel] Error 2
+make[1]: Target 'asoc/codecs/bolero/tx-macro.o' not remade because of errors.
+make: *** [Makefile:239: __sub-make] Error 2
+make: Target 'asoc/codecs/bolero/tx-macro.o' not remade because of errors.
+make: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'

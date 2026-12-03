@@ -1,0 +1,23 @@
+--- a/asoc/codecs/bolero/bolero-cdc.c
++++ b/asoc/codecs/bolero/bolero-cdc.c
+@@ -982,7 +982,7 @@
+ 		return 0;
+ 	}
+ 	card = component->card;
+-	priv->entry = snd_info_create_subdir(codec_root->module,
++	priv->entry = snd_info_create_module_entry(codec_root->module,
+ 					     "bolero", codec_root);
+ 	if (!priv->entry) {
+ 		dev_dbg(component->dev, "%s: failed to create bolero entry\n",
+@@ -1179,9 +1179,9 @@
+ 	}
+ 
+ 	/* Assign bolero version 2.1 for bolero 2.1 */
+-	if ((snd_soc_component_read32(component,
++	if ((snd_soc_component_read(component,
+ 		BOLERO_CDC_VA_TOP_CSR_CORE_ID_0) == 0x2) &&
+-		(snd_soc_component_read32(component,
++		(snd_soc_component_read(component,
+ 			BOLERO_CDC_VA_TOP_CSR_CORE_ID_1) == 0xE))
+ 		priv->version = BOLERO_VERSION_2_1;
+ 
