@@ -10134,6 +10134,22 @@ compiled stop_stage=8 (only msm_kgsl.ko), expected stage 7 (MMU OOB
 HFI) EXIT ret=0, stage 8 STOP, `done_stage=7`. See
 review-e5c2-kgsl-stop7-20261203/RUN-1-FINDING.md and run1/.
 
+## E4F_E5C0_AUDIO_RUN1_20261203
+
+E5C0 (`7f4f37fc…`) booted from stock #155; the candidate lived past 53 s
+with ADB, then the watchdog rebooted to stock #155 (`b8dd1da9…`). The
+E5BY first-stage hang is fixed (no fstab change, init proceeds past
+3.9 s, full E5BV-class evidence). But the `/init.qcom.rc` probe misses
+after switch_root (`Unable to read config file '/init.qcom.rc'` at
+3.898 s), so the overlay never parses and `vendor.pd_mapper` never
+starts — a safe no-op exactly as the package's caveat predicted; the
+run is E5BV-equivalent (`pdr_locator_server=0`, no APR RX). Next: E5C4
+needs a probe surviving switch_root (absolute
+`/first_stage_ramdisk/...` import? a ramdisk-controlled fixed path?)
+or starting pd_mapper from the existing early helper; keep the
+no-fstab invariant. Do not retry E5C0/E5BY. See
+review-e5c0-audio-pdmapper-20261203/RUN-1-FINDING.md and run1/.
+
 ## E4F_E5BX_KGSL_STOP4_RUN1_20261203
 
 E5BX (`72de2c72…`, only msm_kgsl.ko differs from E5BW: compiled
