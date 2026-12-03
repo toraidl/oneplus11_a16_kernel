@@ -1,0 +1,26 @@
+RESULT NOT RUN — integration spec only, no image built, no phone operation.
+Expected gates for the future E5D6-audio build (all must PASS before any run):
+
+- Base SHAs re-read from files at build time:
+  E5D0 e92079192ddc89a2cef32e4848497c230879d9e349d83e64c55ba6dcea4ae262
+  E5D1 1748aed485d0e453a2eae32e2cde5cd185123e6a7e482087a1dca5aa2fdd5fe7
+  shared kernel Image 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53
+- vmlinux exports 8638; __crc entries 13717 (same kernel as E5D4 gate).
+- Ramdisk: 82 modules (71 E5D0 order preserved + 11 audio in E5D1 relative
+  order); modules.load entries 82; export collisions 0; this_module!=960 0;
+  __versions crc_mismatch=0 unresolved=0; unresolved/load-order errors 0.
+- Payload readback: Image + DTB (b38ae4b5…) + bootconfig (/vendor/firmware,
+  xbc 0x1170) + helper-replaced + fstab (572fa747…, 11129 B) + init/early-adb
+  byte-identical to E5D0; 71 shared modules byte-identical to E5D0;
+  10 audio binaries byte-identical to E5D1; qcom_glink.ko = stripped rebuild.
+- Helper fx3-drm-test = 97eef80b92ed5cb61752608130f318717b1e4d894923f6f534cc18eeee045b30
+  (E5D1 mechanism (c)); fstab.qcom = 572fa7479e766b84dea58299491e268a5011990bd0f501fbd643a4e8fe5bbc94.
+- Stripped-hold asserts: qcom_glink.ko contains glink_hold gate=/listener_match/
+  apr_hold/apr_allow; contains NONE of fifo_throttle/rxd_throttle/adsprpc_throttle/
+  FX3E5D1 fifo_tx/rx_done_raw/intent_sel/intent_dsp; imports/exports/CRCs
+  unchanged vs E5D1; frpc-adsprpc.ko byte-identical to E5D1.
+- DTB FDT compare: E5D0 DTB carries the LPASS/APR nodes the E5D1 DTB has
+  (or the delta is a separately reviewed micro-package).
+- Vendor DLKM rebuild: 27 modules, this_module 960, module_layout CRC
+  0x0222dd63, vermagic 5.15.197-o-g5f6c469e916c-dirty, zero __versions
+  mismatches vs the 5.15 CRC set.
