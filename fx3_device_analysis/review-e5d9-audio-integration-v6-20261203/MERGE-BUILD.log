@@ -1,0 +1,2395 @@
+.config: OK
+Module.symvers: OK
+1be9c51b559fc69d0110954ddebfc6e0996b2ea74f973a3754538c4d16212ec1  /tmp/opencode/port-merge/vendor-out/.config
+b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f  /tmp/opencode/port-merge/vendor-out/Module.symvers
+Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin
+obj-y := dsp/ dsp/codecs/ soc/ asoc/ asoc/codecs/ asoc/codecs/bolero/ asoc/codecs/wcd938x/
+obj-y += oppo/driver/ oppo/codecs/max989xx/ oppo/codecs/tfa98xx-v6/ oppo/codecs/ak4376/
++ rc=0
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -DOPLUS_ARCH_EXTENDS' -k -j10 --output-sync=target modules
+  CC [M]  /tmp/opencode/port-merge/dsp/msm-audio-event-notify.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc.o
+In file included from /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc.c:20:
+/tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.h:10:10: fatal error: 'dt-bindings/sound/qcom,bolero-clk-rsc.h' file not found
+#include <dt-bindings/sound/qcom,bolero-clk-rsc.h>
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc.o] Error 1
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/q6audio_v2.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-wcd.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd9xxx-core-init.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-audio-effects-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.o
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2922:2: error: implicit declaration of function 'SND_SOC_DAPM_MICBIAS_E' [-Werror,-Wimplicit-function-declaration]
+        SND_SOC_DAPM_MICBIAS_E("MIC BIAS1", SND_SOC_NOPM, 0, 0,
+        ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2926:2: error: incompatible integer to pointer conversion initializing 'const char *' with an expression of type 'int' [-Werror,-Wint-conversion]
+        SND_SOC_DAPM_MICBIAS_E("MIC BIAS2", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2930:2: error: incompatible integer to pointer conversion initializing 'const char *' with an expression of type 'int' [-Werror,-Wint-conversion]
+        SND_SOC_DAPM_MICBIAS_E("MIC BIAS3", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2934:2: error: incompatible integer to pointer conversion initializing 'struct list_head *' with an expression of type 'int' [-Werror,-Wint-conversion]
+        SND_SOC_DAPM_MICBIAS_E("MIC BIAS4", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2939:2: error: designator in initializer for scalar type 'struct list_head *'
+        SND_SOC_DAPM_SUPPLY("VDD_BUCK", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:264:3: note: expanded from macro 'SND_SOC_DAPM_SUPPLY'
+{       .id = snd_soc_dapm_supply, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2934:2: error: suggest braces around initialization of subobject [-Werror,-Wmissing-braces]
+        SND_SOC_DAPM_MICBIAS_E("MIC BIAS4", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        {
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2943:2: error: designator in initializer for scalar type 'struct snd_soc_dapm_context *'
+        SND_SOC_DAPM_SUPPLY_S("CLS_H_PORT", 1, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:185:3: note: expanded from macro 'SND_SOC_DAPM_SUPPLY_S'
+{       .id = snd_soc_dapm_supply, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2948:2: error: designator in initializer for scalar type 'void *'
+        SND_SOC_DAPM_PGA_E("EAR PGA", WCD938X_ANA_EAR, 7, 0, NULL, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:141:3: note: expanded from macro 'SND_SOC_DAPM_PGA_E'
+{       .id = snd_soc_dapm_pga, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2952:2: error: designator in initializer for scalar type 'struct regulator *'
+        SND_SOC_DAPM_PGA_E("AUX PGA", WCD938X_AUX_AUXPA, 7, 0, NULL, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:141:3: note: expanded from macro 'SND_SOC_DAPM_PGA_E'
+{       .id = snd_soc_dapm_pga, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2956:2: error: designator in initializer for scalar type 'struct pinctrl *'
+        SND_SOC_DAPM_PGA_E("HPHL PGA", WCD938X_ANA_HPH, 7, 0, NULL, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:141:3: note: expanded from macro 'SND_SOC_DAPM_PGA_E'
+{       .id = snd_soc_dapm_pga, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2960:2: error: designator in initializer for scalar type 'int'
+        SND_SOC_DAPM_PGA_E("HPHR PGA", WCD938X_ANA_HPH, 6, 0, NULL, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:141:3: note: expanded from macro 'SND_SOC_DAPM_PGA_E'
+{       .id = snd_soc_dapm_pga, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2965:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_DAC_E("RDAC1", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:241:3: note: expanded from macro 'SND_SOC_DAPM_DAC_E'
+{       .id = snd_soc_dapm_dac, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2969:2: error: designator in initializer for scalar type 'unsigned int'
+        SND_SOC_DAPM_DAC_E("RDAC2", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:241:3: note: expanded from macro 'SND_SOC_DAPM_DAC_E'
+{       .id = snd_soc_dapm_dac, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2973:2: error: designator in initializer for scalar type 'unsigned int'
+        SND_SOC_DAPM_DAC_E("RDAC3", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:241:3: note: expanded from macro 'SND_SOC_DAPM_DAC_E'
+{       .id = snd_soc_dapm_dac, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2977:2: error: designator in initializer for scalar type 'unsigned int'
+        SND_SOC_DAPM_DAC_E("RDAC4", NULL, SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:241:3: note: expanded from macro 'SND_SOC_DAPM_DAC_E'
+{       .id = snd_soc_dapm_dac, .name = wname, .sname = stname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2982:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_MUX("RDAC3_MUX", SND_SOC_NOPM, 0, 0, &rx_rdac3_mux),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:113:3: note: expanded from macro 'SND_SOC_DAPM_MUX'
+{       .id = snd_soc_dapm_mux, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2984:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_MIXER_E("RX1", SND_SOC_NOPM, 0, 0, NULL, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:153:3: note: expanded from macro 'SND_SOC_DAPM_MIXER_E'
+{       .id = snd_soc_dapm_mixer, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2987:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_MIXER_E("RX2", SND_SOC_NOPM, 0, 0, NULL, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:153:3: note: expanded from macro 'SND_SOC_DAPM_MIXER_E'
+{       .id = snd_soc_dapm_mixer, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2990:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_MIXER_E("RX3", SND_SOC_NOPM, 0, 0, NULL, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:153:3: note: expanded from macro 'SND_SOC_DAPM_MIXER_E'
+{       .id = snd_soc_dapm_mixer, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2996:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_MIXER("EAR_RDAC", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:95:3: note: expanded from macro 'SND_SOC_DAPM_MIXER'
+{       .id = snd_soc_dapm_mixer, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2998:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_MIXER("AUX_RDAC", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:95:3: note: expanded from macro 'SND_SOC_DAPM_MIXER'
+{       .id = snd_soc_dapm_mixer, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3000:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_MIXER("HPHL_RDAC", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:95:3: note: expanded from macro 'SND_SOC_DAPM_MIXER'
+{       .id = snd_soc_dapm_mixer, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3002:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_MIXER("HPHR_RDAC", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:95:3: note: expanded from macro 'SND_SOC_DAPM_MIXER'
+{       .id = snd_soc_dapm_mixer, .name = wname, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3006:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_OUTPUT("ADC1_OUTPUT"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3007:2: error: designator in initializer for scalar type 'unsigned char'
+        SND_SOC_DAPM_OUTPUT("ADC2_OUTPUT"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3008:2: error: designator in initializer for scalar type 'int'
+        SND_SOC_DAPM_OUTPUT("ADC3_OUTPUT"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3009:2: error: designator in initializer for scalar type 'int (*)(struct snd_soc_dapm_widget *)'
+        SND_SOC_DAPM_OUTPUT("ADC4_OUTPUT"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3010:2: error: designator in initializer for scalar type 'unsigned short'
+        SND_SOC_DAPM_OUTPUT("DMIC1_OUTPUT"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3011:2: error: designator in initializer for scalar type 'int (*)(struct snd_soc_dapm_widget *, struct snd_kcontrol *, int)'
+        SND_SOC_DAPM_OUTPUT("DMIC2_OUTPUT"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3012:2: error: designator in initializer for scalar type 'int'
+        SND_SOC_DAPM_OUTPUT("DMIC3_OUTPUT"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3013:2: error: designator in initializer for scalar type 'const struct snd_kcontrol_new *'
+        SND_SOC_DAPM_OUTPUT("DMIC4_OUTPUT"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3014:2: error: designator in initializer for scalar type 'struct snd_kcontrol **'
+        SND_SOC_DAPM_OUTPUT("DMIC5_OUTPUT"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3015:2: error: field designator 'id' does not refer to any field in type 'struct snd_soc_dobj'
+        SND_SOC_DAPM_OUTPUT("DMIC6_OUTPUT"),
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:4: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+         ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3015:2: error: field designator 'name' does not refer to any field in type 'struct snd_soc_dobj'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:31: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+                                    ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3015:2: error: field designator 'kcontrol_news' does not refer to any field in type 'struct snd_soc_dobj'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:46: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+                                                   ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3015:2: error: field designator 'num_kcontrols' does not refer to any field in type 'struct snd_soc_dobj'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:60:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+        .num_kcontrols = 0, .reg = SND_SOC_NOPM }
+         ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3015:2: error: field designator 'reg' does not refer to any field in type 'struct snd_soc_dobj'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:60:23: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+        .num_kcontrols = 0, .reg = SND_SOC_NOPM }
+                             ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3016:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+        SND_SOC_DAPM_OUTPUT("DMIC7_OUTPUT"),
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+        ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3016:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:30: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+                                   ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3016:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:45: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+                                                  ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3016:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:60:2: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+        .num_kcontrols = 0, .reg = SND_SOC_NOPM }
+        ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3016:2: error: field designator cannot initialize a non-struct, non-union type 'struct list_head[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:60:22: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+        .num_kcontrols = 0, .reg = SND_SOC_NOPM }
+                            ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3017:2: error: field designator 'id' does not refer to any field in type 'struct list_head'
+        SND_SOC_DAPM_OUTPUT("DMIC8_OUTPUT"),
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:4: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+         ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3017:2: error: field designator 'name' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:31: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+                                    ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3017:2: error: field designator 'kcontrol_news' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:46: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+                                                   ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3017:2: error: field designator 'num_kcontrols' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:60:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+        .num_kcontrols = 0, .reg = SND_SOC_NOPM }
+         ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3017:2: error: field designator 'reg' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:60:23: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+        .num_kcontrols = 0, .reg = SND_SOC_NOPM }
+                             ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3020:2: error: field designator 'id' does not refer to any field in type 'struct list_head'
+        SND_SOC_DAPM_OUTPUT("EAR"),
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:4: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+         ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3020:2: error: field designator 'name' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:31: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+                                    ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3020:2: error: field designator 'kcontrol_news' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:46: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+                                                   ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3020:2: error: field designator 'num_kcontrols' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:60:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+        .num_kcontrols = 0, .reg = SND_SOC_NOPM }
+         ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3020:2: error: field designator 'reg' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:60:23: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+        .num_kcontrols = 0, .reg = SND_SOC_NOPM }
+                             ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3021:2: error: field designator 'id' does not refer to any field in type 'struct list_head'
+        SND_SOC_DAPM_OUTPUT("AUX"),
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:4: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+         ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3021:2: error: field designator 'name' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:31: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+                                    ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3021:2: error: field designator 'kcontrol_news' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:46: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+                                                   ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3021:2: error: field designator 'num_kcontrols' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:60:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+        .num_kcontrols = 0, .reg = SND_SOC_NOPM }
+         ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3021:2: error: field designator 'reg' does not refer to any field in type 'struct list_head'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:60:23: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+        .num_kcontrols = 0, .reg = SND_SOC_NOPM }
+                             ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3022:2: error: field designator cannot initialize a non-struct, non-union type 'int[2]'
+        SND_SOC_DAPM_OUTPUT("HPHL"),
+        ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+        ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3022:2: error: field designator cannot initialize a non-struct, non-union type 'int[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:30: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+                                   ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3022:2: error: field designator cannot initialize a non-struct, non-union type 'int[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:45: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+                                                  ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3022:2: error: field designator cannot initialize a non-struct, non-union type 'int[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:60:2: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+        .num_kcontrols = 0, .reg = SND_SOC_NOPM }
+        ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3022:2: error: field designator cannot initialize a non-struct, non-union type 'int[2]'
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:60:22: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+        .num_kcontrols = 0, .reg = SND_SOC_NOPM }
+                            ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3023:2: error: designator in initializer for scalar type 'struct clk *'
+        SND_SOC_DAPM_OUTPUT("HPHR"),
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/soc-dapm.h:59:3: note: expanded from macro 'SND_SOC_DAPM_OUTPUT'
+{       .id = snd_soc_dapm_output, .name = wname, .kcontrol_news = NULL, \
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:2922:2: error: suggest braces around initialization of subobject [-Werror,-Wmissing-braces]
+        SND_SOC_DAPM_MICBIAS_E("MIC BIAS1", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        {
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3034:2: error: incompatible integer to pointer conversion initializing 'const char *' with an expression of type 'int' [-Werror,-Wint-conversion]
+        SND_SOC_DAPM_MICBIAS_E("VA MIC BIAS3", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3038:2: error: incompatible integer to pointer conversion initializing 'const char *' with an expression of type 'int' [-Werror,-Wint-conversion]
+        SND_SOC_DAPM_MICBIAS_E("VA MIC BIAS4", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3030:2: error: suggest braces around initialization of subobject [-Werror,-Wmissing-braces]
+        SND_SOC_DAPM_MICBIAS_E("VA MIC BIAS2", SND_SOC_NOPM, 0, 0,
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        {
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3249:16: error: implicit declaration of function 'snd_info_create_subdir' [-Werror,-Wimplicit-function-declaration]
+        priv->entry = snd_info_create_subdir(codec_root->module,
+                      ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3249:14: error: incompatible integer to pointer conversion assigning to 'struct snd_info_entry *' from 'int' [-Werror,-Wint-conversion]
+        priv->entry = snd_info_create_subdir(codec_root->module,
+                    ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3496:22: error: invalid application of 'sizeof' to an incomplete type 'const struct snd_soc_dapm_widget[]'
+        .num_dapm_widgets = ARRAY_SIZE(wcd938x_dapm_widgets),
+                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/array_size.h:11:32: note: expanded from macro 'ARRAY_SIZE'
+#define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]) + __must_be_array(arr))
+                               ^~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3728:20: error: implicit declaration of function 'devm_regmap_init_swr' [-Werror,-Wimplicit-function-declaration]
+        wcd938x->regmap = devm_regmap_init_swr(wcd938x->tx_swr_dev,
+                          ^
+/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.c:3728:18: error: incompatible integer to pointer conversion assigning to 'struct regmap *' from 'int' [-Werror,-Wint-conversion]
+        wcd938x->regmap = devm_regmap_init_swr(wcd938x->tx_swr_dev,
+                        ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+72 errors generated.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.o] Error 1
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_container_v6.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_calibration.o
+  CC [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_drv.o
+  AR [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/q6audio_v2_aio.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-utils.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-lpi.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x-regmap.o
+/tmp/opencode/port-merge/oppo/codecs/max989xx/Kbuild:111: FORCE prerequisite is missing
+/tmp/opencode/port-merge/oppo/codecs/max989xx/Kbuild:111: FORCE prerequisite is missing
+/tmp/opencode/port-merge/oppo/codecs/max989xx/Kbuild:111: FORCE prerequisite is missing
+/tmp/opencode/port-merge/oppo/codecs/max989xx/Kbuild:111: FORCE prerequisite is missing
+/tmp/opencode/port-merge/oppo/codecs/max989xx/Kbuild:116: FORCE prerequisite is missing
+/tmp/opencode/port-merge/oppo/codecs/max989xx/Kbuild:116: FORCE prerequisite is missing
+/tmp/opencode/port-merge/oppo/codecs/max989xx/Kbuild:116: FORCE prerequisite is missing
+/tmp/opencode/port-merge/oppo/codecs/max989xx/Kbuild:116: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:591: FORCE prerequisite is missing
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x-tables.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-pinctrl.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-regmap.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-compress-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_cal_utils.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_utils.o
+  CC [M]  /tmp/opencode/port-merge/soc/regmap-swr.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_utils_aio.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx_v6.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-tables.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_native.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x-mbhc.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-fe.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-supply.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-q6-hdmi-v2.o
+  CC [M]  /tmp/opencode/port-merge/soc/soundwire.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.o
+In file included from /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.c:15:
+/tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.h:10:10: fatal error: 'dt-bindings/sound/qcom,bolero-clk-rsc.h' file not found
+#include <dt-bindings/sound/qcom,bolero-clk-rsc.h>
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.o] Error 1
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/aac_in.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x-slave.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_dsp_v6.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6adm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.lto.o
+make[3]: Target '__build' not remade because of errors.
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: /tmp/opencode/port-merge/asoc/codecs/wcd938x] Error 2
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-irq.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa-macro.o
+In file included from /tmp/opencode/port-merge/asoc/codecs/bolero/wsa-macro.c:21:
+/tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.h:10:10: fatal error: 'dt-bindings/sound/qcom,bolero-clk-rsc.h' file not found
+#include <dt-bindings/sound/qcom,bolero-clk-rsc.h>
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: /tmp/opencode/port-merge/asoc/codecs/bolero/wsa-macro.o] Error 1
+  CC [M]  /tmp/opencode/port-merge/soc/snd_event.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/amrnb_in.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_init_v6.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va-macro.o
+In file included from /tmp/opencode/port-merge/asoc/codecs/bolero/va-macro.c:22:
+/tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.h:10:10: fatal error: 'dt-bindings/sound/qcom,bolero-clk-rsc.h' file not found
+#include <dt-bindings/sound/qcom,bolero-clk-rsc.h>
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: /tmp/opencode/port-merge/asoc/codecs/bolero/va-macro.o] Error 1
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/amrwb_in.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-clsh.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/../smartpa_pm/smartpa_pm.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-stub-v2.o
+  CC [M]  /tmp/opencode/port-merge/soc/swr-mstr-ctrl.o
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx-macro.o
+In file included from /tmp/opencode/port-merge/asoc/codecs/bolero/tx-macro.c:20:
+/tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.h:10:10: fatal error: 'dt-bindings/sound/qcom,bolero-clk-rsc.h' file not found
+#include <dt-bindings/sound/qcom,bolero-clk-rsc.h>
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: /tmp/opencode/port-merge/asoc/codecs/bolero/tx-macro.o] Error 1
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd9xxx-soc-init.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_aac.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6afe.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6asm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcdcal-hwdep.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx-macro.o
+In file included from /tmp/opencode/port-merge/asoc/codecs/bolero/rx-macro.c:22:
+/tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.h:10:10: fatal error: 'dt-bindings/sound/qcom,bolero-clk-rsc.h' file not found
+#include <dt-bindings/sound/qcom,bolero-clk-rsc.h>
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: /tmp/opencode/port-merge/asoc/codecs/bolero/rx-macro.o] Error 1
+make[3]: Target '__build' not remade because of errors.
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: /tmp/opencode/port-merge/asoc/codecs/bolero] Error 2
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/soc/snd_event_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_alac.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrnb.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-afe-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6audio-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-lsm-client.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrwb.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-hostless.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-dsp-utils.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-dtmf-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrwbplus.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_ape.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_evrc.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_g711alaw.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-host-voice-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-dsp-mgr.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/audio-ext-clk-up.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_g711mlaw.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-loopback-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6common.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-q6-noirq.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6voice.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_mp3.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_hwacc_effects.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_qcelp.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_multi_aac.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6core.o
+  CC [M]  /tmp/opencode/port-merge/dsp/rtac.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-tables.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp_err.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_wmapro.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_wma.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/evrc_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/g711alaw_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/msm_audio_ion.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_init.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6lsm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-voice-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-regmap.o
+  CC [M]  /tmp/opencode/port-merge/dsp/avtimer.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/g711mlaw_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/digital-cdc-rsc-mgr.o
+  CC [M]  /tmp/opencode/port-merge/dsp/voice_mhi.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_stub.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-voip-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-temp-sensor.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-mbhc-v2.o
+In file included from /tmp/opencode/port-merge/asoc/codecs/wcd-mbhc-v2.c:6:
+In file included from /tmp/opencode/port-merge/include/audio-qcom-compat.h:2:
+In file included from /tmp/opencode/port-merge/include/../port-compat/audio-qcom-compat.h:22:
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/qti_power_supply.h:35:19: error: implicit declaration of function 'BIT' [-Werror,-Wimplicit-function-declaration]
+        QC_CTM_DISABLE = BIT(0),
+                         ^
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/qti_power_supply.h:35:19: error: expression is not an integer constant expression
+        QC_CTM_DISABLE = BIT(0),
+                         ^~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/qti_power_supply.h:36:31: error: expression is not an integer constant expression
+        QC_THERMAL_BALANCE_DISABLE = BIT(1),
+                                     ^~~~~~
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/qti_power_supply.h:37:28: error: expression is not an integer constant expression
+        QC_INOV_THERMAL_DISABLE = BIT(2),
+                                  ^~~~~~
+/tmp/opencode/port-merge/asoc/codecs/wcd-mbhc-v2.c:1994:21: error: use of undeclared identifier 'POWER_SUPPLY_TYPEC_NONE'; did you mean 'QTI_POWER_SUPPLY_TYPEC_NONE'?
+        } else if (mode == POWER_SUPPLY_TYPEC_NONE &&
+                           ^~~~~~~~~~~~~~~~~~~~~~~
+                           QTI_POWER_SUPPLY_TYPEC_NONE
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/qti_power_supply.h:68:2: note: 'QTI_POWER_SUPPLY_TYPEC_NONE' declared here
+        QTI_POWER_SUPPLY_TYPEC_NONE,
+        ^
+/tmp/opencode/port-merge/asoc/codecs/wcd-mbhc-v2.c:2025:4: error: use of undeclared identifier 'POWER_SUPPLY_PROP_TYPEC_MODE'; did you mean 'POWER_SUPPLY_PROP_TYPE'?
+                        POWER_SUPPLY_PROP_TYPEC_MODE, &mode);
+                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                        POWER_SUPPLY_PROP_TYPE
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/power_supply.h:168:2: note: 'POWER_SUPPLY_PROP_TYPE' declared here
+        POWER_SUPPLY_PROP_TYPE, /* use power_supply.type instead */
+        ^
+6 errors generated.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: /tmp/opencode/port-merge/asoc/codecs/wcd-mbhc-v2.o] Error 1
+  CC [M]  /tmp/opencode/port-merge/asoc/platform_init.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/qcelp_in.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-transcode-loopback-q6-v2.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/codecs/native_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usf.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd9xxx_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-routing-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-routing-devdep.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_hdmi_codec_rx.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usfcdev.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-qti-pp-config.o
+  LTO [M] /tmp/opencode/port-merge/dsp/codecs/native_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-mbhc-adc.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd9xxx_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/kona.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/machine_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/platform_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_pdr.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6usm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.lto.o
+make[3]: Target '__build' not remade because of errors.
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: /tmp/opencode/port-merge/asoc/codecs] Error 2
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp-loader.o
+  AR [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_notifier.o
+  LTO [M] /tmp/opencode/port-merge/dsp/usf_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_ssr.o
+  LTO [M] /tmp/opencode/port-merge/asoc/machine_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/platform_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/max989xx/max98937.o
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:499: *** prerequisites cannot be defined in recipes.  Stop.
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: /tmp/opencode/port-merge/oppo/codecs/max989xx] Error 2
+make[2]: Target '__build' not remade because of errors.
+make[1]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/Makefile:2022: /tmp/opencode/port-merge] Error 2
+make[1]: Target 'modules' not remade because of errors.
+make: *** [Makefile:239: __sub-make] Error 2
+make: Target 'modules' not remade because of errors.
++ rc=2
++ set +x
+make_exit=2
+
+===== RETRY AFTER SHARED HEADER AND EXPLICIT DROPS =====
+.config: OK
+Module.symvers: OK
+1be9c51b559fc69d0110954ddebfc6e0996b2ea74f973a3754538c4d16212ec1  /tmp/opencode/port-merge/vendor-out/.config
+b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f  /tmp/opencode/port-merge/vendor-out/Module.symvers
+Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin
+obj-y := dsp/ dsp/codecs/ soc/ asoc/ asoc/codecs/ asoc/codecs/bolero/ asoc/codecs/wcd938x/
+obj-y += oppo/driver/ oppo/codecs/max989xx/ oppo/codecs/tfa98xx-v6/ oppo/codecs/ak4376/
++ rc=0
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -DOPLUS_ARCH_EXTENDS' -k -j10 --output-sync=target modules
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va-macro.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa-macro.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x.o
+  CC [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_drv.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376.o
+  AR [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx_v6.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/max989xx/max98937.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/max989xx/max98937_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx-macro.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx-macro.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/max989xx/max98937_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.lto.o
+make[2]: *** Deleting file '/tmp/opencode/port-merge/Module.symvers'
+  MODPOST /tmp/opencode/port-merge/Module.symvers
+ERROR: modpost: "g_speaker_resistance_fail" [/tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko] undefined!
+ERROR: modpost: "tfa_get_pga_gain" [/tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko] undefined!
+ERROR: modpost: "dsp_msg" [/tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko] undefined!
+ERROR: modpost: "tfaContWriteFile_v6" [/tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko] undefined!
+ERROR: modpost: "dsp_msg_read" [/tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko] undefined!
+ERROR: modpost: "tfaRunUnmute_v6" [/tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko] undefined!
+ERROR: modpost: "tfa98xx_powerdown_v6" [/tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko] undefined!
+ERROR: modpost: "tfaRunSpeakerBoost_v6" [/tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko] undefined!
+ERROR: modpost: "tfa_dev_set_swprof" [/tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko] undefined!
+ERROR: modpost: "tfa_get_calibration_info_v6" [/tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko] undefined!
+ERROR: modpost: "q6asm_memory_map_regions" [/tmp/opencode/port-merge/dsp/q6_dlkm] is a static EXPORT_SYMBOL
+ERROR: modpost: "set_smartpa_pm_status_apr" [/tmp/opencode/port-merge/dsp/q6_dlkm] is a static EXPORT_SYMBOL
+ERROR: modpost: "q6asm_memory_unmap_regions" [/tmp/opencode/port-merge/dsp/q6_dlkm] is a static EXPORT_SYMBOL
+ERROR: modpost: "get_smartpa_pm_result_apr" [/tmp/opencode/port-merge/dsp/q6_dlkm] is a static EXPORT_SYMBOL
+ERROR: modpost: "q6asm_enc_cfg_blk_pcm_v5" [/tmp/opencode/port-merge/dsp/q6_dlkm] is a static EXPORT_SYMBOL
+WARNING: modpost: suppressed 74 unresolved symbol warnings because there were too many)
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.modpost:157: /tmp/opencode/port-merge/Module.symvers] Error 1
+make[2]: Target '__modpost' not remade because of errors.
+make[1]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/Makefile:1940: modules] Error 2
+make: *** [Makefile:239: __sub-make] Error 2
+make: Target 'modules' not remade because of errors.
++ rc=2
++ set +x
+retry_make_exit=2
+
+===== RETRY AFTER KBUILD, TFA OBJECT, AND EXPORTED SYMBOL FIXES =====
+.config: OK
+Module.symvers: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+
+===== RETRY AFTER KBUILD, TFA OBJECT, AND EXPORTED SYMBOL FIXES =====
+.config: OK
+Module.symvers: OK
+Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin
++ rc=0
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -DOPLUS_ARCH_EXTENDS' -k -j10 --output-sync=target modules
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/../smartpa_pm/smartpa_pm.o
+/tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/../smartpa_pm/smartpa_pm.c:14:10: fatal error: 'dsp/apr_audio-v2.h' file not found
+#include <dsp/apr_audio-v2.h>
+         ^~~~~~~~~~~~~~~~~~~~
+1 error generated.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/../smartpa_pm/smartpa_pm.o] Error 1
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_init_v6.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_container_v6.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_dsp_v6.o
+make[3]: Target '__build' not remade because of errors.
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6] Error 2
+  CC [M]  /tmp/opencode/port-merge/dsp/q6afe.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6asm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_dlkm.lto.o
+make[2]: Target '__build' not remade because of errors.
+make[1]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/Makefile:2022: /tmp/opencode/port-merge] Error 2
+make[1]: Target 'modules' not remade because of errors.
+make: *** [Makefile:239: __sub-make] Error 2
+make: Target 'modules' not remade because of errors.
++ rc=2
++ set +x
+retry2_make_exit=2
+
+===== RETRY AFTER TFA HEADER SEARCH PATH =====
++ rc=0
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -DOPLUS_ARCH_EXTENDS' -k -j10 --output-sync=target modules
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_init_v6.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/../smartpa_pm/smartpa_pm.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_container_v6.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_dsp_v6.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx_v6.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.lto.o
+make[2]: *** Deleting file '/tmp/opencode/port-merge/Module.symvers'
+  MODPOST /tmp/opencode/port-merge/Module.symvers
+ERROR: modpost: "get_boot_mode" [/tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko] undefined!
+ERROR: modpost: "kernel_write" [/tmp/opencode/port-merge/oppo/codecs/max989xx/max98937_dlkm.ko] undefined!
+ERROR: modpost: "kernel_read" [/tmp/opencode/port-merge/oppo/codecs/max989xx/max98937_dlkm.ko] undefined!
+ERROR: modpost: "filp_open" [/tmp/opencode/port-merge/oppo/codecs/max989xx/max98937_dlkm.ko] undefined!
+ERROR: modpost: "wcd_mbhc_init" [/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "wcd_mbhc_deinit" [/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "wcd_mbhc_stop" [/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "wcd_mbhc_start" [/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "wcd_mbhc_get_impedance" [/tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_dlkm.ko] undefined!
+ERROR: modpost: "qcom_dump" [/tmp/opencode/port-merge/asoc/codecs/wcd9xxx_dlkm.ko] undefined!
+WARNING: modpost: suppressed 24 unresolved symbol warnings because there were too many)
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.modpost:157: /tmp/opencode/port-merge/Module.symvers] Error 1
+make[2]: Target '__modpost' not remade because of errors.
+make[1]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/Makefile:1940: modules] Error 2
+make: *** [Makefile:239: __sub-make] Error 2
+make: Target 'modules' not remade because of errors.
++ rc=2
++ set +x
+retry3_make_exit=2
+
+===== CLEAN AND FINAL COHORT BUILD: DROP NONPORTABLE MODULES, ADD P2 IPC =====
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge clean
+make: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
+  CLEAN   /tmp/opencode/port-merge/Module.symvers
+make: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
++ rc=0
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -DOPLUS_ARCH_EXTENDS' -k -j10 --output-sync=target modules
+  CC [M]  /tmp/opencode/port-merge/dsp/msm-audio-event-notify.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-wcd.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/q6audio_v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x-slave.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd9xxx-core-init.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-audio-effects-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_drv.o
+  AR [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc.o
+  LTO [M] /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/q6audio_v2_aio.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-lpi.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_calibration.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-utils.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_v2.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-pinctrl.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_tal_rpmsg.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_utils_aio.o
+  CC [M]  /tmp/opencode/port-merge/soc/regmap-swr.o
+  AR [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_cal_utils.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-compress-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-regmap.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-tables.o
+  LTO [M] /tmp/opencode/port-merge/ipc/apr_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-supply.o
+  CC [M]  /tmp/opencode/port-merge/soc/soundwire.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_utils.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_native.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-q6-hdmi-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-fe.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-irq.o
+  CC [M]  /tmp/opencode/port-merge/soc/snd_event.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/aac_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6audio-v2.o
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/amrnb_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6adm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-tables.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa-macro.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6afe.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/amrwb_in.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-regmap.o
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6asm.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/soc/swr-mstr-ctrl.o
+  AR [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6common.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-stub-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_aac.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va-macro.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6core.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_alac.o
+  LTO [M] /tmp/opencode/port-merge/soc/snd_event_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-temp-sensor.o
+  CC [M]  /tmp/opencode/port-merge/dsp/rtac.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrnb.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrwb.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx-macro.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_stub.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-lsm-client.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6lsm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp_err.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6voice.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-afe-v2.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-dtmf-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrwbplus.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_ape.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_evrc.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_hdmi_codec_rx.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-hostless.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx-macro.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_g711alaw.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-host-voice-v2.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/avtimer.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_g711mlaw.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/msm_audio_ion.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_hwacc_effects.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-loopback-v2.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_init.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-q6-noirq.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_mp3.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_qcelp.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/digital-cdc-rsc-mgr.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_multi_aac.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-q6-v2.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/platform_init.o
+  CC [M]  /tmp/opencode/port-merge/dsp/voice_mhi.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-voice-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-voip-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-transcode-loopback-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-routing-devdep.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_wma.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_wmapro.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/evrc_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usf.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6usm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/g711mlaw_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/g711alaw_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usfcdev.o
+  AR [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp-loader.o
+  AR [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_notifier.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_pdr.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/usf_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-routing-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/qcelp_in.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-qti-pp-config.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_ssr.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/codecs/native_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/asoc/platform_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/codecs/native_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/platform_dlkm.lto.o
+make[2]: *** Deleting file '/tmp/opencode/port-merge/Module.symvers'
+  MODPOST /tmp/opencode/port-merge/Module.symvers
+ERROR: modpost: "msm_gpio_mpm_wake_set" [/tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.ko] undefined!
+ERROR: modpost: "pdr_handle_release" [/tmp/opencode/port-merge/dsp/q6_pdr_dlkm.ko] undefined!
+ERROR: modpost: "pdr_add_lookup" [/tmp/opencode/port-merge/dsp/q6_pdr_dlkm.ko] undefined!
+ERROR: modpost: "pdr_handle_alloc" [/tmp/opencode/port-merge/dsp/q6_pdr_dlkm.ko] undefined!
+ERROR: modpost: "mhi_driver_unregister" [/tmp/opencode/port-merge/dsp/q6_dlkm.ko] undefined!
+ERROR: modpost: "__mhi_driver_register" [/tmp/opencode/port-merge/dsp/q6_dlkm.ko] undefined!
+ERROR: modpost: "mhi_device_put" [/tmp/opencode/port-merge/dsp/q6_dlkm.ko] undefined!
+ERROR: modpost: "mhi_device_get_sync" [/tmp/opencode/port-merge/dsp/q6_dlkm.ko] undefined!
+ERROR: modpost: "ipc_log_context_create" [/tmp/opencode/port-merge/ipc/apr_dlkm.ko] undefined!
+ERROR: modpost: "ipc_log_string" [/tmp/opencode/port-merge/ipc/apr_dlkm.ko] undefined!
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.modpost:157: /tmp/opencode/port-merge/Module.symvers] Error 1
+make[2]: Target '__modpost' not remade because of errors.
+make[1]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/Makefile:1940: modules] Error 2
+make: *** [Makefile:239: __sub-make] Error 2
+make: Target 'modules' not remade because of errors.
++ rc=2
++ set +x
+final_make_exit=2
+
+===== FINAL BUILD WITH MATCHING-CONFIG KERNEL MODULE EXPORT SUPPLEMENT =====
+.config: OK
+Module.symvers: OK
+1be9c51b559fc69d0110954ddebfc6e0996b2ea74f973a3754538c4d16212ec1  /tmp/opencode/port-merge/vendor-out/.config
+b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f  /tmp/opencode/port-merge/vendor-out/Module.symvers
+b6dc8159fcedf03d0e469241be9cb8cd94f42285e19554b52df28dcc670b7da0  /tmp/opencode/port-merge/kernel-module-support.symvers
+Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge KBUILD_EXTRA_SYMBOLS=/tmp/opencode/port-merge/kernel-module-support.symvers TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -DOPLUS_ARCH_EXTENDS' -k -j10 --output-sync=target modules
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd9xxx-soc-init.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/audio-ext-clk-up.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-dsp-utils.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-dsp-mgr.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-clsh.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcdcal-hwdep.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_tal_rpmsg.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd9xxx_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd9xxx_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/ipc/apr_dlkm.lto.o
+make[2]: *** Deleting file '/tmp/opencode/port-merge/Module.symvers'
+  MODPOST /tmp/opencode/port-merge/Module.symvers
+ERROR: modpost: "arch_setup_dma_ops" [/tmp/opencode/port-merge/asoc/codecs/wcd9xxx_dlkm.ko] undefined!
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.modpost:157: /tmp/opencode/port-merge/Module.symvers] Error 1
+make[2]: Target '__modpost' not remade because of errors.
+make[1]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/Makefile:1940: modules] Error 2
+make: *** [Makefile:239: __sub-make] Error 2
+make: Target 'modules' not remade because of errors.
+
+===== CLEAN FINAL BUILD AFTER DROPPING WCD9XXX DLKM =====
+.config: OK
+Module.symvers: OK
+b6dc8159fcedf03d0e469241be9cb8cd94f42285e19554b52df28dcc670b7da0  /tmp/opencode/port-merge/kernel-module-support.symvers
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge clean
+make: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
+make: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
++ rc=0
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge KBUILD_EXTRA_SYMBOLS=/tmp/opencode/port-merge/kernel-module-support.symvers TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -DOPLUS_ARCH_EXTENDS' -k -j10 --output-sync=target modules
+  CC [M]  /tmp/opencode/port-merge/dsp/msm-audio-event-notify.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-wcd.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-audio-effects-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x-slave.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/q6audio_v2.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_drv.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd9xxx-core-init.o
+  AR [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr.o
+  LTO [M] /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_calibration.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-lpi.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/q6audio_v2_aio.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_utils.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-pinctrl.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_cal_utils.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-compress-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_utils_aio.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-regmap.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-utils.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_tal_rpmsg.o
+  CC [M]  /tmp/opencode/port-merge/soc/regmap-swr.o
+  AR [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_native.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-fe.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-tables.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-irq.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-supply.o
+  LTO [M] /tmp/opencode/port-merge/ipc/apr_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-q6-hdmi-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6adm.o
+  CC [M]  /tmp/opencode/port-merge/soc/soundwire.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/aac_in.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-tables.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/amrnb_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/amrwb_in.o
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6afe.o
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-stub-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_alac.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_aac.o
+  CC [M]  /tmp/opencode/port-merge/soc/snd_event.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrnb.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrwb.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6audio-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-regmap.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/soc/swr-mstr-ctrl.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrwbplus.o
+  AR [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va-macro.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-afe-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa-macro.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/soc/snd_event_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-lsm-client.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_ape.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6asm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-hostless.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-dtmf-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-host-voice-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx-macro.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_evrc.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-temp-sensor.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_g711alaw.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6voice.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_g711mlaw.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_hwacc_effects.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6core.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_mp3.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6common.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_qcelp.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_stub.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-loopback-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_multi_aac.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx-macro.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-q6-noirq.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_wma.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_wmapro.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_hdmi_codec_rx.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/evrc_in.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/rtac.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/g711alaw_in.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/g711mlaw_in.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-q6-v2.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/qcelp_in.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6lsm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-voice-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp_err.o
+  AR [M]  /tmp/opencode/port-merge/dsp/codecs/native_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-voip-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_init.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-transcode-loopback-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/platform_init.o
+  CC [M]  /tmp/opencode/port-merge/dsp/digital-cdc-rsc-mgr.o
+  LTO [M] /tmp/opencode/port-merge/dsp/codecs/native_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/avtimer.o
+  CC [M]  /tmp/opencode/port-merge/dsp/msm_audio_ion.o
+  CC [M]  /tmp/opencode/port-merge/dsp/voice_mhi.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-routing-devdep.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usf.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usfcdev.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6usm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-qti-pp-config.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp-loader.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_notifier.o
+  AR [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_pdr.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/usf_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-routing-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_ssr.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/asoc/platform_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/platform_dlkm.lto.o
+  MODPOST /tmp/opencode/port-merge/Module.symvers
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/native_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/platform_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/swr_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/platform_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/codecs/native_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/codecs/native_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/q6_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/platform_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/usf_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/ipc/apr_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/snd_event_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/swr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/swr_dlkm.ko
++ set +x
+final_clean_build_exit=0
+
+===== FINAL FULL CLEAN BUILD WITH TFA DLKM ENABLED =====
+.config: OK
+Module.symvers: OK
+b6dc8159fcedf03d0e469241be9cb8cd94f42285e19554b52df28dcc670b7da0  /tmp/opencode/port-merge/kernel-module-support.symvers
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge clean
+make: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
+  CLEAN   /tmp/opencode/port-merge/Module.symvers
+make: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge KBUILD_EXTRA_SYMBOLS=/tmp/opencode/port-merge/kernel-module-support.symvers TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -DOPLUS_ARCH_EXTENDS' -k -j10 --output-sync=target modules
+  CC [M]  /tmp/opencode/port-merge/dsp/msm-audio-event-notify.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-wcd.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x-slave.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/q6audio_v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-audio-effects-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd9xxx-core-init.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc.o
+  CC [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_drv.o
+  AR [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_calibration.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-lpi.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr.o
+  LTO [M] /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/q6audio_v2_aio.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-utils.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-pinctrl.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_v2.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_container_v6.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-compress-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/soc/regmap-swr.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_cal_utils.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_utils_aio.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-tables.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-regmap.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_tal_rpmsg.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-fe.o
+  AR [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-irq.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-supply.o
+  CC [M]  /tmp/opencode/port-merge/soc/soundwire.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx_v6.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_utils.o
+  LTO [M] /tmp/opencode/port-merge/ipc/apr_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_dsp_v6.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-q6-hdmi-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-tables.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_native.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/aac_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6adm.o
+  CC [M]  /tmp/opencode/port-merge/soc/snd_event.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/../smartpa_pm/smartpa_pm.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_init_v6.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6audio-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/amrnb_in.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa-macro.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6afe.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/amrwb_in.o
+  CC [M]  /tmp/opencode/port-merge/soc/swr-mstr-ctrl.o
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-regmap.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-temp-sensor.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-dai-stub-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx-macro.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6common.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6asm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_aac.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va-macro.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/soc/snd_event_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6voice.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_stub.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-hostless.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_alac.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6core.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-afe-v2.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-dtmf-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-lsm-client.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrnb.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx-macro.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrwb.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_hdmi_codec_rx.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/rtac.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrwbplus.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp_err.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-host-voice-v2.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6lsm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_init.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_ape.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/avtimer.o
+  CC [M]  /tmp/opencode/port-merge/dsp/msm_audio_ion.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-loopback-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/digital-cdc-rsc-mgr.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-q6-noirq.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_evrc.o
+  CC [M]  /tmp/opencode/port-merge/dsp/voice_mhi.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usf.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-voice-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usfcdev.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-transcode-loopback-q6-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-voip-v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/platform_init.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_g711alaw.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6usm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-routing-devdep.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_g711mlaw.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_hwacc_effects.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp-loader.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_notifier.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_pdr.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_mp3.o
+  AR [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_multi_aac.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-qti-pp-config.o
+  AR [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_ssr.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/msm-pcm-routing-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_qcelp.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_wma.o
+  LTO [M] /tmp/opencode/port-merge/dsp/usf_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_wmapro.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/evrc_in.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/g711alaw_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/g711mlaw_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/qcelp_in.o
+  AR [M]  /tmp/opencode/port-merge/asoc/platform_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/codecs/native_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/codecs/native_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/platform_dlkm.lto.o
+  MODPOST /tmp/opencode/port-merge/Module.symvers
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/platform_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/native_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/swr_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/platform_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/codecs/native_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/codecs/native_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/platform_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/q6_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/usf_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/ipc/apr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/snd_event_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/swr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/swr_dlkm.ko
++ set +x
+final_clean_build_exit=0
+
+===== FINAL CLEAN BUILD WITH ALL KNOWN CORE-ONLY MODULES EXCLUDED =====
+.config: OK
+Module.symvers: OK
+b6dc8159fcedf03d0e469241be9cb8cd94f42285e19554b52df28dcc670b7da0  /tmp/opencode/port-merge/kernel-module-support.symvers
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge clean
+make: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
+  CLEAN   /tmp/opencode/port-merge/Module.symvers
+make: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge KBUILD_EXTRA_SYMBOLS=/tmp/opencode/port-merge/kernel-module-support.symvers TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -DOPLUS_ARCH_EXTENDS' -k -j10 --output-sync=target modules
+  CC [M]  /tmp/opencode/port-merge/dsp/msm-audio-event-notify.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x-slave.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/q6audio_v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-utils.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd9xxx-core-init.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-wcd.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc.o
+  CC [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_drv.o
+  AR [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_v2.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_calibration.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/q6audio_v2_aio.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-regmap.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-lpi.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-pinctrl.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-tables.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_tal_rpmsg.o
+  AR [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_utils_aio.o
+  CC [M]  /tmp/opencode/port-merge/soc/regmap-swr.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-irq.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-supply.o
+  LTO [M] /tmp/opencode/port-merge/ipc/apr_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_cal_utils.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_container_v6.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6adm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6audio-v2.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_native.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_utils.o
+  CC [M]  /tmp/opencode/port-merge/soc/soundwire.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6afe.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6common.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa-macro.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/aac_in.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx_v6.o
+  CC [M]  /tmp/opencode/port-merge/soc/snd_event.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/amrnb_in.o
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6core.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-tables.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6asm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/amrwb_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_aac.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6voice.o
+  CC [M]  /tmp/opencode/port-merge/dsp/rtac.o
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_alac.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va-macro.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrnb.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_dsp_v6.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-regmap.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrwb.o
+  CC [M]  /tmp/opencode/port-merge/soc/swr-mstr-ctrl.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_init_v6.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/../smartpa_pm/smartpa_pm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_ape.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx-macro.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/soc/snd_event_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_amrwbplus.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp_err.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6lsm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx-macro.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-temp-sensor.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_evrc.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_g711alaw.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_g711mlaw.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_stub.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_hwacc_effects.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_mp3.o
+  CC [M]  /tmp/opencode/port-merge/dsp/msm_audio_ion.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_multi_aac.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_hdmi_codec_rx.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_qcelp.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_init.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/avtimer.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/digital-cdc-rsc-mgr.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_wma.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/audio_wmapro.o
+  CC [M]  /tmp/opencode/port-merge/dsp/voice_mhi.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/g711alaw_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/evrc_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usf.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usfcdev.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/qcelp_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/codecs/g711mlaw_in.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6usm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_pdr.o
+  AR [M]  /tmp/opencode/port-merge/dsp/codecs/native_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_notifier.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp-loader.o
+  AR [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_ssr.o
+  LTO [M] /tmp/opencode/port-merge/dsp/usf_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/codecs/native_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_dlkm.lto.o
+make[2]: *** Deleting file '/tmp/opencode/port-merge/Module.symvers'
+  MODPOST /tmp/opencode/port-merge/Module.symvers
+ERROR: modpost: "msm_audio_effects_volume_handler_v2" [/tmp/opencode/port-merge/dsp/codecs/native_dlkm.ko] undefined!
+ERROR: modpost: "msm_audio_effects_popless_eq_handler" [/tmp/opencode/port-merge/dsp/codecs/native_dlkm.ko] undefined!
+ERROR: modpost: "msm_audio_effects_pbe_handler" [/tmp/opencode/port-merge/dsp/codecs/native_dlkm.ko] undefined!
+ERROR: modpost: "msm_audio_effects_bass_boost_handler" [/tmp/opencode/port-merge/dsp/codecs/native_dlkm.ko] undefined!
+ERROR: modpost: "msm_audio_effects_reverb_handler" [/tmp/opencode/port-merge/dsp/codecs/native_dlkm.ko] undefined!
+ERROR: modpost: "msm_audio_effects_virtualizer_handler" [/tmp/opencode/port-merge/dsp/codecs/native_dlkm.ko] undefined!
+ERROR: modpost: "msm_audio_effects_is_effmodule_supp_in_top" [/tmp/opencode/port-merge/dsp/codecs/native_dlkm.ko] undefined!
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.modpost:157: /tmp/opencode/port-merge/Module.symvers] Error 1
+make[2]: Target '__modpost' not remade because of errors.
+make[1]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/Makefile:1940: modules] Error 2
+make: *** [Makefile:239: __sub-make] Error 2
+make: Target 'modules' not remade because of errors.
+
+===== FINAL CLEAN BUILD AFTER DROPPING DEPENDENT NATIVE EFFECTS MODULE =====
+.config: OK
+Module.symvers: OK
+b6dc8159fcedf03d0e469241be9cb8cd94f42285e19554b52df28dcc670b7da0  /tmp/opencode/port-merge/kernel-module-support.symvers
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge clean
+make: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
+make: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge KBUILD_EXTRA_SYMBOLS=/tmp/opencode/port-merge/kernel-module-support.symvers TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -DOPLUS_ARCH_EXTENDS' -k -j10 --output-sync=target modules
+  CC [M]  /tmp/opencode/port-merge/dsp/msm-audio-event-notify.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-wcd.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x-slave.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd9xxx-core-init.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-pinctrl.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_container_v6.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc.o
+  CC [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_drv.o
+  AR [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_calibration.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-lpi.o
+  LTO [M] /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_cal_utils.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-utils.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-supply.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-regmap.o
+  CC [M]  /tmp/opencode/port-merge/soc/regmap-swr.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_tal_rpmsg.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx_v6.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-tables.o
+  AR [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6adm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-tables.o
+  CC [M]  /tmp/opencode/port-merge/soc/soundwire.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-irq.o
+  LTO [M] /tmp/opencode/port-merge/ipc/apr_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_init_v6.o
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6audio-v2.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/../smartpa_pm/smartpa_pm.o
+  CC [M]  /tmp/opencode/port-merge/soc/snd_event.o
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_dsp_v6.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/soc/swr-mstr-ctrl.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_stub.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6afe.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va-macro.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-regmap.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa-macro.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/soc/snd_event_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-temp-sensor.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx-macro.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6common.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_hdmi_codec_rx.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6asm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx-macro.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp_err.o
+  CC [M]  /tmp/opencode/port-merge/dsp/rtac.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6core.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6lsm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_init.o
+  CC [M]  /tmp/opencode/port-merge/dsp/avtimer.o
+  CC [M]  /tmp/opencode/port-merge/dsp/msm_audio_ion.o
+  CC [M]  /tmp/opencode/port-merge/dsp/digital-cdc-rsc-mgr.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6voice.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usf.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usfcdev.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6usm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/voice_mhi.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_pdr.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp-loader.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_notifier.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/usf_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_ssr.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_dlkm.lto.o
+  MODPOST /tmp/opencode/port-merge/Module.symvers
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.mod.o
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/swr_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/q6_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/usf_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/ipc/apr_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/snd_event_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/swr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/swr_dlkm.ko
++ set +x
+final_clean_build_exit=0
+
+===== FINAL CLEAN BUILD AFTER SHARED-HEADER DEDUPLICATION =====
+.config: OK
+Module.symvers: OK
+b6dc8159fcedf03d0e469241be9cb8cd94f42285e19554b52df28dcc670b7da0  /tmp/opencode/port-merge/kernel-module-support.symvers
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge clean
+make: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
+  CLEAN   /tmp/opencode/port-merge/Module.symvers
+make: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
++ make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-merge/vendor-out M=/tmp/opencode/port-merge ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-merge KBUILD_EXTRA_SYMBOLS=/tmp/opencode/port-merge/kernel-module-support.symvers TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -DOPLUS_ARCH_EXTENDS' -k -j10 --output-sync=target modules
+  CC [M]  /tmp/opencode/port-merge/dsp/msm-audio-event-notify.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-wcd.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x-slave.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd9xxx-core-init.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_calibration.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_container_v6.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_drv.o
+  AR [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr.o
+  LTO [M] /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_v2.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376.o
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl-lpi.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-pinctrl.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-regmap.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_tal_rpmsg.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_cal_utils.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-utils.o
+  AR [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_init_v6.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa_dsp_v6.o
+  LTO [M] /tmp/opencode/port-merge/ipc/apr_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/soc/regmap-swr.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx_v6.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-cdc-tables.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd-irq.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm-cdc-supply.o
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/../smartpa_pm/smartpa_pm.o
+  AR [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/soc/soundwire.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero-clk-rsc.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6audio-v2.o
+  CC [M]  /tmp/opencode/port-merge/soc/snd_event.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6adm.o
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6afe.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-tables.o
+  AR [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa-macro.o
+  LTO [M] /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-regmap.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va-macro.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_stub.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6asm.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/msm_hdmi_codec_rx.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/soc/swr-mstr-ctrl.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6common.o
+  LTO [M] /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/soc/snd_event_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.lto.o
+  AR [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6core.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x-temp-sensor.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/rtac.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx-macro.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp_err.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6voice.o
+  LTO [M] /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_init.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6lsm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/msm_audio_ion.o
+  CC [M]  /tmp/opencode/port-merge/dsp/avtimer.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx-macro.o
+  CC [M]  /tmp/opencode/port-merge/dsp/digital-cdc-rsc-mgr.o
+  AR [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/voice_mhi.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usf.o
+  LTO [M] /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usfcdev.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6usm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_pdr.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp-loader.o
+  AR [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_notifier.o
+  LTO [M] /tmp/opencode/port-merge/dsp/usf_dlkm.lto.o
+  CC [M]  /tmp/opencode/port-merge/dsp/audio_ssr.o
+  AR [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.lto.o
+  LTO [M] /tmp/opencode/port-merge/dsp/q6_dlkm.lto.o
+  MODPOST /tmp/opencode/port-merge/Module.symvers
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/bolero_cdc_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/rx_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/tx_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/va_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/bolero/wsa_macro_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.mod.o
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/hdmi_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/stub_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/wcd938x/wcd938x_slave_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/wcd_core_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/dsp/q6_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/q6_notifier_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/adsp_loader_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/dsp/usf_dlkm.ko
+  CC [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.mod.o
+  CC [M]  /tmp/opencode/port-merge/soc/swr_dlkm.mod.o
+  LD [M]  /tmp/opencode/port-merge/ipc/apr_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/q6_pdr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/asoc/codecs/wsa881x_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/q6_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/dsp/usf_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/ipc/apr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/oppo/codecs/ak4376/ak4376_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/oppo/driver/audio_extend_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/snd_event_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/pinctrl_lpi_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/pinctrl_wcd_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/snd_event_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.ko
+  LD [M]  /tmp/opencode/port-merge/soc/swr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/swr_dlkm.ko
+  BTF [M] /tmp/opencode/port-merge/soc/swr_ctrl_dlkm.ko
++ set +x
+final_clean_build_exit=0
+
+===== KONA REQUIRED OBJECT AND MODPOST SYMBOL CHECK =====
+make: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
+  CC [M]  /tmp/opencode/port-merge/asoc/kona.o
+make: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
+                 U snd_soc_card_change_online_state
+kona_link_symbol_absent_from_pinned_and_support_symvers

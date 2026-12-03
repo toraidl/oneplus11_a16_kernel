@@ -10665,3 +10665,15 @@ read32, aif_name, cpu_dai, compress enums, soundwire, ION, PDR).
 Estimate 9-17 eng-days to first offline combined-image gate. See
 review-e5d9-audio-integration-v6-20261203/REPORT.md. Decision needed:
 full port vs minimal boot-completion subset vs park.
+
+## E4F_AUDIO_MERGE_20261204
+
+Luna merge v2: 54 patches applied (P1b>P1 x2), shared headers
+unified (audio-qcom-compat.h), full cohort build ZERO errors +
+ZERO MODPOST undefs — 24 .ko (21MB, saved to port-shims/merged-ko/,
+vermagic g8b939bbf6d30 = probe env, final build must use E5
+o-g5f6c469e916c tree). 7 dropped incl. machine_dlkm (Kona,
+snd_soc_card_change_online_state unresolvable) = NO soundcard yet;
+mbhc (Type-C) also dropped. q6_dlkm still lists apr_dlkm in depends
+(manifest fix needed). Next: Sol cohort audit — machine_dlkm gap
+is THE soundtrigger-loop gate.
