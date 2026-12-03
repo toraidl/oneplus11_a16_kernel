@@ -10242,3 +10242,29 @@ at 6.651 s). Next is DSP-side: ADSP boot completeness/timing,
 sub-PD ordering, notifier-vs-announcement race. Do not retry E5C4
 as-is for UP; keep mechanism (c). See
 review-e5c4-audio-pdmapper-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5C6_PKG_GATE_RULING_20261203
+
+E5C6 needed a coordinator gate ruling before acceptance. The builder
+stopped per the binding `.debug_info`-identical gate, but the gate as
+written cannot pass for any correct `9 -> 10` build: the mandated
+description change adds one digit, so `__UNIQUE_ID_fx3_kgsl_stop_stage543`
+grows `const char[108] -> const char[109]` (proven by symtab sizes
+108/109; the `.debug_info` byte at section+0x36987d is exactly
+`0x6c -> 0x6d` = that `DW_AT_count`). Coordinator verified
+independently: `.text/.init.text/.exit.text/__versions/.BTF/_loc/_abbrev/
+_ranges/_frame` byte-identical; `.data` one byte 09->0a at 0xbd10
+(ELF 0x17eb0); `.modinfo` E5C5->E5C6 + 9->10; `.rodata` delta is only
+the review-path strings (stop9->stop10 dirs, expected precedent);
+`.symtab/.strtab` are LTO address/symbol-number noise; all 7
+`FX3_KGSL` format strings identical; zero E5C5 description residue;
+`stop_stage=10`/`wdt_sec=0` read back; module deterministic
+(`84a2bc89…` both compiles); image `99915c4f…`. Ruling: the
+`.debug_info` single `DW_AT_count` byte is benign and the package is
+ACCEPTED as E5C6. Follow-up: all future `N -> N+1` stop gates where
+the digit count grows must exempt this exact byte (or compare
+normalized DWARF), and the workspace-collision second delivery is
+rejected — single-owner discipline, only this `84a2bc89…` module and
+`99915c4f…` image are canonical. See
+review-e5c6-kgsl-stop10-20261203/ (canonical REPORT.md notes the
+ruling).
