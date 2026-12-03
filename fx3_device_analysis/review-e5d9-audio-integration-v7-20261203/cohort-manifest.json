@@ -1,0 +1,56 @@
+{
+  "status": "MACHINE-BLOCKED",
+  "deployable": false,
+  "inherits_inventory_from": "../review-e5d9-audio-integration-v6-20261203/cohort-manifest.json",
+  "reference_image": "../review-e5d9-audio-integration-v5-20261203/E5D9-kona-audio-integration.img",
+  "audited_vendor_load_order": null,
+  "apr": {
+    "transport_owner": "qcom_apr.ko",
+    "core_owner": "q6core.ko",
+    "early_load_order": ["pdr_interface.ko", "qcom_apr.ko", "q6core.ko"],
+    "channel": "apr_audio_svc",
+    "domain": 4,
+    "exclude_module_names": ["apr_dlkm"],
+    "exclude_filenames": ["audio_apr.ko", "apr_dlkm.ko"],
+    "port_before_regenerating_dependencies": [
+      "adsp_loader_dlkm.ko",
+      "q6_dlkm.ko",
+      "usf_dlkm.ko"
+    ],
+    "required_after_port": {
+      "q6_dlkm.ko": ["qcom_apr.ko"],
+      "duplicate_exports_forbidden": ["apr_send_pkt", "q6core_is_adsp_ready"],
+      "legacy_apr_direct_imports_forbidden": [
+        "apr_register", "apr_deregister", "apr_reset",
+        "apr_get_q6_state", "apr_get_modem_state", "apr_set_modem_state"
+      ]
+    },
+    "lsm_service_for_functional_listen": 13,
+    "legacy_platform_population_requires_owner": true
+  },
+  "conditional_external_provider_edges": {
+    "q6_dlkm.ko": ["mhi.ko"],
+    "mhi.ko": ["pci-msm-drv.ko", "qcom_ipc_logging.ko"],
+    "pci-msm-drv.ko": ["clk-qcom.ko", "qcom_ipc_logging.ko", "rproc_qcom_common.ko"],
+    "tfa98xx-v6_dlkm.ko": ["boot_mode.ko"],
+    "machine_dlkm.ko": ["fsa4480-i2c.ko"],
+    "fsa4480-i2c.ko": ["qti-regmap-debugfs.ko"]
+  },
+  "vendor_order_constraints": {
+    "swr_ctrl_dlkm.ko": {
+      "after": ["swr_dlkm.ko", "q6_dlkm.ko"],
+      "before": ["rx_macro_dlkm.ko", "tx_macro_dlkm.ko", "va_macro_dlkm.ko", "wsa_macro_dlkm.ko"]
+    },
+    "machine_dlkm.ko": {
+      "after": ["platform_dlkm.ko", "wcd938x_dlkm.ko", "audio_extend_dlkm.ko"],
+      "requires_ready_platform_devices_and_asoc_components": true
+    }
+  },
+  "abi": {
+    "expected_kernel_release": "5.15.197-o-g5f6c469e916c-dirty",
+    "expected_vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+    "expected_this_module_size": 960,
+    "expected_module_layout_crc": "0x0222dd63",
+    "common_kernel_image_sha256": "94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53"
+  }
+}

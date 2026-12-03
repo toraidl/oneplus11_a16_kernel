@@ -10677,3 +10677,16 @@ snd_soc_card_change_online_state unresolvable) = NO soundcard yet;
 mbhc (Type-C) also dropped. q6_dlkm still lists apr_dlkm in depends
 (manifest fix needed). Next: Sol cohort audit — machine_dlkm gap
 is THE soundtrigger-loop gate.
+
+## E4F_AUDIO_V7_20261204
+
+Sol cohort audit: MACHINE-BLOCKED. Kona cannot reach card
+registration (P1b dropped scalar DAI fields w/o 5.15 component
+arrays -> NULL platform deref; aux defers on zero-DAI WCD938x;
+SSR stub bypasses neither). HAL path confirmed: no mixer ->
+getProperties -ENODEV; registered card must still pass mixer+route.
+24-module ELF audit: 15 missing imports + 2 APR CRC mismatches
+post-apr_dlkm; q6_dlkm dupes q6core_is_adsp_ready. 7-14 eng-days to
+first offline combined candidate (SSR contract alone 0.5-1d).
+v7 = audit + blocked manifest, no rebuild. Next: operator decides
+continue-slices vs pause-audio vs reduced scope.
