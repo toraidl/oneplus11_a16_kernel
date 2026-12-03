@@ -10736,3 +10736,20 @@ regression; init survives. Feature risk: if audio modprobe execs,
 modules may not load (matters for combined acceptance).
 Next-boot capture recipe recorded (log_buf_len=1M + immediate
 logcat/dmesg/pstore/tombstones).
+
+## E4F_MERGE_S1_20261204
+
+Devin merge stage-1 LANDED (`6ce307444`): 30/30 built, zero
+-Werror errors, all E5 vermagic `o-g5f6c469…` (0 probe
+`g8b939bb…`). 29 strict-MODPOST PASS; sole FAIL =
+max98937_dlkm.ko (filp_open/kernel_read/kernel_write — E5 does
+not export file-I/O to modules; calibration persistence under
+/mnt/vendor/persist/media). Non-loadable on unmodified E5;
+EXCLUDE from pack (NXP is the PEDM00 amp path per codec slice;
+max98937 is other-variant). q6 depends clean (no apr_dlkm;
+qcom_apr sole transport), WCD938x 10-imports resolved in-cohort,
+APR CRCs match. E5AW tree used (E5D8/E5D9 probe vendor-out has
+wrong vermagic — noted for all future builds).
+Pipeline per operator: Sol packs combined → coordinator boots →
+Neon High prescribes. Display-diag (Luna) still running; pack
+includes it if landed, else audio-only + note.
