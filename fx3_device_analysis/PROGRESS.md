@@ -10690,3 +10690,13 @@ post-apr_dlkm; q6_dlkm dupes q6core_is_adsp_ready. 7-14 eng-days to
 first offline combined candidate (SSR contract alone 0.5-1d).
 v7 = audit + blocked manifest, no rebuild. Next: operator decides
 continue-slices vs pause-audio vs reduced scope.
+
+## E4F_E5D9_M2_20261204
+
+E5D9 run 2 (ALLOW_RUN-2, STOP cleared, pc=0): 923 s zero-fault,
+same bootanim PID 1155, Adreno 650 GLES, SF compositing
+BootAnimation layers. Display GPU-init + composition PASS (log);
+panel emission deferred (operator absent); Android boot BLOCKED:
+no soundcards, SWT 69s kill verbatim (Neon confirmed). Stock
+b6e86824 normal. Early STAGE8 still lost (128KiB ring); dri
+counters root-only. See RUN-2-FINDING.md + run2/.
