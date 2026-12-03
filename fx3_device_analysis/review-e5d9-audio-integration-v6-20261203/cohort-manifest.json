@@ -1,0 +1,62 @@
+{
+  "status": "PORT-BIGGER-THAN-SHIMS",
+  "deployable": false,
+  "reference_image": "review-e5d9-audio-integration-v5-20261203/E5D9-kona-audio-integration.img",
+  "apr": {
+    "transport_owner": "qcom_apr.ko",
+    "channel": "apr_audio_svc",
+    "domain": 4,
+    "core_consumer": "q6core.ko",
+    "exclude_module_names": [
+      "apr_dlkm"
+    ],
+    "exclude_filenames": [
+      "audio_apr.ko",
+      "apr_dlkm.ko"
+    ],
+    "evidence": {
+      "path": "review-e5d4-audio-glinkhold-20261203/run1/dmesg-mid.txt",
+      "early_module_loaded_line": 1853,
+      "stock_batch_exit_line": 8027,
+      "core_probe_line": 9406,
+      "core_response_line": 10464,
+      "core_ready_line": 10465
+    }
+  },
+  "vendor_init_target_inventory": [
+    "audio_q6_pdr.ko",
+    "audio_q6_notifier.ko",
+    "audio_snd_event.ko",
+    "audio_adsp_loader.ko",
+    "audio_q6.ko",
+    "audio_native.ko",
+    "audio_usf.ko",
+    "audio_pinctrl_wcd.ko",
+    "audio_pinctrl_lpi.ko",
+    "audio_swr.ko",
+    "audio_platform.ko",
+    "audio_hdmi.ko",
+    "audio_stub.ko",
+    "audio_wcd_core.ko",
+    "audio_wsa881x.ko",
+    "audio_bolero_cdc.ko",
+    "audio_wsa_macro.ko",
+    "audio_va_macro.ko",
+    "audio_rx_macro.ko",
+    "audio_tx_macro.ko",
+    "audio_wcd938x.ko",
+    "audio_wcd938x_slave.ko",
+    "audio_extend.ko",
+    "audio_machine_kona.ko",
+    "audio_max98937.ko",
+    "audio_tfa98xx-v6.ko",
+    "audio_ak4376.ko"
+  ],
+  "stock_elf_closure_extras": [
+    "audio_mbhc.ko",
+    "audio_swr_ctrl.ko",
+    "audio_wcd9xxx.ko"
+  ],
+  "rebuild_required": true,
+  "audited_vendor_load_order": null
+}

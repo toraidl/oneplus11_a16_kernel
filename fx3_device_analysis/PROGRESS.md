@@ -10653,3 +10653,15 @@ X3 tree ships era-correct audio-kernel (local core.h). Next: Sol
 direct — single-APR manifest + oplus-tree probe build + shims.
 verify.sh --self-test PASS re-run by coordinator. See
 review-e5d9-audio-integration-v5-20261203/REPORT.md.
+
+## E4F_AUDIO_V6_20261204
+
+Audio v6 (Sol direct, offline): single-APR-owner manifest
+(qcom_apr.ko only, apr_dlkm dropped w/ E5D4 justification, 27+3),
+oplus-tree probe (30 targets: 25 fail, 0 .ko), failure index +
+ELF/DT/load-order audit + updated DLKM runbook. PORT-BIGGER-THAN-
+SHIMS: missing dt-bindings headers + ASoC/UAPI drift (component_
+read32, aif_name, cpu_dai, compress enums, soundwire, ION, PDR).
+Estimate 9-17 eng-days to first offline combined-image gate. See
+review-e5d9-audio-integration-v6-20261203/REPORT.md. Decision needed:
+full port vs minimal boot-completion subset vs park.
