@@ -10268,3 +10268,19 @@ rejected — single-owner discipline, only this `84a2bc89…` module and
 `99915c4f…` image are canonical. See
 review-e5c6-kgsl-stop10-20261203/ (canonical REPORT.md notes the
 ruling).
+
+## E4F_E5C6_KGSL_STOP10_RUN1_20261203
+
+E5C6 (`99915c4f…`, module `84a2bc89…`, compiled stop_stage=10) booted
+once from stock #155. At 24.0 s: `fx3_kgsl_stop_stage=10`,
+`fx3_kgsl_last_stage=9`, `fx3_kgsl_done_stage=9`, `wdt_sec=0`,
+`firmware_class.path=/vendor/firmware`, `/dev/kgsl-3d0` 505,0 0666.
+`done_stage=9` proves stage 9 (`zap_mdt_load`) exited ret=0; the
+predicted 1 MiB alignment failure did NOT happen (MDT load does not
+enforce segment p_align against the carveout base). Phone returned to
+stock #155 (`d8a72c33…`) normally. 9 of 11 stages pass. Next: E5C8 with
+compiled stop_stage=11 (only msm_kgsl.ko; E5C7 is audio), expected
+stage 10 `zap_pas_auth_reset` EXIT ret=0, stage 11 STOP,
+`done_stage=10`. Keep the dynamic-alignment fix parked unless stage
+10 fails naming the carveout. See
+review-e5c6-kgsl-stop10-20261203/RUN-1-FINDING.md and run1/.
