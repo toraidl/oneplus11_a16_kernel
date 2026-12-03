@@ -1,0 +1,17 @@
+node: /soc/qcom,mdss_mdp@ae00000
+property: qcom,sde-ubwc-version
+old: <0x400> bytes 00 00 04 00 (big-endian u32 0x00000400)
+new: <0x40000000> bytes 40 00 00 00 (big-endian u32 0x40000000)
+DTB struct value offset: 330612 (0x50b74), length 4, same-length in-place edit
+old DTB SHA-256 b38ae4b57d184269f534869e50bdaf482fc7ee335c252c2710eed1f111d94f49 575725 bytes
+new DTB SHA-256 75cf7557c5bb300086b89aeb8c6ba3bd5acc67308302eaad2a93cd9fd812979c 575725 bytes
+
+decompile excerpt (FDT struct parse, before -> after):
+  /soc/qcom,mdss_mdp@ae00000 {
+-     qcom,sde-ubwc-version = <0x400>;
++     qcom,sde-ubwc-version = <0x40000000>;
+  };
+
+full-property comparison: identical node/property set on both sides;
+exactly one (node, property) value differs: (/soc/qcom,mdss_mdp@ae00000, qcom,sde-ubwc-version).
+raw byte delta: 2 differing bytes at DTB offsets 330612 (0x50b74): 00->40, 330614 (0x50b76): 04->00; lengths equal: True
