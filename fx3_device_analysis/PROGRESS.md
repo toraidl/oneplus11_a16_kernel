@@ -10512,3 +10512,18 @@ ever on 5.15 (assets stock, kernel/pipeline candidate, NOT
 stock). SDE decode config implicated independent of APRIV;
 production carries the corrected encoding. See
 review-e5d5-display-ubwc-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5D6_DISPLAY_RUN1_20261203
+
+E5D6 (`55225f7d…`, UBWC + APRIV removal, perfcounter default 0)
+booted from stock #155; candidate alive past 100 s, stock return
+`0f803559…`. M2: faultcount 12->24 over ~11 restart cycles, pipe
+never enabled, screen black. Root cause is exactly Sol's risk #1:
+`FX3_KGSL: preemption_init ret=0` then GPU PAGE FAULT at
+EF9A9000 (write permission, faulting block CP, context
+gfx3d_user, TTBR0=0x128f67000) — the unwrapped preemption
+postamble (scratch 0xef86f320) hits a protected register. APRIV
+removal fixed the T4 stall but exposed the postamble. Next: wrap
+postamble in CP_SET_PROTECTED_MODE(0/1) (or isolate with
+preemption off), then re-run. See
+review-e5d6-display-prod-20261203/RUN-1-FINDING.md and run1/.
