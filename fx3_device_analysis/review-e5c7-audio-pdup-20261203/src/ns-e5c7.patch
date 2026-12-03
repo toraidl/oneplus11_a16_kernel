@@ -1,0 +1,22 @@
+--- a/ns.c
++++ b/ns.c
+@@ -510,6 +510,9 @@
+ 	if (!srv)
+ 		return -EINVAL;
+ 
++	pr_info("FX3E5C7 qrtr_ns new_server service=%u instance=%u node=%u port=%u from_node=%u\n",
++		service, instance, node_id, port, from->sq_node);
++
+ 	if (srv->node == qrtr_ns.local_node) {
+ 		ret = service_announce_new(&qrtr_ns.bcast_sq, srv);
+ 		if (ret < 0) {
+@@ -551,6 +554,9 @@
+ 	node = node_get(node_id);
+ 	if (!node)
+ 		return -ENOENT;
++
++	pr_info("FX3E5C7 qrtr_ns del_server service=%u instance=%u node=%u port=%u from_node=%u\n",
++		service, instance, node_id, port, from->sq_node);
+ 
+ 	server_del(node, port, true);
+ 

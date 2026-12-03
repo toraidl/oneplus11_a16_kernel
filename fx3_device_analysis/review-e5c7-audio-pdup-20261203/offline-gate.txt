@@ -1,0 +1,32 @@
+vmlinux: /home/bruce/kernel_build/fx3_device_analysis/review-e5aw-dmaheap-20261202/kernel/vmlinux
+vmlinux __ksymtab exports: 8638; __crc entries: 13717; __param entries: 388; built-in param prefixes: 127; modules.builtin entries: 670
+kernel vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+ramdisk modules: 98; modules.load entries: 98
+GATE1 export collision vmlinux∩modules = 0; module∩module = 0
+GATE2 module name ∈ modules.builtin ∪ built-in param prefixes = 0 []
+GATE3 this_module!=960 or vermagic-flag mismatch = 0
+GATE4 __versions entries=6348 crc_mismatch=0 unresolved=0
+GATE5 unresolved_undefined=0 provider_not_in_dep_closure=0 load_order_errors=0
+options arm_smmu: disable_bypass=0
+options qcom-scm: download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1 fx3_shmbridge_nodt=1
+options pinctrl-msm: fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1
+options msm_drm: fx3_cold_takeover=1
+GATE6 unknown module options = 0
+RESULT PASS
+
+qcom_glink.ko: metadata/exports/imports/CRCs unchanged vs E5C4; E5C7 markers=1: PASS
+pdr_interface.ko: metadata/exports/imports/CRCs unchanged vs E5C4; E5C7 markers=4: PASS
+qrtr.ko: metadata/exports/imports/CRCs unchanged vs E5C4; E5C7 markers=2: PASS
+fstab.qcom E5C7 bytes=11129 E5C4 bytes=11129
+fstab.qcom byte-identical to E5C4 (=E5BV, 11129 bytes): PASS (zero fstab change)
+first_stage_mount entries with non-block source: 0
+CHECK (a) PASS: no fstab entry whose source is not a real block partition carries first_stage_mount; E5BY bind pattern absent
+helper fx3-drm-test byte-identical to reviewed E5C4: PASS (mechanism (c) kept)
+post-switch resolution proof (helper follows PID 1, precedent not probe):
+  E5BV run1/dmesg-early.txt: FX3ADB ev=switch_root errno=0 detail=old_dev=2 pid1_dev=65024 inode=59 type=erofs (SAR switch to /system)
+  E5BV run1/dmesg-early.txt: FX3ADB ev=pid1_chroot errno=0 detail=pinned EROFS root (helper adopts PID 1's post-switch root)
+  E5BV run1/dmesg-early.txt: FX3ADB ev=init_path errno=0 detail=1/root/system/bin/init (/vendor+/system visible via /proc/1/root)
+  E5BV run1/dmesg-early.txt: init: init second stage started! (second stage runs from switched /system root)
+  E5C0 run1/init-mid.txt: helper start_trace fw_rc=0 param_rc=0 state=running (E5BQ helper already operates on post-switch /vendor + ADSP sysfs)
+  E5C4 run1: helper spawned stock /vendor/bin/pd-mapper at t_ms=6909 (pid 518, PPID 1, user system, alive at 57 s); locator + lookup rc=0
+CHECK (b) PASS: mapper starter unchanged from E5C4; E5C4 run 1 already proved spawn+locator+lookup on-device
