@@ -1,0 +1,133 @@
+--- a/adsprpc.c
++++ b/adsprpc.c
+@@ -76,6 +76,7 @@
+ #define VMID_ADSP_Q6    6
+ #define DEBUGFS_SIZE 3072
+ #define PID_SIZE 10
++#define FASTRPC_DEFAULT_MAX_SIZE 0x78000000U
+ 
+ #define AUDIO_PDR_ADSP_DTSI_PROPERTY_NAME        "qcom,fastrpc-adsp-audio-pdr"
+ #define AUDIO_PDR_SERVICE_LOCATION_CLIENT_NAME   "audio_pdr_adsprpc"
+@@ -1506,6 +1507,8 @@
+ 	int err = 0, vmid;
+ 	struct fastrpc_apps *me = &gfa;
+ 	struct fastrpc_buf *buf = NULL;
++	struct device *smmu_dev;
++	u32 limit;
+ 	int cid = -1;
+ 
+ 	VERIFY(err, fl && fl->sctx != NULL);
+@@ -1520,13 +1523,27 @@
+ 		goto bail;
+ 	}
+ 
+-	VERIFY(err, size > 0 && size < me->max_size_limit);
++	smmu_dev = fl->sctx->smmu.dev;
++	limit = READ_ONCE(me->max_size_limit);
++	VERIFY(err, size > 0 && size < limit);
+ 	if (err) {
+ 		err = -EFAULT;
+-		pr_err("adsprpc: %s: invalid allocation size 0x%zx\n",
+-			__func__, size);
+-		goto bail;
+-	}
++		pr_err_ratelimited("FX3E5BN %s invalid allocation size 0x%zx limit=%#x cid=%d dev=%s "
++			"cb=%d enabled=%d sessions=%llu pd=%d type=%d comm=%s pid=%d tgid=%d caller=%pS\n",
++			__func__, size, limit, cid,
++			smmu_dev ? dev_name(smmu_dev) : "none",
++			fl->sctx->smmu.cb, fl->sctx->smmu.enabled,
++			(unsigned long long)READ_ONCE(me->channel[cid].sesscount), fl->pd, buf_type,
++			current->comm, current->pid, current->tgid, (void *)_RET_IP_);
++		goto bail;
++	}
++	if (cid == ADSP_DOMAIN_ID && size == 0x20c)
++		pr_info_once("FX3E5BN buf_limit_pass size=0x%zx limit=%#x cid=%d dev=%s "
++			"cb=%d enabled=%d sessions=%llu pd=%d type=%d comm=%s pid=%d tgid=%d caller=%pS\n",
++			size, limit, cid, smmu_dev ? dev_name(smmu_dev) : "none",
++			fl->sctx->smmu.cb, fl->sctx->smmu.enabled,
++			(unsigned long long)READ_ONCE(me->channel[cid].sesscount), fl->pd, buf_type,
++			current->comm, current->pid, current->tgid, (void *)_RET_IP_);
+ 
+ 	VERIFY(err, size > 0 && fl->sctx->smmu.dev);
+ 	if (err) {
+@@ -1612,6 +1629,9 @@
+ 		spin_unlock(&fl->hlock);
+ 	}
+ 	*obuf = buf;
++	if (cid == ADSP_DOMAIN_ID && size == 0x20c)
++		pr_info_once("FX3E5BN buf_alloc_ok size=0x%zx dev=%s comm=%s pid=%d\n",
++			     size, dev_name(smmu_dev), current->comm, current->pid);
+  bail:
+ 	if (buf)
+ 		ktime_get_real_ts64(&buf->buf_end_time);
+@@ -3040,6 +3060,10 @@
+ {
+ 	int i, jj;
+ 
++	/* Reserved-memory sessions can run with no context-bank probe. */
++	me->max_size_limit = FASTRPC_DEFAULT_MAX_SIZE;
++	pr_info("FX3E5BN fastrpc_init max_size_limit=%#x source=default\n",
++		me->max_size_limit);
+ 	INIT_HLIST_HEAD(&me->drivers);
+ 	INIT_HLIST_HEAD(&me->maps);
+ 	spin_lock_init(&me->hlock);
+@@ -7811,9 +7835,10 @@
+ 	struct gen_pool *gen_pool = NULL;
+ 	struct iommu_domain *domain = NULL;
+ 	const char *name;
+-	int err = 0, cid = -1, i = 0;
++	int err = 0, cid = -1, i = 0, pool_rc;
+ 	u32 sharedcb_count = 0, j = 0;
+ 	uint32_t dma_addr_pool[2] = {0, 0};
++	u32 limit;
+ 
+ 	VERIFY(err, NULL != (name = of_get_property(dev->of_node,
+ 					 "label", NULL)));
+@@ -7868,10 +7893,13 @@
+ 	dma_set_max_seg_size(sess->smmu.dev, DMA_BIT_MASK(32));
+ 	dma_set_seg_boundary(sess->smmu.dev, (unsigned long)DMA_BIT_MASK(64));
+ 
+-	of_property_read_u32_array(dev->of_node, "qcom,iommu-dma-addr-pool",
+-			dma_addr_pool, 2);
+-	me->max_size_limit = (dma_addr_pool[1] == 0 ? 0x78000000 :
+-			dma_addr_pool[1]);
++	pool_rc = of_property_read_u32_array(dev->of_node,
++					     "qcom,iommu-dma-addr-pool", dma_addr_pool, 2);
++	limit = dma_addr_pool[1] ? dma_addr_pool[1] : FASTRPC_DEFAULT_MAX_SIZE;
++	WRITE_ONCE(me->max_size_limit, limit);
++	dev_info(dev, "FX3E5BN cb_pool node=%pOF label=%s cid=%d cb=%d pool_rc=%d base=%#x size=%#x max_size_limit=%#x\n",
++		 dev->of_node, name, cid, sess->smmu.cb, pool_rc, dma_addr_pool[0],
++		 dma_addr_pool[1], limit);
+ 
+ 	if (of_get_property(dev->of_node, "pd-type", NULL) != NULL) {
+ 		err = of_property_read_u32(dev->of_node, "pd-type",
+@@ -8185,11 +8213,11 @@
+ 	int err = 0;
+ 	struct fastrpc_apps *me = &gfa;
+ 	struct device *dev = &pdev->dev;
++	bool compute = of_device_is_compatible(dev->of_node, "qcom,msm-fastrpc-compute");
+ 	int ret = 0;
+ 	uint32_t secure_domains = 0;
+ 
+-	if (of_device_is_compatible(dev->of_node,
+-					"qcom,msm-fastrpc-compute")) {
++	if (compute) {
+ 		err = sysfs_create_group(&pdev->dev.kobj, &msm_remote_dsp_attr_group);
+ 		if (err) {
+ 			ADSPRPC_ERR(
+@@ -8272,9 +8300,15 @@
+ 	err = of_platform_populate(pdev->dev.of_node,
+ 					  fastrpc_match_table,
+ 					  NULL, &pdev->dev);
++	if (compute)
++		dev_info(dev, "FX3E5BN cb_populate rc=%d\n", err);
+ 	if (err)
+ 		goto bail;
+ bail:
++	if (compute)
++		dev_info(dev, "FX3E5BN parent_probe rc=%d max_size_limit=%#x adsp_sessions=%llu\n",
++			 err, READ_ONCE(me->max_size_limit),
++			 (unsigned long long)READ_ONCE(me->channel[ADSP_DOMAIN_ID].sesscount));
+ 	return err;
+ }
+ 
