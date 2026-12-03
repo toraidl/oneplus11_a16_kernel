@@ -10205,3 +10205,20 @@ STOP, `done_stage=9`. If stage 9 fails, that is the predicted 1 MiB
 alignment failure (fixed carveout `0x8e21a000` vs `a650_zap.mdt`
 p_align=1 MiB); the fix is stock-style dynamic aligned allocation. See
 review-e5c5-kgsl-stop9-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5C4_PKG_SPARKHIGH_20261203
+
+Spark High built `E5C4-kona-audio-pdmapper.img` (`2671e3f1…`,
+84,557,824 bytes) with mechanism (c): the early root helper follows
+PID 1 across switch_root (`/proc/1/root`, fchdir+chroot precedent),
+drops to system:system and execs stock `/vendor/bin/pd-mapper`.
+Options (a) `/first_stage_ramdisk/...` and (b) ramdisk fixed-path
+import were disproven offline (SAR SwitchRoot path, FreeRamdisk
+unlinks ramdisk, `/init.qcom.rc` misses post-switch on E5BV and E5C0).
+Zero fstab/vendor/module/Image/DTB change (only `fx3-drm-test`
++1312 B spawn logic; CPIO 123->123). Local `sha256sum -c SHA256SUMS`
+all OK; GATE PASS incl. self-checks (a) no non-partition first-stage
+fstab entry and (b) PID-1-following spawn precedent. `init.svc`
+staying empty is expected (outside init supervision). Run expects
+helper spawn markers, `NEW_SERVER 0x40`, `pdr_locate instance=74 rc=0`,
+UP `ispdup=1`. See review-e5c4-audio-pdmapper-20261203/.
