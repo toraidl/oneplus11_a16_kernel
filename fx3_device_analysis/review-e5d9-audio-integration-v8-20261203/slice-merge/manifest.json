@@ -1,0 +1,514 @@
+{
+  "status": "FAIL_STRICT_LINK_MAX98937_FILE_IO",
+  "pass_criterion_status": {
+    "maximal_27_plus_3_artifacts_on_e5_vermagic": true,
+    "strict_link_exact_missing_list": false,
+    "reason": "Strict MODPOST has exactly three unexpected max98937 file-I/O imports, not the anticipated WCD938x-only failure set."
+  },
+  "kernel": {
+    "tree": "/home/bruce/kernel_build/fx3_device_analysis/review-e5aw-dmaheap-20261202/kernel",
+    "release": "5.15.197-o-g5f6c469e916c-dirty",
+    "vmlinux_sha256": "e301aa127094b0c4226fb79b5f3b4f2b0b53b0bcda638233e6c4f88a5c48bb92",
+    "packed_image_sha256_from_v7": "94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53",
+    "expected_vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64"
+  },
+  "build": {
+    "module_tree": "/tmp/opencode/port-merge-swe",
+    "compiler": "Android clang r450784e / clang 14.0.7",
+    "strict_build_exit": 2,
+    "warn_artifact_build_exit": 0,
+    "strict_log": "build-final.log",
+    "artifact_note": "Strict build is the authoritative pass/fail result. KBUILD_MODPOST_WARN=1 was used only after the strict scan to materialize all 30 .ko files for vermagic/hash/dependency audit; max98937 remains non-loadable.",
+    "extra_kbuild_args": "CONFIG_ARCH_KONA=y is required because the E5 .config no longer carries the legacy CONFIG_ARCH_KONA symbol used by the donor techpack Kbuild."
+  },
+  "link_audit": {
+    "strict_unresolved": [
+      {
+        "module": "oppo/codecs/max989xx/max98937_dlkm.ko",
+        "symbols": [
+          "filp_open",
+          "kernel_read",
+          "kernel_write"
+        ]
+      }
+    ],
+    "unexpected_unresolved": [
+      {
+        "module": "oppo/codecs/max989xx/max98937_dlkm.ko",
+        "symbols": [
+          "filp_open",
+          "kernel_read",
+          "kernel_write"
+        ]
+      }
+    ],
+    "expected_wcd938x_missing_observed": [],
+    "expected_wcd938x_missing_set": [
+      "wcdcal_get_fw_cal",
+      "wcd_mbhc_init",
+      "wcd_mbhc_deinit",
+      "wcd_mbhc_stop",
+      "wcd_mbhc_start",
+      "wcd_mbhc_get_impedance",
+      "wcd_cls_h_init",
+      "wcd_cal_create_hwdep",
+      "wcd_clsh_set_hph_mode",
+      "wcd_cls_h_fsm"
+    ],
+    "wcd938x_expected_set_disposition": "not observed in final strict MODPOST; the providers are compiled inside this merged cohort (notably mbhc_dlkm and wcd_core_dlkm) after the minimal Type-C/IIO compile repair",
+    "nxp_oem_lookup_missing_observed": [],
+    "forbidden_apr_dependencies_observed": []
+  },
+  "cohort_count": 30,
+  "all_vermagic_match_e5": true,
+  "modules": [
+    {
+      "path": "asoc/codecs/bolero/bolero_cdc_dlkm.ko",
+      "module": "bolero_cdc_dlkm",
+      "sha256": "0b715e4c5a8d531391fdc6ad893f866ef0c8af726d53e5f7368c04f72705c723",
+      "size": 1183496,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "snd_event_dlkm",
+        "q6_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/codecs/bolero/rx_macro_dlkm.ko",
+      "module": "rx_macro_dlkm",
+      "sha256": "c42bca464b3efaa0d7f9e706ea71fa4009f60c6dfcc4fb0f9d9ff5996d86d248",
+      "size": 719336,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "bolero_cdc_dlkm",
+        "swr_ctrl_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/codecs/bolero/tx_macro_dlkm.ko",
+      "module": "tx_macro_dlkm",
+      "sha256": "519703acd06c0152d079f26406ee133f440410c721675d7f14ab24a47fcd6252",
+      "size": 686304,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "bolero_cdc_dlkm",
+        "swr_ctrl_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/codecs/bolero/va_macro_dlkm.ko",
+      "module": "va_macro_dlkm",
+      "sha256": "9f9c8cc3319000cafa63b7ec2af38642947c6c3c27e506bb64213daaaac3bd0f",
+      "size": 727464,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "bolero_cdc_dlkm",
+        "q6_dlkm",
+        "swr_ctrl_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/codecs/bolero/wsa_macro_dlkm.ko",
+      "module": "wsa_macro_dlkm",
+      "sha256": "eedef5eb9bc2e608163d3ec6d7a8f57cb8f0aea528d5e84f1a5f75200ca272b3",
+      "size": 619368,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "bolero_cdc_dlkm",
+        "swr_ctrl_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/codecs/hdmi_dlkm.ko",
+      "module": "hdmi_dlkm",
+      "sha256": "08a7d719649b33e6bbd7587aeb24c8c3d7ffcf55e826bd021826ae5860cb26e1",
+      "size": 381320,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/codecs/mbhc_dlkm.ko",
+      "module": "mbhc_dlkm",
+      "sha256": "24567978198754f4090dbb81a688f1e167ec9debc399403d4fbb84767b4dbddc",
+      "size": 1007480,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "touchpanel_common_driver"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/codecs/stub_dlkm.ko",
+      "module": "stub_dlkm",
+      "sha256": "2b17e1b514ef1b6c92228f9d233bcb50d63c6f702480be97aec5c6d0b31c338c",
+      "size": 325472,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/codecs/wcd938x/wcd938x_dlkm.ko",
+      "module": "wcd938x_dlkm",
+      "sha256": "43095f49fdff9ab298f4556033eb27b1479929c0757bf13a94a77e08e214a935",
+      "size": 1251808,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "wcd9xxx_dlkm",
+        "mbhc_dlkm",
+        "wcd_core_dlkm",
+        "swr_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/codecs/wcd938x/wcd938x_slave_dlkm.ko",
+      "module": "wcd938x_slave_dlkm",
+      "sha256": "8f86836f51778f228b879b97dd1f9ec5d82e799e498332031b92c243b74a8506",
+      "size": 322408,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "swr_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/codecs/wcd9xxx_dlkm.ko",
+      "module": "wcd9xxx_dlkm",
+      "sha256": "ecc67d4668e55c0f4a1fad243e46f3410ae79fb337588c422d806fa66235d4e9",
+      "size": 1271216,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "q6_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/codecs/wcd_core_dlkm.ko",
+      "module": "wcd_core_dlkm",
+      "sha256": "6f28c7481f042a8504814d1d6566d2f0950075e9165f38cfdbd496f700c6ecd4",
+      "size": 1022040,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "pinctrl-msm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/codecs/wsa881x_dlkm.ko",
+      "module": "wsa881x_dlkm",
+      "sha256": "1dd36313008391e4afd1929e6d046f191dff971d76faa9294036c0591ac8c0ce",
+      "size": 983272,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "swr_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/machine_dlkm.ko",
+      "module": "machine_dlkm",
+      "sha256": "fd99adcbab5a77b61b4bbb0b344fa574340b8e24abcda3cfec5c4030407b47f4",
+      "size": 1061424,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "snd_event_dlkm",
+        "wcd_core_dlkm",
+        "wcd938x_dlkm",
+        "wsa881x_dlkm",
+        "swr_dlkm",
+        "q6_dlkm",
+        "bolero_cdc_dlkm",
+        "wsa_macro_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "asoc/platform_dlkm.ko",
+      "module": "platform_dlkm",
+      "sha256": "f4ea03dd23af3d52b216d7b0b8a00df7ff61d0bdedfaa2798fa0937816335ec1",
+      "size": 10728416,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "q6_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "dsp/adsp_loader_dlkm.ko",
+      "module": "adsp_loader_dlkm",
+      "sha256": "0ad0f8f1fbdd91bd56dde553e98a9216bd3b894c9097b11f36a3f81c8c219ce1",
+      "size": 363184,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "q6_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "dsp/codecs/native_dlkm.ko",
+      "module": "native_dlkm",
+      "sha256": "75a3c70a06fb9da8466b7dbd3c1635e639ac64503e4e91517dccde365bd35a7f",
+      "size": 7026664,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "q6_dlkm",
+        "platform_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "dsp/q6_dlkm.ko",
+      "module": "q6_dlkm",
+      "sha256": "40cc1c8086ef449cab4c5a0394219b21fa2d3dce0c57b8681ac2fe2aabd9674d",
+      "size": 6101928,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "mhi",
+        "q6_notifier_dlkm",
+        "qcom_apr",
+        "snd_event_dlkm",
+        "q6core"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict",
+      "apr_import_crcs": {
+        "apr_driver_unregister": "0x5ae40f26",
+        "__apr_driver_register": "0xda1ec41e",
+        "apr_send_pkt": "0x9a4d5908",
+        "q6core_is_adsp_ready": "0x7e52e977"
+      },
+      "apr_transport_owner": "qcom_apr",
+      "q6core_owner": "q6core"
+    },
+    {
+      "path": "dsp/q6_notifier_dlkm.ko",
+      "module": "q6_notifier_dlkm",
+      "sha256": "205cf8a37b1341bc955236eec78968f4e33f5d7ac4e58336e80d6b31498e143b",
+      "size": 194416,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "q6_pdr_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "dsp/q6_pdr_dlkm.ko",
+      "module": "q6_pdr_dlkm",
+      "sha256": "8404b26b78197e065b3663d7dd1f6277546af2548754f702465bc090cadd494a",
+      "size": 155648,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "pdr_interface"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "dsp/usf_dlkm.ko",
+      "module": "usf_dlkm",
+      "sha256": "b82dce35ad514e1af847f9631877775193a1f584e7fad598955508ff1c9e9c93",
+      "size": 903720,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "q6_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "oppo/codecs/ak4376/ak4376_dlkm.ko",
+      "module": "ak4376_dlkm",
+      "sha256": "21e9629c1daeffd5c6bfc46ceb590904e2ee189c90bfe5c6728b7e566d7ba314",
+      "size": 540032,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "oppo/codecs/max989xx/max98937_dlkm.ko",
+      "module": "max98937_dlkm",
+      "sha256": "6d6e5c431ba64d893139398d5de97ca61927005e74c4a7e5bafd3193d5acfe3f",
+      "size": 927288,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "q6_dlkm"
+      ],
+      "strict_modpost_pass": false,
+      "strict_unresolved_symbols": [
+        "filp_open",
+        "kernel_read",
+        "kernel_write"
+      ],
+      "artifact_link_mode": "KBUILD_MODPOST_WARN=1 audit artifact; strict MODPOST fails"
+    },
+    {
+      "path": "oppo/codecs/tfa98xx-v6/tfa98xx-v6_dlkm.ko",
+      "module": "tfa98xx-v6_dlkm",
+      "sha256": "638ee0fd9562739939abe102f20f09540fe910e475c714c373d5189c6cf448ec",
+      "size": 2152096,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "q6_dlkm",
+        "boot_mode"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "oppo/driver/audio_extend_dlkm.ko",
+      "module": "audio_extend_dlkm",
+      "sha256": "1c9348f663f4f05ed33cb6fba45eedd093955e1c8d7d8edc97aaceb29b80a169",
+      "size": 356544,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "soc/pinctrl_lpi_dlkm.ko",
+      "module": "pinctrl_lpi_dlkm",
+      "sha256": "a7749e35a382fc4eeeae5474f7fe143335ab8224acf23e5ead9c29f841dc5692",
+      "size": 373488,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "snd_event_dlkm",
+        "q6_dlkm",
+        "q6_notifier_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "soc/pinctrl_wcd_dlkm.ko",
+      "module": "pinctrl_wcd_dlkm",
+      "sha256": "770ecb2ec22db2b855fe56afe9f855a5b7fdfef003d2352b32aa09ed2bc8918e",
+      "size": 316232,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "soc/snd_event_dlkm.ko",
+      "module": "snd_event_dlkm",
+      "sha256": "dcaed683f7e912ddfcd4bdfe713e78f253de337a658bee8f36adb0bab0a033aa",
+      "size": 282488,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "soc/swr_ctrl_dlkm.ko",
+      "module": "swr_ctrl_dlkm",
+      "sha256": "607e1ee9d342edf666f8dcdc76bc5e65487f9fe5f631906f60d226ac420f7974",
+      "size": 657192,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [
+        "q6_dlkm",
+        "swr_dlkm"
+      ],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    },
+    {
+      "path": "soc/swr_dlkm.ko",
+      "module": "swr_dlkm",
+      "sha256": "775f4d8329e013f34bc14f3a98029c7e4ed50030869f863c5f0087131dbf59fb",
+      "size": 516216,
+      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "vermagic_matches_e5": true,
+      "depends": [],
+      "strict_modpost_pass": true,
+      "strict_unresolved_symbols": [],
+      "artifact_link_mode": "strict"
+    }
+  ]
+}
