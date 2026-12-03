@@ -1,0 +1,5 @@
+E5D4 rebuilds qcom_glink.ko (GLINK APR hold + listener gate + FIFO/RX throttling) and frpc-adsprpc.ko (TRACE ONLY throttling, no behavior change) on the reviewed E5D1 sources (provenance: pristine tree without deltas reproduces E5BV modinfo/exports/imports/CRCs exactly; E5C7+E5C9 intermediate reproduces reviewed E5C9 qcom_glink.ko exactly; E5D1 intermediate reproduces reviewed E5D1 exactly); pdr_interface.ko, qrtr.ko, qcom_sysmon.ko, q6core.ko (original, NOT E5D3) carried byte-identically from E5D1; qrtr-smd.ko reused byte-identically (=E5D1).
+qcom_glink.ko: metadata/exports/imports/CRCs unchanged vs E5D1; markers=17: PASS
+frpc-adsprpc.ko: metadata/exports/imports/CRCs unchanged vs E5D1; markers=3: PASS
+carried 4 E5D1 modules + 1 reused binaries byte-identical to E5D1: PASS
+PASS 96/98 module payloads byte-identical; 2 rebuilt with zero import/export/CRC drift; modules.dep, modules.alias, modules.load and load order unchanged vs E5D1.

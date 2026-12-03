@@ -1,0 +1,152 @@
+--- a/adsprpc.c
++++ b/adsprpc.c
+@@ -43,6 +43,36 @@
+ #include "adsprpc_compat.h"
+ #include "adsprpc_shared.h"
+ #include <linux/fastrpc.h>
++
++static atomic_t fx3_e5d4_cnt_pg_tx = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_cnt_pg_enter = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_cnt_pg_done = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_cnt_pg_rx = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_cnt_attach = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_cnt_dyn = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_cnt_static = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_cnt_init_enter = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_cnt_init_done = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_cnt_ch_enter = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_cnt_ch_done = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_cnt_dev_open = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_cnt_sess = ATOMIC_INIT(0);
++
++static bool fx3_e5d4_throttle(atomic_t *c, const char *tag)
++{
++	int n;
++
++	atomic_inc(c);
++	n = atomic_read(c);
++	if (n <= 4)
++		return true;
++	if ((n % 500) == 0) {
++		pr_info("FX3E5D4 adsprpc_throttle tag=%s count=%d\n", tag, n);
++		return true;
++	}
++	return false;
++}
++
+ #include <soc/qcom/qcom_ramdump.h>
+ #include <soc/qcom/minidump.h>
+ #include <linux/delay.h>
+@@ -3022,7 +3052,8 @@
+ 	}
+ 	err = fastrpc_transport_send(cid, (void *)msg, sizeof(*msg), fl->trusted_vm);
+ 	if (cid == ADSP_DOMAIN_ID && handle == FASTRPC_STATIC_HANDLE_PROCESS_GROUP)
+-		pr_info("FX3E5BV pg_tx tgid=%d cid=%d pd=%d ctx=%#llx handle=%#x sc=%#x rc=%d\n",
++		if (fx3_e5d4_throttle(&fx3_e5d4_cnt_pg_tx, "pg_tx"))
++			pr_info("FX3E5BV pg_tx tgid=%d cid=%d pd=%d ctx=%#llx handle=%#x sc=%#x rc=%d\n",
+ 			fl->tgid, cid, fl->pd, (u64)msg->invoke.header.ctx, handle, sc, err);
+ 	trace_fastrpc_transport_send(cid, (uint64_t)ctx, msg->invoke.header.ctx,
+ 		handle, sc, msg->invoke.page.addr, msg->invoke.page.size);
+@@ -3412,14 +3443,16 @@
+ 		ctx->rsp_flags = POLL_MODE;
+ 
+ 	if (invoke->handle == FASTRPC_STATIC_HANDLE_PROCESS_GROUP)
+-		pr_info("FX3E5BV pg_wait_enter comm=%s pid=%d tgid=%d cid=%d session=%d pd=%d pd_type=%d ctx=%#llx handle=%#x sc=%#x kernel=%u\n",
++		if (fx3_e5d4_throttle(&fx3_e5d4_cnt_pg_enter, "pg_enter"))
++			pr_info("FX3E5BV pg_wait_enter comm=%s pid=%d tgid=%d cid=%d session=%d pd=%d pd_type=%d ctx=%#llx handle=%#x sc=%#x kernel=%u\n",
+ 			current->comm, current->pid, current->tgid, fl->cid,
+ 			fastrpc_fx3_session_index(fl), fl->pd, fl->pd_type,
+ 			(u64)ctx->msg.invoke.header.ctx, invoke->handle, invoke->sc, kernel);
+ 	fastrpc_wait_for_completion(ctx, &interrupted, kernel, 0, &isworkdone);
+ 	trace_fastrpc_msg("wait_for_completion: end");
+ 	if (invoke->handle == FASTRPC_STATIC_HANDLE_PROCESS_GROUP)
+-		pr_info("FX3E5BV pg_wait_done comm=%s pid=%d tgid=%d cid=%d session=%d pd=%d pd_type=%d ctx=%#llx handle=%#x sc=%#x interrupted=%d ctx_is_work_done=%u retval=%d rsp_flags=%#x\n",
++		if (fx3_e5d4_throttle(&fx3_e5d4_cnt_pg_done, "pg_done"))
++			pr_info("FX3E5BV pg_wait_done comm=%s pid=%d tgid=%d cid=%d session=%d pd=%d pd_type=%d ctx=%#llx handle=%#x sc=%#x interrupted=%d ctx_is_work_done=%u retval=%d rsp_flags=%#x\n",
+ 			current->comm, current->pid, current->tgid, fl->cid,
+ 			fastrpc_fx3_session_index(fl), fl->pd, fl->pd_type,
+ 			(u64)ctx->msg.invoke.header.ctx, invoke->handle, invoke->sc, interrupted,
+@@ -3981,7 +4014,8 @@
+ 	if (err)
+ 		goto bail;
+ bail:
+-	pr_info("FX3E5BQ attach_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x pd=%d pd_type=%d sharedcb=%d invoke_rc=%d rc=%d\n",
++	if (fx3_e5d4_throttle(&fx3_e5d4_cnt_attach, "attach"))
++		pr_info("FX3E5BQ attach_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x pd=%d pd_type=%d sharedcb=%d invoke_rc=%d rc=%d\n",
+ 		current->comm, current->pid, current->tgid, fl->cid,
+ 		fastrpc_fx3_session_index(fl), init->flags, fl->pd, fl->pd_type,
+ 		fl->sharedcb, invoke_rc, err);
+@@ -4195,6 +4229,7 @@
+ 	if (err)
+ 		goto bail;
+ bail:
++	if (fx3_e5d4_throttle(&fx3_e5d4_cnt_dyn, "dyn"))
+ 	pr_info("FX3E5BQ dynamic_init_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x attrs=%#x filelen=%u alloc_size=%#x pd=%d pd_type=%d sharedcb=%d invoke_rc=%d rc=%d\n",
+ 		current->comm, current->pid, current->tgid, fl->cid,
+ 		fastrpc_fx3_session_index(fl), init->flags, uproc->attrs,
+@@ -4375,6 +4410,7 @@
+ 	if (err)
+ 		goto bail;
+ bail:
++	if (fx3_e5d4_throttle(&fx3_e5d4_cnt_static, "static"))
+ 	pr_info("FX3E5BQ static_init_done comm=%s proc=%s pid=%d tgid=%d cid=%d session=%d flags=%#x filelen=%u memlen=%u alloc_size=0x%zx pd=%d pd_type=%d sharedcb=%d invoke_rc=%d rc=%d\n",
+ 		current->comm, proc_name ? proc_name : "unknown", current->pid,
+ 		current->tgid, fl->cid, fastrpc_fx3_session_index(fl), init->flags,
+@@ -4484,6 +4520,7 @@
+ 	struct fastrpc_apps *me = &gfa;
+ 	struct fastrpc_channel_ctx *chan = NULL;
+ 
++	if (fx3_e5d4_throttle(&fx3_e5d4_cnt_init_enter, "init_enter"))
+ 	pr_info("FX3E5BQ init_enter comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x attrs=%#x siglen=%u filelen=%u memlen=%u pd=%d pd_type=%d sharedcb=%d\n",
+ 		current->comm, current->pid, current->tgid, fl->cid,
+ 		fastrpc_fx3_session_index(fl), init->flags, uproc->attrs,
+@@ -4557,6 +4594,7 @@
+ 	if (err)
+ 		goto bail;
+ bail:
++	if (fx3_e5d4_throttle(&fx3_e5d4_cnt_init_done, "init_done"))
+ 	pr_info("FX3E5BQ init_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x attrs=%#x filelen=%u memlen=%u pd=%d pd_type=%d sharedcb=%d rc=%d\n",
+ 		current->comm, current->pid, current->tgid, fl->cid,
+ 		fastrpc_fx3_session_index(fl), init->flags, uproc->attrs,
+@@ -5835,7 +5873,8 @@
+ 		goto bail_unlock;
+ 	}
+ 	if (cid == ADSP_DOMAIN_ID && ctx->handle == FASTRPC_STATIC_HANDLE_PROCESS_GROUP)
+-		pr_info("FX3E5BV pg_rx tgid=%d cid=%d ctx=%#llx handle=%#x sc=%#x retval=%d rsp_flags=%#x len=%d\n",
++		if (fx3_e5d4_throttle(&fx3_e5d4_cnt_pg_rx, "pg_rx"))
++			pr_info("FX3E5BV pg_rx tgid=%d cid=%d ctx=%#llx handle=%#x sc=%#x retval=%d rsp_flags=%#x len=%d\n",
+ 			ctx->tgid, cid, (u64)rsp->ctx, ctx->handle, ctx->sc,
+ 			rsp->retval, rsp_flags, len);
+ 	context_notify_user(ctx, rsp->retval, rsp_flags, early_wake_time);
+@@ -6287,6 +6326,7 @@
+ 		return err;
+ 	}
+ 	cid = fl->cid;
++	if (fx3_e5d4_throttle(&fx3_e5d4_cnt_ch_enter, "ch_enter"))
+ 	pr_info("FX3E5BQ channel_open_enter comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x pd=%d pd_type=%d sharedcb=%d\n",
+ 		current->comm, current->pid, current->tgid, fl->cid,
+ 		fastrpc_fx3_session_index(fl), flags, fl->pd, fl->pd_type, fl->sharedcb);
+@@ -6328,6 +6368,7 @@
+ 	mutex_unlock(&me->channel[cid].smd_mutex);
+ 
+ bail:
++	if (fx3_e5d4_throttle(&fx3_e5d4_cnt_ch_done, "ch_done"))
+ 	pr_info("FX3E5BQ channel_open_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x pd=%d pd_type=%d sharedcb=%d rc=%d\n",
+ 		current->comm, current->pid, current->tgid, fl->cid,
+ 		fastrpc_fx3_session_index(fl), flags, fl->pd, fl->pd_type, fl->sharedcb, err);
+@@ -6420,6 +6461,7 @@
+ 	spin_lock_init(&fl->dspsignals_lock);
+ 	mutex_init(&fl->signal_create_mutex);
+ 	init_completion(&fl->shutdown);
++	if (fx3_e5d4_throttle(&fx3_e5d4_cnt_dev_open, "dev_open"))
+ 	pr_info("FX3E5BQ dev_open comm=%s pid=%d tgid=%d minor=%d\n",
+ 		current->comm, current->pid, current->tgid, dev_minor);
+ 	return 0;
+@@ -6573,6 +6615,7 @@
+ 		err = -EBADR;
+ 		goto bail;
+ 	}
++	if (fx3_e5d4_throttle(&fx3_e5d4_cnt_sess, "sess"))
+ 	pr_info("FX3E5BQ session_alloc comm=%s pid=%d tgid=%d cid=%d session=%d cb=%d enabled=%d secure=%d pd_type=%d sharedcb=%d sesscount=%u\n",
+ 		current->comm, current->pid, current->tgid, fl->cid,
+ 		fastrpc_fx3_session_index(fl), fl->sctx->smmu.cb,

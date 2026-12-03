@@ -1,0 +1,40 @@
+--- a/pdr_interface.c
++++ b/pdr_interface.c
+@@ -93,6 +93,9 @@
+ 	pdr->locator_init_complete = true;
+ 	mutex_unlock(&pdr->lock);
+ 
++	pr_info("FX3E5BV pdr_locator_server node=%u port=%u\n",
++		svc->node, svc->port);
++
+ 	/* Service pending lookup requests */
+ 	schedule_work(&pdr->locator_work);
+ 
+@@ -179,6 +182,9 @@
+ 
+ 			pds->need_notifier_register = false;
+ 			ret = pdr_register_listener(pdr, pds, true);
++			pr_info("FX3E5BV pdr_listener path=%s node=%u port=%u state=%#x rc=%d\n",
++				pds->service_path, pds->addr.sq_node,
++				pds->addr.sq_port, pds->state, ret);
+ 			if (ret < 0)
+ 				pds->state = SERVREG_SERVICE_STATE_DOWN;
+ 		} else {
+@@ -522,6 +528,8 @@
+ 			continue;
+ 
+ 		ret = pdr_locate_service(pdr, pds);
++		pr_info("FX3E5BV pdr_locate service=%s path=%s instance=%u rc=%d\n",
++			pds->service_name, pds->service_path, pds->instance, ret);
+ 		if (ret < 0) {
+ 			pdr_notify_lookup_failure(pdr, pds, ret);
+ 			continue;
+@@ -529,6 +537,8 @@
+ 
+ 		ret = qmi_add_lookup(&pdr->notifier_hdl, pds->service, 1,
+ 				     pds->instance);
++		pr_info("FX3E5BV pdr_notifier_lookup path=%s service=%u instance=%u rc=%d\n",
++			pds->service_path, pds->service, pds->instance, ret);
+ 		if (ret < 0) {
+ 			pdr_notify_lookup_failure(pdr, pds, ret);
+ 			continue;

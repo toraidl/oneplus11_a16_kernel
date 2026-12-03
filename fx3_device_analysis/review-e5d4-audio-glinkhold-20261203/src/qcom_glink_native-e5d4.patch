@@ -1,0 +1,341 @@
+--- a/qcom_glink_native.c
++++ b/qcom_glink_native.c
+@@ -26,6 +26,7 @@
+ #include <linux/mailbox_client.h>
+ #include <linux/ipc_logging.h>
+ #include <linux/suspend.h>
++#include <asm/arch_timer.h>
+ #include <soc/qcom/rpm-smd.h>
+ #include <soc/qcom/subsystem_notif.h>
+ 
+@@ -324,6 +325,176 @@
+ static atomic_t fx3_e5d1_reset_epoch = ATOMIC_INIT(0);
+ static u64 fx3_e5d1_tx_seq;
+ 
++static u64 fx3_e5d4_lpass_start_cnt;
++static u64 fx3_e5d4_listener_cnt;
++static u32 fx3_e5d4_cntfrq;
++static atomic_t fx3_e5d4_hold_count = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_fifo_kept = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_fifo_suppressed = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_rxd_kept = ATOMIC_INIT(0);
++static atomic_t fx3_e5d4_rxd_suppressed = ATOMIC_INIT(0);
++static unsigned int fx3_e5d4_listener_txn;
++static unsigned int fx3_e5d4_ipcrtr_lcid;
++static unsigned int fx3_e5d4_apr_lcid;
++static unsigned int fx3_e5d4_ipcrtr_rcid;
++static unsigned int fx3_e5d4_apr_rcid;
++static bool fx3_e5d4_allow_logged;
++
++static u32 fx3_e5d4_freq(void)
++{
++	u32 f;
++
++	if (fx3_e5d4_cntfrq)
++		return fx3_e5d4_cntfrq;
++	f = arch_timer_get_cntfrq();
++	if (!f)
++		f = 19200000u;
++	fx3_e5d4_cntfrq = f;
++	return f;
++}
++
++static bool fx3_e5d4_is_audio_listener(const void *data, int len,
++				       unsigned int *txn_out)
++{
++	const unsigned char *b = data;
++	unsigned int qmi_txn = 0;
++	unsigned int qmi_msg = 0;
++	unsigned int qmi_len = 0;
++	unsigned int p = 0;
++	unsigned int end = 0;
++	unsigned int enable = 0;
++	unsigned int path_found = 0;
++	unsigned int ver = 0;
++	unsigned int type = 0;
++	static const char want[] = "msm/adsp/audio_pd";
++	unsigned int want_len = 16;
++	unsigned int scan_len = 0;
++	unsigned int seen_tlv = 0;
++
++	if (!b || len < 39)
++		return false;
++	ver = (unsigned int)b[0] | ((unsigned int)b[1] << 8) |
++	      ((unsigned int)b[2] << 16) | ((unsigned int)b[3] << 24);
++	if (ver != 1)
++		return false;
++	type = (unsigned int)b[4] | ((unsigned int)b[5] << 8) |
++	       ((unsigned int)b[6] << 16) | ((unsigned int)b[7] << 24);
++	if (type != 1)
++		return false;
++	if (b[32] != 0)
++		return false;
++	qmi_txn = (unsigned int)b[33] | ((unsigned int)b[34] << 8);
++	qmi_msg = (unsigned int)b[35] | ((unsigned int)b[36] << 8);
++	if (qmi_msg != 0x20)
++		return false;
++	qmi_len = (unsigned int)b[37] | ((unsigned int)b[38] << 8);
++	if (txn_out)
++		*txn_out = qmi_txn;
++	p = 39;
++	end = p + qmi_len;
++	scan_len = (unsigned int)len;
++	if (scan_len > 512)
++		scan_len = 512;
++	if (end > scan_len)
++		end = scan_len;
++	if (end < p)
++		return false;
++	while (p + 3 <= end) {
++		unsigned int t = b[p];
++		unsigned int l = (unsigned int)b[p + 1] |
++				 ((unsigned int)b[p + 2] << 8);
++
++		if (p + 3 + l > end)
++			break;
++		seen_tlv = 1;
++		if (t == 0x01 && l >= 1 && b[p + 3] == 1)
++			enable = 1;
++		if (t == 0x02 && l >= want_len) {
++			unsigned int k = 0;
++			unsigned int j = 0;
++
++			for (k = 0; k + want_len <= l; k++) {
++				for (j = 0; j < want_len; j++) {
++					if (b[p + 3 + k + j] != (unsigned char)want[j])
++						break;
++				}
++				if (j == want_len) {
++					path_found = 1;
++					break;
++				}
++			}
++		}
++		p += 3 + l;
++	}
++	if (!seen_tlv) {
++		unsigned int k = 0;
++		unsigned int j = 0;
++
++		if (scan_len < 32 + want_len)
++			return false;
++		for (k = 32; k + want_len <= scan_len; k++) {
++			for (j = 0; j < want_len; j++) {
++				if (b[k + j] != (unsigned char)want[j])
++					break;
++			}
++			if (j == want_len) {
++				path_found = 1;
++				break;
++			}
++		}
++		enable = path_found;
++	}
++	return enable && path_found;
++}
++
++static bool fx3_e5d4_apr_gate_closed(void)
++{
++	unsigned long long now;
++	unsigned long long start;
++	unsigned long long listen;
++	unsigned long long freq;
++	unsigned long long expiry;
++
++	if (!fx3_e5d4_lpass_start_cnt)
++		return true;
++	freq = fx3_e5d4_freq();
++	now = __arch_counter_get_cntvct();
++	start = fx3_e5d4_lpass_start_cnt;
++	listen = fx3_e5d4_listener_cnt;
++	if (now < start)
++		return true;
++	if (!listen) {
++		expiry = start + (unsigned long long)30 * freq;
++		return now < expiry;
++	}
++	if (now < listen)
++		return true;
++	{
++		unsigned long long e1 = listen + (unsigned long long)6 * freq;
++		unsigned long long e2 = start + (unsigned long long)30 * freq;
++
++		expiry = e1 <= e2 ? e1 : e2;
++	}
++	return now < expiry;
++}
++
++static const char *fx3_e5d4_release_reason(void)
++{
++	unsigned long long start = fx3_e5d4_lpass_start_cnt;
++	unsigned long long listen = fx3_e5d4_listener_cnt;
++	unsigned long long freq = fx3_e5d4_freq();
++	unsigned long long e1;
++	unsigned long long e2;
++
++	if (!listen)
++		return "cap-30s-no-listener";
++	e1 = listen + (unsigned long long)6 * freq;
++	e2 = start + (unsigned long long)30 * freq;
++	if (e1 <= e2)
++		return "listener+6s";
++	return "cap-30s";
++}
++
+ static void fx3_e5d1_log_tx(struct qcom_glink *glink, const void *hdr,
+ 			    size_t hlen, size_t dlen, int mbox_rc,
+ 			    size_t avail_before, size_t avail_after)
+@@ -334,6 +505,8 @@
+ 	size_t fifo_len;
+ 	u64 seq0, seq1;
+ 	int epoch;
++	bool keep = false;
++	int n = 0;
+ 
+ 	if (!fx3_e5d1_lpass(glink))
+ 		return;
+@@ -349,6 +522,28 @@
+ 	seq1 = seq0 + alen;
+ 	fx3_e5d1_tx_seq = seq1;
+ 	epoch = atomic_read(&fx3_e5d1_reset_epoch);
++	if ((cmd == RPM_CMD_TX_DATA || cmd == RPM_CMD_TX_DATA_CONT ||
++	     cmd == RPM_CMD_TX_DATA_ZERO_COPY) &&
++	    (p1 == fx3_e5d4_ipcrtr_lcid || p1 == fx3_e5d4_apr_lcid) &&
++	    fx3_e5d4_ipcrtr_lcid)
++		keep = true;
++	if (cmd == RPM_CMD_OPEN || cmd == RPM_CMD_CLOSE ||
++	    cmd == RPM_CMD_OPEN_ACK || cmd == RPM_CMD_CLOSE_ACK ||
++	    cmd == RPM_CMD_VERSION || cmd == RPM_CMD_VERSION_ACK ||
++	    cmd == RPM_CMD_INTENT || cmd == RPM_CMD_RX_INTENT_REQ ||
++	    cmd == RPM_CMD_RX_INTENT_REQ_ACK || cmd == RPM_CMD_SIGNALS)
++		keep = true;
++	if (keep) {
++		atomic_inc(&fx3_e5d4_fifo_kept);
++	} else {
++		atomic_inc(&fx3_e5d4_fifo_suppressed);
++		n = atomic_read(&fx3_e5d4_fifo_suppressed);
++		if (n > 200 && (n % 500))
++			return;
++		if (n > 200)
++			pr_info("FX3E5D4 fifo_throttle suppressed=%d kept=%d\n",
++				n, atomic_read(&fx3_e5d4_fifo_kept));
++	}
+ 	if (avail_after > 0 && fifo_len > 16) {
+ 		s64 outstanding = (s64)(fifo_len - 16 - avail_after);
+ 		s64 rpos = (s64)seq1 - outstanding;
+@@ -1040,9 +1235,29 @@
+ 	struct glink_channel *channel;
+ 	unsigned long flags;
+ 
+-	if (fx3_e5d1_lpass(glink))
+-		pr_info("FX3E5D1 rx_done_raw edge=lpass cid=%u iid=%u reuse=%u\n",
+-			cid, iid, reuse);
++	if (fx3_e5d1_lpass(glink)) {
++		bool rxd_keep = false;
++		int rxd_n = 0;
++
++		if (iid == 0 || cid == fx3_e5d4_ipcrtr_rcid ||
++		    cid == fx3_e5d4_apr_rcid)
++			rxd_keep = true;
++		if (rxd_keep) {
++			atomic_inc(&fx3_e5d4_rxd_kept);
++			pr_info("FX3E5D1 rx_done_raw edge=lpass cid=%u iid=%u reuse=%u\n",
++				cid, iid, reuse);
++		} else {
++			atomic_inc(&fx3_e5d4_rxd_suppressed);
++			rxd_n = atomic_read(&fx3_e5d4_rxd_suppressed);
++			if (rxd_n <= 10 || !(rxd_n % 500)) {
++				if (rxd_n > 10)
++					pr_info("FX3E5D4 rxd_throttle suppressed=%d kept=%d\n",
++						rxd_n, atomic_read(&fx3_e5d4_rxd_kept));
++				pr_info("FX3E5D1 rx_done_raw edge=lpass cid=%u iid=%u reuse=%u\n",
++					cid, iid, reuse);
++			}
++		}
++	}
+ 	spin_lock_irqsave(&glink->idr_lock, flags);
+ 	channel = idr_find(&glink->rcids, cid);
+ 	spin_unlock_irqrestore(&glink->idr_lock, flags);
+@@ -1904,6 +2119,18 @@
+ 	if (fx3_e5d1_lpass(glink) && !strcmp(channel->name, "IPCRTR"))
+ 		pr_info("FX3E5D1 glink trace gate=fifo+intent lpass lcid=%u rcid=%u\n",
+ 			channel->lcid, channel->rcid);
++	if (fx3_e5d1_lpass(glink)) {
++		if (!strcmp(channel->name, "IPCRTR")) {
++			fx3_e5d4_ipcrtr_lcid = channel->lcid;
++			fx3_e5d4_ipcrtr_rcid = channel->rcid;
++		}
++		if (!strcmp(channel->name, "apr_audio_svc")) {
++			fx3_e5d4_apr_lcid = channel->lcid;
++			fx3_e5d4_apr_rcid = channel->rcid;
++		}
++		pr_info("FX3E5D4 glink_hold gate=armed lpass ch=%s lcid=%u rcid=%u\n",
++			channel->name, channel->lcid, channel->rcid);
++	}
+ 	if (glink->intentless || !completion_done(&channel->open_ack))
+ 		return 0;
+ 
+@@ -2032,6 +2259,43 @@
+ 	int chunk_size = len;
+ 	int left_size = 0;
+ 
++	if (glink && glink->name && !strcmp(glink->name, "lpass")) {
++		if (!fx3_e5d4_lpass_start_cnt) {
++			fx3_e5d4_freq();
++			fx3_e5d4_lpass_start_cnt = __arch_counter_get_cntvct();
++			pr_info("FX3E5D4 glink_hold gate=start lpass freq=%u\n",
++				fx3_e5d4_cntfrq);
++		}
++		if (!strcmp(channel->name, "apr_audio_svc")) {
++			if (fx3_e5d4_apr_gate_closed()) {
++				unsigned int hc = 0;
++				unsigned int ds = 0, dd = 0, dp = 0, op = 0, tk = 0;
++				const unsigned char *ad = data;
++
++				atomic_inc(&fx3_e5d4_hold_count);
++				hc = (unsigned int)atomic_read(&fx3_e5d4_hold_count);
++				if (data && len >= 20) {
++					ds = ad[8];
++					dd = ad[9];
++					dp = (unsigned int)ad[10] | ((unsigned int)ad[11] << 8);
++					tk = (unsigned int)ad[12] | ((unsigned int)ad[13] << 8) |
++					     ((unsigned int)ad[14] << 16) | ((unsigned int)ad[15] << 24);
++					op = (unsigned int)ad[16] | ((unsigned int)ad[17] << 8) |
++					     ((unsigned int)ad[18] << 16) | ((unsigned int)ad[19] << 24);
++				}
++				pr_info("FX3E5D4 apr_hold dst=%u/%u/%u op=%#x token=%u len=%d hold=%u seq=%llu\n",
++					ds, dd, dp, op, tk, len, hc, fx3_e5d1_tx_seq);
++				return -EAGAIN;
++			}
++			if (!fx3_e5d4_allow_logged && atomic_read(&fx3_e5d4_hold_count) > 0) {
++				fx3_e5d4_allow_logged = true;
++				pr_info("FX3E5D4 apr_allow reason=%s hold=%d listen_txn=%u\n",
++					fx3_e5d4_release_reason(),
++					atomic_read(&fx3_e5d4_hold_count),
++					fx3_e5d4_listener_txn);
++			}
++		}
++	}
+ 	if (!glink->intentless) {
+ 		while (!intent) {
+ 			spin_lock_irqsave(&channel->intent_lock, flags);
+@@ -2108,6 +2372,19 @@
+ 	CH_INFO(channel, "iid:%d chunk_size:%d left_size:%d\n", iid,
+ 		chunk_size, left_size);
+ 	ret = qcom_glink_tx(glink, &req, sizeof(req), data, chunk_size, wait);
++	if (!ret && glink && glink->name && !strcmp(glink->name, "lpass") &&
++	    !strcmp(channel->name, "IPCRTR") && !fx3_e5d4_listener_cnt &&
++	    !left_size) {
++		unsigned int ltxn = 0;
++
++		if (fx3_e5d4_is_audio_listener(data, len, &ltxn)) {
++			fx3_e5d4_listener_cnt = __arch_counter_get_cntvct();
++			fx3_e5d4_listener_txn = ltxn;
++			pr_info("FX3E5D4 listener_match txn=%u len=%d hold=%d seq=%llu\n",
++				ltxn, len, atomic_read(&fx3_e5d4_hold_count),
++				fx3_e5d1_tx_seq);
++		}
++	}
+ 	if (fx3_apr_channel(channel))
+ 		pr_info("FX3E5BV glink_tx_data lcid=%u rcid=%u riid=%u len=%d fifo_rc=%d head=%*phN\n",
+ 			channel->lcid, channel->rcid, iid, chunk_size, ret,

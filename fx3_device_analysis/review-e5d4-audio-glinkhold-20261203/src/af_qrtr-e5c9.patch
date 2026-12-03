@@ -1,0 +1,64 @@
+--- a/af_qrtr.c
++++ b/af_qrtr.c
+@@ -1058,6 +1058,23 @@
+ 	if (cb->dst_port == QRTR_PORT_CTRL_LEGACY)
+ 		cb->dst_port = QRTR_PORT_CTRL;
+ 
++	if (cb->type == QRTR_TYPE_DATA) {
++		const u8 *qmi = (const u8 *)data + hdrlen;
++		u8 qmi_type = 0;
++		unsigned int qmi_txn = 0, qmi_msg = 0;
++		if (size >= 5 && len >= hdrlen + 5) {
++			qmi_type = qmi[0];
++			qmi_txn = (unsigned int)qmi[1] |
++				  ((unsigned int)qmi[2] << 8);
++			qmi_msg = (unsigned int)qmi[3] |
++				  ((unsigned int)qmi[4] << 8);
++		}
++		pr_info("FX3E5C9 qrtr_data_ingress ver=%u type=%u src=%u:%u dst=%u:%u len=%zu qmi_type=%u txn=%u msg=0x%x\n",
++			ver, cb->type, cb->src_node, cb->src_port,
++			cb->dst_node, cb->dst_port, size,
++			qmi_type, qmi_txn, qmi_msg);
++	}
++
+ 	if (!size || len != ALIGN(size, 4) + hdrlen)
+ 		goto err;
+ 
+@@ -1093,14 +1110,26 @@
+ 		skb_queue_tail(&node->rx_queue, skb);
+ 		kthread_queue_work(&node->kworker, &node->read_data);
+ 		pm_wakeup_ws_event(node->ws, qrtr_wakeup_ms, true);
++		if (cb->type == QRTR_TYPE_DATA)
++			pr_info("FX3E5C9 qrtr_data_route result=forward src=%u:%u dst=%u:%u len=%zu\n",
++				cb->src_node, cb->src_port,
++				cb->dst_node, cb->dst_port, size);
+ 	} else {
+ 		ipc = qrtr_port_lookup(cb->dst_port);
+ 		if (!ipc) {
++			if (cb->type == QRTR_TYPE_DATA)
++				pr_info("FX3E5C9 qrtr_data_route result=drop_no_port src=%u:%u dst=%u:%u len=%zu\n",
++					cb->src_node, cb->src_port,
++					cb->dst_node, cb->dst_port, size);
+ 			kfree_skb(skb);
+ 			return -ENODEV;
+ 		}
+ 
+ 		if (sock_queue_rcv_skb(&ipc->sk, skb)) {
++			if (cb->type == QRTR_TYPE_DATA)
++				pr_info("FX3E5C9 qrtr_data_route result=drop_queue src=%u:%u dst=%u:%u len=%zu\n",
++					cb->src_node, cb->src_port,
++					cb->dst_node, cb->dst_port, size);
+ 			qrtr_port_put(ipc);
+ 			goto err;
+ 		}
+@@ -1109,6 +1138,10 @@
+ 		if (!xa_load(&node->no_wake_svc, svc_id))
+ 			pm_wakeup_ws_event(node->ws, qrtr_wakeup_ms, true);
+ 
++		if (cb->type == QRTR_TYPE_DATA)
++			pr_info("FX3E5C9 qrtr_data_route result=local src=%u:%u dst=%u:%u len=%zu\n",
++				cb->src_node, cb->src_port,
++				cb->dst_node, cb->dst_port, size);
+ 		qrtr_port_put(ipc);
+ 	}
+ 
