@@ -10615,3 +10615,11 @@ staging), packer/verifier (ELF literal, nm-u imports, negative A/B
 rejected). Both modules compile clean (clang-r450784e); ELF gates
 confirmed. Spec only, no image. verify.sh --self-test PASS.
 See review-e5d9-audio-integration-v3-20261203/REPORT.md.
+
+## ROUTING_AUDIO_20261204
+
+Operator decision: from the next audio iteration on, fixes go
+DIRECTLY to Codex Sol (implementation by the reviewer, no
+Spark-build/Sol-review ping-pong). v4 (Spark, already running) is
+unaffected. Rationale: hold/SSR + ELF-audit work is Sol-tier and Sol
+holds full context from three audits.
