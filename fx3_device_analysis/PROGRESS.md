@@ -9993,3 +9993,24 @@ msm_kgsl.ko), expected stage 3 gmu_fw_load EXIT ret=0, stage 4 STOP,
 done_stage=3. The zap/PAS 1 MiB alignment fix stays for stage 9/10.
 Audio E5BV is packaged and waits for its run. See
 review-e5bw-kgsl-stop3-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5BV_AUDIO_QRTR_RUN1_20261203
+
+E5BV (`cda6e6028…`) booted once from stock #155; candidate
+`efc098f8…` lived to ~70 s with ADB, then the +130 s watchdog rebooted
+and stock #155 (`52ea83c1…`) returned normally. QRTR transport is
+proven: `qrtr_smd_bound channel=IPCRTR net_id=2` at 7.08 s,
+`pdr_add_lookup` for `avs/audio`, ADSP `state=running`, 24 APR TX with
+`send_rc=0`/`fifo_rc=0`, announce + 20 intents at 9.42 s.
+But through 70 s: `pdr_locator_server=0`, no `pdr_state UP`, no
+`pg_rx`/`static_init_done` (6 `pg_tx` from the sensors daemon all
+`rc=-110`), and no APR reply at any layer (`glink_rx_done=0`,
+`glink_rx_data=0`, `apr_rx=0`, 6 q6core retries `rc=-110 state=0`).
+`adsprpcd`/`audiopd` never start; no soundcards. Stock vendor
+`q6_pdr_dlkm` rejects the 5.15 ABI (`this_module_size=896
+expected=960`). Per the decision tree this is locator-discovery absent
+with IPCRTR bound (not host delivery loss): the next step is the stock
+provider/ordering of QMI Service Locator `0x40`. Late-window captures
+were lost in the watchdog reboot; `dmesg-mid.txt` (1.59 MB) is the
+evidence. See review-e5bv-audio-qrtr-20261203/RUN-1-FINDING.md and
+run1/.

@@ -1,0 +1,48 @@
+vendor.adsprpcd state= pid= bt=
+vendor.adsprpcd_audiopd state= pid= bt=
+adsprpcd_audiopd state= pid= bt=
+vendor.sensors state=running pid=537 bt=7399717600
+vold state=running pid=478 bt=6738241142
+keystore2 state=running pid=533 bt=7387077965
+---rpmsg---
+soc:adsp.IPCRTR.-1.-1
+soc:adsp.LOOPBACK_CTL_LPASS.-1.-1
+soc:adsp.apr_audio_svc.-1.-1
+soc:adsp.fastrpcglink-apps-dsp.-1.-1
+soc:adsp.mhi_sat.-1.-1
+soc:adsp.pcie_drv.-1.-1
+soc:adsp.rpmsg_ctrl.0.0
+/sys/bus/rpmsg/devices/soc:adsp.IPCRTR.-1.-1 name=IPCRTR driver=../../../../../../bus/rpmsg/drivers/qcom_smd_qrtr
+/sys/bus/rpmsg/devices/soc:adsp.apr_audio_svc.-1.-1 name=apr_audio_svc driver=../../../../../../bus/rpmsg/drivers/qcom,apr
+---modules---
+q6asm 36864 0 - Live 0x0000000000000000 (OE)
+q6adm 28672 0 - Live 0x0000000000000000 (OE)
+q6afe 28672 1 q6adm, Live 0x0000000000000000 (OE)
+q6dsp_common 16384 2 q6asm,q6adm, Live 0x0000000000000000 (OE)
+q6core 16384 3 q6asm,q6adm,q6afe, Live 0x0000000000000000 (OE)
+qcom_apr 24576 4 q6asm,q6adm,q6afe,q6core, Live 0x0000000000000000 (OE)
+frpc_adsprpc 507904 1 - Live 0x0000000000000000 (OE)
+pdr_interface 24576 2 qcom_apr,frpc_adsprpc, Live 0x0000000000000000 (OE)
+qcom_q6v5_pas 77824 0 - Live 0x0000000000000000 (OE)
+qcom_q6v5 28672 1 qcom_q6v5_pas, Live 0x0000000000000000 (OE)
+oplus_mdmrst 24576 1 qcom_q6v5, Live 0x0000000000000000 (E)
+qcom_ramdump 16384 2 frpc_adsprpc,qcom_q6v5_pas, Live 0x0000000000000000 (E)
+qcom_pil_info 16384 1 qcom_q6v5_pas, Live 0x0000000000000000 (E)
+qcom_sysmon 32768 2 qcom_q6v5_pas,qcom_q6v5, Live 0x0000000000000000 (E)
+qmi_helpers 28672 2 pdr_interface,qcom_sysmon, Live 0x0000000000000000 (E)
+qrtr_smd 16384 0 - Live 0x0000000000000000 (OE)
+qrtr 86016 13 qrtr_smd, Live 0x0000000000000000 (OE)
+glink_probe 20480 0 - Live 0x0000000000000000 (E)
+rproc_qcom_common 45056 5 frpc_adsprpc,qcom_q6v5_pas,qcom_q6v5,qcom_sysmon,glink_probe, Live 0x0000000000000000 (E)
+qcom_glink_spss 16384 1 glink_probe, Live 0x0000000000000000 (E)
+qcom_glink_smem 16384 2 glink_probe,rproc_qcom_common, Live 0x0000000000000000 (E)
+qcom_glink 65536 5 qrtr_smd,glink_probe,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem, Live 0x0000000000000000 (OE)
+qcom_aoss 40960 3 qcom_q6v5_pas,rproc_qcom_common,msm_qmp, Live 0x0000000000000000 (E)
+mdt_loader 16384 2 msm_kgsl,qcom_q6v5_pas, Live 0x0000000000000000 (E)
+mem_buf_dev 61440 4 msm_kgsl,msm_drm,frpc_adsprpc,qcom_dma_heaps, Live 0x0000000000000000 (E)
+socinfo 73728 3 msm_kgsl,frpc_adsprpc,icc_rpmh, Live 0x0000000000000000 (E)
+minidump 1155072 5 msm_kgsl,qcom_va_minidump,frpc_adsprpc,ufs_qcom,phy_qcom_ufs, Live 0x0000000000000000 (OE)
+secure_buffer 40960 6 msm_kgsl,frpc_adsprpc,qcom_q6v5_pas,qcom_dma_heaps,mem_buf_dev,qcom_iommu_util, Live 0x0000000000000000 (E)
+qcom_scm 135168 14 msm_kgsl,msm_drm,qcom_q6v5_pas,mdt_loader,llcc_qcom,qseecom,eud,phy_msm_snps_hs,pinctrl_msm,ufs_qcom,crypto_qti_tz,qcom_pdc,arm_smmu,secure_buffer, Live 0x0000000000000000 (OE)
+smem 24576 10 qcom_q6v5_pas,qcom_q6v5,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem,qcom_smd,msm_qmp,smp2p,socinfo,minidump, Live 0x0000000000000000 (E)
+qcom_ipc_logging 40960 13 qrtr,glink_probe,qcom_glink_smem,qcom_glink,msm_qmp,qcom_aoss,smp2p,dwc3_msm,usbpd,ufs_qcom,qcom_pdc,rpmh_regulator,qcom_rpmh, Live 0x0000000000000000 (E)
