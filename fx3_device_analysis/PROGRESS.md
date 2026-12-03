@@ -10577,3 +10577,16 @@ EF05C000). APRIV-restore + 0x50e bracket fix the init RPTR
 writeback. Gaps: STAGE8/AFIRST printks rotated before kf loop start;
 no optical (operator absent). See
 review-e5d9-display-apriv-bracket-20261203/RUN-1-FINDING.md + run1/.
+
+## E4F_STOCK_NOISE_BASELINE_20261203
+
+Operator elected stock baseline tonight (E5D9 overnight state
+sacrificed): E5D9-final 780 s, same bootanim PID 1150, fc=0/ts=0,
+then reboot to stock #155 (`93c19d20…`). Stock dmesg @195 s: 7977
+lines, 0 soundtrigger, 247 avc (binder/logd/init/wifi). Exclusion:
+soundtrigger3/vibrator/sensor HAL errors = candidate-class VINTF
+mismatch (identical 5.15.197 release on all candidates), battery
+avc pre-existing (E5D8 74x, E5D9 96x), cat-kgsl avc self-inflicted.
+Nothing outside kgsl/fault classes blocks gates; unfixable in
+no-flash scope. See stock-noise-baseline-20261203/EXCLUSION.md.
+ALLOW_RUN-2 premise updated (phone already on stock).
