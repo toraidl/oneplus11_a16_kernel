@@ -1,0 +1,23 @@
+# ALLOW_RUN-4 — fourth reviewed temporary boot of E5D0, GPU fault snapshot
+
+Image: E5D0-kona-kgsl-full.img
+SHA-256: e92079192ddc89a2cef32e4848497c230879d9e349d83e64c55ba6dcea4ae262
+
+Basis: Opus 5.5 High verdict on run 3 (Display thread, completed):
+row 1 holds by timing (all faultcounts inside bootanim lifetimes);
+`snapshot/dump` is world-readable and first snapshot is never
+overwritten → read the fault record instead of building E5D3.
+E5D3-display ruled out; E5D2 stays off.
+
+Plan (§3): on-device setsid logcat/dmesg (host-background does not
+survive tool calls); 1 s poll 12–20 s (bootanim pid, faultcount +
+timestamp, dmesg tail); single-pass `snapshot/dump` → snap1.bin at
+~21 s (kernel frees after complete read) + `logcat -d -b all`;
+restart at ~45 s, 0.5 s poll to death, snap2.bin; pull
+/data/local/tmp/fx3/*, crash buffer, getprop; `adb reboot` to stock.
+Offline parser (Spark, separate task) attributes the fault.
+
+Scope: one temporary `fastboot boot` on PEDM00/OP4E5D USB 7f95dee9
+from stock #155, return to stock #155 afterwards. No partition
+writes. Fourth and last pre-authorized boot of this SHA; any
+further boot needs a new ALLOW_RUN.

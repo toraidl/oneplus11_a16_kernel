@@ -10408,3 +10408,15 @@ conditional E5D3 not triggered). 13-20 s original-death window
 still unobserved (streams failed: tool-call background kill; poll
 started 20 s). See
 review-e5d0-kgsl-full-20261203/RUN-3-FINDING.md and run3/.
+
+## E4F_E5D0_DISP_RUN4_20261203
+
+Run 4 of unchanged E5D0 (`e9207919…`, ALLOW_RUN-4) from stock #155;
+candidate alive past 132 s, stock return `0f5d4077…` normal.
+On-device setsid streams captured full 0-132 s (39.5 MB tar).
+snap1.bin 1.28 MB (faultcount=2, magic ok) + snap2.bin 1.28 MB
+(faultcount=3) after controlled restart (pid 5156, dead <1 s,
+screen black). Crash buffer: zero bootanim. Live 12-20 s poll
+lost to tool-call timeout (covered retroactively by dm/lc).
+Attribution pending snapshot parse (Spark parser parallel). See
+review-e5d0-kgsl-full-20261203/RUN-4-FINDING.md and run4/.
