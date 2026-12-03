@@ -10080,6 +10080,20 @@ msm_kgsl.ko; E5C0 is the audio rebuild), expected stage 5
 `pdc_rsc_ucode` EXIT ret=0, stage 6 STOP, `done_stage=5`. See
 review-e5bz-kgsl-stop5-20261203/RUN-1-FINDING.md and run1/.
 
+## E4F_E5C1_KGSL_STOP6_RUN1_20261203
+
+E5C1 (`60d17005…`, only msm_kgsl.ko differs from E5BZ: compiled
+stop_stage=6) booted once from stock #155. At 25.1 s:
+`fx3_kgsl_stop_stage=6`, `fx3_kgsl_last_stage=5`,
+`fx3_kgsl_done_stage=5`, `fx3_kgsl_wdt_sec=0`,
+`firmware_class.path=/vendor/firmware`, `/dev/kgsl-3d0` 505,0 0666.
+`done_stage=5` proves stage 5 (`pdc_rsc_ucode`) exited ret=0; stage 6
+is deliberately not entered. Phone returned to stock #155
+(`1c5a7acb…`) normally. Next: E5C2 with compiled stop_stage=7 (only
+msm_kgsl.ko), expected stage 6 `gmu_hfi_start` EXIT ret=0, stage 7
+STOP, `done_stage=6`. See review-e5c1-kgsl-stop6-20261203/RUN-1-FINDING.md
+and run1/.
+
 ## E4F_E5BX_KGSL_STOP4_RUN1_20261203
 
 E5BX (`72de2c72…`, only msm_kgsl.ko differs from E5BW: compiled
