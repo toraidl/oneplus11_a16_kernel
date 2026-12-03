@@ -1,0 +1,36 @@
+Target package: review-e5d9-display-apriv-bracket-20261203/E5D9-kona-display-apriv-bracket.img
+  SHA-256: 1a22b9068dd7371d50b73aa4295ec99e4d9c92a1f8a62924980db72ef8de4d8e
+
+The raw boot image does not expose this string with `strings`: the module is
+inside the gzip-compressed ramdisk. The extracted standalone kernel Image also
+does not contain it, because msm_drm is built as a loadable module.
+
+Extracted E5D9 kernel Image:
+  SHA-256: 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53
+  strings work/E5D9-kernel.Image | rg fx3_disp_state -> no match
+
+Extracted E5D9 lib/modules/5.15/msm_drm.ko:
+  SHA-256: 116b63682192c019939c38f3cf9ce619b96a88854cce6e9bdad4a1c2ba27f685
+  Same SHA-256 as review-e5bh-display-diag-dbv-20261203/work/display-drivers/msm/msm_drm.ko
+  strings contains:
+    fx3_disp_state
+    __param_str_fx3_disp_state
+    __param_fx3_disp_state
+    fx3_disp_state_ops
+    fx3_disp_state_get
+    commits=%d kickoffs=%d wr_ptr=%d rd_ptr=%d pp_done=%d ctl_done=%d crtc_act=%d planes=%d fb=%d:%dx%d
+    bl_wire=0x%04x esd_0a=0x%02x
+  Source registration: module_param_cb(fx3_disp_state, &fx3_disp_state_ops, NULL, 0444)
+
+Rebuilt msm_drm.ko (Clang r450784e, E5D8 prepared output and provider symvers):
+  SHA-256: 2bb6c5d471abd9a010a383f66bc3be532db7406b32a20b3d774f1f73bf8fa0c3
+  strings contains fx3_disp_state and the same state-format fields.
+  Build completed with CONFIG_WERROR=y; no build warning/error in module-build.log.
+
+Rebuilt standalone kernel Image (private copy of the E5D8 prepared output):
+  SHA-256: c21ebacba5f1f5d65acafe5dbc6db1cf2642ba15dfd0ce1c3fa5b62a58faca25
+  strings ... | rg fx3_disp_state -> no match (expected for a module parameter).
+
+Therefore the required telemetry string is verified in both the E5D9 shipped
+module and a fresh module build. It is not expected in the standalone kernel
+Image or raw compressed boot image.

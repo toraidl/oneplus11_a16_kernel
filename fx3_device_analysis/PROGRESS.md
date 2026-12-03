@@ -10753,3 +10753,30 @@ wrong vermagic — noted for all future builds).
 Pipeline per operator: Sol packs combined → coordinator boots →
 Neon High prescribes. Display-diag (Luna) still running; pack
 includes it if landed, else audio-only + note.
+
+## E4F_COMBINED_PREFLIGHT_20261204
+
+Sol combined-pack stopped at preflight — NO boot.img (correct
+call, committed: slice-combined/COMBINED-REPORT.md +
+offline-gates.log). 29/29 staged exact E5 vermagic
+`o-g5f6c469…`; max98937 excluded as decided. Two gates:
+(a) E5D9 DTB lacks native LPASS/APR bindings (pil-tz-generic +
+legacy names, no apr-v2/domain-4/services 3,4,7,8) — v5
+stage_dtb() scratch-proven (DTB `264045c1…`, UBWC `0x40000000`
+preserved), authorized repair path for the next image.
+(b) 6 unresolved imports: MHI x4 (q6), get_boot_mode (tfa),
+switch_headset_state (mbhc); 22 v5 transports carry probe
+`g8b939bb` release.
+CORRECTION to E4F_DISP_DIAG: fx3_disp_state IS present in the
+shipped E5D9 ramdisk msm_drm.ko — self-verified by extracting
+e5d9-base.cpio.gz (40 MB, param strings present). The earlier
+"NOT IN IMAGE" was raw-img strings vs gzip-compressed ramdisk.
+No Image rebuild needed for display-diag; CLOSED (Sol verified
+Luna's standalone rebuild adds nothing; E5D9 originals
+selected). Next: Sol gate-closure (DT delta + 6 providers +
+transport load-path verdict), then pack, then boot, then Neon.
+OPEN QUESTION for Sol: E5D9's own msm_drm.ko + msm_kgsl.ko are
+`g8b939bb` yet M2 GPU worked via first-stage libmodprobe — so
+the strict-vermagic gate for transports may be overstrict
+(E5D4 audio precedent also on record). 6 undefined imports need
+real providers regardless.

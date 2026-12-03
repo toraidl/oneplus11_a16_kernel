@@ -1,0 +1,38 @@
+  DESCEND bpf/resolve_btfids
+  CALL    scripts/atomic/check-atomics.sh
+  CALL    scripts/checksyscalls.sh
+  CHK     include/generated/compile.h
+  UPD     include/generated/compile.h
+  CC      init/version.o
+  AR      init/built-in.a
+  CHK     kernel/kheaders_data.tar.xz
+  CHK     include/generated/autoksyms.h
+  GEN     .version
+  CHK     include/generated/compile.h
+  GEN     .tmp_initcalls.lds
+  GEN     .tmp_symversions.lds
+  LTO     vmlinux.o
+  MODPOST vmlinux.symvers
+  MODINFO modules.builtin.modinfo
+  GEN     modules.builtin
+  LD      .tmp_vmlinux.btf
+  BTF     .btf.vmlinux.bin.o
+  LD      .tmp_vmlinux.kallsyms1
+  KSYMS   .tmp_vmlinux.kallsyms1.S
+  AS      .tmp_vmlinux.kallsyms1.o
+  LD      .tmp_vmlinux.kallsyms2
+  KSYMS   .tmp_vmlinux.kallsyms2.S
+  AS      .tmp_vmlinux.kallsyms2.o
+  LD      vmlinux
+  BTFIDS  vmlinux
+WARN: multiple IDs found for 'file': 301, 17188 - using 301
+WARN: multiple IDs found for 'path': 304, 17189 - using 304
+WARN: multiple IDs found for 'vm_area_struct': 73, 17229 - using 73
+WARN: multiple IDs found for 'task_struct': 465, 17264 - using 465
+WARN: multiple IDs found for 'seq_file': 434, 17295 - using 434
+  SORTTAB vmlinux
+  SYSMAP  System.map
+  OBJCOPY arch/arm64/boot/Image
+d143f5fa38621c0da1aafde9e0d9031f34f4421219b29fdd4ae675d5052f85dc  /home/bruce/kernel_build/fx3_device_analysis/review-e5aw-dmaheap-20261202/kernel/arch/arm64/boot/Image
+expected: fx3_disp_state absent from kernel Image; display driver is msm_drm.ko
+image_build_rc=0
