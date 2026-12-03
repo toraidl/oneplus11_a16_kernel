@@ -1,0 +1,289 @@
+--- a/asoc/msm-pcm-q6-noirq.c
++++ b/asoc/msm-pcm-q6-noirq.c
+@@ -35,6 +35,155 @@
+ #include "msm-pcm-routing-v2.h"
+ 
+ 
++/* Local port of the Qualcomm downstream PCM volume/user-control helper ABI.
++ * The 5.15 ALSA core no longer carries these helpers.  They create the same
++ * mixer controls and keep the callback-private data layout used below.
++ */
++struct snd_pcm_volume_elem {
++	int volume;
++};
++
++struct snd_pcm_volume {
++	struct snd_pcm *pcm;
++	int stream;
++	struct snd_kcontrol *kctl;
++	const struct snd_pcm_volume_elem *volume;
++	int max_length;
++	void *private_data;
++};
++
++struct snd_pcm_usr_elem {
++	int val[128];
++};
++
++struct snd_pcm_usr {
++	struct snd_pcm *pcm;
++	int stream;
++	struct snd_kcontrol *kctl;
++	const struct snd_pcm_usr_elem *usr;
++	int max_length;
++	void *private_data;
++};
++
++static int msm_pcm_volume_ctl_info(struct snd_kcontrol *kcontrol,
++				   struct snd_ctl_elem_info *uinfo)
++{
++	uinfo->type = SNDRV_CTL_ELEM_TYPE_INTEGER;
++	uinfo->count = 1;
++	uinfo->value.integer.min = 0;
++	uinfo->value.integer.max = 0x2000;
++	return 0;
++}
++
++static void msm_pcm_volume_ctl_private_free(struct snd_kcontrol *kcontrol)
++{
++	kfree(snd_kcontrol_chip(kcontrol));
++}
++
++static int snd_pcm_add_volume_ctls(struct snd_pcm *pcm, int stream,
++				   const struct snd_pcm_volume_elem *volume,
++				   int max_length,
++				   unsigned long private_value,
++				   struct snd_pcm_volume **info_ret)
++{
++	struct snd_pcm_volume *info;
++	char name[64];
++	struct snd_kcontrol_new knew = {
++		.iface = SNDRV_CTL_ELEM_IFACE_MIXER,
++		.access = SNDRV_CTL_ELEM_ACCESS_TLV_READ |
++			SNDRV_CTL_ELEM_ACCESS_READWRITE,
++		.info = msm_pcm_volume_ctl_info,
++		.name = name,
++		.device = pcm->device,
++		.count = pcm->streams[stream].substream_count,
++		.private_value = private_value,
++	};
++	int err;
++
++	info = kzalloc(sizeof(*info), GFP_KERNEL);
++	if (!info)
++		return -ENOMEM;
++	info->pcm = pcm;
++	info->stream = stream;
++	info->volume = volume;
++	info->max_length = max_length;
++	snprintf(name, sizeof(name), "%s %d Volume",
++		 stream == SNDRV_PCM_STREAM_PLAYBACK ? "Playback" : "Capture",
++		 pcm->device);
++	info->kctl = snd_ctl_new1(&knew, info);
++	if (!info->kctl) {
++		kfree(info);
++		return -ENOMEM;
++	}
++	info->kctl->private_free = msm_pcm_volume_ctl_private_free;
++	err = snd_ctl_add(pcm->card, info->kctl);
++	if (err < 0)
++		return err;
++	if (info_ret)
++		*info_ret = info;
++	return 0;
++}
++
++static int msm_pcm_usr_ctl_info(struct snd_kcontrol *kcontrol,
++				struct snd_ctl_elem_info *uinfo)
++{
++	uinfo->type = SNDRV_CTL_ELEM_TYPE_INTEGER;
++	uinfo->count = 128;
++	uinfo->value.integer.min = 0;
++	uinfo->value.integer.max = INT_MAX;
++	return 0;
++}
++
++static void msm_pcm_usr_ctl_private_free(struct snd_kcontrol *kcontrol)
++{
++	kfree(snd_kcontrol_chip(kcontrol));
++}
++
++static int snd_pcm_add_usr_ctls(struct snd_pcm *pcm, int stream,
++				const struct snd_pcm_usr_elem *usr,
++				int max_length, int max_control_str_len,
++				unsigned long private_value,
++				struct snd_pcm_usr **info_ret)
++{
++	struct snd_pcm_usr *info;
++	char name[64];
++	struct snd_kcontrol_new knew = {
++		.iface = SNDRV_CTL_ELEM_IFACE_MIXER,
++		.access = SNDRV_CTL_ELEM_ACCESS_READWRITE,
++		.info = msm_pcm_usr_ctl_info,
++		.name = name,
++		.device = pcm->device,
++		.count = pcm->streams[stream].substream_count,
++		.private_value = private_value,
++	};
++	int err;
++
++	info = kzalloc(sizeof(*info), GFP_KERNEL);
++	if (!info)
++		return -ENOMEM;
++	info->pcm = pcm;
++	info->stream = stream;
++	info->usr = usr;
++	info->max_length = max_length;
++	snprintf(name, sizeof(name), "%s %d User kcontrol",
++		 stream == SNDRV_PCM_STREAM_PLAYBACK ? "Playback" : "Capture",
++		 pcm->device);
++	info->kctl = snd_ctl_new1(&knew, info);
++	if (!info->kctl) {
++		kfree(info);
++		return -ENOMEM;
++	}
++	info->kctl->private_free = msm_pcm_usr_ctl_private_free;
++	err = snd_ctl_add(pcm->card, info->kctl);
++	if (err < 0)
++		return err;
++	if (info_ret)
++		*info_ret = info;
++	return 0;
++}
++
++
++
+ #define DRV_NAME "msm-pcm-q6-noirq"
+ 
+ #define PCM_MASTER_VOL_MAX_STEPS	0x2000
+@@ -526,7 +675,7 @@
+ }
+ 
+ #ifdef CONFIG_COMPAT
+-static int msm_pcm_compat_ioctl(struct snd_pcm_substream *substream,
++static int __maybe_unused msm_pcm_compat_ioctl(struct snd_pcm_substream *substream,
+ 				unsigned int cmd, void *arg)
+ {
+ 	/* we only handle RESET which is common for both modes */
+@@ -942,7 +1091,8 @@
+ 
+ 	pr_debug("%s: added new pcm FE with name %s, id %d, cpu dai %s, device no %d\n",
+ 		 __func__, rtd->dai_link->name, rtd->dai_link->id,
+-		 rtd->dai_link->cpu_dai_name, rtd->pcm->device);
++		 (rtd->dai_link->cpus && rtd->dai_link->num_cpus) ?
++						rtd->dai_link->cpus[0].dai_name : "?", rtd->pcm->device);
+ 
+ 	ctl_len = strlen(mixer_ctl_name) + strlen(deviceNo) + 1;
+ 	mixer_str = kzalloc(ctl_len, GFP_KERNEL);
+@@ -1223,6 +1373,10 @@
+ 	return 0;
+ }
+ 
++#ifndef SNDRV_HWDEP_IFACE_AUDIO_BE
++#define SNDRV_HWDEP_IFACE_AUDIO_BE 27
++#endif
++
+ static int msm_pcm_hwdep_ioctl(struct snd_hwdep *hw, struct file *file,
+ 			       unsigned int cmd, unsigned long arg)
+ {
+@@ -1364,25 +1518,84 @@
+ }
+ 
+ 
+-static const struct snd_pcm_ops msm_pcm_ops = {
+-	.open           = msm_pcm_open,
+-	.prepare        = msm_pcm_prepare,
+-	.copy_user      = msm_pcm_copy,
+-	.hw_params	= msm_pcm_hw_params,
+-	.ioctl          = msm_pcm_ioctl,
+-#ifdef CONFIG_COMPAT
+-	.compat_ioctl   = msm_pcm_compat_ioctl,
+-#endif
+-	.trigger        = msm_pcm_trigger,
+-	.pointer        = msm_pcm_pointer,
+-	.mmap           = msm_pcm_mmap,
+-	.close          = msm_pcm_close,
+-};
++
++static int msm_component_open(struct snd_soc_component *component,
++			      struct snd_pcm_substream *substream)
++{
++	return msm_pcm_open(substream);
++}
++
++static int msm_component_close(struct snd_soc_component *component,
++			       struct snd_pcm_substream *substream)
++{
++	return msm_pcm_close(substream);
++}
++
++static int msm_component_ioctl(struct snd_soc_component *component,
++			       struct snd_pcm_substream *substream,
++			       unsigned int cmd, void *arg)
++{
++	return msm_pcm_ioctl(substream, cmd, arg);
++}
++
++static int msm_component_hw_params(struct snd_soc_component *component,
++				   struct snd_pcm_substream *substream,
++				   struct snd_pcm_hw_params *params)
++{
++	return msm_pcm_hw_params(substream, params);
++}
++
++static int msm_component_prepare(struct snd_soc_component *component,
++				 struct snd_pcm_substream *substream)
++{
++	return msm_pcm_prepare(substream);
++}
++
++static int msm_component_trigger(struct snd_soc_component *component,
++				 struct snd_pcm_substream *substream, int cmd)
++{
++	return msm_pcm_trigger(substream, cmd);
++}
++
++static snd_pcm_uframes_t msm_component_pointer(struct snd_soc_component *component,
++					       struct snd_pcm_substream *substream)
++{
++	return msm_pcm_pointer(substream);
++}
++
++static int msm_component_copy_user(struct snd_soc_component *component,
++				   struct snd_pcm_substream *substream, int channel,
++				   unsigned long pos, void __user *buf,
++				   unsigned long bytes)
++{
++	return msm_pcm_copy(substream, channel, pos, buf, bytes);
++}
++
++static int msm_component_mmap(struct snd_soc_component *component,
++			      struct snd_pcm_substream *substream,
++			      struct vm_area_struct *vma)
++{
++	return msm_pcm_mmap(substream, vma);
++}
++
++static int msm_asoc_pcm_construct(struct snd_soc_component *component,
++				  struct snd_soc_pcm_runtime *rtd)
++{
++	return msm_asoc_pcm_new(rtd);
++}
+ 
+ static struct snd_soc_component_driver msm_soc_component = {
+ 	.name		= DRV_NAME,
+-	.ops		= &msm_pcm_ops,
+-	.pcm_new	= msm_asoc_pcm_new,
++	.open		= msm_component_open,
++	.close		= msm_component_close,
++	.ioctl		= msm_component_ioctl,
++	.hw_params	= msm_component_hw_params,
++	.prepare	= msm_component_prepare,
++	.trigger	= msm_component_trigger,
++	.pointer	= msm_component_pointer,
++	.copy_user	= msm_component_copy_user,
++	.mmap		= msm_component_mmap,
++	.pcm_construct	= msm_asoc_pcm_construct,
+ };
+ 
+ static int msm_pcm_probe(struct platform_device *pdev)

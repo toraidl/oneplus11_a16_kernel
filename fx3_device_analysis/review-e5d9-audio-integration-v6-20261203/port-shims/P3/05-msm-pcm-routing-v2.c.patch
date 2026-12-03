@@ -1,0 +1,118 @@
+--- a/asoc/msm-pcm-routing-v2.c
++++ b/asoc/msm-pcm-routing-v2.c
+@@ -1258,8 +1258,6 @@
+ 	pr_debug("%s: fedai_id %d, session_type %d, be_id %d\n",
+ 	       __func__, fedai_id, session_type, be_id);
+ 
+-	if (cal_data == NULL)
+-		goto done;
+ 
+ 	app_type = fe_dai_app_type_cfg[fedai_id][session_type][be_id].app_type;
+ 	acdb_dev_id =
+@@ -1281,7 +1279,6 @@
+ 		if (topology < 0)
+ 			topology = NULL_COPP_TOPOLOGY;
+ 	}
+-done:
+ 	pr_debug("%s: Using topology %d\n", __func__, topology);
+ 	return topology;
+ }
+@@ -16249,7 +16246,7 @@
+ 		msm_routing_put_port_mixer),
+ };
+ 
+-#ifdef OPLUS_ARCH_EXTENDS
++#if defined(OPLUS_ARCH_EXTENDS) && defined(OPLUS_FEATURE_AUDIO_FTM)
+ /*Add for Switch Definitions pri tdm_0 loopback test*/
+ static const struct snd_kcontrol_new pri_tdm_rx_0_switch_mixer_controls =
+ 	SOC_SINGLE_EXT("Switch", SND_SOC_NOPM,
+@@ -24118,7 +24115,7 @@
+ 	MSM_BACKEND_DAI_MAX, MSM_BACKEND_DAI_PRI_MI2S_TX
+ };
+ #endif /* OPLUS_FEATURE_PLATFORM_LITO */
+-static const int const tert_mi2s_rx_vi_fb_tx_value[] = {
++static const int tert_mi2s_rx_vi_fb_tx_value[] = {
+ 	MSM_BACKEND_DAI_MAX, MSM_BACKEND_DAI_TERTIARY_MI2S_TX
+ };
+ static const struct soc_enum tert_mi2s_rx_vi_fb_mux_enum =
+@@ -24131,7 +24128,7 @@
+ 	spkr_prot_put_vi_lch_port);
+ 
+ /*modified for pri tdm_0 feedback*/
+-static const int const pri_tdm_rx_vi_fb_tx_value[] = {
++static const int pri_tdm_rx_vi_fb_tx_value[] = {
+ 	MSM_BACKEND_DAI_MAX, MSM_BACKEND_DAI_PRI_TDM_TX_0
+ };
+ static const struct soc_enum pri_tdm_rx_vi_fb_mux_enum =
+@@ -25701,7 +25698,7 @@
+ 	/* incall */
+ 	/* In- call recording */
+ 	/* Switch Definitions */
+-	#ifdef OPLUS_ARCH_EXTENDS
++	#if defined(OPLUS_ARCH_EXTENDS) && defined(OPLUS_FEATURE_AUDIO_FTM)
+ 	/*Add for Switch Definitions pri tdm_0 loopback*/
+ 	SND_SOC_DAPM_SWITCH("PRI_TDM_RX_DL_HL", SND_SOC_NOPM, 0, 0,
+ 				&pri_tdm_rx_0_switch_mixer_controls),
+@@ -31278,11 +31275,25 @@
+ 		},
+ };
+ 
+-static const struct snd_pcm_ops msm_routing_pcm_ops = {
+-	.hw_params	= msm_pcm_routing_hw_params,
+-	.close          = msm_pcm_routing_close,
+-	.prepare        = msm_pcm_routing_prepare,
+-};
++static int msm_pcm_routing_component_hw_params(struct snd_soc_component *component,
++					       struct snd_pcm_substream *substream,
++					       struct snd_pcm_hw_params *params)
++{
++	return msm_pcm_routing_hw_params(substream, params);
++}
++
++static int msm_pcm_routing_component_close(struct snd_soc_component *component,
++					   struct snd_pcm_substream *substream)
++{
++	return msm_pcm_routing_close(substream);
++}
++
++static int msm_pcm_routing_component_prepare(struct snd_soc_component *component,
++					     struct snd_pcm_substream *substream)
++{
++	return msm_pcm_routing_prepare(substream);
++}
++
+ 
+ #ifdef CONFIG_DOA_PARAMS_ENABLED
+ void msm_routing_add_doa_control(struct snd_soc_component *component)
+@@ -31476,22 +31487,26 @@
+ 	return 0;
+ }
+ 
+-int msm_routing_pcm_new(struct snd_soc_pcm_runtime *runtime)
++static int msm_routing_pcm_construct(struct snd_soc_component *component,
++				     struct snd_soc_pcm_runtime *runtime)
+ {
+ 	return msm_pcm_routing_hwdep_new(runtime, msm_bedais);
+ }
+ 
+-void msm_routing_pcm_free(struct snd_pcm *pcm)
++static void msm_routing_pcm_destruct(struct snd_soc_component *component,
++				     struct snd_pcm *pcm)
+ {
+ 	msm_pcm_routing_hwdep_free(pcm);
+ }
+ 
+ static struct snd_soc_component_driver msm_soc_routing_component = {
+ 	.name		= DRV_NAME,
+-	.ops		= &msm_routing_pcm_ops,
++	.hw_params	= msm_pcm_routing_component_hw_params,
++	.close		= msm_pcm_routing_component_close,
++	.prepare	= msm_pcm_routing_component_prepare,
+ 	.probe		= msm_routing_probe,
+-	.pcm_new	= msm_routing_pcm_new,
+-	.pcm_free	= msm_routing_pcm_free,
++	.pcm_construct	= msm_routing_pcm_construct,
++	.pcm_destruct	= msm_routing_pcm_destruct,
+ };
+ 
+ static int msm_routing_pcm_probe(struct platform_device *pdev)

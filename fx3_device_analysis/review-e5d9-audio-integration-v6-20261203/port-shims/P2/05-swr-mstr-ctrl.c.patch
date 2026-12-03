@@ -1,0 +1,87 @@
+--- a/soc/swr-mstr-ctrl.c
++++ b/soc/swr-mstr-ctrl.c
+@@ -18,6 +18,24 @@
+ #include <linux/of_gpio.h>
+ #include <linux/pm_runtime.h>
+ #include <linux/of.h>
++
++/*
++ * 5.15 port: the downstream SoundWire bus ABI (SOUNDWIRE_NAME_SIZE,
++ * struct swr_device_id) was dropped from 5.15 mod_devicetable.h but is
++ * used by <soc/soundwire.h> itself. Provide it before that include so
++ * this TU is self-contained. Guards match the proposed shared fix SH-01
++ * so both can coexist; see REPORT-SHIM-P2.md.
++ */
++#ifndef SOUNDWIRE_NAME_SIZE
++#define SOUNDWIRE_NAME_SIZE	32
++#endif
++#ifndef __AUDIO_P2_SWR_DEVICE_ID_DEFINED
++#define __AUDIO_P2_SWR_DEVICE_ID_DEFINED
++struct swr_device_id {
++	char name[SOUNDWIRE_NAME_SIZE];
++	kernel_ulong_t driver_data;
++};
++#endif
+ #include <soc/soundwire.h>
+ #include <soc/swr-common.h>
+ #include <linux/regmap.h>
+@@ -2817,9 +2835,10 @@
+ 	swrm->wlock_holders = 0;
+ 	swrm->pm_state = SWRM_PM_SLEEPABLE;
+ 	init_waitqueue_head(&swrm->pm_wq);
+-	pm_qos_add_request(&swrm->pm_qos_req,
+-			   PM_QOS_CPU_DMA_LATENCY,
+-			   PM_QOS_DEFAULT_VALUE);
++	/* 5.15: legacy pm_qos_* API removed; cpu_latency_qos_* is the
++	 * CPU DMA latency class. */
++	cpu_latency_qos_add_request(&swrm->pm_qos_req,
++				    PM_QOS_DEFAULT_VALUE);
+ 
+ 	for (i = 0 ; i < SWR_MSTR_PORT_LEN; i++)
+ 		INIT_LIST_HEAD(&swrm->mport_cfg[i].port_req_list);
+@@ -2985,7 +3004,7 @@
+ 	mutex_destroy(&swrm->iolock);
+ 	mutex_destroy(&swrm->clklock);
+ 	mutex_destroy(&swrm->pm_lock);
+-	pm_qos_remove_request(&swrm->pm_qos_req);
++	cpu_latency_qos_remove_request(&swrm->pm_qos_req);
+ 
+ err_pdata_fail:
+ err_memory_fail:
+@@ -3023,7 +3042,7 @@
+ 	mutex_destroy(&swrm->clklock);
+ 	mutex_destroy(&swrm->force_down_lock);
+ 	mutex_destroy(&swrm->pm_lock);
+-	pm_qos_remove_request(&swrm->pm_qos_req);
++	cpu_latency_qos_remove_request(&swrm->pm_qos_req);
+ 	devm_kfree(&pdev->dev, swrm);
+ 	return 0;
+ }
+@@ -3735,8 +3754,14 @@
+ 	mutex_lock(&swrm->pm_lock);
+ 	if (swrm->wlock_holders++ == 0) {
+ 		dev_dbg(swrm->dev, "%s: holding wake lock\n", __func__);
+-		pm_qos_update_request(&swrm->pm_qos_req,
+-					  msm_cpuidle_get_deep_idle_latency());
++		/*
++		 * 5.15: msm_cpuidle_get_deep_idle_latency() (soc/qcom/pm.h)
++		 * is gone with no 5.15 equivalent; constrain CPU latency to
++		 * 0 while the master is awake (safe direction: keeps CPUs
++		 * out of deep idle during SoundWire traffic), released to
++		 * PM_QOS_DEFAULT_VALUE in swrm_unlock_sleep().
++		 */
++		cpu_latency_qos_update_request(&swrm->pm_qos_req, 0);
+ 		pm_stay_awake(swrm->dev);
+ 	}
+ 	mutex_unlock(&swrm->pm_lock);
+@@ -3771,8 +3796,8 @@
+ 		 */
+ 		if (likely(swrm->pm_state == SWRM_PM_AWAKE))
+ 			swrm->pm_state = SWRM_PM_SLEEPABLE;
+-		pm_qos_update_request(&swrm->pm_qos_req,
+-				  PM_QOS_DEFAULT_VALUE);
++		cpu_latency_qos_update_request(&swrm->pm_qos_req,
++					  PM_QOS_DEFAULT_VALUE);
+ 		pm_relax(swrm->dev);
+ 	}
+ 	mutex_unlock(&swrm->pm_lock);

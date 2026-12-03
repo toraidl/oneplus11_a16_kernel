@@ -1,0 +1,114 @@
+--- a/soc/pinctrl-wcd.c
++++ b/soc/pinctrl-wcd.c
+@@ -4,6 +4,7 @@
+  */
+ 
+ #include <linux/gpio.h>
++#include <linux/gpio/driver.h>
+ #include <linux/module.h>
+ #include <linux/of.h>
+ #include <linux/pinctrl/pinconf-generic.h>
+@@ -15,8 +16,11 @@
+ #include <linux/types.h>
+ #include <asoc/wcd934x_registers.h>
+ 
+-#include "core.h"
+-#include "pinctrl-utils.h"
++/* 5.15: drivers/pinctrl private core.h/pinctrl-utils.h are not available
++ * to external modules. pinconf_generic_dt_node_to_map_group() and
++ * pinconf_generic_dt_free_map() are public in pinconf-generic.h, and
++ * pinctrl descriptor access below goes through driver state via
++ * pinctrl_dev_get_drvdata() instead of pctldev->desc. */
+ 
+ #define WCD_REG_DIR_CTL WCD934X_CHIP_TIER_CTRL_GPIO_CTL_OE
+ #define WCD_REG_VAL_CTL WCD934X_CHIP_TIER_CTRL_GPIO_CTL_DATA
+@@ -48,6 +52,10 @@
+ 	struct regmap *map;
+ 	struct pinctrl_dev *ctrl;
+ 	struct gpio_chip chip;
++	/* 5.15: local copies replacing pctldev->desc access */
++	struct pinctrl_pin_desc *pindesc;
++	struct wcd_gpio_pad *pads;
++	u32 npins;
+ };
+ 
+ static int wcd_gpio_read(struct wcd_gpio_priv *priv_data,
+@@ -82,19 +90,25 @@
+ 
+ static int wcd_get_groups_count(struct pinctrl_dev *pctldev)
+ {
+-	return pctldev->desc->npins;
++	struct wcd_gpio_priv *priv_data = pinctrl_dev_get_drvdata(pctldev);
++
++	return priv_data->npins;
+ }
+ 
+ static const char *wcd_get_group_name(struct pinctrl_dev *pctldev,
+ 		unsigned int pin)
+ {
+-	return pctldev->desc->pins[pin].name;
++	struct wcd_gpio_priv *priv_data = pinctrl_dev_get_drvdata(pctldev);
++
++	return priv_data->pindesc[pin].name;
+ }
+ 
+ static int wcd_get_group_pins(struct pinctrl_dev *pctldev, unsigned int pin,
+ 		const unsigned int **pins, unsigned int *num_pins)
+ {
+-	*pins = &pctldev->desc->pins[pin].number;
++	struct wcd_gpio_priv *priv_data = pinctrl_dev_get_drvdata(pctldev);
++
++	*pins = &priv_data->pindesc[pin].number;
+ 	*num_pins = 1;
+ 	return 0;
+ }
+@@ -104,17 +118,18 @@
+ 	.get_group_name         = wcd_get_group_name,
+ 	.get_group_pins         = wcd_get_group_pins,
+ 	.dt_node_to_map         = pinconf_generic_dt_node_to_map_group,
+-	.dt_free_map            = pinctrl_utils_free_map,
++	.dt_free_map            = pinconf_generic_dt_free_map,
+ };
+ 
+ static int wcd_config_get(struct pinctrl_dev *pctldev,
+ 				unsigned int pin, unsigned long *config)
+ {
+ 	unsigned int param = pinconf_to_config_param(*config);
++	struct wcd_gpio_priv *priv_data = pinctrl_dev_get_drvdata(pctldev);
+ 	struct wcd_gpio_pad *pad;
+ 	unsigned int arg;
+ 
+-	pad = pctldev->desc->pins[pin].drv_data;
++	pad = priv_data->pindesc[pin].drv_data;
+ 
+ 	switch (param) {
+ 	case PIN_CONFIG_BIAS_PULL_DOWN:
+@@ -151,7 +166,7 @@
+ 	unsigned int param, arg;
+ 	int i, ret;
+ 
+-	pad = pctldev->desc->pins[pin].drv_data;
++	pad = priv_data->pindesc[pin].drv_data;
+ 
+ 	for (i = 0; i < nconfs; i++) {
+ 		param = pinconf_to_config_param(configs[i]);
+@@ -236,7 +251,7 @@
+ 	struct wcd_gpio_pad *pad;
+ 	int value;
+ 
+-	pad = priv_data->ctrl->desc->pins[pin].drv_data;
++	pad = &priv_data->pads[pin];
+ 
+ 	if (!pad->is_valid)
+ 		return -EINVAL;
+@@ -325,6 +340,10 @@
+ 	pctrldesc->pins = pindesc;
+ 	pctrldesc->npins = npins;
+ 
++	priv_data->pindesc = pindesc;
++	priv_data->pads = pads;
++	priv_data->npins = npins;
++
+ 	name = devm_kcalloc(dev, npins, sizeof(char *), GFP_KERNEL);
+ 	if (!name) {
+ 		ret = -ENOMEM;

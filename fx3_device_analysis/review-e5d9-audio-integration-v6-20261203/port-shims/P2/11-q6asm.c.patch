@@ -1,0 +1,214 @@
+--- a/dsp/q6asm.c
++++ b/dsp/q6asm.c
+@@ -25,6 +25,7 @@
+ #include <linux/slab.h>
+ #include <linux/debugfs.h>
+ #include <linux/time.h>
++#include <linux/timekeeping.h>
+ #include <linux/atomic.h>
+ #include <linux/mm.h>
+ 
+@@ -43,6 +44,39 @@
+ #include <dsp/q6core.h>
+ #include "adsp_err.h"
+ 
++/*
++ * 5.15 port: the 5.15 UAPI dropped the Qualcomm codec IDs below and
++ * renumbered 0x0F/0x10 to ALAC/APE, and removed struct
++ * snd_codec_metadata / COMPRESSED_TIMESTAMP_FLAG. DSP firmware and the
++ * userspace HAL use the stock values and the 32-byte metadata header
++ * prepended to compressed buffers, so they are retained here with
++ * #ifndef guards that defer to any integration-wide compat UAPI header.
++ */
++#ifndef SND_AUDIOCODEC_AC3
++#define SND_AUDIOCODEC_AC3		((__u32) 0x00000015)
++#endif
++#ifndef SND_AUDIOCODEC_DTS
++#define SND_AUDIOCODEC_DTS		((__u32) 0x00000018)
++#endif
++#ifndef SND_AUDIOCODEC_EAC3
++#define SND_AUDIOCODEC_EAC3		((__u32) 0x00000019)
++#endif
++#ifndef SND_AUDIOCODEC_TRUEHD
++#define SND_AUDIOCODEC_TRUEHD		((__u32) 0x00000024)
++#endif
++#ifndef COMPRESSED_TIMESTAMP_FLAG
++#define COMPRESSED_TIMESTAMP_FLAG	0x0001
++#endif
++
++/* Stock 4.19 layout of struct snd_codec_metadata (length/offset/
++ * timestamp/reserved), prepended to compressed DSP buffers. */
++struct q6asm_codec_metadata {
++	__u32 length;
++	__u32 offset;
++	__u64 timestamp;
++	__u32 reserved[4];
++};
++
+ #define TIMEOUT_MS  1000
+ #define TRUE        0x01
+ #define FALSE       0x00
+@@ -263,10 +297,12 @@
+ #define OUT_BUFFER_SIZE 56
+ #define IN_BUFFER_SIZE 24
+ 
+-static struct timeval out_cold_tv;
+-static struct timeval out_warm_tv;
+-static struct timeval out_cont_tv;
+-static struct timeval in_cont_tv;
++/* 5.15: struct timeval is gone from the kernel; debug latency stamps
++ * use struct timespec64 with ktime_get_ts64(). */
++static struct timespec64 out_cold_tv;
++static struct timespec64 out_warm_tv;
++static struct timespec64 out_cont_tv;
++static struct timespec64 in_cont_tv;
+ static long out_enable_flag;
+ static long in_enable_flag;
+ static struct dentry *out_dentry;
+@@ -295,9 +331,10 @@
+ 						OUT_BUFFER_SIZE, count);
+ 		return 0;
+ 	}
+-	snprintf(out_buffer, OUT_BUFFER_SIZE, "%ld,%ld,%ld,%ld,%ld,%ld,",
+-		out_cold_tv.tv_sec, out_cold_tv.tv_usec, out_warm_tv.tv_sec,
+-		out_warm_tv.tv_usec, out_cont_tv.tv_sec, out_cont_tv.tv_usec);
++	snprintf(out_buffer, OUT_BUFFER_SIZE, "%lld,%ld,%lld,%ld,%lld,%ld,",
++		(long long)out_cold_tv.tv_sec, out_cold_tv.tv_nsec / 1000,
++		(long long)out_warm_tv.tv_sec, out_warm_tv.tv_nsec / 1000,
++		(long long)out_cont_tv.tv_sec, out_cont_tv.tv_nsec / 1000);
+ 	return  simple_read_from_buffer(buf, OUT_BUFFER_SIZE, ppos,
+ 						out_buffer, OUT_BUFFER_SIZE);
+ }
+@@ -352,8 +389,9 @@
+ 						IN_BUFFER_SIZE, count);
+ 		return 0;
+ 	}
+-	snprintf(in_buffer, IN_BUFFER_SIZE, "%ld,%ld,",
+-				in_cont_tv.tv_sec, in_cont_tv.tv_usec);
++	snprintf(in_buffer, IN_BUFFER_SIZE, "%lld,%ld,",
++				(long long)in_cont_tv.tv_sec,
++				in_cont_tv.tv_nsec / 1000);
+ 	return  simple_read_from_buffer(buf, IN_BUFFER_SIZE, ppos,
+ 						in_buffer, IN_BUFFER_SIZE);
+ }
+@@ -391,28 +429,19 @@
+ 
+ /*
+  * get_monotonic_timeval -
+- *       This method returns a structure in timeval
+- *       format (sec,microsec) by using ktime kernel
+- *       API to get time in nano secs and then converts
+- *       it to timeval format
+- *
+- * ktime_get [nsec]-> ktime_to_timespec [sec,nsec]-> timeval[sec,usec]
++ *       This method returns the monotonic time as struct timespec64
++ *       via ktime_get_ts64(). Callers print tv_sec and tv_nsec/1000
++ *       (microsec) as expected by audio HAL.
+  *
+- * Returns struct timeval
++ * Returns struct timespec64
+ */
+-static struct timeval get_monotonic_timeval(void)
++static struct timespec64 get_monotonic_timeval(void)
+ {
+-	static struct timeval out_tval;
+-
+-	/* Get time from monotonic clock in nanoseconds */
+-	ktime_t kTimeNsec = ktime_get();
++	static struct timespec64 out_tval;
+ 
+-	/* Convert it to timespec format and later to timeval as expected by audio HAL */
+-	struct timespec temp_tspec = ktime_to_timespec(kTimeNsec);
++	/* Get monotonic time directly in sec,nanosec format */
++	ktime_get_ts64(&out_tval);
+ 
+-	/* Time returned above is in sec,nanosec format, needs to convert to sec,microsec */
+-	out_tval.tv_usec = temp_tspec.tv_nsec/1000;
+-	out_tval.tv_sec = temp_tspec.tv_sec;
+ 	return out_tval;
+ }
+ 
+@@ -424,9 +453,9 @@
+ 		 */
+ 		if (out_cold_index != 1) {
+ 			out_cold_tv = get_monotonic_timeval();
+-			pr_debug("COLD: apr_send_pkt at %ld sec %ld microsec\n",
+-				out_cold_tv.tv_sec,
+-				out_cold_tv.tv_usec);
++			pr_debug("COLD: apr_send_pkt at %lld sec %ld microsec\n",
++				(long long)out_cold_tv.tv_sec,
++				out_cold_tv.tv_nsec / 1000);
+ 			out_cold_index = 1;
+ 		}
+ 		pr_debug("%s: out_enable_flag %ld\n",
+@@ -449,9 +478,10 @@
+ 		 */
+ 		if (in_cont_index == 7) {
+ 			in_cont_tv = get_monotonic_timeval();
+-			pr_info("%s: read buffer at %ld sec %ld microsec\n",
++			pr_info("%s: read buffer at %lld sec %ld microsec\n",
+ 				__func__,
+-				in_cont_tv.tv_sec, in_cont_tv.tv_usec);
++				(long long)in_cont_tv.tv_sec,
++				in_cont_tv.tv_nsec / 1000);
+ 		}
+ 		in_cont_index++;
+ 	}
+@@ -466,8 +496,9 @@
+ {
+ 	if (out_enable_flag) {
+ 		out_cold_tv = get_monotonic_timeval();
+-		pr_debug("%s: COLD apr_send_pkt at %ld sec %ld microsec\n",
+-			__func__, out_cold_tv.tv_sec, out_cold_tv.tv_usec);
++		pr_debug("%s: COLD apr_send_pkt at %lld sec %ld microsec\n",
++			__func__, (long long)out_cold_tv.tv_sec,
++			out_cold_tv.tv_nsec / 1000);
+ 	}
+ }
+ 
+@@ -481,10 +512,10 @@
+ 		if ((strcmp(((char *)ab->data), zero_pattern)) &&
+ 		(!strcmp(((char *)ab->data + 2), zero_pattern))) {
+ 			out_warm_tv = get_monotonic_timeval();
+-			pr_debug("%s: WARM:apr_send_pkt at %ld sec %ld microsec\n",
++			pr_debug("%s: WARM:apr_send_pkt at %lld sec %ld microsec\n",
+ 			 __func__,
+-			 out_warm_tv.tv_sec,
+-			out_warm_tv.tv_usec);
++			 (long long)out_warm_tv.tv_sec,
++			out_warm_tv.tv_nsec / 1000);
+ 			pr_debug("%s: Warm Pattern Matched\n", __func__);
+ 		}
+ 		/* If First two byte is zero and last two byte is
+@@ -493,10 +524,10 @@
+ 		else if ((!strcmp(((char *)ab->data), zero_pattern))
+ 		&& (strcmp(((char *)ab->data + 2), zero_pattern))) {
+ 			out_cont_tv = get_monotonic_timeval();
+-			pr_debug("%s: CONT:apr_send_pkt at %ld sec %ld microsec\n",
++			pr_debug("%s: CONT:apr_send_pkt at %lld sec %ld microsec\n",
+ 			__func__,
+-			out_cont_tv.tv_sec,
+-			out_cont_tv.tv_usec);
++			(long long)out_cont_tv.tv_sec,
++			out_cont_tv.tv_nsec / 1000);
+ 			pr_debug("%s: Cont Pattern Matched\n", __func__);
+ 		}
+ 	}
+@@ -9530,7 +9561,7 @@
+ 	else {
+ 		if (param->flags & SET_TIMESTAMP)
+ 			lbuf_phys_addr = param->paddr -
+-				sizeof(struct snd_codec_metadata);
++				sizeof(struct q6asm_codec_metadata);
+ 		else
+ 			lbuf_phys_addr = param->paddr;
+ 	}
+@@ -9619,7 +9650,7 @@
+ 	} else {
+ 		if (param->flags & COMPRESSED_TIMESTAMP_FLAG)
+ 			lbuf_phys_addr = param->paddr -
+-				 sizeof(struct snd_codec_metadata);
++				 sizeof(struct q6asm_codec_metadata);
+ 		else
+ 			lbuf_phys_addr = param->paddr;
+ 		dir = OUT;
