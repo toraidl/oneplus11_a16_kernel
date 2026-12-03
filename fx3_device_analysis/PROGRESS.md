@@ -10187,3 +10187,21 @@ normally. Next: E5C5 with compiled stop_stage=9 (only msm_kgsl.ko;
 E5C4 is the audio rebuild), expected stage 8 `gpu_start_rb_cp_init`
 EXIT ret=0, stage 9 STOP, `done_stage=8`. See
 review-e5c3-kgsl-stop8-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5C5_KGSL_STOP9_RUN1_20261203
+
+E5C5 (`efef3fe2…`, only msm_kgsl.ko differs from E5C3: compiled
+stop_stage=9) booted once from stock #155. At 24.5 s:
+`fx3_kgsl_stop_stage=9`, `fx3_kgsl_last_stage=8`,
+`fx3_kgsl_done_stage=8`, `fx3_kgsl_wdt_sec=0`,
+`firmware_class.path=/vendor/firmware`, `/dev/kgsl-3d0` 505,0 0666.
+`done_stage=8` proves stage 8 (`gpu_start_rb_cp_init`) exited ret=0;
+stage 9 is deliberately not entered. Phone returned to stock #155
+(`e6a63b20…`) normally. The GPU is proven alive from secure-page
+through CP/ringbuffer — only zap stages 9/10 and CP-secure 11 remain.
+Next: E5C6 with compiled stop_stage=10 (only msm_kgsl.ko; E5C4 is the
+audio rebuild), expected stage 9 `zap_mdt_load` EXIT ret=0, stage 10
+STOP, `done_stage=9`. If stage 9 fails, that is the predicted 1 MiB
+alignment failure (fixed carveout `0x8e21a000` vs `a650_zap.mdt`
+p_align=1 MiB); the fix is stock-style dynamic aligned allocation. See
+review-e5c5-kgsl-stop9-20261203/RUN-1-FINDING.md and run1/.
