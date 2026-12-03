@@ -10903,3 +10903,21 @@ verify green on re-run, Image `94c4cc16` identical,
 bootconfig (vendor-first fw path, 4M, audit 0) + merged
 helper (E5C4 start trigger, watchdog 180s) readback-proven.
 ALLOW_RUN-4 issued; booting with W0-W3 to T+165s.
+
+## E4F_V2_HANG_20261204
+
+v2 `1e30c811` HARD-HUNG at kernel T+~7-15s: first shell OK
+(uname + 1011-line dmesg to T+6.6s), every later shell zero
+output; USB static-hung in ADB composition (22d9:2767,
+ff/42/01, same devnum 60 s apart), no adbd; 180 s helper
+watchdog never visibly fired; `adb reboot` -> "error:
+closed". No remote lever left (no fastboot, no buttons
+available); partitions untouched (fastboot-boot only), so a
+physical power-cycle returns to stock. w0 shows NO helper/
+rproc/pd-map lines before T+6.6s (grep empty) — hang window
+matches the v2 start-trigger firing (E5D4 timing T+6.7s):
+rproc_boot -> PAS fw load the prime suspect; v1 lived 200 s+,
+so the hang is NEW in the v2 delta. oplusreserve2/5 grab
+queued for after power-cycle (stock su); Luna static analysis
+tasked now (rank v2-delta suspects + v2.1 plan), oplusreserve
+confirmation as phase 2.
