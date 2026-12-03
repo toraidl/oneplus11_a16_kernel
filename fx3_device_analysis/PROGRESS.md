@@ -10066,6 +10066,20 @@ bind hangs first-stage init forever (no further `init:` lines through
 13.35 s, heartbeats continue, no panic, then reboot). E5C0 must drop
 the fstab bind and use a mechanism with no first-stage fstab entry.
 
+## E4F_E5BZ_KGSL_STOP5_RUN1_20261203
+
+E5BZ (`5e298dbd…`, only msm_kgsl.ko differs from E5BX: compiled
+stop_stage=5) booted once from stock #155. At 24.1 s:
+`fx3_kgsl_stop_stage=5`, `fx3_kgsl_last_stage=4`,
+`fx3_kgsl_done_stage=4`, `fx3_kgsl_wdt_sec=0`,
+`firmware_class.path=/vendor/firmware`, `/dev/kgsl-3d0` 505,0 0666.
+`done_stage=4` proves stage 4 (`gmu_device_start`) exited ret=0;
+stage 5 is deliberately not entered. Phone returned to stock #155
+(`890cc85f…`) normally. Next: E5C1 with compiled stop_stage=6 (only
+msm_kgsl.ko; E5C0 is the audio rebuild), expected stage 5
+`pdc_rsc_ucode` EXIT ret=0, stage 6 STOP, `done_stage=5`. See
+review-e5bz-kgsl-stop5-20261203/RUN-1-FINDING.md and run1/.
+
 ## E4F_E5BX_KGSL_STOP4_RUN1_20261203
 
 E5BX (`72de2c72…`, only msm_kgsl.ko differs from E5BW: compiled
