@@ -1,0 +1,292 @@
+--- a/asoc/msm-pcm-loopback-v2.c
++++ b/asoc/msm-pcm-loopback-v2.c
+@@ -260,12 +260,11 @@
+ 	return ret;
+ }
+ 
+-static int msm_pcm_open(struct snd_pcm_substream *substream)
++static int msm_pcm_open(struct snd_soc_component *component,
++			  struct snd_pcm_substream *substream)
+ {
+ 	struct snd_pcm_runtime *runtime = substream->runtime;
+ 	struct snd_soc_pcm_runtime *rtd = snd_pcm_substream_chip(substream);
+-	struct snd_soc_component *component =
+-			snd_soc_rtdcom_lookup(rtd, DRV_NAME);
+ 	struct msm_pcm_loopback *pcm = NULL;
+ 	int ret = 0;
+ 	uint16_t bits_per_sample = 16;
+@@ -388,13 +387,12 @@
+ 	mutex_unlock(&loopback_session_lock);
+ }
+ 
+-static int msm_pcm_close(struct snd_pcm_substream *substream)
++static int msm_pcm_close(struct snd_soc_component *component,
++			  struct snd_pcm_substream *substream)
+ {
+ 	struct snd_pcm_runtime *runtime = substream->runtime;
+ 	struct msm_pcm_loopback *pcm = runtime->private_data;
+ 	struct snd_soc_pcm_runtime *rtd = snd_pcm_substream_chip(substream);
+-	struct snd_soc_component *component =
+-			snd_soc_rtdcom_lookup(rtd, DRV_NAME);
+ 	int ret = 0, n;
+ 	bool found = false;
+ 
+@@ -445,14 +443,12 @@
+ 	return ret;
+ }
+ 
+-static int msm_pcm_prepare(struct snd_pcm_substream *substream)
++static int msm_pcm_prepare(struct snd_soc_component *component,
++			  struct snd_pcm_substream *substream)
+ {
+ 	int ret = 0;
+ 	struct snd_pcm_runtime *runtime = substream->runtime;
+ 	struct msm_pcm_loopback *pcm = runtime->private_data;
+-	struct snd_soc_pcm_runtime *rtd = snd_pcm_substream_chip(substream);
+-	struct snd_soc_component *component =
+-			snd_soc_rtdcom_lookup(rtd, DRV_NAME);
+ 	struct msm_pcm_routing_evt event;
+ 
+ 	memset(&event, 0, sizeof(event));
+@@ -515,13 +511,11 @@
+ 	return ret;
+ }
+ 
+-static int msm_pcm_trigger(struct snd_pcm_substream *substream, int cmd)
++static int msm_pcm_trigger(struct snd_soc_component *component,
++			  struct snd_pcm_substream *substream, int cmd)
+ {
+ 	struct snd_pcm_runtime *runtime = substream->runtime;
+ 	struct msm_pcm_loopback *pcm = runtime->private_data;
+-	struct snd_soc_pcm_runtime *rtd = snd_pcm_substream_chip(substream);
+-	struct snd_soc_component *component =
+-			snd_soc_rtdcom_lookup(rtd, DRV_NAME);
+ 
+ 	if (!component) {
+ 		pr_err("%s: component is NULL\n", __func__);
+@@ -555,13 +549,196 @@
+ 	return 0;
+ }
+ 
+-static const struct snd_pcm_ops msm_pcm_ops = {
+-	.open           = msm_pcm_open,
+-	.close          = msm_pcm_close,
+-	.prepare        = msm_pcm_prepare,
+-	.trigger        = msm_pcm_trigger,
++
++/*
++ * 5.15 has no snd_pcm_add_volume_ctls()/snd_pcm_add_usr_ctls() nor the
++ * struct snd_pcm_volume/struct snd_pcm_usr helpers. They are carried here
++ * unchanged from the 4.19 Qualcomm implementation, except for the
++ * pcm->streams[stream].vol_kctl/usr_kctl back-pointers, whose struct
++ * snd_pcm_str fields do not exist in 5.15.
++ */
++#define LOOPBACK_STRING_LENGTH_OF_INT 12
++#define LOOPBACK_MAX_USR_CTRL_CNT 128
++
++struct snd_pcm_volume_elem {
++	int volume;
++};
++
++struct snd_pcm_volume {
++	struct snd_pcm *pcm;
++	int stream;
++	struct snd_kcontrol *kctl;
++	const struct snd_pcm_volume_elem *volume;
++	int max_length;
++	void *private_data;
+ };
+ 
++struct snd_pcm_usr_elem {
++	int val[128];
++};
++
++struct snd_pcm_usr {
++	struct snd_pcm *pcm;
++	int stream;
++	struct snd_kcontrol *kctl;
++	const struct snd_pcm_usr_elem *usr;
++	int max_length;
++	void *private_data;
++};
++
++static int msm_pcm_volume_ctl_info(struct snd_kcontrol *kcontrol,
++				   struct snd_ctl_elem_info *uinfo)
++{
++	uinfo->type = SNDRV_CTL_ELEM_TYPE_INTEGER;
++	uinfo->count = 1;
++	uinfo->value.integer.min = 0;
++	uinfo->value.integer.max = 0x2000;
++	return 0;
++}
++
++static void msm_pcm_volume_ctl_private_free(struct snd_kcontrol *kcontrol)
++{
++	struct snd_pcm_volume *info = snd_kcontrol_chip(kcontrol);
++
++	kfree(info);
++}
++
++static int snd_pcm_add_volume_ctls(struct snd_pcm *pcm, int stream,
++			   const struct snd_pcm_volume_elem *volume,
++			   int max_length,
++			   unsigned long private_value,
++			   struct snd_pcm_volume **info_ret)
++{
++	struct snd_pcm_volume *info;
++	struct snd_kcontrol_new knew = {
++		.iface = SNDRV_CTL_ELEM_IFACE_MIXER,
++		.access = SNDRV_CTL_ELEM_ACCESS_TLV_READ |
++			SNDRV_CTL_ELEM_ACCESS_READWRITE,
++		.info = msm_pcm_volume_ctl_info,
++	};
++	int err;
++	int size;
++
++	info = kzalloc(sizeof(*info), GFP_KERNEL);
++	if (!info)
++		return -ENOMEM;
++	info->pcm = pcm;
++	info->stream = stream;
++	info->volume = volume;
++	info->max_length = max_length;
++	size = sizeof("Playback ") + sizeof(" Volume") +
++		LOOPBACK_STRING_LENGTH_OF_INT * sizeof(char) + 1;
++	knew.name = kzalloc(size, GFP_KERNEL);
++	if (!knew.name) {
++		kfree(info);
++		return -ENOMEM;
++	}
++	if (stream == SNDRV_PCM_STREAM_PLAYBACK)
++		snprintf((char *)knew.name, size, "%s %d %s",
++			"Playback", pcm->device, "Volume");
++	else
++		snprintf((char *)knew.name, size, "%s %d %s",
++			"Capture", pcm->device, "Volume");
++	knew.device = pcm->device;
++	knew.count = pcm->streams[stream].substream_count;
++	knew.private_value = private_value;
++	info->kctl = snd_ctl_new1(&knew, info);
++	if (!info->kctl) {
++		kfree(info);
++		kfree(knew.name);
++		return -ENOMEM;
++	}
++	info->kctl->private_free = msm_pcm_volume_ctl_private_free;
++	err = snd_ctl_add(pcm->card, info->kctl);
++	if (err < 0) {
++		kfree(info);
++		kfree(knew.name);
++		return -ENOMEM;
++	}
++	if (info_ret)
++		*info_ret = info;
++	kfree(knew.name);
++	return 0;
++}
++
++static int msm_pcm_usr_ctl_info(struct snd_kcontrol *kcontrol,
++				struct snd_ctl_elem_info *uinfo)
++{
++	uinfo->type = SNDRV_CTL_ELEM_TYPE_INTEGER;
++	uinfo->count = LOOPBACK_MAX_USR_CTRL_CNT;
++	uinfo->value.integer.min = 0;
++	uinfo->value.integer.max = INT_MAX;
++	return 0;
++}
++
++static void msm_pcm_usr_ctl_private_free(struct snd_kcontrol *kcontrol)
++{
++	struct snd_pcm_usr *info = snd_kcontrol_chip(kcontrol);
++
++	kfree(info);
++}
++
++static int snd_pcm_add_usr_ctls(struct snd_pcm *pcm, int stream,
++			 const struct snd_pcm_usr_elem *usr,
++			 int max_length, int max_kctrl_str_len,
++			 unsigned long private_value,
++			 struct snd_pcm_usr **info_ret)
++{
++	struct snd_pcm_usr *info;
++	struct snd_kcontrol_new knew = {
++		.iface = SNDRV_CTL_ELEM_IFACE_MIXER,
++		.access = SNDRV_CTL_ELEM_ACCESS_READWRITE,
++		.info = msm_pcm_usr_ctl_info,
++	};
++	int err;
++	char *buf;
++
++	info = kzalloc(sizeof(*info), GFP_KERNEL);
++	if (!info)
++		return -ENOMEM;
++
++	info->pcm = pcm;
++	info->stream = stream;
++	info->usr = usr;
++	info->max_length = max_length;
++	buf = kzalloc(max_kctrl_str_len, GFP_KERNEL);
++	if (!buf) {
++		pr_err("%s: buffer allocation failed\n", __func__);
++		kfree(info);
++		return -ENOMEM;
++	}
++	knew.name = buf;
++	if (stream == SNDRV_PCM_STREAM_PLAYBACK)
++		snprintf(buf, max_kctrl_str_len, "%s %d %s",
++			"Playback", pcm->device, "User kcontrol");
++	else
++		snprintf(buf, max_kctrl_str_len, "%s %d %s",
++			"Capture", pcm->device, "User kcontrol");
++	knew.device = pcm->device;
++	knew.count = pcm->streams[stream].substream_count;
++	knew.private_value = private_value;
++	info->kctl = snd_ctl_new1(&knew, info);
++	if (!info->kctl) {
++		kfree(info);
++		kfree(knew.name);
++		pr_err("%s: snd_ctl_new failed\n", __func__);
++		return -ENOMEM;
++	}
++	info->kctl->private_free = msm_pcm_usr_ctl_private_free;
++	err = snd_ctl_add(pcm->card, info->kctl);
++	if (err < 0) {
++		kfree(info);
++		kfree(knew.name);
++		pr_err("%s: snd_ctl_add failed:%d\n", __func__,
++			err);
++		return -ENOMEM;
++	}
++	if (info_ret)
++		*info_ret = info;
++	kfree(knew.name);
++	return 0;
++}
++
+ static int msm_pcm_volume_ctl_put(struct snd_kcontrol *kcontrol,
+ 				  struct snd_ctl_elem_value *ucontrol)
+ {
+@@ -1503,7 +1680,8 @@
+ 	return ret;
+ }
+ 
+-static int msm_asoc_pcm_new(struct snd_soc_pcm_runtime *rtd)
++static int msm_asoc_pcm_construct(struct snd_soc_component *component,
++				struct snd_soc_pcm_runtime *rtd)
+ {
+ 	struct snd_card *card = rtd->card->snd_card;
+ 	int ret = 0;
+@@ -1519,8 +1697,11 @@
+ 
+ static struct snd_soc_component_driver msm_soc_component = {
+ 	.name		= DRV_NAME,
+-	.ops            = &msm_pcm_ops,
+-	.pcm_new        = msm_asoc_pcm_new,
++	.open		= msm_pcm_open,
++	.close		= msm_pcm_close,
++	.prepare	= msm_pcm_prepare,
++	.trigger	= msm_pcm_trigger,
++	.pcm_construct	= msm_asoc_pcm_construct,
+ 	.probe          = msm_pcm_loopback_probe,
+ };
+ 
