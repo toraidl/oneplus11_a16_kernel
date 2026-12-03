@@ -10564,3 +10564,16 @@ Image+DTB byte-identical to E5D8 (UBWC 0x40000000). Image
 only msm_kgsl.ko differs (.text +904 accounted, .data +5 words CFI
 lines benign). verify.sh green. See
 review-e5d9-display-apriv-bracket-20261203/REPORT.md.
+
+## E4F_E5D9_RUN1_20261203
+
+E5D9 run 1 log-only (ALLOW_RUN, perfcounter=0) from stock #155;
+candidate `54c22c8a…` alive 239 s, phone LEFT on candidate for
+morning force-reboot (operator-authorized). PASS on GPU-init gate:
+same bootanim PID 1150 entire run (rendering, 31% CPU), 5 KGSL
+contexts, faultcount=0 / snapshot ts=0 throughout incl. one bootanim
+restart, 0 PAGE FAULTs in 3.7 MB kf capture (E5D8 run2 had 20x
+EF05C000). APRIV-restore + 0x50e bracket fix the init RPTR
+writeback. Gaps: STAGE8/AFIRST printks rotated before kf loop start;
+no optical (operator absent). See
+review-e5d9-display-apriv-bracket-20261203/RUN-1-FINDING.md + run1/.

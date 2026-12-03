@@ -1,0 +1,29 @@
+== active_cnt ==
+0
+== ctx ==
+1
+2
+3
+6
+7
+== bootanim cpu ==
+Tasks: 455 total,   1 running, 453 sleeping,   0 stopped,   1 zombie
+  Mem:  7669828K total,  3354440K used,  4315388K free,    10444K buffers
+ Swap:        0K total,        0K used,        0K free,  1894960K cached
+800%cpu 228%user  52%nice 117%sys 400%idle   0%iow   3%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 6742 system        5 -15  11G 288M 174M S  241   3.8   0:14.02 system_server
+ 1150 system       20   0 3.0G  90M  80M S 31.0   1.1   0:53.16 bootanimation
+  402 logd         30  10 2.2G 8.9M 5.5M S 24.1   0.1   0:28.76 logd
+ 7015 shell        20   0 2.0G 5.8M 4.7M R 13.7   0.0   0:00.06 top -n 1 -b
+ 1537 system       20   0 2.1G 5.6M 4.9M S 13.7   0.0   0:16.12 adsprpcd
+  969 system       20   0 2.0G 5.5M 4.7M S 13.7   0.0   0:17.44 sscrpcd
+  531 system       20   0 2.1G 5.7M 4.9M S 13.7   0.0   0:17.96 sscrpcd sensorspd
+ 1542 media        20   0 2.1G 5.8M 5.0M S 10.3   0.0   0:16.30 adsprpcd audiopd
+  996 system       -3  -8 4.0G  96M  78M S  3.4   1.2   0:09.73 surfaceflinger
+  746 statsd       20   0 2.1G  10M 6.8M S  3.4   0.1   0:00.28 statsd
+   57 root         20   0    0    0    0 S  3.4   0.0   0:00.70 [rcuop/4]
+   40 root         20   0    0    0    0 S  3.4   0.0   0:00.67 [rcuop/2]
+    1 root         20   0 2.2G  19M  13M S  3.4   0.2   0:11.27 init second_stage
+ 7016 shell        20   0 2.0G 4.1M 3.4M S  0.0   0.0   0:00.01 head -20
+ 7006 shell        20   0 2.0G 4.0M 3.3M S  0.0   0.0   0:00.01 sh -c echo "== active_cnt =="; cat /sys/kernel/debug/kgsl/kgsl-3d0/active_cnt 2>&1; echo "== ctx =="; ls /sys/kernel/debug/kgsl/kgsl-3d0/ctx 2>&1; echo "== bootanim cpu =="; top -n 1 -b 2>/dev/null | head -20 || ps -o PID,NAME,TIME -p 1150 2>&1
