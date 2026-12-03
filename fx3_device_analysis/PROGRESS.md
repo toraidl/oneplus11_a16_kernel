@@ -10804,3 +10804,22 @@ lives in the loadable module). Combined image carries E5D9
 msm_drm.ko as-is + verifies the extracted module after packing.
 Live sysfs/counter increments still unverified — first-boot
 checklist item.
+
+## E4F_COMBINED_PACK_20261204
+
+Sonnet 5.5 gate-closure PASS: combined boot.img
+`9ffdf18c…` (94,879,744 B, <96 MiB partition), offline-gate
+FAIL(12)->PASS (GATE4 crc=0 unresolved=0, GATE5 clean),
+verify.sh independently re-run green. DT = E5D9 + v5 stage_dtb
+(`264045c1…`, UBWC preserved, display nodes untouched);
+Image byte-identical to E5D9; ramdisk delta only
+modules.load/dep/alias (71 E5D9 + 22 v5 transports + 29 audio +
+3 stubs = 125). 6 imports closed by 3 stub sources in
+providers/ (mhi return-0/-ENODEV, boot_mode=0, touchpanel
+no-op). 29 audio rebuilt (MHI CRC delta only in q6 __versions;
+equivalence logged). Transport verdict: reuse v5 as-is —
+CONFIG_QCOM_APR unset (not built-in), fx3 same_magic() accepts
+any vermagic with CRCs still enforced, first-stage loads in
+dep order; E5D9-56-module + E5D4 precedents. Pin tree
+/tmp/e5d9-v8-kernel-out (vmlinux e301aa12) small artifacts
+preserved in work/pin-evidence/. Next: boot + Neon prescription.
