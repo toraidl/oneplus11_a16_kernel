@@ -10094,6 +10094,32 @@ msm_kgsl.ko), expected stage 6 `gmu_hfi_start` EXIT ret=0, stage 7
 STOP, `done_stage=6`. See review-e5c1-kgsl-stop6-20261203/RUN-1-FINDING.md
 and run1/.
 
+## E4F_E5C2_PKG_SPARKHIGH_20261203
+
+Spark High rebuilt only msm_kgsl.ko from E5C1 (compiled stop_stage=7,
+`.data` one byte 06->07): `E5C2-kona-kgsl-stop7.img`
+(`1b1f617a…`, 80,568,320 bytes). Local `sha256sum -c SHA256SUMS` all
+OK; GATE PASS 71 modules/4,918 CRCs, bootconfig `/vendor/firmware`
+unchanged. Run expects stage 6 `gmu_hfi_start` EXIT ret=0, stage 7
+STOP, `done_stage=6`. See review-e5c2-kgsl-stop7-20261203/.
+
+## E4F_E5C0_PKG_SPARKHIGH_20261203
+
+Spark High built `E5C0-kona-audio-pdmapper.img` (`7f4f37fc…`,
+84,557,824 bytes) as a one-file ramdisk-root overlay delta on E5BV:
+an `init.qcom.rc` in ramdisk root reusing the existing dangling
+`import /init.qcom.rc` probe, firing `start vendor.pd_mapper` on
+post-fs. Zero fstab/vendor/module/Image/DTB/cmdline change
+(`fstab.qcom` byte-identical to E5BV). Local `sha256sum -c SHA256SUMS`
+all OK, plus the two required self-checks: (a) no non-partition
+first-stage fstab entry (E5BY bind pattern absent), (b) overlay
+present and addressed via the documented import probe. Honest caveat
+in REPORT.md: after switch_root the probe may resolve to system root,
+making the overlay a safe no-op (E5BV-equivalent evidence, still
+hang-free, which is the property E5BY lacked). Run expects mapper PID,
+`NEW_SERVER 0x40` v1 i1, `pdr_locate instance=74 rc=0`, notifier UP
+`ispdup=1`. See review-e5c0-audio-pdmapper-20261203/.
+
 ## E4F_E5BX_KGSL_STOP4_RUN1_20261203
 
 E5BX (`72de2c72…`, only msm_kgsl.ko differs from E5BW: compiled

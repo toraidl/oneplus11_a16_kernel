@@ -1,0 +1,36 @@
+E5C2-kona-kgsl-stop7.img: OK
+ALLOW_RUN: OK
+REPORT.md: OK
+RUN-ONE-SHOT.md: OK
+build.sh: OK
+build-modules.sh: OK
+pack.py: OK
+verify.py: OK
+patches/0006-kgsl-e5c2-stop7.patch: OK
+stock-readonly.txt: OK
+payload-readback.txt: OK
+offline-gate.txt: OK
+gpu-firmware.bootconfig: OK
+image 1b1f617a530ec1a6ce4fce0c0332b9220a664ecd83282d8301ee8fb102273d51 80568320 bytes
+E5BU base 6e60464271b9f5db01e47e4ecda5fa7058ebde33aaec27e1151044185fae440c
+E5C1 base 60d1700529ee4527edf40781bd139813dae0ce844baafb851a8d82ca4f6f4b61
+kernel Image 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53 41875968 bytes
+DTB b38ae4b57d184269f534869e50bdaf482fc7ee335c252c2710eed1f111d94f49 575725 bytes
+ramdisk 23df0aa4966785824cf87afe50325bcf5a3da2a38cf0b299236f06d62d58c366 38108852 bytes
+gzip CPIO 9a3fa9e7328e4d9619293428bb0bfc6f94f80ecac636ec3eaf68487a53d2c295 38108780 bytes
+lib/modules/5.15/msm_kgsl.ko 61a1eef6894a4780b555e8b0ebde79fa66552af6d50d33288f12c689f92af793 39889864 bytes
+lib/modules/5.15/secure_buffer.ko c8b73552b6722aa7ce2ec29b0d9b2b3f17a667f279e37a3dc3e6259185c7452c 496312 bytes
+lib/modules/5.15/msm_drm.ko 116b63682192c019939c38f3cf9ce619b96a88854cce6e9bdad4a1c2ba27f685 40025632 bytes
+compiled fx3_kgsl_stop_stage=7
+compiled fx3_kgsl_wdt_sec=0
+bootconfig 52 data bytes checksum 0x00001170: kernel.firmware_class.path = "/vendor/firmware"
+E5C2 vs E5C1: kernel Image, DTB, bootconfig footer, CPIO order, CPIO metadata, 70 other modules and all non-KGSL files byte-identical
+E5C2 vs E5C1 uncompressed CPIO: 141348460 -> 141348468 bytes; KGSL ELF E5C1 39889856 bytes -> E5C2 39889864 bytes; raw offset-aligned overlap: 1413760 differing bytes in 654063 contiguous spans; first 0x28-0x28, last 0x260abb8-0x260abb8
+E5C2 vs E5C1 KGSL sections: .text/.init.text/.exit.text/__versions/.BTF/.debug_info byte-identical; .data one byte 06->07 at 0xbd10; .modinfo bytes E5C1->E5C2 and 6->7; .debug_line identical after same-length review-path normalization
+PASS only lib/modules/5.15/msm_kgsl.ko changed from E5BU and from E5C1
+PASS E5BH Image, E5BJ DTB, E5BU bootconfig, CPIO metadata and helper preserved
+PASS 71 ramdisk modules and 71 modules.load entries; module set, modules.dep and modules.options unchanged
+PASS compiled stop_stage=7 and wdt_sec=0 read back from KGSL ELF
+PASS secure-buffer, msm_drm and /data override removal match E5BU/E5C1
+PASS CRC gate: 4918 module __versions entries, 0 mismatches, 0 unresolved; vmlinux __crc entries 13717
+PASS dependency/load-order gate: unresolved=0, missing-closure=0, load-order-errors=0
