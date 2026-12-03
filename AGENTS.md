@@ -210,21 +210,12 @@ and remain hash-pinned in SHA256SUMS/diagnostic manifests.
 
 ## Free-model pool for simple tasks (operator-approved 20261204)
 
-Pool (opencode provider; resolve exact IDs at dispatch, they rotate):
-`opencode/deepseek-v4.1-flash-free` (variant low/high/max),
-`opencode/flint-40b-free`, `custom/dgg/grok-4.6-free`,
-`opencode/hy4-flash-free`, `opencode-go/iceman-contributor-free`,
-`opencode/iceman-free`, `opencode/mimo-v2.6-flash-free`,
-`opencode/nemotron-3.5-lightning-free`, plus
-`opencode-go/beam-contributor` (Beam Contributor) and Devin
-`acpRegistry_devin/swe-2-1-medium` (free; thinks long, see below).
-Luna MAX (`codex/gpt-6-luna`) and Devin SWE 2.1 MAX are approved
-concurrent workers alongside the pool.
-
-Dispatch rules: simple/file-scoped tasks draw RANDOMLY from the
-pool (spread load, dodge per-model throttles). On 429/overload,
-retry the SAME brief on a different pool member (failover, no
-re-briefing). Devin thinks long + has concurrency issues: max ~2
-concurrent Devin tasks, prefer it for longer-running low-urgency
-work; Luna MAX for heavier implementation. Depth/breadth caps and
-the no-recursive-delegation rule still apply.
+Single source of truth:
+`fx3_device_analysis/MODEL_ROUTING.md` ("Free-model pool"
+section) — pool members, random-pick/429-failover, Devin
+concurrency note. This file keeps only the principles: depth ≤2
+hops, breadth ~4, no recursive delegation; leaves prefer
+free/cheap models for mechanical file-scoped artifact-verifiable
+tasks; judgment stays premium (Sol reviews + hard problems, Luna
+MAX heavy implementation); coordinator verifies cheaply before
+commit; model/provider switches need operator approval.

@@ -58,3 +58,32 @@ analysis, log reading, ICC/provider checks, builds and ordinary
 implementation go to Luna MAX or SWE-2.1 MAX. Escalate to Opus only for
 hard hardware/protocol root-cause work where cheaper models have already
 produced evidence and are stuck; report why Opus was needed.
+
+## Free-model pool for simple tasks (operator-approved 20261204)
+
+Simple/file-scoped, artifact-verifiable tasks draw RANDOMLY from
+this pool (spread load, dodge per-model throttles). On 429/overload,
+retry the SAME brief on a different pool member (failover, no
+re-briefing). Resolve exact IDs via orchestrator_capabilities at
+dispatch — they rotate.
+
+| Model | Provider | Options | Notes |
+|---|---|---|---|
+| `opencode/deepseek-v4.1-flash-free` | opencode | variant low/high/max | pool主力 |
+| `opencode/flint-40b-free` | opencode | variant …/max | |
+| `custom/dgg/grok-4.6-free` | opencode | variant …/thinking | |
+| `opencode/hy4-flash-free` | opencode | variant none/high | |
+| `opencode-go/iceman-contributor-free` | opencode | (none) | |
+| `opencode/iceman-free` | opencode | (none) | |
+| `opencode/mimo-v2.6-flash-free` | opencode | (none) | |
+| `opencode/nemotron-3.5-lightning-free` | opencode | (none) | |
+| `opencode-go/beam-contributor` | opencode | variant … | Beam Contributor, 免费额度 |
+| `acpRegistry_devin` `swe-2-1-medium` | devin | thought_level=max | 免费；思考久，并发≤2，派长活不派急活 |
+| `acpRegistry_devin` `swe-2-flash-medium` | devin | thought_level=max | 免费；flash 快版 (20261204 加入) |
+
+Concurrent workers alongside the pool: Luna MAX
+(`codex` `gpt-6-luna`, reasoningEffort=max, 重实现) and Devin
+SWE 2.1 MAX (上表). Depth ≤2 hops, breadth ~4 doesn't
+change; no recursive delegation; coordinator verifies cheaply
+(grep/SHA/make) before commit; model/provider switches need
+operator approval.
