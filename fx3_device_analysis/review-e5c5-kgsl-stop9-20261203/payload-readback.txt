@@ -1,0 +1,23 @@
+image efef3fe2c346a166fdfd19558c0fe613f98e9fd1ae0cb3c625dbdd48bfe13c86 80568320 bytes
+E5BU base 6e60464271b9f5db01e47e4ecda5fa7058ebde33aaec27e1151044185fae440c
+E5C3 base 68961304c3f7265de7ba214505044dcc8103aa9edaa5c9ebd64c257c4e9cdde2
+kernel Image 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53 41875968 bytes
+DTB b38ae4b57d184269f534869e50bdaf482fc7ee335c252c2710eed1f111d94f49 575725 bytes
+ramdisk 9545585d7914f25fb75b97151f49ef68bd53e5dcb4d2a23d6aaf831eb8c486fd 38107816 bytes
+gzip CPIO b6d55dc8046cae26d9ad2228f95a12beb92ba8aa4f30a65d7817125b85ee7e91 38107744 bytes
+lib/modules/5.15/msm_kgsl.ko 5844bcebb9bf58d05c387751224a8a47ad0afcaace40602531c4643f5bcb4096 39889856 bytes
+lib/modules/5.15/secure_buffer.ko c8b73552b6722aa7ce2ec29b0d9b2b3f17a667f279e37a3dc3e6259185c7452c 496312 bytes
+lib/modules/5.15/msm_drm.ko 116b63682192c019939c38f3cf9ce619b96a88854cce6e9bdad4a1c2ba27f685 40025632 bytes
+compiled fx3_kgsl_stop_stage=9
+compiled fx3_kgsl_wdt_sec=0
+bootconfig 52 data bytes checksum 0x00001170: kernel.firmware_class.path = "/vendor/firmware"
+E5C5 vs E5C3: kernel Image, DTB, bootconfig footer, CPIO order, CPIO metadata, 70 other modules and all non-KGSL files byte-identical
+E5C5 vs E5C3 uncompressed CPIO: 141348452 -> 141348460 bytes; KGSL ELF E5C3 39889848 bytes -> E5C5 39889856 bytes; raw offset-aligned overlap: 1541479 differing bytes in 650862 contiguous spans; first 0x28-0x28, last 0x260abb0-0x260abb0
+E5C5 vs E5C3 KGSL sections: .text/.init.text/.exit.text/__versions/.BTF/.debug_info byte-identical; .data one byte 08->09 at 0xbd10; .modinfo bytes E5C3->E5C5 and 8->9; .debug_line identical after same-length review-path normalization
+PASS only lib/modules/5.15/msm_kgsl.ko changed from E5BU and from E5C3
+PASS E5BH Image, E5BJ DTB, E5BU bootconfig, CPIO metadata and helper preserved
+PASS 71 ramdisk modules and 71 modules.load entries; module set, modules.dep and modules.options unchanged
+PASS compiled stop_stage=9 and wdt_sec=0 read back from KGSL ELF
+PASS secure-buffer, msm_drm and /data override removal match E5BU/E5C3
+PASS CRC gate: 4918 module __versions entries, 0 mismatches, 0 unresolved; vmlinux __crc entries 13717
+PASS dependency/load-order gate: unresolved=0, missing-closure=0, load-order-errors=0
