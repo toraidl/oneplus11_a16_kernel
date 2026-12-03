@@ -9976,3 +9976,20 @@ msm_kgsl.ko changes), expected stage 2 EXIT ret=0, stage 3 STOP,
 done_stage=2. Preserve reserve5 while the 5.15 image is alive or capture
 the stage sysfs before reboot. The audio E5BV build continues in
 parallel. See review-e5bu-gpu-fw-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5BW_KGSL_STOP3_RUN1_20261203
+
+E5BW (`47eeefdd…`, only msm_kgsl.ko differs from E5BU: compiled
+stop_stage=3) booted once from stock #155. At 24.9 s:
+`fx3_kgsl_stop_stage=3`, `fx3_kgsl_last_stage=2`,
+`fx3_kgsl_done_stage=2`, `fx3_kgsl_wdt_sec=0`,
+`firmware_class.path=/vendor/firmware`, `/dev/kgsl-3d0` 1f9,0 0666.
+`done_stage=2` is set only when stage 2 (gmu_gdsc_clks) exits ret=0, so
+GMU GDSC/clock enable is safe; ADB survived and the phone returned to
+stock normally. The live dmesg ring had wrapped and the display image
+has no su, so the live reserve5 dump was 46 bytes; the sysfs stage
+params are the evidence. Next: E5BX with compiled stop_stage=4 (only
+msm_kgsl.ko), expected stage 3 gmu_fw_load EXIT ret=0, stage 4 STOP,
+done_stage=3. The zap/PAS 1 MiB alignment fix stays for stage 9/10.
+Audio E5BV is packaged and waits for its run. See
+review-e5bw-kgsl-stop3-20261203/RUN-1-FINDING.md and run1/.
