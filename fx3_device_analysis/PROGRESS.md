@@ -10871,3 +10871,12 @@ opencode/gemini-4-neon (same model family, no options knob).
 Codex quota still preserved for Luna. OPS NOTE: no new Devin
 dispatches until weekly reset; prefer pool models + Luna for
 mechanical work meanwhile.
+
+## E4F_NEON_REROUTE2_20261204
+
+opencode provider credits INSUFFICIENT too (pay-as-you-go
+exhausted; OpenCode Go covers Go-provider only). Diagnosis
+rerouted again: antigravity/gemini-4-neon (accepted, running).
+If that fails, fallback = free-pool first-pass analysis, with
+premium diagnosis flagged for operator top-up. Still zero
+touch on codex quota (Luna preserved) and Devin (weekly out).
