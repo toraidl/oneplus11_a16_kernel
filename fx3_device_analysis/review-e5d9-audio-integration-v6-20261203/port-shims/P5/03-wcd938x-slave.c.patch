@@ -1,0 +1,24 @@
+--- a/asoc/codecs/wcd938x/wcd938x-slave.c
++++ b/asoc/codecs/wcd938x/wcd938x-slave.c
+@@ -10,6 +10,21 @@
+ #include <linux/device.h>
+ #include <linux/kernel.h>
+ #include <linux/component.h>
++#include <linux/mod_devicetable.h>
++#include <linux/irqdomain.h>
++
++/* 5.15 port: downstream SoundWire bus ABI dropped from mod_devicetable.h. */
++#ifndef SOUNDWIRE_NAME_SIZE
++#define SOUNDWIRE_NAME_SIZE 32
++#endif
++#ifndef __AUDIO_P2_SWR_DEVICE_ID_DEFINED
++#define __AUDIO_P2_SWR_DEVICE_ID_DEFINED
++struct swr_device_id {
++	char name[SOUNDWIRE_NAME_SIZE];
++	kernel_ulong_t driver_data;
++};
++#endif
++
+ #include <soc/soundwire.h>
+ 
+ #ifdef CONFIG_DEBUG_FS

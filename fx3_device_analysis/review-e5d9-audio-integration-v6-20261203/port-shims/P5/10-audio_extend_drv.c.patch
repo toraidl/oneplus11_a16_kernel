@@ -1,0 +1,95 @@
+--- a/oppo/driver/audio_extend_drv.c
++++ b/oppo/driver/audio_extend_drv.c
+@@ -134,7 +134,7 @@
+ 	struct snd_soc_component *component = NULL;
+ 	struct snd_soc_dapm_context *dapm = NULL;
+ 	struct snd_soc_dai *codec_dai = NULL;
+-	codec_dai = rtd->codec_dai;
++	codec_dai = asoc_rtd_to_codec(rtd, 0);
+ 	component = codec_dai->component;
+ 
+ 	if (!component) {
+@@ -258,14 +258,14 @@
+ 
+ 	if (!strcmp(codec_info->codec_vendor, extend_codec_vendor[CODEC_VENDOR_NXP])) {
+ 		if (codec_info->dev_cnt == 1) {
+-			if (soc_find_component(NULL, codec_info->codec_name[0])) {
++			if (snd_soc_lookup_component(NULL, codec_info->codec_name[0])) {
+ 				pr_info("%s: use %s mono dailink replace\n", __func__, codec_info->codec_vendor);
+-				dailink[i2s_id*2].codec_name = codec_info->codec_name[0];
+-				dailink[i2s_id*2].codec_dai_name = codec_info->codec_dai_name[0];
++				dailink[i2s_id*2].codecs[0].name = codec_info->codec_name[0];
++				dailink[i2s_id*2].codecs[0].dai_name = codec_info->codec_dai_name[0];
+ 			}
+ 		} else if (codec_info->dev_cnt == 2) {
+-			if (soc_find_component(NULL, codec_info->codec_name[0])
+-				|| soc_find_component(NULL, codec_info->codec_name[1])) {
++			if (snd_soc_lookup_component(NULL, codec_info->codec_name[0])
++				|| snd_soc_lookup_component(NULL, codec_info->codec_name[1])) {
+ 				pr_info("%s: use %s stereo dailink replace\n", __func__, codec_info->codec_vendor);
+ 				for (i = 0; i < codec_info->dev_cnt; i++) {
+ 					tfa98xx_dails[i].name = codec_info->codec_name[i];
+@@ -273,17 +273,15 @@
+ 				}
+ 				pr_info("%s: tfa98xx_dails[0] name:%s, dai_name:%s \n", __func__, tfa98xx_dails[0].name, tfa98xx_dails[0].dai_name);
+ 				pr_info("%s: tfa98xx_dails[1] name:%s, dai_name:%s \n", __func__, tfa98xx_dails[1].name, tfa98xx_dails[1].dai_name);
+-				dailink[i2s_id*2].codec_name = NULL;
+-				dailink[i2s_id*2].codec_dai_name = NULL;
+ 				dailink[i2s_id*2].codecs = tfa98xx_dails;
+ 				dailink[i2s_id*2].num_codecs = ARRAY_SIZE(tfa98xx_dails);
+ 			}
+ 		} else if (codec_info->dev_cnt == 4) {
+ 		    /*modified for tfa98xx 4PA tdm audio support*/
+-			if (soc_find_component(NULL, codec_info->codec_name[0])
+-				|| soc_find_component(NULL, codec_info->codec_name[1])
+-				|| soc_find_component(NULL, codec_info->codec_name[2])
+-				|| soc_find_component(NULL, codec_info->codec_name[3])) {
++			if (snd_soc_lookup_component(NULL, codec_info->codec_name[0])
++				|| snd_soc_lookup_component(NULL, codec_info->codec_name[1])
++				|| snd_soc_lookup_component(NULL, codec_info->codec_name[2])
++				|| snd_soc_lookup_component(NULL, codec_info->codec_name[3])) {
+ 				pr_info("%s: use %s stereo dailink replace\n", __func__, codec_info->codec_vendor);
+ 				for (i = 0; i < codec_info->dev_cnt; i++) {
+ 					tfa98xx_tdm_dails[i].name = codec_info->codec_name[i];
+@@ -293,8 +291,6 @@
+ 				pr_info("%s: tfa98xx_tdm_dails[1] name:%s, dai_name:%s \n", __func__, tfa98xx_tdm_dails[1].name, tfa98xx_tdm_dails[1].dai_name);
+ 				pr_info("%s: tfa98xx_tdm_dails[2] name:%s, dai_name:%s \n", __func__, tfa98xx_tdm_dails[2].name, tfa98xx_tdm_dails[2].dai_name);
+ 				pr_info("%s: tfa98xx_tdm_dails[3] name:%s, dai_name:%s \n", __func__, tfa98xx_tdm_dails[3].name, tfa98xx_tdm_dails[3].dai_name);
+-				dailink[i2s_id*2].codec_name = NULL;
+-				dailink[i2s_id*2].codec_dai_name = NULL;
+ 				dailink[i2s_id*2].codecs = tfa98xx_tdm_dails;
+ 				dailink[i2s_id*2].num_codecs = ARRAY_SIZE(tfa98xx_tdm_dails);
+ 			}
+@@ -302,24 +298,24 @@
+ 	}
+ 
+ 	if (!strcmp(codec_info->codec_vendor, extend_codec_vendor[CODEC_VENDOR_MAXIM])) {
+-		if (soc_find_component(NULL, codec_info->codec_name[0])) {
++		if (snd_soc_lookup_component(NULL, codec_info->codec_name[0])) {
+ 			pr_info("%s: use %s dailink replace\n", __func__, codec_info->codec_vendor);
+ 			//RX dailink
+-			dailink[i2s_id*2].codec_name = codec_info->codec_name[0];
+-			dailink[i2s_id*2].codec_dai_name = codec_info->codec_dai_name[0];
++			dailink[i2s_id*2].codecs[0].name = codec_info->codec_name[0];
++			dailink[i2s_id*2].codecs[0].dai_name = codec_info->codec_dai_name[0];
+ 			//TX dailink
+-			dailink[i2s_id*2+1].codec_name = codec_info->codec_name[0];
+-			dailink[i2s_id*2+1].codec_dai_name = codec_info->codec_dai_name[0];
++			dailink[i2s_id*2+1].codecs[0].name = codec_info->codec_name[0];
++			dailink[i2s_id*2+1].codecs[0].dai_name = codec_info->codec_dai_name[0];
+ 			dailink[i2s_id*2+1].be_hw_params_fixup = maxim_be_hw_params_fixup;
+ 		}
+ 	}
+ 
+ 	if (!strcmp(codec_info->codec_vendor, extend_codec_vendor[CODEC_VENDOR_AKM])) {
+-		if (soc_find_component(NULL, codec_info->codec_name[0])) {
++		if (snd_soc_lookup_component(NULL, codec_info->codec_name[0])) {
+ 			pr_info("%s: use %s dailink replace\n", __func__, codec_info->codec_vendor);
+ 			//RX dailink
+-			dailink[i2s_id*2].codec_name = codec_info->codec_name[0];
+-			dailink[i2s_id*2].codec_dai_name = codec_info->codec_dai_name[0];
++			dailink[i2s_id*2].codecs[0].name = codec_info->codec_name[0];
++			dailink[i2s_id*2].codecs[0].dai_name = codec_info->codec_dai_name[0];
+ 			dailink[i2s_id*2].init = ak4376_audrx_init;
+ 		}
+ 	}

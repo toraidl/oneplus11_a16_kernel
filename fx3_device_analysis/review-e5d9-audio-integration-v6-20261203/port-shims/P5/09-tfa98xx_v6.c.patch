@@ -1,0 +1,219 @@
+--- a/oppo/codecs/tfa98xx-v6/tfa98xx_v6.c
++++ b/oppo/codecs/tfa98xx-v6/tfa98xx_v6.c
+@@ -457,6 +457,19 @@
+ 
+ #ifdef OPLUS_ARCH_EXTENDS
+ #ifdef CONFIG_DEBUG_FS
++#define TFA_OPS struct file_operations
++#define TFA_OPEN .open
++#define TFA_READ .read
++#define TFA_WRITE .write
++#define TFA_LSEEK .llseek
++#else
++#define TFA_OPS struct proc_ops
++#define TFA_OPEN .proc_open
++#define TFA_READ .proc_read
++#define TFA_WRITE .proc_write
++#define TFA_LSEEK .proc_lseek
++#endif
++#ifdef CONFIG_DEBUG_FS
+ static struct dentry *tfa98xx_debugfs = NULL;
+ #endif /* CONFIG_DEBUG_FS */
+ #define TFA98XX_DEBUG_FS_NAME "ftm_tfa98xx"
+@@ -483,7 +496,7 @@
+ {
+ /* /sys/kernel/debug/ftm_tfa98xx */
+ 	const int size = 1024;
+-	char buffer[size];
++	char buffer[1024];
+ 	int n = 0;
+ 
+ 	n += scnprintf(buffer + n, size - n, "%s ", ftm_load_file);
+@@ -504,11 +517,11 @@
+ 	return 0;
+ }
+ 
+-static const struct file_operations tfa98xx_debug_ops =
+-{
+-	.open = kernel_debug_open,
+-	.read = kernel_debug_read,
+-	.write = kernel_debug_write,
++static const TFA_OPS tfa98xx_debug_ops =
++{
++	TFA_OPEN = kernel_debug_open,
++	TFA_READ = kernel_debug_read,
++	TFA_WRITE = kernel_debug_write,
+ };
+ #endif /* OPLUS_ARCH_EXTENDS */
+ 
+@@ -1492,7 +1505,7 @@
+ 
+ 	ret = snprintf(str, PAGE_SIZE, " Min:%u mOhms, Max:%u mOhms\n",
+ 		tfa98xx->tfa->min_mohms, tfa98xx->tfa->max_mohms);
+-	pr_warning("%s addr 0x%x, str=%s\n", __func__, tfa98xx->i2c->addr, str);
++	pr_warn("%s addr 0x%x, str=%s\n", __func__, tfa98xx->i2c->addr, str);
+ 
+ 	ret = simple_read_from_buffer(user_buf, count, ppos, str, ret);
+ 
+@@ -1903,30 +1916,30 @@
+ DEFINE_SIMPLE_ATTRIBUTE(tfa98xx_dbgfs_calib_otc_fops, tfa98xx_dbgfs_otc_get,
+ 						tfa98xx_dbgfs_otc_set, "%llu\n");
+ #else
+-static const struct file_operations tfa98xx_dbgfs_calib_otc_fops = {
+-	.open = simple_open,
+-	.read = tfa98xx_dbgfs_otc_get,
+-	.llseek = default_llseek,
++static const TFA_OPS tfa98xx_dbgfs_calib_otc_fops = {
++	TFA_OPEN = simple_open,
++	TFA_READ = tfa98xx_dbgfs_otc_get,
++	TFA_LSEEK = default_llseek,
+ };
+ #endif
+ #ifndef OPLUS_ARCH_EXTENDS
+ DEFINE_SIMPLE_ATTRIBUTE(tfa98xx_dbgfs_calib_mtpex_fops, tfa98xx_dbgfs_mtpex_get,
+ 						tfa98xx_dbgfs_mtpex_set, "%llu\n");
+ #else
+-static const struct file_operations tfa98xx_dbgfs_calib_mtpex_fops = {
+-	.open = simple_open,
+-	.read = tfa98xx_dbgfs_mtpex_get,
+-	.llseek = default_llseek,
++static const TFA_OPS tfa98xx_dbgfs_calib_mtpex_fops = {
++	TFA_OPEN = simple_open,
++	TFA_READ = tfa98xx_dbgfs_mtpex_get,
++	TFA_LSEEK = default_llseek,
+ };
+ #endif
+ #ifndef OPLUS_ARCH_EXTENDS
+ DEFINE_SIMPLE_ATTRIBUTE(tfa98xx_dbgfs_calib_temp_fops, tfa98xx_dbgfs_temp_get,
+ 						tfa98xx_dbgfs_temp_set, "%llu\n");
+ #else
+-static const struct file_operations tfa98xx_dbgfs_calib_temp_fops = {
+-	.open = simple_open,
+-	.read = tfa98xx_dbgfs_temp_get,
+-	.llseek = default_llseek,
++static const TFA_OPS tfa98xx_dbgfs_calib_temp_fops = {
++	TFA_OPEN = simple_open,
++	TFA_READ = tfa98xx_dbgfs_temp_get,
++	TFA_LSEEK = default_llseek,
+ };
+ 
+ #endif
+@@ -1934,67 +1947,67 @@
+ DEFINE_SIMPLE_ATTRIBUTE(tfa98xx_dbgfs_pga_gain_fops, tfa98xx_dbgfs_pga_gain_get,
+ 						tfa98xx_dbgfs_pga_gain_set, "%llu\n");
+ #else
+-static const struct file_operations tfa98xx_dbgfs_pga_gain_fops = {
+-	.open = simple_open,
+-	.read = tfa98xx_dbgfs_pga_gain_get,
+-	.llseek = default_llseek,
++static const TFA_OPS tfa98xx_dbgfs_pga_gain_fops = {
++	TFA_OPEN = simple_open,
++	TFA_READ = tfa98xx_dbgfs_pga_gain_get,
++	TFA_LSEEK = default_llseek,
+ };
+ #endif
+ 
+-static const struct file_operations tfa98xx_dbgfs_calib_start_fops = {
+-	.open = simple_open,
+-	.write = tfa98xx_dbgfs_start_set,
+-	.llseek = default_llseek,
++static const TFA_OPS tfa98xx_dbgfs_calib_start_fops = {
++	TFA_OPEN = simple_open,
++	TFA_WRITE = tfa98xx_dbgfs_start_set,
++	TFA_LSEEK = default_llseek,
+ };
+ 
+-static const struct file_operations tfa98xx_dbgfs_r_fops = {
+-	.open = simple_open,
+-	.read = tfa98xx_dbgfs_r_read,
+-	.llseek = default_llseek,
++static const TFA_OPS tfa98xx_dbgfs_r_fops = {
++	TFA_OPEN = simple_open,
++	TFA_READ = tfa98xx_dbgfs_r_read,
++	TFA_LSEEK = default_llseek,
+ };
+ 
+ #ifdef OPLUS_ARCH_EXTENDS
+-static const struct file_operations tfa98xx_dbgfs_range_fops = {
+-	.open = simple_open,
+-	.read = tfa98xx_dbgfs_range_read,
+-	.llseek = default_llseek,
++static const TFA_OPS tfa98xx_dbgfs_range_fops = {
++	TFA_OPEN = simple_open,
++	TFA_READ = tfa98xx_dbgfs_range_read,
++	TFA_LSEEK = default_llseek,
+ };
+-static const struct file_operations tfa98xx_dbgfs_r_aging_fops = {
+-	.open = simple_open,
+-	.read = tfa98xx_dbgfs_r_aging_read,
+-	.llseek = default_llseek,
++static const TFA_OPS tfa98xx_dbgfs_r_aging_fops = {
++	TFA_OPEN = simple_open,
++	TFA_READ = tfa98xx_dbgfs_r_aging_read,
++	TFA_LSEEK = default_llseek,
+ };
+-static const struct file_operations tfa98xx_dbgfs_r_impedance_fops = {
+-	.open = simple_open,
+-	.read = tfa98xx_dbgfs_r_impedance_read,
+-	.llseek = default_llseek,
++static const TFA_OPS tfa98xx_dbgfs_r_impedance_fops = {
++	TFA_OPEN = simple_open,
++	TFA_READ = tfa98xx_dbgfs_r_impedance_read,
++	TFA_LSEEK = default_llseek,
+ };
+ #endif /* OPLUS_ARCH_EXTENDS */
+ 
+-static const struct file_operations tfa98xx_dbgfs_version_fops = {
+-	.open = simple_open,
+-	.read = tfa98xx_dbgfs_version_read,
+-	.llseek = default_llseek,
++static const TFA_OPS tfa98xx_dbgfs_version_fops = {
++	TFA_OPEN = simple_open,
++	TFA_READ = tfa98xx_dbgfs_version_read,
++	TFA_LSEEK = default_llseek,
+ };
+ 
+-static const struct file_operations tfa98xx_dbgfs_dsp_state_fops = {
+-	.open = simple_open,
+-	.read = tfa98xx_dbgfs_dsp_state_get,
+-	.write = tfa98xx_dbgfs_dsp_state_set,
+-	.llseek = default_llseek,
++static const TFA_OPS tfa98xx_dbgfs_dsp_state_fops = {
++	TFA_OPEN = simple_open,
++	TFA_READ = tfa98xx_dbgfs_dsp_state_get,
++	TFA_WRITE = tfa98xx_dbgfs_dsp_state_set,
++	TFA_LSEEK = default_llseek,
+ };
+ 
+-static const struct file_operations tfa98xx_dbgfs_fw_state_fops = {
+-	.open = simple_open,
+-	.read = tfa98xx_dbgfs_fw_state_get,
+-	.llseek = default_llseek,
++static const TFA_OPS tfa98xx_dbgfs_fw_state_fops = {
++	TFA_OPEN = simple_open,
++	TFA_READ = tfa98xx_dbgfs_fw_state_get,
++	TFA_LSEEK = default_llseek,
+ };
+ 
+-static const struct file_operations tfa98xx_dbgfs_rpc_fops = {
+-	.open = simple_open,
+-	.read = tfa98xx_dbgfs_rpc_read,
+-	.write = tfa98xx_dbgfs_rpc_send,
+-	.llseek = default_llseek,
++static const TFA_OPS tfa98xx_dbgfs_rpc_fops = {
++	TFA_OPEN = simple_open,
++	TFA_READ = tfa98xx_dbgfs_rpc_read,
++	TFA_WRITE = tfa98xx_dbgfs_rpc_send,
++	TFA_LSEEK = default_llseek,
+ };
+ 
+ static void tfa98xx_debug_init(struct tfa98xx *tfa98xx, struct i2c_client *i2c)
+@@ -3806,7 +3819,7 @@
+ {
+ 	tfa98xx->dsp_fw_state = TFA98XX_DSP_FW_PENDING;
+ 
+-	return request_firmware_nowait(THIS_MODULE, FW_ACTION_HOTPLUG,
++	return request_firmware_nowait(THIS_MODULE, FW_ACTION_UEVENT,
+ 	                               fw_name, tfa98xx->dev, GFP_KERNEL,
+ 	                               tfa98xx, tfa98xx_container_loaded);
+ }

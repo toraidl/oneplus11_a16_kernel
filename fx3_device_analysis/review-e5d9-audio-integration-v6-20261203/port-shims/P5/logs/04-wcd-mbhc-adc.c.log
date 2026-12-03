@@ -1,0 +1,20 @@
+verify_command: make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-P5/vendor-out M=/tmp/opencode/port-P5/audio-kernel ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-P5/audio-kernel TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -DOPLUS_ARCH_EXTENDS' -k -j1 --output-sync=target asoc/codecs/wcd-mbhc-adc.o
+make_exit: 2; compiler_errors: 1
+make: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
+make[4]: *** No rule to make target '/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-adc.o'.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:539: __build] Error 2
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: /tmp/opencode/port-P5/audio-kernel/asoc] Error 2
+  CC [M]  /tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-adc.o
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-adc.c:1360:34: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+                        wcd_mbhc_report_plug(mbhc, 0, SND_JACK_UNSUPPORTED);
+                                                      ^
+1 error generated.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: /tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-adc.o] Error 1
+make[3]: Target '__build' not remade because of errors.
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: /tmp/opencode/port-P5/audio-kernel/asoc/codecs] Error 2
+make[2]: Target '__build' not remade because of errors.
+make[1]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/Makefile:2022: /tmp/opencode/port-P5/audio-kernel] Error 2
+make[1]: Target 'asoc/codecs/wcd-mbhc-adc.o' not remade because of errors.
+make: *** [Makefile:239: __sub-make] Error 2
+make: Target 'asoc/codecs/wcd-mbhc-adc.o' not remade because of errors.
+make: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'

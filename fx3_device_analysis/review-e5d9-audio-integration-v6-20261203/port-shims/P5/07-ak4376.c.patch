@@ -1,0 +1,119 @@
+--- a/oppo/codecs/ak4376/ak4376.c
++++ b/oppo/codecs/ak4376/ak4376.c
+@@ -713,7 +713,7 @@
+ 
+ 	for (i = regs; i <= rege; i++ ) {
+ 		if (ak4376_readable(NULL, i)) {
+-			value = snd_soc_component_read32(component, i);
++			value = snd_soc_component_read(component, i);
+ 			printk("***AK4376 Addr,Reg=(%x, %x)\n", i, value);
+ 		}
+ 	}
+@@ -779,7 +779,7 @@
+ 	u8 MSmode;
+ 	struct ak4376_priv *ak4376 = snd_soc_component_get_drvdata(component);
+ 
+-	MSmode = snd_soc_component_read32(component, AK4376_15_AUDIO_IF_FORMAT);
++	MSmode = snd_soc_component_read(component, AK4376_15_AUDIO_IF_FORMAT);
+ 	pr_info("%s event = %d, MSmode = 0x%x, nPllMode=%d \n", __func__, event, MSmode, ak4376->nPllMode);
+ 
+ 	switch (event) {
+@@ -1111,7 +1111,7 @@
+ 			}
+ 		}
+ 
+-		mode = snd_soc_component_read32(component, AK4376_05_CLOCK_MODE_SELECT);
++		mode = snd_soc_component_read(component, AK4376_05_CLOCK_MODE_SELECT);
+ 		mode &= ~AK4376_CM;
+ 
+ 		if (ak4376->lpmode == 0) { //High Performance Mode
+@@ -1127,7 +1127,7 @@
+ 				break;
+ 			case 256:
+ 				mode |= AK4376_CM_0;
+-				mode2 = snd_soc_component_read32(component, AK4376_24_MODE_CONTROL);
++				mode2 = snd_soc_component_read(component, AK4376_24_MODE_CONTROL);
+ 				if ( fs <= 12000 ) {
+ 					mode2 |= 0x40; //DSMLP=1
+ 					snd_soc_component_write(component, AK4376_24_MODE_CONTROL, mode2);
+@@ -1186,7 +1186,7 @@
+ 
+ 	akdbgprt("\t[AK4376] %s(%d)\n",__FUNCTION__,__LINE__);
+ 
+-	mode = snd_soc_component_read32(component, AK4376_05_CLOCK_MODE_SELECT);
++	mode = snd_soc_component_read(component, AK4376_05_CLOCK_MODE_SELECT);
+ 	mode &= ~AK4376_CM;
+ 
+ 	if (fs <= 24000) {
+@@ -1310,7 +1310,7 @@
+ 	nfs = ak4376->fs1;
+ 
+ 	//LVDTM2-0 bits set
+-	ret = snd_soc_component_read32(component, AK4376_03_POWER_MANAGEMENT4);
++	ret = snd_soc_component_read(component, AK4376_03_POWER_MANAGEMENT4);
+ 	curdata = (ret & 0x70) >> 4; //Current data Save
+ 	ret &= ~0x70;
+ 	do {
+@@ -1325,7 +1325,7 @@
+ 	}
+ 
+ 	//VDDTM3-0 bits set
+-	ret = snd_soc_component_read32(component, AK4376_04_OUTPUT_MODE_SETTING);
++	ret = snd_soc_component_read(component, AK4376_04_OUTPUT_MODE_SETTING);
+ 	curdata = (ret & 0x3C) >> 2; //Current data Save
+ 	ret &= ~0x3C;
+ 	do {
+@@ -1349,7 +1349,7 @@
+ 
+ 	akdbgprt("\t[AK4376] %s(%d)\n", __FUNCTION__, __LINE__);
+ 
+-	fs = snd_soc_component_read32(component, AK4376_05_CLOCK_MODE_SELECT);
++	fs = snd_soc_component_read(component, AK4376_05_CLOCK_MODE_SELECT);
+ 	fs &= ~AK4376_FS;
+ 
+ 	switch (nfs1) {
+@@ -1459,7 +1459,7 @@
+ 	ak4376_pdn_control(component, 1);
+ 
+ 	/* set master/slave audio interface */
+-	format = snd_soc_component_read32(component, AK4376_15_AUDIO_IF_FORMAT);
++	format = snd_soc_component_read(component, AK4376_15_AUDIO_IF_FORMAT);
+ 	format &= ~AK4376_DIF;
+ 
+ 	switch (fmt & SND_SOC_DAIFMT_MASTER_MASK) {
+@@ -1583,7 +1583,7 @@
+ 	struct ak4376_priv *ak4376 = snd_soc_component_get_drvdata(component);
+ 
+ 	if (ak4376->pdn1 == 0) {
+-		rdata = snd_soc_component_read32(component, reg);
++		rdata = snd_soc_component_read(component, reg);
+ 		dev_dbg(component->dev,"%s Read cache\n", __FUNCTION__);
+ 	} else if ((ak4376->pdn1 == 1) || (ak4376->pdn1 == 2)) {
+ 		wlen = 1;
+@@ -1662,7 +1662,7 @@
+ 	return 0;
+ }
+ 
+-static int ak4376_set_dai_mute(struct snd_soc_dai *dai, int mute)
++static int ak4376_set_dai_mute(struct snd_soc_dai *dai, int mute, int stream)
+ {
+ 	u8 MSmode;
+ 	struct snd_soc_component *component = dai->component;
+@@ -1673,7 +1673,7 @@
+ 
+ 	if (ak4376->nPllMode == 0) {
+ 		if ( ak4376->nDACOn == 0 ) {
+-			MSmode = snd_soc_component_read32(component, AK4376_15_AUDIO_IF_FORMAT);
++			MSmode = snd_soc_component_read(component, AK4376_15_AUDIO_IF_FORMAT);
+ 			if (MSmode & 0x10) { //Master mode
+ 				snd_soc_component_update_bits(component, AK4376_15_AUDIO_IF_FORMAT, 0x10, 0x00); //MS bit = 0
+ 			}
+@@ -1703,7 +1703,7 @@
+ 	.set_sysclk = ak4376_set_dai_sysclk,
+ 	.set_fmt = ak4376_set_dai_fmt,
+ 	.trigger = ak4376_trigger,
+-	.digital_mute = ak4376_set_dai_mute,
++	.mute_stream = ak4376_set_dai_mute,
+ };
+ 
+ struct snd_soc_dai_driver ak4376_dai[] = {

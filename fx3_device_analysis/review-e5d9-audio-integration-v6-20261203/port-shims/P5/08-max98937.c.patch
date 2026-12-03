@@ -1,0 +1,156 @@
+--- a/oppo/codecs/max989xx/max98937.c
++++ b/oppo/codecs/max989xx/max98937.c
+@@ -809,7 +809,6 @@
+ static int max989xx_calib_get(uint32_t* calib_value, int ch)
+ {
+ 	struct file *pfile = NULL;
+-	mm_segment_t old_fs;
+ 	int found = 0;
+ 	loff_t pos = 0;
+ 	const char * filename = NULL;
+@@ -824,13 +823,10 @@
+ 	}
+ 
+ 	*calib_value = 0;
+-	old_fs = get_fs();
+-	set_fs(KERNEL_DS);
+-
+ 	pfile = filp_open(filename, O_RDONLY, 0);
+ 	if (!IS_ERR_OR_NULL(pfile)) {
+ 		found = 1;
+-		vfs_read(pfile, (char *)calib_value, sizeof(uint32_t), &pos);
++		kernel_read(pfile, (char *)calib_value, sizeof(uint32_t), &pos);
+ 		pr_info("%s get calib_value %d from %s \n",
+ 			__func__, *calib_value, filename);
+ 		filp_close(pfile, NULL);
+@@ -839,15 +835,12 @@
+ 		found = 0;
+ 	}
+ 
+-	set_fs(old_fs);
+-
+ 	return found;
+ }
+ 
+ static int max989xx_calib_save (uint32_t calib_value, int ch)
+ {
+ 	struct file *pfile = NULL;
+-	mm_segment_t old_fs;
+ 	int ret = 0;
+ 	loff_t pos = 0;
+ 	const char * filename = NULL;
+@@ -861,21 +854,16 @@
+ 		return -1;
+ 	}
+ 
+-	old_fs = get_fs();
+-	set_fs(KERNEL_DS);
+-
+ 	pfile = filp_open(filename, O_RDWR | O_CREAT, 0666);
+ 	if (!IS_ERR(pfile)) {
+ 		pr_info("%s: save %s, calib_value=%d\n",
+ 			__func__, filename, calib_value);
+-		vfs_write(pfile, (char *)&calib_value, sizeof(uint32_t), &pos);
++		kernel_write(pfile, (char *)&calib_value, sizeof(uint32_t), &pos);
+ 		filp_close(pfile, NULL);
+ 	} else {
+ 		pr_info("%s: %s open failed! \n", __func__, filename);
+ 		ret = -1;
+ 	}
+-
+-	set_fs(old_fs);
+ 
+ 	return ret;
+ }
+@@ -1235,10 +1223,24 @@
+ 	return ret;
+ }
+ 
+-static const struct file_operations max989xx_dbg_calibrate_fops = {
+-	.open = simple_open,
+-	.read = max989xx_dbg_calibrate_read,
+-	.llseek = default_llseek,
++#ifdef CONFIG_DEBUG_FS
++#define MAX989XX_OPS struct file_operations
++#define MAX989XX_OPEN .open
++#define MAX989XX_READ .read
++#define MAX989XX_WRITE .write
++#define MAX989XX_LSEEK .llseek
++#else
++#define MAX989XX_OPS struct proc_ops
++#define MAX989XX_OPEN .proc_open
++#define MAX989XX_READ .proc_read
++#define MAX989XX_WRITE .proc_write
++#define MAX989XX_LSEEK .proc_lseek
++#endif
++
++static const MAX989XX_OPS max989xx_dbg_calibrate_fops = {
++	MAX989XX_OPEN = simple_open,
++	MAX989XX_READ = max989xx_dbg_calibrate_read,
++	MAX989XX_LSEEK = default_llseek,
+ };
+ 
+ static ssize_t max989xx_dbg_status_read(struct file *file,
+@@ -1352,39 +1354,39 @@
+ 
+ #endif /* OPLUS_ARCH_EXTENDS */
+ 
+-static const struct file_operations max989xx_dbg_impedance_fops = {
+-	.open = simple_open,
+-	.read = max989xx_dbg_impedance_read,
+-	.llseek = default_llseek,
++static const MAX989XX_OPS max989xx_dbg_impedance_fops = {
++	MAX989XX_OPEN = simple_open,
++	MAX989XX_READ = max989xx_dbg_impedance_read,
++	MAX989XX_LSEEK = default_llseek,
+ };
+ 
+-static const struct file_operations max989xx_dbg_f0_fops = {
+-	.open = simple_open,
+-	.read = max989xx_dbg_f0_read,
+-	.llseek = default_llseek,
++static const MAX989XX_OPS max989xx_dbg_f0_fops = {
++	MAX989XX_OPEN = simple_open,
++	MAX989XX_READ = max989xx_dbg_f0_read,
++	MAX989XX_LSEEK = default_llseek,
+ };
+ 
+-static const struct file_operations max989xx_dbg_temperature_fops = {
+-	.open = simple_open,
+-	.read = max989xx_dbg_temperature_read,
+-	.llseek = default_llseek,
++static const MAX989XX_OPS max989xx_dbg_temperature_fops = {
++	MAX989XX_OPEN = simple_open,
++	MAX989XX_READ = max989xx_dbg_temperature_read,
++	MAX989XX_LSEEK = default_llseek,
+ };
+ 
+-static const struct file_operations max989xx_dbg_status_fops = {
+-	.open = simple_open,
+-	.read = max989xx_dbg_status_read,
++static const MAX989XX_OPS max989xx_dbg_status_fops = {
++	MAX989XX_OPEN = simple_open,
++	MAX989XX_READ = max989xx_dbg_status_read,
+ };
+ 
+ #ifdef OPLUS_ARCH_EXTENDS
+-static const struct file_operations max989xx_dbg_range_fops = {
+-	.open = simple_open,
+-	.read = max989xx_dbg_range_read,
+-	.llseek = default_llseek,
++static const MAX989XX_OPS max989xx_dbg_range_fops = {
++	MAX989XX_OPEN = simple_open,
++	MAX989XX_READ = max989xx_dbg_range_read,
++	MAX989XX_LSEEK = default_llseek,
+ };
+-static const struct file_operations max989xx_dbg_calibartion_fops = {
+-	.open = simple_open,
+-	.read = max989xx_dbg_calibration_read,
+-	.llseek = default_llseek,
++static const MAX989XX_OPS max989xx_dbg_calibartion_fops = {
++	MAX989XX_OPEN = simple_open,
++	MAX989XX_READ = max989xx_dbg_calibration_read,
++	MAX989XX_LSEEK = default_llseek,
+ };
+ #endif /* OPLUS_ARCH_EXTENDS */
+ 

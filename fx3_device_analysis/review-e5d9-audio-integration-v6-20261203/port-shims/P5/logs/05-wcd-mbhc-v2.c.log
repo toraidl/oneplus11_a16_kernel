@@ -1,0 +1,279 @@
+verify_command: make -C /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel O=/tmp/opencode/port-P5/vendor-out M=/tmp/opencode/port-P5/audio-kernel ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=audio AUDIO_ROOT=/tmp/opencode/port-P5/audio-kernel TARGET_BUILD_VARIANT=user 'KCFLAGS=-ferror-limit=0 -DOPLUS_ARCH_EXTENDS' -k -j1 --output-sync=target asoc/codecs/wcd-mbhc-v2.o
+make_exit: 2; compiler_errors: 64
+make: Entering directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'
+make[4]: *** No rule to make target '/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.o'.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:539: __build] Error 2
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: /tmp/opencode/port-P5/audio-kernel/asoc] Error 2
+  CC [M]  /tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.o
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:49:28: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+                                     mbhc->hph_status, WCD_MBHC_JACK_MASK);
+                                                       ^
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:124:48: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+#define WCD_MBHC_JACK_MASK (SND_JACK_HEADSET | SND_JACK_OC_HPHL | \
+                                               ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:49:28: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:125:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_OC_HPHR | SND_JACK_LINEOUT | \
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:49:28: error: use of undeclared identifier 'SND_JACK_MICROPHONE2'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:126:29: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_MECHANICAL | SND_JACK_MICROPHONE2 | \
+                                                 ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:49:28: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:127:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_UNSUPPORTED)
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:66:28: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+        __hphocp_off_report(mbhc, SND_JACK_OC_HPHR,
+                                  ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:72:28: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+        __hphocp_off_report(mbhc, SND_JACK_OC_HPHL,
+                                  ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:329:26: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+                if (mbhc->hph_status & SND_JACK_OC_HPHL)
+                                       ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:330:29: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+                        hphlocp_off_report(mbhc, SND_JACK_OC_HPHL);
+                                                 ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:347:26: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+                if (mbhc->hph_status & SND_JACK_OC_HPHR)
+                                       ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:348:29: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+                        hphrocp_off_report(mbhc, SND_JACK_OC_HPHR);
+                                                 ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:641:23: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+                                mbhc->hph_status, WCD_MBHC_JACK_MASK);
+                                                  ^
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:124:48: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+#define WCD_MBHC_JACK_MASK (SND_JACK_HEADSET | SND_JACK_OC_HPHL | \
+                                               ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:641:23: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:125:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_OC_HPHR | SND_JACK_LINEOUT | \
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:641:23: error: use of undeclared identifier 'SND_JACK_MICROPHONE2'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:126:29: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_MECHANICAL | SND_JACK_MICROPHONE2 | \
+                                                 ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:641:23: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:127:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_UNSUPPORTED)
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:643:28: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+                hphrocp_off_report(mbhc, SND_JACK_OC_HPHR);
+                                         ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:644:28: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+                hphlocp_off_report(mbhc, SND_JACK_OC_HPHL);
+                                         ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:682:9: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+                                        0, WCD_MBHC_JACK_MASK);
+                                           ^
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:124:48: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+#define WCD_MBHC_JACK_MASK (SND_JACK_HEADSET | SND_JACK_OC_HPHL | \
+                                               ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:682:9: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:125:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_OC_HPHR | SND_JACK_LINEOUT | \
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:682:9: error: use of undeclared identifier 'SND_JACK_MICROPHONE2'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:126:29: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_MECHANICAL | SND_JACK_MICROPHONE2 | \
+                                                 ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:682:9: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:127:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_UNSUPPORTED)
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:698:7: error: use of undeclared identifier 'SND_JACK_ANC_HEADPHONE'
+                                                SND_JACK_ANC_HEADPHONE |
+                                                ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:699:7: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+                                                SND_JACK_UNSUPPORTED);
+                                                ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:709:25: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+                else if (jack_type == SND_JACK_UNSUPPORTED)
+                                      ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:716:27: error: use of undeclared identifier 'SND_JACK_ANC_HEADPHONE'; did you mean 'SND_JACK_HEADPHONE'?
+                } else if (jack_type == SND_JACK_ANC_HEADPHONE)
+                                        ^~~~~~~~~~~~~~~~~~~~~~
+                                        SND_JACK_HEADPHONE
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/jack.h:39:2: note: 'SND_JACK_HEADPHONE' declared here
+        SND_JACK_HEADPHONE      = 0x0001,
+        ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:749:8: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+                                                        SND_JACK_UNSUPPORTED);
+                                                        ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:753:8: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+                                                        WCD_MBHC_JACK_MASK);
+                                                        ^
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:124:48: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+#define WCD_MBHC_JACK_MASK (SND_JACK_HEADSET | SND_JACK_OC_HPHL | \
+                                               ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:753:8: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:125:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_OC_HPHR | SND_JACK_LINEOUT | \
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:753:8: error: use of undeclared identifier 'SND_JACK_MICROPHONE2'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:126:29: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_MECHANICAL | SND_JACK_MICROPHONE2 | \
+                                                 ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:753:8: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:127:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_UNSUPPORTED)
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:771:7: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+                                                SND_JACK_UNSUPPORTED);
+                                                ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:775:7: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+                                                WCD_MBHC_JACK_MASK);
+                                                ^
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:124:48: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+#define WCD_MBHC_JACK_MASK (SND_JACK_HEADSET | SND_JACK_OC_HPHL | \
+                                               ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:775:7: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:125:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_OC_HPHR | SND_JACK_LINEOUT | \
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:775:7: error: use of undeclared identifier 'SND_JACK_MICROPHONE2'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:126:29: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_MECHANICAL | SND_JACK_MICROPHONE2 | \
+                                                 ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:775:7: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:127:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_UNSUPPORTED)
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:801:5: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+                                WCD_MBHC_JACK_MASK);
+                                ^
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:124:48: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+#define WCD_MBHC_JACK_MASK (SND_JACK_HEADSET | SND_JACK_OC_HPHL | \
+                                               ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:801:5: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:125:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_OC_HPHR | SND_JACK_LINEOUT | \
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:801:5: error: use of undeclared identifier 'SND_JACK_MICROPHONE2'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:126:29: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_MECHANICAL | SND_JACK_MICROPHONE2 | \
+                                                 ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:801:5: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:127:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_UNSUPPORTED)
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:901:33: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+                wcd_mbhc_report_plug(mbhc, 1, SND_JACK_UNSUPPORTED);
+                                              ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:909:16: error: use of undeclared identifier 'SND_JACK_ANC_HEADPHONE'; did you mean 'SND_JACK_HEADPHONE'?
+                        jack_type = SND_JACK_ANC_HEADPHONE;
+                                    ^~~~~~~~~~~~~~~~~~~~~~
+                                    SND_JACK_HEADPHONE
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/jack.h:39:2: note: 'SND_JACK_HEADPHONE' declared here
+        SND_JACK_HEADPHONE      = 0x0001,
+        ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1079:16: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+                        jack_type = SND_JACK_UNSUPPORTED;
+                                    ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1097:16: error: use of undeclared identifier 'SND_JACK_ANC_HEADPHONE'; did you mean 'SND_JACK_HEADPHONE'?
+                        jack_type = SND_JACK_ANC_HEADPHONE;
+                                    ^~~~~~~~~~~~~~~~~~~~~~
+                                    SND_JACK_HEADPHONE
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/jack.h:39:2: note: 'SND_JACK_HEADPHONE' declared here
+        SND_JACK_HEADPHONE      = 0x0001,
+        ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1102:16: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+                        jack_type = SND_JACK_UNSUPPORTED;
+                                    ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1308:16: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+                        jack_type = SND_JACK_UNSUPPORTED;
+                                    ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1326:16: error: use of undeclared identifier 'SND_JACK_ANC_HEADPHONE'; did you mean 'SND_JACK_HEADPHONE'?
+                        jack_type = SND_JACK_ANC_HEADPHONE;
+                                    ^~~~~~~~~~~~~~~~~~~~~~
+                                    SND_JACK_HEADPHONE
+/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/sound/jack.h:39:2: note: 'SND_JACK_HEADPHONE' declared here
+        SND_JACK_HEADPHONE      = 0x0001,
+        ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1331:16: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+                        jack_type = SND_JACK_UNSUPPORTED;
+                                    ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1679:24: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+                        mbhc->hph_status |= SND_JACK_OC_HPHL;
+                                            ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1682:10: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+                                            WCD_MBHC_JACK_MASK);
+                                            ^
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:127:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_UNSUPPORTED)
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1682:10: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:124:48: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+#define WCD_MBHC_JACK_MASK (SND_JACK_HEADSET | SND_JACK_OC_HPHL | \
+                                               ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1682:10: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:125:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_OC_HPHR | SND_JACK_LINEOUT | \
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1682:10: error: use of undeclared identifier 'SND_JACK_MICROPHONE2'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:126:29: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_MECHANICAL | SND_JACK_MICROPHONE2 | \
+                                                 ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1722:23: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+                mbhc->hph_status |= SND_JACK_OC_HPHR;
+                                    ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1724:27: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+                                    mbhc->hph_status, WCD_MBHC_JACK_MASK);
+                                                      ^
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:124:48: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+#define WCD_MBHC_JACK_MASK (SND_JACK_HEADSET | SND_JACK_OC_HPHL | \
+                                               ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1724:27: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:125:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_OC_HPHR | SND_JACK_LINEOUT | \
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1724:27: error: use of undeclared identifier 'SND_JACK_MICROPHONE2'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:126:29: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_MECHANICAL | SND_JACK_MICROPHONE2 | \
+                                                 ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1724:27: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:127:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_UNSUPPORTED)
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1985:14: error: use of undeclared identifier 'POWER_SUPPLY_TYPEC_SINK_AUDIO_ADAPTER'
+        if (mode == POWER_SUPPLY_TYPEC_SINK_AUDIO_ADAPTER) {
+                    ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:1993:21: error: use of undeclared identifier 'POWER_SUPPLY_TYPEC_NONE'
+        } else if (mode == POWER_SUPPLY_TYPEC_NONE &&
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:2024:4: error: use of undeclared identifier 'POWER_SUPPLY_PROP_TYPEC_MODE'
+                        POWER_SUPPLY_PROP_TYPEC_MODE, &mode);
+                        ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:2033:21: error: use of undeclared identifier 'POWER_SUPPLY_TYPEC_SINK_AUDIO_ADAPTER'
+        if (mode.intval == POWER_SUPPLY_TYPEC_SINK_AUDIO_ADAPTER) {
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:2360:26: error: use of undeclared identifier 'SND_JACK_OC_HPHL'
+                                            "Headset Jack", WCD_MBHC_JACK_MASK,
+                                                            ^
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:124:48: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+#define WCD_MBHC_JACK_MASK (SND_JACK_HEADSET | SND_JACK_OC_HPHL | \
+                                               ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:2360:26: error: use of undeclared identifier 'SND_JACK_OC_HPHR'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:125:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_OC_HPHR | SND_JACK_LINEOUT | \
+                           ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:2360:26: error: use of undeclared identifier 'SND_JACK_MICROPHONE2'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:126:29: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_MECHANICAL | SND_JACK_MICROPHONE2 | \
+                                                 ^
+/tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.c:2360:26: error: use of undeclared identifier 'SND_JACK_UNSUPPORTED'
+/tmp/opencode/port-P5/audio-kernel/include/asoc/wcd-mbhc-v2.h:127:7: note: expanded from macro 'WCD_MBHC_JACK_MASK'
+                           SND_JACK_UNSUPPORTED)
+                           ^
+64 errors generated.
+make[3]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:295: /tmp/opencode/port-P5/audio-kernel/asoc/codecs/wcd-mbhc-v2.o] Error 1
+make[3]: Target '__build' not remade because of errors.
+make[2]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/scripts/Makefile.build:564: /tmp/opencode/port-P5/audio-kernel/asoc/codecs] Error 2
+make[2]: Target '__build' not remade because of errors.
+make[1]: *** [/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/Makefile:2022: /tmp/opencode/port-P5/audio-kernel] Error 2
+make[1]: Target 'asoc/codecs/wcd-mbhc-v2.o' not remade because of errors.
+make: *** [Makefile:239: __sub-make] Error 2
+make: Target 'asoc/codecs/wcd-mbhc-v2.o' not remade because of errors.
+make: Leaving directory '/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel'

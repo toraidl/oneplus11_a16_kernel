@@ -1,0 +1,104 @@
+--- a/asoc/codecs/wsa881x.c
++++ b/asoc/codecs/wsa881x.c
+@@ -19,7 +19,30 @@
+ #include <linux/of_platform.h>
+ #include <linux/regmap.h>
+ #include <linux/debugfs.h>
++#include <linux/mod_devicetable.h>
++#include <linux/irqdomain.h>
++
++/* 5.15 port: downstream SoundWire bus ABI dropped from mod_devicetable.h. */
++#ifndef SOUNDWIRE_NAME_SIZE
++#define SOUNDWIRE_NAME_SIZE 32
++#endif
++#ifndef __AUDIO_P2_SWR_DEVICE_ID_DEFINED
++#define __AUDIO_P2_SWR_DEVICE_ID_DEFINED
++struct swr_device_id {
++	char name[SOUNDWIRE_NAME_SIZE];
++	kernel_ulong_t driver_data;
++};
++#endif
++
+ #include <soc/soundwire.h>
++
++/* The implementation is supplied by the SoundWire regmap backend. */
++struct regmap *__devm_regmap_init_swr(struct swr_device *swr,
++					      const struct regmap_config *config,
++					      struct lock_class_key *lock_key,
++					      const char *lock_name);
++#define devm_regmap_init_swr(swr, config) \
++	__regmap_lockdep_wrapper(__devm_regmap_init_swr, #config, swr, config)
+ #include <sound/pcm.h>
+ #include <sound/pcm_params.h>
+ #include <sound/soc.h>
+@@ -341,7 +364,7 @@
+ 	snprintf(name, sizeof(name), "%s.%x", "wsa881x",
+ 		 (u32)wsa881x->swr_slave->addr);
+ 
+-	wsa881x->entry = snd_info_create_subdir(codec_root->module,
++	wsa881x->entry = snd_info_create_module_entry(codec_root->module,
+ 						(const char *)name,
+ 						codec_root);
+ 	if (!wsa881x->entry) {
+@@ -844,7 +867,7 @@
+ 			snd_soc_kcontrol_component(kcontrol);
+ 	u8 wsa_boost_level = 0;
+ 
+-	wsa_boost_level = snd_soc_component_read32(component,
++	wsa_boost_level = snd_soc_component_read(component,
+ 				WSA881X_BOOST_PRESET_OUT1);
+ 	ucontrol->value.integer.value[0] = wsa_boost_level;
+ 	dev_dbg(component->dev, "%s: boost level = 0x%x\n", __func__,
+@@ -1197,7 +1220,7 @@
+ 	struct wsa881x_priv *wsa881x = snd_soc_component_get_drvdata(component);
+ 
+ 	wsa881x->version =
+-			snd_soc_component_read32(component, WSA881X_CHIP_ID1);
++			snd_soc_component_read(component, WSA881X_CHIP_ID1);
+ 	wsa881x_regmap_defaults(wsa881x->regmap, wsa881x->version);
+ 	/* Enable software reset output from soundwire slave */
+ 	snd_soc_component_update_bits(component, WSA881X_SWR_RESET_EN,
+@@ -1237,7 +1260,7 @@
+ 	snd_soc_component_update_bits(component,
+ 			WSA881X_BOOST_SLOPE_COMP_ISENSE_FB,
+ 			0x03, 0x00);
+-	if (snd_soc_component_read32(component, WSA881X_OTP_REG_0))
++	if (snd_soc_component_read(component, WSA881X_OTP_REG_0))
+ 		snd_soc_component_update_bits(component,
+ 				WSA881X_BOOST_PRESET_OUT1,
+ 				0xF0, 0x70);
+@@ -1299,19 +1322,19 @@
+ 
+ 	snd_soc_component_update_bits(component, WSA881X_TADC_VALUE_CTL,
+ 				0x01, 0x00);
+-	wsa_temp_reg->dmeas_msb = snd_soc_component_read32(
++	wsa_temp_reg->dmeas_msb = snd_soc_component_read(
+ 					component, WSA881X_TEMP_MSB);
+-	wsa_temp_reg->dmeas_lsb = snd_soc_component_read32(
++	wsa_temp_reg->dmeas_lsb = snd_soc_component_read(
+ 					component, WSA881X_TEMP_LSB);
+ 	snd_soc_component_update_bits(component, WSA881X_TADC_VALUE_CTL,
+ 					0x01, 0x01);
+-	wsa_temp_reg->d1_msb = snd_soc_component_read32(
++	wsa_temp_reg->d1_msb = snd_soc_component_read(
+ 					component, WSA881X_OTP_REG_1);
+-	wsa_temp_reg->d1_lsb = snd_soc_component_read32(
++	wsa_temp_reg->d1_lsb = snd_soc_component_read(
+ 					component, WSA881X_OTP_REG_2);
+-	wsa_temp_reg->d2_msb = snd_soc_component_read32(
++	wsa_temp_reg->d2_msb = snd_soc_component_read(
+ 					component, WSA881X_OTP_REG_3);
+-	wsa_temp_reg->d2_lsb = snd_soc_component_read32(
++	wsa_temp_reg->d2_lsb = snd_soc_component_read(
+ 					component, WSA881X_OTP_REG_4);
+ 
+ 	wsa881x_resource_acquire(component, DISABLE);
+@@ -1447,7 +1470,7 @@
+ 		break;
+ 	case BOLERO_WSA_EVT_PA_ON_POST_FSCLK:
+ 	case BOLERO_WSA_EVT_PA_ON_POST_FSCLK_ADIE_LB:
+-		if ((snd_soc_component_read32(wsa881x->component,
++		if ((snd_soc_component_read(wsa881x->component,
+ 				WSA881X_SPKR_DAC_CTL) & 0x80) == 0x80)
+ 			snd_soc_component_update_bits(wsa881x->component,
+ 					      WSA881X_SPKR_DRV_EN,

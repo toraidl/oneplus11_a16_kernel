@@ -1,0 +1,35 @@
+--- a/asoc/codecs/wcd938x/wcd938x.c
++++ b/asoc/codecs/wcd938x/wcd938x.c
+@@ -12,7 +12,24 @@
+ #include <linux/kernel.h>
+ #include <linux/component.h>
+ #include <sound/soc.h>
++#include <dt-bindings/sound/audio-codec-port-types.h>
++#define snd_soc_component_read32 snd_soc_component_read
+ #include <sound/tlv.h>
++#include <linux/mod_devicetable.h>
++#include <linux/irqdomain.h>
++
++/* 5.15 port: downstream SoundWire bus ABI dropped from mod_devicetable.h. */
++#ifndef SOUNDWIRE_NAME_SIZE
++#define SOUNDWIRE_NAME_SIZE 32
++#endif
++#ifndef __AUDIO_P2_SWR_DEVICE_ID_DEFINED
++#define __AUDIO_P2_SWR_DEVICE_ID_DEFINED
++struct swr_device_id {
++	char name[SOUNDWIRE_NAME_SIZE];
++	kernel_ulong_t driver_data;
++};
++#endif
++
+ #include <soc/soundwire.h>
+ #include <linux/regmap.h>
+ #include <sound/soc.h>
+@@ -20,7 +37,6 @@
+ #include <asoc/wcdcal-hwdep.h>
+ #include <asoc/msm-cdc-pinctrl.h>
+ #include <asoc/msm-cdc-supply.h>
+-#include <dt-bindings/sound/audio-codec-port-types.h>
+ 
+ #include "internal.h"
+ #include "wcd938x-registers.h"
