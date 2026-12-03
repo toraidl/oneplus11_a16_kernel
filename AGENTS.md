@@ -187,3 +187,23 @@ and remain hash-pinned in SHA256SUMS/diagnostic manifests.
 - Push to origin after each atomic commit unless the user says otherwise.
 - When a delegation produced a committed deliverable, record the task link
   and model with that evidence.
+
+## Sub-agent delegation policy (operator-approved 20261204)
+
+- Depth cap: coordinator -> worker -> subworker MAX (2 hops). A
+  subworker MUST NOT delegate further. No recursive/autonomous
+  fan-out; every delegation is coordinator-authorized in-brief.
+- Breadth cap: ~4 concurrent workers. Free-tier models throttle
+  (429 seen on DeepSeek) — stagger on limit, do not hammer.
+- Leaves prefer free/cheap models (Beam Contributor,
+  ninerouter/deepseek-v4.1-flash — resolve exact IDs via
+  orchestrator_capabilities at dispatch; Iceman unconfirmed, verify
+  before use) for MECHANICAL, file-scoped, artifact-verifiable
+  tasks only (per-file port, checklist, log parse). Briefs carry
+  full context; results must include unified diffs + exact verify
+  commands + logs. Failed verification = rework, never silent
+  retry loops.
+- Judgment stays premium: Sol reviews + hard problems (mechanism,
+  ownership, sign-off). Luna MAX for heavy implementation.
+  Coordinator verifies everything cheaply (grep/SHA/make) before
+  commit. Model/provider switches need operator approval.
