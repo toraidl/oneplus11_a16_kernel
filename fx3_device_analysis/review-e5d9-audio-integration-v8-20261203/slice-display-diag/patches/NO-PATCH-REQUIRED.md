@@ -13,4 +13,6 @@ contains the string. See `../strings-proof.txt` and `../DIAG-PORT-REPORT.md`.
 
 No `.patch` file is emitted because no source delta is needed for the requested
 telemetry. E5D2's later transition-only markers are not part of the requested
-field list.
+field list. The separate rebuild attempt contains the string but fails the
+E5D9 vermagic/dependency ABI comparison; keep the exact E5D9 module and do not
+substitute that rebuild. See `../abi-check.txt`.

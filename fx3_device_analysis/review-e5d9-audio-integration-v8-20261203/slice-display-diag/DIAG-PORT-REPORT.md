@@ -60,21 +60,30 @@ telemetry input, so they are not being added here.
 
 - `msm_drm.ko` rebuilt from the E5BH source using Clang `r450784e`,
   `CONFIG_ARCH_KONA=y`, `CONFIG_WERROR=y`, E5D8's prepared output, and the
-  provider symbol tables used by the display build. The module build completed
+  provider symbol tables used by the display build. Compilation completed
   without warnings or errors; see `module-build.log`.
 - The rebuilt module SHA-256 is
-  `2bb6c5d471abd9a010a383f66bc3be532db7406b32a20b3d774f1f73bf8fa0c3`.
-  `__versions` is byte-identical (38,336 bytes), its undefined symbol set is
-  identical (598 symbols), and `vermagic` and `depends` match E5D9. The
-  executable/data section sizes match; `.rodata` grows by `0x460`. The
-  196,504-byte total file growth is build/debug/source-path data, not an ABI
-  change. Details are in `abi-check.txt`.
+  `0fd7829a4b607bdaed1df59f50d3c32ca3e56969323a901952141ac51b3f6949`, but it
+  is **not ABI-compatible** with E5D9 and must not replace its module. Its
+  `vermagic` differs (`5.15.197-o-g5f6c469e916c-dirty` vs
+  `5.15.197-g8b939bbf6d30-dirty`), its `depends` omits
+  `msm_dma_iommu_mapping` and `qcom_va_minidump`, `__versions` differs, and
+  its undefined-symbol count is 595 vs E5D9's 598. The E5D9 imports
+  `msm_dma_unmap_all_for_dev`, `qcom_va_md_add_region`, and
+  `qcom_va_md_register` are absent from this rebuild. The current source/output
+  pairing therefore does not provide a safe replacement artifact. Full
+  comparison is in `abi-check.txt`.
 - The prepared-output kernel `Image` build completed with Clang `r450784e`,
   using E5D8's `.config` and `Module.symvers` as inputs. Kbuild normalized
   generated configuration symbols; the resulting output `.config` hash is
   `556bd481846946be4e1956d33fba35e70052a359a1548b27e48aacc8359ff5ab`, while
   `Module.symvers` stayed byte-identical at
   `b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f`.
+  Kbuild warned that `POWER_RESET_MSM` and `INTERCONNECT_QCOM` had invalid `m`
+  values in the carried config and normalized generated configuration; it also
+  emitted BTF duplicate-ID and one existing const-qualifier warning. The build
+  completed, but these warnings and the byte delta further disqualify this
+  Image as a candidate.
   The rebuilt `Image` is SHA-256
   `c21ebacba5f1f5d65acafe5dbc6db1cf2642ba15dfd0ce1c3fa5b62a58faca25`,
   43,182,592 bytes: 1,306,624 bytes larger than D9, with 38,112,969 differing
@@ -84,10 +93,12 @@ telemetry input, so they are not being added here.
 ## Packaging guidance and residual
 
 The separate combined-image pack step should carry the existing E5D9
-`lib/modules/5.15/msm_drm.ko` forward. Verify the extracted module member and
-its hash after packing; a `strings` scan of the compressed outer image is not
-a sufficient check. If that module is retained, this telemetry feature needs
-no additional source delta. The E5D2-only transition markers would require a
+`lib/modules/5.15/msm_drm.ko` forward. Do not substitute the rebuilt module or
+the rebuilt `Image`: both fail the package comparison, and the module also
+fails ABI checks. Verify the extracted module member and its hash after
+packing; a `strings` scan of the compressed outer image is not a sufficient
+check. If the E5D9 module is retained, this telemetry feature needs no
+additional source delta. The E5D2-only transition markers would require a
 separate, explicit scope decision.
 
 This is offline verification only. No phone, flash, commit, or push was used;

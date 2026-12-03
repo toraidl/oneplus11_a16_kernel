@@ -10790,3 +10790,17 @@ v5 stage_dtb repair + 6-import providers (real vs stub, judged)
 + transport load-path verdict (built-in ksymtab check first,
 E5D9 g8b939bb-loads + E5D4 precedents on record) + full gate
 re-run + pack + verify.sh. Output extends slice-combined/.
+
+## E4F_DISP_DIAG_CLOSED_20261204
+
+Luna display-diag delivered and CLOSED: no source patch needed.
+E5D9 msm_drm.ko == E5BH-built module (SHA match, 0444 param +
+kickoff/pp_done fields); raw-img strings missed it only because
+the ramdisk is gzip-compressed (matches coordinator's
+independent extraction). Luna's rebuilt module carries the
+string but FAILS E5D9 ABI comparison — must NOT replace shipped
+module; rebuilt Image differs and lacks it (expected: param
+lives in the loadable module). Combined image carries E5D9
+msm_drm.ko as-is + verifies the extracted module after packing.
+Live sysfs/counter increments still unverified — first-boot
+checklist item.

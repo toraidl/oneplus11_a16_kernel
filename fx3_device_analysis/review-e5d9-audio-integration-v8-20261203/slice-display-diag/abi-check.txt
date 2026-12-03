@@ -1,27 +1,28 @@
-E5D9 payload msm_drm.ko sha256: 116b63682192c019939c38f3cf9ce619b96a88854cce6e9bdad4a1c2ba27f685
-Rebuilt msm_drm.ko sha256: 2bb6c5d471abd9a010a383f66bc3be532db7406b32a20b3d774f1f73bf8fa0c3
-E5D9/rebuilt vermagic: 5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64
-5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64
-E5D9/rebuilt depends: qcom_iommu_util,msm_dma_iommu_mapping,mem_buf_dev,qcom_rpmh,llcc-qcom,spmi-pmic-arb,pinctrl-msm,qcom_va_minidump,qcom-scm
-qcom_iommu_util,msm_dma_iommu_mapping,mem_buf_dev,qcom_rpmh,llcc-qcom,spmi-pmic-arb,pinctrl-msm,qcom_va_minidump,qcom-scm
-__versions bytes: 38336
-__versions: byte-identical (PASS)
-undefined symbols: base=598
-undefined symbols: rebuilt=598
-undefined symbol set: identical (PASS)
+E5D9 payload msm_drm.ko SHA-256:
+  116b63682192c019939c38f3cf9ce619b96a88854cce6e9bdad4a1c2ba27f685
+Rebuilt msm_drm.ko SHA-256:
+  0fd7829a4b607bdaed1df59f50d3c32ca3e56969323a901952141ac51b3f6949
+Rebuilt module size: 39980136 bytes (E5D9: 40025632 bytes; -45496 bytes)
 
-Section sizes from readelf -SW:
-  [ 7] .data             PROGBITS        0000000000000000 008980 0114e0 00  WA  0   0 16
-  [ 8] .rodata           PROGBITS        0000000000000000 019e60 050c0c 00 AMS  0   0 16
-  [ 9] .text             PROGBITS        0000000000000000 06b000 1181b8 00 AXo  0   0 4096
-  [49] .modinfo          PROGBITS        0000000000000000 184050 0006c1 00   A  0   0  1
-  [50] .init.text        PROGBITS        0000000000000000 184714 000654 00  AX  0   0  4
-  [52] .exit.text        PROGBITS        0000000000000000 184d68 0000d8 00  AX  0   0  4
-  [69] __versions        PROGBITS        0000000000000000 185400 0095c0 00   A  0   0  8
-  [ 7] .data             PROGBITS        0000000000000000 008980 0114e0 00  WA  0   0 16
-  [ 8] .rodata           PROGBITS        0000000000000000 019e60 05106c 00 AMS  0   0 16
-  [ 9] .text             PROGBITS        0000000000000000 06b000 1181b8 00 AXo  0   0 4096
-  [49] .modinfo          PROGBITS        0000000000000000 184050 0006c1 00   A  0   0  1
-  [50] .init.text        PROGBITS        0000000000000000 184714 000654 00  AX  0   0  4
-  [52] .exit.text        PROGBITS        0000000000000000 184d68 0000d8 00  AX  0   0  4
-  [69] __versions        PROGBITS        0000000000000000 185400 0095c0 00   A  0   0  8
+ABI result: FAIL — do not substitute the rebuilt module into E5D9.
+
+vermagic:
+  E5D9:    5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64
+  rebuilt: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+
+depends:
+  E5D9:    qcom_iommu_util,msm_dma_iommu_mapping,mem_buf_dev,qcom_rpmh,llcc-qcom,spmi-pmic-arb,pinctrl-msm,qcom_va_minidump,qcom-scm
+  rebuilt: qcom_iommu_util,mem_buf_dev,qcom_rpmh,llcc-qcom,spmi-pmic-arb,pinctrl-msm,qcom-scm
+
+__versions: DIFF
+undefined symbols:
+  E5D9:    598
+  rebuilt: 595
+The rebuilt module does not contain E5D9 imports msm_dma_unmap_all_for_dev,
+qcom_va_md_add_region, and qcom_va_md_register. Its module version and
+dependency set therefore do not match the shipped module. The source contains
+the requested telemetry and the rebuilt module contains its strings, but this
+build is not an ABI-safe replacement.
+
+The E5D9 module SHA-256 exactly matches the E5BH-built module. Preserve that
+existing module in the combined package; do not use the rebuilt artifact.
