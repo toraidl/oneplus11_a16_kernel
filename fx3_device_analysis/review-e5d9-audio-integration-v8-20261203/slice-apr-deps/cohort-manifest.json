@@ -1,0 +1,960 @@
+{
+  "schema_version": 1,
+  "status": "APR_PATCHED_CANDIDATE_NOT_FULLY_REBUILT",
+  "deployable": false,
+  "scope": "APR client shim, q6core readiness export ownership, and dependency/load-order candidate only",
+  "target": {
+    "kernel_release": "5.15.197-o-g5f6c469e916c-dirty",
+    "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+    "kernel_source": "fx3_device_analysis/review-e5aw-dmaheap-20261202/kernel",
+    "e5_image_sha256": "94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53",
+    "e5_vmlinux_sha256": "e301aa127094b0c4226fb79b5f3b4f2b0b53b0bcda638233e6c4f88a5c48bb92",
+    "release_evidence": "kernel/include/generated/utsrelease.h and rebuilt E5 ELF vermagic",
+    "kernel_output_used": "temporary O= output copied/configured from the exact E5 kernel tree above",
+    "non_target_work_vendor_outs": [
+      {
+        "path": "../review-e5d9-audio-integration-v5-20261203/work/vendor-out",
+        "uts_release": "5.15.197-g8b939bbf6d30-dirty",
+        "used": false
+      },
+      {
+        "path": "../review-e5d9-audio-integration-v5-20261203/work/dlkm-probe/vendor-out",
+        "uts_release": "5.15.197-g8b939bbf6d30-dirty",
+        "used": false
+      }
+    ]
+  },
+  "baseline": {
+    "elf_audit": "../review-e5d9-audio-integration-v7-20261203/elf-audit.json",
+    "cohort_manifest": "../review-e5d9-audio-integration-v7-20261203/cohort-manifest.json",
+    "baseline_cohort_modules_including_apr_dlkm": 24,
+    "candidate_modules_after_apr_dlkm_exclusion": 23,
+    "candidate_metadata_basis": "v7 audit metadata plus E5-target adapter API probe and adsp_loader ELF; 22 remaining cohort ELFs are not rebuilt in this slice"
+  },
+  "apr": {
+    "transport_owner": "qcom_apr.ko",
+    "core_readiness_owner": "q6core.ko",
+    "early_order": [
+      "pdr_interface.ko",
+      "qcom_apr.ko",
+      "q6core.ko"
+    ],
+    "excluded_legacy_owner": [
+      "apr_dlkm.ko"
+    ],
+    "q6_dlkm_candidate_depends": [
+      "mhi",
+      "q6_notifier_dlkm",
+      "snd_event_dlkm",
+      "qcom_apr",
+      "q6core"
+    ],
+    "client_shim": "q6_apr_compat.o, linked into q6_dlkm.ko",
+    "shim_exports": {
+      "q6_apr_deregister": "0x0b7ae0c9",
+      "q6_apr_get_modem_state": "0x51a03bc5",
+      "q6_apr_get_q6_state": "0xc349e8a6",
+      "q6_apr_register": "0xcaafbcab",
+      "q6_apr_reset": "0x14b858cf",
+      "q6_apr_send_pkt": "0x0d560b1b",
+      "q6_apr_set_modem_state": "0x502a3ad7"
+    },
+    "e5_native_provider_crcs": {
+      "__apr_driver_register": "0xda1ec41e",
+      "apr_driver_unregister": "0x5ae40f26",
+      "apr_send_pkt": "0x9a4d5908",
+      "aprbus": "0x4bfc2343",
+      "q6core_is_adsp_ready": "0x7e52e977"
+    },
+    "single_owner_assertions": {
+      "apr_send_pkt": [
+        "qcom_apr.ko"
+      ],
+      "q6core_is_adsp_ready": [
+        "q6core.ko"
+      ]
+    }
+  },
+  "load_order_preconditions": [
+    {
+      "module": "pdr_interface.ko",
+      "phase": "early ramdisk/provider",
+      "status": "required"
+    },
+    {
+      "module": "qcom_apr.ko",
+      "phase": "early ramdisk/provider",
+      "status": "required; sole APR transport owner"
+    },
+    {
+      "module": "q6core.ko",
+      "phase": "early ramdisk/provider",
+      "status": "required; sole q6core_is_adsp_ready owner"
+    },
+    {
+      "module": "mhi.ko",
+      "phase": "external provider",
+      "status": "required by q6 MHI imports; unresolved in audited cohort"
+    },
+    {
+      "module": "pinctrl-msm.ko",
+      "phase": "external provider",
+      "status": "baseline dependency of wcd_core_dlkm"
+    },
+    {
+      "module": "boot_mode.ko",
+      "phase": "external provider",
+      "status": "tfa get_boot_mode unresolved in baseline"
+    }
+  ],
+  "candidate_load_order": [
+    "q6_pdr_dlkm.ko",
+    "q6_notifier_dlkm.ko",
+    "snd_event_dlkm.ko",
+    "q6_dlkm.ko",
+    "adsp_loader_dlkm.ko",
+    "usf_dlkm.ko",
+    "pinctrl_wcd_dlkm.ko",
+    "pinctrl_lpi_dlkm.ko",
+    "swr_dlkm.ko",
+    "swr_ctrl_dlkm.ko",
+    "hdmi_dlkm.ko",
+    "stub_dlkm.ko",
+    "wcd_core_dlkm.ko",
+    "wsa881x_dlkm.ko",
+    "bolero_cdc_dlkm.ko",
+    "wsa_macro_dlkm.ko",
+    "va_macro_dlkm.ko",
+    "rx_macro_dlkm.ko",
+    "tx_macro_dlkm.ko",
+    "wcd938x_slave_dlkm.ko",
+    "audio_extend_dlkm.ko",
+    "tfa98xx-v6_dlkm.ko",
+    "ak4376_dlkm.ko"
+  ],
+  "load_order_basis": "Topological sort of candidate module dependencies, with v6 vendor_init_target_inventory order as tie-breaker; not regenerated from 23 rebuilt ELFs.",
+  "modules": [
+    {
+      "name": "adsp_loader_dlkm",
+      "filename": "adsp_loader_dlkm.ko",
+      "stock_filename": "audio_adsp_loader.ko",
+      "source_init_index": 4,
+      "source_audit_sha256": "d74093187f26d2712d69810b493e11e641061c605ddca99a8fea965bd23ad5e1",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "apr_dlkm"
+      ],
+      "candidate_modinfo_depends": [
+        "q6_dlkm"
+      ],
+      "candidate_dependency_status": "observed E5 loader only",
+      "apr_legacy_imports": [
+        {
+          "symbol": "apr_get_modem_state",
+          "baseline_crc": "0x95d35054",
+          "rewritten_symbol": "q6_apr_get_modem_state",
+          "shim_crc": "0x51a03bc5",
+          "resolution_evidence": "E5-target rebuilt loader __versions"
+        },
+        {
+          "symbol": "apr_get_q6_state",
+          "baseline_crc": "0x0a483fec",
+          "rewritten_symbol": "q6_apr_get_q6_state",
+          "shim_crc": "0xc349e8a6",
+          "resolution_evidence": "E5-target rebuilt loader __versions"
+        },
+        {
+          "symbol": "apr_set_modem_state",
+          "baseline_crc": "0xffce7c23",
+          "rewritten_symbol": "q6_apr_set_modem_state",
+          "shim_crc": "0x502a3ad7",
+          "resolution_evidence": "E5-target rebuilt loader __versions"
+        }
+      ],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {},
+      "rebuilt_e5_artifact": {
+        "sha256": "b66fa255ef831b316263ecfd87e9000c9e218779f7ca9217b8206192ccd633f4",
+        "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+        "depends": [
+          "q6_dlkm"
+        ]
+      }
+    },
+    {
+      "name": "ak4376_dlkm",
+      "filename": "ak4376_dlkm.ko",
+      "stock_filename": "audio_ak4376.ko",
+      "source_init_index": 27,
+      "source_audit_sha256": "ef7e0dc51ee8a61a4ab996fb9e33bbd08c94128781d89ee934e66628dc543c00",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [],
+      "candidate_modinfo_depends": [],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {}
+    },
+    {
+      "name": "audio_extend_dlkm",
+      "filename": "audio_extend_dlkm.ko",
+      "stock_filename": "audio_extend.ko",
+      "source_init_index": 23,
+      "source_audit_sha256": "1f07bc862a441d357e77e6aa1974d29a041a68f864749338f279aaf53d77685b",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [],
+      "candidate_modinfo_depends": [],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {}
+    },
+    {
+      "name": "bolero_cdc_dlkm",
+      "filename": "bolero_cdc_dlkm.ko",
+      "stock_filename": "audio_bolero_cdc.ko",
+      "source_init_index": 16,
+      "source_audit_sha256": "2bff6359b52e36c9f0d8dd3bb983617b6a66c5e9f634c0a41fc9aefb15e1e50f",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "snd_event_dlkm",
+        "q6_dlkm"
+      ],
+      "candidate_modinfo_depends": [
+        "snd_event_dlkm",
+        "q6_dlkm"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {
+        "q6_dlkm.ko": [
+          "digital_cdc_rsc_mgr_hw_vote_disable",
+          "digital_cdc_rsc_mgr_hw_vote_enable"
+        ],
+        "snd_event_dlkm.ko": [
+          "snd_event_client_deregister",
+          "snd_event_client_register",
+          "snd_event_notify"
+        ]
+      }
+    },
+    {
+      "name": "hdmi_dlkm",
+      "filename": "hdmi_dlkm.ko",
+      "stock_filename": "audio_hdmi.ko",
+      "source_init_index": 12,
+      "source_audit_sha256": "67cfa90fe285e32e96c0ddd2288fd19e1adc40b479465b18c5e808e98937b6a1",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [],
+      "candidate_modinfo_depends": [],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {}
+    },
+    {
+      "name": "pinctrl_lpi_dlkm",
+      "filename": "pinctrl_lpi_dlkm.ko",
+      "stock_filename": "audio_pinctrl_lpi.ko",
+      "source_init_index": 9,
+      "source_audit_sha256": "7224b1bf5439430da433fc350e6d7e2decb32ef8c88975f7092eafbbe0890a4b",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "snd_event_dlkm",
+        "q6_dlkm",
+        "q6_notifier_dlkm"
+      ],
+      "candidate_modinfo_depends": [
+        "snd_event_dlkm",
+        "q6_dlkm",
+        "q6_notifier_dlkm"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {
+        "q6_dlkm.ko": [
+          "digital_cdc_rsc_mgr_hw_vote_disable",
+          "digital_cdc_rsc_mgr_hw_vote_enable",
+          "digital_cdc_rsc_mgr_hw_vote_reset"
+        ],
+        "q6_notifier_dlkm.ko": [
+          "audio_notifier_deregister",
+          "audio_notifier_register"
+        ],
+        "snd_event_dlkm.ko": [
+          "snd_event_client_deregister",
+          "snd_event_client_register",
+          "snd_event_notify"
+        ]
+      }
+    },
+    {
+      "name": "pinctrl_wcd_dlkm",
+      "filename": "pinctrl_wcd_dlkm.ko",
+      "stock_filename": "audio_pinctrl_wcd.ko",
+      "source_init_index": 8,
+      "source_audit_sha256": "2b678db15d5dcf5ac0afdc7d0196123f9738494ee92069de67ed9d4f83a1a3fe",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [],
+      "candidate_modinfo_depends": [],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {}
+    },
+    {
+      "name": "q6_dlkm",
+      "filename": "q6_dlkm.ko",
+      "stock_filename": "audio_q6.ko",
+      "source_init_index": 5,
+      "source_audit_sha256": "d5e6ba00358394e54e8b01073e4fac143fd21a82be6e21b0624c74407955966f",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "mhi",
+        "q6_notifier_dlkm",
+        "apr_dlkm",
+        "snd_event_dlkm"
+      ],
+      "candidate_modinfo_depends": [
+        "mhi",
+        "q6_notifier_dlkm",
+        "snd_event_dlkm",
+        "qcom_apr",
+        "q6core"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [
+        {
+          "symbol": "apr_deregister",
+          "baseline_crc": "0x521d8898",
+          "rewritten_symbol": "q6_apr_deregister",
+          "shim_crc": "0x0b7ae0c9",
+          "resolution_evidence": "intra-q6 shim; exact shim ABI probe, final q6 ELF blocked"
+        },
+        {
+          "symbol": "apr_get_q6_state",
+          "baseline_crc": "0x0a483fec",
+          "rewritten_symbol": "q6_apr_get_q6_state",
+          "shim_crc": "0xc349e8a6",
+          "resolution_evidence": "intra-q6 shim; exact shim ABI probe, final q6 ELF blocked"
+        },
+        {
+          "symbol": "apr_register",
+          "baseline_crc": "0x9320e0a8",
+          "rewritten_symbol": "q6_apr_register",
+          "shim_crc": "0xcaafbcab",
+          "resolution_evidence": "intra-q6 shim; exact shim ABI probe, final q6 ELF blocked"
+        },
+        {
+          "symbol": "apr_reset",
+          "baseline_crc": "0x72409b16",
+          "rewritten_symbol": "q6_apr_reset",
+          "shim_crc": "0x14b858cf",
+          "resolution_evidence": "intra-q6 shim; exact shim ABI probe, final q6 ELF blocked"
+        },
+        {
+          "symbol": "apr_send_pkt",
+          "baseline_crc": "0xd93f171c",
+          "rewritten_symbol": "q6_apr_send_pkt",
+          "shim_crc": "0x0d560b1b",
+          "resolution_evidence": "intra-q6 shim; exact shim ABI probe, final q6 ELF blocked"
+        }
+      ],
+      "baseline_missing_after_apr_exclusion": [
+        "__mhi_driver_register",
+        "mhi_device_get_sync",
+        "mhi_device_put",
+        "mhi_driver_unregister"
+      ],
+      "source_audit_provider_edges": {
+        "q6_notifier_dlkm.ko": [
+          "audio_notifier_register"
+        ],
+        "qcom_apr.ko": [
+          "apr_send_pkt"
+        ],
+        "snd_event_dlkm.ko": [
+          "snd_event_client_deregister",
+          "snd_event_client_register",
+          "snd_event_notify"
+        ]
+      },
+      "candidate_external_edges": {
+        "qcom_apr.ko": [
+          "__apr_driver_register",
+          "apr_driver_unregister",
+          "apr_send_pkt"
+        ],
+        "q6core.ko": [
+          "q6core_is_adsp_ready"
+        ],
+        "mhi.ko": [
+          "__mhi_driver_register",
+          "mhi_device_get_sync",
+          "mhi_device_put",
+          "mhi_driver_unregister"
+        ]
+      },
+      "candidate_exports_removed": [
+        "q6core_is_adsp_ready"
+      ]
+    },
+    {
+      "name": "q6_notifier_dlkm",
+      "filename": "q6_notifier_dlkm.ko",
+      "stock_filename": "audio_q6_notifier.ko",
+      "source_init_index": 2,
+      "source_audit_sha256": "72d5b6bcd085d4f05da28e7d944ebfcec4210e8dbbd369b642cfb86ecb67d22e",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "q6_pdr_dlkm"
+      ],
+      "candidate_modinfo_depends": [
+        "q6_pdr_dlkm"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {
+        "q6_pdr_dlkm.ko": [
+          "audio_pdr_deregister",
+          "audio_pdr_register",
+          "audio_pdr_service_deregister",
+          "audio_pdr_service_register"
+        ]
+      }
+    },
+    {
+      "name": "q6_pdr_dlkm",
+      "filename": "q6_pdr_dlkm.ko",
+      "stock_filename": "audio_q6_pdr.ko",
+      "source_init_index": 1,
+      "source_audit_sha256": "6c99823758df66c77b1ddb0182fd30358a2171bda477114baafcc5fd0bd3fb6d",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "pdr_interface"
+      ],
+      "candidate_modinfo_depends": [
+        "pdr_interface"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {
+        "pdr_interface.ko": [
+          "pdr_add_lookup",
+          "pdr_handle_alloc",
+          "pdr_handle_release"
+        ]
+      }
+    },
+    {
+      "name": "rx_macro_dlkm",
+      "filename": "rx_macro_dlkm.ko",
+      "stock_filename": "audio_rx_macro.ko",
+      "source_init_index": 19,
+      "source_audit_sha256": "6d6239c87aede78c32f09c134e2f2c1a3811ce7d10459c12699a9f7f9e95e903",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "bolero_cdc_dlkm",
+        "swr_ctrl_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "candidate_modinfo_depends": [
+        "bolero_cdc_dlkm",
+        "swr_ctrl_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {
+        "bolero_cdc_dlkm.ko": [
+          "bolero_check_core_votes",
+          "bolero_clk_rsc_fs_gen_request",
+          "bolero_clk_rsc_request_clock",
+          "bolero_get_device_ptr",
+          "bolero_is_va_macro_registered",
+          "bolero_register_macro",
+          "bolero_rsc_clk_reset",
+          "bolero_runtime_resume",
+          "bolero_runtime_suspend",
+          "bolero_unregister_macro"
+        ],
+        "swr_ctrl_dlkm.ko": [
+          "swrm_wcd_notify"
+        ],
+        "wcd_core_dlkm.ko": [
+          "msm_cdc_pinctrl_get_state",
+          "msm_cdc_pinctrl_select_active_state",
+          "msm_cdc_pinctrl_select_sleep_state"
+        ]
+      }
+    },
+    {
+      "name": "snd_event_dlkm",
+      "filename": "snd_event_dlkm.ko",
+      "stock_filename": "audio_snd_event.ko",
+      "source_init_index": 3,
+      "source_audit_sha256": "d76e6c808074f27b95fb6f3c3ae190157f29b4a7c1200367f766fddbbdfb17ef",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [],
+      "candidate_modinfo_depends": [],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {}
+    },
+    {
+      "name": "stub_dlkm",
+      "filename": "stub_dlkm.ko",
+      "stock_filename": "audio_stub.ko",
+      "source_init_index": 13,
+      "source_audit_sha256": "b71667e0b8ea56d3728fa3953fb3f53d860396b0f91b19d892f0268152d46d19",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [],
+      "candidate_modinfo_depends": [],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {}
+    },
+    {
+      "name": "swr_ctrl_dlkm",
+      "filename": "swr_ctrl_dlkm.ko",
+      "stock_filename": "audio_swr_ctrl.ko",
+      "source_init_index": null,
+      "source_audit_sha256": "d22ebb1416d88278d1ceac48bbad54a4535c1ef3a69a8e1a996ec3e84f35b939",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "q6_dlkm",
+        "swr_dlkm"
+      ],
+      "candidate_modinfo_depends": [
+        "q6_dlkm",
+        "swr_dlkm"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {
+        "q6_dlkm.ko": [
+          "digital_cdc_rsc_mgr_hw_vote_disable",
+          "digital_cdc_rsc_mgr_hw_vote_enable",
+          "msm_aud_evt_blocking_notifier_call_chain",
+          "msm_aud_evt_register_client",
+          "msm_aud_evt_unregister_client"
+        ],
+        "swr_dlkm.ko": [
+          "of_register_swr_devices",
+          "swr_device_down",
+          "swr_device_up",
+          "swr_master_add_boarddevices",
+          "swr_port_response",
+          "swr_register_master",
+          "swr_reset_device",
+          "swr_set_device_group",
+          "swr_unregister_master"
+        ]
+      }
+    },
+    {
+      "name": "swr_dlkm",
+      "filename": "swr_dlkm.ko",
+      "stock_filename": "audio_swr.ko",
+      "source_init_index": 10,
+      "source_audit_sha256": "e276dc35fe4b274cea375bca113ee8c6092fea9c8de716417b60b52d110af8a6",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [],
+      "candidate_modinfo_depends": [],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {}
+    },
+    {
+      "name": "tfa98xx-v6_dlkm",
+      "filename": "tfa98xx-v6_dlkm.ko",
+      "stock_filename": "audio_tfa98xx-v6.ko",
+      "source_init_index": 26,
+      "source_audit_sha256": "0476ca56473cbc25d39b62e6ac66abd3edad7c8ae932eb7ea98727cc92eccb74",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "q6_dlkm",
+        "boot_mode"
+      ],
+      "candidate_modinfo_depends": [
+        "q6_dlkm",
+        "boot_mode"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [
+        "get_boot_mode"
+      ],
+      "source_audit_provider_edges": {
+        "q6_dlkm.ko": [
+          "get_smartpa_pm_result_apr",
+          "set_smartpa_pm_status_apr"
+        ]
+      }
+    },
+    {
+      "name": "tx_macro_dlkm",
+      "filename": "tx_macro_dlkm.ko",
+      "stock_filename": "audio_tx_macro.ko",
+      "source_init_index": 20,
+      "source_audit_sha256": "d1c37ac8ecbe7a2e8fd20252b127ed1c183957a1cc446272145be020df158401",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "bolero_cdc_dlkm",
+        "swr_ctrl_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "candidate_modinfo_depends": [
+        "bolero_cdc_dlkm",
+        "swr_ctrl_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {
+        "bolero_cdc_dlkm.ko": [
+          "bolero_check_core_votes",
+          "bolero_clear_amic_tx_hold",
+          "bolero_clk_rsc_fs_gen_request",
+          "bolero_clk_rsc_request_clock",
+          "bolero_dmic_clk_enable",
+          "bolero_get_device_ptr",
+          "bolero_get_version",
+          "bolero_is_va_macro_registered",
+          "bolero_register_macro",
+          "bolero_rsc_clk_reset",
+          "bolero_runtime_resume",
+          "bolero_runtime_suspend",
+          "bolero_unregister_macro"
+        ],
+        "swr_ctrl_dlkm.ko": [
+          "swrm_wcd_notify"
+        ],
+        "wcd_core_dlkm.ko": [
+          "msm_cdc_pinctrl_get_state",
+          "msm_cdc_pinctrl_select_active_state",
+          "msm_cdc_pinctrl_select_sleep_state",
+          "msm_cdc_pinctrl_set_wakeup_capable"
+        ]
+      }
+    },
+    {
+      "name": "usf_dlkm",
+      "filename": "usf_dlkm.ko",
+      "stock_filename": "audio_usf.ko",
+      "source_init_index": 7,
+      "source_audit_sha256": "d4ad74c810187133c2ea1f02b327b5acfbf180aa2370a51a8190d2c34af4f376",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "apr_dlkm",
+        "q6_dlkm"
+      ],
+      "candidate_modinfo_depends": [
+        "q6_dlkm"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [
+        {
+          "symbol": "apr_deregister",
+          "baseline_crc": "0x521d8898",
+          "rewritten_symbol": "q6_apr_deregister",
+          "shim_crc": "0x0b7ae0c9",
+          "resolution_evidence": "q6_dlkm provider shim; exact shim ABI probe, final usf ELF blocked"
+        },
+        {
+          "symbol": "apr_register",
+          "baseline_crc": "0x9320e0a8",
+          "rewritten_symbol": "q6_apr_register",
+          "shim_crc": "0xcaafbcab",
+          "resolution_evidence": "q6_dlkm provider shim; exact shim ABI probe, final usf ELF blocked"
+        },
+        {
+          "symbol": "apr_reset",
+          "baseline_crc": "0x72409b16",
+          "rewritten_symbol": "q6_apr_reset",
+          "shim_crc": "0x14b858cf",
+          "resolution_evidence": "q6_dlkm provider shim; exact shim ABI probe, final usf ELF blocked"
+        },
+        {
+          "symbol": "apr_send_pkt",
+          "baseline_crc": "0xd93f171c",
+          "rewritten_symbol": "q6_apr_send_pkt",
+          "shim_crc": "0x0d560b1b",
+          "resolution_evidence": "q6_dlkm provider shim; exact shim ABI probe, final usf ELF blocked"
+        }
+      ],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {
+        "q6_dlkm.ko": [
+          "msm_audio_ion_alloc",
+          "msm_audio_ion_free",
+          "msm_audio_ion_mmap",
+          "msm_audio_populate_upper_32_bits"
+        ],
+        "qcom_apr.ko": [
+          "apr_send_pkt"
+        ]
+      }
+    },
+    {
+      "name": "va_macro_dlkm",
+      "filename": "va_macro_dlkm.ko",
+      "stock_filename": "audio_va_macro.ko",
+      "source_init_index": 18,
+      "source_audit_sha256": "675537e0a046f42d113c5c11a618d5ee300d72275fd7db263ceceaeddf93e1fe",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "bolero_cdc_dlkm",
+        "q6_dlkm",
+        "swr_ctrl_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "candidate_modinfo_depends": [
+        "bolero_cdc_dlkm",
+        "q6_dlkm",
+        "swr_ctrl_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {
+        "bolero_cdc_dlkm.ko": [
+          "bolero_check_core_votes",
+          "bolero_clear_amic_tx_hold",
+          "bolero_clk_rsc_fs_gen_request",
+          "bolero_clk_rsc_request_clock",
+          "bolero_dmic_clk_enable",
+          "bolero_get_device_ptr",
+          "bolero_get_version",
+          "bolero_register_event_listener",
+          "bolero_register_macro",
+          "bolero_rsc_clk_reset",
+          "bolero_runtime_resume",
+          "bolero_runtime_suspend",
+          "bolero_tx_clk_switch",
+          "bolero_tx_mclk_enable",
+          "bolero_unregister_macro"
+        ],
+        "q6_dlkm.ko": [
+          "digital_cdc_rsc_mgr_hw_vote_disable",
+          "digital_cdc_rsc_mgr_hw_vote_enable"
+        ],
+        "swr_ctrl_dlkm.ko": [
+          "swrm_wcd_notify"
+        ],
+        "wcd_core_dlkm.ko": [
+          "msm_cdc_pinctrl_get_state",
+          "msm_cdc_pinctrl_select_active_state",
+          "msm_cdc_pinctrl_select_sleep_state",
+          "msm_cdc_pinctrl_set_wakeup_capable"
+        ]
+      }
+    },
+    {
+      "name": "wcd938x_slave_dlkm",
+      "filename": "wcd938x_slave_dlkm.ko",
+      "stock_filename": "audio_wcd938x_slave.ko",
+      "source_init_index": 22,
+      "source_audit_sha256": "7922c9d09184c7100eb8a29d577b0ed5b00683c9418b44e1bec92f4e52ca2faa",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "swr_dlkm"
+      ],
+      "candidate_modinfo_depends": [
+        "swr_dlkm"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {
+        "swr_dlkm.ko": [
+          "swr_driver_register",
+          "swr_driver_unregister",
+          "swr_get_logical_dev_num",
+          "swr_read",
+          "swr_remove_device",
+          "swr_write"
+        ]
+      }
+    },
+    {
+      "name": "wcd_core_dlkm",
+      "filename": "wcd_core_dlkm.ko",
+      "stock_filename": "audio_wcd_core.ko",
+      "source_init_index": 14,
+      "source_audit_sha256": "ae94a074bb9349dd7ec175b00cb3ae8fb50d52a86a3bf88fa16616adb5a26cff",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "pinctrl-msm"
+      ],
+      "candidate_modinfo_depends": [
+        "pinctrl-msm"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {
+        "pinctrl-msm.ko": [
+          "msm_gpio_mpm_wake_set"
+        ]
+      }
+    },
+    {
+      "name": "wsa881x_dlkm",
+      "filename": "wsa881x_dlkm.ko",
+      "stock_filename": "audio_wsa881x.ko",
+      "source_init_index": 15,
+      "source_audit_sha256": "a60199e8128c1894e70de863b8d0f5a8778013d9b87a5bd2b55cdc211c1ec2c7",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "swr_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "candidate_modinfo_depends": [
+        "swr_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {
+        "swr_dlkm.ko": [
+          "__devm_regmap_init_swr",
+          "swr_connect_port",
+          "swr_disconnect_port",
+          "swr_driver_register",
+          "swr_driver_unregister",
+          "swr_get_logical_dev_num",
+          "swr_read",
+          "swr_remove_device",
+          "swr_remove_from_group",
+          "swr_slvdev_datapath_control",
+          "swr_write"
+        ],
+        "wcd_core_dlkm.ko": [
+          "msm_cdc_pinctrl_get_state",
+          "msm_cdc_pinctrl_select_active_state",
+          "msm_cdc_pinctrl_select_sleep_state"
+        ]
+      }
+    },
+    {
+      "name": "wsa_macro_dlkm",
+      "filename": "wsa_macro_dlkm.ko",
+      "stock_filename": "audio_wsa_macro.ko",
+      "source_init_index": 17,
+      "source_audit_sha256": "249b1704f3e398a998efacfdf76c963e897cf78bf8c16b8515845c0aada7a702",
+      "source_audit_vermagic": "5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64",
+      "source_metadata_provenance": "v7 probe ELF baseline; not an E5-loadable final ELF",
+      "baseline_modinfo_depends": [
+        "bolero_cdc_dlkm",
+        "swr_ctrl_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "candidate_modinfo_depends": [
+        "bolero_cdc_dlkm",
+        "swr_ctrl_dlkm",
+        "wcd_core_dlkm"
+      ],
+      "candidate_dependency_status": "candidate; final ELF not linked",
+      "apr_legacy_imports": [],
+      "baseline_missing_after_apr_exclusion": [],
+      "source_audit_provider_edges": {
+        "bolero_cdc_dlkm.ko": [
+          "bolero_check_core_votes",
+          "bolero_clk_rsc_fs_gen_request",
+          "bolero_clk_rsc_request_clock",
+          "bolero_get_device_ptr",
+          "bolero_is_va_macro_registered",
+          "bolero_register_macro",
+          "bolero_rsc_clk_reset",
+          "bolero_runtime_resume",
+          "bolero_runtime_suspend",
+          "bolero_unregister_macro",
+          "bolero_wsa_pa_on"
+        ],
+        "swr_ctrl_dlkm.ko": [
+          "swrm_wcd_notify"
+        ],
+        "wcd_core_dlkm.ko": [
+          "msm_cdc_pinctrl_get_state",
+          "msm_cdc_pinctrl_select_active_state",
+          "msm_cdc_pinctrl_select_sleep_state"
+        ]
+      }
+    }
+  ],
+  "residual_missing_after_apr_port": [
+    {
+      "module": "q6_dlkm.ko",
+      "symbols": [
+        "__mhi_driver_register",
+        "mhi_device_get_sync",
+        "mhi_device_put",
+        "mhi_driver_unregister"
+      ],
+      "reason": "outside APR slice; provider not in audited cohort"
+    },
+    {
+      "module": "tfa98xx-v6_dlkm.ko",
+      "symbols": [
+        "get_boot_mode"
+      ],
+      "reason": "outside APR slice; boot_mode provider not staged"
+    }
+  ],
+  "verification": {
+    "e5_adapter_api_probe": {
+      "artifact": "evidence/q6_apr_api_test.ko is intentionally not shipped; hash recorded in evidence/build-checks.txt",
+      "source_compiled": "dsp/q6-apr-compat.c",
+      "e5_vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "native_dependencies": [
+        "qcom_apr",
+        "q6core"
+      ],
+      "native_import_crcs": {
+        "__apr_driver_register": "0xda1ec41e",
+        "apr_driver_unregister": "0x5ae40f26",
+        "apr_send_pkt": "0x9a4d5908",
+        "q6core_is_adsp_ready": "0x7e52e977"
+      }
+    },
+    "adsp_loader_dlkm": "E5-target .ko built and ELF versions show only q6_apr_* APR compatibility imports; depends=q6_dlkm",
+    "q6_dlkm": "not linked; q6core.o compile stopped at missing linux/msm_ion.h before full module link",
+    "usf_dlkm": "not linked; q6usm legacy ION dependencies prevent a complete module build in this E5 checkout",
+    "full_23_module_elf_audit": "not performed; candidate manifest is explicitly non-deployable"
+  }
+}

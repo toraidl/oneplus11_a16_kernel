@@ -1,0 +1,5 @@
+# E5 target selection
+
+The selected target is `fx3_device_analysis/review-e5aw-dmaheap-20261202/kernel`. Its `include/generated/utsrelease.h` says `5.15.197-o-g5f6c469e916c-dirty`, and its `vmlinux` SHA-256 is `e301aa127094b0c4226fb79b5f3b4f2b0b53b0bcda638233e6c4f88a5c48bb92`. The packed E5 Image SHA-256 recorded by the v7 audit is `94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53`.
+
+The existing `review-e5d9-audio-integration-v5-20261203/work/vendor-out` and `work/dlkm-probe/vendor-out` both report `5.15.197-g8b939bbf6d30-dirty`; neither is loadable for this target. Their `Module.symvers` hashes are identical. They were not used for the target build or APR CRC authority. APR provider CRCs are taken from the v7 audit of the E5 hold's early `qcom_apr.ko`, and the E5 hold's early `q6core.ko`; see `E5-APR-PROVIDERS.tsv`.

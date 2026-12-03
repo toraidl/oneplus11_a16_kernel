@@ -1,0 +1,33 @@
+# E5-target APR slice build evidence
+
+Target source tree: `fx3_device_analysis/review-e5aw-dmaheap-20261202/kernel`
+Target release: `5.15.197-o-g5f6c469e916c-dirty`
+E5 vmlinux SHA-256: `e301aa127094b0c4226fb79b5f3b4f2b0b53b0bcda638233e6c4f88a5c48bb92`
+The probe release `5.15.197-g8b939bbf6d30-dirty` was not used as the target.
+
+## Adapter ABI probe
+
+Source: `dsp/q6-apr-compat.c`; built with the E5 kernel output and exact E5 APR/q6core provider CRCs. This small `q6_apr_api_test.ko` is an ABI probe, not the final q6_dlkm.
+
+- Probe SHA-256: `d18655999d064ec9c5d4c88f7ffdca30da547ed0fc6916220f822da93223f3c2`
+- Vermagic: `5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64`
+- Probe dependencies: `qcom_apr,q6core`
+- `nm -u` APR imports: `__apr_driver_register`, `apr_driver_unregister`, `apr_send_pkt`, `q6core_is_adsp_ready`; no direct `apr_register`, `apr_deregister`, `apr_reset`, or APR state API imports.
+- Probe `__versions`: `__apr_driver_register=0xda1ec41e`, `apr_driver_unregister=0x5ae40f26`, `apr_send_pkt=0x9a4d5908`, `q6core_is_adsp_ready=0x7e52e977`.
+- Adapter helper export CRCs are in `APR-IMPORT-RESOLUTION.tsv`; they came from the E5-target Kbuild `Module.symvers`.
+
+## Loader ELF
+
+- SHA-256: `b66fa255ef831b316263ecfd87e9000c9e218779f7ca9217b8206192ccd633f4`
+- Vermagic: `5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64`
+- `modinfo depends`: `q6_dlkm`
+- APR compatibility imports and `__versions`: `q6_apr_get_modem_state=0x51a03bc5`, `q6_apr_get_q6_state=0xc349e8a6`, `q6_apr_set_modem_state=0x502a3ad7`.
+- `nm -u` has no direct legacy `apr_*` calls.
+
+## Source object / blocked full links
+
+- E5 Kbuild compiled `q6-apr-compat.o` and `q6_init.o` from the patched source.
+- `q6core.o` then stopped at `include/dsp/audio_cal_utils.h:8:10: fatal error: linux/msm_ion.h: file not found`. The E5 source tree does not contain the legacy ION header needed by this donor audio source.
+- Therefore `q6_dlkm.ko` was not linked, and its post-port ELF `nm -u`, `__versions`, exports and modinfo dependencies are not available.
+- `usf_dlkm.ko` was not linked; targeted `q6usm.o` compilation stopped at `include/dsp/q6asm-v2.h:12:10: fatal error: linux/msm_ion.h: file not found`. `usf.o` alone is not a full USF module proof.
+- No full 23-module rebuild or full-cohort ELF audit was claimed. The manifest is a candidate derived from the v7 baseline plus the measured adapter and loader ELFs.

@@ -1,0 +1,9 @@
+E5 APR single-owner source check
+
+After patching, dsp/q6core.c contains references only (no local definition or EXPORT_SYMBOL):
+dsp/q6core.c:675: if (q6core_is_adsp_ready()) {
+dsp/q6core.c:968: q6core_is_adsp_ready();
+dsp/q6core.c:1709: if (!q6core_is_adsp_ready()) {
+dsp/q6core.c:1948: adsp_ready = q6core_is_adsp_ready();
+
+The surviving provider CRC is 0x7e52e977 from E5 q6core.ko, as recorded in E5-APR-PROVIDERS.tsv.
