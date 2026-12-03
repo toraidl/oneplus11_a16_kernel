@@ -1,0 +1,23 @@
+# ALLOW_RUN-5 — fifth reviewed temporary boot of E5D0, perfcounter live test
+
+Image: E5D0-kona-kgsl-full.img
+SHA-256: e92079192ddc89a2cef32e4848497c230879d9e349d83e64c55ba6dcea4ae262
+
+Basis: Sol KGSL root-cause verdict (completed): GPU wedges in
+`a6xx_rb_context_switch()` because `ADRENO_APRIV` strips
+`F_NOTPROTECTED`; first `T4 WRITE 0x50e` blocked, `0x50f` never
+set, `CP_WAIT_REG_MEM` deadlocks. Runtime toggle
+`/sys/class/kgsl/kgsl-3d0/perfcounter` (default 0) bypasses
+`0x50e/0x50f` in both context-switch and preemption paths — a
+zero-build live verification before E5D5.
+
+Plan: at first ADB `echo 1 > .../perfcounter`, then
+`setprop ctl.start bootanim`; poll faultcount (expect unchanged),
+bootanim pid (expect survives >10 s), kickoffs/GPU retired
+timestamps (expect rising); screencap at +15 s. Expected markers
+per Sol §4. Any fault increment or early death = toggle
+insufficient, fall back to E5D5 build analysis.
+
+Scope: one temporary `fastboot boot` on PEDM00/OP4E5D USB 7f95dee9
+from stock #155, return to stock #155 afterwards. No partition
+writes, no image changes.

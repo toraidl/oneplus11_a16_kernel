@@ -10486,3 +10486,16 @@ IOCOHERENT/ACD-LM ruled out for this stall (preamble postamble
 msm_kgsl.ko only, GATE1-6). Risks: preemption postamble 0x50e
 unwrapped; RPTR shadowing switches to CP_WHERE_AM_I; real user-IB
 path never executed yet. See task summary in thread.
+
+## E4F_E5D0_DISP_RUN5_PERFCTR_20261203
+
+Run 5 of unchanged E5D0 (`e9207919…`, ALLOW_RUN-5): perfcounter=1
+live test PASSES. Restart pid 3251 alive 30.5 s -> 148 s+,
+faultcount stays 2, commits=1184 kickoffs=1160 pp_done=1160,
+gpubusy real, esd 0x9f. Panel LIT (user photo): boot-logo shape
+with static-noise content + garbled text — shape-right/content-
+wrong = pixel-data path (UBWC/stride/SMMU import, Sol risk #3).
+screencap stays black (readback limitation; optical is ground
+truth). E5D5 (drop ADRENO_APRIV) stays the production fault fix;
+garble needs buffer/UBWC decode. Stock return 5bf7df71. See
+review-e5d0-kgsl-full-20261203/RUN-5-FINDING.md and run5/.
