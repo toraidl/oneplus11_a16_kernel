@@ -9786,3 +9786,33 @@ FastRPC/PD logs, or trace APR TX/RX intents if the PD is already up.
 The GPU fix is delegated to Codex GPT-6.2 Sol (E5BO). See
 review-e5bn-fastrpc-pd-20261203/RUN-1-FINDING.md and
 device-run-manual/.
+
+## E4F_AUDIO_Q6_ROOT_CAUSE_SWE21_20261203
+
+Devin SWE-2.1 Max (read-only, including stock #155 phone files) found
+two independent blockers for the Q6 -110, neither of which is "APR not
+bound":
+
+1. Token mismatch. E5BK/E5BN q6core sets a nonzero token and drops any
+   reply whose token differs; stock OEM CORE GET_STATE uses token 0
+   and a zeroed header. The firmware may be answering and the patched
+   callback may be discarding it. Current logs cannot distinguish no
+   RX, APR validation drop, or q6core token drop.
+2. FastRPC audio PD. 5.15 adsprpc.c bails on service-locator/PDR
+   failure before of_platform_populate(); the frozen kernel has no
+   QRTR, so the ADSP context banks never populate (adsp_sessions=0).
+   Stock 4.19 logs the failure and continues. E5BN's 0x20c allocation
+   is sscrpcd/sensors PD, not audio; it proves the memory gate but not
+   msm/adsp/audio_pd or adsprpcd audiopd.
+
+Stock #155 timing: ADSP up ~5.8 s, APR 5.979 s, msm/adsp/audio_pd up
+6.876 s, Kona machine 7.528 s; both adsprpcd daemons start ~9.2 s,
+after the firmware audio PD is already up. Opcodes match the 4.19
+q6core; the contract (legacy APR client, token 0) differs.
+
+Shortest path: an APR wire-truth diagnostic (TX/RX/q6core callback
+logging plus a token-0 variant) and a FastRPC nonfatal
+service-locator/context-bank/INIT diagnostic. Only after one real CORE
+round trip and one real audiopd INIT should the legacy APR/q6* /
+msm-lsm-client / PCM/routing/Kona port begin. Full analysis:
+review-e5bn-fastrpc-pd-20261203/AUDIO-ROOT-CAUSE.md.
