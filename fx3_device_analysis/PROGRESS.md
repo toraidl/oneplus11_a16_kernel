@@ -10327,3 +10327,16 @@ delivery or remote consumption (HELLO RX_DONE proves the reporting
 path works). Next is GLINK-intent/DSP-intake specific (Sol -> Spark).
 Do not retry E5C9 as-is. See
 review-e5c9-audio-txn-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5D0_GPU_RUN1_20261203
+
+E5D0 (`e9207919…`) booted from stock #155; candidate
+(`c9c18300…`) alive past 71 s with ADB, watchdog disabled for
+this first un-gated boot, manual reboot to stock #155 after.
+Live sysfs: stop=0, done_stage=11, last_stage=11,
+/dev/kgsl-3d0 present, msm_kgsl loaded, kgsl debug/class trees
+populated, SurfaceFlinger up. All 11 stages EXIT ret=0 including
+stage 11 cp_set_secure_mode (first run); full GMU boot, no hang.
+KGSL/GMU ladder closed on 5.15.197. Next: DRM modeset/atomic
+commit + first non-zero GLES frame. See
+review-e5d0-kgsl-full-20261203/RUN-1-FINDING.md and run1/.
