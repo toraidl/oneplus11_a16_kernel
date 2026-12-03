@@ -10340,3 +10340,20 @@ stage 11 cp_set_secure_mode (first run); full GMU boot, no hang.
 KGSL/GMU ladder closed on 5.15.197. Next: DRM modeset/atomic
 commit + first non-zero GLES frame. See
 review-e5d0-kgsl-full-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5D1_AUDIO_RUN1_20261203
+
+E5D1 (`1748aed4…`) booted from stock #155; candidate lived past 70 s,
+watchdog armed, stock return verified. M1 CONFIRMED: lpass FIFO
+remote read pointer advances 8->1480 during handshake then freezes
+at exactly 1480 for 57 consecutive samples (7.168-68.874 s) while
+the AP queues ~1670 bytes behind it (NEW_SERVER + all 3 listener
+TX, last `cmd=9 dlen=64 seq=2936-3016`). Zero negative mbox_rc in
+155 samples (submission failure excluded); single rx_done_raw is
+the HELLO. New constraint: DSP control alive (146 incoming intent
+adverts, 30 intent_dsp inserts, features negotiated) while data
+path never drains — favors DSP RX dispatch stall or undelivered
+doorbell over dead endpoint. Intent scope stays excluded. Next is
+stimulus (re-HELLO/intent re-advertise/reopen), not more passive
+trace (Sol -> Spark). See
+review-e5d1-audio-fifo-20261203/RUN-1-FINDING.md and run1/.
