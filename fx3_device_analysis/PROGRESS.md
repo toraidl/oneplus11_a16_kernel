@@ -10014,3 +10014,29 @@ provider/ordering of QMI Service Locator `0x40`. Late-window captures
 were lost in the watchdog reboot; `dmesg-mid.txt` (1.59 MB) is the
 evidence. See review-e5bv-audio-qrtr-20261203/RUN-1-FINDING.md and
 run1/.
+
+## E4F_E5BY_AUDIO_LOCATOR_DIAG_SOL62_20261203
+
+Sol 6.2 read the E5BV run evidence and confirmed decision-tree step 2:
+IPCRTR bound but the QMI `0x40` locator never discovered because the
+stock locator service `vendor.pd_mapper` (`/vendor/bin/pd-mapper`,
+class core) never started on the candidate (0 `pd_mapper` lines through
+70 s). Init reached `post-fs` at 7.35 s, then vold stalled in
+`mountFstab` waiting for keystore2, so the class-core mapper never
+launched. Stock #155 discovers the locator at 6.644 s, connects
+notifier instance 74 at 6.650 s, and reports `msm/adsp/audio_pd` UP at
+6.651 s (see run1/dmesg-post.txt). The silent layer is QMI locator
+publication/discovery, not kernel QRTR (control port binds fine).
+Step 4 stays open: 24 APR TX reached the AP FIFO post-announce with
+zero `RX_DONE`, and the 6 FastRPC `-110` were intent-request ACK
+timeouts before payload send (sensors attaches/releases only; no
+`audiopd` create-static attempt, no DSP rejection). Verdict: **E5BY is
+a userspace init change** — `start vendor.pd_mapper` in the existing
+`on post-fs` action via the candidate init overlay (stock identity and
+SELinux transition kept; only the mapper started early; 6 s ADSP gate,
+genuine PDR gate, token-zero probe, traces, 8 MiB log, +130 s watchdog
+retained). Acceptance: mapper init PID/first-start, `NEW_SERVER 0x40`
+v1 i1, `pdr_locate … msm/adsp/audio_pd … instance=74 rc=0`, notifier UP
+`ispdup=1`. Vendor `q6_pdr_dlkm` ABI rebuild (896 vs 960) stays a
+separate item; it does not block the locator test or first CORE round
+trip. No image was built by the analysis task; no phone operation.
