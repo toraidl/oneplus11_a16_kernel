@@ -9859,3 +9859,21 @@ compiled stop_stage=5 (then 2/1) until a stop keeps ADB alive and
 fx3_kgsl_done_stage is readable. The audio E5BQ (PD/daemon timing)
 continues offline. See review-e5bo-kgsl-zapstop-20261203/
 RUN-1-FINDING.md.
+
+## E4F_RESERVE5_GPU_LOG_20261203
+
+pstore is not usable on this SM8250 device (empty again). A read-only
+dump of `/dev/block/by-name/oplusreserve5` was parsed with the existing
+reserve5 parser: 9426 valid records, 510 current blocks, no gaps. The
+E5BO 5.15 boot is present: kgsl-3d0 bound the kgsl-iommu and GMU,
+gfx3d_user/gfx3d_secure IOMMU devices appeared, and `FX3SEL E5BO`
+reported compiled_stop_stage=9. The GPU probe succeeds; the log tail is
+at ~13.28 s, just before the ~14 s first open, so the stage markers are
+lost to the hard wedge's last unflushed 500 ms poll.
+
+A runtime sysfs stop write is not usable: the shell lacks root, the
+E5BO image has no `su` (`write_rc=127`), and the compiled default 9
+remains. The next image E5BS compiles `fx3_kgsl_stop_stage=2` so stage 1
+runs and returns before stage 2, keeping ADB/reserve5 alive to read
+`done_stage=1`. See review-e5bo-kgsl-zapstop-20261203/RUN-1-FINDING.md
+and reserve5-stock/parsed/.
