@@ -1,0 +1,22 @@
+--- a/adreno_a6xx_gmu.c
++++ b/adreno_a6xx_gmu.c
+@@ -37,15 +37,15 @@
+ #include "kgsl_trace.h"
+ #include "kgsl_util.h"
+ 
+-int fx3_kgsl_stop_stage;
++int fx3_kgsl_stop_stage = 9;
+ module_param(fx3_kgsl_stop_stage, int, 0644);
+ MODULE_PARM_DESC(fx3_kgsl_stop_stage,
+-		 "E5BM staged probe: 0=run all, 1..11=return -EIO before stage N");
++		 "E5BO staged probe: 0=run all, 1..11=return -EIO before stage N; compiled default 9");
+ 
+-int fx3_kgsl_wdt_sec = 60;
++int fx3_kgsl_wdt_sec = 0;
+ module_param(fx3_kgsl_wdt_sec, int, 0644);
+ MODULE_PARM_DESC(fx3_kgsl_wdt_sec,
+-		 "E5BM first_boot watchdog timeout in seconds (0=disabled, default 60)");
++		 "E5BO first_boot watchdog timeout in seconds (0=disabled, compiled default 0)");
+ 
+ int fx3_kgsl_last_stage;
+ module_param(fx3_kgsl_last_stage, int, 0444);

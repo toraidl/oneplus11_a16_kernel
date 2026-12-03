@@ -1,0 +1,10 @@
+PASS kernel Image byte-identical to E5BM/E5BJ/E5BH
+PASS GPU DTB byte-identical to E5BM/E5BJ
+PASS cmdline[512] byte-identical; extra_cmdline delta is exactly ' panic=5'
+PASS firmware_class path, reboot=panic_warm, printk.devkmsg=on and log_buf_len=16M preserved/present
+PASS CPIO delta vs E5BM is strictly fx3-drm-test and lib/modules/5.15/msm_kgsl.ko
+PASS 71-module set intact; msm_drm.ko and the other 70 modules byte-identical to E5BM
+PASS msm_kgsl ABI identical to E5BM (473 import CRCs, vermagic identical)
+PASS compiled defaults in packed module: stop_stage=9 (.data), wdt_sec=0 (.bss)
+PASS helper legacy /data KGSL override absent in source and packed binary; no direct KGSL sysfs write in source
+PASS offline gate RESULT PASS, ALLOW_RUN and SHA256SUMS image hash consistent

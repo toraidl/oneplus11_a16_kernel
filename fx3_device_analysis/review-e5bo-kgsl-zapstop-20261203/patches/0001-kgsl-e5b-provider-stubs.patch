@@ -1,0 +1,44 @@
+--- a/Kbuild	2026-12-02 01:39:39.764546331 +0800
++++ b/Kbuild	2026-12-02 01:39:39.788985213 +0800
+@@ -33,6 +33,7 @@
+         include $(KGSL_PATH)/config/gki_kona.conf
+ endif
+ 
++ccflags-y += -include $(KGSL_PATH)/fx3_e5b_kgsl.h
+ ccflags-y += -I$(KGSL_PATH) -I$(KGSL_PATH)/include/linux -I$(KGSL_PATH)/include -I$(KERNEL_SRC)/drivers/devfreq -I$(KERNEL_SRC)/drivers/iommu -I$(KERNEL_SRC)/mm/oplus_mm
+ 
+ obj-$(CONFIG_QCOM_KGSL) += msm_kgsl.o
+--- a/kgsl.c	2026-12-02 01:39:39.764441055 +0800
++++ b/kgsl.c	2026-12-02 01:39:39.787944048 +0800
+@@ -3314,6 +3314,10 @@
+ 	uint32_t nelems = 0;
+ 	int i;
+ 
++#if !IS_ENABLED(CONFIG_QCOM_MEM_BUF)
++	/* E5b: no mem_buf provider; same outcome as a copy_vmperm failure. */
++	return 0;
++#endif
+ 	if (mem_buf_dma_buf_copy_vmperm(dmabuf, (int **)&vmid_list,
+ 		(int **)&perms_list, (int *)&nelems)) {
+ 		dev_info(device->dev, "Skipped access check\n");
+--- a/fx3_e5b_kgsl.h	1970-01-01 08:00:00.000000000 +0800
++++ b/fx3_e5b_kgsl.h	1970-01-01 08:00:00.000000000 +0800
+@@ -0,0 +1,18 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/*
++ * E5b: force-included after include/linux/kconfig.h.  Build KGSL without the
++ * providers that are not part of the FX3 5.15 boot (no llcc-qcom,
++ * msm_performance, qcom-dcvs, qcom_va_minidump or mem_buf modules); their
++ * headers then supply the in-tree static-inline stubs.  With CONFIG_QCOM_LLCC
++ * a missing LLCC driver makes the adreno probe return -EPROBE_DEFER forever.
++ */
++#undef CONFIG_QCOM_LLCC
++#undef CONFIG_QCOM_LLCC_MODULE
++#undef CONFIG_MSM_PERFORMANCE
++#undef CONFIG_MSM_PERFORMANCE_MODULE
++#undef CONFIG_QCOM_DCVS
++#undef CONFIG_QCOM_DCVS_MODULE
++#undef CONFIG_QCOM_VA_MINIDUMP
++#undef CONFIG_QCOM_VA_MINIDUMP_MODULE
++#undef CONFIG_QCOM_MEM_BUF
++#undef CONFIG_QCOM_MEM_BUF_MODULE
