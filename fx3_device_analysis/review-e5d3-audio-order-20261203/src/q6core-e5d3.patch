@@ -1,0 +1,45 @@
+--- q6a/q6core.c	2026-12-03 14:46:30.757334038 +0800
++++ q6b/q6core.c	2026-12-03 14:46:30.771870545 +0800
+@@ -42,6 +42,15 @@
+ static DEFINE_MUTEX(q6core_lock);
+ static struct q6core *g_core;
+ 
++/* E5D3 APR-hold ordering stimulus: hold every CORE query for 7 s after
++ * diagnostic_start (existing jiffies clock) so the in-flight QMI listener
++ * txn 0 (normal 5 s wait) resolves before the first APR CORE DATA write.
++ * The APR channel stays open and intent advertisement is untouched; only
++ * the CORE query path is gated. All q6core_query callers hold q6core_lock,
++ * so the gate-opened flag needs no extra locking. */
++#define FX3_E5D3_APR_HOLD_S 7
++static bool fx3_e5d3_gate_opened;
++
+ /* E5BP defaults to the stock OEM wire contract for simple CORE commands. */
+ static bool fx3_token_zero = true;
+ module_param(fx3_token_zero, bool, 0644);
+@@ -145,6 +154,26 @@
+ 	unsigned long flags;
+ 	int rc;
+ 
++	/* E5D3 ordering stimulus: return -EAGAIN BEFORE any request setup
++	 * or apr_send_pkt while the hold window is open. Zero APR bytes
++	 * are written, zero wait is taken, and the existing +10 s CORE
++	 * diagnostic supplies the later APR challenge with the gate
++	 * expired. The hold marker carries the held opcode and the elapsed
++	 * time since diagnostic_start; the allow marker records the actual
++	 * opcode of the first query that passes the gate. */
++	if (time_before(jiffies, core->diagnostic_start + FX3_E5D3_APR_HOLD_S * HZ)) {
++		dev_info(&core->adev->dev,
++			 "FX3E5D3 apr_core_hold op=%#x elapsed_ms=%u\n",
++			 opcode, jiffies_to_msecs(jiffies - core->diagnostic_start));
++		return -EAGAIN;
++	}
++	if (!fx3_e5d3_gate_opened) {
++		fx3_e5d3_gate_opened = true;
++		dev_info(&core->adev->dev,
++			 "FX3E5D3 apr_core_allow op=%#x elapsed_ms=%u\n",
++			 opcode, jiffies_to_msecs(jiffies - core->diagnostic_start));
++	}
++
+ 	spin_lock_irqsave(&core->rx_lock, flags);
+ 	reinit_completion(&core->reply);
+ 	core->request = opcode;
