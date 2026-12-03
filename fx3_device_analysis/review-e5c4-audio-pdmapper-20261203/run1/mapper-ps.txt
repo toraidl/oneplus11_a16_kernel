@@ -1,0 +1,16 @@
+  518     1 system       pd-mapper                   pd-mapper
+  675   369 shell        sh                          sh -c ps -A -o PID,PPID,USER,NAME,ARGS 2>/dev/null | grep -i pd-mapper; echo ---; ps -A 2>/dev/null | grep -iE "pd-map|pd_map"; echo ---diag---; cat /dev/fx3-e5bq-diag.txt 2>/dev/null | grep -aE "E5C4|pd_mapper|stat|exec" | head
+  678   675 shell        grep                        grep -i pd-mapper
+---
+system         518     1    2153624   5488 0                   0 S pd-mapper
+---diag---
+t_ms=3295 FX3E5C4 watchdog armed pid=249 deadline_s=130
+t_ms=4098 checkpoint=4 fw_rc=-2 param_rc=-11 state_rc=0 state=offline start_result=not_sent
+t_ms=5503 checkpoint=5.5 fw_rc=-2 param_rc=-11 state_rc=0 state=offline start_result=not_sent
+t_ms=6004 checkpoint=6 fw_rc=-2 param_rc=-11 state_rc=0 state=offline start_result=not_sent
+t_ms=6708 checkpoint=before_start fw_rc=0 param_rc=0 state_rc=0 state=offline start_result=not_sent
+t_ms=6866 state_after_write_rc=0 state=running
+t_ms=6909 checkpoint=worker_finished fw_rc=0 param_rc=0 state_rc=0 state=running start_result=see_start_write_rc
+t_ms=6909 FX3E5C4 pd_mapper spawn pid=518
+t_ms=6910 pd_mapper stat rc=0 size=33528
+t_ms=6910 pd_mapper exec_enter path=/vendor/bin/pd-mapper

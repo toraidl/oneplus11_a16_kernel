@@ -10222,3 +10222,23 @@ fstab entry and (b) PID-1-following spawn precedent. `init.svc`
 staying empty is expected (outside init supervision). Run expects
 helper spawn markers, `NEW_SERVER 0x40`, `pdr_locate instance=74 rc=0`,
 UP `ispdup=1`. See review-e5c4-audio-pdmapper-20261203/.
+
+## E4F_E5C4_AUDIO_RUN1_20261203
+
+E5C4 (`2671e3f1…`) booted from stock #155; candidate lived past 57 s
+with ADB, then the watchdog rebooted to stock #155 (`96692349…`).
+Locator breakthrough: helper spawned stock `/vendor/bin/pd-mapper`
+at 6.925 s (pid 518, PPID 1, system, alive at 57 s),
+`pdr_locator_server node=1 port=16388` at 6.96 s, and
+`pdr_locate service=avs/audio path=msm/adsp/audio_pd instance=74
+rc=0` — the exact expected lookup, matching stock's instance 74.
+Mechanism (c) works with zero fstab change. But the DSP side is
+silent: `pdr_state … msm/adsp/audio_pd … state=DOWN ispdup=0` at
+12.01 s; no pg_rx/static_init, no glink_rx_done/apr_rx, all retries
+-110. Sensors PD also absent (`tms/servreg … rc=-6`). Per the
+decision tree, step 2 (locator) is now closed; the failure is at
+genuine notifier UP — firmware never brings `audio_pd` UP (stock does
+at 6.651 s). Next is DSP-side: ADSP boot completeness/timing,
+sub-PD ordering, notifier-vs-announcement race. Do not retry E5C4
+as-is for UP; keep mechanism (c). See
+review-e5c4-audio-pdmapper-20261203/RUN-1-FINDING.md and run1/.
