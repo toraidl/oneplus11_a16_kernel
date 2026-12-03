@@ -68,5 +68,6 @@ and rebuild under a new name (E5C0; E5BZ is the GPU stop5 build).
 `run1/identity-pre.txt`, `run1/image.sha256`,
 `run1/fastboot-boot.txt`, `run1/identity-candidate.txt`,
 `run1/oplusreserve5-post-e5by.img` (64 MB, stock has KernelSU so `su`
-works) and `run1/parsed-reserve5/` (2125 records, the candidate boot
+works; git-ignored large binary, SHA-256
+`c7dad981cd3b2b7ea4f7f01ff6ea9c6254e5ba813c39e5c38a6f44ecee387eb5`) and `run1/parsed-reserve5/` (2125 records, the candidate boot
 with the first-stage hang).
