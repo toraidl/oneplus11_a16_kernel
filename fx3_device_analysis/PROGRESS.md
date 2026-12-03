@@ -9903,3 +9903,29 @@ is the secure-buffer path. The next fix is to restore the required
 mem_buf/secure_buffer/qcom_scm providers (or fix the stub), then rerun
 stop2. Handed to Codex Sol 6.2 as the owner. See
 review-e5bs-kgsl-stop2-20261203/RUN-1-FINDING.md and reserve5-stop2/.
+
+## E4F_E5BT_KGSL_SECUREFIX_RUN1_20261203
+
+E5BT (`828bd2d8…`) fixes the E5BS secure-page NULL by rebuilding
+secure_buffer.ko to register the Kona DMA device and correcting the
+KGSL failure cleanup. It booted once; ADB stayed alive and
+/dev/kgsl-3d0 appeared. reserve5 (510 valid blocks) shows:
+
+```
+FX3_KGSL: stage 1 ENTER rb_ucode_gmu_init
+FX3_KGSL: preemption_init ret=0
+kgsl-3d0: Direct firmware load for a650_sqe.fw failed with error -2
+request_firmware(a650_sqe.fw) failed: -2
+FX3_KGSL: stage 1 EXIT rb_ucode_gmu_init ret=-2
+FX3_KGSL: first_boot FAILED ret=-2 last_stage=1 done_stage=0
+```
+
+The secure-page allocation is fixed (no NULL/wedge); stage 1 returns a
+clean -ENOENT. The next blocker is the missing a650_sqe.fw (and likely
+a650_gmu.bin/a650_zap.mdt) in the 5.15 firmware search path, despite
+firmware_class.path=/vendor/firmware,/vendor/firmware_mnt/image and the
+6.59 s vfat mount. Next: E5BU from E5BT with the GPU firmware added to
+the initramfs or the path corrected, keeping the secure-page fix and
+compiled stop_stage=2. Expected stage 1 EXIT ret=0, stage 2 STOP,
+done_stage=1. Phone returned stock #155 (`293cc0e7…`). See
+review-e5bt-kgsl-securefix-20261203/RUN-1-FINDING.md and run1/.
