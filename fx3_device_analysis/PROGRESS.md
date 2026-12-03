@@ -9816,3 +9816,46 @@ service-locator/context-bank/INIT diagnostic. Only after one real CORE
 round trip and one real audiopd INIT should the legacy APR/q6* /
 msm-lsm-client / PCM/routing/Kona port begin. Full analysis:
 review-e5bn-fastrpc-pd-20261203/AUDIO-ROOT-CAUSE.md.
+
+## E4F_E5BP_APR_WIRETRUTH_RUN1_20261203
+
+E5BP (`79144d37…`) ran once (candidate `3a622efa…`), captures at device
++31/+41/+52/+62 s, stock #155 returned (`7a88fc78…`). The token-0
+experiment is inconclusive because there is no RX at all:
+`apr_tx op=0x1290c token=0 src=5:3:0 dest=4:3:0 send_rc=0`, but no
+`apr_rx`/`q6core_rx` anywhere; q6core attempts 0-3 stay -110.
+
+The FastRPC nonfatal service-locator change worked: `cb_populate rc=0`,
+`parent_probe rc=0 adsp_sessions=3`, cb10/11/12 `adsprpc-smd` present.
+However, only `sscrpcd` (sensors) opens FastRPC and its static PD INIT
+fails EPERM (`apps_dev_init failed ... Operation not permitted`,
+`init_done rc=-1`); it loops in fastrpc_init_process. No `adsprpcd`
+and no `audiopd` process appears; `/proc/asound/cards` remains
+`--- no soundcards ---`; ADSP running and APR bound.
+
+So the Q6 timeout is downstream of the missing audio PD/daemon, not
+APR token filtering. Next: audio PD/daemon startup and ADSP timing
+(manual ADSP start at +25.5 s vs stock ~5.8 s; audio_pd up at 6.876 s
+and daemons at 9.2 s on stock); capture
+init.svc.vendor.adsprpcd/audiopd, the vendor rc, the sscrpcd EPERM
+timing, and whether `msm/adsp/audio_pd`/`avs/audio` registers. See
+review-e5bp-apr-wiretruth-20261203/RUN-1-FINDING.md and device-run/.
+
+## E4F_E5BO_KGSL_ZAPSTOP_RUN1_HANG_20261203
+
+E5BO (`793acc92…`) compiled fx3_kgsl_stop_stage=9 and
+fx3_kgsl_wdt_sec=0 into msm_kgsl.ko and removed the /data KGSL override
+from fx3-drm-test, so the pre-zap stop is deterministic. Booted once
+from stock #155 (`7a88fc78…`); no ADB at 20 s or 40 s, no fastboot; the
+phone hard-hung and needs a physical reset. Only msm_kgsl.ko and
+fx3-drm-test differ from E5BM; the ELF readback confirmed the compiled
+defaults. The persistent hang with a deterministic stop before
+zap_mdt_load means the hang is most likely in stages 1-8, not the
+zap/PAS SMC (unless the parameter failed to apply, which the ELF/ABI
+check makes less likely). panic=5 did not reboot, so it is a hard wedge.
+
+Next: capture pstore immediately after the reset; if empty, bisect with
+compiled stop_stage=5 (then 2/1) until a stop keeps ADB alive and
+fx3_kgsl_done_stage is readable. The audio E5BQ (PD/daemon timing)
+continues offline. See review-e5bo-kgsl-zapstop-20261203/
+RUN-1-FINDING.md.
