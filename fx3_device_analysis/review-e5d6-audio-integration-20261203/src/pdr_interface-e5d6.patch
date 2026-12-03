@@ -1,0 +1,42 @@
+--- a/pdr_interface.c
++++ b/pdr_interface.c
+@@ -11,6 +11,13 @@
+ #include <linux/workqueue.h>
+ 
+ #include "pdr_internal.h"
++
++/* E5D6 validated remote-UP hook: called at the two sites where PDR has
++ * validated the audio-PD state against the wire (listener-result UP and
++ * indication UP for msm/adsp/audio_pd).  Single added import; the gate
++ * opens only inside fx3_e5d6_audio_pd_up (lpass scoped, UP validated).
++ */
++extern void fx3_e5d6_audio_pd_up(const char *path, unsigned int state);
+ #include "../../remoteproc/qcom_common.h"
+ 
+ #define PDR_IND_NOTIF_TIMEOUT CONFIG_PDR_INDICATION_NOTIF_TIMEOUT
+@@ -185,6 +192,13 @@
+ 		resp.curr_state_valid, resp.curr_state);
+ 	pds->state = resp.curr_state;
+ 
++	if (resp.resp.result == QMI_RESULT_SUCCESS_V01 &&
++	    resp.curr_state_valid &&
++	    resp.curr_state == SERVREG_SERVICE_STATE_UP &&
++	    pds->service_path &&
++	    !strcmp(pds->service_path, "msm/adsp/audio_pd"))
++		fx3_e5d6_audio_pd_up(pds->service_path, resp.curr_state);
++
+ 	return 0;
+ }
+ 
+@@ -366,6 +380,11 @@
+ 
+ 		mutex_lock(&pdr->status_lock);
+ 		pds->state = ind->curr_state;
++		if (pds->service_path &&
++		    !strcmp(pds->service_path, "msm/adsp/audio_pd") &&
++		    ind->curr_state == SERVREG_SERVICE_STATE_UP)
++			fx3_e5d6_audio_pd_up(pds->service_path,
++					     ind->curr_state);
+ 		timeout = jiffies + msecs_to_jiffies(PDR_IND_NOTIF_TIMEOUT);
+ 		mod_timer(&ind->timer, timeout);
+ 		pdr->status(pds->state, pds->service_path, pdr->priv);

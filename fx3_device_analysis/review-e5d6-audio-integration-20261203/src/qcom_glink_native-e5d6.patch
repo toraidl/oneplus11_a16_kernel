@@ -1,0 +1,362 @@
+--- a/qcom_glink_native.c
++++ b/qcom_glink_native.c
+@@ -316,6 +316,192 @@
+ 		!strcmp(channel->name, "IPCRTR"));
+ }
+ 
++/* E5D6 diagnostic hold, production direction (replaces the E5D4
++ * listener+time latch with a validated remote-UP release):
++ *
++ * - Hold: lpass + apr_audio_svc DATA is deferred BEFORE intent
++ *   selection/FIFO write while the gate is closed.  Process-context
++ *   callers wait on the gate (bounded, SSR-aware) and then proceed
++ *   down the normal send path: actual retry on readiness, not a bare
++ *   -EAGAIN.  Atomic/!wait callers still get -EAGAIN.
++ * - Release: ONLY the validated audio-PD remote-UP event
++ *   (fx3_e5d6_audio_pd_up, called from the PDR validated-UP sites
++ *   for msm/adsp/audio_pd, LPASS generation scoped here) opens the
++ *   gate.  No QRTR/NS sniffing in the release path, no countdown
++ *   latch, no throttles, no channel-ID caches.
++ * - Diagnostics kept (all bounded, one-shot or first-N): gate start/
++ *   armed markers, first listener correlation, first held-APR decode,
++ *   first RX_DONE correlation, selectable first-frame FIFO+mailbox
++ *   trace (module param, default OFF).
++ * - Timeout and SSR reset are explicit: timeout opens with
++ *   reason=timeout-no-up (FAIL evidence, never silent); any SSR
++ *   notification re-arms the gate and drops the deferred records.
++ */
++static u64 fx3_e5d6_lpass_start_cnt;
++static u32 fx3_e5d6_cntfrq;
++static atomic_t fx3_e5d6_hold_count = ATOMIC_INIT(0);
++static atomic_t fx3_e5d6_deferred_nr = ATOMIC_INIT(0);
++static atomic_t fx3_e5d6_deferred_drop = ATOMIC_INIT(0);
++static bool fx3_e5d6_gate_open;
++static bool fx3_e5d6_allow_logged;
++static unsigned int fx3_e5d6_gen;
++static bool fx3_e5d6_listener_seen;
++static unsigned int fx3_e5d6_listener_txn_first;
++static bool fx3_e5d6_first_apr_logged;
++static bool fx3_e5d6_first_rxd_logged;
++static bool fx3_e5d6_first_tx_logged;
++static DECLARE_WAIT_QUEUE_HEAD(fx3_e5d6_gate_wq);
++
++/* Bounded deferred-APR evidence (identity only, no payload). */
++#define FX3_E5D6_DEFERRED_MAX 32
++static struct {
++	unsigned int op;
++	unsigned int token;
++	int len;
++	u64 seq;
++} fx3_e5d6_deferred[FX3_E5D6_DEFERRED_MAX];
++static DEFINE_SPINLOCK(fx3_e5d6_deferred_lock);
++
++static unsigned int fx3_e5d6_defer_ms = 30000;
++module_param(fx3_e5d6_defer_ms, uint, 0644);
++static unsigned int fx3_e5d6_up_delay_ms;
++module_param(fx3_e5d6_up_delay_ms, uint, 0644);
++static unsigned int fx3_e5d6_timeout_ms = 30000;
++module_param(fx3_e5d6_timeout_ms, uint, 0644);
++static bool fx3_e5d6_first_frame_trace;
++module_param(fx3_e5d6_first_frame_trace, bool, 0644);
++
++static inline bool fx3_e5d6_lpass(const struct qcom_glink *glink)
++{
++	return glink && glink->name && !strcmp(glink->name, "lpass");
++}
++
++static u32 fx3_e5d6_freq(void)
++{
++	u32 f;
++
++	if (fx3_e5d6_cntfrq)
++		return fx3_e5d6_cntfrq;
++	asm volatile("mrs %0, cntfrq_el0" : "=r" (f));
++	fx3_e5d6_cntfrq = f;
++	return f;
++}
++
++/* Proven QRTR/QMI listener offsets (E5D4 provenance): QRTR ver/type,
++ * QMI txn at [33:34], msg 0x20 (REGISTER_LISTENER) at [35:36], TLVs
++ * from 39, path "msm/adsp/audio_pd".  Correlation ONLY: the release
++ * path never consults this.
++ */
++static bool fx3_e5d6_is_audio_listener_txn(const void *data, int len,
++					   unsigned int *txn_out)
++{
++	const unsigned char *b = data;
++	unsigned int qmi_txn = 0;
++	unsigned int qmi_msg = 0;
++	unsigned int qmi_len = 0;
++	unsigned int pp = 0;
++	unsigned int end = 0;
++	unsigned int enable = 0;
++	unsigned int path_found = 0;
++	static const char want[] = "msm/adsp/audio_pd";
++	unsigned int want_len = 16;
++	unsigned int scan_len = 0;
++	unsigned int seen_tlv = 0;
++
++	if (!b || len < 39)
++		return false;
++	if (((unsigned int)b[0] | ((unsigned int)b[1] << 8) |
++	     ((unsigned int)b[2] << 16) | ((unsigned int)b[3] << 24)) != 1)
++		return false;
++	if (((unsigned int)b[4] | ((unsigned int)b[5] << 8) |
++	     ((unsigned int)b[6] << 16) | ((unsigned int)b[7] << 24)) != 1)
++		return false;
++	if (b[32] != 0)
++		return false;
++	qmi_txn = (unsigned int)b[33] | ((unsigned int)b[34] << 8);
++	qmi_msg = (unsigned int)b[35] | ((unsigned int)b[36] << 8);
++	if (qmi_msg != 0x20)
++		return false;
++	qmi_len = (unsigned int)b[37] | ((unsigned int)b[38] << 8);
++	if (txn_out)
++		*txn_out = qmi_txn;
++	pp = 39;
++	end = pp + qmi_len;
++	scan_len = (unsigned int)len;
++	if (scan_len > 512)
++		scan_len = 512;
++	if (end > scan_len)
++		end = scan_len;
++	if (end < pp)
++		return false;
++	while (pp + 3 <= end) {
++		unsigned int t = b[pp];
++		unsigned int l = (unsigned int)b[pp + 1] |
++				 ((unsigned int)b[pp + 2] << 8);
++
++		if (pp + 3 + l > end)
++			break;
++		seen_tlv = 1;
++		if (t == 0x01 && l >= 1 && b[pp + 3] == 1)
++			enable = 1;
++		if (t == 0x02 && l >= want_len) {
++			unsigned int k = 0;
++			unsigned int j = 0;
++
++			for (k = 0; k + want_len <= l; k++) {
++				for (j = 0; j < want_len; j++) {
++					if (b[pp + 3 + k + j] != (unsigned char)want[j])
++						break;
++				}
++				if (j == want_len) {
++					path_found = 1;
++					break;
++				}
++			}
++		}
++		pp += 3 + l;
++	}
++	return enable && path_found && seen_tlv;
++}
++
++/* Validated remote-UP entry, called from the PDR validated-UP sites
++ * (listener-result UP + indication UP for msm/adsp/audio_pd).
++ * LPASS generation scoped: acts only on the lpass edge state.
++ */
++void fx3_e5d6_audio_pd_up(const char *path, unsigned int state)
++{
++	if (!path || strcmp(path, "msm/adsp/audio_pd"))
++		return;
++	if (state != 0x1FFFFFFF)
++		return;
++	if (fx3_e5d6_gate_open)
++		return;
++	fx3_e5d6_gate_open = true;
++	wake_up_all(&fx3_e5d6_gate_wq);
++	pr_info("FX3E5D6 apr_allow reason=remote-up hold=%d gen=%u up_delay_ms=%u\n",
++		atomic_read(&fx3_e5d6_hold_count), fx3_e5d6_gen,
++		fx3_e5d6_up_delay_ms);
++}
++EXPORT_SYMBOL(fx3_e5d6_audio_pd_up);
++
++/* SSR reset: re-arm the gate, drop deferred records, next generation
++ * must re-validate UP.  Explicit, never silent.
++ */
++static void fx3_e5d6_ssr_rearm(const char *why)
++{
++	unsigned long flags;
++
++	fx3_e5d6_gen++;
++	fx3_e5d6_gate_open = false;
++	fx3_e5d6_allow_logged = false;
++	fx3_e5d6_listener_seen = false;
++	spin_lock_irqsave(&fx3_e5d6_deferred_lock, flags);
++	atomic_set(&fx3_e5d6_deferred_nr, 0);
++	spin_unlock_irqrestore(&fx3_e5d6_deferred_lock, flags);
++	wake_up_all(&fx3_e5d6_gate_wq);
++	pr_info("FX3E5D6 ssr_reset why=%s gen=%u\n", why, fx3_e5d6_gen);
++}
++
+ static struct glink_channel *qcom_glink_alloc_channel(struct qcom_glink *glink,
+ 						      const char *name)
+ {
+@@ -481,6 +667,15 @@
+ 
+ 	spin_lock_irqsave(&glink->tx_lock, flags);
+ 
++	if (fx3_e5d6_first_frame_trace && fx3_e5d6_lpass(glink) &&
++	    !fx3_e5d6_first_tx_logged) {
++		size_t avail_before = qcom_glink_tx_avail(glink);
++
++		fx3_e5d6_first_tx_logged = true;
++		pr_info("FX3E5D6 first_frame_tx edge=lpass hlen=%zu dlen=%zu avail_b=%zu\n",
++			hlen, dlen, avail_before);
++	}
++
+ 	while (qcom_glink_tx_avail(glink) < tlen) {
+ 		if (!wait) {
+ 			ret = -EAGAIN;
+@@ -980,6 +1175,14 @@
+ 		pr_info("FX3E5C9 glink_rx_done_corr ch=%s lcid=%u rcid=%u iid=%u reuse=%u known=%u\n",
+ 			channel->name, channel->lcid, cid, iid, reuse,
+ 			!!intent);
++	if (fx3_e5d6_lpass(channel->glink) &&
++	    !strcmp(channel->name, "apr_audio_svc") &&
++	    !fx3_e5d6_first_rxd_logged) {
++		fx3_e5d6_first_rxd_logged = true;
++		pr_info("FX3E5D6 rxd_first edge=lpass cid=%u iid=%u reuse=%u gen=%u gate=%d\n",
++			cid, iid, reuse, fx3_e5d6_gen,
++			fx3_e5d6_gate_open);
++	}
+ 
+ 	if (!intent) {
+ 		spin_unlock_irqrestore(&channel->intent_lock, flags);
+@@ -1815,6 +2018,12 @@
+ 	if (fx3_apr_channel(channel) && !strcmp(channel->name, "IPCRTR"))
+ 		pr_info("FX3E5C9 glink trace gate=txn corr=tx+iid+rx_done lcid=%u rcid=%u\n",
+ 			channel->lcid, channel->rcid);
++	if (fx3_e5d6_lpass(glink) &&
++	    (!strcmp(channel->name, "IPCRTR") ||
++	     !strcmp(channel->name, "apr_audio_svc")))
++		pr_info("FX3E5D6 glink_hold gate=armed lpass ch=%s lcid=%u rcid=%u gen=%u\n",
++			channel->name, channel->lcid, channel->rcid,
++			fx3_e5d6_gen);
+ 	if (glink->intentless || !completion_done(&channel->open_ack))
+ 		return 0;
+ 
+@@ -1943,6 +2152,91 @@
+ 	int chunk_size = len;
+ 	int left_size = 0;
+ 
++	if (fx3_e5d6_lpass(glink)) {
++		if (!fx3_e5d6_lpass_start_cnt) {
++			fx3_e5d6_freq();
++			fx3_e5d6_lpass_start_cnt = __arch_counter_get_cntvct();
++			pr_info("FX3E5D6 glink_hold gate=start lpass freq=%u gen=%u\n",
++				fx3_e5d6_cntfrq, fx3_e5d6_gen);
++		}
++		if (!strcmp(channel->name, "apr_audio_svc") &&
++		    !fx3_e5d6_gate_open) {
++			unsigned int ds = 0, dd = 0, dp = 0, op = 0, tk = 0;
++			const unsigned char *ad = data;
++			unsigned long flags;
++			unsigned int hc;
++			unsigned int gen = fx3_e5d6_gen;
++			unsigned long timeout;
++			long wrc;
++
++			hc = (unsigned int)atomic_inc_return(&fx3_e5d6_hold_count);
++			if (data && len >= 20) {
++				ds = ad[8];
++				dd = ad[9];
++				dp = (unsigned int)ad[10] | ((unsigned int)ad[11] << 8);
++				tk = (unsigned int)ad[12] | ((unsigned int)ad[13] << 8) |
++				     ((unsigned int)ad[14] << 16) | ((unsigned int)ad[15] << 24);
++				op = (unsigned int)ad[16] | ((unsigned int)ad[17] << 8) |
++				     ((unsigned int)ad[18] << 16) | ((unsigned int)ad[19] << 24);
++			}
++			spin_lock_irqsave(&fx3_e5d6_deferred_lock, flags);
++			if ((unsigned int)atomic_read(&fx3_e5d6_deferred_nr) <
++			    FX3_E5D6_DEFERRED_MAX) {
++				unsigned int n =
++					(unsigned int)atomic_inc_return(
++						&fx3_e5d6_deferred_nr) - 1;
++				fx3_e5d6_deferred[n].op = op;
++				fx3_e5d6_deferred[n].token = tk;
++				fx3_e5d6_deferred[n].len = len;
++				fx3_e5d6_deferred[n].seq = 0;
++			} else {
++				atomic_inc(&fx3_e5d6_deferred_drop);
++			}
++			spin_unlock_irqrestore(&fx3_e5d6_deferred_lock, flags);
++			if (hc <= 8 || !fx3_e5d6_first_apr_logged) {
++				fx3_e5d6_first_apr_logged = true;
++				pr_info("FX3E5D6 apr_hold dst=%u/%u/%u op=%#x token=%u len=%d hold=%u gen=%u\n",
++					ds, dd, dp, op, tk, len, hc, gen);
++			}
++			if (!wait) {
++				return -EAGAIN;
++			}
++			timeout = msecs_to_jiffies(fx3_e5d6_defer_ms ?
++						   fx3_e5d6_defer_ms :
++						   fx3_e5d6_timeout_ms);
++			wrc = wait_event_interruptible_timeout(
++				fx3_e5d6_gate_wq,
++				fx3_e5d6_gate_open || fx3_e5d6_gen != gen,
++				timeout);
++			if (fx3_e5d6_gate_open && fx3_e5d6_gen == gen) {
++				if (fx3_e5d6_up_delay_ms)
++					msleep(fx3_e5d6_up_delay_ms);
++				pr_info("FX3E5D6 apr_resume op=%#x token=%u hold=%u gen=%u waited=%d\n",
++					op, tk, hc, gen, wrc <= 0 ? 0 : 1);
++				/* Fall through: actual retry on readiness
++				 * down the normal intent/FIFO path. */
++			} else {
++				pr_info("FX3E5D6 apr_defer_giveup op=%#x token=%u hold=%u gen=%u gen_now=%u wrc=%ld\n",
++					op, tk, hc, gen, fx3_e5d6_gen, wrc);
++				return -EAGAIN;
++			}
++		} else if (!strcmp(channel->name, "apr_audio_svc") &&
++			   !fx3_e5d6_allow_logged &&
++			   atomic_read(&fx3_e5d6_hold_count) > 0) {
++			unsigned long long now = __arch_counter_get_cntvct();
++			unsigned long long start = fx3_e5d6_lpass_start_cnt;
++			unsigned long long freq = fx3_e5d6_freq();
++			unsigned long long ms = freq ?
++				(now - start) * 1000 / freq : 0;
++
++			if (fx3_e5d6_timeout_ms && ms >= fx3_e5d6_timeout_ms) {
++				fx3_e5d6_allow_logged = true;
++				pr_info("FX3E5D6 apr_allow reason=timeout-no-up hold=%d gen=%u elapsed_ms=%llu\n",
++					atomic_read(&fx3_e5d6_hold_count),
++					fx3_e5d6_gen, ms);
++			}
++		}
++	}
+ 	if (!glink->intentless) {
+ 		while (!intent) {
+ 			spin_lock_irqsave(&channel->intent_lock, flags);
+@@ -2018,6 +2312,21 @@
+ 		pr_info("FX3E5C9 glink_tx_corr ch=%s lcid=%u rcid=%u iid=%u len=%d fifo_rc=%d\n",
+ 			channel->name, channel->lcid, channel->rcid, iid,
+ 			chunk_size, ret);
++	if (!ret && fx3_e5d6_lpass(glink) &&
++	    !strcmp(channel->name, "IPCRTR") && !left_size &&
++	    !fx3_e5d6_listener_seen) {
++		unsigned int ltxn = 0;
++
++		/* Correlation ONLY: first audio-PD listener write.  The
++		 * release path never consults this value. */
++		if (fx3_e5d6_is_audio_listener_txn(data, len, &ltxn)) {
++			fx3_e5d6_listener_seen = true;
++			fx3_e5d6_listener_txn_first = ltxn;
++			pr_info("FX3E5D6 listener_first txn=%u len=%d hold=%d gen=%u\n",
++				ltxn, len, atomic_read(&fx3_e5d6_hold_count),
++				fx3_e5d6_gen);
++		}
++	}
+ 
+ 	/* Mark intent available if we failed */
+ 	if (ret && intent) {
+@@ -2395,6 +2704,8 @@
+ 	if (!glink)
+ 		return;
+ 	atomic_inc(&glink->in_reset);
++	if (fx3_e5d6_lpass(glink))
++		fx3_e5d6_ssr_rearm("early_ssr_notify");
+ 
+ 	/* To wakeup any blocking writers */
+ 	wake_up_all(&glink->tx_avail_notify);

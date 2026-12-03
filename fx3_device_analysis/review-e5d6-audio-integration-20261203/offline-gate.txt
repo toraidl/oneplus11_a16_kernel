@@ -1,26 +1,56 @@
-RESULT NOT RUN — integration spec only, no image built, no phone operation.
-Expected gates for the future E5D6-audio build (all must PASS before any run):
+RESULT NOT RUN — integration spec v2 only, no image built, no phone operation.
+Expected gates for the future E5D6-audio v2 build (all must PASS before any run).
+Counts re-derived offline from the donor images (REPORT.md §3, App. A);
+SHAs re-read from files at build time.
 
-- Base SHAs re-read from files at build time:
+- Base SHAs (re-read, not trusted from memory):
   E5D0 e92079192ddc89a2cef32e4848497c230879d9e349d83e64c55ba6dcea4ae262
   E5D1 1748aed485d0e453a2eae32e2cde5cd185123e6a7e482087a1dca5aa2fdd5fe7
   shared kernel Image 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53
-- vmlinux exports 8638; __crc entries 13717 (same kernel as E5D4 gate).
-- Ramdisk: 82 modules (71 E5D0 order preserved + 11 audio in E5D1 relative
-  order); modules.load entries 82; export collisions 0; this_module!=960 0;
-  __versions crc_mismatch=0 unresolved=0; unresolved/load-order errors 0.
-- Payload readback: Image + DTB (b38ae4b5…) + bootconfig (/vendor/firmware,
-  xbc 0x1170) + helper-replaced + fstab (572fa747…, 11129 B) + init/early-adb
-  byte-identical to E5D0; 71 shared modules byte-identical to E5D0;
-  10 audio binaries byte-identical to E5D1; qcom_glink.ko = stripped rebuild.
-- Helper fx3-drm-test = 97eef80b92ed5cb61752608130f318717b1e4d894923f6f534cc18eeee045b30
-  (E5D1 mechanism (c)); fstab.qcom = 572fa7479e766b84dea58299491e268a5011990bd0f501fbd643a4e8fe5bbc94.
-- Stripped-hold asserts: qcom_glink.ko contains glink_hold gate=/listener_match/
-  apr_hold/apr_allow; contains NONE of fifo_throttle/rxd_throttle/adsprpc_throttle/
-  FX3E5D1 fifo_tx/rx_done_raw/intent_sel/intent_dsp; imports/exports/CRCs
-  unchanged vs E5D1; frpc-adsprpc.ko byte-identical to E5D1.
-- DTB FDT compare: E5D0 DTB carries the LPASS/APR nodes the E5D1 DTB has
-  (or the delta is a separately reviewed micro-package).
-- Vendor DLKM rebuild: 27 modules, this_module 960, module_layout CRC
-  0x0222dd63, vermagic 5.15.197-o-g5f6c469e916c-dirty, zero __versions
-  mismatches vs the 5.15 CRC set.
+  helper 97eef80b92ed5cb61752608130f318717b1e4d894923f6f534cc18eeee045b30
+  fstab 572fa7479e766b84dea58299491e268a5011990bd0f501fbd643a4e8fe5bbc94 (11129 B)
+  stock DTBO entry-0 568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6
+- Ramdisk: 93 modules (71 E5D0 order preserved + 22 ADD22 in E5D1
+  relative order); modules.load entries 93; modules.dep spliced for
+  the 22 (5 excluded donor lines purged); modules.alias spliced for
+  the 22; export collisions 0; this_module!=960 0; __versions
+  crc_mismatch=0 unresolved=0; unresolved/load-order errors 0.
+- Transport subtotal 87 (71+16; audit P0 reproduced by ELF-undef and
+  modules.dep closures) + PAS stack 4 (qcom_q6v5, qcom_q6v5_pas,
+  qcom_pil_info, oplus_mdmrst) + DT-binding 2 (qcom_ipcc, smp2p).
+  Excluded donor 5 with reasons: msm_qmp, q6dsp-common, q6afe,
+  q6asm, q6adm (vendor stage owns DSP services).
+- Payload readback (reopened candidate, FAIL on any discrepancy):
+  Image + delta-applied DTB + bootconfig (/vendor/firmware,
+  xbc 0x1170) + helper + fstab + init/early-adb byte-identical to
+  E5D0; 20 carried modules byte-identical to E5D1; qcom_glink.ko +
+  pdr_interface.ko = build tree; CPIO order/metadata otherwise
+  identical.
+- Rebuilt-pair metadata: exactly +1 export (fx3_e5d6_audio_pd_up)
+  +1 import; all other exports/imports/CRCs identical to donor;
+  modinfo delta allow-listed to the 4 new module params.
+- Hold markers: glink_hold gate=start/armed, listener_first,
+  apr_hold, apr_allow reason=remote-up, audio_pd_up entry; absent:
+  fifo_throttle/rxd_throttle/adsprpc_throttle/FX3E5D1 per-write
+  spam/FX3E5D4 residue/channel caches; first_frame_trace compiled
+  default OFF; up_delay_ms compiled default 0.
+- Effective-DT gate (raw AND stock-DTBO-merged): APR
+  compatible/domain/cells + exactly 4 apr-service children;
+  PAS/mailbox-IRQ/GLINK-edge/FastRPC/APR/sound bindings;
+  qcom,model kona-mtp-snd-card on the EFFECTIVE tree. Conditional
+  PASS only.
+- Vendor DLKM rebuild: init-list names ∩ Kona contracts (count set
+  at build time), this_module 960, layout CRC 0x0222dd63, vermagic
+  match, zero CRC mismatches, per-module insmod/bind/deferred-probe/
+  controls/PCMs/card-name record; stock 896-ABI must FAIL load.
+- verify.sh --self-test PASS (footer split, closure 93, DTB gap
+  0-vs-4 children) — proof recorded below at spec time.
+--- verify.sh --self-test proof (spec time, no image) ---
+self-test E5D0: footer=yes, modules=71
+self-test E5D1: footer=no, modules=98
+self-test closure: 71 + 22 = 93 PASS
+self-test E5D0 DTB: APR children=0
+self-test E5D1 DTB: APR children=4
+self-test DTB gap: E5D0 0 children, donor 4 PASS
+SELF-TEST PASS
+VERIFY PASS (files + SHAs + editor path + BUILD keys + patch dry-runs + self-test confirm; no image, no boot)
