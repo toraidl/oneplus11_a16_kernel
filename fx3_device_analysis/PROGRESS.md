@@ -10930,3 +10930,18 @@ out non-delta causes, oplusreserve grep patterns per
 suspect, minimal v2.1 bisect plan + next-boot recipe.
 oplusreserve2/5 dumps queued as phase 2 after physical
 power-cycle (needs hands + stock su).
+
+## E4F_LUNA_DX2_IN_20261204
+
+Luna static analysis in (run1/LUNA-DX-V2.md): #1 = helper
+sync write into rproc_boot (8 s observer timeout cannot
+cancel blocked worker), #2 populater (gate likely never
+opened; T+6.412 CORE warning = early check only), #3 svc3/DT
+probes (post-ADSP, weak pre-freeze). Excluded: watchdog (but
+flags it killable by init cleanup + tmpfs-only arming +
+sync-on-deadline), bootconfig, stock modprobe, display,
+pd-mapper. v2.1 direction: durable/independent watchdog,
+start default-OFF behind explicit trigger, populate
+separately gated, kmsg stream from second zero. Building the
+safe-baseline v2.1 now (observability + trigger-gating only;
+ignition itself stays for phase 2 after oplusreserve).
