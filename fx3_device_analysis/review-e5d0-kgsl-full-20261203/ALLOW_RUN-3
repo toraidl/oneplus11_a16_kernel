@@ -1,0 +1,22 @@
+# ALLOW_RUN-3 — third reviewed temporary boot of E5D0, boot-animation lifecycle
+
+Image: E5D0-kona-kgsl-full.img
+SHA-256: e92079192ddc89a2cef32e4848497c230879d9e349d83e64c55ba6dcea4ae262
+
+Basis: Opus 5.5 High verdict on run 2 (Display thread, completed):
+M0 TRUE for SurfaceFlinger (Adreno 650 renderer, KGSL contexts/
+buffers/fences); black screen is caused by bootanimation exiting,
+not by KGSL. Run 3 traces the boot-animation lifecycle on the
+UNCHANGED image — no new build (E5D3-display conditional only).
+
+Plan (§5): host-side continuous streams (logcat -b all, dmesg -w)
+from first ADB; 0.5 s poll to 40 s (bootanim/system_server/zygote
+pids, init.svc.bootanim, bootanim.exit, kgsl faultcount, ctx list,
+fx3_disp_state, proc mem); controlled `setprop ctl.start bootanim`
+at ~45 s + 15 s poll + screencaps; final crash buffer, getprop set,
+SF list, state+faultcount. Decision table in REPORT.
+
+Scope: one temporary `fastboot boot` on PEDM00/OP4E5D USB 7f95dee9
+from stock #155, return to stock #155 with `adb reboot` afterwards.
+No partition writes. Third and last pre-authorized boot of this SHA;
+any further boot needs a new ALLOW_RUN.

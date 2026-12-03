@@ -10392,3 +10392,19 @@ PDR audio; with hold=0 the -EAGAIN branch is provably inert, so
 storm is boot variance or second-order probe-sequencing effect.
 Next: Sol rules re-run vs revised stimulus. See
 review-e5d3-audio-order-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5D0_DISP_RUN3_20261203
+
+Run 3 of unchanged E5D0 (`e9207919…`, ALLOW_RUN-3) from stock #155;
+candidate alive past 118 s, stock return `2545eb30…` normal. Poll
+20-40 s: bootanim never present, system_server from 26 s,
+faultcount=2 baseline. Controlled restart at 55.9 s (rc=0, pid
+4058): dead by 58.6 s (<3 s), exit=0, faultcount 2->3, commits
+25->28, kickoffs 1->4, screencaps black. Crash buffer (165 KB):
+zero bootanim tombstones; 6x camera-provider SIGABRT + sensor_fb +
+early init aborts — framework crash-restarting around media/camera
+HALs. Opus row 1 PARTIAL (faultcount increment, no tied backtrace;
+conditional E5D3 not triggered). 13-20 s original-death window
+still unobserved (streams failed: tool-call background kill; poll
+started 20 s). See
+review-e5d0-kgsl-full-20261203/RUN-3-FINDING.md and run3/.
