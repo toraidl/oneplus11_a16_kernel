@@ -1,0 +1,26 @@
+# ALLOW_RUN-2 — second reviewed temporary boot of E5D8, perfcounter=1 arm
+
+Image: E5D8-kona-display-no-preempt.img
+SHA-256: f0aae634cd8090cc5a209b49c73cfe7dd9f9b9b0035f0c796601b695dffbeced
+
+Basis: Sol E5D8 early-fault diagnosis (completed): first CP init
+handshake stalls with HW RPTR=14 vs scratch RPTR=0 (writeback
+path lead suspect). Isolation order rank 1: re-run the IDENTICAL
+bytes with live perfcounter=1 (changes counter handling +
+power-cycles KGSL, leaves 14-dword init batch + scratch mapping
+intact). A repeat 14/0 split rules out the later counter clear;
+success warrants stage-8 recovery check.
+
+Plan (§runbook): fresh capture dir; first-ADB baseline (uptime,
+perfcounter, faultcount, snapshot/timestamp, reset_count);
+subsecond PID/counter polling + bounded full-ring filtered dmesg
+sampling BEFORE toggle; optional pre-toggle snap dump (once,
+verify complete + timestamp cleared); write 1 once (require
+readback); at most one setprop ctl.start bootanim if stopped
+with no new fault; 30 s observe; first new fault -> save new
+snapshot once + preserve logs; decode MMIO + scratch pointers,
+compare FAR vs same-dump addresses; return to stock #155.
+
+Scope: one temporary `fastboot boot` on PEDM00/OP4E5D USB 7f95dee9
+from stock #155, return to stock afterwards. No partition writes.
+Second and last pre-authorized boot of this SHA.

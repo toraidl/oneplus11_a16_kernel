@@ -10540,3 +10540,16 @@ started, nothing executed. Points at shared RPTR path
 (scratch+0/CP_WHERE_AM_I after APRIV removal) or first-submit
 SMMU mapping — NOT the postamble (never ran). See
 review-e5d8-display-no-preempt-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5D8_DISPLAY_RUN2_20261203
+
+E5D8 run 2 (ALLOW_RUN-2, perfcounter=1 arm) from stock #155;
+candidate alive past 237 s, stock return `ae330b3c…` normal.
+Screen black. perfcounter=1 does NOT stop faults: 40->49 in 30 s
+post-toggle, 64 by 238 s, +1 per restart. kf loop captured 20
+identical faults: addr EF05C000, TTBR0 0x12ba39000, write
+permission, block CP, then CP-init-failed-to-idle (pos=E/E).
+Snapshot: pid=0, RBBM 0x1, wptr=14 rptr=0. Fault is the init RPTR
+shadow writeback (scratch IOMMU_PRIV after APRIV removal), not
+counter-clear and not postamble (never runs). See
+review-e5d8-display-no-preempt-20261203/RUN-2-FINDING.md and run2/.
