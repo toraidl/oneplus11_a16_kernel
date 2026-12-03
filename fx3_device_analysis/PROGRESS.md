@@ -10448,3 +10448,19 @@ wire, none consumed locally; sensor-PD attach still -1 (orthogonal);
 daemon handoff is userspace work. Early window fully captured
 (first-adb 12.48 s, ring from 0.0). See
 review-e5d4-audio-glinkhold-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5D4_AUDIO_SOL_CLOSEOUT_20261203
+
+Audio-Sol verdict on E5D4 run1: M1 CONFIRMED complete, zero gaps
+(HELLO/NEW_SERVER/txn0 drained before APR DATA, result=0
+0x1FFFFFFF origin=remote, ispdup=1, post-gate APR rc=0; SSCTL
+accept also closed). Rank 1: CLOSE kernel ordering work, hand to
+integration (stripped QMI-first GLINK hold + full-boot branch +
+27 vendor audio DLKM 896-vs-960 rebuild + daemon/HAL/playback
+verification). Rank 2 (optional, no build): audiopd smoke check
+by reusing E5D4 (bd3a90ce) + logcat. Rank 3 CLOSED: 3x 0x21 are
+LOCATOR GET_DOMAIN_LIST_REQ to pd-mapper (replied+ACKed),
+pdr_indication=0 expected — no investigation, no E5D6. E5D4 cannot
+reach Audio HAL itself (vold/keystore2 stall blocks class main;
+vendor DLKM modprobe fails). Spark indication task cancelled as
+superseded. See review-e5d4-audio-glinkhold-20261203/RUN-1-FINDING.md.
