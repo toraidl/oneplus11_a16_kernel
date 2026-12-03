@@ -1,0 +1,27 @@
+--- a/adreno_a6xx_ringbuffer.c
++++ b/adreno_a6xx_ringbuffer.c
+@@ -67,9 +67,24 @@
+ 	if (adreno_drawctxt_get_pagetable(rb->drawctxt_active) != pagetable) {
+ 
+ 		/* Clear performance counters during context switches */
+ 		if (!adreno_dev->perfcounter) {
++			/*
++			 * E5D9: on Kona A650v2 (chip 0x06050002) with APRIV,
++			 * 0x50e (RBBM_PERFCTR_SRAM_INIT_CMD) is a protected
++			 * register; drop CP protection around the SRAM_INIT_CMD
++			 * write (upstream a6xx_gpu.c counter-clear sequence)
++			 * and re-enable it immediately after.
++			 */
++			if (adreno_dev->chipid == 0x06050002 &&
++			    ADRENO_FEATURE(adreno_dev, ADRENO_APRIV))
++				count += cp_protected_mode(adreno_dev,
++					&cmds[count], 0);
+ 			cmds[count++] = cp_type4_packet(A6XX_RBBM_PERFCTR_SRAM_INIT_CMD, 1);
+ 			cmds[count++] = 0x1;
++			if (adreno_dev->chipid == 0x06050002 &&
++			    ADRENO_FEATURE(adreno_dev, ADRENO_APRIV))
++				count += cp_protected_mode(adreno_dev,
++					&cmds[count], 1);
+ 		}
+ 
+ 		count += a6xx_rb_pagetable_switch(adreno_dev, rb, drawctxt,

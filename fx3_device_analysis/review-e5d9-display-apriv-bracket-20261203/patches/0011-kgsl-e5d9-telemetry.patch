@@ -1,0 +1,68 @@
+--- a/adreno_a6xx_gmu.c
++++ b/adreno_a6xx_gmu.c
+@@ -3225,9 +3225,31 @@
+ 	ret = a6xx_rb_start(adreno_dev);
+ 	if (ret) {
+ 		a6xx_disable_gpu_irq(adreno_dev);
+ 		goto oob_clear;
+ 	}
+ 
++	/* E5D9 first-boot telemetry: APRIV/RPTR bring-up state (once). */
++	{
++		static bool fx3_e5d9_stage8_logged;
++		struct adreno_ringbuffer *e5d9_rb = adreno_dev->cur_rb;
++		unsigned int e5d9_apriv = 0, e5d9_wptr = 0;
++		u32 e5d9_shadow = 0;
++		u64 e5d9_rptr_va = 0;
++
++		if (!fx3_e5d9_stage8_logged && e5d9_rb != NULL) {
++			fx3_e5d9_stage8_logged = true;
++			e5d9_rptr_va = SCRATCH_RB_GPU_ADDR(device,
++				e5d9_rb->id, rptr);
++			kgsl_regread(device, A6XX_CP_APRIV_CNTL, &e5d9_apriv);
++			kgsl_sharedmem_readl(device->scratch, &e5d9_shadow,
++				SCRATCH_RB_OFFSET(e5d9_rb->id, rptr));
++			kgsl_regread(device, A6XX_CP_RB_WPTR, &e5d9_wptr);
++			pr_emerg("FX3_KGSL: E5D9_STAGE8 APRIV_CNTL=0x%08x RPTR_VA=0x%llx SHADOW=0x%08x RB_WPTR_REG=0x%08x RB_WPTR_VAR=0x%08x RB=%d\n",
++				e5d9_apriv, e5d9_rptr_va, e5d9_shadow,
++				e5d9_wptr, e5d9_rb->wptr, e5d9_rb->id);
++		}
++	}
++
+ 	/*
+ 	 * At this point it is safe to assume that we recovered. Setting
+ 	 * this field allows us to take a new snapshot for the next failure
+--- a/kgsl_iommu.c
++++ b/kgsl_iommu.c
+@@ -1126,9 +1126,31 @@
+ 	ptbase = KGSL_IOMMU_GET_CTX_REG_Q(ctx, KGSL_IOMMU_CTX_TTBR0);
+ 	contextidr = KGSL_IOMMU_GET_CTX_REG(ctx, KGSL_IOMMU_CTX_CONTEXTIDR);
+ 
+ 	private = kgsl_iommu_get_process(ptbase);
+ 	context = kgsl_context_get(device, contextidr);
+ 
++	/* E5D9: first gfx3d_user fault raw SMMU state (once). */
++	{
++		static bool fx3_e5d9_afirst_logged;
++
++		if (!fx3_e5d9_afirst_logged &&
++		    ctx == &mmu->iommu.user_context) {
++			u32 fx3_fsr, fx3_fsynr0, fx3_fsynr1;
++
++			fx3_e5d9_afirst_logged = true;
++			fx3_fsr = KGSL_IOMMU_GET_CTX_REG(ctx,
++				KGSL_IOMMU_CTX_FSR);
++			fx3_fsynr0 = KGSL_IOMMU_GET_CTX_REG(ctx,
++				KGSL_IOMMU_CTX_FSYNR0);
++			fx3_fsynr1 = KGSL_IOMMU_GET_CTX_REG(ctx,
++				KGSL_IOMMU_CTX_FSYNR1);
++			dev_crit(device->dev,
++				"FX3_KGSL: AFIRST gfx3d_user fault FAR=%lx TTBR0=0x%llx FSR=0x%x FSYNR0=0x%x FSYNR1=0x%x flags=0x%x\n",
++				addr, ptbase, fx3_fsr, fx3_fsynr0, fx3_fsynr1,
++				flags);
++		}
++	}
++
+ 	stall = kgsl_iommu_check_stall_on_fault(ctx, mmu, flags);
+ 
+ 	kgsl_iommu_print_fault(mmu, ctx, addr, ptbase, contextidr, flags, private,

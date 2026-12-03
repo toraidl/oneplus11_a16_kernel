@@ -1,0 +1,14 @@
+image 1a22b9068dd7371d50b73aa4295ec99e4d9c92a1f8a62924980db72ef8de4d8e 80572416 bytes
+E5D8 base f0aae634cd8090cc5a209b49c73cfe7dd9f9b9b0035f0c796601b695dffbeced
+kernel Image 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53 41875968 bytes (byte-identical to E5D8)
+DTB 75cf7557c5bb300086b89aeb8c6ba3bd5acc67308302eaad2a93cd9fd812979c 575725 bytes (byte-identical to E5D8, UBWC 0x40000000 carried)
+ramdisk 8c865a1005d10de0dbb6068ea0bada329d075cbec271611452e4000f520fc643 38110468 bytes (only msm_kgsl.ko differs vs E5D8)
+gzip CPIO 6e5808e9b39e7cdeb6d2743fe2e5cfbfb1f74c4a0e100f58a4f346deff6418d6 38110396 bytes (only msm_kgsl.ko differs)
+DTB carried /soc/qcom,mdss_mdp@ae00000/qcom,sde-ubwc-version = <0x40000000>; raw DTB delta 0 bytes vs E5D8
+KGSL APRIV restore: a650v2 features u64 0x21ca -> 0x29ca at unique struct-head anchor (APRIV BIT(11) set, PREEMPTION BIT(2) stays clear); .text 696604 -> 697508 bytes (delta 904 = a6xx_drawctxt_switch +356 + a6xx_gpu_boot +152 + kgsl_iommu_fault_handler +396; 5 byte-identical LTO renames; all other .text instances identical); .init.text/.exit.text/__versions/.modinfo/.ref.data identical; .data same size with five +22 CFI call-site line words (0x1c140, 0x1c160, 0x1cc20, 0x1ccc0, 0x1cce0); .rodata +352 bytes (embeds + telemetry strings); old 39891432 -> 39902016 bytes
+compiled fx3_kgsl_stop_stage=0 fx3_kgsl_wdt_sec=0 (unchanged .modinfo, E5D8 defaults kept)
+bootconfig 532 data bytes checksum 0x00001170: kernel.firmware_class.path = "/vendor/firmware"
+E5D9 vs E5D8: ONLY msm_kgsl.ko differs; kernel Image, DTB (incl UBWC edit), header (except ramdisk-size field), cmdline[512]+cmdline[1024], bootconfig footer, CPIO order/metadata, other 70 modules, helper, fstab set byte-identical
+PASS 71 ramdisk modules and 71 modules.load entries; module set, modules.dep/options and load order unchanged
+PASS CRC gate: 4918 module __versions entries, 0 mismatches, 0 unresolved; vmlinux __crc entries 13717
+PASS dependency/load-order gate: unresolved=0, missing-closure=0, load-order-errors=0

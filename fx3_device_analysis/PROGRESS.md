@@ -10553,3 +10553,14 @@ Snapshot: pid=0, RBBM 0x1, wptr=14 rptr=0. Fault is the init RPTR
 shadow writeback (scratch IOMMU_PRIV after APRIV removal), not
 counter-clear and not postamble (never runs). See
 review-e5d8-display-no-preempt-20261203/RUN-2-FINDING.md and run2/.
+
+## E4F_E5D9_BUILD_20261203
+
+E5D9 built (Spark High, main checkout, worktree unused): APRIV
+restored 0x21ca->0x29ca (PREEMPTION clear), 0x50e bracketed by
+cp_protected_mode(0/1) on 0x06050002, stage-8 + AFIRST telemetry,
+Image+DTB byte-identical to E5D8 (UBWC 0x40000000). Image
+`1a22b906…`, 80572416 B. Gates PASS: 71/71, 4918 CRCs 0 mismatch,
+only msm_kgsl.ko differs (.text +904 accounted, .data +5 words CFI
+lines benign). verify.sh green. See
+review-e5d9-display-apriv-bracket-20261203/REPORT.md.
