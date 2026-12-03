@@ -24,14 +24,27 @@ counts captured. M2 closes all three.
 1. Fresh capture dir `run2/`. Pre-boot stock #155 identity
    (boot_id, `getprop sys.boot_completed`), then one temporary
    `fastboot boot` of the SHA above on PEDM00/OP4E5D USB `7f95dee9`.
-2. At first ADB: record uptime, perfcounter (expect 0), faultcount,
-   snapshot timestamp, reset_count, new boot_id. Start on-device kf
-   loop EARLY — retry until /data mounts (run 1 needed ~30 s); loop
-   pattern must include `E5D9_STAGE8`, `AFIRST`, `kgsl`, `adreno`,
-   `mdss`, `dsi`, `kickoff`, `pp_done`, `fault`, `failed to idle`.
+2. At first ADB, run `adb -s 7f95dee9 exec-out dmesg` immediately
+   into a host file, then start a HOST-STREAMED `adb -s 7f95dee9
+   shell dmesg -w` capture to a host file (do NOT depend on
+   /data-writable on-device loops for the early interval — run 1
+   lost pre-30 s this way; the on-device kf loop may run IN
+   ADDITION once /data mounts). If `dmesg -w` exits, fall back to
+   subsecond full-`dmesg` host snapshots with uptime delimiters.
+   Preserve stderr/exits/gaps. Require `E5D9_STAGE8`,
+   `APRIV_CNTL=0x0000006e`, nonzero `RPTR_VA`, coherent
+   shadow/register/software pointers after ring start; zero
+   `AFIRST`, protection errors, CP timeouts, new snapshots, and
+   zero `ufshcd.*ib/ab.*-22` (STOP_ALL_TESTS watch). A missing
+   early segment leaves initialization unverified — stop and
+   re-plan rather than scoring blind.
 3. Poll (5 s): bootanim PID stability, faultcount/ts flat at 0,
-   `/sys/kernel/debug/dri/*/frame_count` or `pp_done` advancing,
-   `dumpsys SurfaceFlinger` Adreno 650 renderer string.
+   and BOTH sides of the display pipe on the internal command-mode
+   panel: repeated `encoder_kickoff` (submit) AND `pp_done_irq`
+   (completion), advancing presents, active plane correlated with
+   the animation layer (`dumpsys SurfaceFlinger` Adreno 650 string
+   alone is not sufficient). To claim UBWC validation, identify
+   the plane framebuffer modifier / HWC compression metadata.
 4. Optical: continuous recording from first ADB. Score logo only
    from video (screencap stays black).
 5. At most ONE `setprop ctl.start bootanim` if it is stopped with no
