@@ -1,0 +1,84 @@
+--- a/pdr_interface.c
++++ b/pdr_interface.c
+@@ -11,6 +11,26 @@
+ #include <linux/workqueue.h>
+ 
+ #include "pdr_internal.h"
++
++/* E5D9 validated remote-UP hook (FAIL 3 fix): called at the two sites
++ * where PDR has validated the audio-PD state against the wire in
++ * PROCESS context — the listener-result UP (pdr_register_listener
++ * response) and the indication UP (pdr_indack_work workqueue) for
++ * msm/adsp/audio_pd.  Two added imports; the gate opens only inside
++ * fx3_e5d9_audio_pd_up (lpass edge + generation scoped, sender
++ * checked).  fx3_e5d9_pdr_gen starts at 0 in lockstep with the glink
++ * edge generation and bumps on the audio_pd outage signal
++ * (pdr_notifier_del_server): both sides +1 per SSR, so a mismatch
++ * means a stale UP and is ignored (safe direction — the gate stays
++ * closed and the timeout opener produces FAIL evidence).
++ * The FX3E5D9 audio_pd_up log string below is literal and pinned:
++ * build.sh asserts its presence in the rebuilt pdr_interface.ko.
++ */
++extern void fx3_e5d9_audio_pd_up(const char *edge, unsigned int gen,
++				 const char *path, unsigned int state,
++				 const void *sender);
++extern void fx3_e5d9_register_sender(const void *sender, unsigned int gen);
++static unsigned int fx3_e5d9_pdr_gen;
+ #include "../../remoteproc/qcom_common.h"
+ 
+ #define PDR_IND_NOTIF_TIMEOUT CONFIG_PDR_INDICATION_NOTIF_TIMEOUT
+@@ -185,6 +205,18 @@
+ 		resp.curr_state_valid, resp.curr_state);
+ 	pds->state = resp.curr_state;
+ 
++	if (resp.resp.result == QMI_RESULT_SUCCESS_V01 &&
++	    resp.curr_state_valid &&
++	    resp.curr_state == SERVREG_SERVICE_STATE_UP &&
++	    !strcmp(pds->service_path, "msm/adsp/audio_pd")) {
++		pr_info("FX3E5D9 audio_pd_up path=%s state=%u gen=%u origin=listener-result\n",
++			pds->service_path, resp.curr_state, fx3_e5d9_pdr_gen);
++		fx3_e5d9_register_sender(pds, fx3_e5d9_pdr_gen);
++		fx3_e5d9_audio_pd_up("lpass", fx3_e5d9_pdr_gen,
++				       pds->service_path, resp.curr_state,
++				       pds);
++	}
++
+ 	return 0;
+ }
+ 
+@@ -298,6 +330,8 @@
+ 		    pds->instance == svc->instance) {
+ 			pds->service_connected = false;
+ 			pds->need_notifier_remove = true;
++			if (!strcmp(pds->service_path, "msm/adsp/audio_pd"))
++				fx3_e5d9_pdr_gen++;
+ 			pds->addr.sq_node = 0;
+ 			pds->addr.sq_port = 0;
+ 			queue_work(pdr->notifier_wq, &pdr->notifier_work);
+@@ -366,6 +400,16 @@
+ 
+ 		mutex_lock(&pdr->status_lock);
+ 		pds->state = ind->curr_state;
++		if (!strcmp(pds->service_path, "msm/adsp/audio_pd") &&
++		    ind->curr_state == SERVREG_SERVICE_STATE_UP) {
++			pr_info("FX3E5D9 audio_pd_up path=%s state=%u gen=%u origin=indication\n",
++				pds->service_path, ind->curr_state,
++				fx3_e5d9_pdr_gen);
++			fx3_e5d9_register_sender(pds, fx3_e5d9_pdr_gen);
++			fx3_e5d9_audio_pd_up("lpass", fx3_e5d9_pdr_gen,
++					       pds->service_path,
++					       ind->curr_state, pds);
++		}
+ 		timeout = jiffies + msecs_to_jiffies(PDR_IND_NOTIF_TIMEOUT);
+ 		mod_timer(&ind->timer, timeout);
+ 		pdr->status(pds->state, pds->service_path, pdr->priv);
+@@ -648,6 +692,9 @@
+ 	list_add(&pds->node, &pdr->lookups);
+ 	mutex_unlock(&pdr->list_lock);
+ 
++	if (!strcmp(service_path, "msm/adsp/audio_pd"))
++		fx3_e5d9_register_sender(pds, fx3_e5d9_pdr_gen);
++
+ 	return pds;
+ err:
+ 	kfree(pds);

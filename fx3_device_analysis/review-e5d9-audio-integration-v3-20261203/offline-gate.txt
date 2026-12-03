@@ -1,0 +1,75 @@
+RESULT NOT RUN — integration spec v3 only, no image built, no phone operation.
+Expected gates for the future E5D9-audio v3 build (all must PASS before any run).
+Counts re-derived offline from the donor images (REPORT.md §3, App. A);
+SHAs re-read from files at build time.
+
+- Base SHAs (re-read, not trusted from memory):
+  E5D0 e92079192ddc89a2cef32e4848497c230879d9e349d83e64c55ba6dcea4ae262
+  E5D1 1748aed485d0e453a2eae32e2cde5cd185123e6a7e482087a1dca5aa2fdd5fe7
+  shared kernel Image 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53
+  helper 97eef80b92ed5cb61752608130f318717b1e4d894923f6f534cc18eeee045b30
+  fstab 572fa7479e766b84dea58299491e268a5011990bd0f501fbd643a4e8fe5bbc94 (11129 B)
+  stock DTBO entry-0 568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6
+- Ramdisk: 93 modules (71 E5D0 order preserved + 22 ADD22 in E5D1
+  relative order); modules.load entries 93; modules.dep spliced from
+  donor lines for the 22 (bare-name LHS, both bases); modules.alias
+  spliced for the 22; 5 excluded donor lines purged; export collisions 0;
+  this_module!=960 0; __versions crc_mismatch=0 unresolved=0;
+  unresolved/load-order errors 0.
+- Transport subtotal 87 (71+16; ELF-undef and modules.dep closures agree)
+  + PAS stack 4 (qcom_q6v5, qcom_q6v5_pas, qcom_pil_info, oplus_mdmrst)
+  + DT-binding 2 (qcom_ipcc, smp2p). 92-path retired: smp2p kept
+  (PAS IRQs resolve via slave-kernel 0x93; boot-evidence-carried).
+  Excluded donor 5 with reasons: msm_qmp, q6dsp-common, q6afe, q6asm,
+  q6adm (vendor stage owns DSP services).
+- DT delta (donor parity, decode-validated): LPASS edge label adsp->lpass,
+  PAS node -> qcom,kona-adsp-pas + short IRQ names + stop SMEM state +
+  reg-names/vdd adds, PIL leftovers deleted; APR child compatible/domain/
+  cells + 4 service children; qcom,glink-channels asserted on the APR
+  CHILD (never the edge) raw AND effective; IPCC 0x89 + slave-kernel
+  0x93 targets; 3 FastRPC channel nodes + compute node; sound
+  kona-mtp-snd-card on the EFFECTIVE tree. Conditional PASS only.
+- Payload readback (reopened candidate, FAIL on any discrepancy):
+  Image + delta-applied DTB + bootconfig (/vendor/firmware,
+  xbc 0x1170) + helper + fstab + init/early-adb byte-identical to
+  E5D0; 20 carried modules byte-identical to E5D1; qcom_glink.ko +
+  pdr_interface.ko = build tree; CPIO order/metadata otherwise
+  identical. Root files (fstab, helper) never take a MODDIR prefix.
+- Rebuilt-pair metadata: +2 exports (UP + register_sender) / +2 imports
+  via nm -u delta + __versions entries with matching CRCs; all other
+  exports/imports/CRCs identical to donor; modinfo delta allow-listed
+  to the 5 new module params; UP literal present in the pdr ELF.
+- Hold markers: gate=start/armed (bypass flag), listener_first,
+  apr_hold (+avail_b, +bypass), apr_resume (matched/queued), apr_allow
+  (remote-up/timeout-no-up), rxd_first, first_frame_tx (tx_rc),
+  ssr_reset, stale/sender-mismatch guards; absent: fifo_throttle/
+  rxd_throttle/adsprpc_throttle/FX3E5D1 per-write spam/FX3E5D4 residue/
+  channel caches; bypass default OFF; up_delay_ms default 0;
+  defer_ms=0 disables the wait (reason=defer-disabled).
+- Effective-DT gate (§4 allow-list) on raw AND stock-DTBO-merged trees.
+  DTB PASS is conditional, never unconditional.
+- Vendor DLKM rebuild: init-list names ∩ Kona contracts (count set at
+  build time), this_module 960, layout CRC 0x0222dd63, vermagic match,
+  zero CRC mismatches, per-module insmod/bind/deferred-probe/controls/
+  PCMs/card-name record; stock 896-ABI must FAIL load.
+--- build.sh --self-test proof (spec time, no image) ---
+build-self-test: glink e5d9 patch dry-runs onto pristine+E5BV+E5C7+E5C9: PASS
+build-self-test: pdr e5d9 patch dry-runs onto pristine+E5BV+E5C7+E5C9: PASS
+build-self-test: Kbuild: obj-m pair direct, no PDR self-dependency: PASS
+build-self-test: patch literals (UP string, hold/resume/timeout/bypass/defer markers, UP signature): PASS
+import/export checker sound on donor pair (exports set + CRC map + nm -u + __versions all readable): PASS
+build-self-test: ELF import/export assertion logic (nm -u delta + __versions CRC, not __crc_ map): PASS
+build-self-test: SELF-TEST PASS (no toolchain, no modules, no image, no phone)
+--- pack.py --self-test proof (spec time, no image) ---
+SELF-TEST: E5D9-audio v3 packer/verifier (no image needed)
+self-test E5D0: footer=yes, modules=71
+self-test E5D1: footer=no, modules=98
+self-test closure: 71 + 22 = 93 PASS
+self-test E5D0 DTB: APR children=0, edge=b'adsp\x00', PAS=b'qcom,pil-tz-generic\x00' PASS
+self-test E5D1 DTB: APR children=4, edge=b'lpass\x00', PAS=b'qcom,kona-adsp-pas\x00' PASS
+self-test editor round trip (sentinel in, all else identical): PASS
+self-test DT readback round trip (delta + decode-equality + effective): PASS
+self-test positive control (well-formed 93-module candidate) accepted: PASS
+self-test negative A (undeltad DTB) rejected: DTB != delta-applied DTB (LPASS label+PAS port and/or APR domain/services delta missing) PASS
+self-test negative B (92-entry modules.load) rejected: modules.load order/count mismatch PASS
+SELF-TEST PASS

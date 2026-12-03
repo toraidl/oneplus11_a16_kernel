@@ -10601,3 +10601,17 @@ Marker archived to
 exp-boot1/device-logs/STOP_ALL_TESTS.cleared-20261204-e4f-r14-r15
 (content preserved). E5D9 M2 (ALLOW_RUN-2) unblocked, awaits watched
 run.
+
+## E4F_AUDIO_V3_20261204
+
+Audio integration v3 (Spark High, offline, v2 untouched): all 6 Sol
+NO-GO FAILs addressed — closure 93 kept (PAS port mandatory per
+platform_get_irq_byname), DTB donor port (label adsp->lpass, PAS
+node, APR 4+3/4/7/8, child-channel check, decode-equality),
+hold retry in __qcom_glink_send (timeout OPENS gate, edge+gen
+UP, defer-0 path), falsification bypass knob + INCONCLUSIVE
+scoring, acceptance (mapper pinned, FastRPC join, 28+deps, HAL
+staging), packer/verifier (ELF literal, nm-u imports, negative A/B
+rejected). Both modules compile clean (clang-r450784e); ELF gates
+confirmed. Spec only, no image. verify.sh --self-test PASS.
+See review-e5d9-audio-integration-v3-20261203/REPORT.md.

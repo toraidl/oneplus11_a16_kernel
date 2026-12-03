@@ -1,0 +1,80 @@
+--- E5D0
++++ E5D9
+@@ -16116,7 +16116,7 @@
+ 			adsp {
+ 				interrupt-parent = <0x89>;
+ 				interrupts = <0x03 0x00 0x01>;
+-				label = "adsp";
++				label = "lpass";
+ 				mbox-names = "adsp_smem";
+ 				mboxes = <0x89 0x03 0x00>;
+ 				phandle = <0x8c>;
+@@ -16136,8 +16136,32 @@
+ 				};
+ 
+ 				qcom,apr_tal_rpmsg {
++					#address-cells = <0x01>;
++					#size-cells = <0x00>;
++					compatible = "qcom,apr-v2";
++					qcom,apr-domain = <0x04>;
+ 					qcom,glink-channels = "apr_audio_svc";
+ 					qcom,intents = <0x200 0x14>;
++
++					apr-service@3 {
++						compatible = "qcom,q6core";
++						reg = <0x03>;
++					};
++
++					apr-service@4 {
++						compatible = "qcom,q6afe";
++						reg = <0x04>;
++					};
++
++					apr-service@7 {
++						compatible = "qcom,q6asm";
++						reg = <0x07>;
++					};
++
++					apr-service@8 {
++						compatible = "qcom,q6adm";
++						reg = <0x08>;
++					};
+ 				};
+ 
+ 				qcom,msm_fastrpc_rpmsg {
+@@ -17285,11 +17309,9 @@
+ 		qcom,lpass@17300000 {
+ 			clock-names = "xo";
+ 			clocks = <0x15 0x00>;
+-			compatible = "qcom,pil-tz-generic";
+-			interrupt-names = "qcom,wdog\0qcom,err-fatal\0qcom,proxy-unvote\0qcom,err-ready\0qcom,stop-ack";
++			compatible = "qcom,kona-adsp-pas";
++			interrupt-names = "wdog\0fatal\0handover\0ready\0stop-ack";
+ 			interrupts-extended = <0x75 0x06 0x04 0x93 0x00 0x00 0x93 0x02 0x00 0x93 0x01 0x00 0x93 0x03 0x00>;
+-			mbox-names = "adsp-pil";
+-			mboxes = <0x02 0x00>;
+ 			memory-region = <0x92>;
+ 			qcom,complete-ramdump;
+ 			qcom,firmware-name = "adsp";
+@@ -17297,17 +17319,19 @@
+ 			qcom,proxy-clock-names = "xo";
+ 			qcom,proxy-reg-names = "vdd_cx\0vdd_mx";
+ 			qcom,proxy-timeout-ms = <0x2710>;
+-			qcom,signal-aop;
+ 			qcom,smem-id = <0x1a7>;
+-			qcom,smem-state-names = "qcom,force-stop";
++			qcom,smem-state-names = "stop";
+ 			qcom,smem-states = <0x94 0x00>;
+ 			qcom,ssctl-instance-id = <0x14>;
+ 			qcom,sysmon-id = <0x01>;
+ 			qcom,vdd_cx-uV-uA = <0x180 0x00>;
+ 			qcom,vdd_mx-uV-uA = <0x180 0x00>;
+ 			reg = <0x17300000 0x100>;
++			reg-names = "vdd_cx\0vdd_mx";
+ 			vdd_cx-supply = <0x90>;
++			vdd_cx-uV-uA = <0x180 0x00>;
+ 			vdd_mx-supply = <0x91>;
++			vdd_mx-uV-uA = <0x180 0x00>;
+ 		};
+ 
+ 		qcom,lpm-levels {
