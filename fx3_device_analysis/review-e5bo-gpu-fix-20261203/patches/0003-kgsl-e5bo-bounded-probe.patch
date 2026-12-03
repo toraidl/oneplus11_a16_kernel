@@ -1,0 +1,141 @@
+--- a/adreno_a6xx_gmu.c
++++ b/adreno_a6xx_gmu.c
+@@ -24,8 +24,6 @@
+ #include <soc/qcom/cmd-db.h>
+ #include <soc/qcom/boot_stats.h>
+ #include <linux/moduleparam.h>
+-#include <linux/reboot.h>
+-#include <linux/timer.h>
+ #include <linux/version.h>
+ 
+ #include "adreno.h"
+@@ -37,15 +35,10 @@
+ #include "kgsl_trace.h"
+ #include "kgsl_util.h"
+ 
+-int fx3_kgsl_stop_stage;
+-module_param(fx3_kgsl_stop_stage, int, 0644);
++int fx3_kgsl_stop_stage = FX3_KGSL_MAX_STAGE;
++module_param(fx3_kgsl_stop_stage, int, 0444);
+ MODULE_PARM_DESC(fx3_kgsl_stop_stage,
+-		 "E5BM staged probe: 0=run all, 1..11=return -EIO before stage N");
+-
+-int fx3_kgsl_wdt_sec = 60;
+-module_param(fx3_kgsl_wdt_sec, int, 0644);
+-MODULE_PARM_DESC(fx3_kgsl_wdt_sec,
+-		 "E5BM first_boot watchdog timeout in seconds (0=disabled, default 60)");
++		 "E5BO staged probe: 1..9=return -EIO before stage N; default 9");
+ 
+ int fx3_kgsl_last_stage;
+ module_param(fx3_kgsl_last_stage, int, 0444);
+@@ -55,29 +48,6 @@
+ 
+ int fx3_kgsl_boot_attempt;
+ const char *fx3_kgsl_last_name = "none";
+-
+-static void fx3_kgsl_wdt_cb(struct timer_list *t)
+-{
+-	pr_emerg("FX3_KGSL: WATCHDOG timeout (%ds) in last_stage=%d (%s) done_stage=%d — calling emergency_restart()\n",
+-		 fx3_kgsl_wdt_sec, fx3_kgsl_last_stage,
+-		 fx3_kgsl_last_name ? fx3_kgsl_last_name : "?",
+-		 fx3_kgsl_done_stage);
+-	emergency_restart();
+-}
+-
+-static DEFINE_TIMER(fx3_kgsl_wdt_timer, fx3_kgsl_wdt_cb);
+-
+-static void fx3_kgsl_wdt_arm(void)
+-{
+-	if (fx3_kgsl_wdt_sec > 0)
+-		mod_timer(&fx3_kgsl_wdt_timer,
+-			  jiffies + msecs_to_jiffies(fx3_kgsl_wdt_sec * 1000U));
+-}
+-
+-static void fx3_kgsl_wdt_disarm(void)
+-{
+-	del_timer_sync(&fx3_kgsl_wdt_timer);
+-}
+ 
+ #define ARC_VOTE_GET_PRI(_v) ((_v) & 0xFF)
+ #define ARC_VOTE_GET_SEC(_v) (((_v) >> 8) & 0xFF)
+@@ -3255,7 +3225,9 @@
+ 		gmu_core_dev_oob_clear(device, oob_boot_slumber);
+ 
+ err:
++	pr_emerg("FX3_KGSL: GPU boot cleanup ENTER ret=%d\n", ret);
+ 	a6xx_gmu_power_off(adreno_dev);
++	pr_emerg("FX3_KGSL: GPU boot cleanup EXIT ret=%d\n", ret);
+ 
+ 	return ret;
+ }
+@@ -3404,18 +3376,16 @@
+ 		return 0;
+ 	}
+ 
++	/* First open is serialized by the KGSL device mutex. */
++	if (fx3_kgsl_boot_attempt)
++		return -EIO;
++
+ 	fx3_kgsl_boot_attempt++;
+-	if (fx3_kgsl_should_log())
+-		pr_emerg("FX3_KGSL: first_boot ENTER attempt=%d stop_stage=%d wdt_sec=%d\n",
+-			 fx3_kgsl_boot_attempt, fx3_kgsl_stop_stage,
+-			 fx3_kgsl_wdt_sec);
+-	fx3_kgsl_wdt_arm();
++	pr_emerg("FX3_KGSL: E5BO first_boot ENTER stop_stage=%d\n",
++		 fx3_kgsl_stop_stage);
+ 	ret = a6xx_first_boot_inner(adreno_dev);
+-	fx3_kgsl_wdt_disarm();
+-	if (fx3_kgsl_should_log())
+-		pr_emerg("FX3_KGSL: first_boot %s ret=%d last_stage=%d done_stage=%d\n",
+-			 ret ? "FAILED" : "COMPLETE", ret,
+-			 fx3_kgsl_last_stage, fx3_kgsl_done_stage);
++	pr_emerg("FX3_KGSL: E5BO first_boot EXIT ret=%d last_stage=%d done_stage=%d\n",
++		 ret, fx3_kgsl_last_stage, fx3_kgsl_done_stage);
+ 	return ret;
+ }
+ 
+--- a/fx3_kgsl_stage.h
++++ b/fx3_kgsl_stage.h
+@@ -4,8 +4,9 @@
+ 
+ #include <linux/kernel.h>
+ 
++#define FX3_KGSL_MAX_STAGE 9
++
+ extern int fx3_kgsl_stop_stage;
+-extern int fx3_kgsl_wdt_sec;
+ extern int fx3_kgsl_last_stage;
+ extern int fx3_kgsl_done_stage;
+ extern int fx3_kgsl_boot_attempt;
+--- a/adreno.c
++++ b/adreno.c
+@@ -30,6 +30,7 @@
+ #include "adreno_compat.h"
+ #include "adreno_pm4types.h"
+ #include "adreno_trace.h"
++#include "fx3_kgsl_stage.h"
+ #include "kgsl_bus.h"
+ #include "kgsl_reclaim.h"
+ #include "kgsl_trace.h"
+@@ -1395,7 +1396,9 @@
+ 	if (IS_ERR(gpucore))
+ 		return PTR_ERR(gpucore);
+ 
++	dev_emerg(dev, "FX3_KGSL: E5BO bind ENTER chipid=%#x\n", chipid);
+ 	ret = gpucore->gpudev->probe(pdev, chipid, gpucore);
++	dev_emerg(dev, "FX3_KGSL: E5BO bind EXIT ret=%d\n", ret);
+ 
+ 	if (!ret) {
+ 		struct kgsl_device *device = dev_get_drvdata(dev);
+@@ -3598,6 +3601,10 @@
+ {
+ 	int ret;
+ 
++	if (fx3_kgsl_stop_stage < 1 || fx3_kgsl_stop_stage > FX3_KGSL_MAX_STAGE)
++		return -EINVAL;
++
++	pr_emerg("FX3_KGSL: E5BO module init stop_stage=%d\n", fx3_kgsl_stop_stage);
+ 	ret = kgsl_core_init();
+ 	if (ret)
+ 		return ret;
