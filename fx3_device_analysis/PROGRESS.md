@@ -10377,3 +10377,18 @@ mid-frame at ~3.1 s (cause 1), backlight HW proven ON at handoff.
 Per table: M0 false → KGSL-interface investigation; E5D2 NOT
 triggered (M1 true, M3 unavailable-not-false). See
 review-e5d0-kgsl-full-20261203/RUN-2-FINDING.md and run2/.
+
+## E4F_E5D3_AUDIO_RUN1_20261203
+
+E5D3 (`a3f3dd49…`) booted from stock #155; candidate ran to the
++130 s watchdog, stock return `f7b3c20b…` normal. INCONCLUSIVE as
+ordering test: ring survives only from 15.617 s (sscrpcd FastRPC
+storm overwrote 0-15.6 s); hold never engaged (hold=0, allow at
+16.875 s); PDR listener never sent in-window (send=0, no retries).
+M1/M2 unjudgeable. New evidence: DSP APR CORE alive (0x1290c/
+0x1292c answered rc=0); sscrpcd storm (11k TX / 5.7k RX_DONE,
+init/release cycling, hb-blocker 17-70 s) coincides with absent
+PDR audio; with hold=0 the -EAGAIN branch is provably inert, so
+storm is boot variance or second-order probe-sequencing effect.
+Next: Sol rules re-run vs revised stimulus. See
+review-e5d3-audio-order-20261203/RUN-1-FINDING.md and run1/.
