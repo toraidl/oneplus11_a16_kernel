@@ -1,0 +1,490 @@
+diff -ruN a/adreno_a6xx.c b/adreno_a6xx.c
+--- a/adreno_a6xx.c	2026-11-27 13:49:49.223356124 +0800
++++ b/adreno_a6xx.c	2026-12-03 09:22:37.053332099 +0800
+@@ -19,6 +19,7 @@
+ #include "adreno_a6xx_hwsched.h"
+ #include "adreno_pm4types.h"
+ #include "adreno_trace.h"
++#include "fx3_kgsl_stage.h"
+ #include "kgsl_trace.h"
+ #include "kgsl_util.h"
+ 
+@@ -1152,6 +1153,7 @@
+ 	kgsl_regwrite(device, A6XX_CP_SQE_CNTL, 1);
+ 
+ 	ret = a6xx_send_cp_init(adreno_dev, rb);
++	fx3_kgsl_stage_exit(8, "gpu_start_rb_cp_init", ret);
+ 	if (ret)
+ 		return ret;
+ 
+@@ -1159,6 +1161,9 @@
+ 	if (ret)
+ 		return ret;
+ 
++	if (fx3_kgsl_stage_enter(11, "cp_set_secure_mode"))
++		return -EIO;
++
+ 	/*
+ 	 * Take the GPU out of secure mode. Try the zap shader if it is loaded,
+ 	 * otherwise just try to write directly to the secure control register
+@@ -1167,8 +1172,10 @@
+ 		kgsl_regwrite(device, A6XX_RBBM_SECVID_TRUST_CNTL, 0);
+ 	else {
+ 		cmds = adreno_ringbuffer_allocspace(rb, 2);
+-		if (IS_ERR(cmds))
++		if (IS_ERR(cmds)) {
++			fx3_kgsl_stage_exit(11, "cp_set_secure_mode", PTR_ERR(cmds));
+ 			return PTR_ERR(cmds);
++		}
+ 
+ 		*cmds++ = cp_packet(adreno_dev, CP_SET_SECURE_MODE, 1);
+ 		*cmds++ = 0;
+@@ -1179,12 +1186,15 @@
+ 			if (ret) {
+ 				a6xx_spin_idle_debug(adreno_dev,
+ 					"Switch to unsecure failed to idle\n");
++				fx3_kgsl_stage_exit(11, "cp_set_secure_mode", ret);
+ 				return ret;
+ 			}
+ 		}
+ 	}
+ 
+-	return a6xx_post_start(adreno_dev);
++	ret = a6xx_post_start(adreno_dev);
++	fx3_kgsl_stage_exit(11, "cp_set_secure_mode", ret);
++	return ret;
+ }
+ 
+ /*
+diff -ruN a/adreno_a6xx_gmu.c b/adreno_a6xx_gmu.c
+--- a/adreno_a6xx_gmu.c	2026-11-27 13:49:49.224356109 +0800
++++ b/adreno_a6xx_gmu.c	2026-12-03 09:21:51.722999901 +0800
+@@ -23,16 +23,62 @@
+ #include <linux/mailbox/qmp.h>
+ #include <soc/qcom/cmd-db.h>
+ #include <soc/qcom/boot_stats.h>
++#include <linux/moduleparam.h>
++#include <linux/reboot.h>
++#include <linux/timer.h>
+ #include <linux/version.h>
+ 
+ #include "adreno.h"
+ #include "adreno_a6xx.h"
+ #include "adreno_trace.h"
++#include "fx3_kgsl_stage.h"
+ #include "kgsl_bus.h"
+ #include "kgsl_device.h"
+ #include "kgsl_trace.h"
+ #include "kgsl_util.h"
+ 
++int fx3_kgsl_stop_stage;
++module_param(fx3_kgsl_stop_stage, int, 0644);
++MODULE_PARM_DESC(fx3_kgsl_stop_stage,
++		 "E5BM staged probe: 0=run all, 1..11=return -EIO before stage N");
++
++int fx3_kgsl_wdt_sec = 60;
++module_param(fx3_kgsl_wdt_sec, int, 0644);
++MODULE_PARM_DESC(fx3_kgsl_wdt_sec,
++		 "E5BM first_boot watchdog timeout in seconds (0=disabled, default 60)");
++
++int fx3_kgsl_last_stage;
++module_param(fx3_kgsl_last_stage, int, 0444);
++
++int fx3_kgsl_done_stage;
++module_param(fx3_kgsl_done_stage, int, 0444);
++
++int fx3_kgsl_boot_attempt;
++const char *fx3_kgsl_last_name = "none";
++
++static void fx3_kgsl_wdt_cb(struct timer_list *t)
++{
++	pr_emerg("FX3_KGSL: WATCHDOG timeout (%ds) in last_stage=%d (%s) done_stage=%d — calling emergency_restart()\n",
++		 fx3_kgsl_wdt_sec, fx3_kgsl_last_stage,
++		 fx3_kgsl_last_name ? fx3_kgsl_last_name : "?",
++		 fx3_kgsl_done_stage);
++	emergency_restart();
++}
++
++static DEFINE_TIMER(fx3_kgsl_wdt_timer, fx3_kgsl_wdt_cb);
++
++static void fx3_kgsl_wdt_arm(void)
++{
++	if (fx3_kgsl_wdt_sec > 0)
++		mod_timer(&fx3_kgsl_wdt_timer,
++			  jiffies + msecs_to_jiffies(fx3_kgsl_wdt_sec * 1000U));
++}
++
++static void fx3_kgsl_wdt_disarm(void)
++{
++	del_timer_sync(&fx3_kgsl_wdt_timer);
++}
++
+ #define ARC_VOTE_GET_PRI(_v) ((_v) & 0xFF)
+ #define ARC_VOTE_GET_SEC(_v) (((_v) >> 8) & 0xFF)
+ #define ARC_VOTE_GET_VLVL(_v) (((_v) >> 16) & 0xFFFF)
+@@ -2300,23 +2346,38 @@
+ 
+ 	kgsl_pwrctrl_request_state(device, KGSL_STATE_AWARE);
+ 
++	if (fx3_kgsl_stage_enter(2, "gmu_gdsc_clks"))
++		return -EIO;
++
+ 	a6xx_gmu_aop_send_acd_state(gmu, adreno_dev->acd_enabled);
+ 
+ 	ret = a6xx_gmu_enable_gdsc(adreno_dev);
+-	if (ret)
++	if (ret) {
++		fx3_kgsl_stage_exit(2, "gmu_gdsc_clks", ret);
+ 		return ret;
++	}
+ 
+ 	ret = a6xx_gmu_enable_clks(adreno_dev, 0);
++	fx3_kgsl_stage_exit(2, "gmu_gdsc_clks", ret);
+ 	if (ret)
+ 		goto gdsc_off;
+ 
++	if (fx3_kgsl_stage_enter(3, "gmu_fw_load")) {
++		ret = -EIO;
++		goto clks_gdsc_off;
++	}
++
+ 	ret = a6xx_gmu_load_fw(adreno_dev);
+-	if (ret)
++	if (ret) {
++		fx3_kgsl_stage_exit(3, "gmu_fw_load", ret);
+ 		goto clks_gdsc_off;
++	}
+ 
+ 	ret = a6xx_gmu_itcm_shadow(adreno_dev);
+-	if (ret)
++	if (ret) {
++		fx3_kgsl_stage_exit(3, "gmu_fw_load", ret);
+ 		goto clks_gdsc_off;
++	}
+ 
+ 	a6xx_gmu_register_config(adreno_dev);
+ 
+@@ -2327,14 +2388,23 @@
+ 	/* Vote for minimal DDR BW for GMU to init */
+ 	level = pwr->pwrlevels[pwr->default_pwrlevel].bus_min;
+ 	icc_set_bw(pwr->icc_path, 0, kBps_to_icc(pwr->ddr_table[level]));
++	fx3_kgsl_stage_exit(3, "gmu_fw_load", 0);
++
++	if (fx3_kgsl_stage_enter(4, "gmu_device_start")) {
++		ret = -EIO;
++		goto err;
++	}
+ 
+ 	ret = a6xx_gmu_device_start(adreno_dev);
+-	if (ret)
++	if (ret) {
++		fx3_kgsl_stage_exit(4, "gmu_device_start", ret);
+ 		goto err;
++	}
+ 
+ 	if (ADRENO_QUIRK(adreno_dev, ADRENO_QUIRK_HFI_USE_REG)) {
+ 		ret = a6xx_gmu_gfx_rail_on(adreno_dev);
+ 		if (ret) {
++			fx3_kgsl_stage_exit(4, "gmu_device_start", ret);
+ 			a6xx_gmu_oob_clear(device, oob_boot_slumber);
+ 			goto err;
+ 		}
+@@ -2342,24 +2412,42 @@
+ 
+ 	if (gmu->idle_level == GPU_HW_ACTIVE) {
+ 		ret = a6xx_gmu_sptprac_enable(adreno_dev);
+-		if (ret)
++		if (ret) {
++			fx3_kgsl_stage_exit(4, "gmu_device_start", ret);
+ 			goto err;
++		}
+ 	}
++	fx3_kgsl_stage_exit(4, "gmu_device_start", 0);
+ 
++	if (fx3_kgsl_stage_enter(5, "pdc_rsc_ucode")) {
++		ret = -EIO;
++		goto err;
++	}
+ 	if (!test_bit(GMU_PRIV_PDC_RSC_LOADED, &gmu->flags)) {
+ 		ret = a6xx_load_pdc_ucode(adreno_dev);
+-		if (ret)
++		if (ret) {
++			fx3_kgsl_stage_exit(5, "pdc_rsc_ucode", ret);
+ 			goto err;
++		}
+ 
+ 		a6xx_load_rsc_ucode(adreno_dev);
+ 		set_bit(GMU_PRIV_PDC_RSC_LOADED, &gmu->flags);
+ 	}
++	fx3_kgsl_stage_exit(5, "pdc_rsc_ucode", 0);
++
++	if (fx3_kgsl_stage_enter(6, "gmu_hfi_start")) {
++		ret = -EIO;
++		goto err;
++	}
+ 
+ 	ret = a6xx_gmu_hfi_start(adreno_dev);
+-	if (ret)
++	if (ret) {
++		fx3_kgsl_stage_exit(6, "gmu_hfi_start", ret);
+ 		goto err;
++	}
+ 
+ 	ret = a6xx_hfi_start(adreno_dev);
++	fx3_kgsl_stage_exit(6, "gmu_hfi_start", ret);
+ 	if (ret)
+ 		goto err;
+ 
+@@ -3089,18 +3177,33 @@
+ 
+ 	adreno_set_active_ctxs_null(adreno_dev);
+ 
++	if (fx3_kgsl_stage_enter(7, "mmu_oob_hfi_msg")) {
++		ret = -EIO;
++		goto err;
++	}
++
+ 	ret = kgsl_mmu_start(device);
+-	if (ret)
++	if (ret) {
++		fx3_kgsl_stage_exit(7, "mmu_oob_hfi_msg", ret);
+ 		goto err;
++	}
+ 
+ 	ret = a6xx_gmu_oob_set(device, oob_gpu);
+-	if (ret)
++	if (ret) {
++		fx3_kgsl_stage_exit(7, "mmu_oob_hfi_msg", ret);
+ 		goto oob_clear;
++	}
+ 
+ 	ret = a6xx_gmu_hfi_start_msg(adreno_dev);
++	fx3_kgsl_stage_exit(7, "mmu_oob_hfi_msg", ret);
+ 	if (ret)
+ 		goto oob_clear;
+ 
++	if (fx3_kgsl_stage_enter(8, "gpu_start_rb_cp_init")) {
++		ret = -EIO;
++		goto oob_clear;
++	}
++
+ 	/* Clear the busy_data stats - we're starting over from scratch */
+ 	memset(&adreno_dev->busy_data, 0, sizeof(adreno_dev->busy_data));
+ 
+@@ -3201,34 +3304,37 @@
+ 	return ret;
+ }
+ 
+-static int a6xx_first_boot(struct adreno_device *adreno_dev)
++static int a6xx_first_boot_inner(struct adreno_device *adreno_dev)
+ {
+ 	struct kgsl_device *device = KGSL_DEVICE(adreno_dev);
+ 	struct a6xx_gmu_device *gmu = to_a6xx_gmu(adreno_dev);
+ 	int ret;
+ 
+-	if (test_bit(GMU_PRIV_FIRST_BOOT_DONE, &gmu->flags)) {
+-		if (!test_bit(GMU_PRIV_GPU_STARTED, &gmu->flags))
+-			return a6xx_boot(adreno_dev);
+-
+-		return 0;
+-	}
+-
+ 	place_marker("M - DRIVER ADRENO Init");
+ 
++	if (fx3_kgsl_stage_enter(1, "rb_ucode_gmu_init"))
++		return -EIO;
++
+ 	ret = a6xx_ringbuffer_init(adreno_dev);
+-	if (ret)
++	if (ret) {
++		fx3_kgsl_stage_exit(1, "rb_ucode_gmu_init", ret);
+ 		return ret;
++	}
+ 
+ 	ret = a6xx_microcode_read(adreno_dev);
+-	if (ret)
++	if (ret) {
++		fx3_kgsl_stage_exit(1, "rb_ucode_gmu_init", ret);
+ 		return ret;
++	}
+ 
+ 	ret = a6xx_init(adreno_dev);
+-	if (ret)
++	if (ret) {
++		fx3_kgsl_stage_exit(1, "rb_ucode_gmu_init", ret);
+ 		return ret;
++	}
+ 
+ 	ret = a6xx_gmu_init(adreno_dev);
++	fx3_kgsl_stage_exit(1, "rb_ucode_gmu_init", ret);
+ 	if (ret)
+ 		return ret;
+ 
+@@ -3286,6 +3392,33 @@
+ 	return 0;
+ }
+ 
++static int a6xx_first_boot(struct adreno_device *adreno_dev)
++{
++	struct a6xx_gmu_device *gmu = to_a6xx_gmu(adreno_dev);
++	int ret;
++
++	if (test_bit(GMU_PRIV_FIRST_BOOT_DONE, &gmu->flags)) {
++		if (!test_bit(GMU_PRIV_GPU_STARTED, &gmu->flags))
++			return a6xx_boot(adreno_dev);
++
++		return 0;
++	}
++
++	fx3_kgsl_boot_attempt++;
++	if (fx3_kgsl_should_log())
++		pr_emerg("FX3_KGSL: first_boot ENTER attempt=%d stop_stage=%d wdt_sec=%d\n",
++			 fx3_kgsl_boot_attempt, fx3_kgsl_stop_stage,
++			 fx3_kgsl_wdt_sec);
++	fx3_kgsl_wdt_arm();
++	ret = a6xx_first_boot_inner(adreno_dev);
++	fx3_kgsl_wdt_disarm();
++	if (fx3_kgsl_should_log())
++		pr_emerg("FX3_KGSL: first_boot %s ret=%d last_stage=%d done_stage=%d\n",
++			 ret ? "FAILED" : "COMPLETE", ret,
++			 fx3_kgsl_last_stage, fx3_kgsl_done_stage);
++	return ret;
++}
++
+ static int a630_vbif_halt(struct adreno_device *adreno_dev)
+ {
+ 	struct kgsl_device *device = KGSL_DEVICE(adreno_dev);
+diff -ruN a/fx3_kgsl_stage.h b/fx3_kgsl_stage.h
+--- a/fx3_kgsl_stage.h	1970-01-01 08:00:00.000000000 +0800
++++ b/fx3_kgsl_stage.h	2026-12-03 09:21:17.352506243 +0800
+@@ -0,0 +1,43 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef _FX3_KGSL_STAGE_H
++#define _FX3_KGSL_STAGE_H
++
++#include <linux/kernel.h>
++
++extern int fx3_kgsl_stop_stage;
++extern int fx3_kgsl_wdt_sec;
++extern int fx3_kgsl_last_stage;
++extern int fx3_kgsl_done_stage;
++extern int fx3_kgsl_boot_attempt;
++extern const char *fx3_kgsl_last_name;
++
++static inline bool fx3_kgsl_should_log(void)
++{
++	return fx3_kgsl_boot_attempt <= 3;
++}
++
++static inline bool fx3_kgsl_stage_enter(int stage, const char *name)
++{
++	if (fx3_kgsl_stop_stage > 0 && fx3_kgsl_stop_stage == stage) {
++		if (fx3_kgsl_should_log())
++			pr_emerg("FX3_KGSL: stage %d STOP %s (stop_stage=%d)\n",
++				 stage, name, fx3_kgsl_stop_stage);
++		return true;
++	}
++	fx3_kgsl_last_stage = stage;
++	fx3_kgsl_last_name = name;
++	if (fx3_kgsl_should_log())
++		pr_emerg("FX3_KGSL: stage %d ENTER %s\n", stage, name);
++	return false;
++}
++
++static inline void fx3_kgsl_stage_exit(int stage, const char *name, int ret)
++{
++	if (!ret && stage > fx3_kgsl_done_stage)
++		fx3_kgsl_done_stage = stage;
++	if (fx3_kgsl_should_log())
++		pr_emerg("FX3_KGSL: stage %d EXIT %s ret=%d\n",
++			 stage, name, ret);
++}
++
++#endif /* _FX3_KGSL_STAGE_H */
+diff -ruN a/kgsl_util.c b/kgsl_util.c
+--- a/kgsl_util.c	2026-11-27 13:49:49.231356007 +0800
++++ b/kgsl_util.c	2026-12-03 09:22:17.444620973 +0800
+@@ -20,6 +20,7 @@
+ #include <soc/qcom/minidump.h>
+ 
+ #include "adreno.h"
++#include "fx3_kgsl_stage.h"
+ #include "kgsl_util.h"
+ 
+ bool kgsl_regulator_disable_wait(struct regulator *reg, u32 timeout)
+@@ -97,9 +98,13 @@
+ 	ssize_t mem_size;
+ 	int ret;
+ 
++	if (fx3_kgsl_stage_enter(9, "zap_mdt_load"))
++		return -EIO;
++
+ 	np = of_get_child_by_name(dev->of_node, "zap-shader");
+ 	if (!np) {
+ 		dev_err(dev, "zap-shader node not found. Please update the device tree\n");
++		fx3_kgsl_stage_exit(9, "zap_mdt_load", -ENODEV);
+ 		return -ENODEV;
+ 	}
+ 
+@@ -107,28 +112,34 @@
+ 	of_node_put(np);
+ 	if (!mem_np) {
+ 		dev_err(dev, "Couldn't parse the mem-region from the zap-shader node\n");
++		fx3_kgsl_stage_exit(9, "zap_mdt_load", -EINVAL);
+ 		return -EINVAL;
+ 	}
+ 
+ 	ret = of_address_to_resource(mem_np, 0, &res);
+ 	of_node_put(mem_np);
+-	if (ret)
++	if (ret) {
++		fx3_kgsl_stage_exit(9, "zap_mdt_load", ret);
+ 		return ret;
++	}
+ 
+ 	ret = request_firmware(&fw, name, dev);
+ 	if (ret) {
+ 		dev_err(dev, "Couldn't load the firmware %s\n", name);
++		fx3_kgsl_stage_exit(9, "zap_mdt_load", ret);
+ 		return ret;
+ 	}
+ 
+ 	mem_size = qcom_mdt_get_size(fw);
+ 	if (mem_size < 0) {
+ 		ret = mem_size;
++		fx3_kgsl_stage_exit(9, "zap_mdt_load", ret);
+ 		goto out;
+ 	}
+ 
+ 	if (mem_size > resource_size(&res)) {
+ 		ret = -E2BIG;
++		fx3_kgsl_stage_exit(9, "zap_mdt_load", ret);
+ 		goto out;
+ 	}
+ 
+@@ -137,17 +148,25 @@
+ 	mem_region = memremap(mem_phys, mem_size, MEMREMAP_WC);
+ 	if (!mem_region) {
+ 		ret = -ENOMEM;
++		fx3_kgsl_stage_exit(9, "zap_mdt_load", ret);
+ 		goto out;
+ 	}
+ 
+ 	ret = qcom_mdt_load(dev, fw, name, GPU_PASID, mem_region,
+ 		mem_phys, mem_size, NULL);
++	fx3_kgsl_stage_exit(9, "zap_mdt_load", ret);
+ 	if (ret) {
+ 		dev_err(dev, "Error %d while loading the MDT\n", ret);
+ 		goto out;
+ 	}
+ 
++	if (fx3_kgsl_stage_enter(10, "zap_pas_auth_reset")) {
++		ret = -EIO;
++		goto out;
++	}
++
+ 	ret = qcom_scm_pas_auth_and_reset(GPU_PASID);
++	fx3_kgsl_stage_exit(10, "zap_pas_auth_reset", ret);
+ 
+ out:
+ 	if (mem_region)
