@@ -10464,3 +10464,25 @@ pdr_indication=0 expected — no investigation, no E5D6. E5D4 cannot
 reach Audio HAL itself (vold/keystore2 stall blocks class main;
 vendor DLKM modprobe fails). Spark indication task cancelled as
 superseded. See review-e5d4-audio-glinkhold-20261203/RUN-1-FINDING.md.
+
+## E4F_KGSL_SOL_ROOTCAUSE_20261203
+
+Sol decoded the stall packet from both dumps: GPU wedges in
+kernel `a6xx_rb_context_switch()` preamble before any user IB —
+`ADRENO_APRIV` makes `a6xx_ringbuffer_addcmds()` strip
+`F_NOTPROTECTED`, omitting `CP_SET_PROTECTED_MODE(0)`; first T4
+`WRITE 0x50e=1` blocked by HW (`A6XX_CP_PROTECT_REG+3 0x8000050e`),
+latches `CP_PROTECT_STATUS=0x60050E`, `0x50f` stays 0, following
+`CP_WAIT_REG_MEM(0x50f==1)` deadlocks to hang-detect. Protect is
+CAUSAL (Opus stale-latch caution overturned: ISR clears INT_0,
+hw_err callback logs w/o dispatcher_fault, snapshot lands
+~200-250 ms later with PROTECT latched). memstore proves SQE
+progress to the packet; ROQ/RPTR reconciled; ro.boottime chain
+matches. Ranked: APRIV root; preemption/PT-switch/secure/IFPC/
+IOCOHERENT/ACD-LM ruled out for this stall (preamble postamble
+0x50e is a secondary risk). Zero-build live test first:
+`echo 1 > .../kgsl-3d0/perfcounter` + restart bootanim (bypasses
+0x50e/0x50f both paths). Then E5D5: drop ADRENO_APRIV (1 token,
+msm_kgsl.ko only, GATE1-6). Risks: preemption postamble 0x50e
+unwrapped; RPTR shadowing switches to CP_WHERE_AM_I; real user-IB
+path never executed yet. See task summary in thread.
