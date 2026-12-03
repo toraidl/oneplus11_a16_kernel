@@ -9877,3 +9877,29 @@ remains. The next image E5BS compiles `fx3_kgsl_stop_stage=2` so stage 1
 runs and returns before stage 2, keeping ADB/reserve5 alive to read
 `done_stage=1`. See review-e5bo-kgsl-zapstop-20261203/RUN-1-FINDING.md
 and reserve5-stock/parsed/.
+
+## E4F_E5BS_KGSL_STOP2_RUN1_OOPS_20261203
+
+E5BS (`f23cf6d5…`) compiled stop_stage=2 and ran once. ADB appeared at
+6.65 s, then vanished by ~18 s. reserve5 (448 valid blocks) gives the
+exact fault:
+
+```
+FX3_KGSL: first_boot ENTER attempt=1 stop_stage=2 wdt_sec=0
+FX3_KGSL: stage 1 ENTER rb_ucode_gmu_init
+Unable to handle kernel NULL pointer dereference at virtual address 0x8
+Internal error: Oops: 0000000096000005 [#1] PREEMPT SMP
+pc : kgsl_alloc_secure_pages+0x268/0x3e0 [msm_kgsl]
+Comm: surfaceflinger
+```
+
+This is a NULL deref in the secure-page allocation path, not a
+zap/PAS SMC or GMU/NOC hang. The stage probe confirms the crash is
+inside stage 1, before the stop_stage=2 check. E5BL/E5BO/E5BS use the
+E5e provider-stub patch that removes 18 imports including the
+`mem_buf_*`, `msm_minidump_*`, `qcom_dcvs_*` and `qcom_va_md_*` groups;
+the packed `mem_buf_dev` module exists, and `kgsl_alloc_secure_pages`
+is the secure-buffer path. The next fix is to restore the required
+mem_buf/secure_buffer/qcom_scm providers (or fix the stub), then rerun
+stop2. Handed to Codex Sol 6.2 as the owner. See
+review-e5bs-kgsl-stop2-20261203/RUN-1-FINDING.md and reserve5-stop2/.
