@@ -1,0 +1,25 @@
+E5D5-kona-display-ubwc.img: OK
+ALLOW_RUN: OK
+offline-gate.txt: OK
+payload-readback.txt: OK
+REPORT.md: OK
+RUN-ONE-SHOT.md: OK
+build.sh: OK
+pack.py: OK
+verify.py: OK
+verify.sh: OK
+dtb-diff.txt: OK
+gpu-firmware.bootconfig: OK
+image b38d2255207f18e4c1196309d478592b377b98d8643884df82848e05481051f1 80568320 bytes
+E5D0 base e92079192ddc89a2cef32e4848497c230879d9e349d83e64c55ba6dcea4ae262
+kernel Image 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53 41875968 bytes (byte-identical to E5D0)
+DTB 75cf7557c5bb300086b89aeb8c6ba3bd5acc67308302eaad2a93cd9fd812979c 575725 bytes (E5D0 b38ae4b57d184269f534869e50bdaf482fc7ee335c252c2710eed1f111d94f49; single-property delta only)
+ramdisk 92538ea38218f6e06307fa5fc8274b05be483c279a20a57c37a6f50b6797ee32 38107312 bytes (byte-identical to E5D0)
+gzip CPIO 7b4662137e3e5cadb785be0d052e289ebb9a1d75b266cc2c31efaf79fba0c1f6 38107240 bytes (byte-identical to E5D0)
+DT edit /soc/qcom,mdss_mdp@ae00000/qcom,sde-ubwc-version: <0x400> -> <0x40000000> at struct offset 330612 (0x50b74); raw DTB delta 2 bytes at 330612, 330614
+compiled fx3_kgsl_stop_stage=0 fx3_kgsl_wdt_sec=0 (inherited E5D0 module, unchanged)
+bootconfig 52 data bytes checksum 0x00001170: kernel.firmware_class.path = "/vendor/firmware"
+E5D5 vs E5D0: header, cmdline[512]+cmdline[1024], kernel, ramdisk, bootconfig footer, CPIO order/metadata, all 71 modules, helper, fstab set byte-identical
+PASS 71 ramdisk modules and 71 modules.load entries; module set, modules.dep/options and load order unchanged
+PASS CRC gate: 4918 module __versions entries, 0 mismatches, 0 unresolved; vmlinux __crc entries 13717
+PASS dependency/load-order gate: unresolved=0, missing-closure=0, load-order-errors=0
