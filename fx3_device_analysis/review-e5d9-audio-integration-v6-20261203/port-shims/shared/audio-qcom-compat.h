@@ -12,9 +12,8 @@
  *   The stateful PCM kcontrol helpers remain in their tested translation
  *   units because the P4 proposal did not provide complete implementations.
  * - P5: codec port binding values and MBHC jack bits are copied from the
- *   read-only Find X3 4.19 include headers. The old Type-C power-supply
- *   property has no 5.15 power_supply equivalent and is intentionally not
- *   defined here.
+ *   read-only Find X3 4.19 include headers. The 5.15 Type-C mode source is the
+ *   SMB5 IIO channel; the removed 4.19 power_supply property is not recreated.
  */
 #ifndef _AUDIO_QCOM_5_15_COMPAT_H
 #define _AUDIO_QCOM_5_15_COMPAT_H
@@ -31,6 +30,9 @@
 #define POWER_SUPPLY_TYPEC_SINK_AUDIO_ADAPTER \
 	QTI_POWER_SUPPLY_TYPEC_SINK_AUDIO_ADAPTER
 #endif
+
+/* SMB5 IIO channel exported for the Type-C mode enum. */
+#define AUDIO_QCOM_TYPEC_MODE_CHANNEL "usb_typec_mode"
 
 /* Values from the read-only 4.19 include/sound/jack.h. */
 #ifndef SND_JACK_OC_HPHL
