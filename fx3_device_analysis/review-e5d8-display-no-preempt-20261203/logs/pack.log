@@ -1,0 +1,14 @@
+image f0aae634cd8090cc5a209b49c73cfe7dd9f9b9b0035f0c796601b695dffbeced 80568320 bytes
+E5D6 base 55225f7d72d97991b5313001d8d0b7cb30058d28da6dabf2e66747bf308d648f
+kernel Image 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53 41875968 bytes (byte-identical to E5D6)
+DTB 75cf7557c5bb300086b89aeb8c6ba3bd5acc67308302eaad2a93cd9fd812979c 575725 bytes (byte-identical to E5D6, UBWC 0x40000000 carried)
+ramdisk a375b3287c0012b2925291900b08e8cd78514b70a0e9d3a11f85af8cad020adb 38107420 bytes (only msm_kgsl.ko differs vs E5D6)
+gzip CPIO 23e8d2a3abc1c717c0e0a0fb1815314254aff6c30465fd49485c384a8d1ad11f 38107348 bytes (only msm_kgsl.ko differs)
+DTB carried /soc/qcom,mdss_mdp@ae00000/qcom,sde-ubwc-version = <0x40000000>; raw DTB delta 0 bytes vs E5D6
+KGSL PREEMPTION removal: a650v2 features u64 0x21ce -> 0x21ca at unique struct-head anchor (PREEMPTION BIT(2) clear, APRIV BIT(11) stays clear); .text/.init.text/.exit.text/__versions/.modinfo/.data/.ref.data identical; old 39890248 -> new 39891432 bytes
+compiled fx3_kgsl_stop_stage=0 fx3_kgsl_wdt_sec=0 (unchanged .modinfo, E5D6 defaults kept)
+bootconfig 52 data bytes checksum 0x00001170: kernel.firmware_class.path = "/vendor/firmware"
+E5D8 vs E5D6: ONLY msm_kgsl.ko differs; DTB (incl UBWC edit), header (except ramdisk-size field), cmdline[512]+cmdline[1024], kernel, bootconfig footer, CPIO order/metadata, other 70 modules, helper, fstab set byte-identical
+PASS 71 ramdisk modules and 71 modules.load entries; module set, modules.dep/options and load order unchanged
+PASS CRC gate: 4918 module __versions entries, 0 mismatches, 0 unresolved; vmlinux __crc entries 13717
+PASS dependency/load-order gate: unresolved=0, missing-closure=0, load-order-errors=0
