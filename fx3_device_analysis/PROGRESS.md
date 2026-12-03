@@ -10527,3 +10527,16 @@ removal fixed the T4 stall but exposed the postamble. Next: wrap
 postamble in CP_SET_PROTECTED_MODE(0/1) (or isolate with
 preemption off), then re-run. See
 review-e5d6-display-prod-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5D8_DISPLAY_RUN1_20261203
+
+E5D8 (`f0aae634…`, APRIV+preemption removed, perfcounter=0) booted
+from stock #155; candidate alive past 120 s, stock return
+`e5c5fc54…` normal. Screen black. M2 with NEW signature:
+faultcount 8->19, restarts all dead <3 s, pipe never enabled.
+First-fault snapshot (981 kB): pid=0, no contexts, RBBM_STATUS=0x1
+only, NO protect latch, RB wptr=14 rptr=0 — ringbuffer barely
+started, nothing executed. Points at shared RPTR path
+(scratch+0/CP_WHERE_AM_I after APRIV removal) or first-submit
+SMMU mapping — NOT the postamble (never ran). See
+review-e5d8-display-no-preempt-20261203/RUN-1-FINDING.md and run1/.
