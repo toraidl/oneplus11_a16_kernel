@@ -9954,3 +9954,25 @@ After the first CORE reply, query the firmware service table, confirm
 LSM 0x0d, then validate an OEM-compatible LSM session and only then
 scope a minimal Listen/card. Do not run E5BQ as-is. See
 review-e5bq-audio-pd-20261203/AUDIO-SOL-ANALYSIS.md.
+
+## E4F_E5BU_GPU_FW_RUN1_20261203
+
+E5BU (`6e604642…`) supplies `firmware_class.path=/vendor/firmware` via
+a kernel bootconfig footer and uses the stock vendor A650 firmware.
+It booted once from stock #155; `/sys/module/firmware_class/parameters/path`
+read `/vendor/firmware`, `/dev/kgsl-3d0` appeared, ADB stayed alive.
+With compiled stop_stage=2: `fx3_kgsl_last_stage=1`,
+`fx3_kgsl_done_stage=1`, `fx3_kgsl_stop_stage=2`, and
+`preemption_init ret=0` on both GPU-open attempts. `done_stage=1` is
+only set when stage 1 exits ret=0 (E5BT with the missing firmware had
+done_stage=0), so secure-page allocation and a650_sqe/GMU firmware
+loading are proven; stage 2 is deliberately not entered.
+
+The live dmesg ring had wrapped by the 41 s capture and the post-reset
+reserve5 was overwritten by the stock boot, so the explicit stage
+markers were not preserved; the sysfs stage params and preemption
+markers are the evidence. Next: E5BW with compiled stop_stage=3 (only
+msm_kgsl.ko changes), expected stage 2 EXIT ret=0, stage 3 STOP,
+done_stage=2. Preserve reserve5 while the 5.15 image is alive or capture
+the stage sysfs before reboot. The audio E5BV build continues in
+parallel. See review-e5bu-gpu-fw-20261203/RUN-1-FINDING.md and run1/.
