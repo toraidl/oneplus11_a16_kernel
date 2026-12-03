@@ -1,0 +1,89 @@
+--- a/adsprpc.c
++++ b/adsprpc.c
+@@ -3021,6 +3021,9 @@
+ 		msg = &msg_temp;
+ 	}
+ 	err = fastrpc_transport_send(cid, (void *)msg, sizeof(*msg), fl->trusted_vm);
++	if (cid == ADSP_DOMAIN_ID && handle == FASTRPC_STATIC_HANDLE_PROCESS_GROUP)
++		pr_info("FX3E5BV pg_tx tgid=%d cid=%d pd=%d ctx=%#llx handle=%#x sc=%#x rc=%d\n",
++			fl->tgid, cid, fl->pd, (u64)msg->invoke.header.ctx, handle, sc, err);
+ 	trace_fastrpc_transport_send(cid, (uint64_t)ctx, msg->invoke.header.ctx,
+ 		handle, sc, msg->invoke.page.addr, msg->invoke.page.size);
+ 	ns = get_timestamp_in_ns();
+@@ -3409,19 +3412,19 @@
+ 		ctx->rsp_flags = POLL_MODE;
+ 
+ 	if (invoke->handle == FASTRPC_STATIC_HANDLE_PROCESS_GROUP)
+-		pr_info("FX3E5BQ pg_wait_enter comm=%s pid=%d tgid=%d cid=%d session=%d pd=%d pd_type=%d handle=%#x sc=%#x kernel=%u\n",
++		pr_info("FX3E5BV pg_wait_enter comm=%s pid=%d tgid=%d cid=%d session=%d pd=%d pd_type=%d ctx=%#llx handle=%#x sc=%#x kernel=%u\n",
+ 			current->comm, current->pid, current->tgid, fl->cid,
+ 			fastrpc_fx3_session_index(fl), fl->pd, fl->pd_type,
+-			invoke->handle, invoke->sc, kernel);
++			(u64)ctx->msg.invoke.header.ctx, invoke->handle, invoke->sc, kernel);
+ 	fastrpc_wait_for_completion(ctx, &interrupted, kernel, 0, &isworkdone);
+ 	trace_fastrpc_msg("wait_for_completion: end");
+ 	if (invoke->handle == FASTRPC_STATIC_HANDLE_PROCESS_GROUP)
+-		pr_info("FX3E5BQ pg_wait_done comm=%s pid=%d tgid=%d cid=%d session=%d pd=%d pd_type=%d handle=%#x sc=%#x interrupted=%d isworkdone=%u retval=%d rsp_flags=%#x\n",
++		pr_info("FX3E5BV pg_wait_done comm=%s pid=%d tgid=%d cid=%d session=%d pd=%d pd_type=%d ctx=%#llx handle=%#x sc=%#x interrupted=%d ctx_is_work_done=%u retval=%d rsp_flags=%#x\n",
+ 			current->comm, current->pid, current->tgid, fl->cid,
+ 			fastrpc_fx3_session_index(fl), fl->pd, fl->pd_type,
+-			invoke->handle, invoke->sc, interrupted,
+-			isworkdone, ctx ? ctx->retval : -EINVAL,
+-			ctx ? ctx->rsp_flags : 0);
++			(u64)ctx->msg.invoke.header.ctx, invoke->handle, invoke->sc, interrupted,
++			READ_ONCE(ctx->is_work_done), READ_ONCE(ctx->retval),
++			READ_ONCE(ctx->rsp_flags));
+ 	VERIFY(err, 0 == (err = interrupted));
+ 	if (err)
+ 		goto bail;
+@@ -5260,7 +5263,7 @@
+ static int fastrpc_mmap_remove_pdr(struct fastrpc_file *fl)
+ {
+ 	struct fastrpc_apps *me = &gfa;
+-	int session = 0, err = 0, cid = -1;
++	int session = 0, err = 0, cid = -1, ispdup;
+ 
+ 	if (!fl) {
+ 		err = -EBADF;
+@@ -5275,7 +5278,11 @@
+ 		err = -EBADR;
+ 		goto bail;
+ 	}
+-	if (atomic_read(&me->channel[cid].spd[session].ispdup) == 0) {
++	ispdup = atomic_read(&me->channel[cid].spd[session].ispdup);
++	pr_info("FX3E5BV pdr_gate comm=%s tgid=%d cid=%d lookup=%s path=%s ispdup=%d rc=%d\n",
++		current->comm, fl->tgid, cid, fl->servloc_name,
++		me->channel[cid].spd[session].spdname, ispdup, ispdup ? 0 : -ENOTCONN);
++	if (!ispdup) {
+ 		err = -ENOTCONN;
+ 		goto bail;
+ 	}
+@@ -5827,6 +5834,10 @@
+ 		err = -ECHRNG;
+ 		goto bail_unlock;
+ 	}
++	if (cid == ADSP_DOMAIN_ID && ctx->handle == FASTRPC_STATIC_HANDLE_PROCESS_GROUP)
++		pr_info("FX3E5BV pg_rx tgid=%d cid=%d ctx=%#llx handle=%#x sc=%#x retval=%d rsp_flags=%#x len=%d\n",
++			ctx->tgid, cid, (u64)rsp->ctx, ctx->handle, ctx->sc,
++			rsp->retval, rsp_flags, len);
+ 	context_notify_user(ctx, rsp->retval, rsp_flags, early_wake_time);
+ bail_unlock:
+ 	spin_unlock_irqrestore(&chan->ctxlock, irq_flags);
+@@ -7842,6 +7853,8 @@
+ 		mutex_lock(&me->channel[spd->cid].smd_mutex);
+ 		spd->pdrcount++;
+ 		atomic_set(&spd->ispdup, 0);
++		pr_info("FX3E5BV pdr_state cid=%u path=%s lookup=%s state=DOWN ispdup=%d\n",
++			spd->cid, service_path, spd->servloc_name, atomic_read(&spd->ispdup));
+ 		mutex_unlock(&me->channel[spd->cid].smd_mutex);
+ 		if (!strcmp(spd->servloc_name,
+ 				AUDIO_PDR_SERVICE_LOCATION_CLIENT_NAME))
+@@ -7855,6 +7868,8 @@
+ 			spd->servloc_name,
+ 			gcinfo[spd->cid].subsys);
+ 		atomic_set(&spd->ispdup, 1);
++		pr_info("FX3E5BV pdr_state cid=%u path=%s lookup=%s state=UP ispdup=%d\n",
++			spd->cid, service_path, spd->servloc_name, atomic_read(&spd->ispdup));
+ 		wake_up_interruptible(&spd->wait_for_pdup);
+ 		break;
+ 	default:
