@@ -10862,3 +10862,12 @@ never-booted root cause, apr-UNBOUND nature, zero SWR slaves,
 adsprpcd -EUSERS storm, SWT-absent stance, FX3MOD transients,
 LOG_BUF_SHIFT=20 capture hardening. Deliverable: ranked fix
 prescription for next image. Sol quota untouched.
+
+## E4F_NEON_REROUTE_20261204
+
+Devin weekly quota EXHAUSTED (delegate failed at dispatch;
+no work done, nothing consumed). Diagnosis rerouted to
+opencode/gemini-4-neon (same model family, no options knob).
+Codex quota still preserved for Luna. OPS NOTE: no new Devin
+dispatches until weekly reset; prefer pool models + Luna for
+mechanical work meanwhile.
