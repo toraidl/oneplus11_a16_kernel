@@ -24,7 +24,33 @@ No partition was written; the phone is healthy on stock.
   "no mapper start" degraded mode predicted in the package never got a
   chance: the whole image failed before ADB.
 
-## Next
+## Root cause (from reserve5, 20261203)
+
+Stock #155 has KernelSU (`/system/bin/su` works), so the 64 MB
+`oplusreserve5` was dumped post-reset and parsed
+(`run1/oplusreserve5-post-e5by.img`, `run1/parsed-reserve5/`,
+2125 records). It contains the E5BY candidate boot:
+
+- `Linux version 5.15.197-o-g5f6c469e916c-dirty`, `init first stage
+  started!` at ~1.97 s.
+- At ~3.57 s: `init: BlockDevInitializer::InitDevices:
+  partition(s) not found in /sys, waiting for their uevent(s):
+  fx3-init.target.rc` — this fs_mgr build treats the fstab *source
+  field* as a block-device partition, so the file bind entry makes
+  first-stage init wait forever for a uevent that can never arrive.
+- No further `init:` lines through 13.35 s (kernel FX3SEL heartbeats
+  continue); no panic in the log. The phone then rebooted to stock on
+  its own.
+- Side notes for the rebuild: init's comm is `init.stock`; two
+  nonfatal WARN dumps (dma_heap `-EEXIST`, iommu alloc path) are
+  unrelated to the hang.
+
+Fix direction: drop the first-stage fstab bind entirely; use a
+mechanism that adds no first-stage fstab entry (e.g. a ramdisk-root
+overlay rc imported without a vendor bind, if this init build
+supports it).
+
+## Next (superseded by root cause above: drop the fstab bind, rebuild as E5C0)
 
 Hand back to the image builder with this finding: verify the packed
 ramdisk's first-stage correctness (fs_mgr parsing/order of the new
@@ -33,10 +59,14 @@ file bind with `first_stage_mount`, switch_root behavior), then either
 fix the bind or switch to a mechanism that does not touch first-stage
 mount (e.g. a ramdisk-root overlay rc imported without a vendor bind,
 if this init build supports it). Rebuild under a new name (E5C0;
-E5BZ is taken by the GPU stop5 build) and re-gate. Do not retry this
-exact image on the device.
+E5BZ is taken by the GPU stop5 build) and re-gate. Do not retry
+this image; the builder must verify first-stage ramdisk correctness
+and rebuild under a new name (E5C0; E5BZ is the GPU stop5 build).
 
 ## Preserved
 
 `run1/identity-pre.txt`, `run1/image.sha256`,
-`run1/fastboot-boot.txt`, `run1/identity-candidate.txt`.
+`run1/fastboot-boot.txt`, `run1/identity-candidate.txt`,
+`run1/oplusreserve5-post-e5by.img` (64 MB, stock has KernelSU so `su`
+works) and `run1/parsed-reserve5/` (2125 records, the candidate boot
+with the first-stage hang).

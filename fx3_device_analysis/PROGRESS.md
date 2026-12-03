@@ -10055,6 +10055,17 @@ this image; the builder must verify first-stage ramdisk correctness
 and rebuild under a new name (E5C0; E5BZ is the GPU stop5 build). See
 review-e5by-audio-locator-20261203/RUN-1-FINDING.md and run1/.
 
+Root cause is now confirmed from reserve5 (stock #155 has KernelSU, so
+`su` works and the 64 MB `oplusreserve5` was dumped post-reset:
+`run1/oplusreserve5-post-e5by.img`, parsed to 2125 records). The log
+holds the E5BY candidate boot: `init first stage started!` at ~1.97 s,
+then at ~3.57 s `BlockDevInitializer::InitDevices: partition(s) not
+found in /sys, waiting for their uevent(s): fx3-init.target.rc` — this
+fs_mgr treats the fstab source field as a block partition, so the file
+bind hangs first-stage init forever (no further `init:` lines through
+13.35 s, heartbeats continue, no panic, then reboot). E5C0 must drop
+the fstab bind and use a mechanism with no first-stage fstab entry.
+
 ## E4F_E5BX_KGSL_STOP4_RUN1_20261203
 
 E5BX (`72de2c72…`, only msm_kgsl.ko differs from E5BW: compiled
