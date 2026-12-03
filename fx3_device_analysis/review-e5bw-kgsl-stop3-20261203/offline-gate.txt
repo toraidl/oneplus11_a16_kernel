@@ -1,0 +1,16 @@
+Input: packed E5BW readback with bootconfig footer removed and ramdisk size normalized.
+vmlinux: /home/bruce/kernel_build/fx3_device_analysis/review-e5aw-dmaheap-20261202/kernel/vmlinux
+vmlinux __ksymtab exports: 8638; __crc entries: 13717; __param entries: 388; built-in param prefixes: 127; modules.builtin entries: 670
+kernel vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+ramdisk modules: 71; modules.load entries: 71
+GATE1 export collision vmlinux∩modules = 0; module∩module = 0
+GATE2 module name ∈ modules.builtin ∪ built-in param prefixes = 0 []
+GATE3 this_module!=960 or vermagic-flag mismatch = 0
+GATE4 __versions entries=4918 crc_mismatch=0 unresolved=0
+GATE5 unresolved_undefined=0 provider_not_in_dep_closure=0 load_order_errors=0
+options arm_smmu: disable_bypass=0
+options qcom-scm: download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1 fx3_shmbridge_nodt=1
+options pinctrl-msm: fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1
+options msm_drm: fx3_cold_takeover=1
+GATE6 unknown module options = 0
+RESULT PASS
