@@ -1,0 +1,91 @@
+--- a/pdr_interface.c
++++ b/pdr_interface.c
+@@ -62,6 +62,14 @@
+ 
+ 	struct workqueue_struct *notifier_wq;
+ 	struct workqueue_struct *indack_wq;
++
++	/* E5C7: delayed listener re-register for DOWN services. Timer
++	 * callback only flags and queues work (mutex-safe); the work
++	 * re-arms. Uses only already-imported timer/workqueue APIs. */
++	struct timer_list retry_timer;
++	int retry_count;
++	bool retry_armed;
++	bool retry_pending;
+ 
+ 	void (*status)(int state, char *service_path, void *priv);
+ 	void *priv;
+@@ -167,6 +175,16 @@
+ 	return 0;
+ }
+ 
++static void pdr_retry_timeout(struct timer_list *t)
++{
++	struct pdr_handle *pdr = from_timer(pdr, t, retry_timer);
++
++	pdr->retry_armed = false;
++	pdr->retry_pending = true;
++	queue_work(pdr->notifier_wq, &pdr->notifier_work);
++	pr_info("FX3E5C7 pdr_retry fire n=%d\n", pdr->retry_count);
++}
++
+ static void pdr_notifier_work(struct work_struct *work)
+ {
+ 	struct pdr_handle *pdr = container_of(work, struct pdr_handle,
+@@ -175,6 +193,19 @@
+ 	int ret;
+ 
+ 	mutex_lock(&pdr->list_lock);
++	if (pdr->retry_pending) {
++		pdr->retry_pending = false;
++		list_for_each_entry(pds, &pdr->lookups, node) {
++			pr_info("FX3E5C7 pdr_retry state path=%s state=%d instance=%u node=%u port=%u connected=%d\n",
++				pds->service_path, pds->state, pds->instance,
++				pds->addr.sq_node, pds->addr.sq_port,
++				pds->service_connected);
++			if (pds->service_connected &&
++			    pds->state == SERVREG_SERVICE_STATE_DOWN)
++				pds->need_notifier_register = true;
++		}
++		pr_info("FX3E5C7 pdr_retry pass n=%d\n", pdr->retry_count);
++	}
+ 	list_for_each_entry(pds, &pdr->lookups, node) {
+ 		if (pds->service_connected) {
+ 			if (!pds->need_notifier_register)
+@@ -185,6 +216,16 @@
+ 			pr_info("FX3E5BV pdr_listener path=%s node=%u port=%u state=%#x rc=%d\n",
+ 				pds->service_path, pds->addr.sq_node,
+ 				pds->addr.sq_port, pds->state, ret);
++			if (ret < 0 && !pdr->retry_armed && pdr->retry_count < 2) {
++				pdr->retry_armed = true;
++				pdr->retry_count++;
++				mod_timer(&pdr->retry_timer,
++					  jiffies + (pdr->retry_count == 1 ? 15 : 20) * HZ);
++				pr_info("FX3E5C7 pdr_retry armed n=%d delay=%us path=%s\n",
++					pdr->retry_count,
++					pdr->retry_count == 1 ? 15 : 20,
++					pds->service_path);
++			}
+ 			if (ret < 0)
+ 				pds->state = SERVREG_SERVICE_STATE_DOWN;
+ 		} else {
+@@ -770,6 +811,11 @@
+ 	INIT_WORK(&pdr->notifier_work, pdr_notifier_work);
+ 	INIT_WORK(&pdr->indack_work, pdr_indack_work);
+ 
++	timer_setup(&pdr->retry_timer, pdr_retry_timeout, 0);
++	pdr->retry_count = 0;
++	pdr->retry_armed = false;
++	pdr->retry_pending = false;
++
+ 	pdr->notifier_wq = create_singlethread_workqueue("pdr_notifier_wq");
+ 	if (!pdr->notifier_wq) {
+ 		ret = -ENOMEM;
+@@ -834,6 +880,7 @@
+ 	}
+ 	mutex_unlock(&pdr->list_lock);
+ 
++	del_timer_sync(&pdr->retry_timer);
+ 	cancel_work_sync(&pdr->locator_work);
+ 	cancel_work_sync(&pdr->notifier_work);
+ 	cancel_work_sync(&pdr->indack_work);

@@ -1,0 +1,66 @@
+--- a/pdr_interface.c
++++ b/pdr_interface.c
+@@ -147,12 +147,17 @@
+ 	req.enable = enable;
+ 	strcpy(req.service_path, pds->service_path);
+ 
++	pr_info("FX3E5C9 pdr_listener_send path=%s node=%u port=%u txn=%u enable=%u msg=0x%x\n",
++		pds->service_path, pds->addr.sq_node, pds->addr.sq_port,
++		txn.id, req.enable, SERVREG_REGISTER_LISTENER_REQ);
+ 	ret = qmi_send_request(&pdr->notifier_hdl, &pds->addr,
+ 			       &txn, SERVREG_REGISTER_LISTENER_REQ,
+ 			       SERVREG_REGISTER_LISTENER_REQ_LEN,
+ 			       servreg_register_listener_req_ei,
+ 			       &req);
+ 	if (ret < 0) {
++		pr_info("FX3E5C9 pdr_listener_send_fail path=%s rc=%d origin=local_send\n",
++			pds->service_path, ret);
+ 		qmi_txn_cancel(&txn);
+ 		return ret;
+ 	}
+@@ -161,15 +166,23 @@
+ 	if (ret < 0) {
+ 		pr_err("PDR: %s register listener txn wait failed: %d\n",
+ 		       pds->service_path, ret);
++		pr_info("FX3E5C9 pdr_listener_wait path=%s txn=%u rc=%d origin=local_timeout state=DOWN(fallback)\n",
++			pds->service_path, txn.id, ret);
+ 		return ret;
+ 	}
+ 
+ 	if (resp.resp.result != QMI_RESULT_SUCCESS_V01) {
+ 		pr_err("PDR: %s register listener failed: 0x%x\n",
+ 		       pds->service_path, resp.resp.error);
++		pr_info("FX3E5C9 pdr_listener_result path=%s result=%u error=%u state_valid=%u state=%d origin=remote\n",
++			pds->service_path, resp.resp.result, resp.resp.error,
++			resp.curr_state_valid, resp.curr_state);
+ 		return -EREMOTEIO;
+ 	}
+ 
++	pr_info("FX3E5C9 pdr_listener_result path=%s result=%u error=%u state_valid=%u state=%d origin=remote\n",
++		pds->service_path, resp.resp.result, resp.resp.error,
++		resp.curr_state_valid, resp.curr_state);
+ 	pds->state = resp.curr_state;
+ 
+ 	return 0;
+@@ -252,6 +265,11 @@
+ 
+ 	mutex_lock(&pdr->list_lock);
+ 	list_for_each_entry(pds, &pdr->lookups, node) {
++		pr_info("FX3E5C9 pdr_notifier_match svc=%u inst=%u node=%u port=%u path=%s lookup_svc=%u lookup_inst=%u match=%u\n",
++			svc->service, svc->instance, svc->node, svc->port,
++			pds->service_path, pds->service, pds->instance,
++			(pds->service == svc->service &&
++			 pds->instance == svc->instance));
+ 		if (pds->service == svc->service &&
+ 		    pds->instance == svc->instance) {
+ 			pds->service_connected = true;
+@@ -399,6 +417,9 @@
+ 	pr_info("PDR: Indication received from %s, state: 0x%x, trans-id: %d\n",
+ 		ind_msg->service_path, ind_msg->curr_state,
+ 		ind_msg->transaction_id);
++	pr_info("FX3E5C9 pdr_indication path=%s state=%#x tid=%u origin=remote_indication\n",
++		ind_msg->service_path, ind_msg->curr_state,
++		ind_msg->transaction_id);
+ 
+ 	ind = kzalloc(sizeof(*ind), GFP_KERNEL);
+ 	if (!ind)

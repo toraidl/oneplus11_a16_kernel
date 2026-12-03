@@ -1,0 +1,94 @@
+--- a/qcom_sysmon.c
++++ b/qcom_sysmon.c
+@@ -576,18 +576,36 @@
+ {
+ 	struct qcom_sysmon *sysmon = container_of(qmi, struct qcom_sysmon, qmi);
+ 
++	pr_info("FX3E5C9 ssctl_new_server self=%s svc=%u ver=%u inst=%u node=%u port=%u expect_inst=%d\n",
++		sysmon->name, svc->service, svc->version, svc->instance,
++		svc->node, svc->port, sysmon->ssctl_instance);
+ 	switch (svc->version) {
+ 	case 1:
+ 		if (svc->instance != 0)
++		{
++			pr_info("FX3E5C9 ssctl_match self=%s decision=reject_v1_instance inst=%u\n",
++				sysmon->name, svc->instance);
+ 			return -EINVAL;
++		}
+ 		if (strcmp(sysmon->name, "modem"))
++		{
++			pr_info("FX3E5C9 ssctl_match self=%s decision=reject_v1_name\n",
++				sysmon->name);
+ 			return -EINVAL;
++		}
+ 		break;
+ 	case 2:
+ 		if (svc->instance != sysmon->ssctl_instance)
++		{
++			pr_info("FX3E5C9 ssctl_match self=%s decision=reject_v2_instance inst=%u expect=%d\n",
++				sysmon->name, svc->instance,
++				sysmon->ssctl_instance);
+ 			return -EINVAL;
++		}
+ 		break;
+ 	default:
++		pr_info("FX3E5C9 ssctl_match self=%s decision=reject_version ver=%u\n",
++			sysmon->name, svc->version);
+ 		return -EINVAL;
+ 	}
+ 
+@@ -597,6 +615,8 @@
+ 	sysmon->ssctl.sq_node = svc->node;
+ 	sysmon->ssctl.sq_port = svc->port;
+ 
++	pr_info("FX3E5C9 ssctl_match self=%s decision=accept ver=%u node=%u port=%u\n",
++		sysmon->name, svc->version, svc->node, svc->port);
+ 	svc->priv = sysmon;
+ 
+ 	complete(&sysmon->ssctl_comp);
+@@ -656,7 +676,7 @@
+ static inline void send_event(struct qcom_sysmon *sysmon, struct qcom_sysmon *source)
+ {
+ 	unsigned long timeout;
+-	int ret;
++	int ret = 0;
+ 
+ 	source->timeout_data.timer.function = sysmon_notif_timeout_handler;
+ 	source->timeout_data.dest = sysmon;
+@@ -677,6 +697,10 @@
+ 	} else if (sysmon->ept)
+ 		sysmon_send_event(sysmon, source);
+ 
++	pr_info("FX3E5C9 sysmon_send_event dest=%s src=%s dest_ver=%d has_ept=%u ret=%d path=%s\n",
++		sysmon->name, source->name, sysmon->ssctl_version,
++		!!sysmon->ept, ret,
++		sysmon->ssctl_version == 2 ? "ssctl" : (sysmon->ept ? "rpmsg" : "none"));
+ 	del_timer_sync(&source->timeout_data.timer);
+ }
+ 
+@@ -804,10 +828,16 @@
+ 	/* Skip non-running rprocs and the originating instance */
+ 	if (sysmon->state != QCOM_SSR_AFTER_POWERUP ||
+ 	    !strcmp(source->name, sysmon->name)) {
++		pr_info("FX3E5C9 sysmon_notify_skip self=%s src=%s self_state=%d src_state=%d\n",
++			sysmon->name, source->name, sysmon->state,
++			source->state);
+ 		dev_dbg(sysmon->dev, "not notifying %s\n", sysmon->name);
+ 		return NOTIFY_DONE;
+ 	}
+ 
++	pr_info("FX3E5C9 sysmon_notify_attempt self=%s src=%s src_state=%d dest_ver=%d\n",
++		sysmon->name, source->name, source->state,
++		sysmon->ssctl_version);
+ 	send_event(sysmon, source);
+ 
+ 	return NOTIFY_DONE;
+@@ -1025,6 +1055,8 @@
+ 	}
+ 
+ 	qmi_add_lookup(&sysmon->qmi, 43, 0, 0);
++	pr_info("FX3E5C9 sysmon_lookup_add self=%s ssctl_instance=%d svc=43 ver=0 inst=0\n",
++		name, ssctl_instance);
+ 
+ add_subdev_callbacks:
+ 	sysmon->subdev.prepare = sysmon_prepare;

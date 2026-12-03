@@ -1,0 +1,22 @@
+--- a/qcom_glink_native.c
++++ b/qcom_glink_native.c
+@@ -312,7 +312,8 @@
+ static bool fx3_apr_channel(const struct glink_channel *channel)
+ {
+ 	return !strcmp(channel->glink->name, "lpass") &&
+-	       !strcmp(channel->name, "apr_audio_svc");
++	       (!strcmp(channel->name, "apr_audio_svc") ||
++		!strcmp(channel->name, "IPCRTR"));
+ }
+ 
+ static struct glink_channel *qcom_glink_alloc_channel(struct qcom_glink *glink,
+@@ -1804,6 +1805,9 @@
+ 		pr_info("FX3E5BV glink_announce_enter lcid=%u rcid=%u ack=%u intentless=%u\n",
+ 			channel->lcid, channel->rcid, completion_done(&channel->open_ack),
+ 			glink->intentless);
++	if (fx3_apr_channel(channel) && !strcmp(channel->name, "IPCRTR"))
++		pr_info("FX3E5C7 glink trace gate=apr_audio_svc+IPCRTR lcid=%u rcid=%u\n",
++			channel->lcid, channel->rcid);
+ 	if (glink->intentless || !completion_done(&channel->open_ack))
+ 		return 0;
+ 
