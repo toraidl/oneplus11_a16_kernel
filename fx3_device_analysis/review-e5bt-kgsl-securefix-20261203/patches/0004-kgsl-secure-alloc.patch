@@ -1,0 +1,111 @@
+--- a/fx3_e5b_kgsl.h
++++ b/fx3_e5b_kgsl.h
+@@ -1,10 +1,8 @@
+ /* SPDX-License-Identifier: GPL-2.0-only */
+ /*
+- * E5b: force-included after include/linux/kconfig.h.  Build KGSL without the
+- * providers that are not part of the FX3 5.15 boot (no llcc-qcom,
+- * msm_performance, qcom-dcvs, qcom_va_minidump or mem_buf modules); their
+- * headers then supply the in-tree static-inline stubs.  With CONFIG_QCOM_LLCC
+- * a missing LLCC driver makes the adreno probe return -EPROBE_DEFER forever.
++ * Force-included after include/linux/kconfig.h. Keep the
++ * remaining E5BS stubs. The packed mem_buf_dev now supplies its real
++ * dma-buf ownership and VM permissions APIs.
+  */
+ #undef CONFIG_QCOM_LLCC
+ #undef CONFIG_QCOM_LLCC_MODULE
+@@ -14,5 +12,3 @@
+ #undef CONFIG_QCOM_DCVS_MODULE
+ #undef CONFIG_QCOM_VA_MINIDUMP
+ #undef CONFIG_QCOM_VA_MINIDUMP_MODULE
+-#undef CONFIG_QCOM_MEM_BUF
+-#undef CONFIG_QCOM_MEM_BUF_MODULE
+--- a/kgsl_sharedmem.c
++++ b/kgsl_sharedmem.c
+@@ -1523,31 +1523,28 @@
+ 
+ 	sgt = kzalloc(sizeof(*sgt), GFP_KERNEL);
+ 	if (!sgt) {
+-		_kgsl_free_pages(memdesc, count);
+-		kvfree(pages);
+-		return -ENOMEM;
++		ret = -ENOMEM;
++		goto free_pages;
+ 	}
+ 
+ 	ret = sg_alloc_table_from_pages(sgt, pages, count, 0, size, GFP_KERNEL);
+-	if (ret) {
+-		kfree(sgt);
+-		_kgsl_free_pages(memdesc, count);
+-		kvfree(pages);
+-		return ret;
+-	}
+-
+-	/* Now that we've moved to a sg table don't need the pages anymore */
+-	kvfree(pages);
++	if (ret)
++		goto free_sgt;
+ 
+ 	ret = kgsl_lock_sgt(sgt, size);
+ 	if (ret) {
+-		if (ret != -EADDRNOTAVAIL)
+-			kgsl_free_pages_from_sgt(memdesc);
+ 		sg_free_table(sgt);
+-		kfree(sgt);
+-		return ret;
++		if (ret == -EADDRNOTAVAIL) {
++			/* Ownership is unknown. Drop metadata and quarantine the pages. */
++			kfree(sgt);
++			kvfree(pages);
++			return ret;
++		}
++		goto free_sgt;
+ 	}
+ 
++	kvfree(pages);
++
+ 	memdesc->sgt = sgt;
+ 	memdesc->size = size;
+ 
+@@ -1555,6 +1552,29 @@
+ 		&kgsl_driver.stats.secure_max);
+ 
+ 	return 0;
++
++free_sgt:
++	kfree(sgt);
++free_pages:
++	if (priv & KGSL_MEMDESC_SYSMEM) {
++		while (count--)
++			__free_page(pages[count]);
++	} else {
++		int i = 0;
++
++		while (i < count) {
++			struct page *page = pages[i];
++
++			i += 1 << compound_order(page);
++			kgsl_free_page(page);
++		}
++		if (memdesc->shmem_filp) {
++			fput(memdesc->shmem_filp);
++			memdesc->shmem_filp = NULL;
++		}
++	}
++	kvfree(pages);
++	return ret;
+ }
+ 
+ static int kgsl_allocate_secure(struct kgsl_device *device,
+--- a/adreno_a6xx_ringbuffer.c
++++ b/adreno_a6xx_ringbuffer.c
+@@ -206,7 +206,8 @@
+ 	}
+ 
+ 	timer_setup(&adreno_dev->preempt.timer, adreno_preemption_timer, 0);
+-	a6xx_preemption_init(adreno_dev);
++	ret = a6xx_preemption_init(adreno_dev);
++	pr_emerg("FX3_KGSL: preemption_init ret=%d\n", ret);
+ 	return 0;
+ }
+ 

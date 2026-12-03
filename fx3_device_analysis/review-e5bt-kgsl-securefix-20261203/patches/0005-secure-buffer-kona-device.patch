@@ -1,0 +1,79 @@
+--- a/secure_buffer.c
++++ b/secure_buffer.c
+@@ -27,6 +27,7 @@
+ #define BATCH_MAX_SECTIONS 32
+ 
+ static struct device *qcom_secure_buffer_dev;
++static struct platform_device *kona_secure_buffer_pdev;
+ static bool vmid_cp_camera_preview_ro;
+ 
+ struct hyp_assign_debug_track {
+@@ -613,22 +614,66 @@
+ 	.driver = {
+ 		.name = "qcom_secure_buffer",
+ 		.of_match_table = qcom_secure_buffer_of_match,
++		.probe_type = PROBE_FORCE_SYNCHRONOUS,
+ 	},
+ };
+ 
+ static int __init qcom_secure_buffer_init(void)
+ {
++	const struct platform_device_info kona_info = {
++		.name = "qcom_secure_buffer",
++		.id = PLATFORM_DEVID_NONE,
++		.dma_mask = DMA_BIT_MASK(64),
++	};
++	struct device_node *node;
++	int ret;
++
+ #ifdef CONFIG_HYP_ASSIGN_DEBUG
+ 	failure_handle = create_dummy_stack();
+ #endif
+ 
+-	return platform_driver_register(&qcom_secure_buffer_driver);
++	ret = platform_driver_register(&qcom_secure_buffer_driver);
++	if (ret || !of_machine_is_compatible("qcom,kona"))
++		return ret;
++
++	/* The legacy Kona DT omits the DMA-only secure-buffer device. */
++	node = of_find_compatible_node(NULL, NULL, "qcom,secure-buffer");
++	if (node) {
++		of_node_put(node);
++		return 0;
++	}
++
++	if (!qcom_scm_is_available()) {
++		ret = -EPROBE_DEFER;
++		goto unregister_driver;
++	}
++
++	kona_secure_buffer_pdev = platform_device_register_full(&kona_info);
++	if (IS_ERR(kona_secure_buffer_pdev)) {
++		ret = PTR_ERR(kona_secure_buffer_pdev);
++		goto unregister_driver;
++	}
++	if (qcom_secure_buffer_dev != &kona_secure_buffer_pdev->dev) {
++		platform_device_unregister(kona_secure_buffer_pdev);
++		ret = -ENODEV;
++		goto unregister_driver;
++	}
++
++	pr_info("FX3_SECURE_BUFFER: Kona DMA device ready\n");
++	return 0;
++
++unregister_driver:
++	platform_driver_unregister(&qcom_secure_buffer_driver);
++	return ret;
+ }
+ subsys_initcall(qcom_secure_buffer_init);
+ 
+ static void __exit qcom_secure_buffer_exit(void)
+ {
+-	return platform_driver_unregister(&qcom_secure_buffer_driver);
++	qcom_secure_buffer_dev = NULL;
++	if (kona_secure_buffer_pdev)
++		platform_device_unregister(kona_secure_buffer_pdev);
++	platform_driver_unregister(&qcom_secure_buffer_driver);
+ }
+ module_exit(qcom_secure_buffer_exit);
+ 
