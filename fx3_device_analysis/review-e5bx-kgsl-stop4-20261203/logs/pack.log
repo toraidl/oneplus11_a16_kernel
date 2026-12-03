@@ -1,0 +1,28 @@
+entries 96 -> 96; replaced 1, added 0
+Apply /home/bruce/kernel_build/fx3_device_analysis/review-e5bx-kgsl-stop4-20261203/gpu-firmware.bootconfig to /home/bruce/kernel_build/fx3_device_analysis/review-e5bx-kgsl-stop4-20261203/work/e5bx-initrd.gz
+	Number of nodes: 4
+	Size: 49 bytes
+	Checksum: 4464
+image 72de2c721d72613b685ef246e0c0843aba96098e7897827d4ffcc328f234cf36 80568320 bytes
+E5BU base 6e60464271b9f5db01e47e4ecda5fa7058ebde33aaec27e1151044185fae440c
+E5BW base 47eeefddfe062d508e4acc9b0bd7f02c252a3b1803fa5879a490a0dbea0d7553
+kernel Image 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53 41875968 bytes
+DTB b38ae4b57d184269f534869e50bdaf482fc7ee335c252c2710eed1f111d94f49 575725 bytes
+ramdisk 490c3865751e5702b88fd164529317316be635f6d5254ca3b5a7344898d90f38 38107820 bytes
+gzip CPIO 73cf46f9d175616659bb0ef2a33aea447407d81f4414b2d741febd2bc76ba51c 38107748 bytes
+lib/modules/5.15/msm_kgsl.ko d7f91ff8abe77443d6d2356f1db8c499a47a08843a36b57f414cfcb8c8394e63 39889856 bytes
+lib/modules/5.15/secure_buffer.ko c8b73552b6722aa7ce2ec29b0d9b2b3f17a667f279e37a3dc3e6259185c7452c 496312 bytes
+lib/modules/5.15/msm_drm.ko 116b63682192c019939c38f3cf9ce619b96a88854cce6e9bdad4a1c2ba27f685 40025632 bytes
+compiled fx3_kgsl_stop_stage=4
+compiled fx3_kgsl_wdt_sec=0
+bootconfig 52 data bytes checksum 0x00001170: kernel.firmware_class.path = "/vendor/firmware"
+E5BX vs E5BW: kernel Image, DTB, bootconfig footer, CPIO order, CPIO metadata, 70 other modules and all non-KGSL files byte-identical
+E5BX vs E5BW uncompressed CPIO: 141348468 -> 141348460 bytes; KGSL ELF E5BW 39889864 bytes -> E5BX 39889856 bytes; raw offset-aligned overlap: 1567018 differing bytes in 653428 contiguous spans; first 0x28-0x28, last 0x260abb8-0x260abb8
+E5BX vs E5BW KGSL sections: .text/.init.text/.exit.text/__versions/.BTF/.debug_info byte-identical; .data one byte 03->04 at 0xbd10; .modinfo bytes E5BW->E5BX and 3->4; .debug_line identical after same-length review-path normalization
+PASS only lib/modules/5.15/msm_kgsl.ko changed from E5BU and from E5BW
+PASS E5BH Image, E5BJ DTB, E5BU bootconfig, CPIO metadata and helper preserved
+PASS 71 ramdisk modules and 71 modules.load entries; module set, modules.dep and modules.options unchanged
+PASS compiled stop_stage=4 and wdt_sec=0 read back from KGSL ELF
+PASS secure-buffer, msm_drm and /data override removal match E5BU/E5BW
+PASS CRC gate: 4918 module __versions entries, 0 mismatches, 0 unresolved; vmlinux __crc entries 13717
+PASS dependency/load-order gate: unresolved=0, missing-closure=0, load-order-errors=0
