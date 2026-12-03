@@ -10420,3 +10420,17 @@ screen black). Crash buffer: zero bootanim. Live 12-20 s poll
 lost to tool-call timeout (covered retroactively by dm/lc).
 Attribution pending snapshot parse (Spark parser parallel). See
 review-e5d0-kgsl-full-20261203/RUN-4-FINDING.md and run4/.
+
+## E4F_E5D0_DISP_OPUS_RUN4_VERDICT_20261203
+
+Opus verdict on run 4 snapshots: both rows score as GPU faults,
+"CP-protect" NOT established. lc.txt.3 gives the full restart
+chain (frames 0-2, KGSL EDEADLK 35, context invalidation, clean
+quit). 0x60050E = WRITE to RBBM_PERFCTR_SRAM_INIT_CMD but all
+interrupt regs 0 -> stale latch possible; ringbuffer shows stall
+(snap1 6/0, snap2 26/23, IB1=0); same default PT 0x128f0f000.
+Coverage corrected: logcat 127.5-153 s, dm.txt 19.3-20.6 s only.
+E5D3 stays off. Next: Sol KGSL-owner brief (Opus section 2:
+decode stall packet, rank a-f, single toggle as E5D5 or no-build
+dmesg-grep capture). RUN-4-FINDING amended; snap verdict files
+reworded; parser compiles OK (Opus ran a different copy).
