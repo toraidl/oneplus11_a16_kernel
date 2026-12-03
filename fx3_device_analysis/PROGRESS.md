@@ -10040,3 +10040,18 @@ v1 i1, `pdr_locate … msm/adsp/audio_pd … instance=74 rc=0`, notifier UP
 `ispdup=1`. Vendor `q6_pdr_dlkm` ABI rebuild (896 vs 960) stays a
 separate item; it does not block the locator test or first CORE round
 trip. No image was built by the analysis task; no phone operation.
+
+## E4F_E5BX_KGSL_STOP4_RUN1_20261203
+
+E5BX (`72de2c72…`, only msm_kgsl.ko differs from E5BW: compiled
+stop_stage=4) booted once from stock #155. At 24.8 s:
+`fx3_kgsl_stop_stage=4`, `fx3_kgsl_last_stage=3`,
+`fx3_kgsl_done_stage=3`, `fx3_kgsl_wdt_sec=0`,
+`firmware_class.path=/vendor/firmware`, `/dev/kgsl-3d0` 505,0 0666.
+`done_stage=3` proves stage 3 (`gmu_fw_load`, `a650_gmu.bin`) exited
+ret=0; stage 4 is deliberately not entered. Phone returned to stock
+#155 (`814c1186…`) normally. Next: E5BZ with compiled stop_stage=5
+(only msm_kgsl.ko; E5BY is taken by the audio pd_mapper image),
+expected stage 4 `gmu_device_start` EXIT ret=0, stage 5 STOP,
+`done_stage=4`. See review-e5bx-kgsl-stop4-20261203/RUN-1-FINDING.md
+and run1/.

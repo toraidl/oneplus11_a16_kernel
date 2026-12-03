@@ -1,0 +1,54 @@
+E5BY-kona-audio-pdmapper.img: OK
+ALLOW_RUN: OK
+offline-gate.txt: OK
+module-abi.txt: OK
+payload-readback.txt: OK
+REPORT.md: OK
+RUN-ONE-SHOT.md: OK
+build.sh: OK
+pack.py: OK
+verify.sh: OK
+run-e5by-8t.sh: OK
+logs/audio-build.log: OK
+logs/qrtr-build.log: OK
+work/fx3-init.target.rc: OK
+work/fstab.qcom: OK
+work/e5by.cpio.gz: OK
+work/e5by.dtb: OK
+src/adsprpc.patch: OK
+src/audio.Kbuild: OK
+src/build-inputs.sha256: OK
+src/pdr_interface.patch: OK
+src/qcom_glink_native.patch: OK
+src/qrtr.Kbuild: OK
+src/smd.patch: OK
+modules/frpc-adsprpc.ko: OK
+modules/pdr_interface.ko: OK
+modules/qcom_glink.ko: OK
+modules/qrtr-smd.ko: OK
+modules/qrtr.ko: OK
+work/modules.load: OK
+work/modules.dep: OK
+work/modules.alias: OK
+ac577a2997095e9e7d185ef4af4e27e07047311c1e99c787816fe1f98f51b5cd  E5BY-kona-audio-pdmapper.img
+kernel Image SHA256 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53
+DTB SHA256 8292b299af0fc5a8460f2b665080213cda40636b8bbab1199785518cef41b3d0
+CPIO 123 -> 124; modules 98 -> 98
+module payload byte map unchanged; modversion CRC entries represented=6348; load order unchanged
+CPIO changed member: fstab.qcom (11129 -> 11289 bytes); added member: fx3-init.target.rc (11542 bytes)
+PASS kernel Image, DTB, boot command, helper, fx3-early-adb, all 98 modules, module metadata/order and every other pre-existing CPIO record are byte-identical to E5BV
+vmlinux: /home/bruce/kernel_build/fx3_device_analysis/review-e5aw-dmaheap-20261202/kernel/vmlinux
+vmlinux __ksymtab exports: 8638; __crc entries: 13717; __param entries: 388; built-in param prefixes: 127; modules.builtin entries: 670
+kernel vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+ramdisk modules: 98; modules.load entries: 98
+GATE1 export collision vmlinux∩modules = 0; module∩module = 0
+GATE2 module name ∈ modules.builtin ∪ built-in param prefixes = 0 []
+GATE3 this_module!=960 or vermagic-flag mismatch = 0
+GATE4 __versions entries=6348 crc_mismatch=0 unresolved=0
+GATE5 unresolved_undefined=0 provider_not_in_dep_closure=0 load_order_errors=0
+options arm_smmu: disable_bypass=0
+options qcom-scm: download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1 fx3_shmbridge_nodt=1
+options pinctrl-msm: fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1
+options msm_drm: fx3_cold_takeover=1
+GATE6 unknown module options = 0
+RESULT PASS

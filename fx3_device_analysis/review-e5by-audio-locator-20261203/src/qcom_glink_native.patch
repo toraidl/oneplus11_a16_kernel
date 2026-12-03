@@ -1,0 +1,170 @@
+--- a/qcom_glink_native.c
++++ b/qcom_glink_native.c
+@@ -309,6 +309,12 @@
+ 
+ static void qcom_glink_rx_done_work(struct kthread_work *work);
+ 
++static bool fx3_apr_channel(const struct glink_channel *channel)
++{
++	return !strcmp(channel->glink->name, "lpass") &&
++	       !strcmp(channel->name, "apr_audio_svc");
++}
++
+ static struct glink_channel *qcom_glink_alloc_channel(struct qcom_glink *glink,
+ 						      const char *name)
+ {
+@@ -879,6 +885,7 @@
+ 	} __packed;
+ 	struct command cmd;
+ 	unsigned long flags;
++	int ret;
+ 
+ 	spin_lock_irqsave(&channel->intent_lock, flags);
+ 	if (intent->advertised) {
+@@ -897,7 +904,11 @@
+ 	CH_INFO(channel, "count:%d size:%zd liid:%d\n", 1,
+ 		intent->size, intent->id);
+ 
+-	qcom_glink_tx(glink, &cmd, sizeof(cmd), NULL, 0, true);
++	ret = qcom_glink_tx(glink, &cmd, sizeof(cmd), NULL, 0, true);
++	if (fx3_apr_channel(channel))
++		pr_info("FX3E5BV glink_intent_tx lcid=%u rcid=%u liid=%u size=%zu fifo_rc=%d\n",
++			channel->lcid, channel->rcid, le32_to_cpu(cmd.liid),
++			(size_t)le32_to_cpu(cmd.size), ret);
+ 
+ 	return 0;
+ }
+@@ -961,6 +972,9 @@
+ 
+ 	spin_lock_irqsave(&channel->intent_lock, flags);
+ 	intent = idr_find(&channel->riids, iid);
++	if (fx3_apr_channel(channel))
++		pr_info("FX3E5BV glink_rx_done lcid=%u rcid=%u riid=%u reuse=%u known=%u\n",
++			channel->lcid, cid, iid, reuse, !!intent);
+ 
+ 	if (!intent) {
+ 		spin_unlock_irqrestore(&channel->intent_lock, flags);
+@@ -1105,12 +1119,19 @@
+ 	channel = idr_find(&glink->rcids, rcid);
+ 	spin_unlock_irqrestore(&glink->idr_lock, flags);
+ 	if (!channel) {
++		if (!strcmp(glink->name, "lpass"))
++			pr_info_ratelimited("FX3E5BV glink_rx_drop rcid=%u liid=%u len=%u reason=no_channel\n",
++					    rcid, le32_to_cpu(hdr.msg.param2), chunk_size);
+ 		dev_dbg(glink->dev, "Data on non-existing channel\n");
+ 
+ 		/* Drop the message */
+ 		goto advance_rx;
+ 	}
+ 	CH_INFO(channel, "chunk_size:%d left_size:%d\n", chunk_size, left_size);
++	if (fx3_apr_channel(channel))
++		pr_info("FX3E5BV glink_rx_data lcid=%u rcid=%u liid=%u len=%u left=%u cmd=%u\n",
++			channel->lcid, rcid, le32_to_cpu(hdr.msg.param2),
++			chunk_size, left_size, le16_to_cpu(hdr.msg.cmd));
+ 
+ 	if (glink->intentless) {
+ 		/* Might have an ongoing, fragmented, message to append */
+@@ -1142,6 +1163,9 @@
+ 		spin_unlock_irqrestore(&channel->intent_lock, flags);
+ 
+ 		if (!intent) {
++			if (fx3_apr_channel(channel))
++				pr_info("FX3E5BV glink_rx_drop rcid=%u liid=%u reason=no_intent\n",
++					rcid, liid);
+ 			dev_err(glink->dev,
+ 				"no intent found for channel %s intent %d",
+ 				channel->name, liid);
+@@ -1151,6 +1175,9 @@
+ 	}
+ 
+ 	if (intent->size - intent->offset < chunk_size) {
++		if (fx3_apr_channel(channel))
++			pr_info("FX3E5BV glink_rx_drop rcid=%u liid=%u len=%u reason=intent_space\n",
++				rcid, le32_to_cpu(hdr.msg.param2), chunk_size);
+ 		dev_err(glink->dev, "Insufficient space in intent\n");
+ 
+ 		/* The packet header lied, drop payload */
+@@ -1170,6 +1197,9 @@
+ 		}
+ 
+ 		spin_lock_irqsave(&channel->recv_lock, flags);
++		if (fx3_apr_channel(channel))
++			pr_info("FX3E5BV glink_rx_handoff rcid=%u liid=%u len=%zu callback=%u\n",
++				rcid, le32_to_cpu(hdr.msg.param2), intent->offset, !!channel->ept.cb);
+ 		if (channel->ept.cb) {
+ 			ret = channel->ept.cb(channel->ept.rpdev,
+ 					intent->data,
+@@ -1248,6 +1278,9 @@
+ 	}
+ 
+ 	liid = le32_to_cpu(hdr.msg.param2);
++	if (fx3_apr_channel(channel))
++		pr_info("FX3E5BV glink_rx_data lcid=%u rcid=%u liid=%u len=%u zero_copy=1\n",
++			channel->lcid, rcid, liid, le32_to_cpu(hdr.size));
+ 	spin_lock_irqsave(&channel->intent_lock, flags);
+ 	intent = idr_find(&channel->liids, liid);
+ 	spin_unlock_irqrestore(&channel->intent_lock, flags);
+@@ -1280,6 +1313,9 @@
+ 	spin_unlock_irqrestore(&channel->intent_lock, flags);
+ 
+ 	spin_lock_irqsave(&channel->recv_lock, flags);
++	if (fx3_apr_channel(channel))
++		pr_info("FX3E5BV glink_rx_handoff rcid=%u liid=%u len=%u callback=%u zero_copy=1\n",
++			rcid, liid, len, !!channel->ept.cb);
+ 	if (channel->ept.cb) {
+ 		ret = channel->ept.cb(channel->ept.rpdev, intent->data,
+ 				intent->offset,
+@@ -1581,6 +1617,10 @@
+ {
+ 	struct qcom_glink *glink = data;
+ 	int ret;
++
++	if (!strcmp(glink->name, "lpass"))
++		pr_info_ratelimited("FX3E5BV glink_irq edge=lpass irq=%d fifo_avail=%zu\n",
++				    irq, qcom_glink_rx_avail(glink));
+ 
+ 	ret = qcom_glink_native_rx(glink, 10);
+ 
+@@ -1760,6 +1800,10 @@
+ 	int size;
+ 
+ 	CH_INFO(channel, "Entered\n");
++	if (fx3_apr_channel(channel))
++		pr_info("FX3E5BV glink_announce_enter lcid=%u rcid=%u ack=%u intentless=%u\n",
++			channel->lcid, channel->rcid, completion_done(&channel->open_ack),
++			glink->intentless);
+ 	if (glink->intentless || !completion_done(&channel->open_ack))
+ 		return 0;
+ 
+@@ -1796,6 +1840,9 @@
+ 			qcom_glink_advertise_intent(glink, channel, intent);
+ 		}
+ 	}
++	if (fx3_apr_channel(channel))
++		pr_info("FX3E5BV glink_announce_done lcid=%u rcid=%u\n",
++			channel->lcid, channel->rcid);
+ 	CH_INFO(channel, "Exit\n");
+ 	return 0;
+ }
+@@ -1952,6 +1999,10 @@
+ 	CH_INFO(channel, "iid:%d chunk_size:%d left_size:%d\n", iid,
+ 		chunk_size, left_size);
+ 	ret = qcom_glink_tx(glink, &req, sizeof(req), data, chunk_size, wait);
++	if (fx3_apr_channel(channel))
++		pr_info("FX3E5BV glink_tx_data lcid=%u rcid=%u riid=%u len=%d fifo_rc=%d head=%*phN\n",
++			channel->lcid, channel->rcid, iid, chunk_size, ret,
++			min(chunk_size, 20), data);
+ 
+ 	/* Mark intent available if we failed */
+ 	if (ret && intent) {
+@@ -2163,6 +2214,10 @@
+ 		rpdev->dev.release = qcom_glink_rpdev_release;
+ 
+ 		ret = rpmsg_register_device(rpdev);
++		if (!strcmp(glink->name, "lpass") &&
++		    (fx3_apr_channel(channel) || !strcmp(channel->name, "IPCRTR")))
++			pr_info("FX3E5BV glink_rpmsg_open channel=%s lcid=%u rcid=%u rc=%d\n",
++				channel->name, channel->lcid, channel->rcid, ret);
+ 		if (ret)
+ 			goto rcid_remove;
+ 
