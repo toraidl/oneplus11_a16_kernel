@@ -10724,3 +10724,15 @@ Luna MAX: fx3_disp_diag.h + sde_kms.c hook onto the exact E5D6+
 tree, strings-proof on rebuilt Image, for the combined image.
 Luna SDE verdict stands otherwise (PANEL-VERIFIABLE, 60s optical,
 stock-return check).
+
+## E4F_INIT_ABORT_20261204
+
+Luna init-SIGABRT: the 2 early aborts are init exec CHILDREN
+(PID 403/427) dying in setexeccon FATAL, not PID 1 — best-fit the
+two early-init vendor_modprobe execs (audio loader +
+msm_11ad_proxy, medium confidence; PID↔command unproven).
+STOCK TOO (PIDs 787/798, same shape) — pre-existing, not a 5.15
+regression; init survives. Feature risk: if audio modprobe execs,
+modules may not load (matters for combined acceptance).
+Next-boot capture recipe recorded (log_buf_len=1M + immediate
+logcat/dmesg/pstore/tombstones).
