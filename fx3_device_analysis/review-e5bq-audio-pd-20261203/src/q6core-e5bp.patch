@@ -1,0 +1,55 @@
+--- a/q6core.c
++++ b/q6core.c
+@@ -42,6 +42,11 @@
+ static DEFINE_MUTEX(q6core_lock);
+ static struct q6core *g_core;
+ 
++/* E5BP defaults to the stock OEM wire contract for simple CORE commands. */
++static bool fx3_token_zero = true;
++module_param(fx3_token_zero, bool, 0644);
++MODULE_PARM_DESC(fx3_token_zero, "Use token zero for CORE diagnostic queries (default true)");
++
+ static int q6core_versions(struct q6core *core, const u32 *payload, size_t words,
+ 			   bool framework)
+ {
+@@ -85,6 +90,9 @@
+ 		return -ENODEV;
+ 
+ 	spin_lock_irqsave(&core->rx_lock, flags);
++	dev_info(&adev->dev, "FX3E5BP q6core_rx op=%#x token=%u expected=%u request=%#x payload=%d\n",
++		 data->hdr.opcode, data->hdr.token, core->token, core->request,
++		 data->payload_size);
+ 	if (!core->request || data->hdr.token != core->token)
+ 		goto out;
+ 	switch (data->hdr.opcode) {
+@@ -129,6 +137,8 @@
+ 		.hdr = {
+ 			.hdr_field = APR_SEQ_CMD_HDR_FIELD,
+ 			.pkt_size = APR_HDR_SIZE,
++			.src_port = 0,
++			.dest_port = 0,
+ 			.opcode = opcode,
+ 		},
+ 	};
+@@ -139,7 +149,11 @@
+ 	reinit_completion(&core->reply);
+ 	core->request = opcode;
+ 	core->rc = -ETIMEDOUT;
+-	pkt.hdr.token = ++core->token;
++	if (fx3_token_zero)
++		pkt.hdr.token = 0;
++	else
++		pkt.hdr.token = ++core->token;
++	core->token = pkt.hdr.token;
+ 	spin_unlock_irqrestore(&core->rx_lock, flags);
+ 
+ 	rc = apr_send_pkt(core->adev, &pkt);
+@@ -282,6 +296,8 @@
+ 		dev_set_drvdata(&adev->dev, core);
+ 		g_core = core;
+ 		core->diagnostic_start = jiffies;
++		dev_info(&adev->dev, "FX3E5BP q6core_probe token_zero=%u src_port=0 dest_port=0\n",
++			 fx3_token_zero);
+ 		schedule_delayed_work(&core->diagnostic, 0);
+ 	}
+ 	mutex_unlock(&q6core_lock);

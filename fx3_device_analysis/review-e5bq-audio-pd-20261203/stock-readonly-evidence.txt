@@ -1,0 +1,75 @@
+# Stock #155 read-only FastRPC/audio daemon evidence
+
+Captured read-only over ADB before the target disappeared from USB later in the
+offline build session. No device state was changed.
+
+## Identity and service state
+
+- model/device: PEDM00 / OP4E5D
+- build: PEDM00_17.0.1.203(CN01), incremental C.3601857-f47121-f4775e
+- kernel: stock #155 family (4.19.325-perf+), boot_completed=1
+- init.svc.vendor.adsprpcd: running
+- init.svc.vendor.adsprpcd_audiopd: running
+
+## vendor.qti.adsprpc-service.rc (read back verbatim)
+
+```text
+service vendor.adsprpcd /vendor/bin/adsprpcd
+   class main
+   user system
+   group media
+
+service vendor.adsprpcd_audiopd /vendor/bin/adsprpcd audiopd
+   class main
+   user media
+   group media
+   setenv ADSP_LIBRARY_PATH ";/system/lib/rfsa/adsp;/system/vendor/lib/rfsa/adsp;/dsp;/vendor/dsp;/odm/lib/rfsa/adsp;/vendor/lib/rfsa/adsp"
+```
+
+## vendor.sensors.sscrpcd.rc relevant service
+
+```text
+service vendor.sensors /vendor/bin/sscrpcd sensorspd
+    class early_hal
+    user system
+    group system wakelock
+    capabilities BLOCK_SUSPEND
+    shutdown critical
+```
+
+## Live process evidence
+
+- system  PID 2187: `adsprpcd`, parent 1, sleeping in `do_sys_poll`
+- media   PID 2190: `adsprpcd audiopd`, parent 1, sleeping in `do_sys_poll`
+- system  PID  877: `sscrpcd sensorspd`, parent 1, sleeping in `do_sys_poll`
+- system  PID 1539: `sscrpcd`, parent 1, sleeping in `do_sys_poll`
+
+(The exact PID values are boot-instance-specific; the durable facts are the two
+adsprpcd service instances, their users/arguments, and their poll-blocked healthy state.)
+
+## Device nodes and soundcard
+
+```text
+crw-rw-r-- 1 system system 467, 0 /dev/adsprpc-smd
+crw-r--r-- 1 system system 467, 1 /dev/adsprpc-smd-secure
+```
+
+`/proc/asound/cards`:
+
+```text
+ 0 [konamtpsndcard ]: kona-mtp-snd-ca - kona-mtp-snd-card
+                      kona-mtp-snd-card
+```
+
+## Previously established stock timing evidence
+
+From the offline stock #155 boot log analysis in
+`review-e5bn-fastrpc-pd-20261203/AUDIO-ROOT-CAUSE.md`:
+
+- ADSP starts at about 5.8 s.
+- FastRPC rpmsg opens at about 5.974 s.
+- `apr_audio_svc` appears at about 5.979 s.
+- `msm/adsp/audio_pd` is still uninitialized at 6.871 s.
+- `apr_adsp_up: Q6 is Up` and `msm/adsp/audio_pd (audio_pdr_adsprpc) is up on adsp` appear at about 6.876 s.
+- Kona machine registration is about 7.528 s.
+- `adsprpcd` and `adsprpcd audiopd` start at about 9.2 s, after the firmware audio PD service is already up.

@@ -1,0 +1,110 @@
+--- a/apr.c
++++ b/apr.c
+@@ -69,6 +69,10 @@
+ 	ret = rpmsg_trysend(apr->ch, pkt, hdr->pkt_size);
+ 	spin_unlock_irqrestore(&adev->svc.lock, flags);
+ 
++	dev_info(apr->dev, "FX3E5BP apr_tx op=%#x token=%u src=%u:%u:%u dest=%u:%u:%u size=%u send_rc=%d\n",
++		 hdr->opcode, hdr->token, hdr->src_domain, hdr->src_svc, hdr->src_port,
++		 hdr->dest_domain, hdr->dest_svc, hdr->dest_port, hdr->pkt_size, ret);
++
+ 	return ret ? ret : hdr->pkt_size;
+ }
+ EXPORT_SYMBOL_GPL(apr_send_pkt);
+@@ -86,6 +90,12 @@
+ 	struct packet_router *apr;
+ 	struct apr_rx_buf *abuf;
+ 	unsigned long flags;
++	int head_len = len < 16 ? len : 16;
++
++	if (head_len < 0)
++		head_len = 0;
++	dev_info(&rpdev->dev, "FX3E5BP apr_rx len=%d addr=%u hdr16=%*phN\n",
++		 len, addr, head_len, buf);
+ 
+ 	if (len < (int)APR_HDR_SIZE)
+ 		return -EINVAL;
+@@ -123,26 +133,36 @@
+ 	unsigned long flags;
+ 	void *buf = abuf->buf;
+ 	int len = abuf->len;
++	int dispatch_rc = -ENODEV;
+ 
+ 	hdr = buf;
+ 	ver = APR_HDR_FIELD_VER(hdr->hdr_field);
+-	if (ver > APR_PKT_VER + 1)
++	if (ver > APR_PKT_VER + 1) {
++		dev_info(apr->dev, "FX3E5BP apr_rx_invalid reason=version len=%d hdr_field=%#x ver=%u\n",
++			 len, hdr->hdr_field, ver);
+ 		return -EINVAL;
++	}
+ 
+ 	hdr_size = APR_HDR_FIELD_SIZE_BYTES(hdr->hdr_field);
+ 	if (hdr_size < APR_HDR_SIZE || hdr_size > len) {
+ 		dev_err(apr->dev, "APR: Wrong hdr size:%d\n", hdr_size);
++		dev_info(apr->dev, "FX3E5BP apr_rx_invalid reason=hdr_size len=%d hdr_field=%#x hdr_size=%u pkt_size=%u\n",
++			 len, hdr->hdr_field, hdr_size, hdr->pkt_size);
+ 		return -EINVAL;
+ 	}
+ 
+ 	if (hdr->pkt_size < APR_HDR_SIZE || hdr->pkt_size != len) {
+ 		dev_err(apr->dev, "APR: Wrong packet size\n");
++		dev_info(apr->dev, "FX3E5BP apr_rx_invalid reason=pkt_size len=%d hdr_size=%u pkt_size=%u\n",
++			 len, hdr_size, hdr->pkt_size);
+ 		return -EINVAL;
+ 	}
+ 
+ 	msg_type = APR_HDR_FIELD_MT(hdr->hdr_field);
+ 	if (msg_type >= APR_MSG_TYPE_MAX) {
+ 		dev_err(apr->dev, "APR: Wrong message type: %d\n", msg_type);
++		dev_info(apr->dev, "FX3E5BP apr_rx_invalid reason=msg_type len=%d hdr_field=%#x msg_type=%u\n",
++			 len, hdr->hdr_field, msg_type);
+ 		return -EINVAL;
+ 	}
+ 
+@@ -151,6 +171,9 @@
+ 			hdr->src_svc >= APR_SVC_MAX ||
+ 			hdr->dest_svc >= APR_SVC_MAX) {
+ 		dev_err(apr->dev, "APR: Wrong APR header\n");
++		dev_info(apr->dev, "FX3E5BP apr_rx_invalid reason=domain_svc src=%u:%u dest=%u:%u len=%d op=%#x token=%u\n",
++			 hdr->src_domain, hdr->src_svc, hdr->dest_domain, hdr->dest_svc,
++			 len, hdr->opcode, hdr->token);
+ 		return -EINVAL;
+ 	}
+ 
+@@ -161,8 +184,13 @@
+ 	if (adev)
+ 		get_device(&adev->dev);
+ 	spin_unlock_irqrestore(&apr->svcs_lock, flags);
+-	if (!adev)
++	if (!adev) {
++		dev_info(apr->dev, "FX3E5BP apr_rx_dispatch src=%u:%u:%u dest=%u:%u:%u op=%#x token=%u payload=%d svc=%u rc=%d reason=no_service\n",
++			 hdr->src_domain, hdr->src_svc, hdr->src_port,
++			 hdr->dest_domain, hdr->dest_svc, hdr->dest_port,
++			 hdr->opcode, hdr->token, hdr->pkt_size - hdr_size, svc_id, dispatch_rc);
+ 		return -ENODEV;
++	}
+ 
+ 	resp.hdr = *hdr;
+ 	resp.payload = NULL;
+@@ -175,14 +203,19 @@
+ 	if (resp.payload_size > 0)
+ 		resp.payload = buf + hdr_size;
+ 
++	dispatch_rc = -ENODATA;
+ 	device_lock(&adev->dev);
+ 	if (adev->dev.driver) {
+ 		adrv = to_apr_driver(adev->dev.driver);
+ 		if (adrv->callback)
+-			adrv->callback(adev, &resp);
++			dispatch_rc = adrv->callback(adev, &resp);
+ 	}
+ 	device_unlock(&adev->dev);
+ 	put_device(&adev->dev);
++	dev_info(apr->dev, "FX3E5BP apr_rx_dispatch src=%u:%u:%u dest=%u:%u:%u op=%#x token=%u payload=%d svc=%u rc=%d\n",
++		 resp.hdr.src_domain, resp.hdr.src_svc, resp.hdr.src_port,
++		 resp.hdr.dest_domain, resp.hdr.dest_svc, resp.hdr.dest_port,
++		 resp.hdr.opcode, resp.hdr.token, resp.payload_size, svc_id, dispatch_rc);
+ 
+ 	return 0;
+ }

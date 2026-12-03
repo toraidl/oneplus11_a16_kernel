@@ -1,0 +1,220 @@
+--- a/adsprpc.c
++++ b/adsprpc.c
+@@ -335,6 +335,12 @@
+ 
+ static struct fastrpc_apps gfa;
+ 
++/* Diagnostic-only stock-4.19 probe policy: PDR setup is useful but optional. */
++static bool fx3_servloc_nonfatal = true;
++module_param(fx3_servloc_nonfatal, bool, 0644);
++MODULE_PARM_DESC(fx3_servloc_nonfatal,
++		 "Log service-locator setup failure and still populate context banks");
++
+ static struct fastrpc_channel_ctx gcinfo[NUM_CHANNELS] = {
+ 	{
+ 		.name = "adsprpc-smd",
+@@ -427,6 +433,13 @@
+ 	},
+ };
+ 
++static int fastrpc_fx3_session_index(struct fastrpc_file *fl)
++{
++	if (!fl || !fl->sctx || fl->cid < 0 || fl->cid >= NUM_CHANNELS)
++		return -1;
++	return (int)(fl->sctx - fl->apps->channel[fl->cid].session);
++}
++
+ static int hlosvm[1] = {VMID_HLOS};
+ static int hlosvmperm[1] = {PERM_READ | PERM_WRITE | PERM_EXEC};
+ 
+@@ -3916,7 +3929,7 @@
+ static int fastrpc_init_attach_process(struct fastrpc_file *fl,
+ 					struct fastrpc_ioctl_init *init)
+ {
+-	int err = 0, tgid = fl->tgid;
++	int err = 0, tgid = fl->tgid, invoke_rc = -ENOSYS;
+ 	remote_arg_t ra[1];
+ 	struct fastrpc_ioctl_invoke_async ioctl;
+ 
+@@ -3949,9 +3962,14 @@
+ 		fl->pd = 2;
+ 
+ 	err = fastrpc_internal_invoke(fl, FASTRPC_MODE_PARALLEL, KERNEL_MSG_WITH_ZERO_PID, &ioctl);
++	invoke_rc = err;
+ 	if (err)
+ 		goto bail;
+ bail:
++	pr_info("FX3E5BP attach_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x pd=%d pd_type=%d sharedcb=%d invoke_rc=%d rc=%d\n",
++		current->comm, current->pid, current->tgid, fl->cid,
++		fastrpc_fx3_session_index(fl), init->flags, fl->pd, fl->pd_type,
++		fl->sharedcb, invoke_rc, err);
+ 	return err;
+ }
+ 
+@@ -3963,7 +3981,7 @@
+ static int fastrpc_init_create_dynamic_process(struct fastrpc_file *fl,
+ 				struct fastrpc_ioctl_init_attrs *uproc)
+ {
+-	int err = 0, memlen = 0, mflags = 0, locked = 0;
++	int err = 0, memlen = 0, mflags = 0, locked = 0, invoke_rc = -ENOSYS;
+ 	struct fastrpc_ioctl_invoke_async ioctl;
+ 	struct fastrpc_ioctl_init *init = &uproc->init;
+ 	/* First page for init-mem and second page for proc-attrs */
+@@ -4158,9 +4176,15 @@
+ 	ioctl.perf_dsp = NULL;
+ 	ioctl.job = NULL;
+ 	err = fastrpc_internal_invoke(fl, FASTRPC_MODE_PARALLEL, KERNEL_MSG_WITH_ZERO_PID, &ioctl);
++	invoke_rc = err;
+ 	if (err)
+ 		goto bail;
+ bail:
++	pr_info("FX3E5BP dynamic_init_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x attrs=%#x filelen=%u alloc_size=%#x pd=%d pd_type=%d sharedcb=%d invoke_rc=%d rc=%d\n",
++		current->comm, current->pid, current->tgid, fl->cid,
++		fastrpc_fx3_session_index(fl), init->flags, uproc->attrs,
++		init->filelen, memlen, fl->pd, fl->pd_type, fl->sharedcb,
++		invoke_rc, err);
+ 	/*
+ 	 * Shell is loaded into the donated memory on remote subsystem. So, the
+ 	 * original file buffer can be DMA unmapped. In case of a failure also,
+@@ -4201,7 +4225,7 @@
+ static int fastrpc_init_create_static_process(struct fastrpc_file *fl,
+ 				struct fastrpc_ioctl_init *init)
+ {
+-	int err = 0, rh_hyp_done = 0;
++	int err = 0, rh_hyp_done = 0, invoke_rc = -ENOSYS;
+ 	struct fastrpc_apps *me = &gfa;
+ 	struct fastrpc_ioctl_invoke_async ioctl;
+ 	struct smq_phy_page pages[1];
+@@ -4332,9 +4356,15 @@
+ 	ioctl.perf_dsp = NULL;
+ 	ioctl.job = NULL;
+ 	err = fastrpc_internal_invoke(fl, FASTRPC_MODE_PARALLEL, KERNEL_MSG_WITH_ZERO_PID, &ioctl);
++	invoke_rc = err;
+ 	if (err)
+ 		goto bail;
+ bail:
++	pr_info("FX3E5BP static_init_done comm=%s proc=%s pid=%d tgid=%d cid=%d session=%d flags=%#x filelen=%u memlen=%u alloc_size=0x%zx pd=%d pd_type=%d sharedcb=%d invoke_rc=%d rc=%d\n",
++		current->comm, proc_name ? proc_name : "unknown", current->pid,
++		current->tgid, fl->cid, fastrpc_fx3_session_index(fl), init->flags,
++		init->filelen, init->memlen, size, fl->pd, fl->pd_type, fl->sharedcb,
++		invoke_rc, err);
+ 	kfree(proc_name);
+ 	if (err) {
+ 		me->staticpd_flags = 0;
+@@ -4439,6 +4469,11 @@
+ 	struct fastrpc_apps *me = &gfa;
+ 	struct fastrpc_channel_ctx *chan = NULL;
+ 
++	pr_info("FX3E5BP init_enter comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x attrs=%#x siglen=%u filelen=%u memlen=%u pd=%d pd_type=%d sharedcb=%d\n",
++		current->comm, current->pid, current->tgid, fl->cid,
++		fastrpc_fx3_session_index(fl), init->flags, uproc->attrs,
++		uproc->siglen, init->filelen, init->memlen, fl->pd, fl->pd_type,
++		fl->sharedcb);
+ 	VERIFY(err, init->filelen < INIT_FILELEN_MAX
+ 			&& init->memlen < INIT_MEMLEN_MAX);
+ 	if (err) {
+@@ -4507,6 +4542,10 @@
+ 	if (err)
+ 		goto bail;
+ bail:
++	pr_info("FX3E5BP init_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x attrs=%#x filelen=%u memlen=%u pd=%d pd_type=%d sharedcb=%d rc=%d\n",
++		current->comm, current->pid, current->tgid, fl->cid,
++		fastrpc_fx3_session_index(fl), init->flags, uproc->attrs,
++		init->filelen, init->memlen, fl->pd, fl->pd_type, fl->sharedcb, err);
+ 	return err;
+ }
+ 
+@@ -6352,6 +6391,8 @@
+ 	spin_lock_init(&fl->dspsignals_lock);
+ 	mutex_init(&fl->signal_create_mutex);
+ 	init_completion(&fl->shutdown);
++	pr_info("FX3E5BP dev_open comm=%s pid=%d tgid=%d minor=%d\n",
++		current->comm, current->pid, current->tgid, dev_minor);
+ 	return 0;
+ }
+ 
+@@ -6503,6 +6544,12 @@
+ 		err = -EBADR;
+ 		goto bail;
+ 	}
++	pr_info("FX3E5BP session_alloc comm=%s pid=%d tgid=%d cid=%d session=%d cb=%d enabled=%d secure=%d pd_type=%d sharedcb=%d sesscount=%u\n",
++		current->comm, current->pid, current->tgid, fl->cid,
++		fastrpc_fx3_session_index(fl), fl->sctx->smmu.cb,
++		fl->sctx->smmu.enabled, fl->sctx->smmu.secure, fl->pd_type,
++		fl->sharedcb,
++		(unsigned int)fl->apps->channel[fl->cid].sesscount);
+ 	*info = (fl->sctx->smmu.enabled ? 1 : 0);
+ bail:
+ 	return err;
+@@ -7927,6 +7974,10 @@
+ 			}
+ 		}
+ 	}
++	dev_info(dev, "FX3E5BP cb_probe node=%pOF label=%s cid=%d cb=%d pd_type=%d sharedcb=%d sharedcb_count=%u pool=%#x/%#x session=%u sesscount=%u\n",
++		 dev->of_node, name, cid, sess->smmu.cb, sess->smmu.pd_type,
++		 sess->smmu.sharedcb, sharedcb_count, dma_addr_pool[0],
++		 dma_addr_pool[1], (unsigned int)(sess - chan->session), chan->sesscount);
+ 	if (of_get_property(dev->of_node, "qrtr-gen-pool", NULL) != NULL) {
+ 		u32 frpc_gen_addr_pool[2] = {0, 0};
+ 		struct sg_table sgt;
+@@ -8002,6 +8053,8 @@
+ 	}
+ 
+ 	chan->sesscount++;
++	dev_info(dev, "FX3E5BP cb_probe_done label=%s cid=%d session=%u sesscount=%u rc=0\n",
++		 name, cid, (unsigned int)(sess - chan->session), chan->sesscount);
+ 	if (debugfs_root && !debugfs_global_file) {
+ 		debugfs_global_file = debugfs_create_file("global", 0644,
+ 			debugfs_root, NULL, &debugfs_fops);
+@@ -8282,31 +8335,43 @@
+ 	err = fastrpc_setup_service_locator(dev, AUDIO_PDR_ADSP_DTSI_PROPERTY_NAME,
+ 		AUDIO_PDR_SERVICE_LOCATION_CLIENT_NAME,
+ 		AUDIO_PDR_ADSP_SERVICE_NAME, ADSP_AUDIOPD_NAME);
+-	if (err)
+-		goto bail;
++	if (err) {
++		if (!fx3_servloc_nonfatal)
++			goto bail;
++		dev_info(dev, "FX3E5BP servloc_nonfatal service=audio_pdr rc=%d action=continue_populate\n", err);
++		err = 0;
++	}
+ 
+ 	err = fastrpc_setup_service_locator(dev, SENSORS_PDR_ADSP_DTSI_PROPERTY_NAME,
+ 		SENSORS_PDR_ADSP_SERVICE_LOCATION_CLIENT_NAME,
+ 		SENSORS_PDR_ADSP_SERVICE_NAME, ADSP_SENSORPD_NAME);
+-	if (err)
+-		goto bail;
++	if (err) {
++		if (!fx3_servloc_nonfatal)
++			goto bail;
++		dev_info(dev, "FX3E5BP servloc_nonfatal service=adsp_sensorpd rc=%d action=continue_populate\n", err);
++		err = 0;
++	}
+ 
+ 	err = fastrpc_setup_service_locator(dev, SENSORS_PDR_SLPI_DTSI_PROPERTY_NAME,
+ 		SENSORS_PDR_SLPI_SERVICE_LOCATION_CLIENT_NAME,
+ 		SENSORS_PDR_SLPI_SERVICE_NAME, SLPI_SENSORPD_NAME);
+-	if (err)
+-		goto bail;
++	if (err) {
++		if (!fx3_servloc_nonfatal)
++			goto bail;
++		dev_info(dev, "FX3E5BP servloc_nonfatal service=slpi_sensorpd rc=%d action=continue_populate\n", err);
++		err = 0;
++	}
+ 
+ 	err = of_platform_populate(pdev->dev.of_node,
+ 					  fastrpc_match_table,
+ 					  NULL, &pdev->dev);
+ 	if (compute)
+-		dev_info(dev, "FX3E5BN cb_populate rc=%d\n", err);
++		dev_info(dev, "FX3E5BP cb_populate rc=%d\n", err);
+ 	if (err)
+ 		goto bail;
+ bail:
+ 	if (compute)
+-		dev_info(dev, "FX3E5BN parent_probe rc=%d max_size_limit=%#x adsp_sessions=%llu\n",
++		dev_info(dev, "FX3E5BP parent_probe rc=%d max_size_limit=%#x adsp_sessions=%llu\n",
+ 			 err, READ_ONCE(me->max_size_limit),
+ 			 (unsigned long long)READ_ONCE(me->channel[ADSP_DOMAIN_ID].sesscount));
+ 	return err;

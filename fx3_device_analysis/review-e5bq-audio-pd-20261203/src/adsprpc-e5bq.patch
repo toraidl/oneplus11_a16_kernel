@@ -1,0 +1,166 @@
+--- a/adsprpc.c
++++ b/adsprpc.c
+@@ -3408,8 +3408,20 @@
+ 		&& (fl->proc_flags == FASTRPC_INIT_CREATE))
+ 		ctx->rsp_flags = POLL_MODE;
+ 
++	if (invoke->handle == FASTRPC_STATIC_HANDLE_PROCESS_GROUP)
++		pr_info("FX3E5BQ pg_wait_enter comm=%s pid=%d tgid=%d cid=%d session=%d pd=%d pd_type=%d handle=%#x sc=%#x kernel=%u\n",
++			current->comm, current->pid, current->tgid, fl->cid,
++			fastrpc_fx3_session_index(fl), fl->pd, fl->pd_type,
++			invoke->handle, invoke->sc, kernel);
+ 	fastrpc_wait_for_completion(ctx, &interrupted, kernel, 0, &isworkdone);
+ 	trace_fastrpc_msg("wait_for_completion: end");
++	if (invoke->handle == FASTRPC_STATIC_HANDLE_PROCESS_GROUP)
++		pr_info("FX3E5BQ pg_wait_done comm=%s pid=%d tgid=%d cid=%d session=%d pd=%d pd_type=%d handle=%#x sc=%#x interrupted=%d isworkdone=%u retval=%d rsp_flags=%#x\n",
++			current->comm, current->pid, current->tgid, fl->cid,
++			fastrpc_fx3_session_index(fl), fl->pd, fl->pd_type,
++			invoke->handle, invoke->sc, interrupted,
++			isworkdone, ctx ? ctx->retval : -EINVAL,
++			ctx ? ctx->rsp_flags : 0);
+ 	VERIFY(err, 0 == (err = interrupted));
+ 	if (err)
+ 		goto bail;
+@@ -3966,7 +3978,7 @@
+ 	if (err)
+ 		goto bail;
+ bail:
+-	pr_info("FX3E5BP attach_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x pd=%d pd_type=%d sharedcb=%d invoke_rc=%d rc=%d\n",
++	pr_info("FX3E5BQ attach_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x pd=%d pd_type=%d sharedcb=%d invoke_rc=%d rc=%d\n",
+ 		current->comm, current->pid, current->tgid, fl->cid,
+ 		fastrpc_fx3_session_index(fl), init->flags, fl->pd, fl->pd_type,
+ 		fl->sharedcb, invoke_rc, err);
+@@ -4180,7 +4192,7 @@
+ 	if (err)
+ 		goto bail;
+ bail:
+-	pr_info("FX3E5BP dynamic_init_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x attrs=%#x filelen=%u alloc_size=%#x pd=%d pd_type=%d sharedcb=%d invoke_rc=%d rc=%d\n",
++	pr_info("FX3E5BQ dynamic_init_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x attrs=%#x filelen=%u alloc_size=%#x pd=%d pd_type=%d sharedcb=%d invoke_rc=%d rc=%d\n",
+ 		current->comm, current->pid, current->tgid, fl->cid,
+ 		fastrpc_fx3_session_index(fl), init->flags, uproc->attrs,
+ 		init->filelen, memlen, fl->pd, fl->pd_type, fl->sharedcb,
+@@ -4360,7 +4372,7 @@
+ 	if (err)
+ 		goto bail;
+ bail:
+-	pr_info("FX3E5BP static_init_done comm=%s proc=%s pid=%d tgid=%d cid=%d session=%d flags=%#x filelen=%u memlen=%u alloc_size=0x%zx pd=%d pd_type=%d sharedcb=%d invoke_rc=%d rc=%d\n",
++	pr_info("FX3E5BQ static_init_done comm=%s proc=%s pid=%d tgid=%d cid=%d session=%d flags=%#x filelen=%u memlen=%u alloc_size=0x%zx pd=%d pd_type=%d sharedcb=%d invoke_rc=%d rc=%d\n",
+ 		current->comm, proc_name ? proc_name : "unknown", current->pid,
+ 		current->tgid, fl->cid, fastrpc_fx3_session_index(fl), init->flags,
+ 		init->filelen, init->memlen, size, fl->pd, fl->pd_type, fl->sharedcb,
+@@ -4469,7 +4481,7 @@
+ 	struct fastrpc_apps *me = &gfa;
+ 	struct fastrpc_channel_ctx *chan = NULL;
+ 
+-	pr_info("FX3E5BP init_enter comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x attrs=%#x siglen=%u filelen=%u memlen=%u pd=%d pd_type=%d sharedcb=%d\n",
++	pr_info("FX3E5BQ init_enter comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x attrs=%#x siglen=%u filelen=%u memlen=%u pd=%d pd_type=%d sharedcb=%d\n",
+ 		current->comm, current->pid, current->tgid, fl->cid,
+ 		fastrpc_fx3_session_index(fl), init->flags, uproc->attrs,
+ 		uproc->siglen, init->filelen, init->memlen, fl->pd, fl->pd_type,
+@@ -4542,7 +4554,7 @@
+ 	if (err)
+ 		goto bail;
+ bail:
+-	pr_info("FX3E5BP init_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x attrs=%#x filelen=%u memlen=%u pd=%d pd_type=%d sharedcb=%d rc=%d\n",
++	pr_info("FX3E5BQ init_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x attrs=%#x filelen=%u memlen=%u pd=%d pd_type=%d sharedcb=%d rc=%d\n",
+ 		current->comm, current->pid, current->tgid, fl->cid,
+ 		fastrpc_fx3_session_index(fl), init->flags, uproc->attrs,
+ 		init->filelen, init->memlen, fl->pd, fl->pd_type, fl->sharedcb, err);
+@@ -6264,6 +6276,9 @@
+ 		return err;
+ 	}
+ 	cid = fl->cid;
++	pr_info("FX3E5BQ channel_open_enter comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x pd=%d pd_type=%d sharedcb=%d\n",
++		current->comm, current->pid, current->tgid, fl->cid,
++		fastrpc_fx3_session_index(fl), flags, fl->pd, fl->pd_type, fl->sharedcb);
+ 
+ 	err = fastrpc_wait_for_transport_interrupt(cid, flags);
+ 	if (err)
+@@ -6302,6 +6317,9 @@
+ 	mutex_unlock(&me->channel[cid].smd_mutex);
+ 
+ bail:
++	pr_info("FX3E5BQ channel_open_done comm=%s pid=%d tgid=%d cid=%d session=%d flags=%#x pd=%d pd_type=%d sharedcb=%d rc=%d\n",
++		current->comm, current->pid, current->tgid, fl->cid,
++		fastrpc_fx3_session_index(fl), flags, fl->pd, fl->pd_type, fl->sharedcb, err);
+ 	return err;
+ }
+ 
+@@ -6391,7 +6409,7 @@
+ 	spin_lock_init(&fl->dspsignals_lock);
+ 	mutex_init(&fl->signal_create_mutex);
+ 	init_completion(&fl->shutdown);
+-	pr_info("FX3E5BP dev_open comm=%s pid=%d tgid=%d minor=%d\n",
++	pr_info("FX3E5BQ dev_open comm=%s pid=%d tgid=%d minor=%d\n",
+ 		current->comm, current->pid, current->tgid, dev_minor);
+ 	return 0;
+ }
+@@ -6544,7 +6562,7 @@
+ 		err = -EBADR;
+ 		goto bail;
+ 	}
+-	pr_info("FX3E5BP session_alloc comm=%s pid=%d tgid=%d cid=%d session=%d cb=%d enabled=%d secure=%d pd_type=%d sharedcb=%d sesscount=%u\n",
++	pr_info("FX3E5BQ session_alloc comm=%s pid=%d tgid=%d cid=%d session=%d cb=%d enabled=%d secure=%d pd_type=%d sharedcb=%d sesscount=%u\n",
+ 		current->comm, current->pid, current->tgid, fl->cid,
+ 		fastrpc_fx3_session_index(fl), fl->sctx->smmu.cb,
+ 		fl->sctx->smmu.enabled, fl->sctx->smmu.secure, fl->pd_type,
+@@ -7974,7 +7992,7 @@
+ 			}
+ 		}
+ 	}
+-	dev_info(dev, "FX3E5BP cb_probe node=%pOF label=%s cid=%d cb=%d pd_type=%d sharedcb=%d sharedcb_count=%u pool=%#x/%#x session=%u sesscount=%u\n",
++	dev_info(dev, "FX3E5BQ cb_probe node=%pOF label=%s cid=%d cb=%d pd_type=%d sharedcb=%d sharedcb_count=%u pool=%#x/%#x session=%u sesscount=%u\n",
+ 		 dev->of_node, name, cid, sess->smmu.cb, sess->smmu.pd_type,
+ 		 sess->smmu.sharedcb, sharedcb_count, dma_addr_pool[0],
+ 		 dma_addr_pool[1], (unsigned int)(sess - chan->session), chan->sesscount);
+@@ -8053,7 +8071,7 @@
+ 	}
+ 
+ 	chan->sesscount++;
+-	dev_info(dev, "FX3E5BP cb_probe_done label=%s cid=%d session=%u sesscount=%u rc=0\n",
++	dev_info(dev, "FX3E5BQ cb_probe_done label=%s cid=%d session=%u sesscount=%u rc=0\n",
+ 		 name, cid, (unsigned int)(sess - chan->session), chan->sesscount);
+ 	if (debugfs_root && !debugfs_global_file) {
+ 		debugfs_global_file = debugfs_create_file("global", 0644,
+@@ -8338,7 +8356,7 @@
+ 	if (err) {
+ 		if (!fx3_servloc_nonfatal)
+ 			goto bail;
+-		dev_info(dev, "FX3E5BP servloc_nonfatal service=audio_pdr rc=%d action=continue_populate\n", err);
++		dev_info(dev, "FX3E5BQ servloc_nonfatal service=audio_pdr rc=%d action=continue_populate\n", err);
+ 		err = 0;
+ 	}
+ 
+@@ -8348,7 +8366,7 @@
+ 	if (err) {
+ 		if (!fx3_servloc_nonfatal)
+ 			goto bail;
+-		dev_info(dev, "FX3E5BP servloc_nonfatal service=adsp_sensorpd rc=%d action=continue_populate\n", err);
++		dev_info(dev, "FX3E5BQ servloc_nonfatal service=adsp_sensorpd rc=%d action=continue_populate\n", err);
+ 		err = 0;
+ 	}
+ 
+@@ -8358,7 +8376,7 @@
+ 	if (err) {
+ 		if (!fx3_servloc_nonfatal)
+ 			goto bail;
+-		dev_info(dev, "FX3E5BP servloc_nonfatal service=slpi_sensorpd rc=%d action=continue_populate\n", err);
++		dev_info(dev, "FX3E5BQ servloc_nonfatal service=slpi_sensorpd rc=%d action=continue_populate\n", err);
+ 		err = 0;
+ 	}
+ 
+@@ -8366,12 +8384,12 @@
+ 					  fastrpc_match_table,
+ 					  NULL, &pdev->dev);
+ 	if (compute)
+-		dev_info(dev, "FX3E5BP cb_populate rc=%d\n", err);
++		dev_info(dev, "FX3E5BQ cb_populate rc=%d\n", err);
+ 	if (err)
+ 		goto bail;
+ bail:
+ 	if (compute)
+-		dev_info(dev, "FX3E5BP parent_probe rc=%d max_size_limit=%#x adsp_sessions=%llu\n",
++		dev_info(dev, "FX3E5BQ parent_probe rc=%d max_size_limit=%#x adsp_sessions=%llu\n",
+ 			 err, READ_ONCE(me->max_size_limit),
+ 			 (unsigned long long)READ_ONCE(me->channel[ADSP_DOMAIN_ID].sesscount));
+ 	return err;

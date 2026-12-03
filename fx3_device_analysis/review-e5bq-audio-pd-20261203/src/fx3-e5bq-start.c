@@ -1,0 +1,338 @@
+// SPDX-License-Identifier: Apache-2.0
+#define _GNU_SOURCE
+#define FX3_DIAG_TAG "E5BQ"
+
+#include <dirent.h>
+#include <stdbool.h>
+#include <linux/magic.h>
+#include <sys/reboot.h>
+#include <sys/stat.h>
+#include <sys/vfs.h>
+#include <sys/wait.h>
+#include "pid1-diag-helper.h"
+
+#define ADSP "17300000.qcom,lpass"
+#define FW_DIR "vendor/firmware_mnt/image"
+#define FW_NAME "adsp.mdt"
+#define FW_PARAM "sys/module/firmware_class/parameters/path"
+#define PAS "sys/module/qcom_q6v5_pas/parameters/"
+#define Q6 "sys/module/qcom_q6v5/parameters/"
+#define START_FLOOR 6000
+#define PREFLIGHT_END 44000
+#define OBSERVE_MS 8000
+#define WATCHDOG_S 130
+#define WATCHDOG_CANCEL "dev/fx3-e5bq-watchdog.cancel"
+
+static int sink = -1;
+
+static void record(const char *fmt, ...)
+{
+	char buf[2500];
+	int prefix, n;
+	va_list ap;
+
+	if (sink < 0)
+		return;
+	prefix = snprintf(buf, sizeof(buf), "t_ms=%lld ", boot_ms());
+	va_start(ap, fmt);
+	n = vsnprintf(buf + prefix, sizeof(buf) - (size_t)prefix, fmt, ap);
+	va_end(ap);
+	if (n >= 0 && (size_t)(n + prefix) < sizeof(buf) - 1) {
+		buf[prefix + n] = '\n';
+		(void)write(sink, buf, (size_t)(prefix + n + 1));
+	}
+}
+
+static int watchdog_cancelled(void)
+{
+	struct stat st;
+	int root = pid1_root();
+	int rc;
+
+	if (root < 0)
+		return root;
+	if (fstatat(root, WATCHDOG_CANCEL, &st, AT_SYMLINK_NOFOLLOW) == 0)
+		rc = 1;
+	else
+		rc = errno == ENOENT ? 0 : -errno;
+	close(root);
+	return rc;
+}
+
+static void watchdog_run(void)
+{
+	const struct timespec deadline = { .tv_sec = WATCHDOG_S };
+	int rc;
+
+	do {
+		rc = clock_nanosleep(CLOCK_BOOTTIME, TIMER_ABSTIME, &deadline, NULL);
+	} while (rc == EINTR);
+	if (rc) {
+		mark("FX3E5BQ watchdog sleep_rc=%d", -rc);
+		_exit(1);
+	}
+
+	rc = watchdog_cancelled();
+	if (!rc) {
+		mark("FX3E5BQ watchdog syncing before reboot");
+		sync();
+		rc = watchdog_cancelled();
+	}
+	if (rc) {
+		mark("FX3E5BQ watchdog cancel_check=%d", rc);
+		_exit(rc < 0);
+	}
+
+	record("FX3E5BQ watchdog reboot=RB_AUTOBOOT");
+	mark("FX3E5BQ watchdog reboot=RB_AUTOBOOT");
+	reboot(RB_AUTOBOOT);
+	mark("FX3E5BQ watchdog reboot_rc=%d", -errno);
+	_exit(1);
+}
+
+static void start_watchdog(void)
+{
+	pid_t child = fork();
+
+	if (!child)
+		watchdog_run();
+	if (child < 0)
+		mark("FX3E5BQ watchdog fork_rc=%d", -errno);
+	else
+		record("FX3E5BQ watchdog armed pid=%ld deadline_s=%d",
+		       (long)child, WATCHDOG_S);
+}
+
+static int open_sink(int root)
+{
+	int dev, fd, rc;
+	struct statfs fs;
+
+	dev = openat(root, "dev", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+	if (dev < 0)
+		return -errno;
+	rc = fstatfs(dev, &fs) < 0 ? -errno : 0;
+	if (rc || fs.f_type != TMPFS_MAGIC) {
+		close(dev);
+		return rc ? rc : -ENODEV;
+	}
+	fd = openat(dev, "fx3-e5bq-diag.txt", O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW |
+		    O_APPEND | O_CLOEXEC, 0644);
+	rc = fd < 0 ? -errno : 0;
+	close(dev);
+	if (rc)
+		return rc;
+	if (fchmod(fd, 0644) < 0) {
+		rc = -errno;
+		close(fd);
+		return rc;
+	}
+	return fd;
+}
+
+static int find_adsp(int root)
+{
+	int fd, found = -ENOENT;
+	DIR *dir;
+	struct dirent *entry;
+
+	fd = openat(root, "sys/class/remoteproc", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+	if (fd < 0)
+		return -errno;
+	dir = fdopendir(fd);
+	if (!dir) {
+		int rc = -errno;
+
+		close(fd);
+		return rc;
+	}
+	while ((entry = readdir(dir))) {
+		char name[96], fw[96];
+		int rproc;
+
+		if (strncmp(entry->d_name, "remoteproc", 10))
+			continue;
+		rproc = openat(fd, entry->d_name, O_PATH | O_DIRECTORY | O_CLOEXEC);
+		if (rproc < 0)
+			continue;
+		if (!read_attr(rproc, "name", name, sizeof(name)) && !strcmp(name, ADSP)) {
+			int rc = read_attr(rproc, "firmware", fw, sizeof(fw));
+
+			found = rc ? rc : strcmp(fw, FW_NAME) ? -EINVAL : rproc;
+			if (found == rproc)
+				break;
+		}
+		close(rproc);
+	}
+	closedir(dir);
+	return found;
+}
+
+static int check_firmware(int root)
+{
+	char magic[4];
+	ssize_t n;
+	int fd = openat(root, FW_DIR "/" FW_NAME, O_RDONLY | O_CLOEXEC);
+	int rc;
+
+	if (fd < 0)
+		return -errno;
+	n = read(fd, magic, sizeof(magic));
+	rc = n < 0 ? -errno : 0;
+	close(fd);
+	if (!rc && (n != sizeof(magic) || memcmp(magic, "\177ELF", 4)))
+		rc = -ENOEXEC;
+	return rc;
+}
+
+static int configure_firmware(int root)
+{
+	static const char path[] = "/" FW_DIR;
+	char current[512];
+	int rc;
+
+	/* The original getter mishandles an empty list. Set the known path first. */
+	rc = write_attr(root, FW_PARAM, "/" FW_DIR "\n");
+	record("fw_path_write rc=%d", rc);
+	if (rc)
+		return rc;
+	rc = read_attr(root, FW_PARAM, current, sizeof(current));
+	if (!rc && (strncmp(current, path, sizeof(path) - 1) ||
+		    (current[sizeof(path) - 1] && current[sizeof(path) - 1] != ',')))
+		rc = -EINVAL;
+	record("fw_path_readback rc=%d path=%s", rc, rc ? "?" : current);
+	return rc;
+}
+
+static void snapshot(int root, int adsp, const char *phase, int fw, int param,
+		     const char *start_result)
+{
+	char trace[2200], state[32];
+	int rc = adsp < 0 ? adsp : read_attr(adsp, "state", state, sizeof(state));
+
+	record("checkpoint=%s fw_rc=%d param_rc=%d state_rc=%d state=%s start_result=%s",
+	       phase, fw, param, rc, rc ? "?" : state, start_result);
+	rc = read_attr(root, PAS "fx3_probe_trace", trace, sizeof(trace));
+	record("probe_trace rc=%d %s", rc, rc ? "?" : trace);
+	rc = read_attr(root, Q6 "fx3_probe_trace", trace, sizeof(trace));
+	record("q6v5_probe_trace rc=%d %s", rc, rc ? "?" : trace);
+	rc = read_attr(root, PAS "fx3_start_trace", trace, sizeof(trace));
+	record("start_trace rc=%d %s", rc, rc ? "?" : trace);
+}
+
+static int start_and_observe(int root, int adsp)
+{
+	char start_trace[2200], previous[2200] = "";
+	long long deadline;
+	pid_t worker;
+	int status, rc;
+
+	snapshot(root, adsp, "before_start", 0, 0, "not_sent");
+	worker = fork();
+	if (worker < 0) {
+		record("start_worker fork_rc=%d", -errno);
+		return 1;
+	}
+	if (!worker) {
+		char state[32];
+
+		record("start_write_enter name=" ADSP);
+		rc = write_attr(adsp, "state", "start\n");
+		record("start_write_rc=%d errno=%d", rc, rc < 0 ? -rc : 0);
+		status = read_attr(adsp, "state", state, sizeof(state));
+		record("state_after_write_rc=%d state=%s", status, status ? "?" : state);
+		mark("rproc_start rc=%d state=%s", rc, status ? "?" : state);
+		_exit(rc || status || strcmp(state, "running") ? 1 : 0);
+	}
+
+	deadline = boot_ms() + OBSERVE_MS;
+	do {
+		pid_t finished;
+
+		rc = read_attr(root, PAS "fx3_start_trace", start_trace, sizeof(start_trace));
+		if (!rc && strcmp(start_trace, previous)) {
+			record("start_trace_update %s", start_trace);
+			strcpy(previous, start_trace);
+		}
+		finished = waitpid(worker, &status, WNOHANG);
+		if (finished == worker) {
+			snapshot(root, adsp, "worker_finished", 0, 0, "see_start_write_rc");
+			return !WIFEXITED(status) || WEXITSTATUS(status);
+		}
+		if (finished < 0 && errno != EINTR) {
+			record("start_worker waitpid_rc=%d", -errno);
+			return 1;
+		}
+		pause_ms(100);
+	} while (boot_ms() < deadline);
+
+	record("start_observation_timeout rc=%d actual_start_result=pending worker=%ld",
+	       -ETIMEDOUT, (long)worker);
+	snapshot(root, adsp, "observer_timeout", 0, 0, "pending");
+	mark("start observation deadline worker=%ld", (long)worker);
+	return 1;
+}
+
+int main(int argc, char **argv)
+{
+	static const long long points[] = { 4000, 5500, 6000, 7000, 10000, 18000, 24000 };
+	static const char *const labels[] = { "4", "5.5", "6", "7", "10", "18", "24" };
+	size_t point = 0;
+	int fw = -ENOENT, param = -EAGAIN, adsp_rc = -ENOENT;
+	bool configured = false;
+
+	init_diagnostics(argc, argv);
+	while (boot_ms() < PREFLIGHT_END) {
+		int root = pid1_root(), adsp;
+
+		if (root < 0) {
+			pause_ms(100);
+			continue;
+		}
+		if (sink < 0) {
+			sink = open_sink(root);
+			if (sink < 0) {
+				close(root);
+				pause_ms(100);
+				continue;
+			}
+			char id[64];
+
+			int rc = read_attr(proc_fd, "sys/kernel/random/boot_id", id, sizeof(id));
+			record("boot_id=%s euid=%ld", rc ? "?" : id, (long)geteuid());
+			start_watchdog();
+		}
+		adsp = find_adsp(root);
+		adsp_rc = adsp < 0 ? adsp : 0;
+		fw = check_firmware(root);
+		if (!configured && !fw && !faccessat(root, FW_PARAM, F_OK, 0)) {
+			configured = true;
+			param = configure_firmware(root);
+		}
+		while (point < sizeof(points) / sizeof(points[0]) && boot_ms() >= points[point]) {
+			snapshot(root, adsp, labels[point], fw, param, "not_sent");
+			point++;
+		}
+		if (adsp >= 0 && !fw && !param && boot_ms() >= START_FLOOR) {
+			char state[32];
+			int rc = read_attr(adsp, "state", state, sizeof(state));
+
+			if (!rc && !strcmp(state, "offline"))
+				rc = start_and_observe(root, adsp);
+			else
+				record("start_not_sent state_rc=%d state=%s", rc, rc ? "?" : state);
+			close(adsp);
+			close(root);
+			return rc != 0;
+		}
+		if (adsp >= 0)
+			close(adsp);
+		close(root);
+		pause_ms(100);
+	}
+	record("preflight_deadline fw_rc=%d param_rc=%d adsp_rc=%d start_result=not_sent",
+	       fw, param, adsp_rc);
+	mark("preflight_deadline sink_rc=%d fw_rc=%d param_rc=%d adsp_rc=%d",
+	     sink < 0 ? sink : 0, fw, param, adsp_rc);
+	return 1;
+}
