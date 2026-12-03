@@ -9725,3 +9725,28 @@ watchdog. At 09:00 capture /sys/fs/pstore first; do not rerun E5BL
 without a watchdog. The 8T also dropped off ADB (likely asleep) before
 E5BK could be staged. See review-e5bl-hang-analysis-20261203/
 HANG-ANALYSIS.md.
+
+## E4F_E5BK_Q6_RETRY_RUN1_20261203
+
+E5BK (`d30146f0…`) ran once on direct USB (candidate boot id
+`0ff50e21…`). GLINK/APR are healthy: lpass SSR/start rc 0, irq 470,
+`apr_audio_svc rcid=6`, qcom,apr bound, apr-service 4:3/4:4/4:7/4:8
+bound, remoteproc0 running. Q6 is still silent:
+`attempt=0 t_ms=276 rc=-110 state=0`, `attempt=1 t_ms=36948
+rc=-110 state=0`; LSM both `-110`. The +35 s retry rules out "too
+early". The +55/+80 attempts were not captured because ADB/USB
+disappeared around device +69 s; the +130 s helper watchdog returned
+stock #155 (`1f24c41f…`, boot_completed=1) at host +181 s.
+
+The first concrete lower-layer failure is a FastRPC loop starting at
+25.750959 s, in the same millisecond as `fastrpc_rpmsg_probe: opened
+rpmsg channel for lpass`: PID 527 emits `adsprpc: fastrpc_buf_alloc:
+invalid allocation size 0x20c` (524 bytes) every ~28 ms until ADB loss.
+The check in drivers/char/adsprpc.c:1523 is `size < me->max_size_limit`;
+the audio-PD/adsprpc `me` has a zero or sub-524 limit. This is the
+prime suspect for `adsprpcd_audiopd` not starting and the ADSP audio
+services never answering Q6. Next: instrument fastrpc_buf_alloc
+(me->max_size_limit, device/context, caller), fix the limit/default or
+audio-PD path, capture earlier Q6 retries (+10/+20/+30/+45) and full
+ps/logcat before the ADB loss. See review-e5bk-q6-retry-20261203/
+RUN-1-FINDING.md and device-run/.
