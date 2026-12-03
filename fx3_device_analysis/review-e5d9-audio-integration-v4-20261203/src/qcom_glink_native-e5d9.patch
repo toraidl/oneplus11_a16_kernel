@@ -1,0 +1,634 @@
+--- a/qcom_glink_native.c.stack	2026-12-03 19:40:49.718588782 +0800
++++ b/qcom_glink_native.c	2026-12-03 19:53:27.680957052 +0800
+@@ -316,6 +316,332 @@
+ 		!strcmp(channel->name, "IPCRTR"));
+ }
+ 
++
++/* E5D9 diagnostic hold v4 (production direction).
++ *
++ * Sol re-audit of v3 (NO-GO on bd3e3c1e) fixes, all in this hunk:
++ *
++ * 1. Hold/SSR P0 — deadline independent of sends.  The gate opener is a
++ *    TIMER owned by pdr_interface (which already imports the timer API),
++ *    armed at notifier-transaction arrival — i.e. BEFORE the first APR send
++ *    can occur — plus a waiter-expiry opener in the wait path below.  A lone
++ *    blocking waiter whose wait expires OPENS the gate itself (it does not
++ *    just give up); a lone system with no waiter at all is opened by the PDR
++ *    deadline timer.  No opener path requires another send.
++ *    The delayed arm acts on the CORE submission path: apr_send_pkt() runs
++ *    atomic under the APR svc spinlock and always arrives here with
++ *    wait=false, so neither msleep nor any sleep is possible on that path
++ *    (and v4 contains no msleep at all).  Instead the gate simply stays
++ *    closed through the delay window: CORE frames are recorded and answered
++ *    -EAGAIN, and the PDR delay timer opens the gate when the window
++ *    elapses.  The zero-vs-delay comparison therefore demonstrably reaches
++ *    CORE (post-UP holds then drain vs immediate drain).
++ * 2. Epoch discipline.  One shared LPASS generation counter lives HERE
++ *    (fx3_e5d9_gen under fx3_e5d9_lock).  PDR reads it at
++ *    notifier-transaction/indication ARRIVAL via fx3_e5d9_get_gen() and
++ *    stamps the arrival epoch into the queued indication item; every gate
++ *    transition (validated UP, timed open, SSR re-arm, waiter recheck)
++ *    re-validates arrival epoch == current generation under the ONE lock.
++ *    Both reset-event sources — the GLINK early-SSR notifier and the PDR
++ *    audio_pd outage (del_server) — funnel into fx3_e5d9_ssr_event(), so PDR
++ *    and GLINK share a single epoch source.  The sender pointer is latched
++ *    ONLY inside the validated UP call under the same lock; there is no
++ *    pre-validation registration (the v3 lookup-add hook is gone).
++ * 3. No new imports, no module parameters.  The donor qcom_glink.ko imports
++ *    no param_ops, msleep, jiffies or timer imports (verified via donor nm -u), and
++ *    the full-build ELF audit forbids new imports, so v4 drops ALL
++ *    module_param knobs and msleep: arm selection (hold/bypass) and timing
++ *    (timeout/delay) are COMPILE-TIME constants (-D flags in audio.Kbuild,
++ *    defaults below).  Falsification arms are separate pinned builds from
++ *    the same source; the baked arm string is logged at gate=start and
++ *    asserted in the built ELF.  Timeout arithmetic uses HZ directly (no
++ *    jiffies.h dependency beyond what the donor file already uses).
++ */
++#ifndef FX3_E5D9_TIMEOUT_MS
++#define FX3_E5D9_TIMEOUT_MS 30000
++#endif
++#ifndef FX3_E5D9_UP_DELAY_MS
++#define FX3_E5D9_UP_DELAY_MS 0
++#endif
++#ifndef FX3_E5D9_HOLD_BYPASS
++#define FX3_E5D9_HOLD_BYPASS 0
++#endif
++#if FX3_E5D9_HOLD_BYPASS
++static const char fx3_e5d9_arm[] = "FX3E5D9 arm=bypass";
++#else
++static const char fx3_e5d9_arm[] = "FX3E5D9 arm=hold";
++#endif
++
++static bool fx3_e5d9_gate_open;
++static unsigned int fx3_e5d9_gen;
++static const void *fx3_e5d9_latched_sender;
++static bool fx3_e5d9_sender_latched;
++static atomic_t fx3_e5d9_hold_count = ATOMIC_INIT(0);
++static atomic_t fx3_e5d9_deferred_nr = ATOMIC_INIT(0);
++static atomic_t fx3_e5d9_deferred_drop __maybe_unused = ATOMIC_INIT(0);
++static atomic_t fx3_e5d9_started = ATOMIC_INIT(0);
++static bool fx3_e5d9_listener_seen;
++static bool fx3_e5d9_first_apr_logged __maybe_unused;
++static bool fx3_e5d9_first_rxd_logged;
++static bool fx3_e5d9_first_tx_attempted;
++static int fx3_e5d9_last_mbox_rc;
++static u64 fx3_e5d9_tx_seq;
++static DECLARE_WAIT_QUEUE_HEAD(fx3_e5d9_gate_wq);
++static DEFINE_SPINLOCK(fx3_e5d9_lock);
++
++/* Bounded deferred-APR identity table (identity only, no payload).  A record
++ * is consumed exactly once: on the first re-send of the same (op,token,len)
++ * through the OPEN gate AFTER a successful submit (apr_resume is emitted
++ * post-submit only, never on gate-open alone).
++ */
++#define FX3_E5D9_DEFERRED_MAX 32
++static struct {
++	unsigned int op;
++	unsigned int token;
++	int len;
++	bool consumed;
++} fx3_e5d9_deferred[FX3_E5D9_DEFERRED_MAX];
++
++static inline bool fx3_e5d9_lpass(const struct qcom_glink *glink)
++{
++	return glink && glink->name && !strcmp(glink->name, "lpass");
++}
++
++/* QRTR/QMI listener offsets, E5D4 provenance (bytes 0-39, msg 0x20,
++ * path msm/adsp/audio_pd).  CORRELATION ONLY: the release path never
++ * consults the return value.
++ */
++static bool fx3_e5d9_is_audio_listener_txn(const void *data, int len,
++					   unsigned int *txn_out)
++{
++	const unsigned char *b = data;
++	unsigned int qmi_txn = 0;
++	unsigned int qmi_msg = 0;
++	unsigned int qmi_len = 0;
++	unsigned int pp = 0;
++	unsigned int end = 0;
++	unsigned int enable = 0;
++	unsigned int path_found = 0;
++	static const char want[] = "msm/adsp/audio_pd";
++	unsigned int want_len = 16;
++	unsigned int scan_len = 0;
++	unsigned int seen_tlv = 0;
++
++	if (!b || len < 39)
++		return false;
++	if (((unsigned int)b[0] | ((unsigned int)b[1] << 8) |
++	     ((unsigned int)b[2] << 16) | ((unsigned int)b[3] << 24)) != 1)
++		return false;
++	if (((unsigned int)b[4] | ((unsigned int)b[5] << 8) |
++	     ((unsigned int)b[6] << 16) | ((unsigned int)b[7] << 24)) != 1)
++		return false;
++	if (b[32] != 0)
++		return false;
++	qmi_txn = (unsigned int)b[33] | ((unsigned int)b[34] << 8);
++	qmi_msg = (unsigned int)b[35] | ((unsigned int)b[36] << 8);
++	if (qmi_msg != 0x20)
++		return false;
++	qmi_len = (unsigned int)b[37] | ((unsigned int)b[38] << 8);
++	if (txn_out)
++		*txn_out = qmi_txn;
++	pp = 39;
++	end = pp + qmi_len;
++	scan_len = (unsigned int)len;
++	if (scan_len > 512)
++		scan_len = 512;
++	if (end > scan_len)
++		end = scan_len;
++	if (end < pp)
++		return false;
++	while (pp + 3 <= end) {
++		unsigned int t = b[pp];
++		unsigned int l = (unsigned int)b[pp + 1] |
++				 ((unsigned int)b[pp + 2] << 8);
++
++		if (pp + 3 + l > end)
++			break;
++		seen_tlv = 1;
++		if (t == 0x01 && l >= 1 && b[pp + 3] == 1)
++			enable = 1;
++		if (t == 0x02 && l >= want_len) {
++			unsigned int k = 0;
++			unsigned int j = 0;
++
++			for (k = 0; k + want_len <= l; k++) {
++				for (j = 0; j < want_len; j++) {
++					if (b[pp + 3 + k + j] != (unsigned char)want[j])
++						break;
++				}
++				if (j == want_len) {
++					path_found = 1;
++					break;
++				}
++			}
++		}
++		pp += 3 + l;
++	}
++	return enable && path_found && seen_tlv;
++}
++
++/* Shared LPASS epoch, read by PDR at notifier/indication arrival. */
++unsigned int fx3_e5d9_get_gen(void)
++{
++	unsigned long flags;
++	unsigned int g;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	g = fx3_e5d9_gen;
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++	return g;
++}
++EXPORT_SYMBOL(fx3_e5d9_get_gen);
++
++static bool __maybe_unused fx3_e5d9_gate_open_or_gen_changed(unsigned int gen)
++{
++	unsigned long flags;
++	bool r;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	r = fx3_e5d9_gate_open || fx3_e5d9_gen != gen;
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++	return r;
++}
++
++/* Validated remote-UP entry, called from the PDR validated-UP sites
++ * (listener-result UP in the notifier workqueue + indication UP in the
++ * indack workqueue, both process context, both for msm/adsp/audio_pd).
++ * Edge ("lpass") + arrival-generation + path + state are re-checked under
++ * the one lock; the sender pointer is latched here on the FIRST validated
++ * UP of the generation and any different sender is rejected.  No
++ * pre-validation registration exists anywhere in v4.
++ */
++void fx3_e5d9_audio_pd_up(const char *edge, unsigned int arrival_gen,
++			   const char *path, unsigned int state,
++			   const void *sender, bool defer_open)
++{
++	unsigned long flags;
++	bool take = false;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	if (!edge || strcmp(edge, "lpass"))
++		goto out;
++	if (arrival_gen != fx3_e5d9_gen) {
++		pr_info("FX3E5D9 audio_pd_up_stale edge=%s arrival_gen=%u cur=%u ignored\n",
++			edge, arrival_gen, fx3_e5d9_gen);
++		goto out;
++	}
++	if (!path || strcmp(path, "msm/adsp/audio_pd"))
++		goto out;
++	if (state != 0x1FFFFFFF)
++		goto out;
++	if (!sender) {
++		pr_info("FX3E5D9 audio_pd_up_null_sender gen=%u ignored\n",
++			fx3_e5d9_gen);
++		goto out;
++	}
++	if (!fx3_e5d9_sender_latched) {
++		fx3_e5d9_sender_latched = true;
++		fx3_e5d9_latched_sender = sender;
++	} else if (sender != fx3_e5d9_latched_sender) {
++		pr_info("FX3E5D9 audio_pd_up_sender_mismatch gen=%u ignored\n",
++			fx3_e5d9_gen);
++		goto out;
++	}
++	if (!defer_open && !fx3_e5d9_gate_open) {
++		fx3_e5d9_gate_open = true;
++		take = true;
++	}
++out:
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++	if (take) {
++		wake_up_all(&fx3_e5d9_gate_wq);
++		pr_info("FX3E5D9 apr_allow reason=remote-up hold=%d gen=%u delay_ms=%u\n",
++			atomic_read(&fx3_e5d9_hold_count), fx3_e5d9_gen,
++			FX3_E5D9_UP_DELAY_MS);
++	}
++}
++EXPORT_SYMBOL(fx3_e5d9_audio_pd_up);
++
++/* Timer-driven opener (called from the PDR deadline/delay timers, softirq
++ * context: lock + wake only).  Opens the gate for the tagged generation
++ * and for no other; a stale tag is ignored (fail closed).
++ */
++void fx3_e5d9_timed_open(unsigned int arrival_gen, const char *why)
++{
++	unsigned long flags;
++	bool take = false;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	if (arrival_gen == fx3_e5d9_gen && !fx3_e5d9_gate_open) {
++		fx3_e5d9_gate_open = true;
++		take = true;
++	}
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++	if (take) {
++		wake_up_all(&fx3_e5d9_gate_wq);
++		pr_info("FX3E5D9 apr_allow reason=%s hold=%d gen=%u\n", why,
++			atomic_read(&fx3_e5d9_hold_count), fx3_e5d9_gen);
++	}
++}
++EXPORT_SYMBOL(fx3_e5d9_timed_open);
++
++/* Unified reset event: both the GLINK early-SSR notifier and the PDR
++ * audio_pd outage funnel here, so PDR and GLINK share ONE epoch source.
++ * Re-arms the gate, drops deferred records and the latched sender, bumps
++ * the generation so stale UP events are ignored, and wakes waiters so the
++ * wait path re-checks the generation and gives up (-EAGAIN) instead of
++ * sleeping past the reset.
++ * NOTE: DSP-side IRQ dispatch below the mailbox submit is NOT observable
++ * from this layer without ADSP firmware telemetry; a missing IRQ/dispatch
++ * row is INCONCLUSIVE, never a pass.
++ */
++void fx3_e5d9_ssr_event(const char *why)
++{
++	unsigned long flags;
++	unsigned int g;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	fx3_e5d9_gen++;
++	fx3_e5d9_gate_open = false;
++	fx3_e5d9_sender_latched = false;
++	fx3_e5d9_latched_sender = NULL;
++	atomic_set(&fx3_e5d9_deferred_nr, 0);
++	g = fx3_e5d9_gen;
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++	wake_up_all(&fx3_e5d9_gate_wq);
++	pr_info("FX3E5D9 ssr_reset why=%s gen=%u\n", why, g);
++}
++EXPORT_SYMBOL(fx3_e5d9_ssr_event);
++
++/* Open-gate retry matcher: the caller-driven retry evidence for
++ * !wait (atomic, APR CORE) producers.  Returns true once per held
++ * identity, on its first re-send through the open gate.  Callers invoke
++ * this ONLY after a successful submit (ret == 0), so apr_resume is
++ * emitted only after the matching frame is actually submitted.
++ */
++static bool fx3_e5d9_note_send(unsigned int op, unsigned int token,
++			       int len)
++{
++	unsigned long flags;
++	int i;
++	bool hit = false;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	for (i = 0; i < (int)atomic_read(&fx3_e5d9_deferred_nr) &&
++	     i < FX3_E5D9_DEFERRED_MAX; i++) {
++		if (!fx3_e5d9_deferred[i].consumed &&
++		    fx3_e5d9_deferred[i].op == op &&
++		    fx3_e5d9_deferred[i].token == token &&
++		    fx3_e5d9_deferred[i].len == len) {
++			fx3_e5d9_deferred[i].consumed = true;
++			hit = true;
++			break;
++		}
++	}
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++	return hit;
++}
++
+ static struct glink_channel *qcom_glink_alloc_channel(struct qcom_glink *glink,
+ 						      const char *name)
+ {
+@@ -512,7 +838,10 @@
+ 
+ 	qcom_glink_tx_write(glink, hdr, hlen, data, dlen);
+ 
+-	mbox_send_message(glink->mbox_chan, NULL);
++	/* E5D9 v4: capture (not discard) the mailbox submit return for the
++	 * first-frame attempt log.  Capture only: submit semantics unchanged.
++	 */
++	fx3_e5d9_last_mbox_rc = mbox_send_message(glink->mbox_chan, NULL);
+ 	mbox_client_txdone(glink->mbox_chan, 0);
+ 
+ out:
+@@ -980,6 +1309,20 @@
+ 		pr_info("FX3E5C9 glink_rx_done_corr ch=%s lcid=%u rcid=%u iid=%u reuse=%u known=%u\n",
+ 			channel->name, channel->lcid, cid, iid, reuse,
+ 			!!intent);
++	if (fx3_e5d9_lpass(channel->glink) &&
++	    !strcmp(channel->name, "apr_audio_svc") &&
++	    !fx3_e5d9_first_rxd_logged) {
++		unsigned long rflags;
++		bool ropen;
++
++		fx3_e5d9_first_rxd_logged = true;
++		spin_lock_irqsave(&fx3_e5d9_lock, rflags);
++		ropen = fx3_e5d9_gate_open;
++		spin_unlock_irqrestore(&fx3_e5d9_lock, rflags);
++		pr_info("FX3E5D9 rxd_first edge=lpass cid=%u iid=%u reuse=%u gen=%u gate=%d\n",
++			cid, iid, reuse, fx3_e5d9_get_gen(),
++			ropen ? 1 : 0);
++	}
+ 
+ 	if (!intent) {
+ 		spin_unlock_irqrestore(&channel->intent_lock, flags);
+@@ -1815,6 +2158,12 @@
+ 	if (fx3_apr_channel(channel) && !strcmp(channel->name, "IPCRTR"))
+ 		pr_info("FX3E5C9 glink trace gate=txn corr=tx+iid+rx_done lcid=%u rcid=%u\n",
+ 			channel->lcid, channel->rcid);
++	if (fx3_e5d9_lpass(glink) &&
++	    (!strcmp(channel->name, "IPCRTR") ||
++	     !strcmp(channel->name, "apr_audio_svc")))
++		pr_info("FX3E5D9 glink_hold gate=armed lpass ch=%s lcid=%u rcid=%u gen=%u %s\n",
++			channel->name, channel->lcid, channel->rcid,
++			fx3_e5d9_get_gen(), fx3_e5d9_arm);
+ 	if (glink->intentless || !completion_done(&channel->open_ack))
+ 		return 0;
+ 
+@@ -1942,6 +2291,21 @@
+ 	unsigned long flags;
+ 	int chunk_size = len;
+ 	int left_size = 0;
++	unsigned int e5d9_op = 0;
++	unsigned int e5d9_tk = 0;
++	bool e5d9_apr = false;
++
++	/* E5D9 v4: pre-first-send arm selection is compile-time (no module
++	 * params: the donor ELF carries none and the audit forbids new
++	 * imports).  The baked arm string below is the verification anchor:
++	 * build.sh asserts it in the built ELF per variant; the falsification
++	 * run records this line.
++	 */
++	if (fx3_e5d9_lpass(channel->glink) &&
++	    !atomic_xchg(&fx3_e5d9_started, 1))
++		pr_info("FX3E5D9 glink_hold gate=start lpass gen=%u %s timeout_ms=%u delay_ms=%u\n",
++			fx3_e5d9_get_gen(), fx3_e5d9_arm, FX3_E5D9_TIMEOUT_MS,
++			FX3_E5D9_UP_DELAY_MS);
+ 
+ 	if (!glink->intentless) {
+ 		while (!intent) {
+@@ -1997,6 +2361,155 @@
+ 		iid = intent->id;
+ 	}
+ 
++	/* E5D9 v4 hold: AFTER intent selection (iid known), BEFORE the FIFO
++	 * submit.  Every APR producer traverses this function; CORE always
++	 * arrives with wait=false under the APR svc spinlock, so the !wait
++	 * path can never sleep: record identity, release the just-selected
++	 * intent, return -EAGAIN.  The caller retries; the retry through the
++	 * open gate is matched post-submit (apr_resume).  The wait==true path
++	 * sleeps bounded in process context with the generation guard; a lone
++	 * waiter whose wait expires OPENS the gate itself (deadline without
++	 * another send).  No msleep anywhere: delay windows are enforced by
++	 * keeping the gate closed until the PDR delay timer opens it, which
++	 * is exactly how the delayed arm reaches CORE.
++	 */
++	if (fx3_e5d9_lpass(glink) && !strcmp(channel->name, "apr_audio_svc")) {
++		const unsigned char *ad;
++		unsigned int ds, dd, dp;
++		unsigned int gen;
++		bool open;
++		unsigned long sflags;
++		size_t avail_post;
++
++		ad = data;
++		ds = 0;
++		dd = 0;
++		dp = 0;
++		e5d9_op = 0;
++		e5d9_tk = 0;
++		e5d9_apr = true;
++		if (ad && len >= 20) {
++			ds = ad[8];
++			dd = ad[9];
++			dp = (unsigned int)ad[10] | ((unsigned int)ad[11] << 8);
++			e5d9_tk = (unsigned int)ad[12] | ((unsigned int)ad[13] << 8) |
++				  ((unsigned int)ad[14] << 16) | ((unsigned int)ad[15] << 24);
++			e5d9_op = (unsigned int)ad[16] | ((unsigned int)ad[17] << 8) |
++				  ((unsigned int)ad[18] << 16) | ((unsigned int)ad[19] << 24);
++		}
++		spin_lock_irqsave(&fx3_e5d9_lock, sflags);
++		open = fx3_e5d9_gate_open;
++		gen = fx3_e5d9_gen;
++		spin_unlock_irqrestore(&fx3_e5d9_lock, sflags);
++		/* Post-selection occupancy sample: with iid, this identifies
++		 * the first unread frame around any stall. */
++		avail_post = qcom_glink_tx_avail(glink);
++		if (!open) {
++#if FX3_E5D9_HOLD_BYPASS
++			pr_info("FX3E5D9 apr_hold dst=%u/%u/%u op=%#x token=%u len=%d hold=%d gen=%u avail_b=%zu iid=%u bypass=1\n",
++				ds, dd, dp, e5d9_op, e5d9_tk, len,
++				atomic_read(&fx3_e5d9_hold_count), gen, avail_post, iid);
++#else
++			{
++				unsigned int hc;
++				unsigned long dflags;
++				bool stored;
++
++				hc = (unsigned int)atomic_inc_return(&fx3_e5d9_hold_count);
++				spin_lock_irqsave(&fx3_e5d9_lock, dflags);
++				stored = false;
++				if ((unsigned int)atomic_read(&fx3_e5d9_deferred_nr) <
++				    FX3_E5D9_DEFERRED_MAX) {
++					unsigned int n =
++						(unsigned int)atomic_inc_return(
++							&fx3_e5d9_deferred_nr) - 1;
++					fx3_e5d9_deferred[n].op = e5d9_op;
++					fx3_e5d9_deferred[n].token = e5d9_tk;
++					fx3_e5d9_deferred[n].len = len;
++					fx3_e5d9_deferred[n].consumed = false;
++					stored = true;
++				} else {
++					atomic_inc(&fx3_e5d9_deferred_drop);
++				}
++				spin_unlock_irqrestore(&fx3_e5d9_lock, dflags);
++				if (hc <= 8 || !fx3_e5d9_first_apr_logged) {
++					fx3_e5d9_first_apr_logged = true;
++					pr_info("FX3E5D9 apr_hold dst=%u/%u/%u op=%#x token=%u len=%d hold=%u gen=%u avail_b=%zu iid=%u wait=%u stored=%u\n",
++						ds, dd, dp, e5d9_op, e5d9_tk, len, hc, gen,
++						avail_post, iid, wait ? 1 : 0,
++						stored ? 1 : 0);
++				}
++				if (!wait) {
++					if (intent) {
++						spin_lock_irqsave(&channel->intent_lock,
++								  dflags);
++						intent->in_use = false;
++						spin_unlock_irqrestore(&channel->intent_lock,
++								       dflags);
++					}
++					return -EAGAIN;
++				}
++#if FX3_E5D9_TIMEOUT_MS > 0
++				{
++					long wrc;
++					bool now_open;
++					unsigned int gen_now;
++					bool opened_here;
++
++					wrc = wait_event_interruptible_timeout(
++						fx3_e5d9_gate_wq,
++						fx3_e5d9_gate_open_or_gen_changed(gen),
++						FX3_E5D9_TIMEOUT_MS * HZ / 1000);
++					spin_lock_irqsave(&fx3_e5d9_lock, dflags);
++					now_open = fx3_e5d9_gate_open;
++					gen_now = fx3_e5d9_gen;
++					opened_here = false;
++					if (!now_open && gen_now == gen && wrc == 0) {
++						fx3_e5d9_gate_open = true;
++						now_open = true;
++						opened_here = true;
++					}
++					spin_unlock_irqrestore(&fx3_e5d9_lock, dflags);
++					if (opened_here) {
++						wake_up_all(&fx3_e5d9_gate_wq);
++						pr_info("FX3E5D9 apr_allow reason=timeout-no-up hold=%u gen=%u timeout_ms=%u\n",
++							hc, gen, FX3_E5D9_TIMEOUT_MS);
++					}
++					if (!now_open || gen_now != gen) {
++						if (intent) {
++							spin_lock_irqsave(
++								&channel->intent_lock,
++								dflags);
++							intent->in_use = false;
++							spin_unlock_irqrestore(
++								&channel->intent_lock,
++								dflags);
++						}
++						pr_info("FX3E5D9 apr_defer_giveup op=%#x token=%u hold=%u gen=%u gen_now=%u wrc=%ld\n",
++							e5d9_op, e5d9_tk, hc, gen,
++							gen_now, wrc);
++						return -EAGAIN;
++					}
++					/* Gate open, generation current: readiness
++					 * retry down the normal intent/FIFO path
++					 * with the held intent. */
++				}
++#else
++				if (intent) {
++					spin_lock_irqsave(&channel->intent_lock, dflags);
++					intent->in_use = false;
++					spin_unlock_irqrestore(&channel->intent_lock,
++							       dflags);
++				}
++				pr_info("FX3E5D9 apr_defer_giveup op=%#x token=%u hold=%u gen=%u reason=timeout-disabled\n",
++					e5d9_op, e5d9_tk, hc, gen);
++				return -EAGAIN;
++#endif
++			}
++#endif
++		}
++	}
++
+ 	if (wait && (chunk_size > SZ_8K)) {
+ 		chunk_size = SZ_8K;
+ 		left_size = len - chunk_size;
+@@ -2019,6 +2532,65 @@
+ 			channel->name, channel->lcid, channel->rcid, iid,
+ 			chunk_size, ret);
+ 
++	/* E5D9 v4 falsification observables.  listener_first stays
++	 * wire-correlated (logged only for a submitted listener frame);
++	 * first_frame_tx is logged on ATTEMPT with the GLINK return value plus
++	 * the captured mailbox return value (not success-only); apr_resume is
++	 * logged only after the matching frame is submitted (ret == 0 with an
++	 * identity-table match), never on gate-open alone.  DSP-side IRQ
++	 * dispatch below the mailbox submit is NOT observable here without
++	 * ADSP firmware telemetry (runbook: inconclusive, never pass).
++	 */
++	if (fx3_e5d9_lpass(glink) && !strcmp(channel->name, "IPCRTR") &&
++	    !fx3_e5d9_listener_seen && !ret && chunk_size <= SZ_8K) {
++		unsigned int ltxn = 0;
++
++		if (fx3_e5d9_is_audio_listener_txn(data, chunk_size, &ltxn)) {
++			fx3_e5d9_listener_seen = true;
++			pr_info("FX3E5D9 listener_first txn=%u len=%d hold=%d gen=%u\n",
++				ltxn, chunk_size, atomic_read(&fx3_e5d9_hold_count),
++				fx3_e5d9_get_gen());
++		}
++	}
++	if (e5d9_apr && !fx3_e5d9_first_tx_attempted && chunk_size <= SZ_8K) {
++		size_t avail_after;
++		size_t fifo_len;
++		unsigned int ggate;
++		unsigned int ggen;
++		unsigned long gflags;
++		u64 seq0;
++		u64 seq1;
++
++		fx3_e5d9_first_tx_attempted = true;
++		avail_after = qcom_glink_tx_avail(glink);
++		fifo_len = glink->tx_pipe ? glink->tx_pipe->length : 0;
++		seq0 = fx3_e5d9_tx_seq;
++		seq1 = seq0 + ALIGN(sizeof(req) + chunk_size, 8);
++		fx3_e5d9_tx_seq = seq1;
++		spin_lock_irqsave(&fx3_e5d9_lock, gflags);
++		ggate = fx3_e5d9_gate_open ? 1 : 0;
++		ggen = fx3_e5d9_gen;
++		spin_unlock_irqrestore(&fx3_e5d9_lock, gflags);
++		/* TX-side write-offset estimate, E5D1 formula (seq minus
++		 * outstanding): identifies where the first frame landed. */
++		if (avail_after > 0 && fifo_len > 16) {
++			s64 outstanding = (s64)(fifo_len - 16 - avail_after);
++			s64 rpos = (s64)seq1 - outstanding;
++
++			pr_info("FX3E5D9 first_frame_tx edge=lpass len=%d tx_rc=%d mbox_rc=%d avail_a=%zu rpos=%lld iid=%u gen=%u gate=%u op=%#x token=%u\n",
++				chunk_size, ret, fx3_e5d9_last_mbox_rc, avail_after,
++				rpos, iid, ggen, ggate, e5d9_op, e5d9_tk);
++		} else {
++			pr_info("FX3E5D9 first_frame_tx edge=lpass len=%d tx_rc=%d mbox_rc=%d avail_a=%zu rpos=ambiguous iid=%u gen=%u gate=%u op=%#x token=%u\n",
++				chunk_size, ret, fx3_e5d9_last_mbox_rc, avail_after,
++				iid, ggen, ggate, e5d9_op, e5d9_tk);
++		}
++	}
++	if (e5d9_apr && !ret && fx3_e5d9_note_send(e5d9_op, e5d9_tk, len))
++		pr_info("FX3E5D9 apr_resume op=%#x token=%u hold=%d gen=%u matched=1\n",
++			e5d9_op, e5d9_tk, atomic_read(&fx3_e5d9_hold_count),
++			fx3_e5d9_get_gen());
++
+ 	/* Mark intent available if we failed */
+ 	if (ret && intent) {
+ 		intent->in_use = false;
+@@ -2395,6 +2967,8 @@
+ 	if (!glink)
+ 		return;
+ 	atomic_inc(&glink->in_reset);
++	if (fx3_e5d9_lpass(glink))
++		fx3_e5d9_ssr_event("early_ssr_notify");
+ 
+ 	/* To wakeup any blocking writers */
+ 	wake_up_all(&glink->tx_avail_notify);

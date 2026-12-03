@@ -1,0 +1,27 @@
+This integration SPEC v4 authorizes NO boot, NO flash, NO fastboot
+command, NO partition write, NO commit and NO push by itself.
+
+When the v4 images are built and offline-gated under this plan, each
+image ships with its own image-specific ALLOW_RUN pinning that image
+hash for one reviewed temporary boot of PEDM00/OP4E5D, subject to
+stock #155 identity checks, stock recovery, STOP_ALL_TESTS, and the
+one-shot rule (the runner refuses a second attempt for the same hash).
+The falsification run (RUNBOOK.md Phase F, hold vs bypass + delay vs
+zero) is mandatory before any hold promotion.
+
+MANDATORY PRECONDITION FOR THIS LINE: any E5D9 candidate currently on
+the device overnight MUST be cleared first. The morning force-reboot
+to stock #155 precedes ANY audio boot under this plan: record the
+post-reboot stock identity hash in the run log before staging any
+image. No audio image boots onto a device that has not been returned
+to stock first.
+
+Built images (packer-written SHA256SUMS entries; arms pinned):
+- hold (default):   E5D9-kona-audio-integration.img
+- delay (6000 ms):  E5D9-kona-audio-integration-delay.img
+- bypass (control): E5D9-kona-audio-integration-bypass.img
+
+Name reservation: audio line is E5D9-audio in
+review-e5d9-audio-integration-v4-20261203/; display E5D6 at
+review-e5d6-display-prod-20261203/ is a separate line and is never
+touched by this package.

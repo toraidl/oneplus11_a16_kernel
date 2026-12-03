@@ -1,0 +1,18 @@
+E5D9-audio v4 readback (bypass, cea383b3100c5bf20fddcaf5328ade89283acad4302815505dac5b6b934ca24f)
+carried 20/20 audio/binding binaries byte-identical to donor: PASS
+frpc-adsprpc.ko is donor original (per-PD/error + first-transaction markers present, no throttle): PASS
+qcom_glink.ko holds only the validated-UP gate (bypass arm baked, zero throttle/spam/E5D4/msleep/params): PASS
+pdr_interface.ko carries the FX3E5D9 audio_pd_up literal: PASS
+rebuilt pair metadata: +4 exports/+4 imports (nm -u + __versions, CRCs match pinned), zero new glink imports, all else pinned: PASS
+rebuilt dep lines from ELF walk (qcom_glink.ko: qcom_ipc_logging.ko ; pdr_interface.ko: qcom_glink.ko qmi_helpers.ko): PASS
+modinfo: no parm/par-type (FAIL 4 fix), vermagic 5.15.197: PASS
+device-ID aliases identical to donor (no new bindings): PASS
+fstab.qcom at image root, byte-identical (572fa747…, 11129 B): PASS
+helper fx3-drm-test at image root, byte-identical to donor (=E5C4 mechanism c): PASS
+DTB LPASS+APR delta + effective stock-DTBO-merged bindings (PAS/mailbox/IRQ/SMEM/APR-child/domain/services/FastRPC/sound, GPR absent) PASS raw and merged
+kernel Image byte-identical to E5D0: PASS
+DTB == delta-applied DTB (LPASS+APR delta): PASS
+bootconfig footer preserved: PASS
+header sizes + section extents + zero padding exact: PASS
+CPIO set/order/content exact (93 modules, root fstab+helper, dep/alias staged): PASS
+candidate ELF == audited build tree (UP literal + undef/__versions covered by audit): PASS

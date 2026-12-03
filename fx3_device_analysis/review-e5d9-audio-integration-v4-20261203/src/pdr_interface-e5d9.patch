@@ -1,0 +1,323 @@
+--- a/pdr_interface.c.stack	2026-12-03 19:40:49.719898539 +0800
++++ b/pdr_interface.c	2026-12-03 19:48:58.774617504 +0800
+@@ -75,6 +75,280 @@
+ 	void *priv;
+ };
+ 
++/* E5D9 diagnostic hold v4, PDR side (production direction).
++ *
++ * Sol re-audit of v3 (NO-GO on bd3e3c1e) fixes, all in this hunk:
++ *
++ * 1. Shared epoch, arrival-stamped.  The LPASS generation counter lives in
++ *    qcom_glink (fx3_e5d9_gen under its lock) and is read HERE at
++ *    notifier-transaction arrival (pdr_notifier_new_server) and at
++ *    indication arrival (pdr_indication_cb) via fx3_e5d9_get_gen().  The
++ *    indication arrival epoch + QRTR peer are stored in the queued
++ *    indication item (side table below, keyed by transaction id) and
++ *    re-validated at TX admission (pdr_indack_work): peer vs the CURRENT
++ *    connected address, arrival epoch vs the CURRENT generation.  An SSR
++ *    between arrival and processing therefore fails closed (stale/drop,
++ *    never an open).  PDR keeps NO private generation counter in v4.
++ * 2. QRTR peer validation.  The indication source address (sq) must equal
++ *    the connected notifier address latched at new_server; a mismatch is
++ *    logged (audio_pd_peer_mismatch) and the indication is dropped before
++ *    queueing.  The listener-result path additionally requires the lookup
++ *    to be connected with a non-zero notifier address.
++ * 3. Deadline without sends.  The PDR already imports the timer API
++ *    (timer_setup/mod_timer/del_timer_sync/jiffies), so the gate deadline
++ *    lives here: armed at notifier arrival (BEFORE the first APR send can
++ *    occur), firing fx3_e5d9_timed_open() in softirq with no traffic
++ *    required.  Validated UP cancels it; audio_pd outage (del_server)
++ *    cancels it and funnels into fx3_e5d9_ssr_event() — the SAME single
++ *    epoch source the GLINK early-SSR notifier uses.  The UP delay window
++ *    (delay builds only) is a second timer that opens the gate on expiry,
++ *    so the delayed arm acts on the CORE submission path (closed gate
++ *    during the window, -EAGAIN + records, drain after).  No sender is
++ *    registered before validation: the sender pointer is latched inside
++ *    the validated UP call itself (glink side, under the one lock).
++ */
++extern unsigned int fx3_e5d9_get_gen(void);
++extern void fx3_e5d9_audio_pd_up(const char *edge, unsigned int arrival_gen,
++				 const char *path, unsigned int state,
++				 const void *sender, bool defer_open);
++extern void fx3_e5d9_ssr_event(const char *why);
++extern void fx3_e5d9_timed_open(unsigned int arrival_gen, const char *why);
++
++#ifndef FX3_E5D9_TIMEOUT_MS
++#define FX3_E5D9_TIMEOUT_MS 30000
++#endif
++#ifndef FX3_E5D9_UP_DELAY_MS
++#define FX3_E5D9_UP_DELAY_MS 0
++#endif
++
++#define FX3_E5D9_AUDIO_PD "msm/adsp/audio_pd"
++#define FX3_E5D9_IND_MAX 16
++
++static void fx3_e5d9_deadline_fn(struct timer_list *t);
++#if FX3_E5D9_UP_DELAY_MS > 0
++static void fx3_e5d9_delay_fn(struct timer_list *t);
++#endif
++static DEFINE_TIMER(fx3_e5d9_deadline_timer, fx3_e5d9_deadline_fn);
++#if FX3_E5D9_UP_DELAY_MS > 0
++static DEFINE_TIMER(fx3_e5d9_delay_timer, fx3_e5d9_delay_fn);
++#endif
++static unsigned int fx3_e5d9_deadline_gen;
++static bool fx3_e5d9_deadline_armed;
++#if FX3_E5D9_UP_DELAY_MS > 0
++static unsigned int fx3_e5d9_delay_gen;
++#endif
++
++/* Queued indication items, keyed by transaction id (the donor
++ * pdr_list_node cannot grow fields).  Filled at indication ARRIVAL,
++ * consumed at indack-work admission.  A lookup miss fails closed.
++ */
++static struct {
++	u16 trans_id;
++	unsigned int gen;
++	unsigned int node;
++	unsigned int port;
++	bool used;
++} fx3_e5d9_ind[FX3_E5D9_IND_MAX];
++
++static void fx3_e5d9_deadline_fn(struct timer_list *t)
++{
++	unsigned int g;
++	bool fire;
++
++	g = READ_ONCE(fx3_e5d9_deadline_gen);
++	fire = READ_ONCE(fx3_e5d9_deadline_armed);
++	WRITE_ONCE(fx3_e5d9_deadline_armed, false);
++	if (fire) {
++		pr_info("FX3E5D9 deadline_fire gen=%u timeout_ms=%u\n",
++			g, FX3_E5D9_TIMEOUT_MS);
++		fx3_e5d9_timed_open(g, "timeout-no-up");
++	}
++}
++
++#if FX3_E5D9_UP_DELAY_MS > 0
++static void fx3_e5d9_delay_fn(struct timer_list *t)
++{
++	unsigned int g;
++
++	g = READ_ONCE(fx3_e5d9_delay_gen);
++	pr_info("FX3E5D9 delay_fire gen=%u delay_ms=%u\n",
++		g, FX3_E5D9_UP_DELAY_MS);
++	fx3_e5d9_timed_open(g, "delay-elapsed");
++}
++#endif
++
++/* Notifier-transaction arrival: arm the deadline BEFORE the first APR send
++ * can occur (dmesg order: mapper spawn -> QRTR locator 0x40 -> notifier 74
++ * -> listener -> UP; the timer is armed at the notifier step).
++ */
++static void fx3_e5d9_on_notifier_arrival(struct pdr_service *pds)
++{
++	unsigned int g;
++
++	if (strcmp(pds->service_path, FX3_E5D9_AUDIO_PD))
++		return;
++	g = fx3_e5d9_get_gen();
++	WRITE_ONCE(fx3_e5d9_deadline_gen, g);
++	WRITE_ONCE(fx3_e5d9_deadline_armed, true);
++#if FX3_E5D9_TIMEOUT_MS > 0
++	mod_timer(&fx3_e5d9_deadline_timer,
++		  jiffies + msecs_to_jiffies(FX3_E5D9_TIMEOUT_MS));
++#endif
++	pr_info("FX3E5D9 notifier_arrival path=%s gen=%u node=%u port=%u timeout_ms=%u\n",
++		pds->service_path, g, pds->addr.sq_node, pds->addr.sq_port,
++		FX3_E5D9_TIMEOUT_MS);
++}
++
++/* Audio_pd outage: cancel timers, funnel into the shared epoch event. */
++static void fx3_e5d9_on_notifier_outage(struct pdr_service *pds)
++{
++	if (strcmp(pds->service_path, FX3_E5D9_AUDIO_PD))
++		return;
++	del_timer_sync(&fx3_e5d9_deadline_timer);
++	WRITE_ONCE(fx3_e5d9_deadline_armed, false);
++#if FX3_E5D9_UP_DELAY_MS > 0
++	del_timer_sync(&fx3_e5d9_delay_timer);
++#endif
++	fx3_e5d9_ssr_event("pdr-outage");
++	pr_info("FX3E5D9 notifier_outage path=%s\n", pds->service_path);
++}
++
++/* Validated listener-result UP: validate first, then (delay ? latch + arm
++ * delay timer : open now).  The sender latch happens inside the validated
++ * call — never before validation.
++ */
++static void fx3_e5d9_on_listener_result(struct pdr_service *pds,
++					 const struct servreg_register_listener_resp *resp)
++{
++	unsigned int g;
++
++	if (strcmp(pds->service_path, FX3_E5D9_AUDIO_PD))
++		return;
++	if (resp->resp.result != QMI_RESULT_SUCCESS_V01 ||
++	    !resp->curr_state_valid ||
++	    resp->curr_state != SERVREG_SERVICE_STATE_UP)
++		return;
++	if (!pds->service_connected || !pds->addr.sq_node ||
++	    !pds->addr.sq_port) {
++		pr_info("FX3E5D9 audio_pd_up_dropped origin=listener-result reason=peer-unconnected\n");
++		return;
++	}
++	g = fx3_e5d9_get_gen();
++	pr_info("FX3E5D9 audio_pd_up path=%s state=%u gen=%u origin=listener-result\n",
++		pds->service_path, resp->curr_state, g);
++	del_timer_sync(&fx3_e5d9_deadline_timer);
++	WRITE_ONCE(fx3_e5d9_deadline_armed, false);
++#if FX3_E5D9_UP_DELAY_MS > 0
++	fx3_e5d9_audio_pd_up("lpass", g, pds->service_path, resp->curr_state,
++			     pds, true);
++	WRITE_ONCE(fx3_e5d9_delay_gen, g);
++	mod_timer(&fx3_e5d9_delay_timer,
++		  jiffies + msecs_to_jiffies(FX3_E5D9_UP_DELAY_MS));
++	pr_info("FX3E5D9 delay_armed gen=%u delay_ms=%u\n",
++		g, FX3_E5D9_UP_DELAY_MS);
++#else
++	fx3_e5d9_audio_pd_up("lpass", g, pds->service_path, resp->curr_state,
++			     pds, false);
++#endif
++}
++
++/* Indication arrival: validate the QRTR peer against the connected
++ * notifier address and stamp arrival epoch + peer into the queued item.
++ * Mismatch or a full table drops the indication before queueing.
++ */
++static void fx3_e5d9_on_indication_arrival(const struct sockaddr_qrtr *sq,
++					   struct pdr_service *pds,
++					   const struct servreg_state_updated_ind *ind_msg)
++{
++	int i;
++	int slot;
++
++	slot = -1;
++	if (strcmp(pds->service_path, FX3_E5D9_AUDIO_PD))
++		return;
++	if (!pds->service_connected || !pds->addr.sq_node ||
++	    !pds->addr.sq_port || !sq ||
++	    sq->sq_node != pds->addr.sq_node ||
++	    sq->sq_port != pds->addr.sq_port) {
++		pr_info("FX3E5D9 audio_pd_peer_mismatch path=%s sq_node=%u sq_port=%u expect_node=%u expect_port=%u connected=%d\n",
++			pds->service_path, sq ? sq->sq_node : 0,
++			sq ? sq->sq_port : 0, pds->addr.sq_node,
++			pds->addr.sq_port, pds->service_connected ? 1 : 0);
++		return;
++	}
++	for (i = 0; i < FX3_E5D9_IND_MAX; i++) {
++		if (!fx3_e5d9_ind[i].used) {
++			slot = i;
++			break;
++		}
++	}
++	if (slot < 0) {
++		pr_info("FX3E5D9 ind_table_full path=%s trans_id=%u\n",
++			pds->service_path, ind_msg->transaction_id);
++		return;
++	}
++	fx3_e5d9_ind[slot].trans_id = ind_msg->transaction_id;
++	fx3_e5d9_ind[slot].gen = fx3_e5d9_get_gen();
++	fx3_e5d9_ind[slot].node = pds->addr.sq_node;
++	fx3_e5d9_ind[slot].port = pds->addr.sq_port;
++	fx3_e5d9_ind[slot].used = true;
++}
++
++/* Indication admission (indack work): consume the arrival-stamped item,
++ * re-validate peer (current address) and epoch (current generation),
++ * then open or arm the delay.  Miss/change/stale all fail closed.
++ */
++static void fx3_e5d9_on_indication(struct pdr_service *pds,
++				   enum servreg_service_state state,
++				   u16 trans_id)
++{
++	int i;
++	int slot;
++	unsigned int g;
++
++	slot = -1;
++	if (strcmp(pds->service_path, FX3_E5D9_AUDIO_PD))
++		return;
++	if (state != SERVREG_SERVICE_STATE_UP)
++		return;
++	for (i = 0; i < FX3_E5D9_IND_MAX; i++) {
++		if (fx3_e5d9_ind[i].used &&
++		    fx3_e5d9_ind[i].trans_id == trans_id) {
++			slot = i;
++			break;
++		}
++	}
++	if (slot < 0) {
++		pr_info("FX3E5D9 audio_pd_up_dropped origin=indication reason=ind-stale trans_id=%u\n",
++			trans_id);
++		return;
++	}
++	g = fx3_e5d9_ind[slot].gen;
++	fx3_e5d9_ind[slot].used = false;
++	if (!pds->service_connected ||
++	    pds->addr.sq_node != fx3_e5d9_ind[slot].node ||
++	    pds->addr.sq_port != fx3_e5d9_ind[slot].port) {
++		pr_info("FX3E5D9 audio_pd_up_dropped origin=indication reason=peer-changed trans_id=%u\n",
++			trans_id);
++		return;
++	}
++	pr_info("FX3E5D9 audio_pd_up path=%s state=%u gen=%u origin=indication\n",
++		pds->service_path, state, g);
++	del_timer_sync(&fx3_e5d9_deadline_timer);
++	WRITE_ONCE(fx3_e5d9_deadline_armed, false);
++#if FX3_E5D9_UP_DELAY_MS > 0
++	fx3_e5d9_audio_pd_up("lpass", g, pds->service_path, state, pds, true);
++	WRITE_ONCE(fx3_e5d9_delay_gen, g);
++	mod_timer(&fx3_e5d9_delay_timer,
++		  jiffies + msecs_to_jiffies(FX3_E5D9_UP_DELAY_MS));
++	pr_info("FX3E5D9 delay_armed gen=%u delay_ms=%u\n",
++		g, FX3_E5D9_UP_DELAY_MS);
++#else
++	fx3_e5d9_audio_pd_up("lpass", g, pds->service_path, state, pds, false);
++#endif
++}
++
++
+ struct pdr_list_node {
+ 	enum servreg_service_state curr_state;
+ 	u16 transaction_id;
+@@ -184,6 +458,7 @@
+ 		pds->service_path, resp.resp.result, resp.resp.error,
+ 		resp.curr_state_valid, resp.curr_state);
+ 	pds->state = resp.curr_state;
++	fx3_e5d9_on_listener_result(pds, &resp);
+ 
+ 	return 0;
+ }
+@@ -278,6 +553,7 @@
+ 			pds->addr.sq_node = svc->node;
+ 			pds->addr.sq_port = svc->port;
+ 			queue_work(pdr->notifier_wq, &pdr->notifier_work);
++			fx3_e5d9_on_notifier_arrival(pds);
+ 		}
+ 	}
+ 	mutex_unlock(&pdr->list_lock);
+@@ -301,6 +577,7 @@
+ 			pds->addr.sq_node = 0;
+ 			pds->addr.sq_port = 0;
+ 			queue_work(pdr->notifier_wq, &pdr->notifier_work);
++			fx3_e5d9_on_notifier_outage(pds);
+ 		}
+ 	}
+ 	mutex_unlock(&pdr->list_lock);
+@@ -366,6 +643,7 @@
+ 
+ 		mutex_lock(&pdr->status_lock);
+ 		pds->state = ind->curr_state;
++		fx3_e5d9_on_indication(pds, ind->curr_state, ind->transaction_id);
+ 		timeout = jiffies + msecs_to_jiffies(PDR_IND_NOTIF_TIMEOUT);
+ 		mod_timer(&ind->timer, timeout);
+ 		pdr->status(pds->state, pds->service_path, pdr->priv);
+@@ -420,6 +698,7 @@
+ 	pr_info("FX3E5C9 pdr_indication path=%s state=%#x tid=%u origin=remote_indication\n",
+ 		ind_msg->service_path, ind_msg->curr_state,
+ 		ind_msg->transaction_id);
++	fx3_e5d9_on_indication_arrival(sq, pds, ind_msg);
+ 
+ 	ind = kzalloc(sizeof(*ind), GFP_KERNEL);
+ 	if (!ind)

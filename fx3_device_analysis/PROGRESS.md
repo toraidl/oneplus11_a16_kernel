@@ -10623,3 +10623,16 @@ DIRECTLY to Codex Sol (implementation by the reviewer, no
 Spark-build/Sol-review ping-pong). v4 (Spark, already running) is
 unaffected. Rationale: hold/SSR + ELF-audit work is Sol-tier and Sol
 holds full context from three audits.
+
+## E4F_AUDIO_V4_20261204
+
+Audio integration v4 (Spark High, offline): all 5 Sol v3-NO-GO
+FAILs fixed — PDR deadline timer + waiter self-open (zero new
+GLINK imports), first-frame attempt logging + mbox_rc + post-
+selection FIFO identity, Kona APR ownership (GPR dropped w/ reason,
+28+3 manifest from ELF), dep regen from ELF + CRC pins + SHA/cmdline
+pins + negatives C/D, real 3-variant --full builds with logs/.ko/
+symvers (App. D inventory). verify.sh --self-test PASS re-run by
+coordinator (3 variant images verify clean). See
+review-e5d9-audio-integration-v4-20261203/REPORT.md. Next: Sol
+audit+fix direct (routing change 30a1504c4).

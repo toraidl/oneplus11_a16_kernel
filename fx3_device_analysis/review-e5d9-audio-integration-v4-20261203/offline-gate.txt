@@ -1,0 +1,113 @@
+RESULT NOT RUN — integration spec v4 only; three variant images built
+offline and verified (hold/delay/bypass), no phone operation.
+Expected gates for the future E5D9-audio v4 run (all must PASS before
+any boot). Counts re-derived offline from the donor images
+(REPORT.md §3, App. A); SHAs re-read from files at build time.
+
+- Base SHAs (re-read, not trusted from memory):
+  E5D0 e92079192ddc89a2cef32e4848497c230879d9e349d83e64c55ba6dcea4ae262
+  E5D1 1748aed485d0e453a2eae32e2cde5cd185123e6a7e482087a1dca5aa2fdd5fe7
+  shared kernel Image 94c4cc162a5891b9a116fdfd3e1af2308745e5a6faccf829ff9a6ba0c6143ef53
+  helper 97eef80b92ed5cb61752608130f318717b1e4d894923f6f534cc18eeee045b30
+  fstab 572fa7479e766b84dea58299491e268a5011990bd0f501fbd643a4e8fe5bbc94 (11129 B)
+  stock DTBO entry-0 568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6
+  cmdline pin SHA256(header[64:1632]) 9444fd60b002bb45d43b384a6b66f218659908ab0949bbcea7cc6d13e738e8b5
+  /init first bytes 7f454c46 (ELF magic at ramdisk root)
+- Ramdisk: 93 modules (71 E5D0 order preserved + 22 ADD22 in E5D1
+  relative order); modules.load entries 93; carried dep/alias lines
+  spliced from donor; REBUILT dep lines regenerated from rebuilt ELF
+  (provider walk over pair + peer symvers + vmlinux; dep-walk oracle
+  derives the donor lines from ELF alone); 5 excluded donor lines
+  purged; export collisions 0; this_module!=960 0;
+  __versions crc_mismatch=0 unresolved=0; load-order errors 0.
+- Transport subtotal 87 (71+16; ELF-undef and modules.dep closures agree)
+  + PAS stack 4 (qcom_q6v5, qcom_q6v5_pas, qcom_pil_info, oplus_mdmrst)
+  + DT-binding 2 (qcom_ipcc, smp2p). 92-path retired: smp2p stays
+  (PAS IRQs resolve via slave-kernel 0x93; boot-evidence-carried).
+  Excluded donor 5 with reasons: msm_qmp, q6dsp-common, q6afe, q6asm,
+  q6adm (vendor stage owns DSP services).
+- DT delta (donor parity, decode-validated; dtb-delta.diff
+  byte-identical to v3: SHA256 0f0f9b29…): LPASS edge label
+  adsp->lpass, PAS node -> qcom,kona-adsp-pas + short IRQ names +
+  stop SMEM state + reg-names/vdd adds, PIL leftovers deleted; APR
+  child compatible/domain/cells + 4 service children;
+  qcom,glink-channels asserted on the APR CHILD (never the edge) raw
+  AND merged; IPCC 0x89 + slave-kernel 0x93 targets; merged-tree PAS
+  IRQ/SMEM + APR domain/service explicit asserts; 3 FastRPC channel
+  nodes + compute node; sound kona-mtp-snd-card on the EFFECTIVE
+  tree; GPR absent raw+merged (no qcom,gpr anywhere on either base).
+  Conditional PASS only.
+- Payload readback (reopened candidates, FAIL on any discrepancy):
+  per-variant Image + delta-applied DTB + bootconfig
+  (/vendor/firmware, footer `kernel.firmware_class.path`) + helper +
+  fstab + /init ELF magic + cmdline pin byte-identical to E5D0;
+  20 carried modules byte-identical to E5D1; rebuilt pair = variant
+  tree; CPIO order/metadata otherwise identical. Root files (fstab,
+  helper) never take a MODDIR prefix.
+- Rebuilt-pair metadata (per variant): +4 exports
+  (fx3_e5d9_audio_pd_up, fx3_e5d9_get_gen, fx3_e5d9_ssr_event,
+  fx3_e5d9_timed_open) / +4 imports via nm -u delta + __versions
+  entries with CRCs 0x33a026b6/0x246980e9/0xae131471/0x1f0a2fb4
+  (identical across variants), all pinned; glink gains ZERO imports;
+  all other exports/imports/CRCs identical to donor; modinfo carries
+  NO parm:/parmtype: lines; UP literals present in the pdr ELF;
+  one baked arm string per variant (other arm absent).
+- Hold markers: gate=start (arm/timeout/delay pinned at load) /
+  gate=armed, notifier_arrival (deadline armed pre-first-send),
+  listener_first, apr_hold (+avail_b post-selection, +iid,
+  +wait/stored), first_frame_tx on ATTEMPT (+tx_rc, +mbox_rc,
+  +avail_a, +E5D1 rpos), apr_resume (post-submit matched=1 only),
+  apr_allow (remote-up/timeout-no-up/delay-elapsed), rxd_first,
+  deadline_fire/delay_armed/delay_fire, ssr_reset,
+  stale/sender-mismatch/peer-mismatch/drop guards; absent:
+  fifo_throttle/rxd_throttle/adsprpc_throttle/FX3E5D1 per-write
+  spam/FX3E5D4 residue/msleep/param_ops/register_sender/defer_ms
+  names; delay code only in the delay variant.
+- Effective-DT gate (§4 allow-list + merged PAS/APR asserts + GPR
+  absence) on raw AND stock-DTBO-merged trees. DTB PASS is
+  conditional, never unconditional.
+- Vendor DLKM manifest: 28 stock init names + 3 dep-closure extras
+  (audio_mbhc/audio_swr_ctrl/audio_wcd9xxx via stock modules.dep
+  walk); GPR dropped (four-point reason); per-Kbuild outputs
+  enumerated (q6_pdr_dlkm/spf_core_dlkm/audio_prm_dlkm separate);
+  stock 896-ABI (0x380) must FAIL on the 960-byte (0x3c0) kernel.
+- Falsification: hold vs bypass (identical instrumentation) + delay
+  vs zero (same first-frame identity); Phase F decision table.
+- Packer writes the image SHA entries; standalone verify recomputes
+  dep/alias identically (no skipping); per-variant images verified:
+  hold cdad2a65…, delay 872b04dc…, bypass cea383b3….
+--- build.sh --self-test proof (spec time + build time) ---
+build-self-test: glink e5d9 patch dry-runs onto pristine+E5BV+E5C7+E5C9: PASS
+build-self-test: pdr e5d9 patch dry-runs onto pristine+E5BV+E5C7+E5C9: PASS
+build-self-test: Kbuild: obj-m pair direct, -D arm/timing selection, no self-dependency: PASS
+build-self-test: no msleep/module_param/param_ops in added code, no pre-validation sender registration: PASS
+build-self-test: patch literals (UP strings, hold/resume/timeout/deadline/delay/peer/arm markers, entries): PASS
+import/export checker sound on donor pair (exports set + CRC map + nm -u + __versions + parm absence): PASS
+build-self-test: ELF import/export assertion logic (nm -u delta + __versions CRC, parm Absence): PASS
+build-self-test: SELF-TEST PASS (no toolchain, no modules, no image, no phone)
+--- real build proof (build time, offline only) ---
+v4 metadata hold: +4 exports/+4 imports (nm -u + __versions, CRCs match), zero new glink imports, no params: PASS
+v4 metadata delay: +4 exports/+4 imports (nm -u + __versions, CRCs match), zero new glink imports, no params: PASS
+v4 metadata bypass: +4 exports/+4 imports (nm -u + __versions, CRCs match), zero new glink imports, no params: PASS
+v4 build logged.
+--- pack.py --self-test proof (spec time + build time) ---
+SELF-TEST: E5D9-audio v4 packer/verifier (no image needed)
+self-test E5D0: footer=yes, modules=71
+self-test E5D1: footer=no, modules=98
+self-test closure: 71 + 22 = 93 PASS
+self-test E5D0 DTB: APR children=0, edge=b'adsp\x00', PAS=b'qcom,pil-tz-generic\x00', no-GPR PASS
+self-test E5D1 DTB: APR children=4, edge=b'lpass\x00', PAS=b'qcom,kona-adsp-pas\x00', no-GPR PASS
+self-test editor round trip (sentinel in, all else identical): PASS
+self-test DT readback round trip (delta + decode-equality + effective): PASS
+self-test dep-walk oracle (donor lines derived from ELF, not spliced): PASS
+self-test positive control (well-formed 93-module candidate) accepted: PASS
+self-test negative A (undeltad DTB) rejected: DTB != delta-applied DTB (LPASS label+PAS port and/or APR domain/services delta missing) PASS
+self-test negative B (92-entry modules.load) rejected: modules.load order/count mismatch PASS
+self-test negative C (GPR node without compatible) rejected: unexpected node added: /soc/qcom,glink/adsp/qcom,gpr_tal_rpmsg PASS
+self-test negative D1 (changed cmdline byte) rejected: boot header cmdline/extra bytes changed (pin mismatch) PASS
+self-test negative D2 (changed /init byte) rejected: ramdisk /init first bytes changed (pin mismatch) PASS
+SELF-TEST PASS
+--- verify.sh proof (per-variant candidates) ---
+VERIFY PASS (variant hold): candidate reopens cleanly, 93 modules, payload/order/ABI/metadata/effective-DT/helper all match; dep/alias recomputed, nothing skipped
+VERIFY PASS (variant delay): candidate reopens cleanly, 93 modules, payload/order/ABI/metadata/effective-DT/helper all match; dep/alias recomputed, nothing skipped
+VERIFY PASS (variant bypass): candidate reopens cleanly, 93 modules, payload/order/ABI/metadata/effective-DT/helper all match; dep/alias recomputed, nothing skipped
