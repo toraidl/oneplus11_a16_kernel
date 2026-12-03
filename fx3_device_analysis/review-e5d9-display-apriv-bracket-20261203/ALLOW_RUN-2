@@ -1,0 +1,46 @@
+# ALLOW_RUN-2 — second reviewed temporary boot of E5D9 (WATCHED run)
+
+Image: E5D9-kona-display-apriv-bracket.img
+SHA-256: 1a22b9068dd7371d50b73aa4295ec99e4d9c92a1f8a62924980db72ef8de4d8e
+
+Basis: run 1 (log-only, perfcounter=0) PASS — same bootanim PID 1150
+for 239 s, 5 KGSL contexts, faultcount=0 / snapshot ts=0, 0 PAGE
+FAULTs in 3.7 MB kf capture. See RUN-1-FINDING.md + run1/.
+Phone was left ON the run-1 candidate overnight; operator
+force-reboots to stock #155 first, then this run boots the SAME
+bytes fresh (no rebuild).
+
+## Why M2
+
+Run 1 gaps (explicit): (1) `E5D9_STAGE8` / `AFIRST` printks rotated
+out of the 453-line dmesg before the kf loop started (/data
+unmounted until ~30 s); (2) no optical verdict (operator absent,
+screencap stays black by design); (3) no KMS kickoff / `pp_done`
+counts captured. M2 closes all three.
+
+## Plan (operator-watched, optical video required)
+
+1. Fresh capture dir `run2/`. Pre-boot stock #155 identity
+   (boot_id, `getprop sys.boot_completed`), then one temporary
+   `fastboot boot` of the SHA above on PEDM00/OP4E5D USB `7f95dee9`.
+2. At first ADB: record uptime, perfcounter (expect 0), faultcount,
+   snapshot timestamp, reset_count, new boot_id. Start on-device kf
+   loop EARLY — retry until /data mounts (run 1 needed ~30 s); loop
+   pattern must include `E5D9_STAGE8`, `AFIRST`, `kgsl`, `adreno`,
+   `mdss`, `dsi`, `kickoff`, `pp_done`, `fault`, `failed to idle`.
+3. Poll (5 s): bootanim PID stability, faultcount/ts flat at 0,
+   `/sys/kernel/debug/dri/*/frame_count` or `pp_done` advancing,
+   `dumpsys SurfaceFlinger` Adreno 650 renderer string.
+4. Optical: continuous recording from first ADB. Score logo only
+   from video (screencap stays black).
+5. At most ONE `setprop ctl.start bootanim` if it is stopped with no
+   new fault. At first new fault: save snapshot ONCE to a fresh
+   file, preserve `E5D9_STAGE8`/AFIRST lines + FAR/TTBR0/syndrome,
+   stop, return to stock #155. If clean past 240 s with advancing
+   kickoffs + stable bootanim + moving optical logo: PASS, then
+   return to stock.
+6. No `perfcounter` writes this run (stays 0, REAL config).
+
+Scope: one temporary `fastboot boot` from stock #155, return to
+stock afterwards. No partition writes. Second and last
+pre-authorized boot of this SHA (run 1 was the first).
