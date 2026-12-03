@@ -1,0 +1,34 @@
+--- a/qcom_glink_native.c
++++ b/qcom_glink_native.c
+@@ -976,6 +976,10 @@
+ 	if (fx3_apr_channel(channel))
+ 		pr_info("FX3E5BV glink_rx_done lcid=%u rcid=%u riid=%u reuse=%u known=%u\n",
+ 			channel->lcid, cid, iid, reuse, !!intent);
++	if (fx3_apr_channel(channel))
++		pr_info("FX3E5C9 glink_rx_done_corr ch=%s lcid=%u rcid=%u iid=%u reuse=%u known=%u\n",
++			channel->name, channel->lcid, cid, iid, reuse,
++			!!intent);
+ 
+ 	if (!intent) {
+ 		spin_unlock_irqrestore(&channel->intent_lock, flags);
+@@ -1808,6 +1812,9 @@
+ 	if (fx3_apr_channel(channel) && !strcmp(channel->name, "IPCRTR"))
+ 		pr_info("FX3E5C7 glink trace gate=apr_audio_svc+IPCRTR lcid=%u rcid=%u\n",
+ 			channel->lcid, channel->rcid);
++	if (fx3_apr_channel(channel) && !strcmp(channel->name, "IPCRTR"))
++		pr_info("FX3E5C9 glink trace gate=txn corr=tx+iid+rx_done lcid=%u rcid=%u\n",
++			channel->lcid, channel->rcid);
+ 	if (glink->intentless || !completion_done(&channel->open_ack))
+ 		return 0;
+ 
+@@ -2007,6 +2014,10 @@
+ 		pr_info("FX3E5BV glink_tx_data lcid=%u rcid=%u riid=%u len=%d fifo_rc=%d head=%*phN\n",
+ 			channel->lcid, channel->rcid, iid, chunk_size, ret,
+ 			min(chunk_size, 20), data);
++	if (fx3_apr_channel(channel))
++		pr_info("FX3E5C9 glink_tx_corr ch=%s lcid=%u rcid=%u iid=%u len=%d fifo_rc=%d\n",
++			channel->name, channel->lcid, channel->rcid, iid,
++			chunk_size, ret);
+ 
+ 	/* Mark intent available if we failed */
+ 	if (ret && intent) {

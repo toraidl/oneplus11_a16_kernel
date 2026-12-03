@@ -1,0 +1,12 @@
+--- a/smd.c
++++ b/smd.c
+@@ -109,7 +109,8 @@
+ 
+ 	dev_set_drvdata(&rpdev->dev, qdev);
+ 
+-	pr_info("%s:SMD QRTR driver probed\n", __func__);
++	dev_info(qdev->dev, "FX3E5BV qrtr_smd_bound channel=%s net_id=%u\n",
++		 rpdev->id.name, net_id);
+ 
+ 	return 0;
+ }

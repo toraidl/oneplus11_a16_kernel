@@ -1,0 +1,195 @@
+--- a/qcom_glink_native.c
++++ b/qcom_glink_native.c
+@@ -316,6 +316,52 @@
+ 		!strcmp(channel->name, "IPCRTR"));
+ }
+ 
++static bool fx3_e5d1_lpass(const struct qcom_glink *glink)
++{
++	return glink && glink->name && !strcmp(glink->name, "lpass");
++}
++
++static atomic_t fx3_e5d1_reset_epoch = ATOMIC_INIT(0);
++static u64 fx3_e5d1_tx_seq;
++
++static void fx3_e5d1_log_tx(struct qcom_glink *glink, const void *hdr,
++			    size_t hlen, size_t dlen, int mbox_rc,
++			    size_t avail_before, size_t avail_after)
++{
++	u16 cmd = 0, p1 = 0;
++	u32 p2 = 0;
++	unsigned int alen;
++	size_t fifo_len;
++	u64 seq0, seq1;
++	int epoch;
++
++	if (!fx3_e5d1_lpass(glink))
++		return;
++	if (hlen >= sizeof(struct glink_msg)) {
++		const struct glink_msg *m = hdr;
++		cmd = le16_to_cpu(m->cmd);
++		p1 = le16_to_cpu(m->param1);
++		p2 = le32_to_cpu(m->param2);
++	}
++	alen = ALIGN(hlen + dlen, 8);
++	fifo_len = glink->tx_pipe ? glink->tx_pipe->length : 0;
++	seq0 = fx3_e5d1_tx_seq;
++	seq1 = seq0 + alen;
++	fx3_e5d1_tx_seq = seq1;
++	epoch = atomic_read(&fx3_e5d1_reset_epoch);
++	if (avail_after > 0 && fifo_len > 16) {
++		s64 outstanding = (s64)(fifo_len - 16 - avail_after);
++		s64 rpos = (s64)seq1 - outstanding;
++		pr_info("FX3E5D1 fifo_tx edge=lpass cmd=%u cid=%u p2=%u hlen=%zu dlen=%zu alen=%u seq=%llu-%llu avail_b=%zu avail_a=%zu fifo_len=%zu rpos=%lld mbox_rc=%d epoch=%d\n",
++			cmd, p1, p2, hlen, dlen, alen, seq0, seq1,
++			avail_before, avail_after, fifo_len, rpos, mbox_rc, epoch);
++	} else {
++		pr_info("FX3E5D1 fifo_tx edge=lpass cmd=%u cid=%u p2=%u hlen=%zu dlen=%zu alen=%u seq=%llu-%llu avail_b=%zu avail_a=%zu fifo_len=%zu rpos=ambiguous mbox_rc=%d epoch=%d\n",
++			cmd, p1, p2, hlen, dlen, alen, seq0, seq1,
++			avail_before, avail_after, fifo_len, mbox_rc, epoch);
++	}
++}
++
+ static struct glink_channel *qcom_glink_alloc_channel(struct qcom_glink *glink,
+ 						      const char *name)
+ {
+@@ -446,11 +492,19 @@
+ 
+ 	if (glink->rx_pipe->reset)
+ 		glink->rx_pipe->reset(glink->rx_pipe);
++
++	if (fx3_e5d1_lpass(glink)) {
++		atomic_inc(&fx3_e5d1_reset_epoch);
++		pr_info("FX3E5D1 fifo_reset edge=lpass epoch=%d\n",
++			atomic_read(&fx3_e5d1_reset_epoch));
++	}
+ }
+ 
+ static void qcom_glink_send_read_notify(struct qcom_glink *glink)
+ {
+ 	struct glink_msg msg;
++	size_t avail_before = 0, avail_after = 0;
++	int mbox_rc = 0;
+ 
+ 	msg.cmd = cpu_to_le16(RPM_CMD_READ_NOTIF);
+ 	msg.param1 = 0;
+@@ -458,10 +512,16 @@
+ 
+ 	GLINK_INFO(glink->ilc, "send READ NOTIFY cmd\n");
+ 
++	if (fx3_e5d1_lpass(glink))
++		avail_before = qcom_glink_tx_avail(glink);
+ 	qcom_glink_tx_write(glink, &msg, sizeof(msg), NULL, 0);
++	if (fx3_e5d1_lpass(glink))
++		avail_after = qcom_glink_tx_avail(glink);
+ 
+-	mbox_send_message(glink->mbox_chan, NULL);
++	mbox_rc = mbox_send_message(glink->mbox_chan, NULL);
+ 	mbox_client_txdone(glink->mbox_chan, 0);
++	fx3_e5d1_log_tx(glink, &msg, sizeof(msg), 0, mbox_rc,
++			avail_before, avail_after);
+ }
+ 
+ static int qcom_glink_tx(struct qcom_glink *glink,
+@@ -510,10 +570,21 @@
+ 			glink->sent_read_notify = false;
+ 	}
+ 
+-	qcom_glink_tx_write(glink, hdr, hlen, data, dlen);
+-
+-	mbox_send_message(glink->mbox_chan, NULL);
+-	mbox_client_txdone(glink->mbox_chan, 0);
++	{
++		size_t e5d1_avail_before = 0, e5d1_avail_after = 0;
++		int e5d1_mbox_rc = 0;
++
++		if (fx3_e5d1_lpass(glink))
++			e5d1_avail_before = qcom_glink_tx_avail(glink);
++		qcom_glink_tx_write(glink, hdr, hlen, data, dlen);
++		if (fx3_e5d1_lpass(glink))
++			e5d1_avail_after = qcom_glink_tx_avail(glink);
++
++		e5d1_mbox_rc = mbox_send_message(glink->mbox_chan, NULL);
++		mbox_client_txdone(glink->mbox_chan, 0);
++		fx3_e5d1_log_tx(glink, hdr, hlen, data ? dlen : 0, e5d1_mbox_rc,
++				e5d1_avail_before, e5d1_avail_after);
++	}
+ 
+ out:
+ 	spin_unlock_irqrestore(&glink->tx_lock, flags);
+@@ -804,6 +875,9 @@
+ 		qcom_glink_send_version_ack(glink);
+ 		break;
+ 	}
++	if (fx3_e5d1_lpass(glink))
++		pr_info("FX3E5D1 glink_features edge=lpass dir=rx ver=%u remote_feat=%u negotiated=%lu intentless=%u\n",
++			version, features, glink->features, glink->intentless);
+ }
+ 
+ /**
+@@ -837,6 +911,9 @@
+ 		qcom_glink_send_version(glink);
+ 		break;
+ 	}
++	if (fx3_e5d1_lpass(glink))
++		pr_info("FX3E5D1 glink_features edge=lpass dir=rx_ack ver=%u remote_feat=%u negotiated=%lu intentless=%u\n",
++			version, features, glink->features, glink->intentless);
+ }
+ 
+ /**
+@@ -963,6 +1040,9 @@
+ 	struct glink_channel *channel;
+ 	unsigned long flags;
+ 
++	if (fx3_e5d1_lpass(glink))
++		pr_info("FX3E5D1 rx_done_raw edge=lpass cid=%u iid=%u reuse=%u\n",
++			cid, iid, reuse);
+ 	spin_lock_irqsave(&glink->idr_lock, flags);
+ 	channel = idr_find(&glink->rcids, cid);
+ 	spin_unlock_irqrestore(&glink->idr_lock, flags);
+@@ -1380,6 +1460,9 @@
+ 		return;
+ 	}
+ 
++	if (fx3_e5d1_lpass(glink))
++		pr_info("FX3E5D1 intent_rx_raw edge=lpass cid=%u count=%u avail=%zu\n",
++			cid, count, avail);
+ 	spin_lock_irqsave(&glink->idr_lock, flags);
+ 	channel = idr_find(&glink->rcids, cid);
+ 	spin_unlock_irqrestore(&glink->idr_lock, flags);
+@@ -1413,6 +1496,9 @@
+ 
+ 		if (ret < 0)
+ 			dev_err(glink->dev, "failed to store remote intent\n");
++		if (fx3_e5d1_lpass(glink) && !strcmp(channel->name, "IPCRTR"))
++			pr_info("FX3E5D1 intent_dsp ch=IPCRTR cid=%u iid=%u size=%zu insert_rc=%d\n",
++				cid, intent->id, intent->size, ret);
+ 	}
+ 
+ 	atomic_inc(&channel->intent_req_completed);
+@@ -1815,6 +1901,9 @@
+ 	if (fx3_apr_channel(channel) && !strcmp(channel->name, "IPCRTR"))
+ 		pr_info("FX3E5C9 glink trace gate=txn corr=tx+iid+rx_done lcid=%u rcid=%u\n",
+ 			channel->lcid, channel->rcid);
++	if (fx3_e5d1_lpass(glink) && !strcmp(channel->name, "IPCRTR"))
++		pr_info("FX3E5D1 glink trace gate=fifo+intent lpass lcid=%u rcid=%u\n",
++			channel->lcid, channel->rcid);
+ 	if (glink->intentless || !completion_done(&channel->open_ack))
+ 		return 0;
+ 
+@@ -1997,6 +2086,15 @@
+ 		iid = intent->id;
+ 	}
+ 
++	if (fx3_e5d1_lpass(glink) && !strcmp(channel->name, "IPCRTR")) {
++		if (intent)
++			pr_info("FX3E5D1 intent_sel ch=IPCRTR lcid=%u rcid=%u len=%d iid=%d intent_size=%zu reuse=%u\n",
++				channel->lcid, channel->rcid, len, iid,
++				intent->size, intent->reuse);
++		else
++			pr_info("FX3E5D1 intent_sel ch=IPCRTR lcid=%u rcid=%u len=%d iid=%d intent_size=0 reuse=0 intentless=%u\n",
++				channel->lcid, channel->rcid, len, iid, glink->intentless);
++	}
+ 	if (wait && (chunk_size > SZ_8K)) {
+ 		chunk_size = SZ_8K;
+ 		left_size = len - chunk_size;
