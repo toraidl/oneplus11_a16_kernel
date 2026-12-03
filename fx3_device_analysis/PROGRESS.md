@@ -9929,3 +9929,28 @@ the initramfs or the path corrected, keeping the secure-page fix and
 compiled stop_stage=2. Expected stage 1 EXIT ret=0, stage 2 STOP,
 done_stage=1. Phone returned stock #155 (`293cc0e7…`). See
 review-e5bt-kgsl-securefix-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_AUDIO_Q6_ANALYSIS_SOL62_20261203
+
+Codex Sol 6.2 read-only audio analysis: hold E5BQ for the audiopd
+acceptance run. E5BP's APR stops before apr_callback (no APR RX), but
+the bigger local gate is PDR: the frozen kernel has QRTR disabled and
+IPCRTR unbound, PDR setup returns -517. If audiopd reaches static INIT,
+fastrpc_mmap_remove_pdr() with ispdup=0 returns -ENOTCONN before the
+process-group invoke; an earlier ADSP start does not change this AP-side
+gate. The next audio image must restore QRTR/QRTR_SMD and a real
+service-locator lookup for avs/audio -> msm/adsp/audio_pd UP, and/or add
+GLINK RX intent/FIFO/RX_DONE tracing to separate firmware no-reply from
+host delivery loss.
+
+The absent adsprpcd/audiopd is explained by init/vold/keystore
+progress (class main not reached; Keymaster SIGABRT, keystore2
+HARDWARE_TYPE_UNAVAILABLE), separate from the kernel PDR gate. E5BH
+earlier started the daemon and hit a userspace buffer-registration
+failure. `pg_wait_done isworkdone=0` can be normal; log the actual
+ctx completion flag and correlate TX/RX by context/handle/scalar.
+
+After the first CORE reply, query the firmware service table, confirm
+LSM 0x0d, then validate an OEM-compatible LSM session and only then
+scope a minimal Listen/card. Do not run E5BQ as-is. See
+review-e5bq-audio-pd-20261203/AUDIO-SOL-ANALYSIS.md.
