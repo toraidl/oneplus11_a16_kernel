@@ -10312,3 +10312,18 @@ PAS auth + zap reset passed; 10 of 11 stages green. Only stage 11
 Phone returned to stock #155 (`379f80e9…`) normally. Next: final probe
 with compiled stop_stage=0 (run all) from E5C8. See
 review-e5c8-kgsl-stop11-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5C9_AUDIO_RUN1_20261203
+
+E5C9 (`97ae2aeb…`) booted from stock #155; candidate lived past 73 s
+with ADB, watchdog rebooted to stock #155 (`593786df…`). AP side
+fully proven: SSCTL accept (adsp inst=20), notifier match=1, three
+listener sends (txn=0/1/2, iid=1/2/3, fifo_rc=0). But remote
+consumption is zero: the ONLY glink_rx_done_corr in 73 s is the HELLO
+(iid=0); the three addressed 64-byte listener frames never get
+RX_DONE; three waits all local_timeout DOWN; zero listener_result/
+indication/ingress. Per the decision table the boundary is addressed
+delivery or remote consumption (HELLO RX_DONE proves the reporting
+path works). Next is GLINK-intent/DSP-intake specific (Sol -> Spark).
+Do not retry E5C9 as-is. See
+review-e5c9-audio-txn-20261203/RUN-1-FINDING.md and run1/.
