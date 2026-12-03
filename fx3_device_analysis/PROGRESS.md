@@ -10636,3 +10636,20 @@ symvers (App. D inventory). verify.sh --self-test PASS re-run by
 coordinator (3 variant images verify clean). See
 review-e5d9-audio-integration-v4-20261203/REPORT.md. Next: Sol
 audit+fix direct (routing change 30a1504c4).
+
+## E4F_AUDIO_V5_20261204
+
+Audio integration v5 (Sol direct audit+fix, offline): transport
+fixes in (deadline at LPASS startup + QRTR peer + epoch recheck at
+FIFO write; per-attempt mbox_rc + write extent; GPR exclusion;
+ELF-regen deps; merged-tree asserts; GPR rejection + cmdline/init
+pins). 3 diagnostic images verify clean (6196 CRCs). NO-GO for
+combined image + vendor DLKMs only: qcom_apr.ko vs apr_dlkm
+duplicate apr_send_pkt (different CRCs) + oneplus11 audio-kernel
+API drift (pinctrl core.h, compat_ptr, SND_AUDIOCODEC_*). Coordinator
+notes: E5D4 M1 already proved single-APR-owner (qcom_apr.ko loaded,
+vendor audio_apr modprobe failed status 1, APR worked); oplus Find
+X3 tree ships era-correct audio-kernel (local core.h). Next: Sol
+direct — single-APR manifest + oplus-tree probe build + shims.
+verify.sh --self-test PASS re-run by coordinator. See
+review-e5d9-audio-integration-v5-20261203/REPORT.md.

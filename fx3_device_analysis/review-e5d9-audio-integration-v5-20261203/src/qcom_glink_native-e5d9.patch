@@ -1,0 +1,657 @@
+--- a/qcom_glink_native.c
++++ b/qcom_glink_native.c
+@@ -26,6 +26,7 @@
+ #include <linux/mailbox_client.h>
+ #include <linux/ipc_logging.h>
+ #include <linux/suspend.h>
++#include <linux/timer.h>
+ #include <soc/qcom/rpm-smd.h>
+ #include <soc/qcom/subsystem_notif.h>
+ 
+@@ -316,6 +317,356 @@
+ 		!strcmp(channel->name, "IPCRTR"));
+ }
+ 
++/* LPASS readiness gate shared with PDR. Gate state and the publication
++ * of APR DATA are serialized by fx3_e5d9_lock. The LPASS FIFO sequence
++ * is maintained separately under glink->tx_lock.
++ */
++#define FX3_E5D9_DEFERRED_MAX 32
++#if FX3_E5D9_HOLD_BYPASS
++#define FX3_E5D9_ARM "FX3E5D9 arm=bypass"
++#elif FX3_E5D9_UP_DELAY_MS > 0
++#define FX3_E5D9_ARM "FX3E5D9 arm=delay"
++#else
++#define FX3_E5D9_ARM "FX3E5D9 arm=hold"
++#endif
++
++struct fx3_e5d9_frame {
++	unsigned int dst;
++	unsigned int op;
++	unsigned int token;
++	int len;
++};
++
++struct fx3_e5d9_attempt {
++	struct fx3_e5d9_frame frame;
++	unsigned int gen;
++	bool submitted;
++	bool log_first;
++	int mbox_rc;
++	size_t avail_after;
++	u64 seq_before;
++	u64 seq_after;
++};
++
++static DEFINE_SPINLOCK(fx3_e5d9_lock);
++static DECLARE_WAIT_QUEUE_HEAD(fx3_e5d9_gate_wq);
++static unsigned int fx3_e5d9_gen;
++static bool fx3_e5d9_active;
++static bool fx3_e5d9_gate_open;
++static const void *fx3_e5d9_sender;
++static unsigned long fx3_e5d9_due;
++static unsigned int fx3_e5d9_hold_count;
++static unsigned int fx3_e5d9_deferred_nr;
++static struct fx3_e5d9_frame fx3_e5d9_deferred[FX3_E5D9_DEFERRED_MAX];
++static bool fx3_e5d9_first_tx;
++static bool fx3_e5d9_first_fifo;
++static bool fx3_e5d9_delay_hold;
++static bool fx3_e5d9_first_rxd;
++static bool fx3_e5d9_listener_seen;
++static u64 fx3_e5d9_tx_seq;
++
++static bool fx3_e5d9_lpass(const struct qcom_glink *glink)
++{
++	return glink->name && !strcmp(glink->name, "lpass");
++}
++
++static void fx3_e5d9_timer_fire(struct timer_list *timer)
++{
++	unsigned long flags;
++	bool wake = false;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	/* A callback from an older deadline can overlap a new arm. */
++	if (fx3_e5d9_active && !fx3_e5d9_gate_open &&
++	    time_after_eq(jiffies, fx3_e5d9_due)) {
++		pr_info("FX3E5D9 apr_allow reason=%s hold=%u gen=%u\n",
++			fx3_e5d9_sender ? "delay-elapsed" : "timeout-no-up",
++			fx3_e5d9_hold_count, fx3_e5d9_gen);
++		fx3_e5d9_gate_open = true;
++		wake = true;
++	}
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++	if (wake)
++		wake_up_all(&fx3_e5d9_gate_wq);
++}
++
++static DEFINE_TIMER(fx3_e5d9_timer, fx3_e5d9_timer_fire);
++
++static void fx3_e5d9_arm_locked(unsigned int milliseconds)
++{
++	fx3_e5d9_due = jiffies + (milliseconds * HZ) / 1000;
++	mod_timer(&fx3_e5d9_timer, fx3_e5d9_due);
++}
++
++unsigned int fx3_e5d9_get_gen(void)
++{
++	unsigned long flags;
++	unsigned int gen;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	gen = fx3_e5d9_gen;
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++	return gen;
++}
++EXPORT_SYMBOL(fx3_e5d9_get_gen);
++
++static bool fx3_e5d9_gate_ready(unsigned int gen)
++{
++	unsigned long flags;
++	bool ready;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	ready = fx3_e5d9_gate_open || fx3_e5d9_gen != gen;
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++	return ready;
++}
++
++static void fx3_e5d9_reset_locked(bool active, const char *reason)
++{
++	fx3_e5d9_gen++;
++	fx3_e5d9_active = active;
++	fx3_e5d9_gate_open = false;
++	fx3_e5d9_sender = NULL;
++	fx3_e5d9_hold_count = 0;
++	fx3_e5d9_deferred_nr = 0;
++	fx3_e5d9_first_tx = false;
++	fx3_e5d9_first_fifo = false;
++	fx3_e5d9_delay_hold = false;
++	fx3_e5d9_first_rxd = false;
++	fx3_e5d9_listener_seen = false;
++	if (active)
++		fx3_e5d9_arm_locked(FX3_E5D9_TIMEOUT_MS);
++	pr_info("FX3E5D9 ssr_reset why=%s gen=%u\n", reason, fx3_e5d9_gen);
++}
++
++bool fx3_e5d9_audio_pd_down(unsigned int arrival_gen, const void *sender)
++{
++	unsigned long flags;
++	bool accepted = false;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	if (fx3_e5d9_active && arrival_gen == fx3_e5d9_gen &&
++	    (!fx3_e5d9_sender || sender == fx3_e5d9_sender)) {
++		fx3_e5d9_reset_locked(true, "pdr-outage");
++		accepted = true;
++	}
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++	if (accepted)
++		wake_up_all(&fx3_e5d9_gate_wq);
++	return accepted;
++}
++EXPORT_SYMBOL(fx3_e5d9_audio_pd_down);
++
++void fx3_e5d9_audio_pd_up(const char *edge, unsigned int arrival_gen,
++			 const char *path, unsigned int state,
++			 const void *sender, bool defer_open)
++{
++	unsigned long flags;
++	bool wake = false;
++
++	if (strcmp(edge, "lpass") || strcmp(path, "msm/adsp/audio_pd") ||
++	    state != 0x1fffffff || !sender)
++		return;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	if (!fx3_e5d9_active || arrival_gen != fx3_e5d9_gen) {
++		pr_info("FX3E5D9 audio_pd_up_stale arrival_gen=%u cur=%u\n",
++			arrival_gen, fx3_e5d9_gen);
++	} else if (fx3_e5d9_sender && sender != fx3_e5d9_sender) {
++		pr_info("FX3E5D9 audio_pd_up_sender_mismatch gen=%u\n", arrival_gen);
++	} else if (!fx3_e5d9_sender && !fx3_e5d9_gate_open) {
++		fx3_e5d9_sender = sender;
++		if (FX3_E5D9_UP_DELAY_MS && defer_open) {
++			fx3_e5d9_arm_locked(FX3_E5D9_UP_DELAY_MS);
++			pr_info("FX3E5D9 delay_armed gen=%u delay_ms=%u\n",
++				arrival_gen, FX3_E5D9_UP_DELAY_MS);
++		} else {
++			pr_info("FX3E5D9 apr_allow reason=remote-up hold=%u gen=%u\n",
++				fx3_e5d9_hold_count, arrival_gen);
++			fx3_e5d9_gate_open = true;
++			wake = true;
++		}
++	}
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++	if (wake)
++		wake_up_all(&fx3_e5d9_gate_wq);
++}
++EXPORT_SYMBOL(fx3_e5d9_audio_pd_up);
++
++static bool fx3_e5d9_same_frame(const struct fx3_e5d9_frame *a,
++				const struct fx3_e5d9_frame *b)
++{
++	return a->dst == b->dst && a->op == b->op && a->token == b->token &&
++	       a->len == b->len;
++}
++
++static bool fx3_e5d9_hold(struct qcom_glink *glink,
++			  struct fx3_e5d9_attempt *attempt, int iid, bool wait)
++{
++	const struct fx3_e5d9_frame *frame = &attempt->frame;
++	unsigned long flags;
++	bool held;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	attempt->gen = fx3_e5d9_gen;
++	held = !fx3_e5d9_gate_open;
++	if (held) {
++		unsigned int i;
++		bool stored = false;
++		bool new_frame = false;
++
++		for (i = 0; i < fx3_e5d9_deferred_nr; i++)
++			if (fx3_e5d9_same_frame(&fx3_e5d9_deferred[i], frame))
++				break;
++
++		if (!FX3_E5D9_HOLD_BYPASS && i < FX3_E5D9_DEFERRED_MAX) {
++			if (i == fx3_e5d9_deferred_nr) {
++				fx3_e5d9_deferred[fx3_e5d9_deferred_nr++] = *frame;
++				new_frame = true;
++			}
++			stored = true;
++		}
++		fx3_e5d9_hold_count++;
++		if (fx3_e5d9_hold_count <= 8 || new_frame ||
++		    (fx3_e5d9_sender && !fx3_e5d9_delay_hold)) {
++			fx3_e5d9_delay_hold = !!fx3_e5d9_sender;
++			pr_info("FX3E5D9 apr_hold dst=%#x op=%#x token=%u len=%d hold=%u gen=%u avail_b=%zu iid=%u wait=%u stored=%u bypass=%u up=%u\n",
++				frame->dst, frame->op, frame->token, frame->len,
++				fx3_e5d9_hold_count, attempt->gen,
++				glink->tx_pipe->avail(glink->tx_pipe), iid, wait,
++				stored, FX3_E5D9_HOLD_BYPASS, !!fx3_e5d9_sender);
++		}
++	}
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++	return held && !FX3_E5D9_HOLD_BYPASS;
++}
++
++static void fx3_e5d9_log_attempt(struct qcom_glink *glink,
++				struct fx3_e5d9_attempt *attempt, int iid, int ret)
++{
++	const struct fx3_e5d9_frame *frame = &attempt->frame;
++	unsigned long flags;
++	size_t fifo_len = glink->tx_pipe->length;
++	s64 rpos = -1;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	if (attempt->gen != fx3_e5d9_gen ||
++	    (fx3_e5d9_first_tx && (!attempt->submitted || fx3_e5d9_first_fifo)))
++		goto out;
++
++	fx3_e5d9_first_tx = true;
++	if (attempt->submitted)
++		fx3_e5d9_first_fifo = true;
++	if (attempt->submitted && fifo_len > 16 &&
++	    attempt->avail_after > 0 && attempt->avail_after <= fifo_len - 16)
++		rpos = (s64)attempt->seq_after - (s64)(fifo_len - 16 - attempt->avail_after);
++	pr_info("FX3E5D9 first_frame_tx edge=lpass dst=%#x op=%#x token=%u len=%d tx_rc=%d mbox_rc=%d submitted=%u seq=%llu-%llu avail_a=%zu rpos=%lld iid=%u gen=%u\n",
++		frame->dst, frame->op, frame->token, frame->len, ret,
++		attempt->mbox_rc, attempt->submitted, attempt->seq_before,
++		attempt->seq_after, attempt->avail_after, rpos, iid, attempt->gen);
++out:
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++}
++
++static void fx3_e5d9_log_resume(const struct fx3_e5d9_attempt *attempt)
++{
++	const struct fx3_e5d9_frame *frame = &attempt->frame;
++	unsigned long flags;
++	unsigned int i;
++
++	spin_lock_irqsave(&fx3_e5d9_lock, flags);
++	if (attempt->gen != fx3_e5d9_gen || !fx3_e5d9_gate_open)
++		goto out;
++	for (i = 0; i < fx3_e5d9_deferred_nr; i++) {
++		if (!fx3_e5d9_same_frame(&fx3_e5d9_deferred[i], frame))
++			continue;
++		fx3_e5d9_deferred[i] = fx3_e5d9_deferred[--fx3_e5d9_deferred_nr];
++		pr_info("FX3E5D9 apr_resume dst=%#x op=%#x token=%u len=%d gen=%u matched=1\n",
++			frame->dst, frame->op, frame->token, frame->len, attempt->gen);
++		break;
++	}
++out:
++	spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++}
++
++/* QRTR/QMI listener offsets, E5D4 provenance (bytes 0-39, msg 0x20,
++ * path msm/adsp/audio_pd).  CORRELATION ONLY: the release path never
++ * consults the return value.
++ */
++static bool fx3_e5d9_is_audio_listener_txn(const void *data, int len,
++					   unsigned int *txn_out)
++{
++	const unsigned char *b = data;
++	unsigned int qmi_txn = 0;
++	unsigned int qmi_msg = 0;
++	unsigned int qmi_len = 0;
++	unsigned int pp = 0;
++	unsigned int end = 0;
++	unsigned int enable = 0;
++	unsigned int path_found = 0;
++	static const char want[] = "msm/adsp/audio_pd";
++	unsigned int want_len = 16;
++	unsigned int scan_len = 0;
++	unsigned int seen_tlv = 0;
++
++	if (!b || len < 39)
++		return false;
++	if (((unsigned int)b[0] | ((unsigned int)b[1] << 8) |
++	     ((unsigned int)b[2] << 16) | ((unsigned int)b[3] << 24)) != 1)
++		return false;
++	if (((unsigned int)b[4] | ((unsigned int)b[5] << 8) |
++	     ((unsigned int)b[6] << 16) | ((unsigned int)b[7] << 24)) != 1)
++		return false;
++	if (b[32] != 0)
++		return false;
++	qmi_txn = (unsigned int)b[33] | ((unsigned int)b[34] << 8);
++	qmi_msg = (unsigned int)b[35] | ((unsigned int)b[36] << 8);
++	if (qmi_msg != 0x20)
++		return false;
++	qmi_len = (unsigned int)b[37] | ((unsigned int)b[38] << 8);
++	if (txn_out)
++		*txn_out = qmi_txn;
++	pp = 39;
++	end = pp + qmi_len;
++	scan_len = (unsigned int)len;
++	if (scan_len > 512)
++		scan_len = 512;
++	if (end > scan_len)
++		end = scan_len;
++	if (end < pp)
++		return false;
++	while (pp + 3 <= end) {
++		unsigned int t = b[pp];
++		unsigned int l = (unsigned int)b[pp + 1] |
++				 ((unsigned int)b[pp + 2] << 8);
++
++		if (pp + 3 + l > end)
++			break;
++		seen_tlv = 1;
++		if (t == 0x01 && l >= 1 && b[pp + 3] == 1)
++			enable = 1;
++		if (t == 0x02 && l >= want_len) {
++			unsigned int k = 0;
++			unsigned int j = 0;
++
++			for (k = 0; k + want_len <= l; k++) {
++				for (j = 0; j < want_len; j++) {
++					if (b[pp + 3 + k + j] != (unsigned char)want[j])
++						break;
++				}
++				if (j == want_len) {
++					path_found = 1;
++					break;
++				}
++			}
++		}
++		pp += 3 + l;
++	}
++	return enable && path_found && seen_tlv;
++}
++
++/* Shared LPASS epoch, read by PDR at notifier/indication arrival. */
++
+ static struct glink_channel *qcom_glink_alloc_channel(struct qcom_glink *glink,
+ 						      const char *name)
+ {
+@@ -437,6 +788,8 @@
+ 				const void *data, size_t dlen)
+ {
+ 	glink->tx_pipe->write(glink->tx_pipe, hdr, hlen, data, dlen);
++	if (fx3_e5d9_lpass(glink))
++		fx3_e5d9_tx_seq += ALIGN(hlen + dlen, 8);
+ }
+ 
+ static void qcom_glink_pipe_reset(struct qcom_glink *glink)
+@@ -464,23 +817,26 @@
+ 	mbox_client_txdone(glink->mbox_chan, 0);
+ }
+ 
+-static int qcom_glink_tx(struct qcom_glink *glink,
+-			 const void *hdr, size_t hlen,
+-			 const void *data, size_t dlen, bool wait)
++static int qcom_glink_tx_attempt(struct qcom_glink *glink,
++				 const void *hdr, size_t hlen,
++				 const void *data, size_t dlen, bool wait,
++				 struct fx3_e5d9_attempt *attempt)
+ {
+ 	unsigned int tlen = hlen + dlen;
+ 	unsigned long flags;
+ 	int ret = 0;
+ 
+-	/* Reject packets that are too big */
+-	if (tlen >= glink->tx_pipe->length)
+-		return -EINVAL;
+-
+-	if (atomic_read(&glink->in_reset))
+-		return -ECONNRESET;
+-
+ 	spin_lock_irqsave(&glink->tx_lock, flags);
+ 
++	if (tlen >= glink->tx_pipe->length) {
++		ret = -EINVAL;
++		goto out;
++	}
++	if (atomic_read(&glink->in_reset)) {
++		ret = -ECONNRESET;
++		goto out;
++	}
++
+ 	while (qcom_glink_tx_avail(glink) < tlen) {
+ 		if (!wait) {
+ 			ret = -EAGAIN;
+@@ -510,17 +866,45 @@
+ 			glink->sent_read_notify = false;
+ 	}
+ 
+-	qcom_glink_tx_write(glink, hdr, hlen, data, dlen);
+-
+-	mbox_send_message(glink->mbox_chan, NULL);
++	if (attempt) {
++		spin_lock(&fx3_e5d9_lock);
++		if (attempt->gen != fx3_e5d9_gen ||
++		    (!FX3_E5D9_HOLD_BYPASS && !fx3_e5d9_gate_open) ||
++		    atomic_read(&glink->in_reset)) {
++			spin_unlock(&fx3_e5d9_lock);
++			ret = -EAGAIN;
++			goto out;
++		}
++		attempt->seq_before = fx3_e5d9_tx_seq;
++		qcom_glink_tx_write(glink, hdr, hlen, data, dlen);
++		attempt->seq_after = fx3_e5d9_tx_seq;
++		attempt->avail_after = qcom_glink_tx_avail(glink);
++		attempt->submitted = true;
++		spin_unlock(&fx3_e5d9_lock);
++		attempt->mbox_rc = mbox_send_message(glink->mbox_chan, NULL);
++	} else {
++		qcom_glink_tx_write(glink, hdr, hlen, data, dlen);
++		mbox_send_message(glink->mbox_chan, NULL);
++	}
+ 	mbox_client_txdone(glink->mbox_chan, 0);
+ 
+ out:
++	if (attempt && attempt->log_first) {
++		fx3_e5d9_log_attempt(glink, attempt, le32_to_cpu(((const struct glink_msg *)hdr)->param2), ret);
++		attempt->log_first = false;
++	}
+ 	spin_unlock_irqrestore(&glink->tx_lock, flags);
+ 
+ 	return ret;
+ }
+ 
++static int qcom_glink_tx(struct qcom_glink *glink,
++			 const void *hdr, size_t hlen,
++			 const void *data, size_t dlen, bool wait)
++{
++	return qcom_glink_tx_attempt(glink, hdr, hlen, data, dlen, wait, NULL);
++}
++
+ static int qcom_glink_send_version(struct qcom_glink *glink)
+ {
+ 	struct glink_msg msg;
+@@ -980,6 +1364,16 @@
+ 		pr_info("FX3E5C9 glink_rx_done_corr ch=%s lcid=%u rcid=%u iid=%u reuse=%u known=%u\n",
+ 			channel->name, channel->lcid, cid, iid, reuse,
+ 			!!intent);
++	if (fx3_e5d9_lpass(channel->glink) &&
++	    !strcmp(channel->name, "apr_audio_svc")) {
++		spin_lock(&fx3_e5d9_lock);
++		if (!fx3_e5d9_first_rxd) {
++			fx3_e5d9_first_rxd = true;
++			pr_info("FX3E5D9 rxd_first cid=%u iid=%u reuse=%u gen=%u gate=%u\n",
++				cid, iid, reuse, fx3_e5d9_gen, fx3_e5d9_gate_open);
++		}
++		spin_unlock(&fx3_e5d9_lock);
++	}
+ 
+ 	if (!intent) {
+ 		spin_unlock_irqrestore(&channel->intent_lock, flags);
+@@ -1815,6 +2209,11 @@
+ 	if (fx3_apr_channel(channel) && !strcmp(channel->name, "IPCRTR"))
+ 		pr_info("FX3E5C9 glink trace gate=txn corr=tx+iid+rx_done lcid=%u rcid=%u\n",
+ 			channel->lcid, channel->rcid);
++	if (fx3_e5d9_lpass(glink) &&
++	    (!strcmp(channel->name, "IPCRTR") ||
++	     !strcmp(channel->name, "apr_audio_svc")))
++		pr_info("FX3E5D9 glink_hold gate=armed lpass ch=%s lcid=%u rcid=%u gen=%u\n",
++			channel->name, channel->lcid, channel->rcid, fx3_e5d9_get_gen());
+ 	if (glink->intentless || !completion_done(&channel->open_ack))
+ 		return 0;
+ 
+@@ -1942,6 +2341,11 @@
+ 	unsigned long flags;
+ 	int chunk_size = len;
+ 	int left_size = 0;
++	struct fx3_e5d9_attempt attempt = {
++		.mbox_rc = -ENODATA,
++		.log_first = true,
++	};
++	struct fx3_e5d9_attempt *apr = NULL;
+ 
+ 	if (!glink->intentless) {
+ 		while (!intent) {
+@@ -1997,6 +2401,29 @@
+ 		iid = intent->id;
+ 	}
+ 
++	if (fx3_e5d9_lpass(glink) && !strcmp(channel->name, "apr_audio_svc")) {
++		const u8 *b = data;
++
++		apr = &attempt;
++		attempt.frame.len = len;
++		if (len >= 20) {
++			attempt.frame.dst = b[8] | (b[9] << 8) |
++					    (b[10] << 16) | ((u32)b[11] << 24);
++			attempt.frame.token = b[12] | (b[13] << 8) |
++					      (b[14] << 16) | ((u32)b[15] << 24);
++			attempt.frame.op = b[16] | (b[17] << 8) |
++					   (b[18] << 16) | ((u32)b[19] << 24);
++		}
++
++		if (fx3_e5d9_hold(glink, apr, iid, wait) &&
++		    (!wait || wait_event_interruptible_timeout(fx3_e5d9_gate_wq,
++			      fx3_e5d9_gate_ready(apr->gen),
++			      (FX3_E5D9_TIMEOUT_MS + FX3_E5D9_UP_DELAY_MS) * HZ / 1000) <= 0)) {
++			ret = -EAGAIN;
++			goto release_intent;
++		}
++	}
++
+ 	if (wait && (chunk_size > SZ_8K)) {
+ 		chunk_size = SZ_8K;
+ 		left_size = len - chunk_size;
+@@ -2009,7 +2436,8 @@
+ 
+ 	CH_INFO(channel, "iid:%d chunk_size:%d left_size:%d\n", iid,
+ 		chunk_size, left_size);
+-	ret = qcom_glink_tx(glink, &req, sizeof(req), data, chunk_size, wait);
++	ret = qcom_glink_tx_attempt(glink, &req, sizeof(req), data, chunk_size,
++				    wait, apr);
+ 	if (fx3_apr_channel(channel))
+ 		pr_info("FX3E5BV glink_tx_data lcid=%u rcid=%u riid=%u len=%d fifo_rc=%d head=%*phN\n",
+ 			channel->lcid, channel->rcid, iid, chunk_size, ret,
+@@ -2019,10 +2447,21 @@
+ 			channel->name, channel->lcid, channel->rcid, iid,
+ 			chunk_size, ret);
+ 
+-	/* Mark intent available if we failed */
+-	if (ret && intent) {
+-		intent->in_use = false;
+-		return ret;
++	if (ret)
++		goto release_intent;
++
++	if (fx3_e5d9_lpass(glink) && !strcmp(channel->name, "IPCRTR")) {
++		unsigned int txn;
++
++		if (fx3_e5d9_is_audio_listener_txn(data, chunk_size, &txn)) {
++			spin_lock_irqsave(&fx3_e5d9_lock, flags);
++			if (!fx3_e5d9_listener_seen) {
++				fx3_e5d9_listener_seen = true;
++				pr_info("FX3E5D9 listener_first txn=%u len=%d gen=%u\n",
++					txn, chunk_size, fx3_e5d9_gen);
++			}
++			spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++		}
+ 	}
+ 
+ 	while (left_size > 0) {
+@@ -2040,14 +2479,20 @@
+ 
+ 		CH_INFO(channel, "iid:%d chunk_size:%d left_size:%d\n", iid,
+ 			chunk_size, left_size);
+-		ret = qcom_glink_tx(glink, &req, sizeof(req), data,
+-				    chunk_size, wait);
++		ret = qcom_glink_tx_attempt(glink, &req, sizeof(req), data,
++					    chunk_size, wait, apr);
++		if (ret)
++			goto release_intent;
++	}
++	if (apr)
++		fx3_e5d9_log_resume(apr);
++	return 0;
+ 
+-		/* Mark intent available if we failed */
+-		if (ret && intent) {
+-			intent->in_use = false;
+-			break;
+-		}
++release_intent:
++	if (intent) {
++		spin_lock_irqsave(&channel->intent_lock, flags);
++		intent->in_use = false;
++		spin_unlock_irqrestore(&channel->intent_lock, flags);
+ 	}
+ 	return ret;
+ }
+@@ -2394,7 +2839,18 @@
+ 
+ 	if (!glink)
+ 		return;
+-	atomic_inc(&glink->in_reset);
++	if (fx3_e5d9_lpass(glink)) {
++		unsigned long flags;
++
++		spin_lock_irqsave(&fx3_e5d9_lock, flags);
++		atomic_inc(&glink->in_reset);
++		if (fx3_e5d9_active)
++			fx3_e5d9_reset_locked(false, "early_ssr_notify");
++		spin_unlock_irqrestore(&fx3_e5d9_lock, flags);
++		wake_up_all(&fx3_e5d9_gate_wq);
++	} else {
++		atomic_inc(&glink->in_reset);
++	}
+ 
+ 	/* To wakeup any blocking writers */
+ 	wake_up_all(&glink->tx_avail_notify);
+@@ -2619,11 +3075,30 @@
+ 		kfree(arr);
+ 	}
+ 
++	if (fx3_e5d9_lpass(glink)) {
++		unsigned long flags;
++
++		spin_lock_irqsave(&glink->tx_lock, flags);
++		spin_lock(&fx3_e5d9_lock);
++		fx3_e5d9_tx_seq = 0;
++		fx3_e5d9_active = true;
++		fx3_e5d9_arm_locked(FX3_E5D9_TIMEOUT_MS);
++		pr_info("FX3E5D9 glink_hold gate=start lpass gen=%u %s timeout_ms=%u delay_ms=%u\n",
++			fx3_e5d9_gen, FX3_E5D9_ARM, FX3_E5D9_TIMEOUT_MS,
++			FX3_E5D9_UP_DELAY_MS);
++		spin_unlock(&fx3_e5d9_lock);
++		spin_unlock_irqrestore(&glink->tx_lock, flags);
++	}
++
+ 	ret = qcom_glink_send_version(glink);
+ 	pr_info("FX3E5BI native_start edge=%s version_send_rc=%d\n",
+ 		glink->name, ret);
+ 	if (ret) {
+ 		dev_err(glink->dev, "failed to send version: %d\n", ret);
++		if (fx3_e5d9_lpass(glink)) {
++			qcom_glink_early_ssr_notify(glink);
++			del_timer_sync(&fx3_e5d9_timer);
++		}
+ 		return ret;
+ 	}
+ 
+@@ -2652,6 +3127,8 @@
+ 	int ret;
+ 
+ 	qcom_glink_early_ssr_notify(glink);
++	if (fx3_e5d9_lpass(glink))
++		del_timer_sync(&fx3_e5d9_timer);
+ 	disable_irq(glink->irq);
+ 	qcom_glink_cancel_rx_work(glink);
+ 

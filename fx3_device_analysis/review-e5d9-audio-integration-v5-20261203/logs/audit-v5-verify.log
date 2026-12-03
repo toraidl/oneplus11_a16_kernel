@@ -1,0 +1,58 @@
+REPORT.md: OK
+RUNBOOK.md: OK
+build.sh: OK
+pack.py: OK
+verify.sh: OK
+offline-gate.txt: OK
+ALLOW_RUN: OK
+dtb-delta.diff: OK
+src/qcom_glink_native-e5d9.patch: OK
+src/pdr_interface-e5d9.patch: OK
+src/audio.Kbuild: OK
+payload-readback.txt: OK
+build-self-test: glink e5d9 patch dry-runs onto pristine+E5BV+E5C7+E5C9: PASS
+build-self-test: pdr e5d9 patch dry-runs onto pristine+E5BV+E5C7+E5C9: PASS
+build-self-test: Kbuild: obj-m pair direct, -D arm/timing selection, no self-dependency: PASS
+build-self-test: no msleep/module_param/param_ops in added code, no pre-validation sender registration: PASS
+build-self-test: patch markers and GLINK/PDR exports: PASS
+import/export checker sound on donor pair (exports set + CRC map + nm -u + __versions + parm absence): PASS
+build-self-test: ELF import/export assertion logic (nm -u delta + __versions CRC, parm Absence): PASS
+build-self-test: SELF-TEST PASS (no toolchain, no modules, no image, no phone)
+SELF-TEST: E5D9-audio v5 packer/verifier (no image needed)
+self-test E5D0: footer=yes, modules=71
+self-test E5D1: footer=no, modules=98
+self-test closure: 71 + 22 = 93 PASS
+self-test E5D0 DTB: APR children=0, edge=b'adsp\x00', PAS=b'qcom,pil-tz-generic\x00', no-GPR PASS
+self-test E5D1 DTB: APR children=4, edge=b'lpass\x00', PAS=b'qcom,kona-adsp-pas\x00', no-GPR PASS
+self-test editor round trip (sentinel in, all else identical): PASS
+self-test DT readback round trip (delta + decode-equality + effective): PASS
+self-test dep-walk oracle (donor lines derived from ELF, not spliced): PASS
+self-test positive control (well-formed 93-module candidate) accepted: PASS
+self-test negative A (undeltad DTB) rejected: DTB != delta-applied DTB (LPASS label+PAS port and/or APR domain/services delta missing) PASS
+self-test negative B (92-entry modules.load) rejected: modules.load order/count mismatch PASS
+self-test negative C (GPR node without compatible) rejected: raw tree carries unexpected GPR node: /soc/qcom,glink/adsp/qcom,gpr_tal_rpmsg PASS
+self-test negative D1 (changed cmdline byte) rejected: boot header cmdline/extra bytes changed (pin mismatch) PASS
+self-test negative D2 (changed /init byte) rejected: ramdisk /init differs from the pinned base PASS
+SELF-TEST PASS
+kernel Image byte-identical to E5D0: PASS
+DTB == delta-applied DTB (LPASS+APR delta): PASS
+bootconfig footer preserved: PASS
+header sizes + section extents + zero padding exact: PASS
+CPIO set/order/content exact (93 modules, root fstab+helper, dep/alias staged): PASS
+candidate ELF == audited build tree (UP literal + undef/__versions covered by audit): PASS
+VERIFY PASS (variant hold): candidate reopens cleanly, 93 modules, payload/order/ABI/metadata/effective-DT/helper all match; dep/alias recomputed, nothing skipped
+kernel Image byte-identical to E5D0: PASS
+DTB == delta-applied DTB (LPASS+APR delta): PASS
+bootconfig footer preserved: PASS
+header sizes + section extents + zero padding exact: PASS
+CPIO set/order/content exact (93 modules, root fstab+helper, dep/alias staged): PASS
+candidate ELF == audited build tree (UP literal + undef/__versions covered by audit): PASS
+VERIFY PASS (variant delay): candidate reopens cleanly, 93 modules, payload/order/ABI/metadata/effective-DT/helper all match; dep/alias recomputed, nothing skipped
+kernel Image byte-identical to E5D0: PASS
+DTB == delta-applied DTB (LPASS+APR delta): PASS
+bootconfig footer preserved: PASS
+header sizes + section extents + zero padding exact: PASS
+CPIO set/order/content exact (93 modules, root fstab+helper, dep/alias staged): PASS
+candidate ELF == audited build tree (UP literal + undef/__versions covered by audit): PASS
+VERIFY PASS (variant bypass): candidate reopens cleanly, 93 modules, payload/order/ABI/metadata/effective-DT/helper all match; dep/alias recomputed, nothing skipped
+VERIFY PASS (files + SHAs + editor path + BUILD keys + pins + build/pack self-tests + candidate verdicts/skip confirm; no phone, no boot)

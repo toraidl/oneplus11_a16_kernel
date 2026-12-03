@@ -1,0 +1,466 @@
+--- a/pdr_interface.c
++++ b/pdr_interface.c
+@@ -32,6 +32,7 @@
+ 	bool need_locator_lookup;
+ 	bool need_service_lookup;
+ 	bool service_connected;
++	unsigned int fx3_e5d9_peer_gen;
+ 
+ 	struct list_head node;
+ };
+@@ -55,6 +56,7 @@
+ 	struct mutex lock;
+ 
+ 	bool locator_init_complete;
++	bool stopping;
+ 
+ 	struct work_struct locator_work;
+ 	struct work_struct notifier_work;
+@@ -81,6 +83,8 @@
+ 	struct pdr_service *pds;
+ 	struct list_head node;
+ 	struct timer_list timer;
++	struct sockaddr_qrtr peer;
++	unsigned int arrival_gen;
+ };
+ 
+ static const char * const ind_notif_timeout_msg =
+@@ -93,20 +97,22 @@
+ 					      locator_hdl);
+ 
+ 	mutex_lock(&pdr->lock);
++	if (pdr->stopping) {
++		mutex_unlock(&pdr->lock);
++		return 0;
++	}
+ 	/* Create a local client port for QMI communication */
+ 	pdr->locator_addr.sq_family = AF_QIPCRTR;
+ 	pdr->locator_addr.sq_node = svc->node;
+ 	pdr->locator_addr.sq_port = svc->port;
+ 
+ 	pdr->locator_init_complete = true;
++	schedule_work(&pdr->locator_work);
+ 	mutex_unlock(&pdr->lock);
+ 
+ 	pr_info("FX3E5BV pdr_locator_server node=%u port=%u\n",
+ 		svc->node, svc->port);
+ 
+-	/* Service pending lookup requests */
+-	schedule_work(&pdr->locator_work);
+-
+ 	return 0;
+ }
+ 
+@@ -129,18 +135,70 @@
+ 	.del_server = pdr_locator_del_server,
+ };
+ 
++#define FX3_E5D9_AUDIO_PD "msm/adsp/audio_pd"
++
++extern unsigned int fx3_e5d9_get_gen(void);
++extern void fx3_e5d9_audio_pd_up(const char *edge, unsigned int arrival_gen,
++				const char *path, unsigned int state,
++				const void *sender, bool defer_open);
++extern bool fx3_e5d9_audio_pd_down(unsigned int arrival_gen, const void *sender);
++
++struct fx3_e5d9_listener {
++	struct qmi_txn txn;
++	struct sockaddr_qrtr peer;
++	struct servreg_register_listener_resp resp;
++	bool received;
++};
++
++static bool fx3_e5d9_same_peer(const struct sockaddr_qrtr *a,
++			      const struct sockaddr_qrtr *b)
++{
++	return a->sq_family == b->sq_family && a->sq_node == b->sq_node &&
++	       a->sq_port == b->sq_port;
++}
++
++/* The generic QMI transaction decoder checks the transaction ID but
++ * discards the QRTR source. Use the response handler for the listener.
++ */
++static void fx3_e5d9_listener_response(struct qmi_handle *qmi,
++				      struct sockaddr_qrtr *sq,
++				      struct qmi_txn *txn, const void *data)
++{
++	struct fx3_e5d9_listener *listener =
++		container_of(txn, struct fx3_e5d9_listener, txn);
++
++	if (!fx3_e5d9_same_peer(sq, &listener->peer)) {
++		pr_info("FX3E5D9 audio_pd_peer_mismatch origin=listener-result txn=%u\n",
++			txn->id);
++		return;
++	}
++	if (listener->received)
++		return;
++	listener->resp = *(const struct servreg_register_listener_resp *)data;
++	listener->received = true;
++	txn->result = 0;
++	complete(&txn->completion);
++}
++
++static void fx3_e5d9_up(struct pdr_service *pds, unsigned int gen,
++			const char *origin)
++{
++	pr_info("FX3E5D9 audio_pd_up path=%s state=%u gen=%u origin=%s\n",
++		pds->service_path, SERVREG_SERVICE_STATE_UP, gen, origin);
++	fx3_e5d9_audio_pd_up("lpass", gen, pds->service_path,
++			     SERVREG_SERVICE_STATE_UP, pds, FX3_E5D9_UP_DELAY_MS != 0);
++}
++
+ static int pdr_register_listener(struct pdr_handle *pdr,
+ 				 struct pdr_service *pds,
+ 				 bool enable)
+ {
+-	struct servreg_register_listener_resp resp;
++	struct fx3_e5d9_listener listener = { .peer = pds->addr };
++	unsigned int gen = pds->fx3_e5d9_peer_gen;
+ 	struct servreg_register_listener_req req;
+-	struct qmi_txn txn;
+ 	int ret;
+ 
+-	ret = qmi_txn_init(&pdr->notifier_hdl, &txn,
+-			   servreg_register_listener_resp_ei,
+-			   &resp);
++	ret = qmi_txn_init(&pdr->notifier_hdl, &listener.txn, NULL, NULL);
+ 	if (ret < 0)
+ 		return ret;
+ 
+@@ -149,41 +207,54 @@
+ 
+ 	pr_info("FX3E5C9 pdr_listener_send path=%s node=%u port=%u txn=%u enable=%u msg=0x%x\n",
+ 		pds->service_path, pds->addr.sq_node, pds->addr.sq_port,
+-		txn.id, req.enable, SERVREG_REGISTER_LISTENER_REQ);
++		listener.txn.id, req.enable, SERVREG_REGISTER_LISTENER_REQ);
+ 	ret = qmi_send_request(&pdr->notifier_hdl, &pds->addr,
+-			       &txn, SERVREG_REGISTER_LISTENER_REQ,
++			       &listener.txn, SERVREG_REGISTER_LISTENER_REQ,
+ 			       SERVREG_REGISTER_LISTENER_REQ_LEN,
+ 			       servreg_register_listener_req_ei,
+ 			       &req);
+ 	if (ret < 0) {
+ 		pr_info("FX3E5C9 pdr_listener_send_fail path=%s rc=%d origin=local_send\n",
+ 			pds->service_path, ret);
+-		qmi_txn_cancel(&txn);
++		qmi_txn_cancel(&listener.txn);
+ 		return ret;
+ 	}
+ 
+-	ret = qmi_txn_wait(&txn, 5 * HZ);
++	/* Indications and server changes share the QMI receive work. */
++	mutex_unlock(&pdr->list_lock);
++	ret = qmi_txn_wait(&listener.txn, 5 * HZ);
++	mutex_lock(&pdr->list_lock);
++	if (pdr->stopping || !pds->service_connected ||
++	    pds->need_notifier_register ||
++	    !fx3_e5d9_same_peer(&listener.peer, &pds->addr) ||
++	    gen != pds->fx3_e5d9_peer_gen)
++		return -ESTALE;
+ 	if (ret < 0) {
+ 		pr_err("PDR: %s register listener txn wait failed: %d\n",
+ 		       pds->service_path, ret);
+ 		pr_info("FX3E5C9 pdr_listener_wait path=%s txn=%u rc=%d origin=local_timeout state=DOWN(fallback)\n",
+-			pds->service_path, txn.id, ret);
++			pds->service_path, listener.txn.id, ret);
+ 		return ret;
+ 	}
+ 
+-	if (resp.resp.result != QMI_RESULT_SUCCESS_V01) {
++	if (listener.resp.resp.result != QMI_RESULT_SUCCESS_V01) {
+ 		pr_err("PDR: %s register listener failed: 0x%x\n",
+-		       pds->service_path, resp.resp.error);
++		       pds->service_path, listener.resp.resp.error);
+ 		pr_info("FX3E5C9 pdr_listener_result path=%s result=%u error=%u state_valid=%u state=%d origin=remote\n",
+-			pds->service_path, resp.resp.result, resp.resp.error,
+-			resp.curr_state_valid, resp.curr_state);
++			pds->service_path, listener.resp.resp.result, listener.resp.resp.error,
++			listener.resp.curr_state_valid, listener.resp.curr_state);
+ 		return -EREMOTEIO;
+ 	}
+ 
+ 	pr_info("FX3E5C9 pdr_listener_result path=%s result=%u error=%u state_valid=%u state=%d origin=remote\n",
+-		pds->service_path, resp.resp.result, resp.resp.error,
+-		resp.curr_state_valid, resp.curr_state);
+-	pds->state = resp.curr_state;
++		pds->service_path, listener.resp.resp.result, listener.resp.resp.error,
++		listener.resp.curr_state_valid, listener.resp.curr_state);
++	pds->state = listener.resp.curr_state_valid ?
++		     listener.resp.curr_state : SERVREG_SERVICE_STATE_DOWN;
++	if (enable && pds->service_connected && listener.peer.sq_port &&
++	    pds->state == SERVREG_SERVICE_STATE_UP &&
++	    !strcmp(pds->service_path, FX3_E5D9_AUDIO_PD))
++		fx3_e5d9_up(pds, gen, "listener-result");
+ 
+ 	return 0;
+ }
+@@ -206,6 +277,8 @@
+ 	int ret;
+ 
+ 	mutex_lock(&pdr->list_lock);
++	if (pdr->stopping)
++		goto unlock;
+ 	if (pdr->retry_pending) {
+ 		pdr->retry_pending = false;
+ 		list_for_each_entry(pds, &pdr->lookups, node) {
+@@ -226,6 +299,10 @@
+ 
+ 			pds->need_notifier_register = false;
+ 			ret = pdr_register_listener(pdr, pds, true);
++			if (pdr->stopping)
++				goto unlock;
++			if (ret == -ESTALE)
++				continue;
+ 			pr_info("FX3E5BV pdr_listener path=%s node=%u port=%u state=%#x rc=%d\n",
+ 				pds->service_path, pds->addr.sq_node,
+ 				pds->addr.sq_port, pds->state, ret);
+@@ -253,6 +330,7 @@
+ 		pdr->status(pds->state, pds->service_path, pdr->priv);
+ 		mutex_unlock(&pdr->status_lock);
+ 	}
++unlock:
+ 	mutex_unlock(&pdr->list_lock);
+ }
+ 
+@@ -264,6 +342,10 @@
+ 	struct pdr_service *pds;
+ 
+ 	mutex_lock(&pdr->list_lock);
++	if (pdr->stopping) {
++		mutex_unlock(&pdr->list_lock);
++		return 0;
++	}
+ 	list_for_each_entry(pds, &pdr->lookups, node) {
+ 		pr_info("FX3E5C9 pdr_notifier_match svc=%u inst=%u node=%u port=%u path=%s lookup_svc=%u lookup_inst=%u match=%u\n",
+ 			svc->service, svc->instance, svc->node, svc->port,
+@@ -277,6 +359,11 @@
+ 			pds->addr.sq_family = AF_QIPCRTR;
+ 			pds->addr.sq_node = svc->node;
+ 			pds->addr.sq_port = svc->port;
++			pds->fx3_e5d9_peer_gen = fx3_e5d9_get_gen();
++			if (!strcmp(pds->service_path, FX3_E5D9_AUDIO_PD))
++				pr_info("FX3E5D9 notifier_arrival path=%s gen=%u node=%u port=%u\n",
++					pds->service_path, pds->fx3_e5d9_peer_gen,
++					svc->node, svc->port);
+ 			queue_work(pdr->notifier_wq, &pdr->notifier_work);
+ 		}
+ 	}
+@@ -293,9 +380,16 @@
+ 	struct pdr_service *pds;
+ 
+ 	mutex_lock(&pdr->list_lock);
++	if (pdr->stopping) {
++		mutex_unlock(&pdr->list_lock);
++		return;
++	}
+ 	list_for_each_entry(pds, &pdr->lookups, node) {
+ 		if (pds->service == svc->service &&
+-		    pds->instance == svc->instance) {
++		    pds->instance == svc->instance &&
++		    pds->addr.sq_node == svc->node && pds->addr.sq_port == svc->port) {
++			if (!strcmp(pds->service_path, FX3_E5D9_AUDIO_PD))
++				fx3_e5d9_audio_pd_down(pds->fx3_e5d9_peer_gen, pds);
+ 			pds->service_connected = false;
+ 			pds->need_notifier_remove = true;
+ 			pds->addr.sq_node = 0;
+@@ -312,7 +406,7 @@
+ };
+ 
+ static int pdr_send_indack_msg(struct pdr_handle *pdr, struct pdr_service *pds,
+-			       u16 tid)
++			       struct sockaddr_qrtr *peer, u16 tid)
+ {
+ 	struct servreg_set_ack_resp resp;
+ 	struct servreg_set_ack_req req;
+@@ -327,7 +421,7 @@
+ 	req.transaction_id = tid;
+ 	strcpy(req.service_path, pds->service_path);
+ 
+-	ret = qmi_send_request(&pdr->notifier_hdl, &pds->addr,
++	ret = qmi_send_request(&pdr->notifier_hdl, peer,
+ 			       &txn, SERVREG_SET_ACK_REQ,
+ 			       SERVREG_SET_ACK_REQ_LEN,
+ 			       servreg_set_ack_req_ei,
+@@ -357,12 +451,37 @@
+ {
+ 	struct pdr_handle *pdr = container_of(work, struct pdr_handle,
+ 					      indack_work);
+-	struct pdr_list_node *ind, *tmp;
++	struct pdr_list_node *ind;
+ 	struct pdr_service *pds;
+ 	unsigned long timeout;
+ 
+-	list_for_each_entry_safe(ind, tmp, &pdr->indack_list, node) {
++	for (;;) {
++		mutex_lock(&pdr->list_lock);
++		ind = list_first_entry_or_null(&pdr->indack_list, struct pdr_list_node, node);
++		if (!ind) {
++			mutex_unlock(&pdr->list_lock);
++			break;
++		}
++		list_del(&ind->node);
+ 		pds = ind->pds;
++		if (!strcmp(pds->service_path, FX3_E5D9_AUDIO_PD)) {
++			if (!pds->service_connected ||
++			    !fx3_e5d9_same_peer(&ind->peer, &pds->addr) ||
++			    ind->arrival_gen != pds->fx3_e5d9_peer_gen ||
++			    ind->arrival_gen != fx3_e5d9_get_gen()) {
++				pr_info("FX3E5D9 audio_pd_up_dropped origin=indication tid=%u reason=stale\n",
++					ind->transaction_id);
++				mutex_unlock(&pdr->list_lock);
++				kfree(ind);
++				continue;
++			}
++			if (ind->curr_state == SERVREG_SERVICE_STATE_UP)
++				fx3_e5d9_up(pds, ind->arrival_gen, "indication");
++			else if (ind->curr_state == SERVREG_SERVICE_STATE_DOWN &&
++				 fx3_e5d9_audio_pd_down(ind->arrival_gen, pds))
++				pds->fx3_e5d9_peer_gen = ind->arrival_gen + 1;
++		}
++		mutex_unlock(&pdr->list_lock);
+ 
+ 		mutex_lock(&pdr->status_lock);
+ 		pds->state = ind->curr_state;
+@@ -373,15 +492,11 @@
+ 		mutex_unlock(&pdr->status_lock);
+ 
+ 		/* Ack the indication after clients release the PD resources */
+-		pdr_send_indack_msg(pdr, pds, ind->transaction_id);
++		pdr_send_indack_msg(pdr, pds, &ind->peer, ind->transaction_id);
+ 
+ 		pr_info("PDR: Indication ack sent to %s, state: 0x%x, trans-id: %d\n",
+ 			pds->service_path, pds->state, ind->transaction_id);
+ 
+-		mutex_lock(&pdr->list_lock);
+-		list_del(&ind->node);
+-		mutex_unlock(&pdr->list_lock);
+-
+ 		kfree(ind);
+ 	}
+ }
+@@ -395,13 +510,20 @@
+ 	const struct servreg_state_updated_ind *ind_msg = data;
+ 	struct pdr_list_node *ind;
+ 	struct pdr_service *pds;
++	unsigned int gen = fx3_e5d9_get_gen();
+ 	bool found = false;
+ 
+ 	if (!ind_msg || !ind_msg->service_path[0] ||
+ 	    strlen(ind_msg->service_path) > SERVREG_NAME_LENGTH)
+ 		return;
+ 
++	ind = kzalloc(sizeof(*ind), GFP_KERNEL);
++	if (!ind)
++		return;
++
+ 	mutex_lock(&pdr->list_lock);
++	if (pdr->stopping)
++		goto drop;
+ 	list_for_each_entry(pds, &pdr->lookups, node) {
+ 		if (strcmp(pds->service_path, ind_msg->service_path))
+ 			continue;
+@@ -409,10 +531,15 @@
+ 		found = true;
+ 		break;
+ 	}
+-	mutex_unlock(&pdr->list_lock);
+-
+ 	if (!found)
+-		return;
++		goto drop;
++	if (!strcmp(pds->service_path, FX3_E5D9_AUDIO_PD) &&
++	    (!pds->service_connected || !pds->addr.sq_port ||
++	     !fx3_e5d9_same_peer(sq, &pds->addr))) {
++		pr_info("FX3E5D9 audio_pd_peer_mismatch origin=indication tid=%u\n",
++			ind_msg->transaction_id);
++		goto drop;
++	}
+ 
+ 	pr_info("PDR: Indication received from %s, state: 0x%x, trans-id: %d\n",
+ 		ind_msg->service_path, ind_msg->curr_state,
+@@ -421,20 +548,21 @@
+ 		ind_msg->service_path, ind_msg->curr_state,
+ 		ind_msg->transaction_id);
+ 
+-	ind = kzalloc(sizeof(*ind), GFP_KERNEL);
+-	if (!ind)
+-		return;
+-
++	ind->peer = pds->addr;
++	ind->arrival_gen = gen;
+ 	ind->transaction_id = ind_msg->transaction_id;
+ 	ind->curr_state = ind_msg->curr_state;
+ 	ind->pds = pds;
+ 
+ 	timer_setup(&ind->timer, ind_notif_timeout_handler, 0);
+-	mutex_lock(&pdr->list_lock);
+ 	list_add_tail(&ind->node, &pdr->indack_list);
++	queue_work(pdr->indack_wq, &pdr->indack_work);
+ 	mutex_unlock(&pdr->list_lock);
++	return;
+ 
+-	queue_work(pdr->indack_wq, &pdr->indack_work);
++drop:
++	mutex_unlock(&pdr->list_lock);
++	kfree(ind);
+ }
+ 
+ static const struct qmi_msg_handler qmi_indication_handler[] = {
+@@ -445,6 +573,13 @@
+ 		.decoded_size = sizeof(struct servreg_state_updated_ind),
+ 		.fn = pdr_indication_cb,
+ 	},
++	{
++		.type = QMI_RESPONSE,
++		.msg_id = SERVREG_REGISTER_LISTENER_REQ,
++		.ei = servreg_register_listener_resp_ei,
++		.decoded_size = sizeof(struct servreg_register_listener_resp),
++		.fn = fx3_e5d9_listener_response,
++	},
+ 	{}
+ };
+ 
+@@ -890,27 +1025,36 @@
+ void pdr_handle_release(struct pdr_handle *pdr)
+ {
+ 	struct pdr_service *pds, *tmp;
++	struct pdr_list_node *ind, *next;
+ 
+ 	if (IS_ERR_OR_NULL(pdr))
+ 		return;
+ 
+ 	mutex_lock(&pdr->list_lock);
+-	list_for_each_entry_safe(pds, tmp, &pdr->lookups, node) {
+-		list_del(&pds->node);
+-		kfree(pds);
+-	}
++	mutex_lock(&pdr->lock);
++	pdr->stopping = true;
++	mutex_unlock(&pdr->lock);
+ 	mutex_unlock(&pdr->list_lock);
+ 
+ 	del_timer_sync(&pdr->retry_timer);
+ 	cancel_work_sync(&pdr->locator_work);
+ 	cancel_work_sync(&pdr->notifier_work);
+ 	cancel_work_sync(&pdr->indack_work);
+-
++	qmi_handle_release(&pdr->locator_hdl);
++	qmi_handle_release(&pdr->notifier_hdl);
+ 	destroy_workqueue(pdr->notifier_wq);
+ 	destroy_workqueue(pdr->indack_wq);
+ 
+-	qmi_handle_release(&pdr->locator_hdl);
+-	qmi_handle_release(&pdr->notifier_hdl);
++	list_for_each_entry_safe(ind, next, &pdr->indack_list, node) {
++		list_del(&ind->node);
++		kfree(ind);
++	}
++	list_for_each_entry_safe(pds, tmp, &pdr->lookups, node) {
++		if (pds->service_connected && !strcmp(pds->service_path, FX3_E5D9_AUDIO_PD))
++			fx3_e5d9_audio_pd_down(pds->fx3_e5d9_peer_gen, pds);
++		list_del(&pds->node);
++		kfree(pds);
++	}
+ 
+ 	kfree(pdr);
+ }

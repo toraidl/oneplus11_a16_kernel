@@ -1,0 +1,16 @@
+E5D9 v5 offline gate ledger
+
+v4 independent re-audit: 14 SHA entries, full self-test and all three
+candidate reopens passed. The independently walked stock closure and
+the re-read v4 ELF evidence are in logs/dlkm-and-v4-elf-audit.txt.
+
+v5: build.sh --full compiled all three module pairs. The live ELF maps
+and Kbuild logs prove the arm selection, dependency edges, vermagic,
+module extent and the new pinned vmlinux imports. All three pack runs
+passed the ramdisk ABI gate, retained the E5D0 kernel Image and bootconfig,
+changed exactly seven decoded DT paths, and reopened the 93-module payload.
+The DT delta matches v3 and v4 byte-for-byte.
+
+Diagnostic package only. Separate vendor probes identified the APR binding
+and export conflict and exercised compilation against the pinned kernel.
+The combined audio cohort remains blocked. See REPORT.md and RUNBOOK.md.
