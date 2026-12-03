@@ -9766,3 +9766,23 @@ pstore will identify the last stage; pstore capture is pending the
 physical reset. GPU device runs are paused until that marker is known.
 E5BN (FastRPC 0x20c/audio PD) is the next device candidate. See
 review-e5bm-display-kgsl-stage-20261203/RUN-1-FINDING.md.
+
+## E4F_E5BN_FASTRPC_PD_RUN1_20261203
+
+E5BN (`c9310cc7…`) ran once (candidate `20ef1937…`). The FastRPC
+zero-limit bug is fixed: `fastrpc_init max_size_limit=0x78000000
+source=default`; at 25.705 s `buf_limit_pass size=0x20c
+limit=0x78000000 ... comm=sscrpcd` and `buf_alloc_ok size=0x20c`.
+The E5BK 0x20c loop is gone. The allocator is `sscrpcd` (sensors PD),
+not the audio daemon.
+
+Q6 still times out: attempts 0-3 at +0.26/+10.37/+20.36/+30.34 s all
+`rc=-110 state=0`; LSM all -110; `/proc/asound/cards` remains
+`--- no soundcards ---`; remoteproc0 running. The +45/+55/+80 attempts
+were not captured because ADB disappeared around device +69 s. The
++130 s watchdog returned stock #155 (`f7f4bb53…`, boot_completed=1).
+Next audio step: identify the audio-PD daemon/device and capture its
+FastRPC/PD logs, or trace APR TX/RX intents if the PD is already up.
+The GPU fix is delegated to Codex GPT-6.2 Sol (E5BO). See
+review-e5bn-fastrpc-pd-20261203/RUN-1-FINDING.md and
+device-run-manual/.
