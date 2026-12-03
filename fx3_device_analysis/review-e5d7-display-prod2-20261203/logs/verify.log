@@ -1,0 +1,31 @@
+E5D7-kona-display-prod2.img: OK
+ALLOW_RUN: OK
+offline-gate.txt: OK
+payload-readback.txt: OK
+REPORT.md: OK
+RUN-ONE-SHOT.md: OK
+build.sh: OK
+build-modules.sh: OK
+pack.py: OK
+verify.py: OK
+verify.sh: OK
+dtb-diff.txt: OK
+gpu-firmware.bootconfig: OK
+patches/0006-kgsl-e5d0-stop0.patch: OK
+patches/0007-kgsl-e5d6-apriv-removal.patch: OK
+patches/0008-kgsl-e5d7-postamble-protect.patch: OK
+image b2d9bd75a7b78a37aefa5e7f11db45afb3bac2be304f851840110038a2783125 80568320 bytes
+E5D0 base e92079192ddc89a2cef32e4848497c230879d9e349d83e64c55ba6dcea4ae262
+kernel Image 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53 41875968 bytes (byte-identical to E5D0)
+DTB 75cf7557c5bb300086b89aeb8c6ba3bd5acc67308302eaad2a93cd9fd812979c 575725 bytes (E5D0 b38ae4b57d184269f534869e50bdaf482fc7ee335c252c2710eed1f111d94f49; single-property delta only)
+ramdisk 4f48b8f10acba1422f1ccde9f4bb1de3b8872d9083410dcaf59f47008ae397b0 38109128 bytes (only msm_kgsl.ko differs vs E5D0)
+gzip CPIO 9fea736a23d53937e3d57fcf33b48083d7d5421810c83972d2b320c50d8c62a3 38109056 bytes (only msm_kgsl.ko differs)
+DT edit /soc/qcom,mdss_mdp@ae00000/qcom,sde-ubwc-version: <0x400> -> <0x40000000> at struct offset 330612 (0x50b74); raw DTB delta 2 bytes at 330612, 330614
+KGSL APRIV removal: a650v2 features u64 0x29ce -> 0x21ce at unique struct-head anchor (BIT(11) clear); .init.text/.exit.text/__versions/.modinfo/.data/.ref.data identical; old 39889664 -> new 39890512 bytes
+KGSL postamble wrap: a6xx_preemption_init scratch postamble 11 -> 15 dwords, CP_SET_PROTECTED_MODE(0) before / (1) after the 0x50e/0x50f RMW+WAIT pair (.text differs from E5D0 exactly by this bracketing; built tree reverse-applies 0006+0007+0008)
+compiled fx3_kgsl_stop_stage=0 fx3_kgsl_wdt_sec=0 (unchanged .modinfo, E5D0 defaults kept)
+bootconfig 52 data bytes checksum 0x00001170: kernel.firmware_class.path = "/vendor/firmware"
+E5D7 vs E5D0: ONLY DTB + msm_kgsl.ko differ; header (except ramdisk-size field), cmdline[512]+cmdline[1024], kernel, bootconfig footer, CPIO order/metadata, other 70 modules, helper, fstab set byte-identical
+PASS 71 ramdisk modules and 71 modules.load entries; module set, modules.dep/options and load order unchanged
+PASS CRC gate: 4918 module __versions entries, 0 mismatches, 0 unresolved; vmlinux __crc entries 13717
+PASS dependency/load-order gate: unresolved=0, missing-closure=0, load-order-errors=0
