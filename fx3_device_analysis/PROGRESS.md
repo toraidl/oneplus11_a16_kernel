@@ -10297,3 +10297,18 @@ H-sysmon STANDS — DSP publishes QRTR services but never announces
 SSCTL/user-PD. Next is DSP-firmware-side (Sol diagnosis -> Spark
 build, E5C9). Do not retry E5C7 as-is. See
 review-e5c7-audio-pdup-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5C8_KGSL_STOP11_RUN1_20261203
+
+E5C8 (`00377395…`, compiled stop_stage=11) booted once from stock
+#155. At 25.0 s: `fx3_kgsl_stop_stage=11`, `fx3_kgsl_last_stage=8`,
+`fx3_kgsl_done_stage=10`, `wdt_sec=0`,
+`firmware_class.path=/vendor/firmware`, `/dev/kgsl-3d0` 505,0 0666.
+`done_stage=10` proves stage 10 (`zap_pas_auth_reset`) exited ret=0;
+`last_stage=8` is expected probe bookkeeping (stages 9/10 return via
+the stop-checked path without ENTER, the only writer of last_stage).
+PAS auth + zap reset passed; 10 of 11 stages green. Only stage 11
+(`cp_set_secure_mode`) remains; dynamic-alignment fix stays parked.
+Phone returned to stock #155 (`379f80e9…`) normally. Next: final probe
+with compiled stop_stage=0 (run all) from E5C8. See
+review-e5c8-kgsl-stop11-20261203/RUN-1-FINDING.md and run1/.
