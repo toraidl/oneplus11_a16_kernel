@@ -10713,3 +10713,14 @@ via oplus_gauge_* + synthesized capacity_level); do NOT enable QG
 (wrong hardware model). plc ENOENT = stock noise; wirelessEnable
 null = feature gap. Shutdown risk conditional, not active (923s
 survived). Next-candidate battery sysfs/dumpsys check defined.
+
+## E4F_DISP_DIAG_20261204
+
+Correction to Luna SDE run-sheet: fx3_disp_state is ABSENT from
+the shipped E5D9 Image (strings-verified, SHA 1a22b906) — the
+param lives only in the E5D2/E5BH-era tree, not the E5D6+ Image
+line. Do NOT poll it on E5D9 (node does not exist). Port tasked to
+Luna MAX: fx3_disp_diag.h + sde_kms.c hook onto the exact E5D6+
+tree, strings-proof on rebuilt Image, for the combined image.
+Luna SDE verdict stands otherwise (PANEL-VERIFIABLE, 60s optical,
+stock-return check).
