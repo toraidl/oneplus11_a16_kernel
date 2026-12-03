@@ -81,9 +81,16 @@ dispatch — they rotate.
 | `acpRegistry_devin` `swe-2-1-medium` | devin | thought_level=max | 免费；思考久，并发≤2，派长活不派急活 |
 | `acpRegistry_devin` `swe-2-flash-medium` | devin | thought_level=max | 免费；flash 快版 (20261204 加入) |
 
-Concurrent workers alongside the pool: Luna MAX
-(`codex` `gpt-6-luna`, reasoningEffort=max, 重实现) and Devin
-SWE 2.1 MAX (上表). Depth ≤2 hops, breadth ~4 doesn't
-change; no recursive delegation; coordinator verifies cheaply
-(grep/SHA/make) before commit; model/provider switches need
-operator approval.
+Concurrent worker pool (operator-approved 20261204) — all four
+approved for parallel implementation work (breadth cap ~4 total):
+
+| Worker | Provider | Model | Setting |
+|---|---|---|---|
+| Luna MAX | codex | `gpt-6-luna` | reasoningEffort=max |
+| Devin SWE 2.1 MAX | acpRegistry_devin | `swe-2-1-medium` | thought_level=max (thinks long; ≤2 concurrent Devin) |
+| DeepSeek V4.1 Flash MAX | opencode | `opencode-go/deepseek-v4.1-flash` | variant=max |
+| Spark 1.3 XHigh | opencode | `opencode-go/muse-spark-1.3-contributor` | variant=xhigh |
+
+Depth ≤2 hops, no recursive delegation; coordinator verifies
+cheaply (grep/SHA/make) before commit; model/provider switches
+need operator approval.
