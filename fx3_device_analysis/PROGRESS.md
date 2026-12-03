@@ -10284,3 +10284,16 @@ stage 10 `zap_pas_auth_reset` EXIT ret=0, stage 11 STOP,
 `done_stage=10`. Keep the dynamic-alignment fix parked unless stage
 10 fails naming the carveout. See
 review-e5c6-kgsl-stop10-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5C7_AUDIO_RUN1_20261203
+
+E5C7 (`f8d7bff1…`) booted from stock #155; candidate lived past 63 s
+with ADB, then the watchdog rebooted to stock #155 (`b8ed6336…`).
+IPCRTR wire alive both ways (announce/intents/5 TX/RX_DONE); QRTR NS
+sees 9 DSP announcements but NO service-74 and NO SSCTL; locator +
+lookup still work (instance=74 rc=0); retries fire but state stays
+DOWN at 12/32/59 s; only cmd=9 on IPCRTR; APR still all -110. Verdict:
+H-sysmon STANDS — DSP publishes QRTR services but never announces
+SSCTL/user-PD. Next is DSP-firmware-side (Sol diagnosis -> Spark
+build, E5C9). Do not retry E5C7 as-is. See
+review-e5c7-audio-pdup-20261203/RUN-1-FINDING.md and run1/.
