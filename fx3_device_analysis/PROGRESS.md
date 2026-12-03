@@ -10357,3 +10357,23 @@ doorbell over dead endpoint. Intent scope stays excluded. Next is
 stimulus (re-HELLO/intent re-advertise/reopen), not more passive
 trace (Sol -> Spark). See
 review-e5d1-audio-fifo-20261203/RUN-1-FINDING.md and run1/.
+
+## E4F_E5D0_DISP_RUN2_APLUS_20261203
+
+A+ re-boot of unchanged E5D0 (`e9207919…`, ALLOW_RUN-2) from stock
+#155; candidate alive past 97 s, stock return `8c2fb5ba…`. Markers:
+M1 TRUE (pipe live: en=1 crtc_act=1 commits=25 kickoffs=1
+pp_done=1 esd=0x9f fb=232 DSI enabled bl_req=400, frozen after
+first active commit), M0 FALSE (Adreno650 present, ctx 1-3, but
+gpubusy 0/0 and zero Adreno/stub/GLES/RenderEngine/BootAnimation
+in 1.25 MB logcat), M2 FALSE (3 screencaps byte-identical black
+`e1496ee9…`), M3/M4 UNAVAILABLE (SF service calls denied as
+shell). Zero HWC layers, zero BootAnimation layers,
+bootanim stopped+exit=0, boot_completed empty, SoundTrigger VINTF
+loop still stalls boot. Backlight anomaly: brightness=400
+bl_power=0 but actual_brightness=0. Optical: handoff tear with
+fastboot text intact up top + bright green field below → link cut
+mid-frame at ~3.1 s (cause 1), backlight HW proven ON at handoff.
+Per table: M0 false → KGSL-interface investigation; E5D2 NOT
+triggered (M1 true, M3 unavailable-not-false). See
+review-e5d0-kgsl-full-20261203/RUN-2-FINDING.md and run2/.

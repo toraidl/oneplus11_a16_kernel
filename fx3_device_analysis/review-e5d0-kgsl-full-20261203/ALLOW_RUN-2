@@ -1,0 +1,17 @@
+# ALLOW_RUN-2 — second reviewed temporary boot of E5D0, display A+ capture
+
+Image: E5D0-kona-kgsl-full.img
+SHA-256: e92079192ddc89a2cef32e4848497c230879d9e349d83e64c55ba6dcea4ae262
+
+Basis: Opus 5.5 High review (Display black-screen diagnosis, completed):
+E5D0 already carries the E5BH display instrumentation
+(msm_drm 116b6368, fx3_disp_state/fx3_disp_trace params, E5BO helper
+files at 8/16/20/24/32/52/80 s) that run1 never collected.
+Decision A+: re-boot the UNCHANGED image with a fuller capture
+script + optical video + C1/C2 screen-colour controls.
+No new image (E5D2 held as conditional-only on M1/M3 triggers).
+
+Scope: one temporary `fastboot boot` on PEDM00/OP4E5D USB 7f95dee9
+from stock #155, return to stock #155 with `adb reboot` afterwards.
+No partition writes. Attempt guard: run2/ binds this SHA;
+any further boot needs a new ALLOW_RUN.
