@@ -9750,3 +9750,19 @@ services never answering Q6. Next: instrument fastrpc_buf_alloc
 audio-PD path, capture earlier Q6 retries (+10/+20/+30/+45) and full
 ps/logcat before the ADB loss. See review-e5bk-q6-retry-20261203/
 RUN-1-FINDING.md and device-run/.
+
+## E4F_E5BM_KGSL_STAGE_RUN1_HANG_20261203
+
+E5BM (`01714aba…`) booted once with `/data/local/tmp/fx3_kgsl_stage=9`
+on stock #155. No ADB appeared at 22 s, 30 s or 75 s and fastboot was
+absent; the +60 s emergency_restart watchdog did not return the phone.
+The phone needs a physical force reset; no partition was written.
+Because stop_stage=9 should stop cleanly before zap_mdt_load, this means
+either the early helper lost the /data mount race and the full run hit
+the zap/SCM stage, or the hang is earlier in stages 1-8 (GMU
+GDSC/clks/FW/start, PDC/RSC, HFI, MMU/OOB, a6xx_start/RB/CP init), or
+the watchdog could not run with IRQs off. The pr_emerg markers in
+pstore will identify the last stage; pstore capture is pending the
+physical reset. GPU device runs are paused until that marker is known.
+E5BN (FastRPC 0x20c/audio PD) is the next device candidate. See
+review-e5bm-display-kgsl-stage-20261203/RUN-1-FINDING.md.
