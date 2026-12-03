@@ -10700,3 +10700,16 @@ panel emission deferred (operator absent); Android boot BLOCKED:
 no soundcards, SWT 69s kill verbatim (Neon confirmed). Stock
 b6e86824 normal. Early STAGE8 still lost (128KiB ring); dri
 counters root-only. See RUN-2-FINDING.md + run2/.
+
+## E4F_BATTERY_20261204
+
+Devin battery diagnosis: BATTERY-NOISE for boot gate (SWT remains
+the sole gate), BUT real candidate regression — 5.15 SMB5 expects
+QG/BMS IIO (absent: qpnp,fg disabled, no qcom,qpnp-qg, no
+CONFIG_QPNP_QG) while stock telemetry comes from external BQ27541
+via oplus_chg.ko (missing from ramdisk modules.load). Fix path:
+build oplus_chg.ko + BQ27541 into boot ramdisk (or compat bridge
+via oplus_gauge_* + synthesized capacity_level); do NOT enable QG
+(wrong hardware model). plc ENOENT = stock noise; wirelessEnable
+null = feature gap. Shutdown risk conditional, not active (923s
+survived). Next-candidate battery sysfs/dumpsys check defined.
