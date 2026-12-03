@@ -10041,6 +10041,20 @@ v1 i1, `pdr_locate … msm/adsp/audio_pd … instance=74 rc=0`, notifier UP
 separate item; it does not block the locator test or first CORE round
 trip. No image was built by the analysis task; no phone operation.
 
+## E4F_E5BY_AUDIO_RUN1_BOOTFAIL_20261203
+
+E5BY (`ac577a29…`) never booted: `fastboot boot` reported OKAY but 35
+ADB polls over ~40 s never showed `5.15.197`; when ADB returned it was
+already stock #155 (`071530f1…`, boot_completed=1). The RAM-booted
+candidate rebooted to stock on its own before ADB — an early
+(pre-ADB, first-stage) failure, implicating the first-stage fstab file
+bind (`/fx3-init.target.rc -> /vendor/etc/init/hw/init.target.rc`).
+The predicted "no mapper start" degraded mode never got a chance. No
+partition was written; the phone is healthy on stock. Do not retry
+this image; the builder must verify first-stage ramdisk correctness
+and rebuild under a new name (E5C0; E5BZ is the GPU stop5 build). See
+review-e5by-audio-locator-20261203/RUN-1-FINDING.md and run1/.
+
 ## E4F_E5BX_KGSL_STOP4_RUN1_20261203
 
 E5BX (`72de2c72…`, only msm_kgsl.ko differs from E5BW: compiled
