@@ -10823,3 +10823,33 @@ any vermagic with CRCs still enforced, first-stage loads in
 dep order; E5D9-56-module + E5D4 precedents. Pin tree
 /tmp/e5d9-v8-kernel-out (vmlinux e301aa12) small artifacts
 preserved in work/pin-evidence/. Next: boot + Neon prescription.
+
+## E4F_COMBINED_RUN1_20261204
+
+ALLOW_RUN-3 executed: combined `9ffdf18c…` booted (id
+`41e67927`), ~200 s watched, returned to stock `ba5d48d0`
+(`4.19 #155`, completed=1). Evidence in slice-combined/run1/
+(prestock, identity, dmesg-early/full/final, logcat-all 49k,
+lsmod).
+DISPLAY (headline): fx3_disp_state live — commits=4053,
+kickoffs=4029 = pp_done=4029 (zero drops), crtc_act=1,
+planes=2, fb 1088x2416 XBGR, en=1, bl_wire=0x9001,
+esd_0a=0x9f/esd_cnt=26. First quantitative SDE
+kickoff->PP-done proof on 5.15. (Optical emission still
+deferred.)
+AUDIO: 34/34 modules loaded (29 + 3 stubs + q6core +
+qcom_apr); DT delta live-verified (kona-adsp-pas,
+kona-mtp-snd-card). BUT: remoteproc lpass OFFLINE, zero rpmsg
+devices, msm-audio-apr UNBOUND, kona-asoc-snd bound ZERO
+devices, soundwire zero slaves, no card; soundtrigger HAL never
+registered (middleware keeps Connecting...), no SWT kills this
+run, boot_completed never set. adsprpcd x2 alive but fastrpc
+session setup fails (-EUSERS storm). pd-mapper + qrtr-ns
+running; PAS driver BOUND to lpass yet never booted it;
+firmware present (firmware_mnt adsp.b0x). FX3MOD 896-vs-960
+rejects were TRANSIENT (all 34 loaded anyway; same signature
+seen in E4C logs — pre-existing skew, non-blocking).
+RING-BUFFER FAILURE: log_buf_len=1M header edit did not stick
+(ring ~40-100 s, early dmesg only via first-ADB luck, cmdline
+still denied). Next image: LOG_BUF_SHIFT=20 compile-time
+(bootloader-proof). Full package -> Neon High for prescription.
