@@ -10921,3 +10921,12 @@ so the hang is NEW in the v2 delta. oplusreserve2/5 grab
 queued for after power-cycle (stock su); Luna static analysis
 tasked now (rank v2-delta suspects + v2.1 plan), oplusreserve
 confirmation as phase 2.
+
+## E4F_LUNA_HANG_DX_20261204
+
+v2 static hang analysis -> Luna MAX (codex, as reserved):
+rank v2-delta suspects for silent T+7-15s freeze, rule
+out non-delta causes, oplusreserve grep patterns per
+suspect, minimal v2.1 bisect plan + next-boot recipe.
+oplusreserve2/5 dumps queued as phase 2 after physical
+power-cycle (needs hands + stock su).
