@@ -10780,3 +10780,13 @@ OPEN QUESTION for Sol: E5D9's own msm_drm.ko + msm_kgsl.ko are
 the strict-vermagic gate for transports may be overstrict
 (E5D4 audio precedent also on record). 6 undefined imports need
 real providers regardless.
+
+## E4F_GATE_CLOSURE_20261204
+
+Gate-closure + combined pack tasked to Devin Claude Sonnet 5.5
+medium (thought_level=medium, accept-edits) per operator —
+codex Sol quota preserved for Luna-side work. Brief: authorized
+v5 stage_dtb repair + 6-import providers (real vs stub, judged)
++ transport load-path verdict (built-in ksymtab check first,
+E5D9 g8b939bb-loads + E5D4 precedents on record) + full gate
+re-run + pack + verify.sh. Output extends slice-combined/.
