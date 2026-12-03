@@ -10590,3 +10590,14 @@ avc pre-existing (E5D8 74x, E5D9 96x), cat-kgsl avc self-inflicted.
 Nothing outside kgsl/fault classes blocks gates; unfixable in
 no-flash scope. See stock-noise-baseline-20261203/EXCLUSION.md.
 ALLOW_RUN-2 premise updated (phone already on stock).
+
+## E4F_STOP_CLEARED_20261204
+
+Operator cleared STOP_ALL_TESTS (e4f-r14-r15 UFS ICC -22) after
+reviewing STOP-DISPOSITION-DRAFT.md: r14/r15 experimental init path
+specific; E5D9 delta is msm_kgsl.ko only; 22 UFS-backed boots since
+Dec 1 with zero ufshcd ib/ab -22; stock -22 lines unrelated drivers.
+Marker archived to
+exp-boot1/device-logs/STOP_ALL_TESTS.cleared-20261204-e4f-r14-r15
+(content preserved). E5D9 M2 (ALLOW_RUN-2) unblocked, awaits watched
+run.
