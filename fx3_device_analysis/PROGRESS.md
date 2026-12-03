@@ -10164,3 +10164,26 @@ ret=0; stage 4 is deliberately not entered. Phone returned to stock
 expected stage 4 `gmu_device_start` EXIT ret=0, stage 5 STOP,
 `done_stage=4`. See review-e5bx-kgsl-stop4-20261203/RUN-1-FINDING.md
 and run1/.
+
+## E4F_E5C3_PKG_SPARKHIGH_20261203
+
+Spark High rebuilt only msm_kgsl.ko from E5C2 (compiled stop_stage=8):
+`E5C3-kona-kgsl-stop8.img` (`68961304…`, 80,568,320 bytes). Local
+`sha256sum -c SHA256SUMS` all OK; GATE PASS 71 modules/4,918 CRCs,
+bootconfig `/vendor/firmware` unchanged. Deterministic across two
+build.sh runs. Run expects stage 7 MMU OOB HFI EXIT ret=0, stage 8
+STOP, `done_stage=7`. See review-e5c3-kgsl-stop8-20261203/.
+
+## E4F_E5C3_KGSL_STOP8_RUN1_20261203
+
+E5C3 (`68961304…`, only msm_kgsl.ko differs from E5C2: compiled
+stop_stage=8) booted once from stock #155. At 25.1 s:
+`fx3_kgsl_stop_stage=8`, `fx3_kgsl_last_stage=7`,
+`fx3_kgsl_done_stage=7`, `fx3_kgsl_wdt_sec=0`,
+`firmware_class.path=/vendor/firmware`, `/dev/kgsl-3d0` 505,0 0666.
+`done_stage=7` proves stage 7 (MMU OOB HFI) exited ret=0; stage 8 is
+deliberately not entered. Phone returned to stock #155 (`5bfedba0…`)
+normally. Next: E5C5 with compiled stop_stage=9 (only msm_kgsl.ko;
+E5C4 is the audio rebuild), expected stage 8 `gpu_start_rb_cp_init`
+EXIT ret=0, stage 9 STOP, `done_stage=8`. See
+review-e5c3-kgsl-stop8-20261203/RUN-1-FINDING.md and run1/.
