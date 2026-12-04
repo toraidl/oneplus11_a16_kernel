@@ -11301,3 +11301,14 @@ free-pool takes (no work lost), re-dispatched camera +
 battery to swe-2-1-medium thought=max (SWE2.1 MAX spec).
 Sensor queued 3rd (Devin <=2 concurrent rule); launches
 when either lands. Grok ban stands regardless.
+
+## E4F_CAMERA_SELF_20261204
+
+Grok camera output arrived post-cancel with checkable
+claims; coordinator re-verified every load-bearing one
+with own greps (mk files, 28 tombstones, near-empty camera
+config, dead dtsi) and wrote CAMERA-TRIAGE.md from scratch
+(grok file deleted uncommitted per ban). adsprpcd-SIGSEGV
+side-claim NOT in run2 logs — not pursued. SWE camera
+duplicate canceled (quota saved); sensor SWE launched
+(Devin 2/2 busy: battery + sensor).
