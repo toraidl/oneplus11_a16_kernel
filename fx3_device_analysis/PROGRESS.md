@@ -12307,3 +12307,21 @@ handed to the agent to diagnose + fix with live dmesg available
 (no more wedge).
 OPS NOTE: operator will continue tonight with the 8T-flash
 workflow; no further device runs until then.
+
+## E4F_V218_PACK_20261204
+
+Sol v2.18: `251d282b…` (95,993,856 B). Root cause of the unbound
+sound device found statically: TWO permanent -EPROBE_DEFER
+blockers inside snd_soc_register_card - "btfmslim_slave"
+(DT qcom,wcn-bt=1 appends msm_wcn_be_dai_links) and the
+ext-disp audio codec (DT qcom,ext-disp-audio-rx=1). Neither
+component exists in vmlinux or any of the 125 modules, so the
+card deferred forever and never retried to success. NOT caused
+by the wsa skip (wsa_max==0 and the wsa DAIs come from
+bolero_codec).
+Fix: fx3_skip_missing_codecs (bool, default true) skips the
+ext_disp and wcn_bt links when their codec components are
+absent, plus full kona probe markers and a defer reporter.
+2 CPIO members (init 75 slots; machine_dlkm). Image/DTB/
+bootconfig/other 122 modules identical; verify green on
+coordinator re-run. ALLOW_RUN-29 issued.
