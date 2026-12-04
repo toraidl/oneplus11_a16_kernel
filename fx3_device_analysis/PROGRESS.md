@@ -11184,3 +11184,14 @@ no-trigger-no-hang data point. Baseline healthy to close
 w1.saved.txt from the failed second is VOID (empty capture;
 seal only counts with content). Attempt #4 next: START +
 POPULATE on fresh boot with pre-staged minimal commands.
+
+## E4F_V25_RUN4_20261204
+
+run4: adbd/USB transient drop at +12 s (re-enumeration
+signature; same boot continuous, uptime 86 s+ after) ate
+the trigger command; start gate polled out at T+44 s with
+trigger_seen=0. 4th no-trigger-no-hang point; baseline
+healthy (disp perfect, no cards). Root fix for attempt #5:
+single on-device conditional (verify-closed + atomic
+trigger in ONE shell) + immediate retry on transport loss
+instead of bus-checking. Returned to stock.
