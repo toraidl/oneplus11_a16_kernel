@@ -1,0 +1,6 @@
+ALLOW_RUN-10 (coordinator-issued; standing delegation + operator present):
+Image slice-combined-v2.5/boot.img SHA e393ff16...dd337 (unchanged, CFI-proven).
+Scope: ONE temporary `fastboot boot`; pre-boot rm BOTH triggers + VERIFY ABSENT;
+W0 +5-7s, sealed W1 +20-25s, fresh timed START +28-31s (atomic rename), post-start
+capture (populate CLOSED), POPULATE trigger once + card/PCM/disp checks, W2/W3;
+then `adb reboot` to stock + identity verify. STOP clear.

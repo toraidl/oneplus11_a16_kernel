@@ -11173,3 +11173,14 @@ NEXT: populate run on SAME v2.5 image (no rebuild): fresh
 boot, rm BOTH triggers pre-boot + verify (attempt#2 flaw:
 stale file consumed at +8.5s, seal invalid), timed START,
 post-start capture, POPULATE trigger once, card/PCM check.
+
+## E4F_V25_RUN3_20261204
+
+run3: adbd transient drop ate the trigger window (device
+back, same boot 99b981c5, uptime continuous); start gate
+polled out at T+44s (trigger_seen=0, safe fallback) — 3rd
+no-trigger-no-hang data point. Baseline healthy to close
+(disp perfect, no cards as designed). Returned to stock.
+w1.saved.txt from the failed second is VOID (empty capture;
+seal only counts with content). Attempt #4 next: START +
+POPULATE on fresh boot with pre-staged minimal commands.
