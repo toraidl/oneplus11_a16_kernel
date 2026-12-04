@@ -1,0 +1,97 @@
+== kernel identity ==
+5.15.197-o-g5f6c469e916c-dirty
+#define UTS_RELEASE "5.15.197-o-g5f6c469e916c-dirty"
+Image bytes 43448832
+40810234b8401e77b6fc462cb2cd118f9889d776c626a91cf8412ed93ea61eb2  /tmp/e5-wifi-out/arch/arm64/boot/Image
+== required export proof ==
+cfg80211_get_bss: 0x50a1e0d0	cfg80211_get_bss	net/wireless/cfg80211	EXPORT_SYMBOL	
+cfg80211_roamed: 0x765068c1	cfg80211_roamed	net/wireless/cfg80211	EXPORT_SYMBOL	
+cfg80211_ch_switch_notify: 0x4474f21c	cfg80211_ch_switch_notify	net/wireless/cfg80211	EXPORT_SYMBOL	
+wiphy_register: 0x8c71da4a	wiphy_register	net/wireless/cfg80211	EXPORT_SYMBOL	
+ieee80211_hdrlen: 0x7ef39823	ieee80211_hdrlen	net/wireless/cfg80211	EXPORT_SYMBOL	
+mhi_register_controller: 0x86412e7d	mhi_register_controller	drivers/bus/mhi/host/mhi	EXPORT_SYMBOL_GPL	
+mhi_get_soc_info: MISSING
+qmi_handle_init: 0xf1affc9a	qmi_handle_init	drivers/soc/qcom/qmi_helpers	EXPORT_SYMBOL	
+qrtr_endpoint_register: 0x694f4fc7	qrtr_endpoint_register	net/qrtr/qrtr	EXPORT_SYMBOL_GPL	
+== collect stripped modules ==
+collected 9 modules
+cfg80211.ko
+qrtr-mhi.ko
+cnss_prealloc.ko
+cnss_utils.ko
+cnss_plat_ipc_qmi_svc.ko
+wlan_firmware_service.ko
+cnss2.ko
+cnss_nl.ko
+qca_cld3_wlan.ko
+cfg80211.ko:
+qrtr-mhi.ko: mhi.ko qrtr.ko
+cnss_prealloc.ko:
+cnss_utils.ko:
+cnss_plat_ipc_qmi_svc.ko: qmi_helpers.ko
+wlan_firmware_service.ko: qmi_helpers.ko
+cnss2.ko: qmi_helpers.ko wlan_firmware_service.ko pinctrl-msm.ko mhi.ko cnss_prealloc.ko cnss_plat_ipc_qmi_svc.ko cnss_utils.ko
+cnss_nl.ko:
+qca_cld3_wlan.ko: cnss2.ko cfg80211.ko
+== vermagic evidence ==
+== cfg80211.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=
+
+== qrtr-mhi.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=mhi,qrtr
+
+== cnss_prealloc.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=
+
+== cnss_utils.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=
+
+== cnss_plat_ipc_qmi_svc.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=qmi_helpers
+
+== wlan_firmware_service.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=qmi_helpers
+
+== cnss2.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=qmi_helpers,wlan_firmware_service,pinctrl-msm,mhi,cnss_prealloc,cnss_plat_ipc_qmi_svc,cnss_utils
+
+== cnss_nl.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=
+
+== qca_cld3_wlan.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=cnss2,cfg80211
+== unresolved symbol check ==
+== cfg80211.ko: undefined=195 resolved=195 unresolved=0
+== cnss2.ko: undefined=307 resolved=307 unresolved=0
+== cnss_nl.ko: undefined=8 resolved=8 unresolved=0
+== cnss_plat_ipc_qmi_svc.ko: undefined=33 resolved=33 unresolved=0
+== cnss_prealloc.ko: undefined=14 resolved=14 unresolved=0
+== cnss_utils.ko: undefined=34 resolved=34 unresolved=0
+== qca_cld3_wlan.ko: undefined=470 resolved=470 unresolved=0
+== qrtr-mhi.ko: undefined=18 resolved=18 unresolved=0
+== wlan_firmware_service.ko: undefined=4 resolved=4 unresolved=0
+== pack boot image ==
+Traceback (most recent call last):
+  File "/home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261204/stage1/pack-wifi-stage1.py", line 121, in <module>
+    if __name__=='__main__': main()
+                             ~~~~^^
+  File "/home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261204/stage1/pack-wifi-stage1.py", line 120, in main
+    verify(STAGE/'boot.img',modules)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261204/stage1/pack-wifi-stage1.py", line 102, in verify
+    old=list(edit['entries'](unpack_cpio(oldarc))); newe=list(edit['entries'](unpack_cpio(newarc)))
+                                                                              ~~~~~~~~~~~^^^^^^^^
+  File "/home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261204/stage1/pack-wifi-stage1.py", line 43, in unpack_cpio
+    if r.returncode: raise ValueError('zstd ramdisk decompress failed: '+r.stderr.decode(errors='replace'))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: zstd ramdisk decompress failed: zstd: /*stdin*\: unknown header 
+

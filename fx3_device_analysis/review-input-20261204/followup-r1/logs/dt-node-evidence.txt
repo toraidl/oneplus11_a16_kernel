@@ -1,0 +1,64 @@
+Target node from effective merged Find X3 tree:
+ 34026			i2c@a94000 {
+ 34027				compatible = "qcom,i2c-geni";
+ 34028				reg = <0xa94000 0x4000>;
+ 34029				interrupts = <0x00 0x166 0x04>;
+ 34030				#address-cells = <0x01>;
+ 34031				#size-cells = <0x00>;
+ 34032				clock-names = "se-clk\0m-ahb\0s-ahb";
+ 34033				clocks = <0x16 0x74 0x16 0x86 0x16 0x87>;
+ 34034				dmas = <0x2a8 0x00 0x05 0x03 0x40 0x00 0x2a8 0x01 0x05 0x03 0x40 0x00>;
+ 34035				dma-names = "tx\0rx";
+ 34036				pinctrl-names = "default\0sleep";
+ 34037				pinctrl-0 = <0x2b3>;
+ 34038				pinctrl-1 = <0x2b4>;
+ 34039				qcom,wrapper-core = <0x2a7>;
+ 34040				status = "okay";
+ 34041				phandle = <0x5d3>;
+ 34042	
+ 34043				s6sy791_19065@48 {
+ 34101				synaptics20061@4B {
+ 34102					compatible = "synaptics-s3908";
+ 34103					reg = <0x4b>;
+ 34104					chip-name = "S3908";
+ 34105					interrupt-parent = <0x65>;
+ 34106					interrupts = <0x27 0x2008>;
+ 34107					vdd_2v8-supply = <0x380>;
+ 34108					vcc_1v8-supply = <0x386>;
+ 34109					vdd_2v8_volt = <0x2de600>;
+ 34110					irq-gpio = <0x65 0x27 0x2008>;
+
+Driver OF match table from vendor source:
+   724	static const struct of_device_id geni_i2c_dt_match[] = {
+   725		{ .compatible = "qcom,geni-i2c" },
+   726		{}
+   727	};
+   728	MODULE_DEVICE_TABLE(of, geni_i2c_dt_match);
+   729	
+   730	static struct platform_driver geni_i2c_driver = {
+
+Scratch OF match table with Find X3 compatibility alias:
+   724	static const struct of_device_id geni_i2c_dt_match[] = {
+   725		{ .compatible = "qcom,geni-i2c" },
+   726		{ .compatible = "qcom,i2c-geni" },
+   727		{}
+   728	};
+   729	MODULE_DEVICE_TABLE(of, geni_i2c_dt_match);
+   730	
+   731	static struct platform_driver geni_i2c_driver = {
+
+Compiled module aliases:
+of:N*T*Cqcom,geni-i2c
+of:N*T*Cqcom,geni-i2cC*
+of:N*T*Cqcom,i2c-geni
+of:N*T*Cqcom,i2c-geniC*
+
+DTBO target fixup:
+		qupv3_se13_i2c = "/fragment@66:target:0";
+
+Synaptics module OF match table:
+  7705	static struct of_device_id syna_match_table[] = {
+  7706		{ .compatible = TPD_DEVICE, },
+  7707		{ .compatible = "synaptics-s3908", },
+  7708		{ }
+  7709	};

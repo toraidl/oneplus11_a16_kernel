@@ -1,0 +1,9 @@
+cfg80211.ko:
+qrtr-mhi.ko: mhi.ko qrtr.ko
+cnss_prealloc.ko:
+cnss_utils.ko:
+cnss_plat_ipc_qmi_svc.ko: qmi_helpers.ko
+wlan_firmware_service.ko: qmi_helpers.ko
+cnss2.ko: qmi_helpers.ko wlan_firmware_service.ko pinctrl-msm.ko mhi.ko cnss_prealloc.ko cnss_plat_ipc_qmi_svc.ko cnss_utils.ko
+cnss_nl.ko:
+qca_cld3_wlan.ko: cnss2.ko cfg80211.ko

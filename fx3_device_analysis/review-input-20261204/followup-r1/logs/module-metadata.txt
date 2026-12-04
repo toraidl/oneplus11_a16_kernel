@@ -1,0 +1,150 @@
+
+[buildvariant.ko]
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/followup-r1/ko/buildvariant.ko
+license:        GPL v2
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           buildvariant
+depends:        
+scmversion:     gc00bf883e2b6-dirty
+parm:           buildvariant:buildvariant=<buildvariant> (string)
+sha256: a622a73ac29493e107ca57c45252afb51d89d04ff3d86d87ed0028f0ae3913c1
+
+[fingerprint_spi.ko]
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/followup-r1/ko/fingerprint_spi.ko
+author:         Security group
+description:    Fingerprint spi
+license:        GPL
+alias:          spi:spidev
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           fingerprint_spi
+depends:        
+scmversion:     gc00bf883e2b6-dirty
+parm:           bufsiz:data bytes in biggest supported SPI message (uint)
+sha256: 10169b3cbafddf2a4a893d7e8f3b08096bd135a1556a4d0388c193612ce82a5b
+
+[i2c-qcom-geni.ko]
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/followup-r1/ko/i2c-qcom-geni.ko
+description:    I2C Controller Driver for GENI based QUP cores
+license:        GPL v2
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           i2c_qcom_geni
+depends:        
+alias:          of:N*T*Cqcom,geni-i2c
+alias:          of:N*T*Cqcom,geni-i2cC*
+alias:          of:N*T*Cqcom,i2c-geni
+alias:          of:N*T*Cqcom,i2c-geniC*
+scmversion:     g5657c77b52cb-dirty
+sha256: f9bb43e2dc48aaedb2a1fe95421ef475659ce01d822247bdf6d4f140a00adfc2
+
+[oplus_bsp_fw_update.ko]
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/followup-r1/ko/oplus_bsp_fw_update.ko
+author:         Qicai.gu
+description:    oplus kernel firmware loading support
+license:        GPL
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           oplus_bsp_fw_update
+depends:        
+scmversion:     gc00bf883e2b6-dirty
+sha256: 962288f052bda86e6595d291289ba3d95e60163394af2d8d2516664c302ccf9e
+
+[oplus_bsp_tp_comon.ko]
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/followup-r1/ko/oplus_bsp_tp_comon.ko
+description:    Touchscreen common Driver
+license:        GPL
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           oplus_bsp_tp_comon
+depends:        device_info,oplusboot,oplus_bsp_fw_update,oplus_bsp_tp_custom,fingerprint_spi,panel_event_notifier,boot_mode
+scmversion:     gc00bf883e2b6-dirty
+sha256: e6d4cd957a7aaf1d5861277542aa6af0658bc88cabcf1e3f4d1a25b0700aa603
+
+[oplus_bsp_tp_custom.ko]
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/followup-r1/ko/oplus_bsp_tp_custom.ko
+description:    Touchscreen Driver
+license:        GPL
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           oplus_bsp_tp_custom
+depends:        oplus_project
+scmversion:     gc00bf883e2b6-dirty
+parm:           dsi_display1:oplus_bsp_tp_custom.dsi_display1=<display node> for secondary dsi display node name (string)
+parm:           dsi_display0:oplus_bsp_tp_custom.dsi_display0=<display node> for primary dsi display node name (string)
+sha256: 481eaaf357d9d760025d5804eaffb3784682c9d399897c985e489c2e87575576
+
+[oplus_bsp_tp_syna_comnon.ko]
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/followup-r1/ko/oplus_bsp_tp_syna_comnon.ko
+description:    Touchscreen Synaptics Common Interface
+license:        GPL
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           oplus_bsp_tp_syna_comnon
+depends:        oplus_bsp_tp_comon
+scmversion:     gc00bf883e2b6-dirty
+sha256: 077a29466d103a3943a1c3b1e3bb8a51b29b2b9e2d37840738f344f02efe53fa
+
+[oplus_bsp_tp_tcm_oncell.ko]
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/followup-r1/ko/oplus_bsp_tp_tcm_oncell.ko
+description:    Touchscreen Synaptics tcm oncell Driver
+license:        GPL
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           oplus_bsp_tp_tcm_oncell
+depends:        oplus_bsp_tp_comon,oplus_bsp_tp_syna_comnon,oplus_bsp_tp_custom
+scmversion:     gc00bf883e2b6-dirty
+sha256: 0b18c8dc598c13416fafd1d3255da9a64a7bbc4a9fa4a378ae70f1c55b34e718
+
+[oplus_project.ko]
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/followup-r1/ko/oplus_project.ko
+description:    OPLUS project version
+license:        GPL v2
+author:         Joshua
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           oplus_project
+depends:        oplusboot,buildvariant,smem
+scmversion:     g5657c77b52cb-dirty
+sha256: 17c1dcbc5bd668a368709e19490839e4e51bf8dbd3404dfe5a61d72007eb0e3e
+
+[oplusboot.ko]
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/followup-r1/ko/oplusboot.ko
+license:        GPL v2
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           oplusboot
+depends:        
+scmversion:     gc00bf883e2b6-dirty
+parm:           stackup_pcb_absent_status:oplusboot.stackup_pcb_absent=<stackup_pcb_detect_absent>
+parm:           stackup_pcb_absent:string
+parm:           prjname:oplusboot.prjname=<prjname> (string)
+parm:           verifiedbootstate:oplusboot.verifiedbootstate=<verifiedbootstate> (string)
+parm:           serialno:oplusboot.serialno=<serialno> (string)
+parm:           mode:oplusboot.mode=<mode> (string)
+sha256: 9b010eb69c65a41cfdef449aa4253973a696674c528af540f9cdae3db861653a
+
+[panel_event_notifier.ko]
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/followup-r1/ko/panel_event_notifier.ko
+license:        GPL v2
+description:    Qualcomm Technologies, Inc. Panel event notifier
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           panel_event_notifier
+depends:        
+scmversion:     gc00bf883e2b6-dirty
+sha256: 43bf72b9f06e1ba22da1b6e22f3fc4ef28cd05fe67f6cb38bd69ed0951b7d668
+
+[qpnp-power-on.ko]
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/followup-r1/ko/qpnp-power-on.ko
+description:    QPNP PMIC Power-on driver
+license:        GPL v2
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           qpnp_power_on
+depends:        
+scmversion:     gc00bf883e2b6-dirty
+sha256: 1d3a1ca6cf7d86cdffb0e805a43b98d39ac506000439797591965086c37bc0dc
+
+[smem.ko]
+filename:       /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/followup-r1/ko/smem.ko
+author:         Bjorn Andersson <bjorn.andersson@sonymobile.com>
+description:    Qualcomm Shared Memory Manager
+license:        GPL v2
+softdep:        pre: qcom_hwspinlock
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           smem
+depends:        
+alias:          of:N*T*Cqcom,smem
+alias:          of:N*T*Cqcom,smemC*
+scmversion:     gc00bf883e2b6-dirty
+sha256: e63e3ff49ddf93bba4b26608e5679a026b07b6102ea037a24a8a7f136ee74028

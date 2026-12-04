@@ -1,0 +1,104 @@
+== kernel identity ==
+5.15.197-o-g5f6c469e916c-dirty
+#define UTS_RELEASE "5.15.197-o-g5f6c469e916c-dirty"
+Image bytes 43448832
+40810234b8401e77b6fc462cb2cd118f9889d776c626a91cf8412ed93ea61eb2  /tmp/e5-wifi-out/arch/arm64/boot/Image
+== required export proof ==
+cfg80211_get_bss: 0x50a1e0d0	cfg80211_get_bss	net/wireless/cfg80211	EXPORT_SYMBOL	
+cfg80211_roamed: 0x765068c1	cfg80211_roamed	net/wireless/cfg80211	EXPORT_SYMBOL	
+cfg80211_ch_switch_notify: 0x4474f21c	cfg80211_ch_switch_notify	net/wireless/cfg80211	EXPORT_SYMBOL	
+wiphy_register: 0x8c71da4a	wiphy_register	net/wireless/cfg80211	EXPORT_SYMBOL	
+ieee80211_hdrlen: 0x7ef39823	ieee80211_hdrlen	net/wireless/cfg80211	EXPORT_SYMBOL	
+mhi_register_controller: 0x86412e7d	mhi_register_controller	drivers/bus/mhi/host/mhi	EXPORT_SYMBOL_GPL	
+qmi_handle_init: 0xf1affc9a	qmi_handle_init	drivers/soc/qcom/qmi_helpers	EXPORT_SYMBOL	
+qrtr_endpoint_register: 0x694f4fc7	qrtr_endpoint_register	net/qrtr/qrtr	EXPORT_SYMBOL_GPL	
+== collect stripped modules ==
+collected 9 modules
+cfg80211.ko
+qrtr-mhi.ko
+cnss_prealloc.ko
+cnss_utils.ko
+cnss_plat_ipc_qmi_svc.ko
+wlan_firmware_service.ko
+cnss2.ko
+cnss_nl.ko
+qca_cld3_wlan.ko
+cfg80211.ko:
+qrtr-mhi.ko: mhi.ko qrtr.ko
+cnss_prealloc.ko:
+cnss_utils.ko:
+cnss_plat_ipc_qmi_svc.ko: qmi_helpers.ko
+wlan_firmware_service.ko: qmi_helpers.ko
+cnss2.ko: qmi_helpers.ko wlan_firmware_service.ko pinctrl-msm.ko mhi.ko cnss_prealloc.ko cnss_plat_ipc_qmi_svc.ko cnss_utils.ko
+cnss_nl.ko:
+qca_cld3_wlan.ko: cnss2.ko cfg80211.ko
+== vermagic evidence ==
+== cfg80211.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=
+
+== qrtr-mhi.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=mhi,qrtr
+
+== cnss_prealloc.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=
+
+== cnss_utils.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=
+
+== cnss_plat_ipc_qmi_svc.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=qmi_helpers
+
+== wlan_firmware_service.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=qmi_helpers
+
+== cnss2.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=qmi_helpers,wlan_firmware_service,pinctrl-msm,mhi,cnss_prealloc,cnss_plat_ipc_qmi_svc,cnss_utils
+
+== cnss_nl.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=
+
+== qca_cld3_wlan.ko
+vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends=cnss2,cfg80211
+== unresolved symbol check ==
+== cfg80211.ko: undefined=195 resolved=195 unresolved=0
+== cnss2.ko: undefined=307 resolved=307 unresolved=0
+== cnss_nl.ko: undefined=8 resolved=8 unresolved=0
+== cnss_plat_ipc_qmi_svc.ko: undefined=33 resolved=33 unresolved=0
+== cnss_prealloc.ko: undefined=14 resolved=14 unresolved=0
+== cnss_utils.ko: undefined=34 resolved=34 unresolved=0
+== qca_cld3_wlan.ko: undefined=470 resolved=470 unresolved=0
+== qrtr-mhi.ko: undefined=18 resolved=18 unresolved=0
+== wlan_firmware_service.ko: undefined=4 resolved=4 unresolved=0
+== pack boot image ==
+ok: DTB byte-identical 8f5378f8da963857d58a7c5ddf65acfb29fcc399015355915b617d354b45dfae
+ok: bootconfig/footer byte-identical 140 87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c
+ok: CPIO added exactly lib/modules/5.15/cfg80211.ko, lib/modules/5.15/cnss2.ko, lib/modules/5.15/cnss_nl.ko, lib/modules/5.15/cnss_plat_ipc_qmi_svc.ko, lib/modules/5.15/cnss_prealloc.ko, lib/modules/5.15/cnss_utils.ko, lib/modules/5.15/qca_cld3_wlan.ko, lib/modules/5.15/qrtr-mhi.ko, lib/modules/5.15/wlan_firmware_service.ko
+ok: CPIO changed exactly modules.load and modules.dep; removed none
+ok: candidate boot.img 81383424 bytes sha256 979618d72b91dc33e7bfda79b3a1ae002407591f41cc34feebdb3b0168855403
+boot.img bytes 81383424
+979618d72b91dc33e7bfda79b3a1ae002407591f41cc34feebdb3b0168855403  boot.img
+== deliverable hashes ==
+c31136295f142e2e700ba63e2fbf9afd70ea1be47ebad216c5f37ca304788d2b  config.diff
+3a5a23a62b67db136769dca28b60162467564c6a825b6279c77d9518bdb9bb97  wifi-stage1-source.patch
+3a5a23a62b67db136769dca28b60162467564c6a825b6279c77d9518bdb9bb97  wlan-platform.patch
+6cfcf24a0e421a7eac67a0c91c6f280a1aaf2d2429f178c82757860b42bff4ca  FIRST-BOOT-CHECKLIST.md
+129fb1f398ee2ac3a1a81855f11596091e8e20a46dfe15f62944ee92bd26742e  WIFI-STAGE1-REPORT.md
+979618d72b91dc33e7bfda79b3a1ae002407591f41cc34feebdb3b0168855403  boot.img
+4cab41acbc7bab3ea0946189e790582c9c38be56d03eea2d550b643745ad21cf  ko/cfg80211.ko
+072284f3585cea21fe4335c67c64d2cbd704259bfbeb350e3f65a66fbd58e578  ko/cnss2.ko
+f121bcaac5ba5b8060db4505bb36b38a4fa816e5faa96ca16d6ba7f8eaf5406c  ko/cnss_nl.ko
+1c0fa00f5ec2b3255e23e263d8f82b938b627ac682f1bbf9c0e0f1ceea513b50  ko/cnss_plat_ipc_qmi_svc.ko
+48001deaf6a35ae423da6dc0af40fa0a013e8e1a255e270305e7361b32813980  ko/cnss_prealloc.ko
+2d9cc7c936328e9a2657e0a0d899cb173e22efbfd52850062e665e02bb74dd94  ko/cnss_utils.ko
+df242b7319f9b6aa17c6ccc9d0dfbb2ec258a8f88b3df933896fec9265cb8ef2  ko/qca_cld3_wlan.ko
+2746b72278ca83c46a86b27a196abac7bf79703e110d4e11a295dcf76f46b411  ko/qrtr-mhi.ko
+a0e3fd7045cea6fe2b1dd80e46785e485981772da37e1fdd22926e11cdb740a0  ko/wlan_firmware_service.ko

@@ -1,0 +1,153 @@
+--- previous-work/oplus_project.c
++++ followup-r1/oplus_project.c
+@@ -11,6 +11,8 @@
+ #include <linux/syscalls.h>
+ #include <linux/version.h>
+ #include <linux/types.h>
++#include <linux/workqueue.h>
++#include <linux/jiffies.h>
+ 
+ #include <soc/oplus/boot/oplus_project.h>
+ 
+@@ -504,76 +506,84 @@
+ };
+ #endif
+ 
+-static int __init oplus_project_init(void)
++struct oplus_project_proc_file {
++	const char *path;
++	unsigned int id;
++};
++
++static const struct oplus_project_proc_file oplus_project_proc_files[] = {
++	{ "oplusVersion/prjName", PROJECT_VERSION },
++	{ "oplusVersion/pcbVersion", PCB_VERSION },
++	{ "oplusVersion/oplusBootmode", OPLUS_BOOTMODE },
++	{ "oplusVersion/RFType", RF_INFO },
++	{ "oplusVersion/operatorName", OPERATOR_NAME },
++	{ "oplusVersion/ocp", OCP_NUMBER },
++	{ "oplusVersion/serialID", SERIAL_NUMBER },
++	{ "oplusVersion/engVersion", ENG_VERSION },
++	{ "oplusVersion/isConfidential", CONFIDENTIAL_STATUS },
++	{ "oplusVersion/cdt", CDT_INTEGRITY },
++	{ "oplusVersion/feature", OPLUS_FEATURE },
++};
++
++static struct proc_dir_entry *oplus_project_proc_entries[
++	ARRAY_SIZE(oplus_project_proc_files)];
++
++static void oplus_project_proc_work(struct work_struct *work)
+ {
+-    struct proc_dir_entry *p_entry;
++	unsigned int i;
+ 
+-    oplus_info = proc_mkdir("oplusVersion", NULL);
++	/* The pinned FX3 cmdline asks proc_root_init() to create oplusVersion. */
++	for (i = 0; i < ARRAY_SIZE(oplus_project_proc_files); i++) {
++		oplus_project_proc_entries[i] = proc_create_data(
++			oplus_project_proc_files[i].path, S_IRUGO, NULL,
++			&project_info_fops,
++			UINT2Ptr(oplus_project_proc_files[i].id));
++		if (!oplus_project_proc_entries[i]) {
++			pr_err("oplus_project: failed to create /proc/%s\n",
++			       oplus_project_proc_files[i].path);
++			while (i > 0) {
++				i--;
++				proc_remove(oplus_project_proc_entries[i]);
++				oplus_project_proc_entries[i] = NULL;
++			}
++			return;
++		}
++	}
++}
+ 
+-    if (!oplus_info) {
+-        return 0;
+-    }
++static DECLARE_DELAYED_WORK(oplus_project_proc_dwork,
++			    oplus_project_proc_work);
+ 
++static int __init oplus_project_init(void)
++{
+ #ifdef CONFIG_OPLUS_FEATURE_CDT
+ 	cdt_setup(cdt);
+ #else
+-    cdt_setup("1");
++	cdt_setup("1");
+ #endif
++	init_project_version();
+ 
+-    p_entry = proc_create_data("prjName", S_IRUGO, oplus_info, &project_info_fops, UINT2Ptr(PROJECT_VERSION));
+-    if (!p_entry)
+-        return 0;
+-
+-    p_entry = proc_create_data("pcbVersion", S_IRUGO, oplus_info, &project_info_fops, UINT2Ptr(PCB_VERSION));
+-    if (!p_entry)
+-        return 0;
+-
+-    p_entry = proc_create_data("oplusBootmode", S_IRUGO, oplus_info, &project_info_fops, UINT2Ptr(OPLUS_BOOTMODE));
+-    if (!p_entry)
+-        return 0;
+-
+-    p_entry = proc_create_data("RFType", S_IRUGO, oplus_info, &project_info_fops, UINT2Ptr(RF_INFO));
+-    if (!p_entry)
+-        return 0;
+-
+-    p_entry = proc_create_data("operatorName", S_IRUGO, oplus_info, &project_info_fops, UINT2Ptr(OPERATOR_NAME));
+-    if (!p_entry)
+-        return 0;
+-
+-    p_entry = proc_create_data("ocp", S_IRUGO, oplus_info, &project_info_fops, UINT2Ptr(OCP_NUMBER));
+-    if (!p_entry)
+-        return 0;
+-
+-    p_entry = proc_create_data("serialID", S_IRUGO, oplus_info, &project_info_fops, UINT2Ptr(SERIAL_NUMBER));
+-    if (!p_entry)
+-        return 0;
+-
+-    p_entry = proc_create_data("engVersion", S_IRUGO, oplus_info, &project_info_fops, UINT2Ptr(ENG_VERSION));
+-    if (!p_entry)
+-        return 0;
+-
+-    p_entry = proc_create_data("isConfidential", S_IRUGO, oplus_info, &project_info_fops, UINT2Ptr(CONFIDENTIAL_STATUS));
+-    if (!p_entry)
+-        return 0;
+-
+-    p_entry = proc_create_data("cdt", S_IRUGO, oplus_info, &project_info_fops, UINT2Ptr(CDT_INTEGRITY));
+-    if (!p_entry)
+-        return 0;
+-
+-    p_entry = proc_create_data("feature", S_IRUGO, oplus_info, &project_info_fops, UINT2Ptr(OPLUS_FEATURE));
+-    if (!p_entry)
+-        return 0;
++	/* A module initcall runs at finit_module time; defer proc registration. */
++	schedule_delayed_work(&oplus_project_proc_dwork,
++			      msecs_to_jiffies(5000));
++	return 0;
++}
+ 
+-#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 15, 0)
+-    /*update single or double cards*/
+-    update_manifest(oplus_info);
+-    update_telephony_manifest(oplus_info);
+-#endif
+-    return 0;
++static void __exit oplus_project_exit(void)
++{
++	unsigned int i;
+ 
++	cancel_delayed_work_sync(&oplus_project_proc_dwork);
++	for (i = 0; i < ARRAY_SIZE(oplus_project_proc_entries); i++) {
++		if (oplus_project_proc_entries[i]) {
++			proc_remove(oplus_project_proc_entries[i]);
++			oplus_project_proc_entries[i] = NULL;
++		}
++	}
+ }
+ 
+-late_initcall(oplus_project_init);
++module_init(oplus_project_init);
++module_exit(oplus_project_exit);
+ 
+ MODULE_DESCRIPTION("OPLUS project version");
+ MODULE_LICENSE("GPL v2");

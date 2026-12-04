@@ -12923,3 +12923,31 @@ For now /data is used as the cheap expansion slot:
 - i2c-qcom-geni.ko (427,968 B, CONFIG_I2C_QCOM_GENI was not set in the
   pinned Image) is now carried INSIDE the ramdisk because it is small and
   everything i2c depends on it; the big WLAN stack goes to /data.
+
+## E4F_WIFI_STAGE1_AND_TOUCH_FOLLOWUP_20261205
+
+WLAN stage1 delivered (review-wifi-20261204/stage1):
+- Image 40810234..., release 5.15.197-o-g5f6c469e916c-dirty;
+- cfg80211/MHI/QRTR/QMI as MODULES (CFG80211=y did not fit the 96 MiB
+  boot partition), TRIM_UNUSED_KSYMS kept with a generated whitelist;
+- ramdisk container switched to zstd (gzip overflowed by 3,715,072 B;
+  CONFIG_RD_ZSTD=y but only a device boot proves the path);
+- 9 modules, all exact vermagic, zero unresolved symbols;
+- packed boot.img 979618d7..., 81,383,424 B, DTB and bootconfig pinned,
+  CPIO delta exactly the nine modules;
+- honest risks: BDF selection lost its OPLUS providers (generic names),
+  PCIe ASPM hooks are no-ops, firmware/MHI/PCIe untested.
+
+Touch followup-r1 delivered (review-input-20261204/followup-r1):
+- oplus_project fixed properly: module_init does CDT + getters and queues
+  delayed work 5000 ms; procfs nodes created there;
+- i2c-qcom-geni module added with an extra `qcom,i2c-geni` compatible;
+- BUT device run shows the real wall one layer below: the QUP wrapper
+  driver `geni_se_qup` binds NOTHING because the DT says
+  `qcom,qupv3-geni-se` while the GKI driver matches `qcom,geni-se-qup`.
+  GENI_SE is built-in (CONFIG_QCOM_GENI_SE=y), so no module can fix it:
+  the Image must be rebuilt with that compatible added.
+Consequence: touch needs one small Image change; WLAN already carries its
+own Image. The next step is to merge both into a single Image (GENI
+compatible + cfg80211/MHI/QRTR config) so one boot gives i2c, touch and
+wlan.

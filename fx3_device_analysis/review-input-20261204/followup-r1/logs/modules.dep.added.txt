@@ -1,0 +1,12 @@
+buildvariant.ko:
+oplusboot.ko:
+oplus_project.ko: buildvariant.ko oplusboot.ko smem.ko
+oplus_bsp_fw_update.ko:
+panel_event_notifier.ko:
+fingerprint_spi.ko:
+i2c-qcom-geni.ko:
+oplus_bsp_tp_custom.ko: oplus_project.ko
+oplus_bsp_tp_comon.ko: boot_mode.ko device_info.ko fingerprint_spi.ko oplus_bsp_fw_update.ko oplus_bsp_tp_custom.ko oplusboot.ko panel_event_notifier.ko
+oplus_bsp_tp_syna_comnon.ko: oplus_bsp_tp_comon.ko
+oplus_bsp_tp_tcm_oncell.ko: oplus_bsp_tp_comon.ko oplus_bsp_tp_custom.ko oplus_bsp_tp_syna_comnon.ko
+qpnp-power-on.ko:
