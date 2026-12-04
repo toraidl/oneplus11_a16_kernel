@@ -12723,3 +12723,23 @@ Capture tool: fx3_device_analysis/review-battery-20261204/tools/capture-dual.sh
 (WiFi logcat+dmesg primary, USB/8T only for enumeration evidence and
 for `fastboot boot`; flashing always stays on the 8T).
 Reserve harvesting can now be done directly over WiFi as root.
+
+## E4F_STAGE4_HANDOFF_20261204
+
+Sol delivered slice-battery-stage4 boot.img
+`2d59ad5fe2e60a7d96c8adbe91edd43a722bf418df268a1c1398e34da9092ae1`
+(96,907,264 B), ramdisk-only delta from stage1:
+ added `fx3-stage4-probe`; changed `init`, `modules.load`, `modules.dep`;
+ removed `fx3_battery_bringup.ko`. qpnp-smb5-main.ko back at line 44, all
+125 surviving module records byte-identical to stage1, Image/DTB/bootconfig
+pinned (94c4cc16 / 8f5378f8 / 87929f6a).
+Coordinator re-ran the packer: VERIFY PASS (independent of the worker).
+Probe now refreshes its root from the live mount tree instead of
+/proc/1/root, uses absolute /system/bin paths, and reports execv errno.
+last_known tightened to 2 s with the last three kmsg lines embedded.
+Lockup controls attempted before the stock handoff, results in a durable
+`lockup_config` event; the pinned kernel has no hardlockup_panic knob
+(recorded, not fatal).
+Purpose of this build is a clean behavioural baseline WITHOUT KSU:
+restore USB (smb5 back), see the 215 s event with a working probe, and
+turn silent hangs into panics where the kernel supports it.

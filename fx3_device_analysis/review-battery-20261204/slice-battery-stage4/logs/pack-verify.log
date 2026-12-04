@@ -1,0 +1,24 @@
+$ python3 -B pack-battery-stage4.py --verify
+ok: Image pinned and byte-identical 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53
+ok: DTB pinned and byte-identical 8f5378f8da963857d58a7c5ddf65acfb29fcc399015355915b617d354b45dfae
+ok: header changes only the ramdisk size field
+ok: bootconfig/footer unchanged (140 bytes, SHA-256 87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c)
+ok: CPIO added [b'fx3-stage4-probe']; changed [b'init', b'lib/modules/5.15/modules.dep', b'lib/modules/5.15/modules.load']; removed [b'lib/modules/5.15/fx3_battery_bringup.ko']
+ok: all surviving CPIO member positions are preserved relative to each other
+ok: all other CPIO raw records are byte-identical
+ok: lib/modules/5.15/modules.load differs only by removal of its shim row
+ok: lib/modules/5.15/modules.dep differs only by removal of its shim row
+ok: /init matches compiled ELF (78392 bytes, SHA-256 8a547858a8f465081e1e4457158883e17f2b22b7f67a05032398e6a6a499c590)
+ok: /init is an ELF64 little-endian AArch64 executable
+ok: /init has no ELF interpreter
+ok: /init has expected CPIO metadata
+ok: /fx3-stage4-probe matches compiled ELF (2169104 bytes, SHA-256 6461aa97ae5f4f93581cfab860018366bddca7c371426a4d17baaa16c171f257)
+ok: /fx3-stage4-probe is an ELF64 little-endian AArch64 executable
+ok: /fx3-stage4-probe has no ELF interpreter
+ok: /fx3-stage4-probe has expected CPIO metadata
+ok: qpnp-smb5-main.ko present at original line 44
+ok: camera.ko absent from load list and CPIO
+ok: all 125 retained module CPIO records byte-identical to Stage 1
+2d59ad5fe2e60a7d96c8adbe91edd43a722bf418df268a1c1398e34da9092ae1  boot.img
+boot.img 96907264 bytes
+VERIFY PASS
