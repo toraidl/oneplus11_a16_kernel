@@ -11623,3 +11623,20 @@ all-CPU stall (spinlock/bus), not a blocked thread.
 NEXT (v2.9): widen observer filter to all pinctrl children +
 add of_device_alloc entry/exit probes to see whether dmic23
 dies inside of_device_alloc or inside device_add.
+
+## E4F_V29_KIRO_20261204
+
+v2.9 tasked to Kiro Haiku 5.5 (first trial of this lane;
+mode=bug-fix, effortLevel=high, thinking=on) with BOTH a
+fix attempt and widened instrumentation:
+(A) ONE evidence-justified fix -- leading candidate is
+serializing nested population so our per-child loop cannot
+run concurrently with bolero async child creation (hazard:
+two contexts calling of_platform_device_create/device_add,
+all-CPU stall); brief explicitly forbids inventing a fix if
+evidence is insufficient;
+(B) widen observer filter from cdc_dmic01_pinctrl to all
+pinctrl children + add of_device_alloc entry/exit probes, so
+a failed fix still names the exact function.
+Image 94c4cc16 / DTB / bootconfig / gates / watchdog /
+capture logic locked unchanged.
