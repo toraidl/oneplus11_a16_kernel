@@ -12449,3 +12449,27 @@ file on the 8T from release onward, then read the ASoC complaint.
 OPNOTE: OTG path works end to end - 8T's adb-ndk module provides
 aarch64 adb/fastboot invoked directly from its directory (module
 NOT enabled), and both `fastboot boot` and logging work through it.
+
+## E4F_EINVAL_NAMED_20261204  *** ROOT CAUSE OF -22 ***
+
+Live streaming capture (v2.18 again, pre-planted start+populate+
+release, 2 s dmesg snapshots through the 8T OTG chain) caught the
+kernel's exact complaint at 11.65 s:
+  bolero-codec ...: ASoC: unknown pin WSA AIF VI
+  kona-asoc-snd ...: No CPU DAIs support capture for stream
+                     Primary MI2S Capture
+  kona-asoc-snd ...: ASoC: can't create pcm Primary MI2S Capture :-22
+So snd_soc_register_card() fails because (a) the Primary MI2S
+Capture link has NO CPU DAI advertising capture capability, hence
+PCM creation returns -22, and (b) there is a DAPM route referencing
+the pin "WSA AIF VI" that does not exist in the registered widget
+set.
+Also observed at 11.53 s (secondary noise, same class): the
+msm-{sec,tert,quat,quin,sen}-auxpcm devices log "no source/sink
+widget found" for their AUX_PCM_RX/TX routes -- these are the same
+kind of missing-widget route failures and may need the same
+treatment (or to be filtered like the codec skips).
+NEXT: Sol to diagnose both from source and ship v2.19: either make
+the Primary MI2S capture link honest (correct CPU DAI / drop capture
+if unsupported) and resolve or filter the WSA AIF VI route, plus
+decide on the auxpcm route noise.
