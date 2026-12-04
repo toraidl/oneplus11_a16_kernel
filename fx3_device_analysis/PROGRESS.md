@@ -12325,3 +12325,25 @@ absent, plus full kona probe markers and a defer reporter.
 2 CPIO members (init 75 slots; machine_dlkm). Image/DTB/
 bootconfig/other 122 modules identical; verify green on
 coordinator re-run. ALLOW_RUN-29 issued.
+
+## E4F_CAMERA_STAGE1_20261204
+
+Operator: phone unavailable ~1 h, will return via the OnePlus 8T
+at 192.168.144.228:5555. Meanwhile start the camera line.
+Antigravity quota low -> no Neon; Sol decides, Luna/SWE execute.
+Coordinator verified the current camera facts before tasking:
+- E5 vendor/qcom/opensource/camera-kernel source EXISTS but the
+  build emits no camera.ko and the E5 .config has ZERO
+  CONFIG_SPECTRA*/CONFIG_MSM_CAMERA*/CONFIG_CAMERA* symbols.
+- camera-devicetree/config has only kalama/parrot/waipio .mk
+  (no kona), so the MSM_ARCH selector disables the driver.
+- era-correct reference tree: ~/android_kernel_oneplus_sm8250 with
+  techpack/camera{,-oneplus,-oppo} and dts/vendor/20061/.
+CAMERA-PORT-PLAN.md is treated as UNVERIFIED until Sol checks it.
+Sol tasked to deliver CAMERA-STAGE1-EXEC-PLAN.md: Stage-1 scope
+(build + probe, explicitly NOT capture), exact build wiring
+(Kconfig/Kbuild/kona.mk/module lists), minimum DT to probe, the
+verification commands, ranked risks (4.19->5.15 API drift,
+V4L2/media, dma-buf vs ION, IOMMU/CB, firmware handshake), and a
+split into one heavy-integration and one mechanical task, each
+ending green.
