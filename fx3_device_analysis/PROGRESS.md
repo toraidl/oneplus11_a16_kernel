@@ -11195,3 +11195,15 @@ healthy (disp perfect, no cards). Root fix for attempt #5:
 single on-device conditional (verify-closed + atomic
 trigger in ONE shell) + immediate retry on transport loss
 instead of bus-checking. Returned to stock.
+
+## E4F_POPULATE_HANG_20261204
+
+run5 (e68d... wait, boot 81f1d176... actually run5 boot is
+02f2b0ab): START consumed +29 s (rc=0, running); IPCRTR +
+apr_audio_svc channels up; all 9 APR devs present AND bound
+to fixed q6-apr-client-compat (CFI fix LIVE-PROVEN, no
+panic); system alive 95 s+. POPULATE triggered +102 s ->
+shells died <13 s (zero output). Same hard-hang signature;
+watchdog did NOT recover this time (past 180 s deadline --
+hard lockup kills userspace watchdog too). Needs hands.
+Reserve will show the populate->child-probe terminal.
