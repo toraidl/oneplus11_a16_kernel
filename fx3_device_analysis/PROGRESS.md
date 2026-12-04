@@ -12808,3 +12808,26 @@ Consequences:
 - This patch must be recorded as an intentional deviation, and any
   kernel line that removes it must re-stage the 77 modules or the system
   will stop booting.
+
+## E4F_STAGE7_KSU_HANG_20261205  *** KSU preinit exec hangs at 4.1 s ***
+
+Stage7 (KSU kernel + the stage6 ramdisk that boots fine) never enumerated
+USB and the screen stayed black. Force-rebooted to stock; reserve decoded:
+  main_records=3127, durable=3, checkpoints=16   (stage6: 8687/68/64)
+  t=0.495 s  KernelSU: Initialized ... Work mode: Built-in, uapi 6
+  t=0.499 s  KernelSU: initializing symbol resolver
+  t=4.079 s  KernelSU: preinit: exec runner via /proc/self/fd/5   <- last KSU line
+  t=4.179 s  SELinux: policy capability ... / unknown policy capability 12  <- last main record
+So the boot stops inside KernelSU's preinit runner exec, which fires when
+init re-execs /system/bin/init for the SELinux setup. The failure branch
+("preinit: exec runner failed ... booting without preinit") never printed,
+so execve hangs rather than returning an error.
+KernelSU exposes this as a builtin param:
+  kernel/preinit/preinit.c: static bool ksu_preinit_enabled = true;
+  module_param_named(preinit, ksu_preinit_enabled, bool, 0);
+i.e. `kernelsu.preinit=0` on the cmdline, or flipping the default.
+preinit is only the Android 10+ early-stage compat path; disabling it does
+not remove su, the manager, or post-fs-data/service module handling.
+Decision: rebuild the KSU Image with preinit disabled by default (one-line
+change), keep everything else identical, then pair it with the proven
+stage6 ramdisk as stage8. stage6 remains the working fallback.
