@@ -12848,3 +12848,29 @@ API drift against 5.15.197 (cfg80211 callbacks, PCIe, MHI).
 WiFi therefore requires an Image rebuild with that config plus a porting
 effort, not a ramdisk change. It is parked behind KSU and touch.
 Deliverable: review-wifi-20261204/ (report + blocker evidence), no ko.
+
+## E4F_KSU_FOUR_FAILURES_20261205  *** same stop point every time ***
+
+Four KernelSU Images, all built at release 5.15.197-o-g5f6c469e916c-dirty
+and all paired with the byte-identical stage6 ramdisk (which boots to
+boot_completed=1 without KSU). Every one of them stops at the same place:
+
+| image | KSU flavour | last KSU line | stop |
+|---|---|---|---|
+| stage7 | BakaSU tracepoint | preinit: exec runner via /proc/self/fd/5 (4.079 s) | 4.18 s |
+| stage8 | BakaSU tracepoint, preinit off | patch dst=... len=8 (0.583 s) | 4.57 s |
+| stage9 | BakaSU manual hook | patch dst=... len=8 (0.583 s) | 4.57 s |
+| stage10 | BakaSU manual, selinux_hide removed | (no patch line; features sulog/adb_root/shell_su_adb_only only) | 4.23 s |
+
+In all four, the final kernel record is the SELinux policy capability
+list during init's SELinux setup, then silence: no panic, no oops, no
+lockup banner. Removing preinit, the syscall text patching, and
+selinux_hide individually did not move the stop point.
+Open alternative that we had NOT excluded: every KSU Image was built in
+a fresh output directory, while the working stage6 kernel came from the
+original /tmp/e5d9-v8-kernel-out. If any fresh rebuild of this tree is
+broken, KSU is being blamed for a build artefact.
+=> Control experiment dispatched: Image with no KSU, same source, same
+config, fresh out dir. If it also stops at ~4.2 s, the KSU hypothesis is
+wrong and the rebuild is the problem. If it boots, KSU is confirmed and
+upstream KernelSU is the next attempt.

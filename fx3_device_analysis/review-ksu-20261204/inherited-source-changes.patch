@@ -1,0 +1,100 @@
+diff --git a/drivers/of/kexec.c b/drivers/of/kexec.c
+index d10fd5441..acf2cfbe9 100644
+--- a/drivers/of/kexec.c
++++ b/drivers/of/kexec.c
+@@ -278,6 +278,18 @@ static inline int setup_ima_buffer(const struct kimage *image, void *fdt,
+  *
+  * Return: fdt on success, or NULL errno on error.
+  */
++/* fx3: allow a loaded module to override the fdt used for kexec. */
++
++/* fx3: embedded stock boot fdt for kexec reader kernel */
++asm(".pushsection .rodata,\"a\"\n"
++    ".balign 8\n"
++    ".global fx3_stock_fdt\n"
++    "fx3_stock_fdt:\n"
++    ".incbin \"/home/bruce/kernel_build/fx3_device_analysis/exp-boot1/out/stock-boot-fdt.dtb\"\n"
++    ".popsection");
++extern const char fx3_stock_fdt[];
++
++
+ void *of_kexec_alloc_and_setup_fdt(const struct kimage *image,
+ 				   unsigned long initrd_load_addr,
+ 				   unsigned long initrd_len,
+@@ -288,7 +300,9 @@ void *of_kexec_alloc_and_setup_fdt(const struct kimage *image,
+ 	const void *prop;
+ 	size_t fdt_size;
+ 
+-	fdt_size = fdt_totalsize(initial_boot_params) +
++	const void *base_fdt = fx3_stock_fdt;
++
++	fdt_size = fdt_totalsize(base_fdt) +
+ 		   (cmdline ? strlen(cmdline) : 0) +
+ 		   FDT_EXTRA_SPACE +
+ 		   extra_fdt_size;
+@@ -296,18 +310,20 @@ void *of_kexec_alloc_and_setup_fdt(const struct kimage *image,
+ 	if (!fdt)
+ 		return NULL;
+ 
+-	ret = fdt_open_into(initial_boot_params, fdt, fdt_size);
++	ret = fdt_open_into(base_fdt, fdt, fdt_size);
+ 	if (ret < 0) {
+ 		pr_err("Error %d setting up the new device tree.\n", ret);
+ 		goto out;
+ 	}
+ 
+ 	/* Remove memory reservation for the current device tree. */
+-	ret = fdt_find_and_del_mem_rsv(fdt, __pa(initial_boot_params),
++	if (0) {
++		ret = fdt_find_and_del_mem_rsv(fdt, __pa(initial_boot_params),
+ 				       fdt_totalsize(initial_boot_params));
+-	if (ret == -EINVAL) {
+-		pr_err("Error removing memory reservation.\n");
+-		goto out;
++		if (ret == -EINVAL) {
++			pr_err("Error removing memory reservation.\n");
++			goto out;
++		}
+ 	}
+ 
+ 	chosen_node = fdt_path_offset(fdt, "/chosen");
+diff --git a/kernel/module.c b/kernel/module.c
+index bcadcef31..27a8a9dce 100644
+--- a/kernel/module.c
++++ b/kernel/module.c
+@@ -1253,6 +1253,9 @@ static int check_version(const struct load_info *info,
+ 	unsigned int i, num_versions;
+ 	struct modversion_info *versions;
+ 
++	/* fx3: bypass all module version/crc checks for cross-tree vendor modules */
++	return 1;
++
+ 	/* Exporting module didn't supply crcs?  OK, we're already tainted. */
+ 	if (!crc)
+ 		return 1;
+@@ -1317,6 +1320,8 @@ static inline int check_modstruct_version(const struct load_info *info,
+ static inline int same_magic(const char *amagic, const char *bmagic,
+ 			     bool has_crcs)
+ {
++	/* fx3: accept any vermagic */
++	return 1;
+ 	if (has_crcs) {
+ 		amagic += strcspn(amagic, " ");
+ 		bmagic += strcspn(bmagic, " ");
+diff --git a/mm/cont_pte_hugepage.c b/mm/cont_pte_hugepage.c
+index 82207ee41..5c6f030e2 100755
+--- a/mm/cont_pte_hugepage.c
++++ b/mm/cont_pte_hugepage.c
+@@ -4,6 +4,12 @@
+  * Copyright (C) 2020-2022 Oplus. All rights reserved.
+  */
+ #include <asm/pgtable-types.h>
++#include <linux/magic.h>
++#ifndef EROFS_SUPER_MAGIC_V1
++#define EROFS_SUPER_MAGIC_V1_FALLBACK 1
++#define EROFS_SUPER_MAGIC_V1 0xE0F5E1E2
++#endif
++
+ #include <asm/pgalloc.h>
+ #include <linux/mm.h>
+ #include <linux/mman.h>
