@@ -12473,3 +12473,30 @@ NEXT: Sol to diagnose both from source and ship v2.19: either make
 the Primary MI2S capture link honest (correct CPU DAI / drop capture
 if unsupported) and resolve or filter the WSA AIF VI route, plus
 decide on the auxpcm route noise.
+
+## E4F_V219_RESULT_20261204  *** THIRD LAYER: DAPM ***
+
+v2.19 (boot via 8T OTG, pre-planted triggers, 1 s dmesg stream):
+- MI2S zero-line filter WORKS: phase_kona_skip_mi2s logged for
+  PRI_MI2S_TX (msm-dai-q6-mi2s.0 tx lines=0), SEC_MI2S_TX
+  (mi2s.1 tx lines=0) and SENARY_MI2S_RX (mi2s.5 rx lines=0);
+  dailinks_done rc=0 links=96 (was 99).
+- register_card still returns -22 (now at kona.c line 9041), and
+  the "No CPU DAIs support capture / cannot create pcm" message is
+  GONE, so that layer is genuinely fixed.
+- NEW visible symptom at 12.24-12.25 s is DAPM inconsistency:
+    ASoC: no dapm match for Digital Mic0 --> (null) --> VA MIC BIAS3
+    ASoC: Failed to add route Digital Mic0 -> direct -> VA MIC BIAS3
+    ... same for Digital Mic1..5 -> VA MIC BIAS1..4
+    ASoC: sink widget VA MIC BIAS1 overwritten
+    ASoC: source widget VA MIC BIAS1 overwritten
+  "widget overwritten" means the same DAPM widget name is registered
+  more than once (likely VA macro widgets registered by more than one
+  component), which can leave the card's DAPM graph inconsistent.
+- Also seen: lpi_gpio read/write markers firing heavily around 12.09 s
+  (pin state programming), all returning success.
+NEXT: Sol to identify the remaining -22 source from these facts:
+either a specific snd_soc_register_card check that fails on the
+duplicated widgets / unmatched Digital Mic routes, or another unseen
+condition; and prescribe the fix (deduplicate widget ownership, or
+make the Digital Mic routes conditional like the codec skips).
