@@ -11042,3 +11042,16 @@ Start-only hang reserve dumped (oplusreserve5b, 64 MB,
 present. Hang zone confirmed post-announce with populate
 never opened. Sol prescription next (quota back), then
 DeepSeek MAX / Spark XHigh implements.
+
+## E4F_SOL_RX_20261204
+
+Sol verdict in (run1/SOL-RX-PRESCRIPTION.md): NO-GO on
+re-booting 913c1533 (run used + ALLOW_RUN-6 SHA typo
+...c5de91 vs ...c5de95 noted). Terminal event = audio-PD
+listener UNINIT 0x7fffffff 1.2 ms post-announce; fix #1 =
+early-return UNINIT in audio_pdr_status_cb (single
+q6_pdr_dlkm.ko delta, DeepSeek MAX lane); #2 listener
+owner/locking (Spark); #3 CORE/populate/card; #4 HAL.
+Next boot = rebuilt candidate, START-only, populate
+closed, START+1/+5/+15/+35 + T+85/140/165 schedule.
+Dispatching fix #1 now.
