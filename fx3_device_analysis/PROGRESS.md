@@ -12097,3 +12097,31 @@ NOT the root cause. Awaiting reserve parse of the 37-slot event
 area to read which of clock_first_request / component_reg_pre /
 soc_codec_probe_entry / regmap_init_done / component_reg_post
 was the last to arrive.
+
+## E4F_COMPONENT_OK_20261204  *** CODEC REGISTRATION CLEAN ***
+
+v2.14 run1 event area (26/37 slots) gives the clearest picture yet:
+ 48318 codec_reg_enter
+ 48371 swr_clock_req_enter
+ 48407 clock_first_request          (vote succeeded)
+ 48408 swr_clock_req_return
+ 48408 swr_first_reg_access_enter
+ 48429 component_reg_pre
+ 48430 swr_first_reg_access_return  (ONE SWR master probed cleanly)
+ 48497 component_reg_post          snd_soc_register_component RETURNED
+ ... then nothing.
+=> The codec component registration path is now CLEAN (it returns).
+The stop is AFTER it, in the bolero child-device creation that
+follows: wsa_macro_probe tail (pm_runtime_enable +
+schedule_work(wsa_macro_add_child_devices)) -> wsa_swr_master /
+wcd938x codec creation. One SWR master already probed
+successfully (swr markers complete), so the guarded clock path
+works; the fault is the NEXT child created.
+Note: probe_entry/regmap_init_done are absent because ASoC calls
+component->probe at CARD BIND time, not at registration - so the
+version-read/macro-init markers are still ahead of us, not lost.
+NEXT (v2.15): instrument the child-creation chain - bolero
+add_child_devices entry/return, per-child creation with names
+(wsa_swr_master / wcd938x-codec / etc.), wsa_macro_add_child_devices
+entry/return, wcd938x probe entry, and swrm_probe entry carrying
+the device name (so we know WHICH master is being probed).
