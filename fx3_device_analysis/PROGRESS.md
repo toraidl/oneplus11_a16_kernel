@@ -11062,3 +11062,14 @@ v2.3 packed: `7915b85d…` (95.7 MB), verify green on
 re-run, marker strings-proven in shipped q6_pdr_dlkm.ko,
 single-member delta proven. ALLOW_RUN-7 issued (SHA
 correct this time); Sol-schedule triggered boot next.
+
+## E4F_V23_TRIG_HANG_20261204
+
+v2.3 (`ddcbe195`) START-only boot: W0 healthy (T+6.5,
+rproc offline, both monitors polling), W1 sealed (T+24.5,
+both gates CLOSED), trigger written once (6 B). Every
+shell after hangs (rc=124, enumerated-but-dead — same
+signature). UNINIT guard did NOT save this boot. Reserve
+will decide: skip-marker present + hang => downstream
+(Sol #2 listener/locking); marker absent => hung before
+PDR or UNINIT never delivered. Needs hands (power-cycle).
