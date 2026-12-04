@@ -11384,3 +11384,12 @@ gate_open/enter/of_entry + CORE round-trip (send rc=20 /
 wait rc=25 / reply rc=25 param=5 ret=1 -- rcs need decoding);
 MISSING: populate_return, q6core_probe AVS, any child
 probe, any panic. Sol tasked with the exact child.
+
+## E4F_RUN2_REPAIR_20261204
+
+Run2 evidence repaired per Sol audit: identity.txt
+reconstructed (was empty; fields from sealed same-boot
+evidence, labeled), driver-links.txt recreated (9 binds,
+transcript-recovered + reserve-corroborated, labeled),
+reserve gzipped + SHA sidecar committed. Reserve re-dump
+proves byte-stability across stock boots (same hash).
