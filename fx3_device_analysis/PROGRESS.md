@@ -12551,3 +12551,22 @@ ring as well (it must not freeze at 13.8 s), keep boot_progress
 periodic for the whole life of the boot, and add a pre-death
 best-effort marker; then stream host-side again to catch the
 early-death cause with the ring intact.
+
+## E4F_DEATH_CAUSE_BATTERY_20261204  *** NOT A KERNEL BUG ***
+
+Root cause of the "flaky self-reboots" (candidate died at ~110 s one
+run and ~14 s the next, with no panic/oops/SError in any capture):
+Android shut the phone down because of battery state. Evidence:
+/data/system/shutdown-checkpoints/checkpoints-1796389958147 (21:12:32)
+and checkpoints-1796389554132 (21:05:49) both contain
+  "Shutdown request from SYSTEM ... BatteryService.startShutdownActivity"
+with the stack through BatteryService$3.run.
+So the audio work was already successful on this point:
+ - card registered (v2.20 rc=0), SWT kills gone, no kernel faults;
+ - the only reason the candidate never reached boot_completed in our
+   observation windows is that BatteryService shut the device down.
+The missing gauge is the exact gap the earlier battery triage named:
+QPNP_QG is the wrong model for PEDM00, and BQ27541 + oplus_chg.ko are
+not built or staged, so Android reads a bogus capacity and powers off.
+=> BATTERY IS NOW CRITICAL PATH for any candidate run that must stay
+up. Implementation dispatched (see next entry).
