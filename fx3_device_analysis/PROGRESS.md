@@ -11096,3 +11096,16 @@ complete brief, not the same thread). Both hunt
 marker-to-freeze in reserve5c + prescribe fix #2 scope
 with lane mapping. v2.3 image stays candidate-valid
 pending verdict (no rebuild ordered yet).
+
+## E4F_SOL_RX2_20261204
+
+Sol second verdict in (run1/SOL-RX2-PRESCRIPTION.md):
+NO-GO re-boot 7915b85d; terminal = 2.6 ms post-guard
+IPCRTR/QRTR progress, no callback return / ACK work /
+0x22 captured (17 records lost in tail). Fix = TRACE
+ONLY (no lock/ACK/ownership changes): bounded markers in
+pdr_interface.ko (notifier 329-334, indication 551-560,
+indack 465-498, actual ACK rc). Next boot conditional GO
+on rebuilt image (ONLY pdr_interface.ko delta) with
+device-clock schedule + atomic-rename trigger +30.8-31.
+Dispatching the tracing build now (DeepSeek MAX lane).
