@@ -11207,3 +11207,16 @@ shells died <13 s (zero output). Same hard-hang signature;
 watchdog did NOT recover this time (past 180 s deadline --
 hard lockup kills userspace watchdog too). Needs hands.
 Reserve will show the populate->child-probe terminal.
+
+## E4F_RESERVE_E_20261204
+
+run5 reserve (oplusreserve5e, 64 MB, `dd152b00…`, committed
+gzipped): run5 boot 02f2b0ab present (3 refs). Helper
+consumed BOTH triggers (files gone from persisted /data).
+Manual triage ambiguous: stock-format kona-asoc-snd
+populate_snd_card_dailinks lines cannot be attributed by
+eye (stock 4.19 probes the same DT path at the same T+6.7
+s); custom-logger populate markers need parser scoping.
+Full forensic treatment tasked to Sol (proven lane; Neon#1
+went off-track on a logcat attachment last round and stays
+benched unless a tie-break is needed).
