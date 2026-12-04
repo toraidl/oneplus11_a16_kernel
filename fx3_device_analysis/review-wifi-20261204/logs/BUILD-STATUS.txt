@@ -1,0 +1,21 @@
+Offline build summary
+=====================
+
+Target kernel output: /tmp/e5d9-v8-kernel-out
+Required release: 5.15.197-o-g5f6c469e916c-dirty
+Required vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+Source tree: scratch copy at fx3_device_analysis/review-wifi-20261204/work/wlan-src
+
+Attempt 1:
+- CNSS platform build exit status: 2
+- qcacld build exit status: 2
+- Cause: missing vendor-private headers from the target generated include search path; see platform-build.log and qcacld-build.log.
+
+Attempt 2:
+- Retried with the source kernel vendor include directories added through KCFLAGS.
+- CNSS platform build exit status: 2; incompatible PCIe/MHI/OPlus API surface; see platform-build-with-vendor-headers.log.
+- qcacld build exit status: 2; incompatible cfg80211 callbacks and data structures; see qcacld-build-with-vendor-headers.log.
+
+No requested target .ko was produced. Therefore no target module vermagic report, modpost unresolved-symbol acceptance, module hashes, CPIO delta, modules.load/modules.dep delta, or candidate boot-image verification exists. No file was copied into ko/ and no boot.img was created.
+
+Pinned /tmp/e5d9-v8-kernel-out was not edited. verify.sh checks the release, vmlinux and Module.symvers hashes and compares .config with the saved Stage6 pin.

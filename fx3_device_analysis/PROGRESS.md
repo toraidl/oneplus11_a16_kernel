@@ -12831,3 +12831,20 @@ not remove su, the manager, or post-fs-data/service module handling.
 Decision: rebuild the KSU Image with preinit disabled by default (one-line
 change), keep everything else identical, then pair it with the proven
 stage6 ramdisk as stage8. stage6 remains the working fallback.
+
+## E4F_WIFI_BLOCKED_ON_KERNEL_CONFIG_20261205
+
+The WLAN worker identified the PEDM00 chipset as QCA6390 (CNSS2 + qcacld-3.0)
+and then hit a wall that coordinator verification confirms is real:
+  CONFIG_CFG80211      is not set
+  CONFIG_MAC80211      absent
+  CONFIG_CNSS2         absent
+  CONFIG_MHI_BUS       is not set
+  Module.symvers cfg80211 exports: 0
+  System.map cfg80211 symbols: 0
+So no WLAN module can exist: the entire stack below qcacld (cfg80211,
+cnss2, mhi) is missing from the running Image, and qcacld also has real
+API drift against 5.15.197 (cfg80211 callbacks, PCIe, MHI).
+WiFi therefore requires an Image rebuild with that config plus a porting
+effort, not a ramdisk change. It is parked behind KSU and touch.
+Deliverable: review-wifi-20261204/ (report + blocker evidence), no ko.
