@@ -12157,3 +12157,22 @@ bolero_add_child_devices already returned rc=0 children=6, so
 those were left untouched. Dedicated slots 60-63 for
 wsa_swr_ctrl clock/register markers so tx/rx cannot mask it.
 ALLOW_RUN-27 issued.
+
+## E4F_WATCHDOG_DEADLINE_TEST_20261204  *** NEGATIVE ***
+
+Measured the shipped watchdog deadline on hardware (v2.15 run,
+boot b6e7c74e). Release at device uptime 45.68 s; the watchdog
+deadline is boot-uptime 180 s. Observed every 8 s from
+09:39:48 to 09:42:04 UTC (>=136 s of watching, well past the
+deadline): adb never relisted (0 at every sample) while lsusb
+kept showing the handset as 22d9:2769. No USB reset event, no
+fresh boot, no device reply.
+=> The 180 s watchdog does NOT recover this class of stall.
+Consistent with Sol's Rank 1: the normal reboot path blocks in
+device_shutdown()/probe wait on the stalled probe, so even a
+watchdog that reaches reboot() cannot finish. Rank 2 (never got
+CPU) remains possible but less likely given the USB gadget
+stayed enumerated.
+Decision: implement the emergency-restart control (SysRq 'b' ->
+emergency_restart, which skips the reboot mutex, probe wait and
+storage shutdown) and prove it with a deliberate control boot.

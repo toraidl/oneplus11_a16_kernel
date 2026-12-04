@@ -1,0 +1,18 @@
+WATCHDOG DEADLINE TEST (v2.15 run, boot b6e7c74e), 20261204:
+- RELEASE at device uptime 45.68 s (logged). Absolute CLOCK_BOOTTIME deadline
+  is boot uptime 180 s, so expiry ~135 s later.
+- Observed from 09:39:48 to 09:42:04 UTC (>= 2m16s of observation, i.e. well past
+  the 180 s boot-uptime deadline): adb listing NEVER returned (adb_devices=0 at
+  every 8 s sample) while lsusb kept showing the handset enumerated as 22d9:2769.
+- NO USB disconnect/reconnect consistent with a reset, NO return to any fresh
+  boot, no reply from the device.
+CONCLUSION: the watchdog either (a) never got CPU, or (b) entered the normal
+reboot path and is blocked there -- most plausibly in device_shutdown()/
+probe wait on the very probe that stalled (Sol Rank 1). Either way the shipped
+180 s watchdog is NOT a recovery mechanism on this target, matching the operator
+statement that it has never succeeded.
+NEXT: implement Sol's ramdisk-only emergency-restart control (preopened
+/proc/sysrq-trigger fd, SysRq 'b' => emergency_restart, no sync/fsync/path
+resolution on the reset path, dedicated child, absolute deadline), then prove it
+with a deliberate control boot (60 s deadline, audio gates closed) requiring a
+timed USB disconnect and a return to stock with a NEW boot id.
