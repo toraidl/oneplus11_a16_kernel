@@ -12125,3 +12125,22 @@ add_child_devices entry/return, per-child creation with names
 (wsa_swr_master / wcd938x-codec / etc.), wsa_macro_add_child_devices
 entry/return, wcd938x probe entry, and swrm_probe entry carrying
 the device name (so we know WHICH master is being probed).
+
+## E4F_WATCHDOG_TASK_20261204
+
+Separate Sol 6.2 High task opened (own thread, does not
+consume the audio window): why the userspace recovery watchdog
+has never fired across >10 runs, and which class each wedge
+belongs to (A userspace alive/watchdog killed or blocked;
+B reboot itself cannot complete; C whole SoC frozen including
+timers -> only hw watchdog/PMIC helps; D kernel alive, only
+adb broken). Deliverables: ranked causes with discriminating
+observations, per-class recovery design (setsid/dedicated init
+service, no sync() on the deadline path, reboot path that does
+not depend on a stalled block layer, hardware watchdog
+availability in DT/PMIC, host-side adb-loss trigger), and a
+minimal next-build plan whose proof is a DELIBERATE test reset
+plus durable event records that distinguish "watchdog fired"
+from "operator rebooted". Also asked: would a working watchdog
+have changed today's outcomes (answer expected: fewer manual
+power cycles, same evidence).
