@@ -12347,3 +12347,23 @@ verification commands, ranked risks (4.19->5.15 API drift,
 V4L2/media, dma-buf vs ION, IOMMU/CB, firmware handshake), and a
 split into one heavy-integration and one mechanical task, each
 ending green.
+
+## E4F_CAMERA_FACTCHECK_20261204
+
+Two coordinator-verified corrections fed to the camera plan
+(steered into the running Sol task):
+1. camera-kernel/config/kona.mk ALREADY EXISTS and the
+   camera-kernel Kbuild already selects it on CONFIG_ARCH_KONA
+   (SPECTRA_FD/ISP/ICP/JPEG/SENSOR = y + ccflags). The "missing
+   kona.mk" in the earlier plan refers to
+   camera-devicetree/config (DTBO packaging), a DIFFERENT path.
+2. The real open question is where the enabling symbols come
+   from: the E5 .config has zero SPECTRA/MSM_CAMERA/CAMERA
+   symbols, and camera-kernel/ appears to have NO Kconfig file
+   for them, so the E5 build may simply never descend into that
+   directory. Asked Sol to cite the exact vendor Kconfig/Kbuild
+   chain the E5 build reads.
+3. Also asked: stock PEDM00 dtbo.0.dts already carries camera
+   fragments (stock runs camera), so if the merged candidate DT
+   already has the nodes the drivers need, DT work drops out of
+   Stage 1 entirely.
