@@ -11447,3 +11447,20 @@ daemon, not boot-completed-blocking. Erratum corrected:
 storm errno is EUSERS/-87 (not EPERM). Fix list: SLPI
 bring-up, DSP sensorspd payload, triplicated
 init.oplus.sensor.rc, fastrpc teardown robustness.
+
+## E4F_CAMERA_PLAN_20261204
+
+SWE2.1 MAX camera port plan in (review-camera-20261204/
+CAMERA-PORT-PLAN.md). Corrections to coordinator triage:
+E5 is NOT missing Spectra source (exists in
+vendor/qcom/opensource/camera-kernel; just not built/
+staged) -- strategy is hybrid port (build E5 Kona
+camera.ko + Kona DT build integration + board DT/Oplus
+behavior from 4.19 camera-oppo). Origin ref =
+techpack/camera-oppo (Kconfig self-identifies OPPO/X3).
+Active sensor block = vendor/20061/camera/
+kona-camera-sensor-mtp.dtsi:678-1216 (rest commented).
+Target has imx766/615/616/471/s5k3m5/gc5035; bu63169 OIS
+absent = high-risk gap. adsprpcd SIGSEGV claim: NOT FOUND
+in run2 logcat (checked, closed). 3-phase plan + gates +
+risks + fallback in report.
