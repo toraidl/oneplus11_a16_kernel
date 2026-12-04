@@ -11229,3 +11229,16 @@ bind->UP->guard->populate gate/enter/return->child probes
 point + mechanism + deterministic/conditional; minimal fix
 + lane + re-run plan. Neon#1 benched (off-track); recall
 only for tie-breaks.
+
+## E4F_SOL_RX3_20261204
+
+Sol RX3 in (run5/SOL-RX3-PRESCRIPTION.md): NO-GO re-run
+v2.5 as packed — not danger, but BLINDNESS (main logger
+hit DISK_FROZEN_FULL pre-populate; last event heartbeat
+102.894 s, +0.36 s post-trigger; latch/CORE/populate/
+children/shell-loss all unresolved, determinism unknown).
+Fix = capture retention (/init bounded checkpoints) +
+q6 populate instrumentation (setter/latch/CORE send-wait-
+reply/populate entry+IMMEDIATE return/AVS/nested; record
+actual rc; markers only). Then conditional GO. DeepSeek
+MAX tasked (v2.6).
