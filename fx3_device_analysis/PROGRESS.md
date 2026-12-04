@@ -11589,3 +11589,12 @@ re-run, exactly 6 ramdisk members changed (observer added,
 modules.dep/load, pinctrl_lpi_dlkm, q6_dlkm, wcd_core_dlkm),
 Image `94c4cc16` unchanged, observer first in modules.load.
 ALLOW_RUN-19 issued; both triggers pre-planted (run4 method).
+
+## E4F_V28_RUN1_WEDGE_20261204
+
+v2.8 run1 (boot 875492f4): both triggers pre-planted ->
+wedged ~T+15 s (earlier than run4's +30 s because both
+triggers fire at once). 22d9:2767, no adb/fastboot; not the
+transient re-enumeration. Same failure point as run4.
+Reserve (opporeserve5 on candidate / oplusreserve5 on stock)
+holds the 4-layer marker answer. Needs power-cycle.
