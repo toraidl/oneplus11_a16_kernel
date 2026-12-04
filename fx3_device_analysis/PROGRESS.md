@@ -11154,3 +11154,22 @@ Proves v2.5 is hang-free WITHOUT start; display perfect.
 Returned to stock. Attempt #2 next with tight timing
 (W1 seal by +20 s, trigger +22-25 s — adb round-trips
 budgeted, no sleeps between seal and trigger).
+
+## E4F_CFI_CLOSED_20261204
+
+CFI case CLOSED with on-device proof (run2 + reserve5d):
+all 9 Adding APR dev (4:3..4:d) + all q6_apr_probe svc_id
+in committed stream; apr_tx->4:3 + apr_rx reply rc=0;
+audio_pd_up state=0x1FFFFFFF x2 + apr_allow remote-up;
+zero panic/lockup; phone alive 95 s+ through W4, returned
+to stock by command. Sol second review concurs (single-
+module fix proven; driver links + CORE reply + populate +
+card/HAL still to verify in a timed run). Open watch:
+audio_pd_up_sender_mismatch x1 (other UP clean, allow
+fired). Neon#1 went off-track (analyzed early-userspace
+logcat attachment, no reserve forensics, no verdict) --
+Sol authoritative; Neon held in reserve for tie-breaks.
+NEXT: populate run on SAME v2.5 image (no rebuild): fresh
+boot, rm BOTH triggers pre-boot + verify (attempt#2 flaw:
+stale file consumed at +8.5s, seal invalid), timed START,
+post-start capture, POPULATE trigger once, card/PCM check.
