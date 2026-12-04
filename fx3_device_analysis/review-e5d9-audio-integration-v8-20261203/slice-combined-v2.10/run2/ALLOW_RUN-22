@@ -1,0 +1,8 @@
+ALLOW_RUN-22 (coordinator-issued; standing delegation + operator present):
+Image slice-combined-v2.10/boot.img SHA 0c220fd4... (unchanged). Purpose: reach the
+SAME wedge, then read the tmpfs head-keep log via adb `sync` service (adb pull),
+which does NOT fork/exec -- the observed failure mode kills shell but keeps adbd
+and the kernel alive. Strategy: start pre-planted; verify sysctls armed; S1;
+trigger populate live; wait ~20s (hung_task fires at 10s); then LOOP on
+`adb pull /fx3-kmsg-after-populate.log` until the transport degrades; power-cycle
+only after pulls stop working. STOP clear.
