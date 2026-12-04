@@ -11556,3 +11556,20 @@ Image/DTB/bootconfig untouched. Boot plan reuses the
 both-triggers-pre-planted approach that worked in run4.
 Branches: survives -> capture cards/aprbus; wedges -> named
 step in checkpoint ring -> power-cycle -> parse.
+
+## E4F_V28_RESCOPED_20261204
+
+v2.8 re-tasked with ENLARGED marker set (operator asked):
+(a) msm_cdc_pinctrl_probe 12 step tags; (b) lpi_gpio_read/
+write entry+exit; (c) GENERIC BIND PATH via kprobes if
+CONFIG_KPROBES=y (pinctrl_bind_pins, really_probe, device_add
+filtered to cdc_dmic01_pinctrl) else documented skip;
+(d) of_create_enter/exit around of_platform_device_create.
+Rationale: child_enter without exit proves only that
+of_platform_device_create did not return -- it does NOT prove
+we are inside the module probe; the wedge may be in driver
+core binding (pinctrl_bind_pins/pm_runtime) before probe.
+Marker absence/presence now discriminates probe vs bind path
+vs LPI register touch. Note recorded: stock names the
+partition oplusreserve5, the 5.15 candidate exposes
+opporeserve5.
