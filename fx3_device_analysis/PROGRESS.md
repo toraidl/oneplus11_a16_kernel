@@ -11598,3 +11598,28 @@ triggers fire at once). 22d9:2767, no adb/fastboot; not the
 transient re-enumeration. Same failure point as run4.
 Reserve (opporeserve5 on candidate / oplusreserve5 on stock)
 holds the 4-layer marker answer. Needs power-cycle.
+
+## E4F_V28_RESULT_20261204  *** 4-LAYER ANSWER ***
+
+Run1 reserve parsed (valid, 64/64 ckp, 5495 main recs).
+MARKERS RECOVERED: observer_ready probes=3
+filter=cdc_dmic01_pinctrl (so non-dmic01 kprobe data is
+FILTERED OUT -- blind spot, not evidence). of_create_enter
+x7 / exit x6 -> 7th child cdc_dmic23_pinctrl never returned.
+cdc_dmic01_pinctrl THIS TIME COMPLETED FULLY: device_add ->
+really_probe -> pinctrl_bind_pins rc=0 -> probe_entry ->
+after_alloc -> after_pinctrl_get=0 -> lookups (alt=-19) ->
+select_sleep rc=0 -> chip_wakeup/tlmm/rst -> probe_exit rc=0.
+=> run4 hung on dmic01, run2(v2.8) passes dmic01 and hangs on
+dmic23: NON-DETERMINISTIC at node level => concurrency race,
+not a deterministic register access. LPI gpio markers: ZERO
+occurrences => NOT the unclocked-LPASS-MMIO theory.
+Last records before silence: cross-thread activity
+(T153 symbol_get non-GPLONLY extend_codec_i2s_be_dailinks;
+T83 tx/rx/wsa_macro probe DEFER "va-macro not registered
+yet"; T83 msm_cdc_pinctrl_get_gpiodata: device node is null
+= benign). Whole system stalled incl. sscrpcd spam =>
+all-CPU stall (spinlock/bus), not a blocked thread.
+NEXT (v2.9): widen observer filter to all pinctrl children +
+add of_device_alloc entry/exit probes to see whether dmic23
+dies inside of_device_alloc or inside device_add.
