@@ -11886,3 +11886,25 @@ root-side release path for the bolero gate (param is 0600 and
 /data/local/tmp/fx3_bolero_release and writes "release".
 The decisive functional result (populate survives with bolero
 held) does NOT depend on this reserve.
+
+## E4F_SOL_ROUND3_20261204
+
+v2.11 hardware result sent back to Sol in the SAME window
+(ordinal:3, review only): hypothesis #1 confirmed (populate
+completes and the box survives with bolero child creation
+held: alive 58-130 s, 9 aprsvc, 7 pinctrl children, 0 macro
+devices). Asked it for: (1) the precise next experiment to
+localize the failure inside bolero's child creation, with
+discriminating markers and ranked mechanisms (clk-rsc /
+macros deferring on va-macro / swrm_probe discarding
+swrm_clk_request rc at swr-mstr-ctrl.c:2904); (2) a durable
+capture design that survives main-ring freeze + 40 s of
+shutdown noise, given the 64-slot ring proved too small and
+pstore never works here; (3) a release path usable with no
+root on the candidate (init watches /data/local/tmp file vs
+0666 param vs auto-release after phase_gate_armed), keeping
+the safety property that release happens only after outer
+populate_return rc=0; (4) the single follow-up fix to
+pre-stage so we stop serializing one boot per session;
+(5) a falsification check for the conclusion (could the
+survival be a timing artifact or an incomplete populate?).
