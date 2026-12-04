@@ -12144,3 +12144,16 @@ plus durable event records that distinguish "watchdog fired"
 from "operator rebooted". Also asked: would a working watchdog
 have changed today's outcomes (answer expected: fewer manual
 power cycles, same evidence).
+
+## E4F_V215_PACK_20261204
+
+Sol v2.15: `79f70b49…` (95,985,664 B). 6 CPIO members
+(init -> 64 event slots; wsa/rx/tx macro child-work markers +
+8 s worker stall watchdog; swr_ctrl swrm_probe named;
+wcd938x probe/bind markers). Image/DTB/bootconfig/other 119
+modules identical; verify green on coordinator re-run.
+Notable: va-macro has no child nodes in PEDM00 DTBO and
+bolero_add_child_devices already returned rc=0 children=6, so
+those were left untouched. Dedicated slots 60-63 for
+wsa_swr_ctrl clock/register markers so tx/rx cannot mask it.
+ALLOW_RUN-27 issued.
