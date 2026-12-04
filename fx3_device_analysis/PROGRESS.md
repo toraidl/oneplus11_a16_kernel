@@ -11033,3 +11033,12 @@ zone, per v2 reserve map). Phone needs hands (power-cycle
 to stock), then dump reserves (this start-only hang is the
 cleanest forensic sample yet) -> Sol prescription ->
 DeepSeek/Spark implement.
+
+## E4F_RESERVE_B_20261204
+
+Start-only hang reserve dumped (oplusreserve5b, 64 MB,
+`38d75963…`, committed gzipped): boot 293e5a93 IS inside
+(E5D9V22 tag); rproc_start rc=0 AGAIN + glink_announce_done
+present. Hang zone confirmed post-announce with populate
+never opened. Sol prescription next (quota back), then
+DeepSeek MAX / Spark XHigh implements.
