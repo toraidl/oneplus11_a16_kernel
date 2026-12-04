@@ -1,0 +1,26 @@
+Pinned E5 config: /home/bruce/kernel_build/oneplus11_a16/kernel_platform/common/.config
+CONFIG_KALLSYMS=y
+CONFIG_KALLSYMS_ALL=y
+CONFIG_KPROBES=y
+CONFIG_KPROBE_EVENTS=y
+
+Pinned vmlinux symbols (built-in driver core):
+ffffffc0089d41a0 T device_add
+ffffffc0089dc924 t really_probe
+ffffffc008a16dfc T pinctrl_bind_pins
+
+Pinned kernel exports (Module.symvers):
+0xce598ef2	unregister_kretprobe	vmlinux	EXPORT_SYMBOL_GPL	
+0x79345cb9	register_kretprobe	vmlinux	EXPORT_SYMBOL_GPL	
+
+Kernel source call order:
+drivers/base/dd.c: really_probe() calls pinctrl_bind_pins(dev) before call_driver_probe(dev, drv).
+drivers/base/pinctrl.c: pinctrl_bind_pins() is a generic driver-core pre-probe function.
+
+Probe observer registration markers:
+FX3E5D8 observer_ready probes=3 filter=%s
+FX3E5D8 %s_exit name=%s rc=%ld
+FX3E5D8 %s_enter name=%s
+kprobe_pinctrl_bind_pins
+kprobe_really_probe
+kprobe_device_add

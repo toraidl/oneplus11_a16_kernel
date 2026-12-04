@@ -11640,3 +11640,16 @@ pinctrl children + add of_device_alloc entry/exit probes, so
 a failed fix still names the exact function.
 Image 94c4cc16 / DTB / bootconfig / gates / watchdog /
 capture logic locked unchanged.
+
+## E4F_V29_PACK_20261204
+
+Kiro Haiku 5.5 v2.9: fix NOT shipped (evidence failed its
+own audit -- device_add->bus_probe_device is synchronous and
+platform bus has no need_parent_lock, so two creators do not
+violate a lock; bolero uses system workqueue so a deferred
+q6core item would NOT serialize). Remaining unproven risk:
+q6core's own lock held across nested child probe (dd.c:954)
+with no audited consumer. Shipped B = widened observer only
+(filter "pinctrl" + of_device_alloc entry/exit), single-member
+delta, verify green on coordinator re-run. ALLOW_RUN-20 issued.
+This is good behaviour: no speculative fix, gates intact.

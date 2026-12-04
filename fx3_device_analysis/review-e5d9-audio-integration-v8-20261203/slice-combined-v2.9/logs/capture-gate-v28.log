@@ -1,0 +1,44 @@
+FLOOD lines=69073 acks; MAIN blocks_written=445 frozen=1 lost=54685 ckp_seq=10
+SYNTH ckp_seq=66 written=65 errors=1 hb_seq=8 hb_ms=138538 fsync=547 short_writes=1
+SSCRPCD lines=24384 synth_total=520 synth_blocks=520 CKP expected=55 seq_before_synth=10
+HOST TEST PASS: raw=validation/oplusreserve5-v27-sim.raw expected=validation/expected-checkpoints-v27.txt
+header CRC: PASS errors=[]
+main header 445 blocks: PASS block_count=445
+main ring full: PASS blocks_written=445
+main ring records retained: PASS records=12313
+main stream no sequence gaps: PASS gaps=0
+checkpoint slots 64: PASS
+exactly one torn checkpoint (interrupted tail): PASS torn=1
+no foreign-boot checkpoint: PASS foreign=0
+checkpoint sequence contiguous: PASS first=3 last=65 count=63
+torn page is the uncommitted tail: PASS torn_seq=66 last_valid=65
+entire post-populate sequence recovered from FX3CKP01: PASS missing=[]
+all 11 child-enter markers recovered: PASS enters=11
+10 completed child-exit markers recovered: PASS exits=10
+last child has no exit (wedge attributed): PASS
+fault line recovered: WARNING: CPU:: PASS
+fault line recovered: Call trace:: PASS
+fault line recovered: pc :: PASS
+fault line recovered: lr :: PASS
+fault line recovered: SError:: PASS
+fault line recovered: CFI: type mismatch: PASS
+sscrpcd dev_open excluded from every checkpoint page: PASS
+pre-latch untagged line excluded (latch boundary): PASS
+frozen main ring did not persist post-latch fault/child lines: PASS
+recorded 69k-line flood replayed: PASS flood_lines=69073
+520-record synthetic sequence generated: PASS synth_total=520
+literal 520-block sscrpcd flood generated: PASS synth_blocks=520
+sscrpcd dev_open churn present in the synthetic input: PASS sscrpcd_lines=24384
+independent heartbeat valid: PASS state=valid
+heartbeat counters show frozen main ring: PASS blocks=445 frozen=1
+heartbeat reports the interrupted checkpoint write: PASS ckp_write_errors=1
+heartbeat carries newest kernel hb: PASS text='FX3SEL hb n=203 c=1 dt=103412 ph=c:exit sb=e'
+existing marker page still works: PASS
+checkpoint parser accepts a valid page: PASS
+boot-ID binding rejects a foreign page: PASS
+data CRC rejects a corrupt page: PASS
+header CRC rejects a corrupt page: PASS
+independent parser readback: PASS
+recovered checkpoint dump contains every expected line: PASS /home/bruce/kernel_build/fx3_device_analysis/review-e5d9-audio-integration-v8-20261203/slice-combined-v2.8/validation/recovered-checkpoints-v27.txt
+CAPTURE VALIDATION PASS: main-ring saturation, contiguous 63-record checkpoint tail, interrupted-write recovery, 11 child enters + non-FX3 fault dump recovered, sscrpcd/pre-latch noise excluded, boot-ID/CRC binding intact
+CAPTURE RETENTION GATE PASS (v2.7 latch + replay + torn-write recovery)
