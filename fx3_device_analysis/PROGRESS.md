@@ -11330,3 +11330,15 @@ Fix for attempt #2: SINGLE first-shell command that
 verifies gates AND fires the atomic trigger (+7 s,
 before the drop window) — seal evidence = that command
 output; drop the separate W1 round-trip.
+
+## E4F_BATT_PLAN_20261204
+
+SWE2.1 MAX battery plan in (review-battery-20261204/
+BATTERY-BUILD-PLAN.md): QG rejected again; correct path =
+target-tree OPLUS v1 charger stack (oplus_battery_msm8250
++ oplus_bq27541 + oplus_gauge, MSM8250 files byte-identical
+origin==target); stock DTBO already has all three nodes
+(no DT delta with compat shim); risks = Kconfig selection,
+stale 4.19 SMB5 includes, no oplus_chg object currently,
+qpnp-smb5 probe conflict. Next: implementation task when
+audio line frees phone time.
