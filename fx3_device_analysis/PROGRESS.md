@@ -11545,3 +11545,14 @@ step markers inside that probe (our own module) to pin the
 exact call. DT: node has qcom,lpi-gpios + pinctrl-0/1 ->
 aud_active/aud_sleep, no chip-wakeup-reg, no qcom,tlmm-gpio
 (uses qcom,tlmm-pins), no cdc-rst-n-gpio.
+
+## E4F_V28_TASKED_20261204
+
+v2.8 tasked (Luna MAX): step markers ONLY inside
+msm_cdc_pinctrl_probe (12 tags, probe_entry..probe_exit_rc)
++ lpi_gpio_read/write entry/exit markers in pinctrl-lpi.c.
+No restructuring, no timeouts, no error-handling changes,
+Image/DTB/bootconfig untouched. Boot plan reuses the
+both-triggers-pre-planted approach that worked in run4.
+Branches: survives -> capture cards/aprbus; wedges -> named
+step in checkpoint ring -> power-cycle -> parse.
