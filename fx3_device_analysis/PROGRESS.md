@@ -12769,3 +12769,16 @@ Remaining gaps on this build: no touchscreen device and no `KEY_POWER` input
 (gpio-keys only), no WLAN interface at all. Both are vendor DLKMs; two Luna MAX
 workers are building them, and SWE MAX is pairing the KSU kernel with this
 ramdisk (stage7).
+
+## E4F_STAGE6_RESERVE_PROOF_20261204
+
+The device's own capture is the proof (not a host-side inference):
+`capw=ok capr=80` appears in 14 boot_progress samples and
+`boot_completed=1` in the later ones, decoded from
+slice-battery-stage6/run1/reserve5-stage6.bin.gz. This is the first 5.15
+boot with: capacity readable and stable at 80, sys.boot_completed=1,
+system_server + SystemUI + launcher up, display compositing (screencap
+returns a real 683 KB PNG), and audio card registered.
+The capacity write is done by the sampler process (which joins the live
+mount namespace) and its result is embedded in the same sample line
+that already survives, so no separate reporting path is trusted.
