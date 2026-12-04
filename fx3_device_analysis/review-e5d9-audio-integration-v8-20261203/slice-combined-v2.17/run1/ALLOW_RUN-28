@@ -1,0 +1,5 @@
+ALLOW_RUN-28: image slice-combined-v2.17/boot.img SHA 134b2005bf9b768efaa7a62b34e56639045bcbc432e627a9f0fc1ec9cf7c98f7.
+Delta vs v2.15: init (slot 64) + wsa_macro_dlkm (skip wsa_swr_master when
+qcom,wsa-max-devs==0). Image/DTB/bootconfig/other modules identical.
+Root-cause fix test: start pre-planted; populate; ONE release; SUCCESS = box stays
+serviceable + /proc/asound/cards shows kona card + 9 aprsvc + boot_completed rises.

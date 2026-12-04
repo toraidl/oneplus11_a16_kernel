@@ -12255,3 +12255,15 @@ coordinator re-run. NOT booted yet: audio v2.17 takes the next
 device slot; the 60 s control proof runs after (it does not
 wedge the box, so it is the cheap way to stop needing manual
 power cycles).
+
+## E4F_V217_PACK_20261204  *** ROOT-CAUSE FIX BUILD ***
+
+Sol v2.17: `134b2005…` (95,989,760 B), built on v2.15. 2 CPIO
+members (init slot 64; wsa_macro_dlkm adds fx3_wsa_swr param
+auto|skip|keep, default auto, skipping wsa_swr_master creation
+ONLY when qcom,wsa-max-devs is present and == 0). wsa_macro_probe
+and bolero_register_macro(WSA_MACRO) untouched so kona keeps its
+DAIs. Image/DTB/bootconfig/other 119 modules identical; verify
+green on coordinator re-run; skip gate confirmed in source.
+ALLOW_RUN-28 issued. Success is now FUNCTIONAL (card appears,
+box survives, boot_completed rises).
