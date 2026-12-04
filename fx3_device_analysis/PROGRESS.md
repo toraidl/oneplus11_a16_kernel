@@ -12042,3 +12042,34 @@ bolero_soc_codec_probe (VA_TOP_CSR CORE_ID read at 0x3370000
 or the per-macro init write, wsa_macro_init_reg at 0x3240000).
 The paced markers + 32-page event area should now name the
 exact boundary: pending power-cycle, reserve pull and parse.
+
+## E4F_CODEC_REG_NAMED_20261204  *** RANGE NARROWED AGAIN ***
+
+v2.13 run1 durable events (19/32): with the msleep(50) pacing
+all FOUR macros now register (id=3 va, id=0 tx, id=1 rx,
+id=2 wsa at 42803 ms), the rendezvous completes, and
+phase_bolero_codec_reg_enter fires at 42804 ms -- then NOTHING.
+Absent: phase_bolero_ver_read_enter, phase_macro_init_enter
+id=0..3, phase_bolero_audio_vote_enter, AND the SWR slots
+(phase_swr_clock_req enter/return, phase_swr_first_reg_access,
+phase_swr_clk_guard are all EMPTY).
+=> The stop is between the codec_reg_enter marker and the
+version-read marker, i.e. inside
+  snd_soc_register_component(dev->parent, &bolero, ...)
+  -> bolero_soc_codec_probe entry
+     (dev_get_drvdata, snd_soc_component_init_regmap)
+and BEFORE any later marker. The guarded swrm_probe path is not
+even reached, so Rank 2 is definitively out.
+Two possibilities remain:
+ (a) something inside snd_soc_register_component / component
+     init_regmap touches LPASS AHB before any vote;
+ (b) the 50 ms sleep itself lets a macro child-device work run
+     and THAT path touches an unclocked register (note the SWR
+     inline markers never printed, so if it is a work, it stops
+     even earlier than the swrm_probe guard point).
+NEXT (v2.14): add probe_entry + regmap_init_done markers inside
+bolero_soc_codec_probe and before/after the
+snd_soc_register_component call, AND pre-stage a clock-first
+change (request VA-macro pm_runtime + bolero clk before
+registering the component) so one boot both localizes and can
+fix.
