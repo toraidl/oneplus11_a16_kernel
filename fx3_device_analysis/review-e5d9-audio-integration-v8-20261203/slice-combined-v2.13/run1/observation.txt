@@ -1,0 +1,9 @@
+v2.13 run1 (boot 55eb53fc), 20261204:
+- start pre-planted; S1 up 34.39s: 9 aprsvc, rproc running.
+- POPULATE at up 34.54s (gate closed) -> survived; children=7 at up 42.59s.
+- RELEASE at up 42.75s -> t+4s..t+20s no response; transport closed; device gone.
+=> The swrm clock-request guard did NOT prevent the stop, so Rank 2 is not the
+   primary cause; Rank 1 (first LPASS AHB access inside bolero codec probe or the
+   per-macro init writes) is now the leading candidate.
+   The paced msleep(50) markers should have drained into the 32-page FX3EVN01
+   area, so the last present marker names the exact boundary.

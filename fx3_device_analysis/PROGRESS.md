@@ -12030,3 +12030,15 @@ inline markers). Image/DTB/bootconfig/other 123 modules
 identical; verify green on coordinator re-run. Offline proof:
 32/32 event pages survive 500 shutdown lines.
 ALLOW_RUN-25 issued.
+
+## E4F_V213_RELEASE_FATAL_20261204
+
+v2.13 run1 (boot 55eb53fc): populate with gate closed survived
+(children=7 at up 42.6 s), RELEASE at up 42.75 s -> dead within
+4 s. The swrm clock-request guard did NOT prevent the stop
+=> Rank 2 (tx_swr_ctrl version read) is NOT the primary cause.
+Leading = Rank 1: first LPASS AHB access inside
+bolero_soc_codec_probe (VA_TOP_CSR CORE_ID read at 0x3370000
+or the per-macro init write, wsa_macro_init_reg at 0x3240000).
+The paced markers + 32-page event area should now name the
+exact boundary: pending power-cycle, reserve pull and parse.
