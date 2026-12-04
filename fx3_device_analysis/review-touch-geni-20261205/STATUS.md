@@ -39,3 +39,33 @@
 - Ramdisk in both: stage13 (stage6 base + persistent /data capture + /data
   module loader + i2c module file). modules.load is untouched, so stock init
   never aborts on a module.
+
+## Update — 2026-12-05 22:11 UTC boot (kernel 95c83605 / image 3b5a51cf)
+Booted the optional-clock image with the fixed /data capture. Raw evidence:
+`run1/EVIDENCE-2211.txt`.
+
+- The loader finally ran (22:11:16Z): 12/12 modules `insmod rc=0`.
+  Why it had been silent: the ramdisk helper checks
+  `/data/local/tmp/fx3log/pid` against `/proc` BEFORE starting capture.sh.
+  A stale pid file (the old cleanup `rm` had run on the 8T, not the phone)
+  pointed at a reused pid, so the helper printed `persist=running` and never
+  started the script. `fx3-persist.sh` no longer writes a pid file; the
+  script itself guards on `boot_id`.
+- QUP wrappers are now bound: `8c0000` / `9c0000` / `ac0000` under
+  `geni_se_qup`. The AHB-clock + compatible patches work.
+- i2c is still absent. `/sys/kernel/debug/devices_deferred` gives the
+  reason: every i2c device waits on a GPI DMA supplier
+  (`a94000.i2c ... supplier a00000.qcom,gpi-dma not ready`).
+- Remaining vendor-DT vs mainline mismatches (all verified in source/DT):
+  1. fw_devlink defers i2c on gpi-dma; the i2c driver is FIFO-only and does
+     not use DMA. 2. The vendor i2c nodes are siblings of the wrapper, so
+     `dev_get_drvdata(dev->parent)` is NULL; the DT provides
+     `qcom,wrapper-core` phandles instead. 3. Clock names are
+     `se-clk`/`m-ahb`/`s-ahb` on the SE node, not `se` on the wrapper.
+     4. The i2c node has no `interconnects`, which `geni_icc_get()` treats
+     as fatal. 5. `CONFIG_I2C_QCOM_GENI` is not set; the driver is the
+     out-of-tree /data module.
+
+Fix delegated to an opencode-go/deepseek-v4.1-flash worker on 2026-12-05;
+coordinator verifies the patches, rebuild, boot and input devices before
+committing the result.

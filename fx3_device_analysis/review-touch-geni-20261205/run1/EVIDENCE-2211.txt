@@ -1,0 +1,81 @@
+# Evidence — 2026-12-05 22:11 UTC boot
+# Image boot-geni-clkoptional.img (sha 3b5a51cf), kernel 95c83605
+# Ramdisk: stage13 (persistent /data capture + /data module loader)
+
+## Boot identity
+uname -r: 5.15.197-o-g5f6c469e916c-dirty
+boot_id:  148dcda7-f74e-485e-8102-2dabfa3edbdf
+
+## /data loader (after removing the stale pid file)
+=== 2026-12-04T22:11:16Z module load begin
+2026-12-04T22:11:16Z insmod 00-i2c-qcom-geni.ko rc=0
+2026-12-04T22:11:17Z insmod 10-buildvariant.ko rc=0
+2026-12-04T22:11:17Z insmod 11-oplusboot.ko rc=0
+2026-12-04T22:11:17Z insmod 12-oplus_project.ko rc=0
+2026-12-04T22:11:17Z insmod 13-oplus_bsp_fw_update.ko rc=0
+2026-12-04T22:11:17Z insmod 14-panel_event_notifier.ko rc=0
+2026-12-04T22:11:17Z insmod 15-fingerprint_spi.ko rc=0
+2026-12-04T22:11:18Z insmod 16-oplus_bsp_tp_custom.ko rc=0
+2026-12-04T22:11:18Z insmod 17-oplus_bsp_tp_comon.ko rc=0
+2026-12-04T22:11:18Z insmod 18-oplus_bsp_tp_syna_comnon.ko rc=0
+2026-12-04T22:11:18Z insmod 19-oplus_bsp_tp_tcm_oncell.ko rc=0
+2026-12-04T22:11:18Z insmod 20-qpnp-power-on.ko rc=0
+=== 2026-12-04T22:11:18Z module load end
+
+## QUP wrappers now bound (kernel patches from d35fedd7/95c83605)
+/sys/bus/platform/drivers/geni_se_qup:
+  8c0000.qcom,qupv3_2_geni_se
+  9c0000.qcom,qupv3_0_geni_se
+  ac0000.qcom,qupv3_1_geni_se
+
+## i2c still absent
+/sys/class/i2c-adapter: No such file or directory
+/sys/bus/i2c/devices: (empty)
+/sys/bus/platform/drivers/geni_i2c: bind module uevent unbind  (no devices)
+/proc/bus/input/devices: N: Name="gpio-keys"  N: Name="qpnp_pon"
+kmsg geni/i2c lines: none (no probe error printed)
+
+## devices_deferred (root cause of the deferral)
+a8c000.i2c  platform: supplier a00000.qcom,gpi-dma not ready
+a94000.i2c  platform: supplier a00000.qcom,gpi-dma not ready
+884000.i2c  platform: supplier 800000.qcom,gpi-dma not ready
+888000.i2c  platform: supplier 800000.qcom,gpi-dma not ready
+984000.i2c  platform: supplier 900000.qcom,gpi-dma not ready
+988000.i2c  platform: supplier 900000.qcom,gpi-dma not ready
+
+## Vendor 4.19 DT facts (flat layout)
+i2c@a94000:
+  compatible: qcom,i2c-geni
+  status: okay
+  clock-names: se-clk m-ahb s-ahb
+  qcom,wrapper-core: 0x2a7 -> /soc/qcom,qupv3_1_geni_se@ac0000
+  interconnects: absent
+  dmas/dma-names: present -> fw_devlink supplier gpi-dma
+QUP wrappers: 9c0000 (phandle 0x273), ac0000 (0x2a7), 8c0000 (0x2c3);
+  no child SE nodes, no clocks.
+gpi-dma nodes: status ok, properties qcom,max-num-gpii / qcom,gpii-mask /
+  qcom,ev-factor / qcom,gpi-ee-offset; no mainline dma-channels /
+  dma-channel-mask. CONFIG_QCOM_GPI_DMA is not set.
+
+## Driver mismatches in /tmp/e5-src
+1. fw_devlink defers every i2c device on the GPI DMA supplier, but the
+   mainline i2c driver uses FIFO mode and never calls dma_request_chan.
+2. i2c-qcom-geni.c:533 `gi2c->se.wrapper = dev_get_drvdata(dev->parent)`
+   yields NULL because the vendor i2c nodes are siblings of the wrapper.
+   The wrapper driver does dev_set_drvdata(dev, wrapper) at
+   qcom-geni-se.c:906, so a `qcom,wrapper-core` phandle lookup can find it.
+3. devm_clk_get(dev, "se") fails: the vendor name is "se-clk"; the
+   m-ahb/s-ahb clocks are on the SE node, not on the wrapper.
+4. geni_icc_get() requires `interconnects` and returns -ENODATA when the
+   property is absent; geni_icc_set_bw/enable/disable do not skip NULL.
+5. CONFIG_I2C_QCOM_GENI is not set; the loaded driver is the out-of-tree
+   /data/local/tmp/fx3mods/00-i2c-qcom-geni.ko.
+
+## Fix plan (delegated 2026-12-05 ~06:20 local)
+- Resolve the wrapper via qcom,wrapper-core (+ -EPROBE_DEFER until ready).
+- Clock "se-clk" fallback; keep SE-node m-ahb/s-ahb enabled.
+- Treat ICC as optional when the DT does not describe it.
+- Remove the fw_devlink/gpi-dma defer: DTB dmas removal (preferred) or
+  fw_devlink=off on the cmdline.
+- CONFIG_I2C_QCOM_GENI=y, rebuild Image, pack with the stage13 ramdisk.
+- Verify: /sys/class/i2c-adapter, the 0x4B client, a touchpanel input.

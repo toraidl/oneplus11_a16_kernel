@@ -12980,3 +12980,37 @@ Also resolved along the way:
 Next: rebuild Image from a copy of /tmp/e5d9-v8-kernel-out with the two
 GENI compatible strings added, pair it with the stage13 ramdisk and the
 /data module bundle, and boot.
+
+## E4F_GENI_I2C_ROOTCAUSES_20261205  *** four vendor-DT vs mainline mismatches ***
+
+Booted boot-geni-clkoptional.img (3b5a51cf, Image 95c83605) with the
+stage13 ramdisk. The AHB-optional patch works: all three QUP wrappers are
+bound (8c0000/9c0000/ac0000). /sys/class/i2c-adapter is still absent.
+Two independent findings were needed to explain it:
+
+1. The /data loader had been silently skipped in the 21:58/22:04 boots.
+   The ramdisk helper checks /data/local/tmp/fx3log/pid against /proc
+   BEFORE starting capture.sh; the stale pid file (the cleanup rm had run
+   on the 8T, not the phone) pointed at a reused pid, so the helper
+   reported persist=running and never started the script. fx3-persist.sh
+   no longer writes a pid; it guards on boot_id. The 22:11:16Z boot ran
+   all 12 modules with insmod rc=0.
+2. With the loader running, i2c still does not appear.
+   /sys/kernel/debug/devices_deferred: a94000.i2c ... supplier
+   a00000.qcom,gpi-dma not ready (same for 800000/900000). The mainline
+   i2c driver is FIFO-only (no dma_request_chan), so the GPI DMA supplier
+   is irrelevant, but fw_devlink defers on it. Remaining mismatches,
+   verified in /tmp/e5-src and the live vendor DT:
+   - flat DT: i2c nodes are siblings of the QUP wrapper, so
+     gi2c->se.wrapper = dev_get_drvdata(dev->parent) is NULL; the DT
+     provides qcom,wrapper-core phandles (a94000 -> 0x2a7 = qupv3_1 at
+     ac0000), and the wrapper driver does dev_set_drvdata (geni-se.c:906);
+   - clock-names are "se-clk m-ahb s-ahb" on the SE node, not "se" on the
+     wrapper, and the wrapper node has no clocks;
+   - the i2c node has no "interconnects", and geni_icc_get() treats
+     -ENODATA as fatal;
+   - CONFIG_I2C_QCOM_GENI is not set; the driver is the out-of-tree
+     /data/local/tmp/fx3mods/00-i2c-qcom-geni.ko.
+Fix delegated to a same-model worker (opencode-go/deepseek-v4.1-flash,
+session ses_dbcdd921dffeUFSChJ6ThZNDvr). Coordinator verifies patches,
+rebuild, boot and input devices before committing the result.
