@@ -11483,3 +11483,15 @@ math + one-shot boot). Baseline healthy to +~70 s (disp
 zero drops, no cards). Returned to stock. Attempt #2:
 single first-shell verify+fire at +6-7 s, then poll-loop
 shell immediately (no gaps for the drop to exploit).
+
+## E4F_V27_RUN3_S1_20261204
+
+v2.7 run3 (boot 9461a47b): PRE-PLANTED `start\n` consumed by
+helper at +8.95 s (START_FLOOR+firmware gated), start_write_rc=0,
+rproc running; S1 green: 7 rpmsg devices (IPCRTR,
+apr_audio_svc), all 9 aprsvc bound to q6-apr-client-compat,
+no cards yet (expected). KEY DISCOVERY: reserve partition is
+`opporeserve5` (oppo, not oplus) -- previous candidate-side
+reads failed on the wrong name; still unreadable by shell
+(block-device perms), so live checkpoint verification remains
+impossible -> documented waiver (CHANNEL-GATE-WAIVER.md).
