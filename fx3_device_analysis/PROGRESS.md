@@ -12951,3 +12951,32 @@ Consequence: touch needs one small Image change; WLAN already carries its
 own Image. The next step is to merge both into a single Image (GENI
 compatible + cfg80211/MHI/QRTR config) so one boot gives i2c, touch and
 wlan.
+
+## E4F_SOURCE_FORENSICS_20261205  *** the working kernel's tree was missing ***
+
+Long chase: every fresh rebuild from
+oneplus11_a16/kernel_platform/common (HEAD 5f6c469e9 + 7 dirty files)
+boots to ~4.5 s and then the whole kernel goes silent, while the old
+Image 94c4cc16 boots fine with the same ramdisk. Config was proven
+identical twice (0 diffs, including the config extracted from the old
+Image with scripts/extract-ikconfig), so the difference had to be source.
+Decisive evidence: the string FX3SEL appears 52 times in the old Image,
+0 times in the fresh Image, and 0 times anywhere in the current source
+tree. The tree that produced the working kernel carried the FX3 board
+patches (selinux/hooks.c etc.); the checkout we were rebuilding from does
+not.
+The missing source was on disk all along: /tmp/e5d9-v8-kernel-out is a
+FULL SOURCE TREE (4.7 GB, built in-tree), not just an output directory.
+It contains the FX3 instrumentation (46 hits in security/selinux/hooks.c)
+and the module bypass, and it is what produced Image 94c4cc16.
+Also resolved along the way:
+- the KSU-style 4.5 s halt was never about KSU: any kernel rebuilt from
+  the wrong tree stops at the same point;
+- the touch modules, the /data loader, the QUP force-bind attempt and the
+  persistence stack all work (12/12 modules insmod rc=0, logcat/kmsg/state
+  written to /data), but i2c cannot appear without the GENI compatible in
+  the kernel, and bind_store still calls driver_match_device, so the
+  userspace force-bind cannot bypass of_match.
+Next: rebuild Image from a copy of /tmp/e5d9-v8-kernel-out with the two
+GENI compatible strings added, pair it with the stage13 ramdisk and the
+/data module bundle, and boot.
