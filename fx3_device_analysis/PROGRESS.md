@@ -11073,3 +11073,16 @@ signature). UNINIT guard did NOT save this boot. Reserve
 will decide: skip-marker present + hang => downstream
 (Sol #2 listener/locking); marker absent => hung before
 PDR or UNINIT never delivered. Needs hands (power-cycle).
+
+## E4F_MARKER_FIRED_20261204
+
+Watchdog rebooted to stock `6aef76ec` by itself this time.
+Reserve5c (64 MB, `f2d8dde0…`) has the v2.3 hang boot
+ddcbe195. HEADLINE: `pdr_uninit_ignored service=avs/audio
+state=0x7fffffff` FIRED (printk 13886) — guard worked,
+hang happened anyway. Fix #1 hypothesis (false DOWN
+bricking PDR) is INSUFFICIENT: the freeze is downstream of
+the marker (listener owner/callback boundary per Sol #2,
+or another post-announce path). Dual analysis tasked:
+Antigravity Neon + same-model Sol (fresh task, full
+context attached — harness forbids thread reuse).
