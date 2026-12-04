@@ -12570,3 +12570,26 @@ QPNP_QG is the wrong model for PEDM00, and BQ27541 + oplus_chg.ko are
 not built or staged, so Android reads a bogus capacity and powers off.
 => BATTERY IS NOW CRITICAL PATH for any candidate run that must stay
 up. Implementation dispatched (see next entry).
+
+## E4F_BATT_STAGE2_20261204  *** SHIM NEVER LOADED (name collision) ***
+
+Live proof on the stage1 boot (5.15, up 480 s+ and still going):
+full `lsmod` shows 125/126 modules -- `qpnp_smb5_main` present,
+`fx3e5d8_observer` present, `fx3_battery_bringup` ABSENT. The shim's
+`power_supply_register("battery")` loses to smb5 which registers the
+same name first (smb5 `smb5_init_batt_psy` + shim desc both
+`.name = "battery"`), so the shim init fails and the module unloads.
+Stage1 `battery` therefore still reads `No data available` /
+`battery_status [3,2,1,0,Li-ion]` (level 0); the box only survived
+because BatteryService had not started yet (dumpsys: no service).
+All three deaths (21:05:49 / 21:12:32 / 21:39:03) confirmed as
+`BatteryService.startShutdownActivity` from shutdown-checkpoints.
+Stage2 fix (ramdisk-only, VERIFY PASS): `c22bfd97...` drops exactly
+one line (`qpnp-smb5-main.ko`) from `modules.load`; shim stays last.
+Image/DTB/bootconfig identical. Shim fallback verified in source:
+missing `usb` psy -> Discharging, capacity fixed 80. Charger
+supplies will be absent on the stage2 boot (observation only, phone
+runs off the physical battery, USB adb unaffected).
+Also learned: live trigger planting does nothing (helper is one-shot
+at boot; files need exact 6/9/8 B with newline) -- triggers must be
+pre-planted on stock. See slice-battery-stage2/FIRST-BOOT-CHECKLIST.
