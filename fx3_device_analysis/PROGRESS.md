@@ -11417,3 +11417,17 @@ re-dispatch corrected when a Devin slot frees; sensor +
 camera now occupy 2/2). Camera port-plan tasked to SWE2.1
 MAX (phased: enumerate -> preview -> full CamX, with
 per-phase gates). Triage doc path corrected.
+
+## E4F_NEON_RC3_20261204
+
+Neon terminal forensics in (run2/NEON-RC3-PRESCRIPTION.md):
+START proven pass; populate wedged 118.050->~118.106
+(28 ms progress, no n=231); CORE 4/4 healthy decoded
+(20=bytes, 25=jiffies, param=5=AVS_READY); ion + q6core
+both probed OK; EFFECTIVE DTB has lpi_pinctrl + 6x
+msm-cdc-pinctrl (base.dts parse missed them -- corrected);
+zero apr_tx rules out clock-gated MMIO paths (up to
+118.078); 21 non-FX3 lines dropped incl. possible WARN/
+oops. V2.7 kprobe plan CANCELED (superseded); re-briefing
+as v2.7-diag: per-child loop + non-FX3 capture +
+sscrpcd exclusion (all ramdisk/module, no Image).
