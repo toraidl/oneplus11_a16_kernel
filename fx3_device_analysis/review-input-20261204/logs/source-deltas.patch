@@ -1,0 +1,200 @@
+--- a/touchpanel-v2/Makefile
++++ b/touchpanel-v2/Makefile
+@@ -44,3 +44,4 @@
+ obj-$(CONFIG_TOUCHPANEL_JADARD) += Jadard/
+ obj-$(CONFIG_TOUCHPANEL_ST) += St/
+ obj-$(CONFIG_TOUCHPANEL_CHIPONE) += chipone/
++subdir-ccflags-y += -I$(src) -I$(src)/../include -I/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include -I/home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/work/oplus-project/include -DCONFIG_TOUCHPANEL_OPLUS_MODULE -DCONFIG_TOUCHPANEL_SYNAPTICS_MODULE -DCONFIG_TOUCHPANEL_SYNAPTICS_TCM_ONCELL_MODULE -DOPLUS_FEATURE_TP_BASIC -DCONFIG_QCOM_PANEL_EVENT_NOTIFIER=1
+--- a/touchpanel-v2/touch_custom/Makefile
++++ b/touchpanel-v2/touch_custom/Makefile
+@@ -1,3 +1,3 @@
++obj-m := oplus_bsp_tp_custom.o
+ oplus_bsp_tp_custom-y := touch.o
+-
+-obj-$(CONFIG_TOUCHPANEL_CUSTOM)	+= oplus_bsp_tp_custom.o+ccflags-y += -I$(src)/.. -I/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include -I/home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/work/oplus-project/include
+--- a/touchpanel-v2/touch_custom/touch.h
++++ b/touchpanel-v2/touch_custom/touch.h
+@@ -14,8 +14,8 @@
+ 
+ #include <linux/kernel.h>
+ #include <linux/module.h>
+-#include "../oplus_touchscreen_v2/tp_devices.h"
+-#include "../oplus_touchscreen_v2/touchpanel_common.h"
++#include "../tp_devices.h"
++#include "../touchpanel_common.h"
+ 
+ 
+ extern bool tp_judge_ic_match(char *tp_ic_name);
+--- a/fingerprint/Makefile
++++ b/fingerprint/Makefile
+@@ -1,83 +1,4 @@
+-################################################################
+-# COMMON
+-################################################################
+-UFF_FP_DRIVER_INJECT_ENABLE := no
+-ifeq ($(TARGET_BUILD_VARIANT),userdebug)
+-UFF_FP_DRIVER_INJECT_ENABLE := yes
+-endif
+-
+-ifeq ($(OPLUS_FEATURE_BSP_DRV_VND_INJECT_TEST),1)
+-UFF_FP_DRIVER_INJECT_ENABLE := yes
+-endif
+-
+-# inject
+-ifeq ($(UFF_FP_DRIVER_INJECT_ENABLE),yes)
+-ccflags-y += -DCONFIG_FP_INJECT_ENABLE
+-endif
+-
+-# gki
+-ccflags-$(CONFIG_OPLUS_FINGERPRINT_GKI_ENABLE) += -DCONFIG_OPLUS_FINGERPRINT_GKI_ENABLE
+-
+-################################################################
+-# QCOM
+-################################################################
+-ifeq ($(CONFIG_UFF_FINGERPRINT_QCOM),y)
+-ccflags-y += -DQCOM_PLATFORM
+-
+-ifeq ($(CONFIG_OPLUS_FINGERPRINT_GKI_ENABLE),y)
+-#tp for gki
+-ccflags-y += -I$(srctree)/../../vendor/oplus/kernel/touchpanel/oplus_touchscreen_v2/touchpanel_notify
+-endif
+-
+-obj-$(CONFIG_UFF_FINGERPRINT) += uff_fp_driver.o
+-uff_fp_driver-y := fp_driver.o fp_platform.o fingerprint_event.o fp_health.o fp_netlink.o
+-ifeq ($(UFF_FP_DRIVER_INJECT_ENABLE),yes)
+-uff_fp_driver-y += fp_fault_inject.o
+-endif
+-endif
+-
+-################################################################
+-# MTK
+-################################################################
+-ifeq ($(CONFIG_UFF_FINGERPRINT_MTK),y)
+-ccflags-y += -DMTK_PLATFORM
+-subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/include
+-subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat/$(MTK_PLATFORM)/include
+-subdir-ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat
+-subdir-ccflags-y += -I$(srctree)/drivers/spi/mediatek/$(MTK_PLATFORM)
+-subdir-ccflags-y += -I$(srctree)/drivers/spi/trustzone/spi/Tlspi/inc
+-
+-ifneq ($(filter kernel-4.19, $(LINUX_KERNEL_VERSION)),)
+-include $(srctree)/drivers/tee/gud/Makefile.include
+-else ifneq ($(filter kernel-4.14 kernel-4.9, $(LINUX_KERNEL_VERSION)),)
+-include $(srctree)/drivers/misc/mediatek/gud/Makefile.include
+-endif
+-
+-#lcd uiready for gki
+-ccflags-$(CONFIG_DRM_MEDIATEK_V2) += -I$(srctree)/drivers/gpu/drm/mediatek/mediatek_v2/
+-ccflags-$(CONFIG_DRM_MEDIATEK_V2) += -DCONFIG_DRM_MEDIATEK_V2
+-
+-# wl2868c supply for gki
+-ccflags-$(CONFIG_FP_SUPPLY_MODE_LDO) += -I$(srctree)/drivers/misc/mediatek/wl2868c
+-ccflags-$(CONFIG_FP_SUPPLY_MODE_LDO) += -DCONFIG_FP_SUPPLY_MODE_LDO
+-
+-# DIO8018 power supply
+-ccflags-$(CONFIG_FP_SUPPLY_MODE_LDO_DIO8018) += -I$(srctree)/drivers/misc/mediatek/pmic/pmic_ldo_set
+-ccflags-$(CONFIG_FP_SUPPLY_MODE_LDO_DIO8018) += -DCONFIG_FP_SUPPLY_MODE_LDO_DIO8018
+-
+-ifeq ($(CONFIG_OPLUS_FINGERPRINT_GKI_ENABLE),y)
+-#tp for gki
+-ccflags-y += -I$(srctree)/../vendor/oplus/kernel/touchpanel/oplus_touchscreen_v2/touchpanel_notify
+-endif
+-
+-obj-$(CONFIG_UFF_FINGERPRINT) += uff_fp_driver.o
+-uff_fp_driver-y := fp_driver.o fp_platform.o fingerprint_event.o fp_health.o fp_netlink.o
+-ifeq ($(UFF_FP_DRIVER_INJECT_ENABLE),yes)
+-uff_fp_driver-y += fp_fault_inject.o
+-endif
+-endif
+-
+-################################################################
+-# REE
+-################################################################
+-obj-$(CONFIG_UFF_FINGERPRINT_REE_SPI) += ree_spi/
++obj-m := fingerprint_spi.o
++fingerprint_spi-y := ree_spi/fingerprint_ree_spi.o ree_spi/fingerprint_ree_dts.o fingerprint_event.o
++ccflags-y += -I$(src)/include -DCONFIG_OPLUS_FINGERPRINT_QCOM -DQCOM_PLATFORM
++ccflags-y += -Wno-unused-function
+--- a/fingerprint/ree_spi/fingerprint_ree_spi.c
++++ b/fingerprint/ree_spi/fingerprint_ree_spi.c
+@@ -158,12 +158,13 @@
+ {
+     int retval = 0;
+     struct spidev_data  *spidev;
+-    spidev = filp->private_data;
+     struct ree_spi_t spi_data;
+-    memset(&spi_data, 0, sizeof(spi_data));
+     u8 *tx_buf = NULL;
+     u8 *rx_buf = NULL;
+     uint32_t len;
++
++    spidev = filp->private_data;
++    memset(&spi_data, 0, sizeof(spi_data));
+ 
+     FP_LOGI("%s: fingerprint read debug 0\n", __func__);
+     if (count < sizeof(struct ree_spi_t)) {
+@@ -250,12 +251,14 @@
+ }
+ 
+ static int fp_read_irq_value(struct spidev_data *fp_dev) {
++    int irq_value;
++
+     if (fp_dev->irq_gpio < 0) {
+         pr_warn("err, irq_gpio not init.\n");
+         return -1;
+     }
+ 
+-    int irq_value = gpio_get_value(fp_dev->irq_gpio);
++    irq_value = gpio_get_value(fp_dev->irq_gpio);
+     pr_info("%s, irq_value = %d\n", __func__, irq_value);
+     return irq_value;
+ }
+@@ -293,7 +296,6 @@
+ 
+ 
+ int opticalfp_irq_handler(struct fp_underscreen_info *tp_info) {
+-    char msg     = 0;
+     g_fp_touchinfo = *tp_info;
+     if (tp_info->touch_state == g_last_tp_state) {
+         return IRQ_HANDLED;
+@@ -322,17 +324,18 @@
+     struct spidev_data  *spidev;
+     struct spi_device   *spi;
+     u32 tmp;
++    int irq_value;
+     func_enter();
+     if (_IOC_TYPE(cmd) != FP_IOC_MAGIC) {
+         return -ENOTTY;
+     }
+ 
+     if (_IOC_DIR(cmd) & _IOC_READ) {
+-        err = !access_ok(VERIFY_WRITE, (void __user *)arg, _IOC_SIZE(cmd));
++        err = !access_ok((void __user *)arg, _IOC_SIZE(cmd));
+     }
+ 
+     if (err == 0 && _IOC_DIR(cmd) & _IOC_WRITE) {
+-        err = !access_ok(VERIFY_READ, (void __user *)arg, _IOC_SIZE(cmd));
++        err = !access_ok((void __user *)arg, _IOC_SIZE(cmd));
+     }
+ 
+     if (err) {
+@@ -449,7 +452,7 @@
+         break;
+     case FP_IOC_RD_IRQ_VALUE:
+         pr_info("%s FP_IOC_RD_IRQ_VALUE\n", __func__);
+-        int irq_value = fp_read_irq_value(spidev);
++        irq_value = fp_read_irq_value(spidev);
+         retval = __put_user(irq_value, (int32_t __user *)arg);
+         break;
+     default:
+--- a/fingerprint/ree_spi/fingerprint_ree_spi.h
++++ b/fingerprint/ree_spi/fingerprint_ree_spi.h
+@@ -27,7 +27,7 @@
+ 
+ 
+ #define FP_IOC_MAXNR \
+-    21 /* THIS MACRO IS NOT USED NOW..
++    21 /* THIS MACRO IS NOT USED NOW. */
+ 
+ /* Read / Write of SPI mode (SPI_MODE_0..SPI_MODE_3) */
+ #define FP_SPI_IOC_RD_MODE _IOR(FP_IOC_MAGIC, FP_IOC_MAXNR + 1, __u8)  // 22

@@ -1,0 +1,83 @@
+[buildvariant.ko]
+sha256: a622a73ac29493e107ca57c45252afb51d89d04ff3d86d87ed0028f0ae3913c1
+vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends: (none)
+alias: (none)
+parameters: buildvariant:buildvariant=<buildvariant> (string)
+
+[fingerprint_spi.ko]
+sha256: 10169b3cbafddf2a4a893d7e8f3b08096bd135a1556a4d0388c193612ce82a5b
+vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends: (none)
+alias: spi:spidev
+parameters: bufsiz:data bytes in biggest supported SPI message (uint)
+
+[oplus_bsp_fw_update.ko]
+sha256: 962288f052bda86e6595d291289ba3d95e60163394af2d8d2516664c302ccf9e
+vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends: (none)
+alias: (none)
+
+[oplus_bsp_tp_comon.ko]
+sha256: e6d4cd957a7aaf1d5861277542aa6af0658bc88cabcf1e3f4d1a25b0700aa603
+vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends: device_info,oplusboot,oplus_bsp_fw_update,oplus_bsp_tp_custom,fingerprint_spi,panel_event_notifier,boot_mode
+alias: (none)
+
+[oplus_bsp_tp_custom.ko]
+sha256: 481eaaf357d9d760025d5804eaffb3784682c9d399897c985e489c2e87575576
+vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends: oplus_project
+alias: (none)
+parameters: dsi_display1:oplus_bsp_tp_custom.dsi_display1=<display node> for secondary dsi display node name (string)
+dsi_display0:oplus_bsp_tp_custom.dsi_display0=<display node> for primary dsi display node name (string)
+
+[oplus_bsp_tp_syna_comnon.ko]
+sha256: 077a29466d103a3943a1c3b1e3bb8a51b29b2b9e2d37840738f344f02efe53fa
+vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends: oplus_bsp_tp_comon
+alias: (none)
+
+[oplus_bsp_tp_tcm_oncell.ko]
+sha256: 0b18c8dc598c13416fafd1d3255da9a64a7bbc4a9fa4a378ae70f1c55b34e718
+vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends: oplus_bsp_tp_comon,oplus_bsp_tp_syna_comnon,oplus_bsp_tp_custom
+alias: (none)
+
+[oplus_project.ko]
+sha256: 31b32dbcee195c93fa9be1110f1b10529775ec7f2fc80a7b3a236c5b370a7ac9
+vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends: oplusboot,buildvariant,smem
+alias: (none)
+
+[oplusboot.ko]
+sha256: 9b010eb69c65a41cfdef449aa4253973a696674c528af540f9cdae3db861653a
+vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends: (none)
+alias: (none)
+parameters: stackup_pcb_absent_status:oplusboot.stackup_pcb_absent=<stackup_pcb_detect_absent>
+stackup_pcb_absent: (string)
+prjname:oplusboot.prjname=<prjname> (string)
+verifiedbootstate:oplusboot.verifiedbootstate=<verifiedbootstate> (string)
+serialno:oplusboot.serialno=<serialno> (string)
+mode:oplusboot.mode=<mode> (string)
+startupmode:oplusboot.startupmode=<startupmode> (string)
+
+[panel_event_notifier.ko]
+sha256: 43bf72b9f06e1ba22da1b6e22f3fc4ef28cd05fe67f6cb38bd69ed0951b7d668
+vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends: (none)
+alias: (none)
+
+[qpnp-power-on.ko]
+sha256: 1d3a1ca6cf7d86cdffb0e805a43b98d39ac506000439797591965086c37bc0dc
+vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends: (none)
+alias: (none)
+
+[smem.ko]
+sha256: e63e3ff49ddf93bba4b26608e5679a026b07b6102ea037a24a8a7f136ee74028
+vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+depends: (none)
+alias: of:N*T*Cqcom,smem
+of:N*T*Cqcom,smemC*

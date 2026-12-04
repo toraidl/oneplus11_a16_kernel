@@ -12874,3 +12874,30 @@ broken, KSU is being blamed for a build artefact.
 config, fresh out dir. If it also stops at ~4.2 s, the KSU hypothesis is
 wrong and the rebuild is the problem. If it boots, KSU is confirmed and
 upstream KernelSU is the next attempt.
+
+## E4F_TOUCH_MODULE_CRASH_FIXED_20261205
+
+The touch candidate (review-input-20261204, `31acfa57...`) died at 4.3 s
+with `InitFatalReboot: signal 6`. Reserve showed:
+  Call trace: proc_register -> proc_mkdir -> init_module [oplus_project]
+  init: Failed to insmod oplus_project.ko
+  init: LoadWithAliases was unable to load oplus_project
+  init: Failed to load kernel modules            <- stock init treats this as fatal
+Root cause: oplus_project uses arch_initcall and touches procfs that early;
+on this 5.15 kernel the first proc_mkdir faults, and ANY module load
+failure makes init abort the whole boot.
+Fix (kept the module, did not remove it):
+ - arch_initcall -> late_initcall, so procfs is fully ready;
+ - every proc_create/proc_mkdir failure now returns 0 instead of failing
+   the module init (the module's /proc report nodes are optional);
+ - removed the now-unused error path that called remove_proc_entry with a
+   NULL parent.
+Result on device: kernel 5.15 alive past 150 s, sys.boot_completed=1,
+/proc/oplusVersion present (manifest, telephony_manifest), all touch
+modules loaded (oplus_bsp_tp_tcm_oncell, oplus_bsp_tp_syna_comnon,
+oplus_bsp_tp_comon, oplus_bsp_tp_custom). Still missing: the actual
+input device (getevent shows no touchpanel), so the driver is loaded but
+not bound to the panel node -- next step is the DT compatible match /
+panel identification, not another module build.
+Image: review-input-20261204/boot-fixed2.img
+sha256 4624a0bd74de0b7a79bf8368680033ff818065dba631f47428effeeaaf7210a2
