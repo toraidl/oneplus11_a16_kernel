@@ -11284,3 +11284,11 @@ manual on SWE2.1 MAX. Note: Devin weekly quota was
 exhausted earlier today; manual takes may hit it until
 reset. v2.6 audio build (DeepSeek MAX) unaffected, still
 running.
+
+## E4F_POOL_REOPEN_20261204
+
+Side-quests re-dispatched by coordinator (operator cannot
+select SWE): camera -> beam-contributor, battery ->
+deepseek-v4.1-flash-free/high, sensor -> mimo-v2.6-flash-free.
+Grok stays banned; Devin untouched (quota). Briefs identical
+to canceled takes. Breadth back at 4 (v2.6 + 3).
