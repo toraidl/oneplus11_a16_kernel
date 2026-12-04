@@ -11258,3 +11258,19 @@ kernel rebuild needed, 520-block synthetic unit test,
 next run START ~T+20 / POPULATE ~T+35. Running DeepSeek
 brief already covers retention + markers; checking its
 validation evidence against this bar on delivery.
+
+## E4F_PARALLEL_TRIAGE_20261204
+
+Three side-quests dispatched to free pool (breadth now 4
+incl. v2.6 build; 429-failover armed; Devin skipped --
+weekly quota out; codex untouched for Luna/Sol):
+camera SIGABRT -> grok-4.6-free thinking (CamX
+GetInstance+7520 vs techpack, stock-tombstone nulls
+noted); battery BQ27541/oplus_chg buildability ->
+deepseek-v4.1-flash-free high (QG explicitly banned in
+brief); sensor sscrpcd storm + oplus_sensor_fb exit ->
+flint-40b-free. All research-only, in-repo evidence,
+report files as deliverables. Stock tombstone adb read
+returns null-filled placeholders (both attempts) --
+stock crash comparison stays OPEN, candidate-side
+analysis leads.
