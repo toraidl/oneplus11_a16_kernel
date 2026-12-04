@@ -12267,3 +12267,23 @@ DAIs. Image/DTB/bootconfig/other 119 modules identical; verify
 green on coordinator re-run; skip gate confirmed in source.
 ALLOW_RUN-28 issued. Success is now FUNCTIONAL (card appears,
 box survives, boot_completed rises).
+
+## E4F_AUDIO_WEDGE_CLOSED_20261204  *** MAJOR MILESTONE ***
+
+v2.17 run1 (boot 84f40f67): with wsa_swr_master skipped,
+POPULATE + RELEASE ran and the box STAYED SERVICEABLE
+(uptime 51.2 -> 87.9 s over 10 samples, every one responsive,
+adb alive). The fatal bus access is gone: the audio wedge that
+consumed ~15 device runs is CLOSED.
+Device population is now complete: bolero-clk-rsc-mngr,
+rx/tx/va/wsa-macro, wcd938x-codec, sound; soundwire swr1+swr2
+plus two wcd938x-slave devices.
+REMAINING: no soundcard and the `sound` platform device is
+UNBOUND (no driver symlink) although kona-asoc-snd is registered
+and machine_dlkm is loaded. kona.c:8372 defer cannot apply
+(wsa_max==0), so msm_asoc_machine_probe() most likely FAILED in
+populate_snd_card_dailinks() or later and never retried.
+dmesg had rotated (703 lines) so the error is gone.
+NEXT: v2.18 instrument machine_dlkm probe (entry, dailink
+population rc per section, snd_soc_register_card rc, every
+failure return). Read live this time - no wedge to fight.

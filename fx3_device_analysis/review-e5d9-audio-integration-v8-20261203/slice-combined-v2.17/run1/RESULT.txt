@@ -1,0 +1,22 @@
+v2.17 run1 (boot 84f40f67) — ROOT-CAUSE FIX CONFIRMED:
+- start pre-planted; S1 up 37.76s: 9 aprsvc, rproc running.
+- POPULATE at up 37.91s (gate closed) -> children=7, survived.
+- RELEASE at up 47.15s -> SURVIVED. uptime 51.21 -> 87.94 s across 10 samples
+  (4 s apart), every sample responsive. NO wedge, adb alive throughout.
+  => skipping wsa_swr_master removed the fatal bus access; the 40+ boot hunt
+     for the audio wedge is CLOSED.
+- Device population is now COMPLETE: platforms show bolero-clk-rsc-mngr,
+  rx/tx/va/wsa-macro, wcd938x-codec, sound; soundwire shows swr1, swr2 and two
+  wcd938x-slave devices.
+- REMAINING GAP (a normal bring-up issue now, not a wedge): /proc/asound/cards
+  is still empty and the `sound` device has NO driver bound (no /sys/.../driver
+  symlink) while kona-asoc-snd is registered and machine_dlkm is loaded
+  (lsmod shows machine_dlkm used by others). No defer at kona.c:8372 can apply
+  because wsa_max==0 there. So msm_asoc_machine_probe() most likely FAILED
+  (not deferred) somewhere in populate_snd_card_dailinks() or later, which
+  leaves the device permanently unbound.
+- dmesg had already rotated (703 lines, ~114 s) so the probe error is gone.
+NEXT: v2.18 = markers in machine_dlkm (kona probe entry, populate_snd_card_dailinks
+rc, per-section link counts, snd_soc_register_card rc, every failure return), then
+one boot: populate+release, and read the result LIVE because the box no longer
+wedges.
