@@ -1,0 +1,38 @@
+PASS kernel identity and sysctl names
+PASS init source delta is additive; three writes; no hung_task_panic write
+PASS init ELF builds warning-free and reproduces 52d11a3070eca8f44620f640c894d6be816ce7204a715085ce91d8b2ad80b87b
+PASS ELF markers
+PASS v2.7 checkpoint channel unchanged (capture gate, byte-identical to v2.9 baseline)
+PASS hung-task latch, head-keep cap and filters (host test on real /init)
+PASS sysctl arming: mounted, missing knob, and timeout paths (host test on real block)
+PASS packed image identity (0c220fd4a9d41b1f0ca32a1847c338b0f50189543032455c15dcd69bad29a004)
+PASS v2.9 preserved
+boot.img: OK
+boot.img.sha256: OK
+FIRST-BOOT-CHECKLIST.md: OK
+pack-combined-v210.py: OK
+tools/check-capture-validation-v27.py: OK
+tools/edit-initramfs-v2.py: OK
+tools/fx3-hungtask-latch-test-v210.c: OK
+tools/fx3-logger-host-test-v210.c: OK
+tools/fx3-sysctl-arm-test-v210.c: OK
+tools/gen-hungtask-latch-test-v210.py: OK
+tools/gen-sysctl-arm-test-v210.py: OK
+tools/init-v210.c: OK
+tools/parse_reserve5_v26.py: OK
+tools/patch-init-v210.py: OK
+tools/run-capture-validation-v210.sh: OK
+V2.10-REPORT.md: OK
+validation/capture-validation-v27.log: OK
+validation/expected-checkpoints-v27.txt: OK
+validation/expected-checkpoints-v27.txt.meta: OK
+validation/oplusreserve5-v27-sim.raw: OK
+validation/oplusreserve5-v27-sim.raw.gz: OK
+validation/recovered-checkpoints-v27.txt: OK
+validation/SHA256SUMS: OK
+validation/sim-v27-log.txt: OK
+validation/sim-v27-records.jsonl: OK
+validation/sim-v27-report.json: OK
+verify.sh: FAILED
+work/init-v210: OK
+sha256sum: WARNING: 1 computed checksum did NOT match

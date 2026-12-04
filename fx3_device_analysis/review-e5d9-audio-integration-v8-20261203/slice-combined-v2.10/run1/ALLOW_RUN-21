@@ -1,0 +1,10 @@
+ALLOW_RUN-21 (coordinator-issued; standing delegation + operator present):
+Image slice-combined-v2.10/boot.img SHA 0c220fd4... (95,895,552 B). Delta vs v2.9:
+/init only (hung_task_timeout_secs=10, hung_task_all_cpu_backtrace=1,
+softlockup_all_cpu_backtrace=1, post-populate kmsg head-keep). Image 94c4cc16,
+DTB, bootconfig, all 33 .ko identical.
+Variant: start pre-planted; populate triggered LIVE via adb only after verifying
+the sysctls are armed (so the dump is guaranteed armed). Scope: ONE temporary
+`fastboot boot`; on wedge, power-cycle then stock su pull of
+/sys/fs/pstore/console-ramoops* (pstore console, 256 KiB, survives reboot).
+STOP clear.

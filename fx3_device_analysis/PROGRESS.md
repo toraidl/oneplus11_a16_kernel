@@ -11679,3 +11679,19 @@ Kiro Haiku to arm hung_task_timeout_secs=10 +
 all_cpu_backtrace=1 + softlockup_all_cpu_backtrace=1 from
 /init (ramdisk only, Image untouched) so the stall PRINTS
 FULL STACKS instead of going silent.
+
+## E4F_V210_PACK_20261204
+
+v2.10 packed by Kiro Haiku: `0c220fd4…` (95,895,552 B),
+init-only delta (199 added lines), verify green. Arms
+hung_task_timeout_secs=10 + hung_task_all_cpu_backtrace=1 +
+softlockup_all_cpu_backtrace=1 from a forked child polling
+procfs; never touches hung_task_panic. Also head-keeps 512 KiB
+of post-populate kmsg to tmpfs (documented as power-cycle-
+volatile).
+COORDINATOR ADDENDUM (Haiku missed it): CONFIG_PSTORE_CONSOLE=y,
+CONFIG_PSTORE_RAM=y, ramoops@0xB0000000 console-size=0x40000 ->
+pstore console is a DURABLE channel that survives power-cycle.
+Evidence plan: pre-plant start only, verify sysctls armed via
+adb, trigger populate live, then power-cycle and pull
+/sys/fs/pstore/console-ramoops*. ALLOW_RUN-21 issued.
