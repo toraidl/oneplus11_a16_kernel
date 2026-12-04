@@ -11198,8 +11198,7 @@ instead of bus-checking. Returned to stock.
 
 ## E4F_POPULATE_HANG_20261204
 
-run5 (e68d... wait, boot 81f1d176... actually run5 boot is
-02f2b0ab): START consumed +29 s (rc=0, running); IPCRTR +
+run5 (boot 02f2b0ab): START consumed +29 s (rc=0, running); IPCRTR +
 apr_audio_svc channels up; all 9 APR devs present AND bound
 to fixed q6-apr-client-compat (CFI fix LIVE-PROVEN, no
 panic); system alive 95 s+. POPULATE triggered +102 s ->
@@ -11220,3 +11219,13 @@ s); custom-logger populate markers need parser scoping.
 Full forensic treatment tasked to Sol (proven lane; Neon#1
 went off-track on a logcat attachment last round and stays
 benched unless a tie-break is needed).
+
+## E4F_SOL_POPULATE_20261204
+
+Populate-hang forensics -> Sol (same model, fresh task):
+validate 5e, bind 02f2b0ab, extract START->announce->APR
+bind->UP->guard->populate gate/enter/return->child probes
+-> terminal (verbatim records); verdict exact stopping
+point + mechanism + deterministic/conditional; minimal fix
++ lane + re-run plan. Neon#1 benched (off-track); recall
+only for tie-breaks.
