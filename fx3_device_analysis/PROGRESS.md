@@ -11017,3 +11017,19 @@ Image `94c4cc16` x4 identical, only q6_dlkm.ko changed of 32.
 Two gates (start `fx3_adsp_start` + populate
 `fx3_populate_start`, both one-shot, timeouts, non-blocking).
 ALLOW_RUN-6 issued; three-phase triggered boot next.
+
+## E4F_V22_TRIG_HANG_20261204
+
+v2.2 three-phase boot: W0 (T+6.6, rproc offline, helper
+diag healthy: watchdog detached, both monitors polling) +
+W1 (T+30, both gates verified CLOSED: start not_started,
+fw path correct, no cards) sealed+hashed. START trigger
+written once (`start\n`, 6 B, 09:51); every shell after
+hangs (rc=124, enumerated-but-dead — v2 signature).
+Decisive: populate NEVER opened this boot, yet it hung =>
+populate is NOT a necessary cause; hang lives in the
+start-path aftermath (PAS boot -> glink -> QRTR announce
+zone, per v2 reserve map). Phone needs hands (power-cycle
+to stock), then dump reserves (this start-only hang is the
+cleanest forensic sample yet) -> Sol prescription ->
+DeepSeek/Spark implement.
