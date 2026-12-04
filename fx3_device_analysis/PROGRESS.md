@@ -11473,3 +11473,13 @@ sscrpcd-excluded all-kmsg capture proven on synthetic
 flood (11 enters/10 exits recovered + fault lines).
 ALLOW_RUN-15 issued (EARLY schedule: START +20-25,
 populate +30-40).
+
+## E4F_V27_RUN1_20261204
+
+v2.7 run1: +10 s USB drop ate the seal window (same
+signature); start poll closed at T+44 untriggered.
+Identity reconstructed + labeled (continuity via uptime
+math + one-shot boot). Baseline healthy to +~70 s (disp
+zero drops, no cards). Returned to stock. Attempt #2:
+single first-shell verify+fire at +6-7 s, then poll-loop
+shell immediately (no gaps for the drop to exploit).
