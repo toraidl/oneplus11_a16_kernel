@@ -1,0 +1,15 @@
+v2.12 run1 (boot e29c8a92), 20261204:
+- start pre-planted; rproc running; S1 at up 31.95s: 9 aprsvc bound.
+- POPULATE triggered at up 32.14s with the bolero gate CLOSED.
+- up 36..53s: responsive every 4s, uptime monotonic -> populate survives
+  with bolero held (reproduces v2.11 run1).
+- Pre-release check at up 61.97s: 7 pinctrl-family children, 0 macro devices,
+  same boot id, still responsive.
+- RELEASE requested at up 62.18s via /data/local/tmp/fx3_bolero_release
+  (one-shot, performed by /init as root).
+- t+4s..t+20s: no shell response; then "error: closed", then device gone.
+=> OUTCOME = failure AFTER release => per the pre-agreed map, the problem is
+   in the bolero branch itself, not a startup-ordering artifact.
+   The 24 durable FX3EVN01 event pages should now hold exactly how far the
+   bolero child creation got (gate_open/queue/entry/macro regs/swr clock/first
+   register access). Pull reserve after power-cycle.

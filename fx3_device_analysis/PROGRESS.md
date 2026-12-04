@@ -11938,3 +11938,20 @@ checkpoints 446..509, events 422..445), each with monotonic
 seq + boot magic + header/data CRC. Offline proof: 24/24
 event pages survive 500 shutdown-style lines that fully
 overwrite the 64-slot checkpoint ring. ALLOW_RUN-24 issued.
+
+## E4F_RELEASE_FATAL_20261204  *** DECISIVE #2 ***
+
+v2.12 run1 (boot e29c8a92): populate with gate CLOSED survived
+again (responsive up 36..53 s, 9 aprsvc, 7 pinctrl children,
+0 macros, same boot). Then ONE release was performed at up
+62.18 s via /data/local/tmp/fx3_bolero_release (root write by
+/init). Within 4 s shells stopped responding; transport closed.
+=> Failure occurs ONLY AFTER release. Per the pre-agreed map,
+the problem lives in the BOLERO BRANCH ITSELF (its child
+creation / clk-rsc / macro registration / SWR clock path), not
+in startup ordering and not in the q6core walk.
+The 24 durable FX3EVN01 event pages exist precisely for this
+case: they will show how far the bolero branch progressed
+(gate_open, queue, entry, per-macro registration, first SWR
+clock request, first register access) even after the 40 s
+reboot noise. Awaiting power-cycle to pull and parse.
