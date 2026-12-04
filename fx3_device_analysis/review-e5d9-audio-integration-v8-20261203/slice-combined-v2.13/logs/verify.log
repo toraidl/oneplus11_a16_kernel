@@ -1,0 +1,82 @@
+real replay: 11360 input lines; 226/413 main blocks before phase traffic
+release state machine PASS: deferred=1 writes=1 unlinks=1 one_shot=1
+CAPTURE REPLAY PASS main_blocks=243 durable_events=32 checkpoints_total=2048
+CAPTURE GATE PASS: 32/32 FX3EVN01 durable events survived 500 shutdown-noise lines (64-slot FX3CKP01 fully overwritten); first-occurrence-only, CRC torn detection, boot-magic foreign_boot isolation, and v2.11/v2.12 backward compatibility verified
+valid=True main_records=7262 durable_events=32 checkpoints=64 torn=0 hb=valid outputs=work/replay-parse/replay-records.jsonl,work/replay-parse/replay-log.txt,work/replay-parse/replay-report.json
+ok: Image section is 94c4cc16 (unchanged)
+ok: DTB section is 8f5378f8 (unchanged)
+ok: Image bytes identical to v2.12
+ok: DTB bytes identical to v2.12
+ok: header differs only in ramdisk-size field: [16, 17]
+ok: bootconfig/footer trailer identical to v2.12
+ok: member names and order identical
+ok: exactly three changed CPIO records: ['init', 'lib/modules/5.15/bolero_cdc_dlkm.ko', 'lib/modules/5.15/swr_ctrl_dlkm.ko']
+ok: init metadata identical except file size
+ok: init matches staged ELF
+ok: init is ELF
+delta init: 55688 12aa7a11face4391cac6237bdc85d3b6d97711a4c1e4aee4600646fece64885e -> 56016 8a674fe9c91ffe646dd96d2f3299e2ee3cfcb152206edc5d88b4ff4cae959cc2
+ok: lib/modules/5.15/bolero_cdc_dlkm.ko metadata identical except file size
+ok: lib/modules/5.15/bolero_cdc_dlkm.ko matches staged ELF
+ok: lib/modules/5.15/bolero_cdc_dlkm.ko is ELF
+delta lib/modules/5.15/bolero_cdc_dlkm.ko: 1430136 9bec760d62926e4517a888f7b7ebfc1996b0cb5d87656989dedf6eff715c9d95 -> 1398832 eda4c832caf987e9773aa8a98e0dbd87bc515698a7208931d411d51e635768ab
+ok: lib/modules/5.15/swr_ctrl_dlkm.ko metadata identical except file size
+ok: lib/modules/5.15/swr_ctrl_dlkm.ko matches staged ELF
+ok: lib/modules/5.15/swr_ctrl_dlkm.ko is ELF
+delta lib/modules/5.15/swr_ctrl_dlkm.ko: 656576 ee6443587a61cf23702d515762ed929894b27bb36a3675e3eb73c07aecd1e3c1 -> 657776 a3199e737e392fa9a8ea1310f3a980c1a8b12d6dcec69118daf0ab65c2c326ab
+ok: 125 total .ko records
+ok: all other 123 .ko records byte-identical to v2.12
+ok: modules.load unchanged
+ok: modules.dep unchanged
+ok: exact packed section extents and zero padding
+ok: image hash sidecar
+ok: fits boot partition with 64 KiB reserve
+bootconfig/footer sha256 87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c
+boot.img sha256 b2b57da1cfb61389a8eddea159fd6d2d8757966099590756208d17733abe9661 bytes 95977472
+VERIFY PASS
+bolero_cdc_dlkm: 24 exports CRC-identical, 8 added vmlinux imports verified PASS
+swr_ctrl_dlkm: 1 exports CRC-identical, 1 added vmlinux imports verified PASS
+v2.13 ABI/CRC GATE PASS
+vmlinux: /tmp/e5d9-v8-kernel-out/vmlinux
+vmlinux __ksymtab exports: 8638; __crc entries: 13717; __param entries: 388; built-in param prefixes: 127; modules.builtin entries: 670
+kernel vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+ramdisk modules: 125; modules.load entries: 125
+GATE1 export collision vmlinux∩modules = 0; module∩module = 0
+GATE2 module name ∈ modules.builtin ∪ built-in param prefixes = 0 []
+GATE3 this_module!=960 or vermagic-flag mismatch = 0
+GATE4 __versions entries=8272 crc_mismatch=0 unresolved=0
+GATE5 unresolved_undefined=0 provider_not_in_dep_closure=0 load_order_errors=0
+options arm_smmu: disable_bypass=0
+options qcom-scm: download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1 fx3_shmbridge_nodt=1
+options pinctrl-msm: fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1
+options msm_drm: fx3_cold_takeover=1
+GATE6 unknown module options = 0
+RESULT PASS
+boot.img: OK
+boot.img.sha256: OK
+V2.13-REPORT.md: OK
+FIRST-BOOT-CHECKLIST.md: OK
+verify.sh: OK
+build-modules.sh: OK
+build-init.sh: OK
+pack-combined-v213.py: OK
+tools/init-v213.c: OK
+tools/phase-capture.inc: OK
+tools/capture-replay.c: OK
+tools/edit-initramfs-v2.py: OK
+tools/parse_reserve5_v26.py: OK
+tools/verify-capture.py: OK
+tools/verify-elf.py: OK
+ko/bolero_cdc_dlkm.ko: OK
+ko/swr_ctrl_dlkm.ko: OK
+work/init-v213: OK
+work/source/asoc/codecs/bolero/bolero-cdc.c: OK
+work/source/asoc/codecs/bolero/fx3-phase.c: OK
+work/source/soc/swr-mstr-ctrl.c: OK
+logs/strict-modules-build-v213.log: OK
+logs/packed-readback.log: OK
+logs/abi-and-probe-gate.log: OK
+logs/offline-gate.log: OK
+logs/capture-gate.log: OK
+logs/capture-replay.log: OK
+logs/parser-replay.log: OK
+VERIFY PASS

@@ -1,0 +1,5 @@
+ALLOW_RUN-25: image slice-combined-v2.13/boot.img SHA b2b57da1cfb61389a8eddea159fd6d2d8757966099590756208d17733abe9661.
+Delta vs v2.12: init (32 event pages) + bolero_cdc_dlkm (paced msleep markers) +
+swr_ctrl_dlkm (clock-request guard + inline markers). Image/DTB/bootconfig/other
+123 modules identical. Test: start pre-planted; populate live; ONE release; record
+whether the guard trips (Rank 2) or which paced marker is last (Rank 1 location).

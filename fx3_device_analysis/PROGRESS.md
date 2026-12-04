@@ -12019,3 +12019,14 @@ MMIO boundaries + the swrm clk-request guard, with event-area
 extensions, so ONE boot resolves both candidates (guard trips
 and survives => Rank 2 and already fixed; dies after a named
 paced marker => that boundary is the fault).
+
+## E4F_V213_PACK_20261204
+
+Sol v2.13: `b2b57da1…` (95,977,472 B). 3 CPIO members changed
+(init -> 32 event pages; bolero_cdc_dlkm -> paced msleep
+markers at codec_reg/ver_read/macro_init/audio_vote;
+swr_ctrl_dlkm -> swr clock-request guard with -EPROBE_DEFER +
+inline markers). Image/DTB/bootconfig/other 123 modules
+identical; verify green on coordinator re-run. Offline proof:
+32/32 event pages survive 500 shutdown lines.
+ALLOW_RUN-25 issued.
