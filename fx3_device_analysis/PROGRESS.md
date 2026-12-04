@@ -11653,3 +11653,29 @@ with no audited consumer. Shipped B = widened observer only
 (filter "pinctrl" + of_device_alloc entry/exit), single-member
 delta, verify green on coordinator re-run. ALLOW_RUN-20 issued.
 This is good behaviour: no speculative fix, gates intact.
+
+## E4F_V29_RESULT_20261204  *** RACE CONFIRMED ***
+
+v2.9 run1 (boot e39246da) parsed (valid, 64/64 ckp):
+THIRD DIFFERENT stall node -- this time child #4 `sound`
+(kona-asoc-snd) entered of_platform_device_create at
+9,756,778us and never returned. Previous runs: run4
+cdc_dmic01_pinctrl, v2.8 cdc_dmic23_pinctrl. Same signature
+every time (whole box quiet, no oops, sscrpcd spam stops).
+=> node-level nondeterminism across 3 runs = CONCURRENCY /
+ORDERING hazard, NOT a specific driver or register.
+Tail before silence: T137 `failing symbol_get of non-GPLONLY
+symbol extend_codec_i2s_be_dailinks` x4 (kona machine DAI-link
+extension module not resolvable), then sscrpcd fastrpc
+dev_open/session_alloc/init_enter for ~15ms, then nothing.
+Kprobe coverage this run: device_add x24, really_probe x24,
+pinctrl_bind_pins x9 (all returned), of_device_alloc x4 (all
+returned) -- so the stall is NOT inside those for the earlier
+children; it is inside the 4th create's probe chain.
+NEXT (v2.10): CONFIG_DETECT_HUNG_TASK=y + CONFIG_SOFTLOCKUP_
+DETECTOR=y are set, and kernel/hung_task.c exposes
+hung_task_timeout_secs / hung_task_all_cpu_backtrace. Tasked
+Kiro Haiku to arm hung_task_timeout_secs=10 +
+all_cpu_backtrace=1 + softlockup_all_cpu_backtrace=1 from
+/init (ramdisk only, Image untouched) so the stall PRINTS
+FULL STACKS instead of going silent.
