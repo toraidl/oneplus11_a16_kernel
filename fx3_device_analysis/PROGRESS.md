@@ -12207,3 +12207,33 @@ its master probe, (b) a wait/poll with no bound, (c) the master
 probing a bus with no slave and stalling, then prescribe the
 minimal fix (bounded wait / defer / vote-first) that keeps
 kona's WSA DAIs available.
+
+## E4F_WSA_SKIP_VERDICT_20261204  *** ROOT CAUSE + SAFE FIX ***
+
+Sol verdict on the wsa_swr_ctrl stop:
+- tx_swr_ctrl was NOT a second stall: it was inside msleep(50)
+  (due to wake 46313 ms) when the bus stopped. rx exited 46027.
+- EXACT STOPPING LINE: swrm_probe(wsa_swr_ctrl) never reached the
+  first-register marker (dedicated slots 60-62 EMPTY), so it
+  stopped inside swrm_clk_request(swrm,true) at
+  swr-mstr-ctrl.c:2912 -> wsa_swrm_clock() ->
+  wsa_macro_mclk_enable() (wsa-macro.c:899-941), which performs
+  the FIRST AHB writes to 0x3240000 (regcache_sync_region +
+  regmap_update_bits) while using default_clk_id=0 (TX_CORE_CLK)
+  instead of WSA_CORE_CLK, unlike rx_macro_mclk_enable().
+  (a) unbounded-wait ruled out (the 8 s worker stall watchdog
+  never fired and the SoC died instantly); (c) ruled out
+  (of_register_swr_devices / swrm_master_init never reached).
+- SAFE TO SKIP wsa_swr_master for card registration: the DT says
+  qcom,wsa-max-devs = <0x00>; kona.c:8309-8321 then calls
+  kona_filter_wsa_routes() and NEVER requires wsa_swr_ctrl; the
+  WSA DAIs come from bolero_register_macro(WSA_MACRO), and
+  wsa_macro_init() only registers DAPM with zero MMIO. PEDM00
+  speakers are NXP TFA98xx on I2S, so nothing is lost.
+v2.17 tasked: skip the wsa_swr_master child creation when
+wsa-max-devs==0 (module param auto|skip|keep), log
+phase_child_create_skipped, keep wsa_macro_probe and its DAI
+registration, DTB/Image untouched. Success criterion is now
+functional: after release the box stays serviceable,
+/proc/asound/cards shows the kona card, 9 aprsvc bound,
+boot_completed rises.
