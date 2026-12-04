@@ -11861,3 +11861,28 @@ child pairs); (b) v2.12 = give /init a root-side release path
 then release ONCE and localize what inside the bolero child
 creation kills the box (markers: queue/entry/return, macro
 registration, first SWR clock request + first register access).
+
+## E4F_V211_RESERVE_20261204
+
+pulled and parsed v2.11 run1 reserve (`32ee253a…`): valid,
+main 8697 recs (frozen at 48.85 s), 64 checkpoints.
+WHAT IT PROVES: (a) the new storm filter works and keeps
+counts -- logger_tick lines show retry_seen/dropped e.g.
+dev_open=2455/2454, pg_tx=1136/1135, so the fastrpc family no
+longer eats the ring; (b) ticks ran 2.5->47.6 s, main froze
+48.85 s.
+WHAT IT DOES NOT HAVE: the populate-phase markers. The 64-slot
+checkpoint ring had been overwritten by ~40 s of shutdown spam
+(apexd-unmount + init shutdown records at 129-130 s -- the
+issued `adb reboot` did not complete until ~130 s). Lesson:
+the checkpoint ring is too small for long runs and shutdown
+noise destroys the interesting window.
+=> for the next build: (i) enlarge/partition the checkpoint
+storage and give gate/phase events their OWN non-ring pages
+so they survive overwrites; (ii) pull the reserve IMMEDIATELY
+after recovery, before any other boot noise; (iii) add a
+root-side release path for the bolero gate (param is 0600 and
+/init has none) -- e.g. /init watches
+/data/local/tmp/fx3_bolero_release and writes "release".
+The decisive functional result (populate survives with bolero
+held) does NOT depend on this reserve.
