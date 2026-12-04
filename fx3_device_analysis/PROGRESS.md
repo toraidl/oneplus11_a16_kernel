@@ -10959,3 +10959,19 @@ recipe). BLOCKED on hands: phone still USB-hung from v2 run;
 needs physical power-cycle to stock first. Next: user wakes
 -> power-cycle -> stock verify -> v2.1 boot (ALLOW_RUN-5) ->
 trigger at T+20 -> oplusreserve phase 2.
+
+## E4F_RESERVE_HIT_20261204
+
+Phone power-cycled by operator, back on stock #155
+(`22a2352a`, completed=1). oplusreserve2 (128 MB,
+`254bcc3f…`) + oplusreserve5 (64 MB, `4adc75ee…`) dumped
+via stock su, hashes match host, committed gzipped
+(raws stay on disk untracked). reserve5 CONTAINS the v2
+hang boot: FX3SEL x274, E5D9V2 x3. HEADLINE: `rproc_start
+rc=0 state=running` at t_ms=7654 — ADSP START SUCCEEDED,
+Luna #1 (sync-write hang) RULED OUT; glink/IPCRTR/qrtr
+come up with TX/RX flowing. Present: 21 Oops, 1 Call
+trace, 30 BUG:, 9 die; absent: `start_write*` markers,
+`Kernel panic`. Luna phase 2 tasked: find the terminal
+event post-IPCRTR, confirm/redirect ranking, finalize
+v2.1 boot.
