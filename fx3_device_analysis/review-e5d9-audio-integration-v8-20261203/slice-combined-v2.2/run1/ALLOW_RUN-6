@@ -1,0 +1,7 @@
+ALLOW_RUN-6 (coordinator-issued; standing delegation + operator present):
+Image slice-combined-v2.2/boot.img SHA 913c15334f8eb3220eef6c9a649ef359f25a1417506185184f23674c65c5de91
+(95.7 MB). Two gates default-CLOSED (start + populate); triggers only by explicit
+one-shot files post-W1/post-start-capture. Scope: ONE temporary `fastboot boot`;
+kmsg stream from first ADB, W0 early T+5-6s, W1 T+20s, START trigger, post-start
+capture (populate CLOSED), POPULATE trigger, W2 T+85 / W3 T+165; then `adb reboot`
+to stock + identity verify. Watchdog 180s. STOP clear.

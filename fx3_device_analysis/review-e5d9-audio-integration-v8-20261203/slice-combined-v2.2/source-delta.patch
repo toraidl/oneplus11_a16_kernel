@@ -1,0 +1,433 @@
+--- a/work/source/dsp/q6-apr-compat.c
++++ b/work/source/dsp/q6-apr-compat.c
+@@ -376,22 +376,69 @@
+ 	struct platform_device *pdev;
+ 	struct delayed_work work;
+ 	bool populated;
+-};
++	bool populate_gate_open;
++	unsigned long populate_gate_deadline;
++};
++
++/* The initramfs helper consumes the exact one-shot file trigger and opens
++ * this latch through sysfs.  0=closed, 1=requested, 2=consumed.
++ */
++static atomic_t q6_audio_apr_populate_gate = ATOMIC_INIT(0);
++
++static int q6_audio_apr_populate_gate_set(const char *val,
++					  const struct kernel_param *kp)
++{
++	if (!sysfs_streq(val, "open"))
++		return -EINVAL;
++
++	return atomic_cmpxchg(&q6_audio_apr_populate_gate, 0, 1) ?
++		-EALREADY : 0;
++}
++
++static const struct kernel_param_ops q6_audio_apr_populate_gate_ops = {
++	.set = q6_audio_apr_populate_gate_set,
++};
++module_param_cb(fx3_populate_gate, &q6_audio_apr_populate_gate_ops, NULL, 0200);
+ 
+ static void q6_audio_apr_populate_work(struct work_struct *work)
+ {
+ 	struct q6_audio_apr_populator *pop = container_of(to_delayed_work(work),
+ 			struct q6_audio_apr_populator, work);
++	bool adsp_up;
+ 	int rc;
+ 
+ 	if (pop->populated)
+ 		return;
+-	if (!q6core_is_adsp_ready()) {
++	if (!pop->populate_gate_open) {
++		if (atomic_cmpxchg(&q6_audio_apr_populate_gate, 1, 2) == 1) {
++			pop->populate_gate_open = true;
++			adsp_up = q6core_is_adsp_ready();
++			dev_info(&pop->pdev->dev,
++				 "FX3E5D9 populate_gate_open adsp_up=%u\n",
++				 adsp_up ? 1 : 0);
++		} else if (time_after_eq(jiffies, pop->populate_gate_deadline)) {
++			adsp_up = q6core_is_adsp_ready();
++			dev_info(&pop->pdev->dev,
++				 "FX3E5D9 populate_gate_timeout adsp_up=%u fallback=closed\n",
++				 adsp_up ? 1 : 0);
++			return;
++		} else {
++			schedule_delayed_work(&pop->work, msecs_to_jiffies(500));
++			return;
++		}
++	}
++	adsp_up = q6core_is_adsp_ready();
++	if (!adsp_up) {
+ 		schedule_delayed_work(&pop->work, msecs_to_jiffies(500));
+ 		return;
+ 	}
++	dev_info(&pop->pdev->dev,
++		 "FX3E5D9 populate_enter adsp_up=%u\n", adsp_up ? 1 : 0);
+ 	rc = of_platform_populate(pop->pdev->dev.of_node, NULL, NULL, &pop->pdev->dev);
+-	dev_info(&pop->pdev->dev, "qcom,msm-audio-apr populate rc=%d adsp_up=1\n", rc);
++	adsp_up = q6core_is_adsp_ready();
++	dev_info(&pop->pdev->dev,
++		 "FX3E5D9 populate_return rc=%d adsp_up=%u\n", rc,
++		 adsp_up ? 1 : 0);
+ 	if (!rc)
+ 		pop->populated = true;
+ }
+@@ -404,9 +451,11 @@
+ 	if (!pop)
+ 		return -ENOMEM;
+ 	pop->pdev = pdev;
++	pop->populate_gate_deadline = jiffies + msecs_to_jiffies(150000);
+ 	INIT_DELAYED_WORK(&pop->work, q6_audio_apr_populate_work);
+ 	platform_set_drvdata(pdev, pop);
+-	dev_info(&pdev->dev, "qcom,msm-audio-apr populater probe; waiting for ADSP-UP\n");
++	dev_info(&pdev->dev,
++		 "qcom,msm-audio-apr populater probe; async gate closed timeout_ms=150000\n");
+ 	schedule_delayed_work(&pop->work, 0);
+ 	return 0;
+ }
+--- a/src/fx3-drm-test.c
++++ b/src/fx3-drm-test.c
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: Apache-2.0
+ #define _GNU_SOURCE
+-#define FX3_DIAG_TAG "E5D9V21"
++#define FX3_DIAG_TAG "E5D9V22"
+ 
+ #include <dirent.h>
+ #include <stdbool.h>
+@@ -25,6 +25,12 @@
+ #define START_TRIGGER "data/local/tmp/fx3_adsp_start"
+ #define START_TRIGGER_CONTENT "start\n"
+ #define TRIGGER_POLL_MS 100
++#define POPULATE_TRIGGER "data/local/tmp/fx3_populate_start"
++#define POPULATE_TRIGGER_CONTENT "populate\n"
++#define POPULATE_GATE_PARAM "sys/module/q6_dlkm/parameters/fx3_populate_gate"
++#define POPULATE_POLL_MS 130000
++#define POPULATE_PARAM_WAIT_MS 10000
++#define POPULATE_MIRROR_MS 175000
+ 
+ static int sink = -1;
+ 
+@@ -414,6 +420,181 @@
+ 	return 1;
+ }
+ 
++/* The population trigger is intentionally independent from the ADSP-start
++ * trigger.  Only one exact regular file is accepted and it is unlinked before
++ * the sysfs latch is written.
++ */
++static int consume_populate_trigger(int root)
++{
++	char content[sizeof(POPULATE_TRIGGER_CONTENT) + 1];
++	struct stat st;
++	ssize_t n;
++	int fd, rc;
++
++	fd = openat(root, POPULATE_TRIGGER,
++		    O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
++	if (fd < 0)
++		return errno == ENOENT ? 0 : -errno;
++	if (fstat(fd, &st) < 0) {
++		rc = -errno;
++		close(fd);
++		return rc;
++	}
++	if (!S_ISREG(st.st_mode)) {
++		close(fd);
++		return -EINVAL;
++	}
++	do {
++		n = read(fd, content, sizeof(content));
++	} while (n < 0 && errno == EINTR);
++	rc = n < 0 ? -errno : 0;
++	close(fd);
++	if (rc)
++		return rc;
++	if ((size_t)n != sizeof(POPULATE_TRIGGER_CONTENT) - 1 ||
++	    memcmp(content, POPULATE_TRIGGER_CONTENT,
++		   sizeof(POPULATE_TRIGGER_CONTENT) - 1))
++		return -EINVAL;
++	if (unlinkat(root, POPULATE_TRIGGER, 0) < 0)
++		return -errno;
++	return 1;
++}
++
++static void mirror_populate_kmsg(int fd)
++{
++	char line[4096], diag[4352];
++	ssize_t n;
++
++	if (fd < 0 || sink < 0)
++		return;
++	for (;;) {
++		char *message, *marker;
++		int out;
++
++		n = read(fd, line, sizeof(line) - 1);
++		if (n < 0) {
++			if (errno == EINTR)
++				continue;
++			if (errno == EPIPE) {
++				(void)lseek(fd, 0, SEEK_END);
++				continue;
++			}
++			return;
++		}
++		if (!n)
++			return;
++		line[n] = '\0';
++		message = strchr(line, ';');
++		if (!message)
++			continue;
++		message++;
++		marker = strstr(message, "FX3E5D9 populate_gate_open");
++		if (!marker)
++			marker = strstr(message, "FX3E5D9 populate_enter");
++		if (!marker)
++			marker = strstr(message, "FX3E5D9 populate_return");
++		if (!marker)
++			continue;
++		out = snprintf(diag, sizeof(diag), "t_ms=%lld %.*s\n", boot_ms(),
++			       (int)(sizeof(diag) - 64), marker);
++		if (out > 0 && (size_t)out < sizeof(diag))
++			(void)write(sink, diag, (size_t)out);
++	}
++}
++
++static void populate_gate_monitor(void)
++{
++	long long start = boot_ms();
++	long long poll_deadline = start + POPULATE_POLL_MS;
++	long long request_deadline = LLONG_MAX;
++	long long mirror_deadline = start + POPULATE_MIRROR_MS;
++	bool trigger_seen = false, request_sent = false;
++	bool timeout_logged = false, invalid_logged = false;
++	int kmsg, last_request_rc = 0;
++
++	kmsg = openat(proc_fd, "1/root/dev/kmsg",
++		      O_RDONLY | O_NONBLOCK | O_CLOEXEC);
++	if (kmsg >= 0)
++		(void)lseek(kmsg, 0, SEEK_END);
++	else
++		record("populate_kmsg_mirror_open_rc=%d", -errno);
++	record("populate_gate_monitor_start poll_timeout_ms=%d mirror_ms=%d",
++	       POPULATE_POLL_MS, POPULATE_MIRROR_MS);
++
++	while (boot_ms() < mirror_deadline) {
++		long long now = boot_ms();
++		int root = pid1_root();
++
++		if (root >= 0) {
++			if (!trigger_seen && !timeout_logged && now < poll_deadline) {
++				int rc = consume_populate_trigger(root);
++
++				if (rc == 1) {
++					trigger_seen = true;
++					request_deadline = now + POPULATE_PARAM_WAIT_MS;
++					record("populate_trigger_consumed path=/%s content=populate\\n",
++					       POPULATE_TRIGGER);
++				} else if (rc < 0 && !invalid_logged) {
++					invalid_logged = true;
++					record("populate_trigger_invalid rc=%d; gate remains closed", rc);
++				}
++			}
++			if (trigger_seen && !request_sent && now < request_deadline) {
++				last_request_rc = write_attr(root, POPULATE_GATE_PARAM,
++							     "open\n");
++				if (!last_request_rc) {
++					request_sent = true;
++					record("populate_gate_request_sent path=/%s", POPULATE_GATE_PARAM);
++				} else if (last_request_rc != -ENOENT &&
++					   last_request_rc != -EACCES &&
++					   last_request_rc != -ENODEV) {
++					record("populate_gate_request_failed rc=%d; gate remains closed",
++					       last_request_rc);
++					request_sent = true;
++				}
++			}
++			close(root);
++		}
++		if (!timeout_logged && now >= poll_deadline) {
++			timeout_logged = true;
++			if (!trigger_seen)
++				record("populate_gate_timeout trigger_seen=0 fallback=closed");
++		}
++		if (trigger_seen && !request_sent && now >= request_deadline) {
++			request_sent = true;
++			record("populate_gate_request_timeout rc=%d fallback=closed",
++			       last_request_rc);
++		}
++		mirror_populate_kmsg(kmsg);
++		pause_ms(TRIGGER_POLL_MS);
++	}
++	mirror_populate_kmsg(kmsg);
++	if (kmsg >= 0)
++		close(kmsg);
++	record("populate_gate_monitor_exit trigger_seen=%u request_sent=%u",
++	       trigger_seen ? 1 : 0, request_sent ? 1 : 0);
++}
++
++static void spawn_populate_gate_monitor(void)
++{
++	pid_t child = fork();
++
++	if (child < 0) {
++		record("populate_gate_monitor_fork_rc=%d; gate remains closed", -errno);
++		return;
++	}
++	if (child) {
++		record("populate_gate_monitor_pid=%ld", (long)child);
++		return;
++	}
++	if (setsid() < 0) {
++		record("populate_gate_monitor_setsid_rc=%d; gate remains closed", -errno);
++		_exit(1);
++	}
++	populate_gate_monitor();
++	_exit(0);
++}
++
+ /* E5C4: start the stock vendor.pd_mapper binary from this early helper.
+  * Zero first-stage fstab change: the helper follows PID 1 across switch_root
+  * via /proc/1/root (pid1_root()), so /vendor is visible post-switch. The
+@@ -518,6 +699,7 @@
+ 			record("boot_id=%s euid=%ld", rc ? "?" : id, (long)geteuid());
+ 			start_watchdog();
+ 			spawn_e5d9_display_helper();
++			spawn_populate_gate_monitor();
+ 		}
+ 		adsp = find_adsp(root);
+ 		adsp_rc = adsp < 0 ? adsp : 0;
+--- a/pack-combined.py
++++ b/pack-combined.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Pack E5D9 combined audio+display v2.1 without rebuilding the Image.
++"""Pack E5D9 combined audio+display v2.2 without rebuilding the Image.
+ 
+ Base: E5D9 display boot image pinned by the v1 packer.
+ Deltas: (1) validated DTB with 9 APR services; (2) ramdisk lists omit the
+@@ -38,7 +38,7 @@
+ PROVIDERS = ("mhi.ko", "boot_mode.ko", "touchpanel_common_driver.ko")
+ OLD_ARG, NEW_ARG = b"log_buf_len=16M", b"log_buf_len=1M"
+ DISPLAY_HELPER = WORK / "fx3-drm-test-e5d9-display"
+-HELPER_SOURCE = HERE / "src" / "fx3-drm-test-v2.1.c"
++HELPER_SOURCE = HERE / "src" / "fx3-drm-test-v2.2.c"
+ HELPER_OUT = WORK / "fx3-drm-test"
+ BOOTCONFIG_TEXT = WORK / "bootconfig.txt"
+ EDIT_INITRAMFS = HERE / "tools" / "edit-initramfs-v2.py"
+@@ -261,6 +261,8 @@
+     assert b"remoteproc" in helper_blob and b"pd-mapper" in helper_blob
+     assert b"data/local/tmp/fx3_adsp_start" in helper_blob
+     assert b"trigger_poll_timeout" in helper_blob and b"watchdog_armed" in helper_blob
++    assert b"data/local/tmp/fx3_populate_start" in helper_blob
++    assert b"populate_gate_request_sent" in helper_blob
+     dtb = v5["stage_dtb"](WORK / "dt", base["dtb"], ctx["donor_dtb"])
+     present, ordered, direct, paths, meta = stage_modules(ctx)
+     members = ctx["members"]
+@@ -324,6 +326,10 @@
+     checks = []
+     ok = lambda s: (checks.append(s + ": PASS"), print(checks[-1]))
+     image = IMAGE.read_bytes()
++    v21_image_path = HERE.parent / "slice-combined-v2.1" / "boot.img"
++    v21_image = BUILD["checked"](v21_image_path,
++        "96742dbec5b2732c40560d1d9f8591604513115f647df0910c277136331ebaf4")
++    v21_sec = BUILD["unpack"](v21_image)
+     v2_image_path = HERE.parent / "slice-combined-v2" / "boot.img"
+     v2_image = BUILD["checked"](v2_image_path,
+         "c534b5256e468c4f186b6b7ea089d7b1e55d0a575136849d456f703b568b1798")
+@@ -340,14 +346,15 @@
+     assert image[:8] == b"ANDROID!" and struct.unpack_from("<I", image, 36)[0] == 4096
+     sec = BUILD["unpack"](image)
+     assert sec["kernel"] == base["kernel"] and digest(sec["kernel"]) == KERNEL_SHA
+-    assert sec["kernel"] == v2_sec["kernel"] == v1_sec["kernel"], "v1/v2/v2.1 Image differs"
++    assert sec["kernel"] == v21_sec["kernel"] == v2_sec["kernel"] == v1_sec["kernel"], "v1/v2/v2.1/v2.2 Image differs"
+     (HERE / "Image-identity.txt").write_text(
+         "E5D9 v1 packed boot.img SHA-256: " + digest(v1_image) + "\n"
+         "v1 Image SHA-256: " + digest(v1_sec["kernel"]) + "\n"
+         "v2 Image SHA-256: " + digest(v2_sec["kernel"]) + "\n"
+-        "v2.1 Image SHA-256: " + digest(sec["kernel"]) + "\n"
+-        "v1/v2/v2.1 kernel section byte comparisons: all identical\n")
+-    ok("kernel Image byte-identical to v1/v2 and pinned E5D9 (94c4cc16)")
++        "v2.1 Image SHA-256: " + digest(v21_sec["kernel"]) + "\n"
++        "v2.2 Image SHA-256: " + digest(sec["kernel"]) + "\n"
++        "v1/v2/v2.1/v2.2 kernel section byte comparisons: all identical\n")
++    ok("kernel Image byte-identical to v1/v2/v2.1 and pinned E5D9 (94c4cc16)")
+     for n, off, blob in (("kernel", 8, sec["kernel"]), ("ramdisk", 16, sec["ramdisk"]), ("dtb", 1648, sec["dtb"])):
+         assert struct.unpack_from("<I", image, off)[0] == len(blob), n
+     off = 4096
+@@ -381,11 +388,11 @@
+     v2_readback_ramdisk = WORK / "verify-v2-ramdisk.img"
+     v2_readback_ramdisk.write_bytes(v2_sec["ramdisk"])
+     v2_cfg_out = subprocess.check_output([str(BOOTCONFIG), "-l", str(v2_readback_ramdisk)], text=True)
+-    assert cfg_out == v2_cfg_out, "v2.1 bootconfig differs from v2"
++    assert cfg_out == v2_cfg_out, "v2.2 bootconfig differs from v2"
+     for line in ("kernel.firmware_class.path = \"/vendor/firmware,/vendor/firmware_mnt/image\"",
+                  "kernel.log_buf_len = \"4M\"", "kernel.audit = \"0\""):
+         assert line in cfg_out, f"packed bootconfig missing {line}: {cfg_out}"
+-    ok("bootconfig readback exactly matches v2: vendor-first firmware path, log_buf_len=4M, audit=0")
++    ok("bootconfig readback exactly matches v2.1/v2: vendor-first firmware path, log_buf_len=4M, audit=0")
+     cand = BUILD["blob_map"](arch)
+     cpio_editor = runpy.run_path(str(EDIT_INITRAMFS))
+     display_records = [(fields, data) for name, fields, data, _ in cpio_editor["entries"](__import__("gzip").decompress(arch))
+--- a/verify.sh
++++ b/verify.sh
+@@ -3,12 +3,30 @@
+ here=$(cd "$(dirname "$0")" && pwd)
+ cd "$here"
+ 
+-bash -n build-consumers-v2.sh
++bash -n build-q6-v2.2.sh
+ bash -n providers/build.sh
+ python3 -c "import ast; ast.parse(open('pack-combined.py').read())"
+ [[ $(find ko -maxdepth 1 -name '*.ko' | wc -l) -eq 32 ]]
+ rg -q 'MODPOST .*Module.symvers' logs/strict-modules-build.log
+ ! rg -q 'ERROR: modpost|undefined!' logs/strict-modules-build.log
++[[ $(modinfo -F vermagic ko/q6_dlkm.ko) == '5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64' ]]
++strings ko/q6_dlkm.ko > logs/q6-module-strings.txt
++rg -q 'fx3_populate_gate' logs/q6-module-strings.txt
++rg -q 'FX3E5D9 populate_gate_open adsp_up=%u' logs/q6-module-strings.txt
++rg -q 'FX3E5D9 populate_enter adsp_up=%u' logs/q6-module-strings.txt
++rg -q 'FX3E5D9 populate_return rc=%d adsp_up=%u' logs/q6-module-strings.txt
++python3 - <<'PY'
++from pathlib import Path
++import hashlib
++old = Path('../slice-combined-v2.1/ko')
++new = Path('ko')
++sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
++before = {p.name: sha(p) for p in old.glob('*.ko')}
++after = {p.name: sha(p) for p in new.glob('*.ko')}
++assert before.keys() == after.keys()
++assert {name for name in before if before[name] != after[name]} == {'q6_dlkm.ko'}
++print('v2.1 module delta: q6_dlkm.ko only')
++PY
+ 
+ python3 pack-combined.py --verify > logs/verify-script.log 2>&1
+ rg -q '^VERIFY PASS$' logs/verify-script.log
+diff --git a/build-q6-v2.2.sh b/build-q6-v2.2.sh
+new file mode 100755
+--- /dev/null
++++ b/build-q6-v2.2.sh
+@@ -0,0 +1,21 @@
++#!/usr/bin/env bash
++set -euo pipefail
++here=$(cd "$(dirname "$0")" && pwd)
++K=${K:-/tmp/e5d9-v8-kernel-out}
++W="$here/work/source"
++PATH=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin:$PATH
++export PATH
++
++# Force the external-module MODPOST pass without rebuilding the pinned kernel.
++rm -f "$W/Module.symvers"
++make -C "$K" M="$W" ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- \
++	CONFIG_ARCH_KONA=y MODNAME=audio AUDIO_ROOT="$W" TARGET_BUILD_VARIANT=user \
++	KCFLAGS='-ferror-limit=0 -Werror -DOPLUS_ARCH_EXTENDS' \
++	KBUILD_EXTRA_SYMBOLS="$W/e5-provider.symvers.v2" -k -j12 --output-sync=target modules \
++	2>&1 | tee "$here/logs/strict-modules-build.log"
++! rg -q 'ERROR: modpost|undefined!' "$here/logs/strict-modules-build.log"
++rg -q 'MODPOST .*Module.symvers' "$here/logs/strict-modules-build.log"
++[[ $(modinfo -F vermagic "$W/dsp/q6_dlkm.ko") == \
++	'5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64' ]]
++cp "$W/dsp/q6_dlkm.ko" "$here/ko/q6_dlkm.ko"
++printf '%s\n' 'Q6 module rebuild PASS; only ko/q6_dlkm.ko copied into package.'

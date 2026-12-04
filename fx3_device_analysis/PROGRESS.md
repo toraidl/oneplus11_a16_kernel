@@ -11009,3 +11009,11 @@ GLINK hold (no apr_hold/allow/up events), #3 AVS poll, #4
 APR svc probes, #5 SWR. v2.1 verdict: GO WITH CHANGES --
 needs 2nd default-closed one-shot POPULATE gate (rebuild).
 Building v2.2 now.
+
+## E4F_V22_PACK_20261204
+
+v2.2 packed: `913c1533…` (95.7 MB), verify green on re-run,
+Image `94c4cc16` x4 identical, only q6_dlkm.ko changed of 32.
+Two gates (start `fx3_adsp_start` + populate
+`fx3_populate_start`, both one-shot, timeouts, non-blocking).
+ALLOW_RUN-6 issued; three-phase triggered boot next.
