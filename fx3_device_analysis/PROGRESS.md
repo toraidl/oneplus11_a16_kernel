@@ -11369,3 +11369,18 @@ n=230 last @118.03 s, NO populate_return/child/probe/panic
 records; heartbeat n=231+ absent => full wedge <=0.5 s post-
 enter, first child probe suspected (unclocked LPASS MMIO
 bus stall). DT child order extraction in progress.
+
+## E4F_POPULATE_ORDER_20261204
+
+DT populate order extracted (base.dts:24347+,
+candidate-effective.dtb packed): msm-audio-apr children =
+msm-audio-ion -> qcom,q6core-audio [vote_lpass_core_hw,
+vote_lpass_audio_hw, bolero-cdc (macros/swr/codecs),
+sound/kona-asoc-snd] -> voice-mhi-audio. No lpi_pinctrl /
+ion extras in-tree. Hang window 117.94->118.5 s with zero
+child records => dies in of_platform_populate, first
+children first (ion? vote? bolero?). v2.6 markers fired:
+gate_open/enter/of_entry + CORE round-trip (send rc=20 /
+wait rc=25 / reply rc=25 param=5 ret=1 -- rcs need decoding);
+MISSING: populate_return, q6core_probe AVS, any child
+probe, any panic. Sol tasked with the exact child.
