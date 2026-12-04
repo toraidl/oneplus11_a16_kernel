@@ -11086,3 +11086,13 @@ the marker (listener owner/callback boundary per Sol #2,
 or another post-announce path). Dual analysis tasked:
 Antigravity Neon + same-model Sol (fresh task, full
 context attached — harness forbids thread reuse).
+
+## E4F_DUAL_DX_20261204
+
+Post-marker hang dual-tasked: Antigravity Neon (new) +
+Sol same-model fresh task (full context attached; harness
+forbids child-thread reuse, so "same agent" = same model +
+complete brief, not the same thread). Both hunt
+marker-to-freeze in reserve5c + prescribe fix #2 scope
+with lane mapping. v2.3 image stays candidate-valid
+pending verdict (no rebuild ordered yet).
