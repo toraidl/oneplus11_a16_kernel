@@ -11464,3 +11464,12 @@ Target has imx766/615/616/471/s5k3m5/gc5035; bu63169 OIS
 absent = high-risk gap. adsprpcd SIGSEGV claim: NOT FOUND
 in run2 logcat (checked, closed). 3-phase plan + gates +
 risks + fallback in report.
+
+## E4F_V27_PACK_20261204
+
+v2.7 packed: `df17aa57…` (95.8 MB), verify green on
+re-run, exactly 2 members changed, per-child loop +
+sscrpcd-excluded all-kmsg capture proven on synthetic
+flood (11 enters/10 exits recovered + fault lines).
+ALLOW_RUN-15 issued (EARLY schedule: START +20-25,
+populate +30-40).

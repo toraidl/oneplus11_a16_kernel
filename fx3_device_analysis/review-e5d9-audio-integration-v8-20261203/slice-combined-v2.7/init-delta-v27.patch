@@ -1,0 +1,85 @@
+--- slice-combined-v2.6/tools/init-v26.c	2026-12-04 12:13:26.484152330 +0800
++++ slice-combined-v2.7/tools/init-v27.c	2026-12-04 13:12:27.588614967 +0800
+@@ -76,7 +76,8 @@
+ #define DISK_BASE_OFF (62ULL * 1024ULL * 1024ULL)
+ #define DISK_AREA_LEN (2ULL * 1024ULL * 1024ULL)
+ #define DISK_BLOCK_SIZE 4096U
+-/* v2.6 retention layout inside the 2 MiB tail (512 pages):
++/* v2.7 retention layout inside the 2 MiB tail (512 pages, unchanged from
++ * v2.6):
+  *   page 0            FX3E4LG1 main-ring header
+  *   pages 1..445      main ring data blocks (445 pages, was 510)
+  *   pages 446..509    64 CRC-/boot-ID-bound FX3CKP01 checkpoint slots
+@@ -84,6 +85,9 @@
+  *   page 511          FX3MKR01 marker page (unchanged offset 0x1ff000)
+  * The main ring therefore freezes 65 pages earlier, but the bounded
+  * checkpoint ring and heartbeat keep recording after DISK_FROZEN_FULL.
++ * v2.7 changes only what is selected for the checkpoint ring: sscrpcd
++ * dev_open lines are always filtered, and a latch set by populate_enter
++ * admits every remaining non-heartbeat kmsg line.
+  */
+ #define DISK_BLOCK_COUNT 445U
+ #define DISK_PAYLOAD_OFF 64U
+@@ -608,6 +612,26 @@
+ static void persist_checkpoint(const u8 *line, u32 len);
+ static void persist_heartbeat(const u8 *line, u32 len);
+ 
++/*
++ * v2.7 capture latch.  Before populate_enter the checkpoint ring carries
++ * only FX3-tagged lines; the sscrpcd dev_open storm is always excluded
++ * because it churned 75.7% of the post-START slots in run2.  Once the
++ * populate worker prints its enter marker, every remaining non-heartbeat
++ * kmsg line (FX3 or not) is routed to FX3CKP01 so a child-probe WARN, oops,
++ * register dump or bare driver print survives the frozen main ring.
++ */
++static int ckp_capture_all;
++
++static int is_sscrpcd_dev_open(const u8 *buf, u32 len)
++{
++	return contains_tag(buf, len, "FX3E5BQ dev_open comm=sscrpcd", 29);
++}
++
++static int is_populate_enter(const u8 *buf, u32 len)
++{
++	return contains_tag(buf, len, "FX3E5D9 populate_enter", 22);
++}
++
+ static int drain_kmsg(int kfd, int max_records)
+ {
+ 	static u8 rbuf[8192];
+@@ -645,11 +669,16 @@
+ 			append_mem_record(fl, rbuf, (u32)n);
+ 			if (contains_fx3sel(rbuf, (u32)n))
+ 				persist_marker(rbuf, (u32)n);
++			if (is_populate_enter(rbuf, (u32)n))
++				ckp_capture_all = 1;
+ 			if (contains_tag(rbuf, (u32)n, "FX3", 3)) {
+ 				if (contains_tag(rbuf, (u32)n, "FX3SEL hb ", 10))
+ 					persist_heartbeat(rbuf, (u32)n);
+-				else
++				else if (!is_sscrpcd_dev_open(rbuf, (u32)n))
+ 					persist_checkpoint(rbuf, (u32)n);
++			} else if (ckp_capture_all &&
++				   !is_sscrpcd_dev_open(rbuf, (u32)n)) {
++				persist_checkpoint(rbuf, (u32)n);
+ 			}
+ 			got++;
+ 			continue;
+@@ -954,13 +983,15 @@
+ }
+ 
+ /*
+- * v2.6 evidence retention. The main ring can freeze at capacity
++ * v2.6+ evidence retention. The main ring can freeze at capacity
+  * (DISK_FROZEN_FULL) before the populate window; the marker page holds only
+  * the newest FX3SEL line and is overwritten by the kernel heartbeat every
+  * ~0.5 s. These two bounded channels are written directly to fixed pages in
+  * the tail, are CRC-checked and carry the logger boot_magic, and do not pass
+  * through the main ring:
+- *   - FX3CKP01 ring: last CKP_SLOT_COUNT non-heartbeat FX3 lines.
++ *   - FX3CKP01 ring: last CKP_SLOT_COUNT non-heartbeat lines selected by
++ *     drain_kmsg() (v2.7: FX3 lines before the populate_enter latch, all
++ *     non-heartbeat kmsg after it; sscrpcd dev_open is always excluded).
+  *   - FX3HBT01 page: independent logger liveness record (counters + newest
+  *     heartbeat line), refreshed at most every CKP_HB_MIN_INTERVAL_MS.
+  * Heartbeat lines never consume checkpoint slots.

@@ -1,0 +1,7 @@
+ALLOW_RUN-15 (coordinator-issued; standing delegation + operator present):
+Image slice-combined-v2.7/boot.img SHA df17aa57ec7811423a19ad50a72f783f70d9e0b8ae352269bac53b6542ea10c8
+(95.8 MB). Delta vs v2.6: /init (sscrpcd exclusion + post-populate all-kmsg latch)
++ q6_dlkm (per-child enter/exit loop). EARLY schedule (beat the flood): pre-boot
+trigger check, W0 +5-7, sealed W1 +15-20, atomic START +20-25, S1 (9 links +
+UP/allow + checkpoint verified), populate trigger ONCE +30-40, dense dmesg
+snapshots, W2/W3; then `adb reboot` to stock + identity verify. STOP clear.

@@ -1,0 +1,52 @@
+--- slice-combined-v2.6/work/source/dsp/q6core.c	2026-12-04 12:15:29.748395481 +0800
++++ slice-combined-v2.7/work/source/dsp/q6core.c	2026-12-04 13:11:49.998151660 +0800
+@@ -2065,6 +2065,7 @@
+ {
+ 	int32_t avs_state = 0;
+ 	int rc = 0;
++	struct device_node *child;
+ 
+ 	rc = q6core_is_avs_up(&avs_state);
+ 	dev_info(&pdev->dev, "FX3E5D9 q6core_probe avs_up rc=%d state=%d\n",
+@@ -2074,7 +2075,40 @@
+ 	q6core_lcl.avs_state = avs_state;
+ 	dev_info(&pdev->dev, "FX3E5D9 q6core_nested_populate_enter node=%pOF\n",
+ 		 pdev->dev.of_node);
+-	rc = of_platform_populate(pdev->dev.of_node, NULL, NULL, &pdev->dev);
++	/*
++	 * v2.7 diagnostic: instantiate the direct children one at a time so a
++	 * wedge inside a child probe is named by its enter marker instead of
++	 * being hidden inside one opaque of_platform_populate() call.
++	 *
++	 * This is the strict direct-child subset of
++	 * of_platform_populate(root, NULL, NULL, parent): skip nodes without a
++	 * compatible property, skip OF_POPULATED_BUS nodes, create one
++	 * platform device per remaining child (no recursion when matches is
++	 * NULL), and mark the root OF_POPULATED_BUS afterwards.  The nested
++	 * call is executing inside the outer of_platform_populate()'s
++	 * device_links_supplier_sync_state_pause() window, so the nested
++	 * pause/resume pair is a no-op there (defer_sync_state_count 2->1,
++	 * no deferred_sync flush); the outer call still performs the single
++	 * resume.  No other populate semantics change.
++	 */
++	for_each_available_child_of_node(pdev->dev.of_node, child) {
++		struct platform_device *cdev;
++
++		dev_info(&pdev->dev,
++			 "FX3E5D9 q6core_child_enter name=%pOFn\n", child);
++		if (!of_get_property(child, "compatible", NULL) ||
++		    of_node_check_flag(child, OF_POPULATED_BUS)) {
++			dev_info(&pdev->dev,
++				 "FX3E5D9 q6core_child_exit name=%pOFn dev=0 rc=0\n",
++				 child);
++			continue;
++		}
++		cdev = of_platform_device_create(child, NULL, &pdev->dev);
++		dev_info(&pdev->dev,
++			 "FX3E5D9 q6core_child_exit name=%pOFn dev=%d rc=0\n",
++			 child, cdev ? 1 : 0);
++	}
++	of_node_set_flag(pdev->dev.of_node, OF_POPULATED_BUS);
+ 	dev_info(&pdev->dev, "FX3E5D9 q6core_nested_populate_return rc=%d\n",
+ 		 rc);
+ 	if (rc) {
