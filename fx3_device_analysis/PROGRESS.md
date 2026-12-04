@@ -12419,3 +12419,33 @@ MAX): integrate both ELFs, enforce modules.load order
 (providers -> camcc -> camera), the two modules.dep rows, CAMCC
 alias/GDSC checks, member-count reconciliation, and re-merge the
 stock DTBO against the DTB extracted from the final image.
+
+## E4F_V218_RESULT_20261204  *** CARD FAILS WITH EINVAL ***
+
+v2.18 run1 (boot 53df8325) via the 8T OTG chain. Reserve tail
+recovered through two hops (Find X3 dd tail -> 8T -> PC), parsed
+valid, 60 durable events. The kona probe path is now fully
+instrumented and it reads:
+ 53574 phase_kona_probe_enter
+ 53622 skip_link ext_disp reason=no-component
+ 53683 skip_link wcn_bt reason=no-btfmslim
+ 53734 dailinks_done rc=0 links=99
+ 53826 of_parse_done card=kona-mtp-snd-card links=99 aux=1
+ 53874 defer_missing kind=codec link=WSA_CDC_DMA_TX_0 node=bolero-cdc pdev=1
+ 53877 register_card_defer step=register_card rc=-517 (EPROBE_DEFER)
+ [codec component probes and completes at 63607-64034:
+  soc_codec_probe_entry, regmap_init_done, ver_read_enter,
+  macro_init_enter id=0..3]
+ 64691 probe_error line=8991 step=register_card rc=-22 (EINVAL)
+So the ext_disp/wcn_bt skips WORK, the first defer is correct
+(waiting for the codec), and the deferred RETRY now fails with
+-EINVAL at kona.c:8991. The box stays serviceable throughout
+(no wedge) and the 180 s watchdog reset it to stock by itself
+(SECOND confirmed healthy-case watchdog reset).
+NEXT: capture the kernel's specific ASoC error line live. The main
+ring had frozen before 64 s so the message was lost. Plan: rerun
+the SAME v2.18 image (no rebuild) with a 2 s dmesg stream into a
+file on the 8T from release onward, then read the ASoC complaint.
+OPNOTE: OTG path works end to end - 8T's adb-ndk module provides
+aarch64 adb/fastboot invoked directly from its directory (module
+NOT enabled), and both `fastboot boot` and logging work through it.
