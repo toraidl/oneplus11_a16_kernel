@@ -12367,3 +12367,31 @@ Two coordinator-verified corrections fed to the camera plan
    fragments (stock runs camera), so if the merged candidate DT
    already has the nodes the drivers need, DT work drops out of
    Stage 1 entirely.
+
+## E4F_CAMERA_PLAN_IN_20261204
+
+Sol wrote CAMERA-STAGE1-EXEC-PLAN.md (351 lines) but the task
+then died on the codex usage limit (resets 19:07); the file is
+complete and usable. Sol's own end-of-run finding also recorded:
+the E5D9 base DTB ALREADY has request-manager, CCI, ISP, JPEG, FD
+and legacy SMMU nodes; the stock overlay mainly adds PEDM00 board
+devices; confirmed remaining gaps are the sync device, context
+properties, CPAS interconnect voting, and CAMCC binding.
+PLAN HIGHLIGHTS (all cited in the doc):
+- Stage 1 = build + probe/bind only, NO capture: gate is dmesg
+  "All components bound successfully" + /dev/videoN cam-req-mgr
+  and cam_sync + /dev/mediaN models + subdevs for isp/jpeg/fd/
+  csiphy cohort.
+- The real build entry is a NEW external-module invocation
+  (M=) for camera, like the GPU one; C/config/kona.mk already
+  exists and C/Kbuild already links camera.ko from it. There is
+  NO Spectra Kconfig switch to add. D/config/kona.mk only gates
+  DTBO generation.
+- Split: heavy integration (C/Kbuild, camera_main, cam_soc_bus.h,
+  camcc-sm8250, stage1/build-modules.sh) and mechanical
+  (D/config/kona.mk, D/kona-pedm00-camera-stage1.dts,
+  stage1/pack.py + verify.py, then integrate the two verified
+  ELFs and repack).
+CODE change: codex out of quota -> heavy integration to Spark 1.3
+XHigh, mechanical to Devin SWE 2.1 MAX (both offline; phone is
+away for ~1 h and returns via the 8T at 192.168.144.228:5555).
