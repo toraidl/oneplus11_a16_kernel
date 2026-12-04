@@ -11495,3 +11495,17 @@ no cards yet (expected). KEY DISCOVERY: reserve partition is
 reads failed on the wrong name; still unreadable by shell
 (block-device perms), so live checkpoint verification remains
 impossible -> documented waiver (CHANNEL-GATE-WAIVER.md).
+
+## E4F_V27_RUN3_CLOSED_20261204
+
+run3 closed as BASELINE: pre-planted start worked
+(consumed +8.95s, rc=0), S1 green (9 links, 2 rpmsg),
+alive 147s+ (v2.7 per-child refactor does not disturb
+START-only path). Populate was NOT triggered -- coordinator
+typo ran the printf on the HOST instead of inside adb
+shell; gate self-timed-out at 133.658s (trigger_seen=0,
+fallback=closed) exactly as designed. Lesson recorded:
+always wrap trigger writes in `adb shell`. Next run:
+pre-plant BOTH triggers (start is floor+firmware gated;
+populate is gated behind start + adsp_up) -> decisive
+per-child experiment, S1 already proven here.
