@@ -12395,3 +12395,27 @@ PLAN HIGHLIGHTS (all cited in the doc):
 CODE change: codex out of quota -> heavy integration to Spark 1.3
 XHigh, mechanical to Devin SWE 2.1 MAX (both offline; phone is
 away for ~1 h and returns via the 8T at 192.168.144.228:5555).
+
+## E4F_CAMERA_HEAVY_OK_20261204
+
+Spark XHigh delivered the Stage-1 heavy half (offline):
+- elf/camera.ko  SHA c7fe85a0… (~46 MB), vermagic
+  5.15.197-o-g5f6c469e916c-dirty, depends
+  qcom-scm,qcom_iommu_util,clk-qcom,mem_buf_dev.
+- elf/camcc-sm8250.ko SHA 11151a18… (~510 KB), same vermagic.
+- Strict MODPOST clean, ZERO unresolved (351 camera + 29 CAMCC
+  imports; 0 CRC mismatches). Coordinator re-verified both with
+  sha256sum + modinfo.
+- Shims, all flagged in the report: empty stub msm_ion.h (no 5.15
+  consumers), stub cam_stage1_scm.h for 2 SCM prototypes missing
+  from the pinned qcom_scm.h, Kbuild-only vendor -I fallback,
+  staged-only sec_sensor_id guard + byte-identical vendor clk
+  headers for CAMCC. Stock trees untouched.
+- CAMCC Kona-v2 descriptor deliberately omits GDSCs so
+  gdsc-regulator.ko remains sole owner; ICC path real
+  (cam_soc_icc.o); legacy msm-bus absent; no DSP dependency.
+Handoff steered into the still-running mechanical task (SWE 2.1
+MAX): integrate both ELFs, enforce modules.load order
+(providers -> camcc -> camera), the two modules.dep rows, CAMCC
+alias/GDSC checks, member-count reconciliation, and re-merge the
+stock DTBO against the DTB extracted from the final image.

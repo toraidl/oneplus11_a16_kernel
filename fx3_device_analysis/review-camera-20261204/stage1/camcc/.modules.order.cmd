@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/review-camera-20261204/stage1/camcc/modules.order := {   echo /home/bruce/kernel_build/fx3_device_analysis/review-camera-20261204/stage1/camcc/camcc-sm8250.ko; :; } | awk '!x[$$0]++' - > /home/bruce/kernel_build/fx3_device_analysis/review-camera-20261204/stage1/camcc/modules.order

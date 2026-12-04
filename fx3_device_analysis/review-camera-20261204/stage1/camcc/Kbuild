@@ -1,0 +1,8 @@
+obj-m += camcc-sm8250.o
+ccflags-y += -I$(srctree)/drivers/clk/qcom
+# Stage-1 E5: vendor-only dt-bindings (e.g. regulator/
+# qcom,rpmh-regulator-levels.h pulled by the staged vdd-level.h) are
+# absent from the pinned GKI tree. Fall back to the vendor msm-kernel
+# include dir; ccflags -I sorts after the GKI srctree paths, so GKI
+# headers win on conflicts and vendor fills only gaps.
+ccflags-y += -I$(KERNEL_ROOT)/include

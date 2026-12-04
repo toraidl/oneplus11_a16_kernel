@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/review-camera-20261204/stage1/camera-kernel/camera.usyms := llvm-nm /home/bruce/kernel_build/fx3_device_analysis/review-camera-20261204/stage1/camera-kernel/camera.lto.o | sed -n 's/^  *U //p' > /home/bruce/kernel_build/fx3_device_analysis/review-camera-20261204/stage1/camera-kernel/camera.usyms

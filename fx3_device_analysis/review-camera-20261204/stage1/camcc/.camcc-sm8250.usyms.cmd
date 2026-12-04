@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/review-camera-20261204/stage1/camcc/camcc-sm8250.usyms := llvm-nm /home/bruce/kernel_build/fx3_device_analysis/review-camera-20261204/stage1/camcc/camcc-sm8250.lto.o | sed -n 's/^  *U //p' > /home/bruce/kernel_build/fx3_device_analysis/review-camera-20261204/stage1/camcc/camcc-sm8250.usyms
