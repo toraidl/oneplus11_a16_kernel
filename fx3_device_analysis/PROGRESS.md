@@ -11833,3 +11833,31 @@ coordinator re-run. Gate: /sys/module/bolero_cdc_dlkm/
 parameters/fx3_bolero_gate closed->armed->(write release)->
 released; outer APR worker arms it, operator releases once
 after the two preconditions. ALLOW_RUN-23 issued.
+
+## E4F_BOLERO_IMPLICATED_20261204  *** DECISIVE ***
+
+v2.11 run1 (boot 8a92c53c): bolero gate CLOSED (the param
+is 0600 root-only, so the shell could NOT release it -- a
+practical flaw in this build, but it accidentally produced
+the decisive experiment). POPULATE triggered at up 54.43 s
+with the gate held:
+  up 58..79 s: shells RESPONSIVE every sample, uptime
+  increasing monotonically, SAME boot id.
+  up 90 s: 9 aprsvc bound; 7 pinctrl-family q6core children
+  created; 0 macro devices (bolero async work held, exactly
+  as designed); bolero device present; no soundcard
+  (expected, no codecs); bootanim running.
+=> POPULATE COMPLETES AND THE SYSTEM SURVIVES WHEN BOLERO'S
+ASYNC CHILD CREATION IS HELD. This is Sol's hypothesis #1
+confirmed: the wedge is the OVERLAP of bolero's
+bolero_add_child_devices() work with the populate pass, NOT
+the q6core per-child walk and NOT the pinctrl children.
+Previous "three different stall nodes" is fully withdrawn.
+Next: (a) pull reserve after reboot to confirm the phase
+markers (phase_outer_populate_return rc=0, phase_gate_armed,
+child pairs); (b) v2.12 = give /init a root-side release path
+(watch /data/local/tmp/fx3_bolero_release, then write
+"release" to the 0600 param) so the shell can drive the gate,
+then release ONCE and localize what inside the bolero child
+creation kills the box (markers: queue/entry/return, macro
+registration, first SWR clock request + first register access).
