@@ -11780,3 +11780,45 @@ we blind to after hours on this.
 Inputs included the blind-spot evidence (v2.10 run2 capture
 ends 17.5 s while populate fired at 39.4 s) and the correction
 that the helper watchdog has never actually recovered a box.
+
+## E4F_SOL_CORRECTS_20261204c  *** METHOD ERROR ***
+
+Sol re-parsed all four dumps and found the coordinator was
+reading ONLY the main stream (reserve5-v26-log.txt). The
+parser emits checkpoint + heartbeat + marker separately
+(report.json: checkpoints[64], heartbeat, marker). Verified
+by coordinator: v2.10 run2 last checkpoint is
+"wsa_swr_clk_data_pinctrl ... after_chip_wakeup" at
+t_ms=40125 (40.1s) -- AFTER the 39.40s populate trigger --
+while the main stream had stopped at 17.5s.
+=> The "silence" was the MAIN RING filling, NOT the boot
+stopping. Corrected per-run timeline from checkpoints:
+ v2.7 run4: same worker logged outer populate_return rc=0 at
+   9.643s, then another CORE reply; TX/RX macro registration
+   continued afterwards.
+ v2.8: cdc_dmic23 RETURNED; last record = devm_pinctrl_get
+   success for RX SWR pinctrl at 9.750s.
+ v2.9: advanced past sound, completed DMIC23 + DMIC45,
+   device_add return for WSA SWR pinctrl at 9.786s.
+ v2.10 run2: capture alive to 40.067s, last = WSA SWR pinctrl
+   after chip-wakeup block.
+CONSEQUENCE: the earlier "three different stall nodes =>
+concurrency race" conclusion is WITHDRAWN. The walk makes
+progress past those nodes; the real stop is LATER, in the
+macro/SoundWire clock/pinctrl/register path.
+Sol's recommendation (supersedes v2.11-B): HOLD v2.11(B)
+deferred-populate. Instead GATE Bolero's async child creation
+until the outer APR population returns, release it ONCE in the
+same boot with markers (queue/entry/return/macro-registration/
+first SWR clock request + first register access). Strongest
+lead: work spawned BY the populate pass that outlives it -
+an async macro or SoundWire master reaching clock/pinctrl/
+register setup at the wrong point of supplier bring-up.
+Also flagged: hang_task_all_cpu_backtrace likely INEFFECTIVE
+(arch hook absent -> falls back false); list-type read of
+swrm_probe discards the initial swrm_clk_request() rc before
+the version read (swr-mstr-ctrl.c:2904).
+Coordinator action: v2.11 re-scoped to (A) capture filter for
+the FULL fastrpc retry family + phase records (B) Bolero
+gating with markers, per Sol, implemented by Sol itself in the
+same agent window (operator instruction).
