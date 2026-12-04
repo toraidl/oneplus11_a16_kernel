@@ -13014,3 +13014,23 @@ Two independent findings were needed to explain it:
 Fix delegated to a same-model worker (opencode-go/deepseek-v4.1-flash,
 session ses_dbcdd921dffeUFSChJ6ThZNDvr). Coordinator verifies patches,
 rebuild, boot and input devices before committing the result.
+
+## E4F_SOURCE_DURABILITY_20261205  *** kernel trees moved out of /tmp ***
+
+/tmp on this host is the same ext4 as / (not a tmpfs), so a reboot alone
+does not clear it. But systemd-tmpfiles ages /tmp entries (10-day default)
+and the root filesystem is at 98% (38 G free). Both kernel trees were
+still under /tmp, and the pristine one is the ONLY copy of the FX3 board
+patches (not in any git repo):
+- /tmp/e5d9-v8-kernel-out (4.7 G) produced the working Image 94c4cc16
+  (FX3SEL 46x, config byte-identical to the embedded config);
+- /tmp/e5-src (4.7 G) is the working copy with the GENI patches.
+Both were moved with a same-filesystem rename (no extra space) to
+/home/bruce/kernel_build/.kernel-sources/ and symlinked back at the old
+/tmp paths, so existing scripts and the running worker keep working.
+.kernel-sources/ is excluded by .gitignore. Key hashes: Image 94c4cc16,
+qcom-geni-se.c 586cf472, i2c-qcom-geni.c aa946fcb.
+For the record: the subagent was already using /tmp/e5-src (the correct
+tree), not oneplus11_a16/kernel_platform/common. The 94c4cc16 kernel it
+extracted from the base boot image is only a structural reference; the
+final image must contain a fresh build from e5-src.

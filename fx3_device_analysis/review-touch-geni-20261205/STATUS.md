@@ -69,3 +69,12 @@ Booted the optional-clock image with the fixed /data capture. Raw evidence:
 Fix delegated to an opencode-go/deepseek-v4.1-flash worker on 2026-12-05;
 coordinator verifies the patches, rebuild, boot and input devices before
 committing the result.
+
+
+## Source-tree durability (2026-12-05 06:30 local)
+The two kernel trees were moved out of `/tmp` into
+`.kernel-sources/{e5d9-v8-kernel-out,e5-src}` (same-filesystem rename,
+symlinked back). Full map, hashes, why /tmp was unsafe and which tree is
+correct: `SOURCES.md`. The subagent was already using `e5-src` (correct);
+the `94c4cc16` kernel it extracted from the base boot image is only the
+structural reference, not the build source.
