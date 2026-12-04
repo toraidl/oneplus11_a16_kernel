@@ -11708,3 +11708,15 @@ hung => adbd alive but blocked => SLEEPING deadlock signature
 Expected: hung_task dump at +10s in pstore console
 (256 KiB, survives power-cycle). Awaiting operator
 power-cycle to pull /sys/fs/pstore/console-ramoops*.
+
+## E4F_READ-CHANNEL-INSIGHT_20261204
+
+KEY OBSERVATION (v2.10 run1): after the populate wedge the USB
+re-enumerated as 2769 and `adb devices` LISTED the device while
+`adb shell`/exec-out hung => kernel + adbd alive, shell
+fork/exec blocked. Therefore read the tmpfs head-keep log via
+adb `sync` service (`adb pull`), which needs no fork.
+ramoops/pstore CONFIRMED DEAD on this platform (operator: never
+obtainable; pstore listing empty after this run) -- abandoned.
+v2.10 run2 tasked: same wedge, then pull
+/fx3-kmsg-after-populate.log in a loop.
