@@ -10996,3 +10996,16 @@ kmsg-stream via nohup captured 0 lines (lesson: foreground
 4M ring made dmesg snapshots sufficient (750 lines at T+90).
 Returned to stock `f53e925c` (#155, completed=1). Awaiting
 Luna phase-2 to finalize the gated-trigger boot.
+
+## E4F_DX2_IN_20261204
+
+Luna phase-2 forensics in (run1/LUNA-DX2-V2.md): reserve5
+custom logger validated (4051 records, no gaps, 8 lost);
+terminal event = glink_announce_done T+7.673 (silent cutoff
+after, no panic/lockup in 5.15 logger; stale-slot counts
+corrected). Full ADSP start proven rc=0 at every step.
+Revised #1 = of_platform_populate (no populate-rc), #2
+GLINK hold (no apr_hold/allow/up events), #3 AVS poll, #4
+APR svc probes, #5 SWR. v2.1 verdict: GO WITH CHANGES --
+needs 2nd default-closed one-shot POPULATE gate (rebuild).
+Building v2.2 now.
