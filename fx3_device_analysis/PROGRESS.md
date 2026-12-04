@@ -12743,3 +12743,29 @@ Lockup controls attempted before the stock handoff, results in a durable
 Purpose of this build is a clean behavioural baseline WITHOUT KSU:
 restore USB (smb5 back), see the 215 s event with a working probe, and
 turn silent hangs into panics where the kernel supports it.
+
+## E4F_STAGE6_BOOT_COMPLETED_20261204  *** 5.15 REACHES ANDROID UI ***
+
+Stage6 image `4ca8cc64082d37b366cacbbcc98291de276d29a27ccd534e29484d1bf0156748`
+(stage5 + the capacity write moved into the sampler process, reported inline in
+the boot_progress line). Device result:
+- `capw=ok capr=80` equivalent confirmed live: `/sys/class/power_supply/battery/
+  capacity` = 80 for the whole run (host state probe, 4 consecutive samples);
+- `sys.boot_completed` = 1 at ~141 s;
+- ColorOS 17.0.1 UI fully up; screen capture succeeds (683 KB PNG, previously
+  always black);
+- operator unlocked nothing: adb `input` wake + `wm dismiss-keyguard` worked, and
+  `am start -a android.settings.DEVICE_INFO_SETTINGS` opened
+  com.android.settings/.Settings$MyDeviceInfoActivity showing
+  PEDM00_17.0.1.203(CN01), 8 GB RAM, 89.1/128 GB, battery 80;
+- earlier "black screen at UI entry" was NOT a fault: screen_off_timeout is 30 s
+  and the device simply slept (mWakefulness=Asleep, backlight 0). Waking restored
+  it. `settings put system screen_off_timeout 2147483647` + `svc power stayon true`
+  applied.
+This closes the original chain: the 215 s hard freeze, the 2-minute
+BatteryService shutdown and the stuck-bootanimation loop were all downstream of
+the missing gauge + the capture blind spot. The 215 s freeze did not reproduce.
+Remaining gaps on this build: no touchscreen device and no `KEY_POWER` input
+(gpio-keys only), no WLAN interface at all. Both are vendor DLKMs; two Luna MAX
+workers are building them, and SWE MAX is pairing the KSU kernel with this
+ramdisk (stage7).
