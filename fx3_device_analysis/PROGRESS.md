@@ -11908,3 +11908,19 @@ populate_return rc=0; (4) the single follow-up fix to
 pre-stage so we stop serializing one boot per session;
 (5) a falsification check for the conclusion (could the
 survival be a timing artifact or an incomplete populate?).
+
+## E4F_SOL_ROUND3_PARTIAL_20261204
+
+Sol round 3 was stopped by the operator mid-run; its partial
+conclusion: existing records do confirm the device keeps
+responding while bolero child-device creation is held. The
+next round must (1) add DURABLE evidence of the outer populate
+return, then (2) use ONE release within the same boot to
+separate a startup-ORDERING problem from a problem in the
+bolero branch itself.
+=> v2.12 scope set: root-side release path in /init
+(watch /data/local/tmp/fx3_bolero_release, write "release"
+only when the gate reads armed), dedicated durable event pages
+for gate/phase records that survive ring wrap + shutdown
+noise, parser support for those pages, everything else
+unchanged (Image/DTB/bootconfig/other modules).
