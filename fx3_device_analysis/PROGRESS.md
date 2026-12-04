@@ -11319,3 +11319,14 @@ v2.6 packed: `6ce2d22d…` (95.8 MB), verify green on re-run,
 2-member delta proven, CFI still bound, capture-gate host
 test PASS (445-block ring, synthetic recovery). ALLOW_RUN-13
 issued. Next: instrumented populate run (Sol RX3 schedule).
+
+## E4F_V26_RUN1_20261204
+
+v2.6 run1: +10 s USB drop ate the seal again (same
+re-enumeration signature, same boot continuous); start
+poll closed at 44 s un-triggered. Healthy baseline to
++~100 s (disp perfect, no cards), returned to stock.
+Fix for attempt #2: SINGLE first-shell command that
+verifies gates AND fires the atomic trigger (+7 s,
+before the drop window) — seal evidence = that command
+output; drop the separate W1 round-trip.
