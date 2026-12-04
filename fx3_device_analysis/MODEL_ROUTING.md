@@ -71,7 +71,7 @@ dispatch — they rotate.
 |---|---|---|---|
 | `opencode/deepseek-v4.1-flash-free` | opencode | variant low/high/max | pool主力 |
 | `opencode/flint-40b-free` | opencode | variant …/max | |
-| `custom/dgg/grok-4.6-free` | opencode | variant …/thinking | |
+| `custom/dgg/grok-4.6-free` | BANNED (operator 20261204, never dispatch) | |
 | `opencode/hy4-flash-free` | opencode | variant none/high | |
 | `opencode-go/iceman-contributor-free` | opencode | (none) | |
 | `opencode/iceman-free` | opencode | (none) | |

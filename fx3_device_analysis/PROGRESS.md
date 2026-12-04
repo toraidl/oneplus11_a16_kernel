@@ -11274,3 +11274,13 @@ report files as deliverables. Stock tombstone adb read
 returns null-filled placeholders (both attempts) --
 stock crash comparison stays OPEN, candidate-side
 analysis leads.
+
+## E4F_POOL_CHANGE_20261204
+
+Operator: grok BANNED from all pools (no Grok dispatches,
+ever). The 3 free-pool side-quests (camera/battery/sensor)
+CANCELED at dispatch (no work lost) -- operator takes them
+manual on SWE2.1 MAX. Note: Devin weekly quota was
+exhausted earlier today; manual takes may hit it until
+reset. v2.6 audio build (DeepSeek MAX) unaffected, still
+running.
