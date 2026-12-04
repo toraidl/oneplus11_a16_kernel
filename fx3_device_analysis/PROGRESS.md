@@ -11393,3 +11393,14 @@ evidence, labeled), driver-links.txt recreated (9 binds,
 transcript-recovered + reserve-corroborated, labeled),
 reserve gzipped + SHA sidecar committed. Reserve re-dump
 proves byte-stability across stock boots (same hash).
+
+## E4F_RX4_ARCHIVED_20261204
+
+Sol populate-first-child verdict archived
+(run5/SOL-RX4-PRESCRIPTION.md): NO-GO v2.6 populate;
+nested entry 118.049 ms, 28 ms progress, missing n=231;
+ION done, CORE ok (rc 20 = bytes, 25 = full 100 ms budget),
+votes first (no direct MMIO), later blocks admitted w/o
+selection; DeepSeek diagnostic repack (kprobe observer) +
+Spark conditional fix (swr clock-rc iff traced). v2.7
+brief already dispatched on this basis.
