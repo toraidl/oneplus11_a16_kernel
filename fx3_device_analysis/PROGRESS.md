@@ -10975,3 +10975,24 @@ trace, 30 BUG:, 9 die; absent: `start_write*` markers,
 `Kernel panic`. Luna phase 2 tasked: find the terminal
 event post-IPCRTR, confirm/redirect ranking, finalize
 v2.1 boot.
+
+## E4F_V21_OPTICAL_20261204
+
+ALLOW_RUN-5 executed: v2.1 `96742dbe` booted (`5a045a4f`),
+start-OFF baseline (trigger verified absent pre-boot).
+OPTICAL VERIFIED by operator: bootanimation visibly up.
+Software corroborates: bootanim pid 1169 running,
+kickoffs=1951=pp_done (zero drops), crtc_act=1, planes=2,
+1088x2416 XBGR, esd_0a=0x9f. Bright-start question: panel
+lights via bootloader/oplus cold-takeover path
+(fx3_cold_takeover=1) at bootloader level while kernel BL
+class starts unset (bl_req=-1 -> 400/4095 by T+60, actual=0
+=> real drive bypasses BL-class accounting); framework
+lights HAL programs the real level ~10-20 s in -> visible
+step down. Cosmetic bring-up behavior, not a pipe fault;
+tunable later (default clamp / early helper write).
+kmsg-stream via nohup captured 0 lines (lesson: foreground
+`adb shell cat /dev/kmsg &` inside a held shell instead);
+4M ring made dmesg snapshots sufficient (750 lines at T+90).
+Returned to stock `f53e925c` (#155, completed=1). Awaiting
+Luna phase-2 to finalize the gated-trigger boot.
