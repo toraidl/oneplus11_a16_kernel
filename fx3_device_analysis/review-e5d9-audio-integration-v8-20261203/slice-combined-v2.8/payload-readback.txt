@@ -1,0 +1,19 @@
+E5D9 combined boot.img v2.8 packed readback
+boot.img sha256 e6dfad6dca5cc907c61e1fa6a996befffc86923d4d13d773993106417610b718 size 95895552: PASS
+fits 96 MiB boot partition (headroom 4767744 B): PASS
+kernel Image byte-identical to v2.6/v2.7 and pinned E5D9 (94c4cc16); Image not rebuilt: PASS
+header sizes, section extents, zero padding exact: PASS
+header: vs v2.6 only the ramdisk size field differs (53352840 -> 53434664 B); cmdline identical: PASS
+DTB == v2.6 == v2.7 8f5378f8da963857d58a7c5ddf65acfb29fcc399015355915b617d354b45dfae; byte-identical, UBWC 0x40000000: PASS
+bootconfig readback exactly matches v2.6: vendor-first firmware path, log_buf_len=4M, audit=0: PASS
+ramdisk delta vs v2.7: exact six-member change set; /init and all other CPIO records byte-identical; bootconfig identical: PASS
+modules.load places fx3e5d8_observer.ko first, then retains v2.7 order; 125 unique entries; q6_dlkm.ko at index 109: PASS
+all 33 staged modules carry E5 vermagic o-g5f6c469e916c; observer has no module dependencies: PASS
+three marker-only module ABI comparisons: vermagic, depends, exports/CRCs, __versions, unresolved all identical to v2.7: PASS
+q6_dlkm carries every required populate/CORE/nested/bind/child/of_create marker: PASS
+wcd_core_dlkm contains all 13 ordered msm_cdc_pinctrl_probe marker sites: PASS
+pinctrl_lpi_dlkm and observer module contain all LPI and generic bind markers: PASS
+CFI IDs 0xa6ff7d7aa39faa30/0xd0150f4c9621c42a present; q6_apr probe/remove thunk at .text+0x3378 (2 entries) and callback thunk at .text+0x3650 are __cfi_check targets; shadow IDs absent: PASS
+package module delta vs v2.7: exactly three marker-only module replacements plus the new observer; ABI stable; CFI bindings retained: PASS
+capture-retention evidence: CAPTURE VALIDATION PASS: main-ring saturation, contiguous 63-record checkpoint tail, interrupted-write recovery, 11 child enters + non-FX3 fault dump recovered, sscrpcd/pre-latch noise excluded, boot-ID/CRC binding intact: PASS
+offline-gate.py on the ramdisk extracted from boot.img (footer split; tool cannot gunzip a footer): RESULT PASS: PASS

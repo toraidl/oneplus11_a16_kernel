@@ -1,0 +1,17 @@
+v2.7 -> v2.8 package module delta
+changed existing modules: pinctrl_lpi_dlkm.ko, q6_dlkm.ko, wcd_core_dlkm.ko
+added module: fx3e5d8_observer.ko
+all other v2.7 modules: byte-identical
+sha256 changes:
+  pinctrl_lpi_dlkm.ko: 4ea038bc70cd194bb8602cfa96f0ac3bbb8015f4c6e48d4566f378fc151d9784 -> c1af0d15082dc78ad477b58f6861f29ae81a342b2d6b5368be1e1d0553b517ed
+  q6_dlkm.ko: cffcefb9d80dadb1383dbb84f15fe581293514a21053bd3ca1d0bed33340a4bc -> b7fdd9a193116923149e709ad1eb7bd6156398e8a6cf70b40b19991e8bd79018
+  wcd_core_dlkm.ko: 15580c7e9f1ff3ffa0b449988f932453a844d80b30e564288acd74bd458e57a4 -> 56ca6da022771dbf5b6f7a242695418c7f011fb9a5fa82730a39dc611a280211
+  fx3e5d8_observer.ko: a99e7c93fa043c0663eed0928ed9cf413198c8ba048b41d3825ee89c6affe365 (new)
+q6_dlkm.ko: vermagic/depends/exports/CRCs/__versions/unresolved identical to v2.7
+wcd_core_dlkm.ko: vermagic/depends/exports/CRCs/__versions/unresolved identical to v2.7
+pinctrl_lpi_dlkm.ko: vermagic/depends/exports/CRCs/__versions/unresolved identical to v2.7
+q6_dlkm remains name=q6_dlkm depends=mhi,q6_notifier_dlkm,qcom_apr,snd_event_dlkm vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64; exports=387 with CRCs identical to v2.6
+q6_dlkm __versions entries: 151 vs v2.6 149; only v2.7's of_platform_device_create (0x9b0800fe) and of_get_next_available_child (0x31a7e68c) additions; unresolved delta is the same pair
+load-order: fx3e5d8_observer.ko first; v2.7 order retained after it; q6_dlkm index 109
+new strings: q6core of_create pair; wcd_core probe steps; LPI read/write entry/exit; observer generic bind entry/return markers (pinctrl_bind_pins, really_probe, device_add)
+CFI: IDs 0xa6ff7d7aa39faa30/0xd0150f4c9621c42a present and bound to q6_apr thunks; shadow IDs absent

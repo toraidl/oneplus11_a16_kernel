@@ -1,0 +1,9 @@
+ALLOW_RUN-19 (coordinator-issued; standing delegation + operator present):
+Image slice-combined-v2.8/boot.img SHA e6dfad6dca5cc907c61e1fa6a996befffc86923d4d13d773993106417610b718
+(95,895,552 B). Delta vs v2.7: observer module + markers in q6_dlkm/wcd_core_dlkm/
+pinctrl_lpi_dlkm + module lists; Image 94c4cc16 unchanged, DTB/bootconfig identical.
+Variant: BOTH triggers pre-planted (proven in run4). Scope: ONE temporary
+`fastboot boot`; host dmesg snapshots during; expected = 4-layer marker answer
+(observer_ready -> of_create -> device_add/really_probe/pinctrl_bind_pins ->
+probe steps -> lpi_gpio rw) or survival with a card. Post-wedge: power-cycle +
+stock su pull of oplusreserve5 + parse. STOP clear.

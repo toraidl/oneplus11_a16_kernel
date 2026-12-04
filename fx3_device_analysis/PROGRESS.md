@@ -11581,3 +11581,11 @@ lane (Luna MAX thorough but slow on marker-only edits).
 Recorded in MODEL_ROUTING.md: acpRegistry_kiro_cli /
 claude-haiku-5.5 (mode, effortLevel, thinking). Judgment
 stays Sol; heavy integration stays Spark XHigh.
+
+## E4F_V28_PACK_20261204
+
+v2.8 packed: `e6dfad6d…` (95,895,552 B), verify green on
+re-run, exactly 6 ramdisk members changed (observer added,
+modules.dep/load, pinctrl_lpi_dlkm, q6_dlkm, wcd_core_dlkm),
+Image `94c4cc16` unchanged, observer first in modules.load.
+ALLOW_RUN-19 issued; both triggers pre-planted (run4 method).

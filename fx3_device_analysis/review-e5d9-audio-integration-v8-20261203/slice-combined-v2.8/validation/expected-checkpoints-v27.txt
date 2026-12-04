@@ -1,0 +1,58 @@
+FX3SEL E5D9V22 t_ms=117580 populate_trigger_consumed path=/data/local/tmp/fx3_populate_start content=populate\n
+FX3E5D9 populate_gate_open adsp_up=1
+FX3E5D9 populate_enter adsp_up=1
+FX3E5D9 populate_of_entry node=/soc/qcom,msm-audio-apr
+FX3E5D9 child_bind svc_id=3 q6core rc=0
+FX3E5D9 q6core_probe avs_up rc=0 state=5
+FX3E5D9 q6core_nested_populate_enter node=/soc/qcom,msm-audio-apr/qcom,q6core-audio
+FX3E5D9 q6core_child_enter name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/vote_lpass_core_hw
+[  118.050110] audio-ref-clk vote_lpass_core_hw: clock provider registered
+FX3E5D9 q6core_child_exit name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/vote_lpass_core_hw dev=1 rc=0
+FX3E5D9 q6core_child_enter name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/vote_lpass_audio_hw
+[  118.050210] audio-ref-clk vote_lpass_audio_hw: clock provider registered
+FX3E5D9 q6core_child_exit name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/vote_lpass_audio_hw dev=1 rc=0
+FX3E5D9 q6core_child_enter name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/bolero-cdc
+[  118.050310] bolero-cdc: codec version 0x1 registered
+FX3E5D9 q6core_child_exit name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/bolero-cdc dev=1 rc=0
+FX3E5D9 q6core_child_enter name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/sound
+[  118.050410] kona-asoc-snd: sound card components registered
+FX3E5D9 q6core_child_exit name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/sound dev=1 rc=0
+FX3E5D9 q6core_child_enter name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/lpi_pinctrl@33c0000
+[  118.050510] lpi_pinctrl: LPASS LPI pinctrl registered
+FX3E5D9 q6core_child_exit name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/lpi_pinctrl@33c0000 dev=1 rc=0
+FX3E5D9 q6core_child_enter name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/cdc_dmic01_pinctrl
+[  118.050610] msm-cdc-pinctrl: dmic01 function registered
+FX3E5D9 q6core_child_exit name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/cdc_dmic01_pinctrl dev=1 rc=0
+FX3E5D9 q6core_child_enter name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/cdc_dmic23_pinctrl
+[  118.050710] msm-cdc-pinctrl: dmic23 function registered
+FX3E5D9 q6core_child_exit name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/cdc_dmic23_pinctrl dev=1 rc=0
+FX3E5D9 q6core_child_enter name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/cdc_dmic45_pinctrl
+[  118.050810] msm-cdc-pinctrl: dmic45 function registered
+FX3E5D9 q6core_child_exit name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/cdc_dmic45_pinctrl dev=1 rc=0
+FX3E5D9 q6core_child_enter name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/wsa_swr_clk_data_pinctrl
+[  118.050910] msm-cdc-pinctrl: wsa swr function registered
+FX3E5D9 q6core_child_exit name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/wsa_swr_clk_data_pinctrl dev=1 rc=0
+FX3E5D9 q6core_child_enter name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/rx_swr_clk_data_pinctrl
+[  118.051010] msm-cdc-pinctrl: rx swr function registered
+FX3E5D9 q6core_child_exit name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/rx_swr_clk_data_pinctrl dev=1 rc=0
+FX3E5D9 q6core_child_enter name=/soc/qcom,msm-audio-apr/qcom,q6core-audio/tx_swr_clk_data_pinctrl
+[  118.051110] msm-cdc-pinctrl: tx swr function registered
+[  118.105001] WARNING: CPU: 4 PID: 176 at drivers/pinctrl/qcom/pinctrl-msm.c:1234 msm_pinctrl_irq_handler+0x1a0/0x2c0
+[  118.105002] Modules linked in: q6_dlkm pinctrl_lpi_dlkm pinctrl_wcd_dlkm
+[  118.105003] CPU: 4 PID: 176 Comm: kworker/u16:5 Tainted: G        W  O 5.15.197-o-g5f6c469e916c-dirty #1
+[  118.105004] Hardware name: Qualcomm Technologies, Inc. Kona MTP
+[  118.105005] pc : msm_pinctrl_irq_handler+0x1a0/0x2c0 [pinctrl_msm]
+[  118.105006] lr : msm_pinctrl_irq_handler+0x9c/0x2c0 [pinctrl_msm]
+[  118.105007] sp : ffffffc0123abc40
+[  118.105008] Call trace:
+[  118.105009]  msm_pinctrl_irq_handler+0x1a0/0x2c0
+[  118.105010]  __handle_irq_event_percpu+0x88/0x1c0
+[  118.105011]  handle_irq_event+0x74/0x120
+[  118.105012]  handle_fasteoi_irq+0x110/0x1a0
+[  118.105013] Code: aa1e03e0 f9400001 b4000041 94000000 (d4210000)
+[  118.105014] SError: asynchronous external abort on read
+[  118.105015] CFI: type mismatch at pc ffffffc008123456
+[  118.105016] ---[ end trace 0000000000000000 ]---
+HB FX3SEL hb n=201 c=1 dt=102404 ph=c:exit sb=erofs it=0 pr=408 st=192 nD=0 t1stk=__switch_to<do_epoll_wait<...
+HB FX3SEL hb n=202 c=1 dt=102908 ph=c:exit sb=erofs it=0 pr=408 st=192 nD=0 t1stk=__switch_to<do_epoll_wait<...
+HB FX3SEL hb n=203 c=1 dt=103412 ph=c:exit sb=erofs it=0 pr=408 st=192 nD=0 t1stk=__switch_to<do_epoll_wait<...

@@ -1,0 +1,287 @@
+--- a/work/source/asoc/codecs/msm-cdc-pinctrl.c
++++ b/work/source/asoc/codecs/msm-cdc-pinctrl.c
+@@ -226,13 +226,23 @@
+ 	u32 i = 0, temp = 0;
+ 	int count = 0;
+ 
++	dev_info(&pdev->dev, "FX3E5D8 probe_entry(%pOFn)\n",
++		 pdev->dev.of_node);
++
+ 	gpio_data = devm_kzalloc(&pdev->dev,
+ 				 sizeof(struct msm_cdc_pinctrl_info),
+ 				 GFP_KERNEL);
+-	if (!gpio_data)
++	if (!gpio_data) {
++		dev_info(&pdev->dev, "FX3E5D8 probe_exit_rc=%d\n", -ENOMEM);
+ 		return -ENOMEM;
+-
++	}
++	dev_info(&pdev->dev, "FX3E5D8 after_alloc\n");
++
++	dev_info(&pdev->dev, "FX3E5D8 before_pinctrl_get\n");
+ 	gpio_data->pinctrl = devm_pinctrl_get(&pdev->dev);
++	dev_info(&pdev->dev, "FX3E5D8 after_pinctrl_get(value)=%ld\n",
++		 IS_ERR_OR_NULL(gpio_data->pinctrl) ?
++		 PTR_ERR(gpio_data->pinctrl) : 0L);
+ 	if (IS_ERR_OR_NULL(gpio_data->pinctrl)) {
+ 		dev_err(&pdev->dev, "%s: Cannot get cdc gpio pinctrl:%ld\n",
+ 			__func__, PTR_ERR(gpio_data->pinctrl));
+@@ -242,6 +252,9 @@
+ 
+ 	gpio_data->pinctrl_active = pinctrl_lookup_state(
+ 					gpio_data->pinctrl, "aud_active");
++	dev_info(&pdev->dev, "FX3E5D8 after_lookup_active(value)=%ld\n",
++		 IS_ERR_OR_NULL(gpio_data->pinctrl_active) ?
++		 PTR_ERR(gpio_data->pinctrl_active) : 0L);
+ 	if (IS_ERR_OR_NULL(gpio_data->pinctrl_active)) {
+ 		dev_err(&pdev->dev, "%s: Cannot get aud_active pinctrl state:%ld\n",
+ 			__func__, PTR_ERR(gpio_data->pinctrl_active));
+@@ -251,6 +264,9 @@
+ 
+ 	gpio_data->pinctrl_sleep = pinctrl_lookup_state(
+ 					gpio_data->pinctrl, "aud_sleep");
++	dev_info(&pdev->dev, "FX3E5D8 after_lookup_sleep(value)=%ld\n",
++		 IS_ERR_OR_NULL(gpio_data->pinctrl_sleep) ?
++		 PTR_ERR(gpio_data->pinctrl_sleep) : 0L);
+ 	if (IS_ERR_OR_NULL(gpio_data->pinctrl_sleep)) {
+ 		dev_err(&pdev->dev, "%s: Cannot get aud_sleep pinctrl state:%ld\n",
+ 			__func__, PTR_ERR(gpio_data->pinctrl_sleep));
+@@ -260,12 +276,16 @@
+ 
+ 	gpio_data->pinctrl_alt_active = pinctrl_lookup_state(
+ 					gpio_data->pinctrl, "aud_alt_active");
++	dev_info(&pdev->dev, "FX3E5D8 after_lookup_alt_active(value)=%ld\n",
++		 IS_ERR_OR_NULL(gpio_data->pinctrl_alt_active) ?
++		 PTR_ERR(gpio_data->pinctrl_alt_active) : 0L);
+ 	if (IS_ERR_OR_NULL(gpio_data->pinctrl_alt_active)) {
+ 		dev_dbg(&pdev->dev, "%s: Cannot get aud_alt_active pinctrl state:%ld\n",
+ 			__func__, PTR_ERR(gpio_data->pinctrl_alt_active));
+ 	}
+ 
+ 	/* skip setting to sleep state for LPI_TLMM GPIOs */
++	dev_info(&pdev->dev, "FX3E5D8 before_select_sleep\n");
+ 	if (!of_property_read_bool(pdev->dev.of_node, "qcom,lpi-gpios")) {
+ 		/* Set pinctrl state to aud_sleep by default */
+ 		ret = pinctrl_select_state(gpio_data->pinctrl,
+@@ -274,6 +294,7 @@
+ 			dev_err(&pdev->dev, "%s: set cdc gpio sleep state fail: %d\n",
+ 				__func__, ret);
+ 	}
++	dev_info(&pdev->dev, "FX3E5D8 after_select_sleep rc=%d\n", ret);
+ 
+ 
+ 	count = of_property_count_u32_elems(pdev->dev.of_node, "qcom,chip-wakeup-reg");
+@@ -311,6 +332,7 @@
+ 	}
+ 
+ cdc_tlmm_gpio:
++	dev_info(&pdev->dev, "FX3E5D8 after_chip_wakeup_block\n");
+ 	count = of_property_count_u32_elems(pdev->dev.of_node, "qcom,tlmm-gpio");
+ 	if (count <= 0)
+ 		goto cdc_rst;
+@@ -323,6 +345,7 @@
+ 	}
+ 
+ cdc_rst:
++	dev_info(&pdev->dev, "FX3E5D8 after_tlmm_block\n");
+ 	gpio_data->gpio = of_get_named_gpio(pdev->dev.of_node,
+ 					    "qcom,cdc-rst-n-gpio", 0);
+ 	if (gpio_is_valid(gpio_data->gpio)) {
+@@ -333,14 +356,17 @@
+ 			goto err_lookup_state;
+ 		}
+ 	}
++	dev_info(&pdev->dev, "FX3E5D8 after_rst_block\n");
+ 
+ 	dev_set_drvdata(&pdev->dev, gpio_data);
++	dev_info(&pdev->dev, "FX3E5D8 probe_exit_rc=%d\n", 0);
+ 	return 0;
+ 
+ err_lookup_state:
+ 	devm_pinctrl_put(gpio_data->pinctrl);
+ err_pctrl_get:
+ 	devm_kfree(&pdev->dev, gpio_data);
++	dev_info(&pdev->dev, "FX3E5D8 probe_exit_rc=%d\n", ret);
+ 	return ret;
+ }
+ 
+--- a/work/source/soc/pinctrl-lpi.c
++++ b/work/source/soc/pinctrl-lpi.c
+@@ -155,11 +155,15 @@
+ static int lpi_gpio_read(struct lpi_gpio_pad *pad, unsigned int addr)
+ {
+ 	int ret = 0;
+-	struct lpi_gpio_state *state = dev_get_drvdata(lpi_dev);
++	struct lpi_gpio_state *state;
++
++	pr_info("FX3E5D8 lpi_gpio_read_enter addr=0x%x\n", addr);
++	state = dev_get_drvdata(lpi_dev);
+ 
+ 	if (!lpi_dev_up) {
+ 		pr_err_ratelimited("%s: ADSP is down due to SSR, return\n",
+ 				   __func__);
++		pr_info("FX3E5D8 lpi_gpio_read_exit addr=0x%x ret=0\n", addr);
+ 		return 0;
+ 	}
+ 	pm_runtime_get_sync(lpi_dev);
+@@ -179,18 +183,25 @@
+ 	mutex_unlock(&state->core_hw_vote_lock);
+ 	pm_runtime_mark_last_busy(lpi_dev);
+ 	pm_runtime_put_autosuspend(lpi_dev);
++	pr_info("FX3E5D8 lpi_gpio_read_exit addr=0x%x ret=%d\n", addr, ret);
+ 	return ret;
+ }
+ 
+ static int lpi_gpio_write(struct lpi_gpio_pad *pad, unsigned int addr,
+ 			  unsigned int val)
+ {
+-	struct lpi_gpio_state *state = dev_get_drvdata(lpi_dev);
++	struct lpi_gpio_state *state;
+ 	int ret = 0;
++
++	pr_info("FX3E5D8 lpi_gpio_write_enter addr=0x%x val=0x%x\n",
++		addr, val);
++	state = dev_get_drvdata(lpi_dev);
+ 
+ 	if (!lpi_dev_up) {
+ 		pr_err_ratelimited("%s: ADSP is down due to SSR, return\n",
+ 				  __func__);
++		pr_info("FX3E5D8 lpi_gpio_write_exit addr=0x%x val=0x%x ret=0\n",
++			addr, val);
+ 		return 0;
+ 	}
+ 	pm_runtime_get_sync(lpi_dev);
+@@ -207,6 +218,8 @@
+ 	mutex_unlock(&state->core_hw_vote_lock);
+ 	pm_runtime_mark_last_busy(lpi_dev);
+ 	pm_runtime_put_autosuspend(lpi_dev);
++	pr_info("FX3E5D8 lpi_gpio_write_exit addr=0x%x val=0x%x ret=%d\n",
++		addr, val, ret);
+ 	return ret;
+ }
+ 
+--- a/work/source/dsp/q6core.c
++++ b/work/source/dsp/q6core.c
+@@ -2103,7 +2103,12 @@
+ 				 child);
+ 			continue;
+ 		}
++		dev_info(&pdev->dev,
++			 "FX3E5D8 of_create_enter name=%pOFn\n", child);
+ 		cdev = of_platform_device_create(child, NULL, &pdev->dev);
++		dev_info(&pdev->dev,
++			 "FX3E5D8 of_create_exit name=%pOFn dev=%d\n",
++			 child, cdev ? 1 : 0);
+ 		dev_info(&pdev->dev,
+ 			 "FX3E5D9 q6core_child_exit name=%pOFn dev=%d rc=0\n",
+ 			 child, cdev ? 1 : 0);
+--- /dev/null
++++ b/observer/fx3e5d8_observer.c
+@@ -0,0 +1,107 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Read-only kretprobe markers for the cdc_dmic01_pinctrl bind path. */
++#include <linux/device.h>
++#include <linux/errno.h>
++#include <linux/kprobes.h>
++#include <linux/module.h>
++#include <linux/ptrace.h>
++#include <linux/string.h>
++
++#define FX3_TARGET_NAME "cdc_dmic01_pinctrl"
++#define FX3_PROBE_MAXACTIVE 64
++
++struct fx3_probe_data {
++	struct device *dev;
++	const char *tag;
++	bool target;
++};
++
++static int fx3_bind_entry(struct kretprobe_instance *ri,
++			  struct pt_regs *regs, const char *tag)
++{
++	struct fx3_probe_data *data = (struct fx3_probe_data *)ri->data;
++	struct device *dev = (struct device *)regs->regs[0];
++	const char *name = dev ? dev_name(dev) : NULL;
++
++	data->dev = dev;
++	data->tag = tag;
++	data->target = name && strstr(name, FX3_TARGET_NAME);
++	if (data->target)
++		pr_info("FX3E5D8 %s_enter name=%s\n", data->tag, name);
++
++	return 0;
++}
++
++#define FX3_ENTRY_WRAPPER(_function, _tag) \
++	static int _function(struct kretprobe_instance *ri, \
++			     struct pt_regs *regs) \
++	{ \
++		return fx3_bind_entry(ri, regs, (_tag)); \
++	}
++
++FX3_ENTRY_WRAPPER(fx3_pinctrl_bind_entry, "kprobe_pinctrl_bind_pins")
++FX3_ENTRY_WRAPPER(fx3_really_probe_entry, "kprobe_really_probe")
++FX3_ENTRY_WRAPPER(fx3_device_add_entry, "kprobe_device_add")
++
++static int fx3_bind_return(struct kretprobe_instance *ri,
++			   struct pt_regs *regs)
++{
++	struct fx3_probe_data *data = (struct fx3_probe_data *)ri->data;
++
++	if (data->target)
++		pr_info("FX3E5D8 %s_exit name=%s rc=%ld\n", data->tag,
++			dev_name(data->dev), regs_return_value(regs));
++
++	return 0;
++}
++
++#define FX3_KRETPROBE(_symbol, _entry) { \
++	.kp = { \
++		.symbol_name = (_symbol), \
++	}, \
++	.entry_handler = (_entry), \
++	.handler = fx3_bind_return, \
++	.data_size = sizeof(struct fx3_probe_data), \
++	.maxactive = FX3_PROBE_MAXACTIVE, \
++}
++
++static struct kretprobe fx3_probes[] = {
++	FX3_KRETPROBE("pinctrl_bind_pins", fx3_pinctrl_bind_entry),
++	FX3_KRETPROBE("really_probe", fx3_really_probe_entry),
++	FX3_KRETPROBE("device_add", fx3_device_add_entry),
++};
++
++static int __init fx3e5d8_observer_init(void)
++{
++	int i;
++	int ret;
++
++	for (i = 0; i < ARRAY_SIZE(fx3_probes); i++) {
++		ret = register_kretprobe(&fx3_probes[i]);
++		if (ret) {
++			pr_err("FX3E5D8 kprobe_register_failed symbol=%s rc=%d\n",
++			       fx3_probes[i].kp.symbol_name, ret);
++			while (--i >= 0)
++				unregister_kretprobe(&fx3_probes[i]);
++			return ret;
++		}
++	}
++
++	pr_info("FX3E5D8 observer_ready probes=3 filter=%s\n",
++		FX3_TARGET_NAME);
++	return 0;
++}
++
++static void __exit fx3e5d8_observer_exit(void)
++{
++	int i;
++
++	for (i = ARRAY_SIZE(fx3_probes) - 1; i >= 0; i--)
++		unregister_kretprobe(&fx3_probes[i]);
++}
++
++module_init(fx3e5d8_observer_init);
++module_exit(fx3e5d8_observer_exit);
++
++MODULE_DESCRIPTION("FX3E5D8 generic device bind path markers");
++MODULE_LICENSE("GPL v2");
