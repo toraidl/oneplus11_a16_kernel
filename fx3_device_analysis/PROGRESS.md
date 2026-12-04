@@ -11924,3 +11924,17 @@ only when the gate reads armed), dedicated durable event pages
 for gate/phase records that survive ring wrap + shutdown
 noise, parser support for those pages, everything else
 unchanged (Image/DTB/bootconfig/other modules).
+
+## E4F_V212_PACK_20261204
+
+Sol built v2.12: `e9147294…` (95,989,760 B), single CPIO
+member changed (init), Image 94c4cc16 / DTB 8f5378f8 /
+bootconfig / 125 modules identical; verify green on
+coordinator re-run. Adds: root-side release path (/init polls
+/data/local/tmp/fx3_bolero_release, writes "release" only when
+the gate reads armed, one-shot) and 24 write-once FX3EVN01
+event pages carved OUTSIDE both rings (main 1..421,
+checkpoints 446..509, events 422..445), each with monotonic
+seq + boot magic + header/data CRC. Offline proof: 24/24
+event pages survive 500 shutdown-style lines that fully
+overwrite the 64-slot checkpoint ring. ALLOW_RUN-24 issued.

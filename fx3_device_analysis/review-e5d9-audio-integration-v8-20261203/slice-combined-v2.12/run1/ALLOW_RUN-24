@@ -1,0 +1,8 @@
+ALLOW_RUN-24 (coordinator-issued; standing delegation + operator present):
+Image slice-combined-v2.12/boot.img SHA e914729409949d73c4370037420e62e3260199e9c2de4104eaa15a2468a8d7cb
+(95,989,760 B). Delta vs v2.11: init only (root-side release path + 24 durable
+FX3EVN01 event pages). Image 94c4cc16 / DTB / bootconfig / 125 modules identical.
+Two-step test: start pre-planted; populate live; confirm outer return + child pairs
++ liveness; then ONE release via /data/local/tmp/fx3_bolero_release; observe.
+Post-run: pull reserve, parse FX3EVN01 (survives shutdown noise).
+STOP clear.
