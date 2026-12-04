@@ -12527,3 +12527,27 @@ some other boot step, not soundtrigger. NEXT (v2.21): extend the
 helper watchdog deadline (e.g. 900 s, or a control file) so a
 candidate can stay up long enough to see whether boot_completed
 rises, and if it does not, capture logcat to name the blocker.
+
+## E4F_V221_RESULT_20261204  *** CAPTURE BLIND SPOT FOUND ***
+
+v2.21 run1: watchdog_config deadline_s=900 confirmed armed, but
+the box still rebooted on its own at ~110 s. boot_progress fired
+ONCE (sample=0, uptime 30 s) and never again, so /init stopped
+emitting after that stage.
+KEY DEFECT FOUND: the MAIN ring still admits the sscrpcd/fastrpc
+storm (FX3E5BQ dev_open etc). It fills 367 blocks and freezes at
+13.8 s -- exactly why every post-mortem loses the last ~100 s.
+The storm filter exists only for the checkpoint path.
+v2.21 run2 (streamed 2 s dmesg+logcat from the host over the OTG
+chain): the candidate died even earlier this time, at ~14 s, with
+NO panic/oops/SError in the captured dmesg; the last snapshot ends
+at 14.1 s inside the sscrpcd storm. So the early death is not
+explained by anything we captured, and it is FLAKY (110 s one
+run, 14 s the next).
+Also noted: a WARN at 13.2 s in swrm_runtime_suspend -> enable_irq
+(swr_ctrl_dlkm) in the previous run, i.e. PM-runtime activity.
+NEXT (v2.22, ramdisk only): apply the storm filter to the MAIN
+ring as well (it must not freeze at 13.8 s), keep boot_progress
+periodic for the whole life of the boot, and add a pre-death
+best-effort marker; then stream host-side again to catch the
+early-death cause with the ring intact.
