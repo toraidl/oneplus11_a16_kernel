@@ -11292,3 +11292,12 @@ select SWE): camera -> beam-contributor, battery ->
 deepseek-v4.1-flash-free/high, sensor -> mimo-v2.6-flash-free.
 Grok stays banned; Devin untouched (quota). Briefs identical
 to canceled takes. Breadth back at 4 (v2.6 + 3).
+
+## E4F_SWE_REASSIGN_20261204
+
+Operator cannot select SWE in UI; coordinator assigns.
+Devin weekly quota BACK (both takes accepted). Canceled 3
+free-pool takes (no work lost), re-dispatched camera +
+battery to swe-2-1-medium thought=max (SWE2.1 MAX spec).
+Sensor queued 3rd (Devin <=2 concurrent rule); launches
+when either lands. Grok ban stands regardless.
