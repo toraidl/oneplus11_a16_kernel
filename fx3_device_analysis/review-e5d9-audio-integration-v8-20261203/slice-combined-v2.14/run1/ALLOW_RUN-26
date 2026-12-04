@@ -1,0 +1,5 @@
+ALLOW_RUN-26: image slice-combined-v2.14/boot.img SHA ac47013b818bceb0712ff12dda9261b85ea809566b5fd6dd35359583b76381e4.
+Delta vs v2.13: init (37 event pages) + bolero_cdc_dlkm (clock-first vote before
+component registration + 5 paced markers). Image/DTB/bootconfig/other modules identical.
+Test: start pre-planted; populate live; ONE release; observe whether clock-first
+prevents the stop (then it is the fix) or a marker names the remaining boundary.

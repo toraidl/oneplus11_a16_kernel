@@ -12073,3 +12073,16 @@ snd_soc_register_component call, AND pre-stage a clock-first
 change (request VA-macro pm_runtime + bolero clk before
 registering the component) so one boot both localizes and can
 fix.
+
+## E4F_V214_PACK_20261204
+
+Sol v2.14: `ac47013b…` (95,977,472 B). 2 CPIO members
+changed (init -> 37 event pages; bolero_cdc_dlkm ->
+clock-first pm_runtime+vote before snd_soc_register_component,
+balanced release, plus markers clock_first_request /
+component_reg_pre / soc_codec_probe_entry / regmap_init_done /
+component_reg_post). Image/DTB/bootconfig/other modules
+identical; verify green on coordinator re-run. Outcome map:
+slot 32-36 pinpoints the sub-boundary, or survival proves the
+missing pre-registration vote was the root cause.
+ALLOW_RUN-26 issued.
