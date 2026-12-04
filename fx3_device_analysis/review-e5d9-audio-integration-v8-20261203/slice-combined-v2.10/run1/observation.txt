@@ -1,0 +1,14 @@
+v2.10 run1 (boot b0747399), 20261204:
+- First ADB 07:45:07Z, up 6.81s. SYCTLS ARMED AND VERIFIED BEFORE POPULATE:
+  hung_task_timeout_secs=10, hung_task_all_cpu_backtrace=1,
+  softlockup_all_cpu_backtrace=1 (cat of each, pre-populate).
+- Start trigger consumed by helper (pre-planted); rproc=running.
+- S1 at up 22.5s: 9 aprsvc devices, 7 rpmsg devices, no cards (expected).
+- POPULATE triggered LIVE via adb at up 31.35s.
+- up ~37s: shell rc=124. up ~77s: USB re-enumerated as 2769 (ADB
+  composition) and `adb devices` lists the device, but shell/exec-out hang
+  (adbd up, cannot serve) -- consistent with a SLEEPING deadlock rather
+  than an all-CPU halt.
+- Then degraded: "error: closed", device gone.
+=> Expect a hung-task dump (timeout 10s) in pstore console. Pull
+   /sys/fs/pstore/console-ramoops* after power-cycle.

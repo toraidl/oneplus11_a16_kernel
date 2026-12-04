@@ -11695,3 +11695,16 @@ pstore console is a DURABLE channel that survives power-cycle.
 Evidence plan: pre-plant start only, verify sysctls armed via
 adb, trigger populate live, then power-cycle and pull
 /sys/fs/pstore/console-ramoops*. ALLOW_RUN-21 issued.
+
+## E4F_V210_RUN1_20261204
+
+v2.10 run1 (boot b0747399): sysctls VERIFIED ARMED before
+populate (10 / 1 / 1). start pre-planted -> rproc running;
+S1 green (9 aprsvc, 7 rpmsg). POPULATE triggered live at
+up 31.35s -> shells dead within 6s. At ~77s USB re-enumerated
+as 2769 and adb LISTED the device while shell/exec-out still
+hung => adbd alive but blocked => SLEEPING deadlock signature
+(not all-CPU halt). Then degraded to closed/gone.
+Expected: hung_task dump at +10s in pstore console
+(256 KiB, survives power-cycle). Awaiting operator
+power-cycle to pull /sys/fs/pstore/console-ramoops*.
