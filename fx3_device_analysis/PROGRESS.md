@@ -11520,3 +11520,28 @@ re-enumeration). Per-child markers are in the checkpoint
 ring. Needs power-cycle, then stock su reserve pull ->
 per-child name + terminal fault lines. Expect the answer
 to the whole populate question in that dump.
+
+## E4F_POPULATE_NAMED_20261204  *** BREAKTHROUGH ***
+
+Run4 reserve parsed (valid=True, 64/64 checkpoints, 5346
+main records). PER-CHILD WALK RECOVERED:
+vote_lpass_core_hw ok -> vote_lpass_audio_hw ok ->
+bolero-cdc ok -> sound ok -> lpi_pinctrl ok ->
+**cdc_dmic01_pinctrl ENTER at 9,621,649us then SILENCE**
+(no exit, no fault prints, logger itself never commits
+again => bus/UFS stall, not oops).
+CORE round-trips in this run: rc=25 param=1 ret=1
+(param 1 vs 5 earlier -- different AVS query path, note).
+avs_up rc=0 state=1.
+SUSPECT CODE (verified in work/source): msm_cdc_pinctrl_probe()
+in asoc/codecs/msm-cdc-pinctrl.c (built into wcd_core_dlkm,
+loaded idx 104): devm_pinctrl_get + lookups + (lpi-gpios =>
+skip sleep select) + optional chip-wakeup-reg devm_ioremap+
+ioread32 (NOT present in this node's DT) + tlmm/rst absent ->
+by source it should return immediately, so the hang is inside
+one of those calls (pinctrl consumer map creation / LPR pm
+runtime) OR in an unclocked LPASS access. v2.8 = fine-grained
+step markers inside that probe (our own module) to pin the
+exact call. DT: node has qcom,lpi-gpios + pinctrl-0/1 ->
+aud_active/aud_sleep, no chip-wakeup-reg, no qcom,tlmm-gpio
+(uses qcom,tlmm-pins), no cdc-rst-n-gpio.
