@@ -12176,3 +12176,34 @@ stayed enumerated.
 Decision: implement the emergency-restart control (SysRq 'b' ->
 emergency_restart, which skips the reboot mutex, probe wait and
 storage shutdown) and prove it with a deliberate control boot.
+
+## E4F_WSA_SWR_NAMED_20261204  *** EXACT DEVICE ***
+
+v2.15 run1 (boot b6e7c74e) event area: 42/64 slots. Tail in order:
+ 45833 child_create_rx_swr_ctrl
+ 45834 child_create_tx_swr_ctrl
+ 45915 swrm_probe_enter_rx
+ 45916 swrm_probe_enter_tx
+ 46027 swrm_probe_exit_rx        <- rx master probe RETURNED
+ 46080 child_created_rx_swr_ctrl
+ 46099 child_work_entry_wsa
+ 46153 child_create_wsa_swr_ctrl
+ 46223 swrm_probe_enter_wsa      <- entered
+ 46255 wcd938x_bind_exit
+ ... and NOTHING after.
+MISSING: swrm_probe_exit_wsa, child_created_wsa_swr_ctrl,
+child_work_return_wsa. Also swrm_probe_exit_tx is absent while
+enter_tx was logged at 45916 (rx exited 46027) - to be
+explained by Sol (not drained vs also stalled).
+=> THE STOP IS INSIDE swrm_probe() FOR THE WSA MASTER
+(wsa_swr_ctrl), 32 ms after entry, and the whole box then goes
+silent = bus-level stall signature.
+Hardware context: PEDM00 uses NXP TFA98xx speakers; there is no
+WSA881x slave on this board, yet the DT still carries
+wsa_swr_master. rx (and possibly tx) masters probe fine.
+NEXT: have Sol pin the exact swrm_probe line for the WSA master
+and decide between (a) missing WSA macro clock/power vote before
+its master probe, (b) a wait/poll with no bound, (c) the master
+probing a bus with no slave and stalling, then prescribe the
+minimal fix (bounded wait / defer / vote-first) that keeps
+kona's WSA DAIs available.
