@@ -11142,3 +11142,15 @@ re-run, CFI proof in-report (both IDs bound, shadows
 absent), single-module delta proven, Rank-2 excluded.
 ALLOW_RUN-8 issued (SHA correct). Next: START-only boot,
 populate closed — the 9-probe verdict run.
+
+## E4F_V25_BASELINE_20261204
+
+v2.5 run1 = pure BASELINE (trigger missed poll by ~1 s:
+atomic rename landed +45 s vs 44 s deadline; helper logged
+trigger_seen=0, safe fallback). Phone lived 173 s+:
+bootanim running, kickoffs=4740~pp_done (dropped=0),
+crtc_act=1, no cards (expected), no SWT (expected).
+Proves v2.5 is hang-free WITHOUT start; display perfect.
+Returned to stock. Attempt #2 next with tight timing
+(W1 seal by +20 s, trigger +22-25 s — adb round-trips
+budgeted, no sleeps between seal and trigger).
