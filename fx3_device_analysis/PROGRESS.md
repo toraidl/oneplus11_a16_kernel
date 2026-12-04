@@ -11342,3 +11342,17 @@ origin==target); stock DTBO already has all three nodes
 stale 4.19 SMB5 includes, no oplus_chg object currently,
 qpnp-smb5 probe conflict. Next: implementation task when
 audio line frees phone time.
+
+## E4F_V26_POPHANG_20261204
+
+v2.6 run2 (boot ? — identity in run dir): START consumed
++29 s path (single-command seal+trig at +32 s, rproc
+running, IPCRTR + apr_audio_svc + 9 APR devs bound to
+fixed driver, no panic); S1 green incl. driver links;
+populate_gate still open at +111 s (130 s poll);
+POPULATE triggered +117 s; shells dead <15 s (zero
+output). Same hard-hang signature; watchdog (180 s)
+did NOT recover (past deadline, still hung) — needs
+hands again. v2.6 markers + ring-wrap reserve is the
+forensic target this time (by design it must contain
+gate-open -> enter -> child probes -> terminal event).
