@@ -11242,3 +11242,19 @@ q6 populate instrumentation (setter/latch/CORE send-wait-
 reply/populate entry+IMMEDIATE return/AVS/nested; record
 actual rc; markers only). Then conditional GO. DeepSeek
 MAX tasked (v2.6).
+
+## E4F_NEON_RC2_20261204
+
+Neon #2 verdict in (run5/NEON-RC2-PRESCRIPTION.md),
+CONVERGENT with Sol RX3: CFI fix proven pass (9 probed,
+UP/allow/ACKs, alive 102.9 s); populate site unresolved
+(frozen 50.736 s; death <=0.87 s post-wake => synchronous
+panic, not hang); static audit clean (CFI/compoundliteral/
+voice_mhi all ruled out); candidates = first live APR
+TX/RX vs child MMIO/clock/SWR/Kona; determinism
+unconfirmed. Refinements folded into v2.6 acceptance:
+ring-wrap (or dedicated tail) + spam suppression, NO
+kernel rebuild needed, 520-block synthetic unit test,
+next run START ~T+20 / POPULATE ~T+35. Running DeepSeek
+brief already covers retention + markers; checking its
+validation evidence against this bar on delivery.
