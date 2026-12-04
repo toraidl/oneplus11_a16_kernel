@@ -1,0 +1,8 @@
+ALLOW_RUN-23 (coordinator-issued; standing delegation + operator present):
+Image slice-combined-v2.11/boot.img SHA 699f83ba02326683331f77510eb8a1d280fb4bd4179e3c2dd6ad474b230193b3
+(95,985,664 B). Delta vs v2.10: /init capture filter+phase/stall records + bolero
+one-shot gate (2 CPIO members). Image 94c4cc16 / DTB / bootconfig / other 124
+modules identical. Scope: ONE temporary `fastboot boot`; start pre-planted;
+populate live; assert outer populate_return + 11 child pairs + fresh liveness and
+gate=armed; then ONE release write; then macro/SW clock+register evidence; then
+card/PCM/boot_completed. STOP clear.

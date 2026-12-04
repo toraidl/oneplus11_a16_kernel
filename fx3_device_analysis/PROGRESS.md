@@ -11822,3 +11822,14 @@ Coordinator action: v2.11 re-scoped to (A) capture filter for
 the FULL fastrpc retry family + phase records (B) Bolero
 gating with markers, per Sol, implemented by Sol itself in the
 same agent window (operator instruction).
+
+## E4F_V211_PACK_20261204
+
+Sol implemented v2.11 in its own thread (operator request):
+`699f83ba…` (95,985,664 B), 2 CPIO members changed (init +
+bolero_cdc_dlkm.ko), Image 94c4cc16 / DTB 8f5378f8 /
+bootconfig / other 124 modules identical; verify green on
+coordinator re-run. Gate: /sys/module/bolero_cdc_dlkm/
+parameters/fx3_bolero_gate closed->armed->(write release)->
+released; outer APR worker arms it, operator releases once
+after the two preconditions. ALLOW_RUN-23 issued.

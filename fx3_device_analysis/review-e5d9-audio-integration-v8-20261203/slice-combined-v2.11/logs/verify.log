@@ -1,0 +1,88 @@
+real replay: 11360 input lines; 226/445 main blocks before phase traffic
+CAPTURE REPLAY PASS main_blocks=228 checkpoints=1543
+CAPTURE GATE PASS: main/FX3CKP01 filter, first failures, phase and fault retention, bounded stall, unrelated FastRPC, and aggregate counters
+ok: Image section is 94c4cc16 (unchanged)
+ok: DTB section is 8f5378f8 (unchanged)
+ok: Image bytes identical to v2.10
+ok: DTB bytes identical to v2.10
+ok: header differs only in ramdisk-size field: [16, 17, 18]
+ok: bootconfig/footer trailer identical to v2.10
+ok: member names and order identical
+ok: exactly two changed CPIO records: ['init', 'lib/modules/5.15/bolero_cdc_dlkm.ko']
+ok: init metadata identical except file size
+ok: init matches staged ELF
+ok: init is ELF
+delta init: 38304 52d11a3070eca8f44620f640c894d6be816ce7204a715085ce91d8b2ad80b87b -> 47936 0a9b601a5f2a0c050108c53e4c79459acc3c67a33f599d387306500ac4b9289c
+ok: lib/modules/5.15/bolero_cdc_dlkm.ko metadata identical except file size
+ok: lib/modules/5.15/bolero_cdc_dlkm.ko matches staged ELF
+ok: lib/modules/5.15/bolero_cdc_dlkm.ko is ELF
+delta lib/modules/5.15/bolero_cdc_dlkm.ko: 1182760 11c4b138752cac71e9329653990540f2a7a1d3eabab082ff2f5e0d89565ff204 -> 1430136 9bec760d62926e4517a888f7b7ebfc1996b0cb5d87656989dedf6eff715c9d95
+ok: 125 total .ko records
+ok: all other 124 .ko records identical
+ok: SoundWire probe target ELF digest matches offset audit
+ok: modules.load unchanged
+ok: modules.dep unchanged
+ok: exact packed section extents and zero padding
+ok: image hash sidecar
+ok: fits boot partition with 64 KiB reserve
+bootconfig/footer sha256 87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c
+boot.img sha256 699f83ba02326683331f77510eb8a1d280fb4bd4179e3c2dd6ad474b230193b3 bytes 95985664
+VERIFY PASS
+name bolero_cdc_dlkm
+depends snd_event_dlkm,q6_dlkm
+vermagic 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+24 exported symbols and CRCs match v2.10
+added vmlinux import arm64_const_caps_ready 0x14b89635
+added vmlinux import cancel_work_sync 0xd969d6f4
+added vmlinux import cpu_hwcap_keys 0xd14fef22
+added vmlinux import of_node_name_eq 0x34f46cda
+added vmlinux import register_kprobe 0x0472cf3b
+added vmlinux import register_kretprobe 0x79345cb9
+added vmlinux import sysfs_streq 0x222e7ce2
+added vmlinux import unregister_kprobe 0xeb78b1ed
+added vmlinux import unregister_kretprobe 0xce598ef2
+Bolero ABI/CRC PASS
+SoundWire pinned call sites, AHB branches, entry symbols, and offsets PASS
+vmlinux: /tmp/e5d9-v8-kernel-out/vmlinux
+vmlinux __ksymtab exports: 8638; __crc entries: 13717; __param entries: 388; built-in param prefixes: 127; modules.builtin entries: 670
+kernel vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+ramdisk modules: 125; modules.load entries: 125
+GATE1 export collision vmlinux∩modules = 0; module∩module = 0
+GATE2 module name ∈ modules.builtin ∪ built-in param prefixes = 0 []
+GATE3 this_module!=960 or vermagic-flag mismatch = 0
+GATE4 __versions entries=8272 crc_mismatch=0 unresolved=0
+GATE5 unresolved_undefined=0 provider_not_in_dep_closure=0 load_order_errors=0
+options arm_smmu: disable_bypass=0
+options qcom-scm: download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1 fx3_shmbridge_nodt=1
+options pinctrl-msm: fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1
+options msm_drm: fx3_cold_takeover=1
+GATE6 unknown module options = 0
+RESULT PASS
+boot.img: OK
+boot.img.sha256: OK
+V2.11-REPORT.md: OK
+FIRST-BOOT-CHECKLIST.md: OK
+verify.sh: OK
+build-bolero.sh: OK
+build-init.sh: OK
+pack-combined-v211.py: OK
+tools/init-v211.c: OK
+tools/phase-capture.inc: OK
+tools/capture-replay.c: OK
+tools/edit-initramfs-v2.py: OK
+tools/parse_reserve5_v26.py: OK
+tools/verify-capture.py: OK
+tools/verify-elf.py: OK
+ko/bolero_cdc_dlkm.ko: OK
+work/init-v211: OK
+work/source/asoc/codecs/bolero/Kbuild: OK
+work/source/asoc/codecs/bolero/bolero-cdc.c: OK
+work/source/asoc/codecs/bolero/fx3-phase.c: OK
+work/source/asoc/codecs/bolero/fx3-phase.h: OK
+logs/strict-modules-build-v211.log: OK
+logs/packed-readback.log: OK
+logs/offline-gate.log: OK
+logs/abi-and-probe-gate.log: OK
+logs/capture-gate.log: OK
+logs/capture-replay.log: OK
+VERIFY PASS
