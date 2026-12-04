@@ -12675,3 +12675,31 @@ run that needs host-side capture.
 NEXT (stage4): stage1 base (smb5 present -> USB alive) + stage3 capture
 + probe path fix + a finer (1-2 s) tick so the freeze instant is pinned;
 drop the battery shim (it is not needed while observing).
+
+## E4F_KSU_DECISION_20261204  *** KSU integration approved, GKI path ***
+
+Operator asked (twice) to integrate BakaSU
+(https://github.com/Baka-SU/BakaSU) so the candidate has root and can
+capture logs itself.
+Source-tree fact established while checking feasibility: the boot Image
+is NOT built from the vendor `msm-kernel` tree (that one is at
+`8b939bbf6` = the probe build whose modules never load). It is built
+from the GKI `common` tree, whose HEAD is `5f6c469e9` -- exactly the
+`g5f6c469e916c` in the running vermagic. GKI 2.0 + arm64 is BakaSU's
+officially supported path (tracepoint syscall redirect hook), i.e. the
+safest route, not the manual-hook backport.
+Vermagic risk resolved by construction: keeping HEAD unchanged and only
+adding uncommitted files keeps `-dirty`, so the release string and the
+126 DLKM vermagics stay byte-identical. The real risk to verify is the
+exported-symbol CRC set, so the task requires a Module.symvers diff
+restricted to symbols imported by the shipped modules, with a hard
+"report a blocker, do not claim success" rule on any CRC change.
+What root buys us (the reason it is worth a new kernel line):
+- userspace logging persisted to /data, immune to the USB deaths that
+  have now killed host-side capture three times;
+- runtime dd of opporeserve5 before rebooting (no stock round-trip);
+- runtime insmod for experiments.
+It does NOT fix the hard freeze; it makes the freeze observable from
+the inside.
+Dispatched offline (Luna MAX): review-ksu-20261204/, Image only, no
+module rebuild, control output /tmp/e5d9-v8-kernel-out untouched.
