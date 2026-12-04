@@ -11739,3 +11739,27 @@ a probe. v2.11: move the nested per-child population into a
 delayed work item that runs AFTER q6core_probe returns (+3 s),
 keeping every marker and gate; success criterion = system
 survives populate and /proc/asound/cards appears.
+
+## E4F_CORRECTIONS_20261204b
+
+TWO CORRECTIONS, recorded so they are not repeated:
+1. WATCHDOG: operator states the 180 s helper watchdog has
+   essentially NEVER succeeded; every recovery so far was a
+   manual power-cycle. Coordinator earlier claimed a watchdog
+   self-rescue on boot e575ff28 -- WRONG, that was the
+   operator's manual reboot. Do not treat the watchdog as a
+   dependable recovery path; expect hands on every wedge.
+2. CAPTURE BLIND SPOT (new, evidence-based): the v2.10 run2
+   reserve holds boot cd49a278 records only up to 17,500,186us
+   while POPULATE fired at up 39.40 s. The 445-block main ring
+   is filled by the sscrpcd/fastrpc storm (DISK_FROZEN_FULL)
+   and the checkpoint ring stops with it. So part of what we
+   called "silence at the stall" was OUR LOGGER dying EARLY,
+   not the kernel. Every earlier inference about the exact
+   stall moment must be treated as unproven until capture
+   survives past populate.
+v2.11 re-scoped accordingly: (A) filter the storm out of the
+main stream too + add a 5 s logger_tick liveness record;
+(B) defer the nested populate out of q6core_probe into a
++3000 ms delayed work (structural suspect: nested device
+creation inside another probe, concurrent with bolero async).
