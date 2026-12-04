@@ -11109,3 +11109,17 @@ indack 465-498, actual ACK rc). Next boot conditional GO
 on rebuilt image (ONLY pdr_interface.ko delta) with
 device-clock schedule + atomic-rename trigger +30.8-31.
 Dispatching the tracing build now (DeepSeek MAX lane).
+
+## E4F_NEON_RC_20261204
+
+Neon ROOT CAUSE (run1/NEON-RC-PRESCRIPTION.md): deterministic
+Clang cross-DSO CFI panic — q6_dlkm shadow structs vs
+canonical apr.h => __cfi_check_fail on first APR child
+(aprsvc:4:3) ~5-6 ms post-service-24 => panic() stops CPUs
+pre-flush (17 lost) => panic_warm fails => halt loop with
+USB alive (the "silent hang" signature). Fits everything
+(no E5D4 q6_dlkm, v1/v2.1 never opened apr_audio_svc).
+DeepSeek tracing task canceled (superseded; Neon forbids
+touching pdr_interface in v2.4). Fix = q6_dlkm ONLY (real
+apr.h TU + unlock-before-send), CFI IDs proven offline.
+Spark XHigh tasked (lane mapping: integration-grade).
