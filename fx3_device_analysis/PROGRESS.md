@@ -12782,3 +12782,29 @@ returns a real 683 KB PNG), and audio card registered.
 The capacity write is done by the sampler process (which joins the live
 mount namespace) and its result is embedded in the same sample line
 that already survives, so no separate reporting path is trusted.
+
+## E4F_VERMAGIC_BYPASS_FOUND_20261204  *** why the mixed module set loads ***
+
+While auditing the stage7 vermagic caveat (48 modules at
+5.15.197-o-g5f6c469e916c-dirty, 77 at 5.15.197-g8b939bbf6d30-dirty) the
+contradiction "125 modules loaded although 77 do not match" was traced
+to a local, uncommitted patch in the GKI tree:
+  kernel/module.c: same_magic() begins with
+      /* fx3: accept any vermagic */
+      return 1;
+i.e. the vermagic string comparison is skipped entirely. That is why a
+ramdisk carrying modules from the g8b939bb build loads on the 5f6c469
+kernel and why the UI comes up.
+Scope of the relaxation: CONFIG_MODVERSIONS=y is still active and
+check_version() still compares every imported symbol CRC against the
+kernel's export table, so the *ABI* gate remains enforced; only the
+build fingerprint is ignored. A module with a changed struct layout
+that also changes a symbol signature would still be rejected.
+Consequences:
+- The stage7/KSU "77 modules mismatch" caveat is not a blocker; module
+  compatibility is exactly what stage6 already proved on device.
+- Touch/WLAN modules do not need vermagic equality to load, but building
+  them at the exact release is still preferred and costs nothing.
+- This patch must be recorded as an intentional deviation, and any
+  kernel line that removes it must re-stage the 77 modules or the system
+  will stop booting.
