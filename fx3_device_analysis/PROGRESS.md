@@ -12703,3 +12703,23 @@ It does NOT fix the hard freeze; it makes the freeze observable from
 the inside.
 Dispatched offline (Luna MAX): review-ksu-20261204/, Image only, no
 module rebuild, control output /tmp/e5d9-v8-kernel-out untouched.
+
+## E4F_WIFI_ADB_CHANNEL_20261204  *** SECOND OBSERVATION CHANNEL ***
+
+Operator brought up Find X3 ADB over WiFi: 192.168.144.247:5555.
+Verified from the host: `adb connect` works, and on stock the shell is
+already root (uid=0, context=u:r:ksu:s0) -- no 8T nesting needed for
+post-mortem work. `service.adb.tcp.port` was runtime-only, so it would
+have been lost on reboot; `persist.adb.tcp.port=5555` is now SET and
+verified to survive a disconnect/reconnect. Because the candidate boots
+the stock userspace (only the kernel and ramdisk are ours), adbd should
+now listen on TCP :5555 on candidate boots too.
+Why this matters: USB has died at boot on 3 of 3 runs that removed
+smb5, and that killed host-side capture every time. WiFi is an
+independent path, so "USB dead" no longer means "blind" -- provided the
+wpa association completes before the failure of interest. On the last
+run the framework was up at 214 s, so association should precede that.
+Capture tool: fx3_device_analysis/review-battery-20261204/tools/capture-dual.sh
+(WiFi logcat+dmesg primary, USB/8T only for enumeration evidence and
+for `fastboot boot`; flashing always stays on the 8T).
+Reserve harvesting can now be done directly over WiFi as root.
