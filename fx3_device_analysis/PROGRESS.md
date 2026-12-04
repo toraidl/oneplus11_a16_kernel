@@ -11763,3 +11763,20 @@ main stream too + add a 5 s logger_tick liveness record;
 (B) defer the nested populate out of q6core_probe into a
 +3000 ms delayed work (structural suspect: nested device
 creation inside another probe, concurrent with bolero async).
+
+## E4F_SOL_CALL_20261204
+
+Full evidence package sent to Sol 6.2 High for a blunt
+next-step verdict. Questions put to it: (1) does the v2.11
+deferred-populate change actually attack the hazard or is it
+cargo-cult -- name the real lock/ordering mechanism with
+file:line; (2) a diagnostic that does not depend on our
+fragile logger (pstore dead, adbd dies, reserve capture dies
+at the storm), ranked by information per boot; (3) can the
+wedge be made non-fatal so the box stays inspectable;
+(4) should we restructure to a single serialized owner like
+stock apr_adsp_up instead of nested population; (5) what are
+we blind to after hours on this.
+Inputs included the blind-spot evidence (v2.10 run2 capture
+ends 17.5 s while populate fired at 39.4 s) and the correction
+that the helper watchdog has never actually recovered a box.
