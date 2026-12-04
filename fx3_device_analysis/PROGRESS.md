@@ -11573,3 +11573,11 @@ Marker absence/presence now discriminates probe vs bind path
 vs LPI register touch. Note recorded: stock names the
 partition oplusreserve5, the 5.15 candidate exposes
 opporeserve5.
+
+## E4F_KIRO_LANE_20261204
+
+Operator: try Kiro Haiku 5.5 next time for the fast/mechanical
+lane (Luna MAX thorough but slow on marker-only edits).
+Recorded in MODEL_ROUTING.md: acpRegistry_kiro_cli /
+claude-haiku-5.5 (mode, effortLevel, thinking). Judgment
+stays Sol; heavy integration stays Spark XHigh.

@@ -94,3 +94,12 @@ approved for parallel implementation work (breadth cap ~4 total):
 Depth ≤2 hops, no recursive delegation; coordinator verifies
 cheaply (grep/SHA/make) before commit; model/provider switches
 need operator approval.
+
+## Additional worker lanes (operator-approved 20261204)
+
+| Lane | Provider | Model ID | Options | Use |
+|---|---|---|---|---|
+| Kiro Haiku 5.5 | `acpRegistry_kiro_cli` | `claude-haiku-5.5` | `mode` (vibe/spec/quick-spec/bug-fix/plan/autonomous/semantic_reviewer), `effortLevel` (low..max), `thinking` on/off | Preferred fast lane for bounded, mechanical, file-scoped work (marker-only edits, repacks, checklist/doc updates) where Luna MAX is overkill |
+
+Rationale (operator): Luna MAX is thorough but slow on marker-only tasks; try Kiro Haiku 5.5 for those.
+Judgment/forensics stay with Sol; heavy integration stays with Spark XHigh.
