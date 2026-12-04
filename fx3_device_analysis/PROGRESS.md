@@ -11312,3 +11312,10 @@ config, dead dtsi) and wrote CAMERA-TRIAGE.md from scratch
 side-claim NOT in run2 logs — not pursued. SWE camera
 duplicate canceled (quota saved); sensor SWE launched
 (Devin 2/2 busy: battery + sensor).
+
+## E4F_V26_PACK_20261204
+
+v2.6 packed: `6ce2d22d…` (95.8 MB), verify green on re-run,
+2-member delta proven, CFI still bound, capture-gate host
+test PASS (445-block ring, synthetic recovery). ALLOW_RUN-13
+issued. Next: instrumented populate run (Sol RX3 schedule).

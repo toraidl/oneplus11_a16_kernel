@@ -1,0 +1,22 @@
+FLOOD lines=69063 acks; MAIN blocks_written=445 frozen=1 lost=55315
+SYNTH ckp_seq=433 written=432 errors=1 hb_seq=4 hb_ms=115502 fsync=910 short_writes=2
+HOST TEST PASS: raw=validation/oplusreserve5-v26-sim.raw expected=validation/expected-checkpoints.txt
+main header 445 blocks: PASS block_count=445
+main ring full: PASS blocks_written=445
+main ring records retained: PASS records=11679
+checkpoint slots 64: PASS
+exactly one torn checkpoint: PASS torn=1
+exactly one foreign-boot page rejected: PASS foreign=1
+torn page is synthetic core_wait seq 416: PASS torn_seq=416
+synthetic sequence recovered after main-log fill: PASS missing=[]
+torn core_wait absent from valid records: PASS
+synthetic fault record recovered: PASS
+frozen main ring did not persist synthetic events: PASS leaked=[]
+independent heartbeat valid: PASS state=valid
+heartbeat counters show frozen main ring: PASS blocks=445 frozen=1
+heartbeat reports torn checkpoint write: PASS ckp_write_errors=1
+heartbeat carries newest kernel hb: PASS text='FX3SEL hb n=203 c=1 dt=103412 ph=c:exit sb=e'
+existing marker page still works: PASS
+independent parser readback: PASS
+CAPTURE VALIDATION PASS: main-ring saturation + torn checkpoint + foreign boot rejected; synthetic post-102 s sequence and independent heartbeat recovered
+CAPTURE RETENTION GATE PASS (offline replay + torn-write recovery)

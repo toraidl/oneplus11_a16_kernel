@@ -1,0 +1,395 @@
+--- slice-combined-v2.3/work/source/dsp/q6-apr-compat.c	2026-12-04 09:25:04.683936801 +0800
++++ slice-combined-v2.5/work/source/dsp/q6-apr-compat.c	2026-12-04 11:04:14.206681077 +0800
+@@ -25,54 +25,22 @@
+ 
+ extern bool q6core_is_adsp_ready(void);
+ 
+-/* Private ABI declarations mirror the E5 include/linux/soc/qcom/apr.h. */
+-struct q6_native_apr_device {
+-	struct device dev;
+-	uint16_t svc_id;
+-	uint16_t domain_id;
+-	uint32_t version;
+-};
+-
+-struct q6_native_apr_device_id {
+-	char name[32];
+-	__u32 domain_id;
+-	__u32 svc_id;
+-	__u32 svc_version;
+-	kernel_ulong_t driver_data;
+-};
+-
+-struct q6_native_apr_response {
+-	struct apr_hdr hdr;
+-	void *payload;
+-	int payload_size;
+-};
+-
+-struct q6_native_apr_packet {
+-	struct apr_hdr hdr;
+-	uint8_t payload[];
+-};
+-
+-struct q6_native_apr_driver {
+-	int (*probe)(struct q6_native_apr_device *adev);
+-	int (*remove)(struct q6_native_apr_device *adev);
+-	int (*callback)(struct q6_native_apr_device *adev,
+-			struct q6_native_apr_response *resp);
+-	struct device_driver driver;
+-	const struct q6_native_apr_device_id *id_table;
+-};
+-
+-extern int q6_native_apr_send_pkt(struct q6_native_apr_device *adev,
+-				  struct q6_native_apr_packet *pkt)
+-	__asm__("apr_send_pkt");
+-extern int q6_native_apr_driver_register(struct q6_native_apr_driver *drv,
+-					 struct module *owner)
+-	__asm__("__apr_driver_register");
+-extern void q6_native_apr_driver_unregister(struct q6_native_apr_driver *drv)
+-	__asm__("apr_driver_unregister");
++/*
++ * Canonical APR bus binding lives in q6-apr-bus.c, the ONLY TU that
++ * includes <linux/soc/qcom/apr.h>. This TU keeps the legacy <ipc/apr.h>
++ * client ABI and never includes the canonical header (the two define
++ * colliding struct apr_hdr / APR_* macros). The bus TU forwards decoded
++ * primitive fields to the non-indirect helpers below; all cross-DSO
++ * indirect callbacks carry canonical types in the bus TU so their CFI
++ * IDs match qcom_apr.ko.
++ */
++extern int q6_apr_bus_init(void);
++extern void q6_apr_bus_exit(void);
++extern int q6_apr_bus_send_pkt(struct device *dev, void *pkt);
+ 
+ struct q6_apr_handle {
+ 	struct apr_svc svc;
+-	struct q6_native_apr_device *adev;
++	struct device *adev_dev;
+ 	struct list_head node;
+ 	struct kref ref;
+ 	int port_key;
+@@ -82,15 +50,15 @@
+ 
+ static DEFINE_MUTEX(q6_apr_lock);
+ static LIST_HEAD(q6_apr_handles);
+-static struct q6_native_apr_device *q6_apr_devices[APR_SVC_MAX];
++static struct device *q6_apr_devices[APR_SVC_MAX];
+ static atomic_t q6_modem_state = ATOMIC_INIT(APR_SUBSYS_DOWN);
+ 
+ static void q6_apr_handle_release(struct kref *ref)
+ {
+ 	struct q6_apr_handle *h = container_of(ref, struct q6_apr_handle, ref);
+ 
+-	if (h->adev)
+-		put_device(&h->adev->dev);
++	if (h->adev_dev)
++		put_device(h->adev_dev);
+ 	kfree(h);
+ }
+ 
+@@ -121,30 +89,32 @@
+ 	return ((port >> 8) * 8) + (port & 0xff);
+ }
+ 
+-static void q6_apr_dispatch(struct q6_native_apr_device *adev,
+-			    struct q6_native_apr_response *resp, bool reset)
++static void q6_apr_dispatch(struct device *adev_dev,
++			    u16 hdr_field, u16 dest_svc, u16 src_port,
++			    u16 dest_port, u32 token, u32 opcode,
++			    void *payload, int payload_size, bool reset)
+ {
+ 	struct q6_apr_handle *h, *snapshot[APR_MAX_PORTS];
+ 	struct apr_client_data data = { 0 };
+ 	int port_key = -1, n = 0, i;
+ 
+ 	if (!reset) {
+-		port_key = q6_apr_port_key(resp->hdr.dest_port);
+-		data.payload_size = resp->payload_size;
+-		data.hdr_len = (resp->hdr.hdr_field & 0x00f0) >> 2;
+-		data.msg_type = (resp->hdr.hdr_field >> 8) & 0x3;
++		port_key = q6_apr_port_key(dest_port);
++		data.payload_size = payload_size;
++		data.hdr_len = (hdr_field & 0x00f0) >> 2;
++		data.msg_type = (hdr_field >> 8) & 0x3;
+ 		data.src = APR_DEST_QDSP6;
+-		data.dest_svc = resp->hdr.dest_svc;
+-		data.src_port = resp->hdr.src_port;
+-		data.dest_port = resp->hdr.dest_port;
+-		data.token = resp->hdr.token;
+-		data.opcode = resp->hdr.opcode;
+-		data.payload = resp->payload;
++		data.dest_svc = dest_svc;
++		data.src_port = src_port;
++		data.dest_port = dest_port;
++		data.token = token;
++		data.opcode = opcode;
++		data.payload = payload;
+ 	}
+ 
+ 	mutex_lock(&q6_apr_lock);
+ 	list_for_each_entry(h, &q6_apr_handles, node) {
+-		if (h->adev != adev || h->need_reset)
++		if (h->adev_dev != adev_dev || h->need_reset)
+ 			continue;
+ 		if (!reset && h->port_specific && port_key != h->port_key)
+ 			continue;
+@@ -177,69 +147,56 @@
+ 	}
+ }
+ 
+-static int q6_apr_probe(struct q6_native_apr_device *adev)
++/*
++ * Non-indirect helpers called from q6-apr-bus.c with decoded primitive
++ * fields. They are direct intra-module calls (no CFI check) and preserve
++ * the exact legacy behavior of the former shadow-typed probe/remove/
++ * callback, including locking and logging.
++ */
++int q6_apr_compat_handle_probe(struct device *dev, u16 svc_id, u16 domain_id)
+ {
+-	if (adev->svc_id >= APR_SVC_MAX)
++	if (svc_id >= APR_SVC_MAX)
+ 		return -EINVAL;
+-	dev_info(&adev->dev, "q6_apr_probe svc_id=%u domain_id=%u\n",
+-		 adev->svc_id, adev->domain_id);
++	dev_info(dev, "q6_apr_probe svc_id=%u domain_id=%u\n",
++		 svc_id, domain_id);
+ 	mutex_lock(&q6_apr_lock);
+-	q6_apr_devices[adev->svc_id] = adev;
++	q6_apr_devices[svc_id] = dev;
+ 	mutex_unlock(&q6_apr_lock);
+ 	return 0;
+ }
+ 
+-static int q6_apr_remove(struct q6_native_apr_device *adev)
++int q6_apr_compat_handle_remove(struct device *dev, u16 svc_id)
+ {
+ 	struct q6_apr_handle *h;
+ 
+-	q6_apr_dispatch(adev, NULL, true);
++	q6_apr_dispatch(dev, 0, 0, 0, 0, 0, 0, NULL, 0, true);
+ 	mutex_lock(&q6_apr_lock);
+-	if (adev->svc_id < APR_SVC_MAX && q6_apr_devices[adev->svc_id] == adev)
+-		q6_apr_devices[adev->svc_id] = NULL;
++	if (svc_id < APR_SVC_MAX && q6_apr_devices[svc_id] == dev)
++		q6_apr_devices[svc_id] = NULL;
+ 	list_for_each_entry(h, &q6_apr_handles, node) {
+-		if (h->adev == adev) {
+-			h->adev = NULL;
+-			put_device(&adev->dev);
++		if (h->adev_dev == dev) {
++			h->adev_dev = NULL;
++			put_device(dev);
+ 		}
+ 	}
+ 	mutex_unlock(&q6_apr_lock);
+ 	return 0;
+ }
+ 
+-static int q6_apr_callback(struct q6_native_apr_device *adev,
+-			   struct q6_native_apr_response *resp)
++void q6_apr_compat_handle_callback(struct device *dev, u16 hdr_field,
++				   u16 dest_svc, u16 src_port, u16 dest_port,
++				   u32 token, u32 opcode, void *payload,
++				   int payload_size)
+ {
+-	q6_apr_dispatch(adev, resp, false);
+-	return 0;
++	q6_apr_dispatch(dev, hdr_field, dest_svc, src_port, dest_port,
++			token, opcode, payload, payload_size, false);
+ }
+ 
+-static const struct q6_native_apr_device_id q6_apr_ids[] = {
+-	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_ADSP_CORE },
+-	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_AFE },
+-	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_ASM },
+-	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_ADM },
+-	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_ADSP_MVM },
+-	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_ADSP_CVS },
+-	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_ADSP_CVP },
+-	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_USM },
+-	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_LSM },
+-	{ }
+-};
+-
+-static struct q6_native_apr_driver q6_apr_driver = {
+-	.probe = q6_apr_probe,
+-	.remove = q6_apr_remove,
+-	.callback = q6_apr_callback,
+-	.driver = { .name = "q6-apr-client-compat" },
+-	.id_table = q6_apr_ids,
+-};
+-
+ struct apr_svc *q6_apr_register(char *dest, char *svc_name, apr_fn svc_fn,
+ 				uint32_t src_port, void *priv)
+ {
+ 	struct q6_apr_handle *h;
+-	struct q6_native_apr_device *adev;
++	struct device *adev_dev;
+ 	int id, key;
+ 
+ 	if (!dest || strcmp(dest, "ADSP") || !svc_name || !svc_fn)
+@@ -252,8 +209,8 @@
+ 		return NULL;
+ 
+ 	mutex_lock(&q6_apr_lock);
+-	adev = q6_apr_devices[id];
+-	if (!adev) {
++	adev_dev = q6_apr_devices[id];
++	if (!adev_dev) {
+ 		mutex_unlock(&q6_apr_lock);
+ 		return NULL;
+ 	}
+@@ -262,8 +219,8 @@
+ 		mutex_unlock(&q6_apr_lock);
+ 		return NULL;
+ 	}
+-	get_device(&adev->dev);
+-	h->adev = adev;
++	get_device(adev_dev);
++	h->adev_dev = adev_dev;
+ 	h->svc.id = id;
+ 	h->svc.dest_id = APR_DEST_QDSP6;
+ 	h->svc.dest_domain = APR_DOMAIN_ADSP;
+@@ -319,12 +276,11 @@
+ 		return -EINVAL;
+ 	h = container_of(svc, struct q6_apr_handle, svc);
+ 	mutex_lock(&q6_apr_lock);
+-	if (!h->adev || h->need_reset) {
++	if (!h->adev_dev || h->need_reset) {
+ 		mutex_unlock(&q6_apr_lock);
+ 		return -ENETRESET;
+ 	}
+-	ret = q6_native_apr_send_pkt(h->adev,
+-				     (struct q6_native_apr_packet *)buf);
++	ret = q6_apr_bus_send_pkt(h->adev_dev, buf);
+ 	mutex_unlock(&q6_apr_lock);
+ 	return ret;
+ }
+@@ -491,7 +447,7 @@
+ 	rc = platform_driver_register(&q6_audio_apr_driver);
+ 	if (rc)
+ 		return rc;
+-	rc = q6_native_apr_driver_register(&q6_apr_driver, THIS_MODULE);
++	rc = q6_apr_bus_init();
+ 	if (rc)
+ 		platform_driver_unregister(&q6_audio_apr_driver);
+ 	return rc;
+@@ -499,6 +455,6 @@
+ 
+ void q6_apr_compat_exit(void)
+ {
+-	q6_native_apr_driver_unregister(&q6_apr_driver);
++	q6_apr_bus_exit();
+ 	platform_driver_unregister(&q6_audio_apr_driver);
+ }
+--- /dev/null	2026-11-30 22:19:11.090040359 +0800
++++ slice-combined-v2.5/work/source/dsp/q6-apr-bus.c	2026-12-04 11:03:52.961984955 +0800
+@@ -0,0 +1,90 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Canonical 5.15 APR bus binding for the q6_dlkm audio cohort.
++ *
++ * This is the ONLY translation unit in q6_dlkm.ko that includes
++ * <linux/soc/qcom/apr.h>. It owns the cross-DSO apr_driver: probe/remove
++ * have type int (*)(struct apr_device *), callback has type
++ * int (*)(struct apr_device *, struct apr_resp_pkt *), so Clang CFI
++ * assigns the caller-expected type IDs (0xa6ff7d7aa39faa30 for
++ * probe/remove, 0xd0150f4c9621c42a for callback) and the indirect calls
++ * from qcom_apr.ko (apr_device_probe / apr_device_remove /
++ * apr_do_rx_callback) pass __cfi_check.
++ *
++ * It never includes <ipc/apr.h> (struct apr_hdr / APR_* collision).
++ * All legacy client state lives in q6-apr-compat.c; this TU forwards
++ * decoded primitive fields to internal non-indirect helpers there and
++ * performs the real apr_send_pkt() with canonical types.
++ */
++#include <linux/device.h>
++#include <linux/module.h>
++#include <linux/soc/qcom/apr.h>
++
++/* Intra-module helpers owned by q6-apr-compat.c (primitives only). */
++extern int q6_apr_compat_handle_probe(struct device *dev, u16 svc_id,
++				       u16 domain_id);
++extern int q6_apr_compat_handle_remove(struct device *dev, u16 svc_id);
++extern void q6_apr_compat_handle_callback(struct device *dev, u16 hdr_field,
++					   u16 dest_svc, u16 src_port,
++					   u16 dest_port, u32 token, u32 opcode,
++					   void *payload, int payload_size);
++
++static int q6_apr_probe(struct apr_device *adev)
++{
++	return q6_apr_compat_handle_probe(&adev->dev, adev->svc_id,
++					  adev->domain_id);
++}
++
++static int q6_apr_remove(struct apr_device *adev)
++{
++	return q6_apr_compat_handle_remove(&adev->dev, adev->svc_id);
++}
++
++static int q6_apr_callback(struct apr_device *adev,
++			   struct apr_resp_pkt *resp)
++{
++	q6_apr_compat_handle_callback(&adev->dev, resp->hdr.hdr_field,
++				      resp->hdr.dest_svc, resp->hdr.src_port,
++				      resp->hdr.dest_port, resp->hdr.token,
++				      resp->hdr.opcode, resp->payload,
++				      resp->payload_size);
++	return 0;
++}
++
++static const struct apr_device_id q6_apr_ids[] = {
++	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_ADSP_CORE },
++	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_AFE },
++	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_ASM },
++	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_ADM },
++	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_ADSP_MVM },
++	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_ADSP_CVS },
++	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_ADSP_CVP },
++	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_USM },
++	{ .domain_id = APR_DOMAIN_ADSP, .svc_id = APR_SVC_LSM },
++	{ }
++};
++
++static struct apr_driver q6_apr_driver = {
++	.probe = q6_apr_probe,
++	.remove = q6_apr_remove,
++	.callback = q6_apr_callback,
++	.driver = { .name = "q6-apr-client-compat" },
++	.id_table = q6_apr_ids,
++};
++
++int q6_apr_bus_send_pkt(struct device *dev, void *pkt)
++{
++	struct apr_device *adev = container_of(dev, struct apr_device, dev);
++
++	return apr_send_pkt(adev, (struct apr_pkt *)pkt);
++}
++
++int q6_apr_bus_init(void)
++{
++	return apr_driver_register(&q6_apr_driver);
++}
++
++void q6_apr_bus_exit(void)
++{
++	apr_driver_unregister(&q6_apr_driver);
++}
+--- slice-combined-v2.3/work/source/dsp/Kbuild	2026-12-04 03:38:49.000000000 +0800
++++ slice-combined-v2.5/work/source/dsp/Kbuild	2026-12-04 11:04:23.061554419 +0800
+@@ -129,6 +129,7 @@
+ 	Q6_OBJS += avtimer.o
+ 	Q6_OBJS += q6_init.o
+ 	Q6_OBJS += q6-apr-compat.o
++	Q6_OBJS += q6-apr-bus.o
+ endif
+ 
+ ifdef CONFIG_SND_SOC_MSM_QDSP6V2_VM
+@@ -149,6 +150,7 @@
+ 	Q6_OBJS += avtimer.o
+ 	Q6_OBJS += q6_init.o
+ 	Q6_OBJS += q6-apr-compat.o
++	Q6_OBJS += q6-apr-bus.o
+ endif
+ 
+ ifdef CONFIG_XT_LOGGING

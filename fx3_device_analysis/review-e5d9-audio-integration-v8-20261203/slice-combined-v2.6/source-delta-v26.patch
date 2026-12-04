@@ -1,0 +1,373 @@
+v2.5 -> v2.6 ramdisk /init source delta (tools/init-v26.c)
+--- a/tools/init-r46-drm.c
++++ b/tools/init-v26.c
+@@ -76,14 +76,39 @@
+ #define DISK_BASE_OFF (62ULL * 1024ULL * 1024ULL)
+ #define DISK_AREA_LEN (2ULL * 1024ULL * 1024ULL)
+ #define DISK_BLOCK_SIZE 4096U
+-/* r46: 510 data pages; page 511 (0x03fff000) is the FX3MKR01 marker. */
+-#define DISK_BLOCK_COUNT 510U
++/* v2.6 retention layout inside the 2 MiB tail (512 pages):
++ *   page 0            FX3E4LG1 main-ring header
++ *   pages 1..445      main ring data blocks (445 pages, was 510)
++ *   pages 446..509    64 CRC-/boot-ID-bound FX3CKP01 checkpoint slots
++ *   page 510          FX3HBT01 independent logger heartbeat
++ *   page 511          FX3MKR01 marker page (unchanged offset 0x1ff000)
++ * The main ring therefore freezes 65 pages earlier, but the bounded
++ * checkpoint ring and heartbeat keep recording after DISK_FROZEN_FULL.
++ */
++#define DISK_BLOCK_COUNT 445U
+ #define DISK_PAYLOAD_OFF 64U
+ #define DISK_PAYLOAD_CAP (DISK_BLOCK_SIZE - DISK_PAYLOAD_OFF)
+ #define RESERVE_SIZE (64ULL * 1024ULL * 1024ULL)
+ #define RESERVE_BLOCKS_1K (RESERVE_SIZE / 1024ULL)
+ #define BLOCK_COMMIT 0xc0ffee01U
+ 
++#define CKP_VERSION 1U
++#define CKP_SLOT_COUNT 64U
++#define CKP_FIRST_BLOCK (1U + DISK_BLOCK_COUNT)
++#define CKP_HB_BLOCK (CKP_FIRST_BLOCK + CKP_SLOT_COUNT)
++#define CKP_MAGIC "FX3CKP01"
++#define CKP_HB_MAGIC "FX3HBT01"
++#define CKP_DATA_OFF 48U
++#define CKP_DATA_CAP (DISK_BLOCK_SIZE - CKP_DATA_OFF)
++#define CKP_HDR_CRC_LEN 44U
++#define CKP_HB_HDR_LEN 96U
++#define CKP_HB_DATA_OFF 104U
++#define CKP_HB_DATA_CAP (DISK_BLOCK_SIZE - CKP_HB_DATA_OFF)
++#define CKP_HB_MIN_INTERVAL_MS 2000ULL
++
++typedef char ckp_layout_must_fit_tail[
++	(CKP_HB_BLOCK + 2U == DISK_AREA_LEN / DISK_BLOCK_SIZE) ? 1 : -1];
++
+ #define RECF_TRUNCATED 1U
+ #define RECF_CONTROL 2U
+ #define RECF_ERROR 4U
+@@ -128,6 +153,7 @@
+ 	u8 data[MEM_REC_CAP];
+ };
+ 
++#ifndef FX3_HOST_TEST
+ static inline long sc1(long n, long a)
+ {
+ 	register long x0 asm("x0") = a;
+@@ -168,6 +194,7 @@
+ 	asm volatile("svc #0" : "+r"(x0) : "r"(x1), "r"(x2), "r"(x3), "r"(x4), "r"(x8) : "memory");
+ 	return x0;
+ }
++#endif /* !FX3_HOST_TEST */
+ 
+ static long write_all(long fd, const void *buf, u32 len)
+ {
+@@ -185,6 +212,7 @@
+ 	return (long)done;
+ }
+ 
++#ifndef FX3_HOST_TEST
+ void *memcpy(void *dst, const void *src, unsigned long n)
+ {
+ 	u8 *d = (u8 *)dst;
+@@ -203,6 +231,7 @@
+ 		d[i] = (u8)c;
+ 	return dst;
+ }
++#endif /* !FX3_HOST_TEST */
+ 
+ static void zmem(void *dst, unsigned long n)
+ {
+@@ -576,6 +605,8 @@
+ }
+ 
+ static void persist_marker(const u8 *line, u32 len);
++static void persist_checkpoint(const u8 *line, u32 len);
++static void persist_heartbeat(const u8 *line, u32 len);
+ 
+ static int drain_kmsg(int kfd, int max_records)
+ {
+@@ -614,6 +645,12 @@
+ 			append_mem_record(fl, rbuf, (u32)n);
+ 			if (contains_fx3sel(rbuf, (u32)n))
+ 				persist_marker(rbuf, (u32)n);
++			if (contains_tag(rbuf, (u32)n, "FX3", 3)) {
++				if (contains_tag(rbuf, (u32)n, "FX3SEL hb ", 10))
++					persist_heartbeat(rbuf, (u32)n);
++				else
++					persist_checkpoint(rbuf, (u32)n);
++			}
+ 			got++;
+ 			continue;
+ 		}
+@@ -916,6 +953,119 @@
+ 		(void)sc3(SYS_fsync, disk_fd, 0, 0);
+ }
+ 
++/*
++ * v2.6 evidence retention. The main ring can freeze at capacity
++ * (DISK_FROZEN_FULL) before the populate window; the marker page holds only
++ * the newest FX3SEL line and is overwritten by the kernel heartbeat every
++ * ~0.5 s. These two bounded channels are written directly to fixed pages in
++ * the tail, are CRC-checked and carry the logger boot_magic, and do not pass
++ * through the main ring:
++ *   - FX3CKP01 ring: last CKP_SLOT_COUNT non-heartbeat FX3 lines.
++ *   - FX3HBT01 page: independent logger liveness record (counters + newest
++ *     heartbeat line), refreshed at most every CKP_HB_MIN_INTERVAL_MS.
++ * Heartbeat lines never consume checkpoint slots.
++ */
++static u8 ckp_page[DISK_BLOCK_SIZE] __attribute__((aligned(4096)));
++static u8 hb_page[DISK_BLOCK_SIZE] __attribute__((aligned(4096)));
++static u32 ckp_seq;
++static u32 ckp_written;
++static u32 ckp_write_errors;
++static u32 hb_seq;
++static u32 hb_write_errors;
++static u64 hb_last_write_ms;
++static u8 hb_last_line[CKP_HB_DATA_CAP];
++static u32 hb_last_len;
++
++static u64 ckp_page_off(u32 slot)
++{
++	return DISK_BASE_OFF +
++	       (u64)(CKP_FIRST_BLOCK + (slot % CKP_SLOT_COUNT)) * DISK_BLOCK_SIZE;
++}
++
++static void persist_checkpoint(const u8 *line, u32 len)
++{
++	u32 flags = 0;
++	long r;
++
++	if (disk_fd < 0)
++		return;
++	if (len > CKP_DATA_CAP) {
++		len = CKP_DATA_CAP;
++		flags |= RECF_TRUNCATED;
++	}
++	zmem(ckp_page, sizeof(ckp_page));
++	cmem(ckp_page, CKP_MAGIC, 8);
++	put32le(ckp_page + 8, CKP_VERSION);
++	put32le(ckp_page + 12, ++ckp_seq);
++	put64le(ckp_page + 16, boot_magic);
++	put64le(ckp_page + 24, now_ms());
++	put32le(ckp_page + 32, len);
++	put32le(ckp_page + 36, flags);
++	put32le(ckp_page + 40, crc32_ieee(line, len));
++	put32le(ckp_page + 44, crc32_ieee(ckp_page, CKP_HDR_CRC_LEN));
++	if (len)
++		cmem(ckp_page + CKP_DATA_OFF, line, len);
++	r = sc4(SYS_pwrite64, disk_fd, (long)ckp_page, DISK_BLOCK_SIZE,
++		(long)ckp_page_off(ckp_seq - 1));
++	if (r != DISK_BLOCK_SIZE) {
++		ckp_write_errors++;
++		return;
++	}
++	(void)sc3(SYS_fsync, disk_fd, 0, 0);
++	ckp_written++;
++}
++
++static void persist_heartbeat(const u8 *line, u32 len)
++{
++	u64 now;
++	long r;
++
++	if (line && len > CKP_HB_DATA_CAP)
++		len = CKP_HB_DATA_CAP;
++	if (line) {
++		cmem(hb_last_line, line, len);
++		hb_last_len = len;
++	} else if (hb_last_len) {
++		line = hb_last_line;
++		len = hb_last_len;
++	} else {
++		len = 0;
++	}
++	if (disk_fd < 0)
++		return;
++	now = now_ms();
++	if (hb_last_write_ms && now - hb_last_write_ms < CKP_HB_MIN_INTERVAL_MS)
++		return;
++	zmem(hb_page, sizeof(hb_page));
++	cmem(hb_page, CKP_HB_MAGIC, 8);
++	put32le(hb_page + 8, CKP_VERSION);
++	put32le(hb_page + 12, ++hb_seq);
++	put64le(hb_page + 16, boot_magic);
++	put64le(hb_page + 24, now);
++	put64le(hb_page + 32, mem_next_seq);
++	put64le(hb_page + 40, disk_next_seq);
++	put64le(hb_page + 48, disk_blocks_written);
++	put64le(hb_page + 56, lost_count);
++	put64le(hb_page + 64, ram_evicted_unpersisted);
++	put32le(hb_page + 72, ckp_seq);
++	put32le(hb_page + 76, ckp_write_errors);
++	put64le(hb_page + 80, kmsg_write_errors);
++	put32le(hb_page + 88, len);
++	put32le(hb_page + 92, disk_frozen ? 1U : 0U);
++	put32le(hb_page + 96, crc32_ieee(hb_page, CKP_HB_HDR_LEN));
++	put32le(hb_page + 100, crc32_ieee(line ? line : (const u8 *)"", len));
++	if (len)
++		cmem(hb_page + CKP_HB_DATA_OFF, line, len);
++	r = sc4(SYS_pwrite64, disk_fd, (long)hb_page, DISK_BLOCK_SIZE,
++		(long)(DISK_BASE_OFF + (u64)CKP_HB_BLOCK * DISK_BLOCK_SIZE));
++	if (r != DISK_BLOCK_SIZE) {
++		hb_write_errors++;
++		return;
++	}
++	(void)sc3(SYS_fsync, disk_fd, 0, 0);
++	hb_last_write_ms = now;
++}
++
+ static int append_record_to_disk_block(u64 seq)
+ {
+ 	const u8 *data;
+@@ -1158,6 +1308,9 @@
+ 			int d = process_disk(6);
+ 			if (d > 0)
+ 				progressed = 1;
++			/* Independent liveness channel: kept current even when
++			 * the main ring is frozen and no kernel hb is readable. */
++			persist_heartbeat((const u8 *)0, 0);
+ 		}
+ 		if (got)
+ 			progressed = 1;
+@@ -1389,6 +1542,7 @@
+ 	drm_diag("execve_fail", cfd, 0);
+ }
+ 
++#ifndef FX3_HOST_TEST
+ void _start(void)
+ {
+ 	long err_kmsg_node;
+@@ -1547,3 +1701,4 @@
+ 		fatal_reboot("EXEC_FAIL", exr);
+ 	}
+ }
++#endif /* !FX3_HOST_TEST */
+
+v2.5 -> v2.6 q6_dlkm marker-only source delta
+--- a/work/source/dsp/q6core.c
++++ b/work/source/dsp/q6core.c
+@@ -1150,21 +1150,32 @@
+ 	ocm_core_open();
+ 	if (q6core_lcl.core_handle_q) {
+ 		q6core_lcl.bus_bw_resp_received = 0;
++		pr_info("FX3E5D9 core_send opcode=0x%x handle=%d\n",
++			hdr.opcode, 1);
+ 		rc = apr_send_pkt(q6core_lcl.core_handle_q, (uint32_t *)&hdr);
++		pr_info("FX3E5D9 core_send_rc rc=%d\n", rc);
+ 		if (rc < 0) {
+ 			pr_err_ratelimited("%s: Get ADSP state APR packet send event %d\n",
+ 				__func__, rc);
++			pr_info("FX3E5D9 core_reply rc=%d param=%d ret=%d abort=1\n",
++				rc, q6core_lcl.param, 0);
+ 			goto bail;
+ 		}
+ 
+ 		rc = wait_event_timeout(q6core_lcl.bus_bw_req_wait,
+ 					(q6core_lcl.bus_bw_resp_received == 1),
+ 					msecs_to_jiffies(Q6_READY_TIMEOUT_MS));
++		pr_info("FX3E5D9 core_wait_rc rc=%d resp=%d\n", rc,
++			q6core_lcl.bus_bw_resp_received);
+ 		if (rc > 0 && q6core_lcl.bus_bw_resp_received) {
+ 			/* ensure to read updated param by callback thread */
+ 			rmb();
+ 			ret = !!q6core_lcl.param;
+ 		}
++		pr_info("FX3E5D9 core_reply rc=%d param=%d ret=%d\n", rc,
++			q6core_lcl.param, ret);
++	} else {
++		pr_info("FX3E5D9 core_no_handle\n");
+ 	}
+ bail:
+ 	pr_debug("%s: leave, rc %d, adsp ready %d\n", __func__, rc, ret);
+@@ -2056,11 +2067,16 @@
+ 	int rc = 0;
+ 
+ 	rc = q6core_is_avs_up(&avs_state);
+-	dev_info(&pdev->dev, "q6core_probe avs_up rc=%d state=%d\n", rc, avs_state);
++	dev_info(&pdev->dev, "FX3E5D9 q6core_probe avs_up rc=%d state=%d\n",
++		 rc, avs_state);
+ 	if (rc < 0)
+ 		goto err;
+ 	q6core_lcl.avs_state = avs_state;
++	dev_info(&pdev->dev, "FX3E5D9 q6core_nested_populate_enter node=%pOF\n",
++		 pdev->dev.of_node);
+ 	rc = of_platform_populate(pdev->dev.of_node, NULL, NULL, &pdev->dev);
++	dev_info(&pdev->dev, "FX3E5D9 q6core_nested_populate_return rc=%d\n",
++		 rc);
+ 	if (rc) {
+ 		dev_err(&pdev->dev, "%s: failed to add child nodes, rc=%d\n",
+ 			__func__, rc);
+--- a/work/source/dsp/q6-apr-compat.c
++++ b/work/source/dsp/q6-apr-compat.c
+@@ -155,13 +155,18 @@
+  */
+ int q6_apr_compat_handle_probe(struct device *dev, u16 svc_id, u16 domain_id)
+ {
+-	if (svc_id >= APR_SVC_MAX)
++	if (svc_id >= APR_SVC_MAX) {
++		dev_info(dev, "FX3E5D9 child_bind svc_id=%u domain_id=%u rc=%d\n",
++			 svc_id, domain_id, -EINVAL);
+ 		return -EINVAL;
++	}
+ 	dev_info(dev, "q6_apr_probe svc_id=%u domain_id=%u\n",
+ 		 svc_id, domain_id);
+ 	mutex_lock(&q6_apr_lock);
+ 	q6_apr_devices[svc_id] = dev;
+ 	mutex_unlock(&q6_apr_lock);
++	dev_info(dev, "FX3E5D9 child_bind svc_id=%u domain_id=%u rc=0\n",
++		 svc_id, domain_id);
+ 	return 0;
+ }
+ 
+@@ -344,11 +349,20 @@
+ static int q6_audio_apr_populate_gate_set(const char *val,
+ 					  const struct kernel_param *kp)
+ {
++	int prev;
++
+ 	if (!sysfs_streq(val, "open"))
+ 		return -EINVAL;
+ 
+-	return atomic_cmpxchg(&q6_audio_apr_populate_gate, 0, 1) ?
+-		-EALREADY : 0;
++	prev = atomic_cmpxchg(&q6_audio_apr_populate_gate, 0, 1);
++	if (prev) {
++		pr_info("FX3E5D9 populate_setter_reject val=%s prev=%d rc=%d\n",
++			val, prev, -EALREADY);
++		return -EALREADY;
++	}
++	pr_info("FX3E5D9 populate_setter_accept val=%s prev=%d rc=0\n",
++		val, prev);
++	return 0;
+ }
+ 
+ static const struct kernel_param_ops q6_audio_apr_populate_gate_ops = {
+@@ -368,6 +382,11 @@
+ 	if (!pop->populate_gate_open) {
+ 		if (atomic_cmpxchg(&q6_audio_apr_populate_gate, 1, 2) == 1) {
+ 			pop->populate_gate_open = true;
++			/* Latch consumption is persisted BEFORE the first
++			 * readiness query so a hang inside CORE still leaves
++			 * the request->consumed boundary on record. */
++			pr_info("FX3E5D9 populate_latch_consumed gate=2 populated=%u\n",
++				pop->populated ? 1 : 0);
+ 			adsp_up = q6core_is_adsp_ready();
+ 			dev_info(&pop->pdev->dev,
+ 				 "FX3E5D9 populate_gate_open adsp_up=%u\n",
+@@ -390,11 +409,16 @@
+ 	}
+ 	dev_info(&pop->pdev->dev,
+ 		 "FX3E5D9 populate_enter adsp_up=%u\n", adsp_up ? 1 : 0);
++	pr_info("FX3E5D9 populate_of_entry node=%pOF\n", pop->pdev->dev.of_node);
+ 	rc = of_platform_populate(pop->pdev->dev.of_node, NULL, NULL, &pop->pdev->dev);
++	/* Record the real populate result immediately; the readiness query
++	 * below can itself stall and must not delay/lose this line. */
++	dev_info(&pop->pdev->dev,
++		 "FX3E5D9 populate_return rc=%d\n", rc);
+ 	adsp_up = q6core_is_adsp_ready();
+ 	dev_info(&pop->pdev->dev,
+-		 "FX3E5D9 populate_return rc=%d adsp_up=%u\n", rc,
+-		 adsp_up ? 1 : 0);
++		 "FX3E5D9 populate_adsp_up adsp_up=%u populated=%u\n",
++		 adsp_up ? 1 : 0, rc ? 0 : 1);
+ 	if (!rc)
+ 		pop->populated = true;
+ }

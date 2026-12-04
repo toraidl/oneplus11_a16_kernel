@@ -1,0 +1,16 @@
+E5D9 combined boot.img v2.6 packed readback
+boot.img sha256 6ce2d22d3e692c3c63c5efddcac7761d8841c245ff17bccf6f044d3a5d3a51a8 size 95813632: PASS
+fits 96 MiB boot partition (headroom 4849664 B): PASS
+kernel Image byte-identical to v2.5 and pinned E5D9 (94c4cc16); Image not rebuilt: PASS
+header sizes, section extents, zero padding exact: PASS
+header: vs v2.5 only the ramdisk size field differs (53362084 -> 53352840 B); cmdline identical: PASS
+DTB == v2.5 == v5 stage_dtb(E5D9 DTB) 8f5378f8da963857d58a7c5ddf65acfb29fcc399015355915b617d354b45dfae, raw+stock-overlay validate_dt, UBWC 0x40000000, display nodes intact: PASS
+bootconfig readback exactly matches v2.5: vendor-first firmware path, log_buf_len=4M, audit=0: PASS
+ramdisk delta vs v2.5: 150 members, exactly two changed (init + lib/modules/5.15/q6_dlkm.ko); every other CPIO record byte-identical; bootconfig trailer identical: PASS
+modules.load == v2.5 list/order (124 entries, dep-ordered, q6_dlkm.ko at index 108); q6core.ko and alias omitted: PASS
+32 new modules carry E5 vermagic o-g5f6c469e916c; none g8b939bb: PASS
+q6_dlkm carries every required populate/CORE/nested/bind marker string: PASS
+CFI IDs 0xa6ff7d7aa39faa30/0xd0150f4c9621c42a present and bound to q6_apr probe/remove (.text+0x3378) and callback (.text+0x3650); shadow IDs absent: PASS
+package module delta vs v2.5: q6_dlkm.ko only; depends/vermagic/exports/export-CRCs/__versions-set/unresolved set/load-order identical; markers present; CFI IDs present and bound: PASS
+capture-retention evidence: CAPTURE VALIDATION PASS: main-ring saturation + torn checkpoint + foreign boot rejected; synthetic post-102 s sequence and independent heartbeat recovered: PASS
+offline-gate.py on the ramdisk extracted from boot.img (footer split; tool cannot gunzip a footer): RESULT PASS: PASS
