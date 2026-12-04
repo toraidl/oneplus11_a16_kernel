@@ -12645,3 +12645,33 @@ Stage2 boot (c22bfd97, smb5 dropped, triggers pre-planted 6/9/8):
 NEXT: optical test (stage2 on plain charger, watch screen) to split
 "kernel freeze" from "USB-only death"; then stage3 = stage2 +
 reserve-side capture (+ camera Stage-1 staging).
+
+## E4F_STAGE3_RUN1_20261204  *** 5.15 REACHED THE UI (systemui up) ***
+
+Stage3 (a46ec8d3, ramdisk-only: capture machinery + probe). Operator saw a
+UI and assumed it was stock; it was NOT -- reserve proves 5.15 got there:
+  logd: UpdateProgInfo progname:system_server pid:2004
+  logd: UpdateProgInfo progname:com.android.systemui pid:3499   @214.6 s
+This is the furthest the 5.15 candidate has ever gone: system_server +
+SystemUI running. SoundTrigger did NOT block this boot.
+Then a HARD freeze: last kmsg 215.1 s (normal binder IO_METRICS from
+system_server), heartbeat 214.6 s, last_known 214.8 s, and then nothing.
+NO panic, NO oops, NO soft/hard lockup, NO SWT banner, no shutdown
+checkpoint (newest is still the 21:39 one, so BatteryService did not
+power it off). The box was reset by the operator afterwards.
+Capture verdict: the new machinery WORKED -- disk_frozen=0,
+ram_evicted=0, main ring survived to the last second (1333 blocks,
+23,776 kmsg records dropped by the reader but the ring never froze).
+Two probe defects found (both ours, not the kernel):
+ - root_error=2 for /proc/1/root and error_127 for getprop/adbd/bootanim
+   (command lookup), so boot_completed/adbd/udc fields are unknown.
+   Fix: absolute paths + open /proc/1/root without extra namespace hops.
+ - the samples stop at 215 s because the machine stopped, not because
+   the loop exited: last_known proves the 5 s cadence ran to the end.
+USB: stage3 removed qpnp-smb5-main.ko (stage2 design) and USB died at
+boot -- 3rd occurrence (stage2, stage3; stage1 with smb5 kept adb alive
+800 s). smb5 is the USB/type-C provider; it must come back for any
+run that needs host-side capture.
+NEXT (stage4): stage1 base (smb5 present -> USB alive) + stage3 capture
++ probe path fix + a finer (1-2 s) tick so the freeze instant is pinned;
+drop the battery shim (it is not needed while observing).
