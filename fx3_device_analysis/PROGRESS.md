@@ -13034,3 +13034,31 @@ For the record: the subagent was already using /tmp/e5-src (the correct
 tree), not oneplus11_a16/kernel_platform/common. The 94c4cc16 kernel it
 extracted from the base boot image is only a structural reference; the
 final image must contain a fresh build from e5-src.
+
+## E4F_LUNA2_BUILD_20261205  *** build-only Luna candidate verified; boot pending 8T ***
+
+The predecessor native DeepSeek worker was deleted after it booted a new
+touch-geni.img that crashed: the XBL bootlog in oplusreserve1 records
+`kernel crash Minidump` at 06:55:50 and a new one at 07:03:12. Its direct
+GCC register writes (0x52008/0x18600/0x18604) are the leading suspect.
+The session is gone (OpenCode 404, T3 subagent thread archived); the phone
+was recovered to stock 4.19 (boot_completed=1).
+Per the user's direction, Codex GPT-6 Luna (reasoningEffort=max) was given
+a BUILD-ONLY task: no device access, no adb/fastboot; the coordinator
+boots. Luna delivered luna2:
+- reverted the GCC writes to the reviewed i2c baseline;
+- wrapper via qcom,wrapper-core + EPROBE_DEFER;
+- se-clk/m-ahb/s-ahb via the optional clock framework (no direct GCC);
+- optional ICC paths; CONFIG_I2C_QCOM_GENI=y;
+- removed dmas/dma-names from all 20 GENI i2c DT nodes.
+Coordinator independent verification (BUILD.unpack + split_footer):
+kernel 41,875,968 sha 227abd60; ramdisk 54,581,076 byte-identical to
+stage13; DTB 574,690 sha df2c98dc; 140-byte footer 87929f6a; image
+97,042,432 sha 6e55b1d6. Patch review confirms no regmap/GCC writes.
+Phone-side prep done: 00-i2c-qcom-geni.ko disabled in /data/fx3mods.
+Blocker: the OnePlus 8T (USB/OTG host) is offline (ping loss, TCP closed,
+no 22d9); the phone is alive at 192.168.144.247:5555 over WiFi, but
+fastboot needs the 8T USB host. No boot attempted, no partition written.
+Next: when the 8T is back, push luna2/boot-touch-geni-luna2.img and
+`fastboot boot` (never flash), then feed uname/i2c/input/kmsg/reserve
+results back to the Luna owner thread.
