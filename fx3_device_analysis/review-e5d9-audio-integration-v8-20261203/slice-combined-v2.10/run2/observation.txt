@@ -1,0 +1,9 @@
+v2.10 run2 (boot cd49a278), 20261204:
+- sysctls armed before populate (10 / 1).
+- start pre-planted -> rproc running; S1 at up 30.0s: 9 aprsvc, rproc running.
+- POPULATE triggered live at up 39.40s.
+- adb transport died within ~3s (connect failed: closed, then device not
+  found); repeated adb pull attempts never reached the tmpfs head-keep file.
+=> Wedge is fast and takes the USB gadget with it; adb sync service cannot be
+   used as an observation channel either. On-box observation is exhausted.
+   Strategy shifts to structural elimination of the hang.

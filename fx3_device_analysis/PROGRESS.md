@@ -11720,3 +11720,22 @@ ramoops/pstore CONFIRMED DEAD on this platform (operator: never
 obtainable; pstore listing empty after this run) -- abandoned.
 v2.10 run2 tasked: same wedge, then pull
 /fx3-kmsg-after-populate.log in a loop.
+
+## E4F_OBS_EXHAUSTED_20261204
+
+v2.10 run2 (boot cd49a278): sysctls armed, S1 green,
+populate at up 39.40 s -> adb transport gone within ~3 s;
+`adb pull` (sync service, no fork) never reached the tmpfs
+head-keep log. ON-BOX OBSERVATION IS NOW EXHAUSTED:
+reserve logger stops, adbd shell dies, adbd sync dies,
+pstore/ramoops never worked on this platform.
+CONCLUSION: stop trying to observe; eliminate the structural
+condition instead. Leading structural suspect: we create and
+probe the whole audio child subtree SYNCHRONOUSLY FROM INSIDE
+q6core_probe() (i.e. inside another device's probe/bind), while
+bolero's async child creation runs concurrently. Stock instead
+populates from apr_adsp_up() workqueue context, never nested in
+a probe. v2.11: move the nested per-child population into a
+delayed work item that runs AFTER q6core_probe returns (+3 s),
+keeping every marker and gate; success criterion = system
+survives populate and /proc/asound/cards appears.
