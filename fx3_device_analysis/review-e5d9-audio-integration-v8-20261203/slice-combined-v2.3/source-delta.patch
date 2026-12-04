@@ -1,0 +1,22 @@
+--- a/work/source/dsp/audio_pdr.c	2026-12-04 03:38:49.000000000 +0800
++++ b/work/source/dsp/audio_pdr.c	2026-12-04 10:10:00.361145109 +0800
+@@ -57,6 +57,19 @@
+ 	if (!domain)
+ 		return;
+ 
++	/*
++	 * SERVREG_SERVICE_STATE_UNINIT (0x7fffffff) is the transient state
++	 * reported when the remote listener is registered before the service
++	 * is initialized. It is not a DOWN notification: preserve the current
++	 * state and do not broadcast framework DOWN, which would latch
++	 * NO_SERVICE and suppress a later genuine UP.
++	 */
++	if (state == SERVREG_SERVICE_STATE_UNINIT) {
++		pr_info("FX3E5D9 pdr_uninit_ignored service=%s state=0x%x\n",
++			domain->service_name, state);
++		return;
++	}
++
+ 	pr_debug("%s: service %s state 0x%x\n", __func__,
+ 		 domain->service_name, state);
+ 

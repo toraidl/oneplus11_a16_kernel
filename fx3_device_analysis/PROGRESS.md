@@ -11055,3 +11055,10 @@ owner/locking (Spark); #3 CORE/populate/card; #4 HAL.
 Next boot = rebuilt candidate, START-only, populate
 closed, START+1/+5/+15/+35 + T+85/140/165 schedule.
 Dispatching fix #1 now.
+
+## E4F_V23_PACK_20261204
+
+v2.3 packed: `7915b85d…` (95.7 MB), verify green on
+re-run, marker strings-proven in shipped q6_pdr_dlkm.ko,
+single-member delta proven. ALLOW_RUN-7 issued (SHA
+correct this time); Sol-schedule triggered boot next.

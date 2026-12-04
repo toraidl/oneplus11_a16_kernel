@@ -1,0 +1,7 @@
+ALLOW_RUN-7 (coordinator-issued; standing delegation + operator present):
+Image slice-combined-v2.3/boot.img SHA 7915b85d92f97416f1f636613dbe62102b769851217dfb6ca9d5b7999c540af6
+(95.7 MB). Single delta: q6_pdr_dlkm.ko UNINIT guard + marker (strings-proven in
+shipped module); Image/DTB/modules otherwise identical to v2.2. Scope: ONE
+temporary `fastboot boot`; Sol schedule (W0 T+5-7 + T+20/T+30 seals, ONE 6-byte
+START ~T+39-40, captures START+1/+5/+15/+35 + T+85/140/165, populate CLOSED);
+then `adb reboot` to stock + identity verify. STOP clear.

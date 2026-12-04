@@ -1,0 +1,16 @@
+E5D9 combined boot.img v2.3 packed readback
+boot.img sha256 7915b85d92f97416f1f636613dbe62102b769851217dfb6ca9d5b7999c540af6 size 95707136: PASS
+fits 96 MiB boot partition (headroom 4956160 B): PASS
+kernel Image byte-identical to v1/v2/v2.1/v2.2 and pinned E5D9 (94c4cc16): PASS
+header sizes, section extents, zero padding exact: PASS
+header: vs E5D9 only size fields and one log_buf_len=16M->1M token differ; vs v2.2 only the ramdisk size field differs (53247208 -> 53247880 B): PASS
+DTB == v2.2/v2 == v5 stage_dtb(E5D9 DTB) 8f5378f8da963857d58a7c5ddf65acfb29fcc399015355915b617d354b45dfae, raw+stock-overlay validate_dt, UBWC 0x40000000, display nodes intact: PASS
+bootconfig readback exactly matches v2.2/v2.1/v2: vendor-first firmware path, log_buf_len=4M, audit=0: PASS
+ramdisk delta vs v2.2: 150 members, exactly one changed (lib/modules/5.15/q6_pdr_dlkm.ko); every other CPIO record byte-identical; bootconfig trailer identical: PASS
+original display helper carried byte-identically as an executable 0755 sidecar: PASS
+all unchanged E5D9 members byte-identical except intentional list/helper deltas; q6core.ko omitted: PASS
+21 v5 transports byte-identical to v5 reference; q6core.ko omitted; 29 v8 + 3 providers == ko/: PASS
+modules.load == v2.2 list/order (124 entries, dep-ordered, q6_pdr_dlkm.ko at index 99); q6core.ko and alias omitted: PASS
+32 new modules carry E5 vermagic o-g5f6c469e916c; none g8b939bb: PASS
+package module delta vs v2.2: q6_pdr_dlkm.ko only; depends/vermagic/exports/export-CRCs/__versions/unresolved set/load-order identical; marker present: PASS
+offline-gate.py on the ramdisk extracted from boot.img (footer split; tool cannot gunzip a footer): RESULT PASS: PASS
