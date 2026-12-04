@@ -12237,3 +12237,21 @@ registration, DTB/Image untouched. Success criterion is now
 functional: after release the box stays serviceable,
 /proc/asound/cards shows the kona card, 9 aprsvc bound,
 boot_completed rises.
+
+## E4F_V216_PACK_20261204
+
+Sol v2.16 (watchdog control): `9b95da49…` (95,997,952 B).
+2 ramdisk members (/init starts an independent reset child +
+control reader + event writer; /fx3-drm-test drops the legacy
+watchdog). Image/DTB/bootconfig/125 module records identical to
+v2.15. Default deadline boot-uptime 180 s; proof boot pre-plants
+60 in /data/local/tmp/fx3_wd_control_secs (accepted 15-120
+before uptime 30 s). At expiry the child writes 'b' once to a
+preopened SysRq fd => emergency_restart, bypassing device
+shutdown and its probe wait. New slots 64 ARMED, 65 CANCELLED,
+66 DEADLINE, 67 RESET_REQUEST, 68 RESET_RETURN (5 pages taken
+from the main ring; audio slots preserved). verify green on
+coordinator re-run. NOT booted yet: audio v2.17 takes the next
+device slot; the 60 s control proof runs after (it does not
+wedge the box, so it is the cheap way to stop needing manual
+power cycles).

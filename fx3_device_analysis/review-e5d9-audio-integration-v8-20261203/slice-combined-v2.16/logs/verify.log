@@ -1,0 +1,52 @@
+delta /init: 57968 e899fd090fa7f40e08abc790e81ca93230a99a8ee04df7fd2a055a0fd9c276ef -> 75832 675b5e0b2fcf5909661b34c2366dbe950829146ed487f5bef57acad7ef33e528
+delta /fx3-drm-test: 2184784 3b0c721d97dfb27ab04f4c47afe1ca20769094b7dc637fbc0cc4287b66adf4d0 -> 2180336 1fbb32b7e83e945c9a8fb650424007fe07268cd1786e995559cefa5e0961375c
+Image sha256 94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53
+DTB sha256 8f5378f8da963857d58a7c5ddf65acfb29fcc399015355915b617d354b45dfae
+bootconfig/footer sha256 87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c
+all 125 .ko records and all non-helper ramdisk records are byte-identical
+boot.img sha256 9b95da4954f54aaeaa77e976c4ff9f6fbd0682846eed826819f4516a9e0ccfc1 bytes 95997952
+PACK VERIFY PASS
+RESET PATH PASS: mailbox stores, write(fd, 'b', 1), and a clock read on return
+real replay: 11360 input lines; 226/376 main blocks before phase traffic
+release state machine PASS: deferred=1 writes=1 unlinks=1 one_shot=1
+WATCHDOG REPLAY PASS control/default/explicit cancellation/invalid sender/EINTR/SysRq returns/commit receipts
+CAPTURE REPLAY PASS main_blocks=244 durable_events=64 checkpoints_total=2081
+WATCHDOG EVENT GATE PASS: CRC, boot token, missing main header, stable slots
+CAPTURE GATE PASS: 64/64 FX3EVN01 durable events survived 500 shutdown-noise lines (64-slot FX3CKP01 fully overwritten); first-occurrence-only, CRC torn detection, boot-magic foreign_boot isolation, and v2.11/v2.12/v2.13/v2.14/v2.15 backward compatibility verified
+valid=True main_records=7299 durable_events=64 checkpoints=64 torn=0 hb=valid outputs=work/replay-parse/replay-records.jsonl,work/replay-parse/replay-log.txt,work/replay-parse/replay-report.json
+vmlinux: /tmp/e5d9-v8-kernel-out/vmlinux
+vmlinux __ksymtab exports: 8638; __crc entries: 13717; __param entries: 388; built-in param prefixes: 127; modules.builtin entries: 670
+kernel vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+ramdisk modules: 125; modules.load entries: 125
+GATE1 export collision vmlinux∩modules = 0; module∩module = 0
+GATE2 module name ∈ modules.builtin ∪ built-in param prefixes = 0 []
+GATE3 this_module!=960 or vermagic-flag mismatch = 0
+GATE4 __versions entries=8287 crc_mismatch=0 unresolved=0
+GATE5 unresolved_undefined=0 provider_not_in_dep_closure=0 load_order_errors=0
+options arm_smmu: disable_bypass=0
+options qcom-scm: download_mode=0 diag_skip_dload_query=1 diag_skip_kexec_poweroff_actions=1 fx3_shmbridge_nodt=1
+options pinctrl-msm: fx3_diag_skip_direction=-1 fx3_diag_real_direction_first=0 fx3_diag_real_direction_last=1000000 fx3_diag_force_input_first=0 fx3_diag_force_input_last=-1 fx3_diag_skip_range_first=0 fx3_diag_skip_range_last=-1 fx3_diag_trace_direction=1
+options msm_drm: fx3_cold_takeover=1
+GATE6 unknown module options = 0
+RESULT PASS
+boot.img: OK
+boot.img.sha256: OK
+V2.16-REPORT.md: OK
+FIRST-BOOT-CHECKLIST.md: OK
+build-init.sh: OK
+pack-combined-v216.py: OK
+verify.sh: OK
+tools/init-v216.c: OK
+tools/watchdog.inc: OK
+tools/fx3-drm-test.c: OK
+tools/phase-capture.inc: OK
+tools/parse_reserve5_v26.py: OK
+tools/capture-replay.c: OK
+tools/verify-capture.py: OK
+tools/verify-reset-path.py: OK
+logs/packed-readback.log: OK
+logs/offline-gate.log: OK
+logs/capture-gate.log: OK
+logs/capture-replay.log: OK
+logs/reset-path.log: OK
+VERIFY PASS

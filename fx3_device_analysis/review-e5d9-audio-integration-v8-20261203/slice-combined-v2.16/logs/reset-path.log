@@ -1,0 +1,2292 @@
+RESET PATH PASS: mailbox stores, write(fd, 'b', 1), and a clock read on return
+
+work/readback-init:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000020c418 <wd_now>:
+  20c418: d10043ff     	sub	sp, sp, #0x10
+  20c41c: 528000e0     	mov	w0, #0x7                // =7
+  20c420: 910003e1     	mov	x1, sp
+  20c424: aa1f03e2     	mov	x2, xzr
+  20c428: 52800e28     	mov	w8, #0x71               // =113
+  20c42c: d4000001     	svc	#0
+  20c430: b7f80160     	tbnz	x0, #0x3f, 0x20c45c <wd_now+0x44>
+  20c434: a8c12be8     	ldp	x8, x10, [sp], #0x10
+  20c438: 52807d09     	mov	w9, #0x3e8              // =1000
+  20c43c: 9b097d08     	mul	x8, x8, x9
+  20c440: d2869b69     	mov	x9, #0x34db             // =13531
+  20c444: f2baf6c9     	movk	x9, #0xd7b6, lsl #16
+  20c448: f2dbd049     	movk	x9, #0xde82, lsl #32
+  20c44c: f2e86369     	movk	x9, #0x431b, lsl #48
+  20c450: 9bc97d49     	umulh	x9, x10, x9
+  20c454: 8b494900     	add	x0, x8, x9, lsr #18
+  20c458: d65f03c0     	ret
+  20c45c: aa1f03e0     	mov	x0, xzr
+  20c460: 910043ff     	add	sp, sp, #0x10
+  20c464: d65f03c0     	ret
+
+000000000020c468 <wd_record>:
+  20c468: d100c3ff     	sub	sp, sp, #0x30
+  20c46c: f90013f3     	str	x19, [sp, #0x20]
+  20c470: d0002068     	adrp	x8, 0x61a000 <memring+0x3ffff0>
+  20c474: 52804209     	mov	w9, #0x210              // =528
+  20c478: 9000006a     	adrp	x10, 0x218000 <read_bolero_gate_state+0x373c>
+  20c47c: f940190c     	ldr	x12, [x8, #0x30]
+  20c480: d503201f     	nop
+  20c484: 9ba93008     	umaddl	x8, w0, w9, x12
+  20c488: 90ffffa9     	adrp	x9, 0x200000
+  20c48c: fd41b120     	ldr	d0, [x9, #0x360]
+  20c490: b94a1949     	ldr	w9, [x10, #0xa18]
+  20c494: 90ffffab     	adrp	x11, 0x200000
+  20c498: fc018d00     	str	d0, [x8, #0x18]!
+  20c49c: fd41f160     	ldr	d0, [x11, #0x3e0]
+  20c4a0: 11000529     	add	w9, w9, #0x1
+  20c4a4: b90a1949     	str	w9, [x10, #0xa18]
+  20c4a8: 9000006a     	adrp	x10, 0x218000 <read_bolero_gate_state+0x373c>
+  20c4ac: 9130814a     	add	x10, x10, #0xc20
+  20c4b0: bd000900     	str	s0, [x8, #0x8]
+  20c4b4: 3900311f     	strb	wzr, [x8, #0xc]
+  20c4b8: f860594f     	ldr	x15, [x10, w0, uxtw #3]
+  20c4bc: d100410a     	sub	x10, x8, #0x10
+  20c4c0: 394001eb     	ldrb	w11, [x15]
+  20c4c4: 3400038b     	cbz	w11, 0x20c534 <wd_record+0xcc>
+  20c4c8: 2a0003ee     	mov	w14, w0
+  20c4cc: 52804210     	mov	w16, #0x210             // =528
+  20c4d0: aa1f03ed     	mov	x13, xzr
+  20c4d4: 9bb031d0     	umaddl	x16, w14, w16, x12
+  20c4d8: 910005ef     	add	x15, x15, #0x1
+  20c4dc: 9100b610     	add	x16, x16, #0x2d
+  20c4e0: f107cdbf     	cmp	x13, #0x1f3
+  20c4e4: 540003e0     	b.eq	0x20c560 <wd_record+0xf8>
+  20c4e8: 8b0d0211     	add	x17, x16, x13
+  20c4ec: 381f722b     	sturb	w11, [x17, #-0x9]
+  20c4f0: 386d69eb     	ldrb	w11, [x15, x13]
+  20c4f4: 910005ad     	add	x13, x13, #0x1
+  20c4f8: 35ffff4b     	cbnz	w11, 0x20c4e0 <wd_record+0x78>
+  20c4fc: 5280420b     	mov	w11, #0x210             // =528
+  20c500: 91002daf     	add	x15, x13, #0xb
+  20c504: 9bab31cb     	umaddl	x11, w14, w11, x12
+  20c508: 7107f9ff     	cmp	w15, #0x1fe
+  20c50c: 8b0d0170     	add	x16, x11, x13
+  20c510: 910031ab     	add	x11, x13, #0xc
+  20c514: 3900921f     	strb	wzr, [x16, #0x24]
+  20c518: 540002c2     	b.hs	0x20c570 <wd_record+0x108>
+  20c51c: 52800411     	mov	w17, #0x20              // =32
+  20c520: 7107c9bf     	cmp	w13, #0x1f2
+  20c524: 38024211     	sturb	w17, [x16, #0x24]
+  20c528: 5400f041     	b.ne	0x20e330 <wd_record+0x1ec8>
+  20c52c: 910035ab     	add	x11, x13, #0xd
+  20c530: 14000010     	b	0x20c570 <wd_record+0x108>
+  20c534: 90ffffab     	adrp	x11, 0x200000
+  20c538: 528002cc     	mov	w12, #0x16              // =22
+  20c53c: fd41ed60     	ldr	d0, [x11, #0x3d8]
+  20c540: 528dccab     	mov	w11, #0x6e65            // =28261
+  20c544: 7900494b     	strh	w11, [x10, #0x24]
+  20c548: 5280018b     	mov	w11, #0xc               // =12
+  20c54c: fc01c140     	stur	d0, [x10, #0x1c]
+  20c550: 11002d6b     	add	w11, w11, #0xb
+  20c554: 528007ad     	mov	w13, #0x3d              // =61
+  20c558: 382c690d     	strb	w13, [x8, x12]
+  20c55c: 14000005     	b	0x20c570 <wd_record+0x108>
+  20c560: 52803fec     	mov	w12, #0x1ff             // =511
+  20c564: 2a1f03ed     	mov	w13, wzr
+  20c568: 52803feb     	mov	w11, #0x1ff             // =511
+  20c56c: 382c691f     	strb	wzr, [x8, x12]
+  20c570: 2a0b03ed     	mov	w13, w11
+  20c574: 382d691f     	strb	wzr, [x8, x13]
+  20c578: 3940e02c     	ldrb	w12, [x1, #0x38]
+  20c57c: 340001cc     	cbz	w12, 0x20c5b4 <wd_record+0x14c>
+  20c580: 7107fd7f     	cmp	w11, #0x1ff
+  20c584: 52803fee     	mov	w14, #0x1ff             // =511
+  20c588: 1a8e816b     	csel	w11, w11, w14, hi
+  20c58c: 9100e42e     	add	x14, x1, #0x39
+  20c590: f107f9bf     	cmp	x13, #0x1fe
+  20c594: 540000e8     	b.hi	0x20c5b0 <wd_record+0x148>
+  20c598: 382d690c     	strb	w12, [x8, x13]
+  20c59c: 910005af     	add	x15, x13, #0x1
+  20c5a0: 384015cc     	ldrb	w12, [x14], #0x1
+  20c5a4: aa0f03ed     	mov	x13, x15
+  20c5a8: 35ffff4c     	cbnz	w12, 0x20c590 <wd_record+0x128>
+  20c5ac: 2a0f03eb     	mov	w11, w15
+  20c5b0: 2a0b03ed     	mov	w13, w11
+  20c5b4: f107f9bf     	cmp	x13, #0x1fe
+  20c5b8: d000006e     	adrp	x14, 0x21a000 <boot_magic>
+  20c5bc: 382d691f     	strb	wzr, [x8, x13]
+  20c5c0: 54000128     	b.hi	0x20c5e4 <wd_record+0x17c>
+  20c5c4: f107f9bf     	cmp	x13, #0x1fe
+  20c5c8: 5280040c     	mov	w12, #0x20              // =32
+  20c5cc: 382d690c     	strb	w12, [x8, x13]
+  20c5d0: 54000221     	b.ne	0x20c614 <wd_record+0x1ac>
+  20c5d4: 39083d5f     	strb	wzr, [x10, #0x20f]
+  20c5d8: 52803fec     	mov	w12, #0x1ff             // =511
+  20c5dc: f94001cb     	ldr	x11, [x14]
+  20c5e0: 1400004a     	b	0x20c708 <wd_record+0x2a0>
+  20c5e4: 2a0b03ec     	mov	w12, w11
+  20c5e8: 2a0c03ed     	mov	w13, w12
+  20c5ec: 7107f99f     	cmp	w12, #0x1fe
+  20c5f0: 382d691f     	strb	wzr, [x8, x13]
+  20c5f4: f94001cb     	ldr	x11, [x14]
+  20c5f8: 54000888     	b.hi	0x20c708 <wd_record+0x2a0>
+  20c5fc: 7107f99f     	cmp	w12, #0x1fe
+  20c600: 5280060e     	mov	w14, #0x30              // =48
+  20c604: 382d690e     	strb	w14, [x8, x13]
+  20c608: 54000781     	b.ne	0x20c6f8 <wd_record+0x290>
+  20c60c: 52803fec     	mov	w12, #0x1ff             // =511
+  20c610: 1400003e     	b	0x20c708 <wd_record+0x2a0>
+  20c614: 8b0d010f     	add	x15, x8, x13
+  20c618: 52800c50     	mov	w16, #0x62              // =98
+  20c61c: f107f1bf     	cmp	x13, #0x1fc
+  20c620: 910009ac     	add	x12, x13, #0x2
+  20c624: 390005f0     	strb	w16, [x15, #0x1]
+  20c628: 54fffe08     	b.hi	0x20c5e8 <wd_record+0x180>
+  20c62c: f107f1bf     	cmp	x13, #0x1fc
+  20c630: 52800df0     	mov	w16, #0x6f              // =111
+  20c634: 382c6910     	strb	w16, [x8, x12]
+  20c638: 54fffce0     	b.eq	0x20c5d4 <wd_record+0x16c>
+  20c63c: 910011af     	add	x15, x13, #0x4
+  20c640: 8b0d010c     	add	x12, x8, x13
+  20c644: f107e9bf     	cmp	x13, #0x1fa
+  20c648: 39000d90     	strb	w16, [x12, #0x3]
+  20c64c: 2a0f03ec     	mov	w12, w15
+  20c650: 54fffcc8     	b.hi	0x20c5e8 <wd_record+0x180>
+  20c654: f107e9bf     	cmp	x13, #0x1fa
+  20c658: 52800e8c     	mov	w12, #0x74              // =116
+  20c65c: 382f690c     	strb	w12, [x8, x15]
+  20c660: 54fffba0     	b.eq	0x20c5d4 <wd_record+0x16c>
+  20c664: 910019af     	add	x15, x13, #0x6
+  20c668: 8b0d010c     	add	x12, x8, x13
+  20c66c: 52800bf0     	mov	w16, #0x5f              // =95
+  20c670: f107e1bf     	cmp	x13, #0x1f8
+  20c674: 39001590     	strb	w16, [x12, #0x5]
+  20c678: 2a0f03ec     	mov	w12, w15
+  20c67c: 54fffb68     	b.hi	0x20c5e8 <wd_record+0x180>
+  20c680: f107e1bf     	cmp	x13, #0x1f8
+  20c684: 52800dac     	mov	w12, #0x6d              // =109
+  20c688: 382f690c     	strb	w12, [x8, x15]
+  20c68c: 54fffa40     	b.eq	0x20c5d4 <wd_record+0x16c>
+  20c690: 910021af     	add	x15, x13, #0x8
+  20c694: 8b0d010c     	add	x12, x8, x13
+  20c698: 52800c30     	mov	w16, #0x61              // =97
+  20c69c: f107d9bf     	cmp	x13, #0x1f6
+  20c6a0: 39001d90     	strb	w16, [x12, #0x7]
+  20c6a4: 2a0f03ec     	mov	w12, w15
+  20c6a8: 54fffa08     	b.hi	0x20c5e8 <wd_record+0x180>
+  20c6ac: f107d9bf     	cmp	x13, #0x1f6
+  20c6b0: 52800cec     	mov	w12, #0x67              // =103
+  20c6b4: 382f690c     	strb	w12, [x8, x15]
+  20c6b8: 54fff8e0     	b.eq	0x20c5d4 <wd_record+0x16c>
+  20c6bc: 910029af     	add	x15, x13, #0xa
+  20c6c0: 8b0d010c     	add	x12, x8, x13
+  20c6c4: 52800d30     	mov	w16, #0x69              // =105
+  20c6c8: f107d1bf     	cmp	x13, #0x1f4
+  20c6cc: 39002590     	strb	w16, [x12, #0x9]
+  20c6d0: 2a0f03ec     	mov	w12, w15
+  20c6d4: 54fff8a8     	b.hi	0x20c5e8 <wd_record+0x180>
+  20c6d8: 52800c6c     	mov	w12, #0x63              // =99
+  20c6dc: 382f690c     	strb	w12, [x8, x15]
+  20c6e0: 54fff7a0     	b.eq	0x20c5d4 <wd_record+0x16c>
+  20c6e4: 8b0d010d     	add	x13, x8, x13
+  20c6e8: 528007af     	mov	w15, #0x3d              // =61
+  20c6ec: 1100316c     	add	w12, w11, #0xc
+  20c6f0: 39002daf     	strb	w15, [x13, #0xb]
+  20c6f4: 17ffffbd     	b	0x20c5e8 <wd_record+0x180>
+  20c6f8: 910005ad     	add	x13, x13, #0x1
+  20c6fc: 1100098c     	add	w12, w12, #0x2
+  20c700: 52800f0e     	mov	w14, #0x78              // =120
+  20c704: 382d690e     	strb	w14, [x8, x13]
+  20c708: 5280078d     	mov	w13, #0x3c              // =60
+  20c70c: 382c491f     	strb	wzr, [x8, w12, uxtw]
+  20c710: 14000004     	b	0x20c720 <wd_record+0x2b8>
+  20c714: d10011ad     	sub	x13, x13, #0x4
+  20c718: b10011bf     	cmn	x13, #0x4
+  20c71c: 540001c0     	b.eq	0x20c754 <wd_record+0x2ec>
+  20c720: 1100058e     	add	w14, w12, #0x1
+  20c724: 7107fddf     	cmp	w14, #0x1ff
+  20c728: 54ffff68     	b.hi	0x20c714 <wd_record+0x2ac>
+  20c72c: 9acd256f     	lsr	x15, x11, x13
+  20c730: 52800610     	mov	w16, #0x30              // =48
+  20c734: 12000df1     	and	w17, w15, #0xf
+  20c738: 33000df0     	bfxil	w16, w15, #0, #4
+  20c73c: 11015e2f     	add	w15, w17, #0x57
+  20c740: 71002a3f     	cmp	w17, #0xa
+  20c744: 1a8f320f     	csel	w15, w16, w15, lo
+  20c748: 382c490f     	strb	w15, [x8, w12, uxtw]
+  20c74c: 2a0e03ec     	mov	w12, w14
+  20c750: 17fffff1     	b	0x20c714 <wd_record+0x2ac>
+  20c754: 2a0c03ed     	mov	w13, w12
+  20c758: 7107f99f     	cmp	w12, #0x1fe
+  20c75c: 382d691f     	strb	wzr, [x8, x13]
+  20c760: 54000388     	b.hi	0x20c7d0 <wd_record+0x368>
+  20c764: 7107f99f     	cmp	w12, #0x1fe
+  20c768: 910005ab     	add	x11, x13, #0x1
+  20c76c: 5280040e     	mov	w14, #0x20              // =32
+  20c770: 382d690e     	strb	w14, [x8, x13]
+  20c774: 54000300     	b.eq	0x20c7d4 <wd_record+0x36c>
+  20c778: 910009ae     	add	x14, x13, #0x2
+  20c77c: 7107f19f     	cmp	w12, #0x1fc
+  20c780: 52800e6f     	mov	w15, #0x73              // =115
+  20c784: 382b690f     	strb	w15, [x8, x11]
+  20c788: 2a0e03eb     	mov	w11, w14
+  20c78c: 54000248     	b.hi	0x20c7d4 <wd_record+0x36c>
+  20c790: 91000daf     	add	x15, x13, #0x3
+  20c794: 52800cab     	mov	w11, #0x65              // =101
+  20c798: 7107f19f     	cmp	w12, #0x1fc
+  20c79c: 382e690b     	strb	w11, [x8, x14]
+  20c7a0: 2a0f03eb     	mov	w11, w15
+  20c7a4: 54000180     	b.eq	0x20c7d4 <wd_record+0x36c>
+  20c7a8: 910011ad     	add	x13, x13, #0x4
+  20c7ac: 52800e2b     	mov	w11, #0x71              // =113
+  20c7b0: 7107e99f     	cmp	w12, #0x1fa
+  20c7b4: 382f690b     	strb	w11, [x8, x15]
+  20c7b8: 2a0d03eb     	mov	w11, w13
+  20c7bc: 540000c8     	b.hi	0x20c7d4 <wd_record+0x36c>
+  20c7c0: 1100158b     	add	w11, w12, #0x5
+  20c7c4: 528007ac     	mov	w12, #0x3d              // =61
+  20c7c8: 382d690c     	strb	w12, [x8, x13]
+  20c7cc: 14000002     	b	0x20c7d4 <wd_record+0x36c>
+  20c7d0: 2a0c03eb     	mov	w11, w12
+  20c7d4: 382b491f     	strb	wzr, [x8, w11, uxtw]
+  20c7d8: 34000949     	cbz	w9, 0x20c900 <wd_record+0x498>
+  20c7dc: b202e7ee     	mov	x14, #-0x3333333333333334 // =-3689348814741910324
+  20c7e0: aa1f03ec     	mov	x12, xzr
+  20c7e4: 9280000d     	mov	x13, #-0x1              // =-1
+  20c7e8: f29999ae     	movk	x14, #0xcccd
+  20c7ec: 5280014f     	mov	w15, #0xa               // =10
+  20c7f0: 910023f0     	add	x16, sp, #0x8
+  20c7f4: aa0903f1     	mov	x17, x9
+  20c7f8: 9bce7e26     	umulh	x6, x17, x14
+  20c7fc: f100599f     	cmp	x12, #0x16
+  20c800: 910005ad     	add	x13, x13, #0x1
+  20c804: d343fcc6     	lsr	x6, x6, #3
+  20c808: 1b0fc4c7     	msub	w7, w6, w15, w17
+  20c80c: 321c04e7     	orr	w7, w7, #0x30
+  20c810: 382c6a07     	strb	w7, [x16, x12]
+  20c814: 9100058c     	add	x12, x12, #0x1
+  20c818: 54000088     	b.hi	0x20c828 <wd_record+0x3c0>
+  20c81c: f100263f     	cmp	x17, #0x9
+  20c820: aa0603f1     	mov	x17, x6
+  20c824: 54fffea8     	b.hi	0x20c7f8 <wd_record+0x390>
+  20c828: 11000566     	add	w6, w11, #0x1
+  20c82c: 52804007     	mov	w7, #0x200              // =512
+  20c830: 2a2b03f3     	mvn	w19, w11
+  20c834: 710800df     	cmp	w6, #0x200
+  20c838: d1000590     	sub	x16, x12, #0x1
+  20c83c: 1a8b94ee     	csinc	w14, w7, w11, ls
+  20c840: 0b1301cf     	add	w15, w14, w19
+  20c844: 910023ee     	add	x14, sp, #0x8
+  20c848: eb0f021f     	cmp	x16, x15
+  20c84c: 9a8f3211     	csel	x17, x16, x15, lo
+  20c850: f100423f     	cmp	x17, #0x10
+  20c854: 54000403     	b.lo	0x20c8d4 <wd_record+0x46c>
+  20c858: 710800df     	cmp	w6, #0x200
+  20c85c: 1a8b94e6     	csinc	w6, w7, w11, ls
+  20c860: 0b1300c6     	add	w6, w6, w19
+  20c864: eb06021f     	cmp	x16, x6
+  20c868: 9a863206     	csel	x6, x16, x6, lo
+  20c86c: 2b06017f     	cmn	w11, w6
+  20c870: 54000322     	b.hs	0x20c8d4 <wd_record+0x46c>
+  20c874: 91000631     	add	x17, x17, #0x1
+  20c878: 52800107     	mov	w7, #0x8                // =8
+  20c87c: f2400a26     	ands	x6, x17, #0x7
+  20c880: 9a8600e6     	csel	x6, x7, x6, eq
+  20c884: eb0f01bf     	cmp	x13, x15
+  20c888: 8b0c01c7     	add	x7, x14, x12
+  20c88c: 9a8f31b3     	csel	x19, x13, x15, lo
+  20c890: eb0f021f     	cmp	x16, x15
+  20c894: d10020ed     	sub	x13, x7, #0x8
+  20c898: aa3303e7     	mvn	x7, x19
+  20c89c: 9a8f320f     	csel	x15, x16, x15, lo
+  20c8a0: 4b060230     	sub	w16, w17, w6
+  20c8a4: 8b0c00ec     	add	x12, x7, x12
+  20c8a8: aa2f03f1     	mvn	x17, x15
+  20c8ac: 0b10016f     	add	w15, w11, w16
+  20c8b0: 8b06018c     	add	x12, x12, x6
+  20c8b4: 8b060230     	add	x16, x17, x6
+  20c8b8: fc5f85a0     	ldr	d0, [x13], #-0x8
+  20c8bc: b1002210     	adds	x16, x16, #0x8
+  20c8c0: 0e200800     	rev64	v0.8b, v0.8b
+  20c8c4: fc2b4900     	str	d0, [x8, w11, uxtw]
+  20c8c8: 1100216b     	add	w11, w11, #0x8
+  20c8cc: 54ffff61     	b.ne	0x20c8b8 <wd_record+0x450>
+  20c8d0: 2a0f03eb     	mov	w11, w15
+  20c8d4: d10005cd     	sub	x13, x14, #0x1
+  20c8d8: 2a0b03ee     	mov	w14, w11
+  20c8dc: 110005cb     	add	w11, w14, #0x1
+  20c8e0: 7107fd7f     	cmp	w11, #0x1ff
+  20c8e4: 540001c8     	b.hi	0x20c91c <wd_record+0x4b4>
+  20c8e8: 386c69af     	ldrb	w15, [x13, x12]
+  20c8ec: f100058c     	subs	x12, x12, #0x1
+  20c8f0: 382e490f     	strb	w15, [x8, w14, uxtw]
+  20c8f4: 2a0b03ee     	mov	w14, w11
+  20c8f8: 54ffff21     	b.ne	0x20c8dc <wd_record+0x474>
+  20c8fc: 14000009     	b	0x20c920 <wd_record+0x4b8>
+  20c900: 7107f97f     	cmp	w11, #0x1fe
+  20c904: 540000e8     	b.hi	0x20c920 <wd_record+0x4b8>
+  20c908: 1100056c     	add	w12, w11, #0x1
+  20c90c: 5280060d     	mov	w13, #0x30              // =48
+  20c910: 382b490d     	strb	w13, [x8, w11, uxtw]
+  20c914: 2a0c03eb     	mov	w11, w12
+  20c918: 14000002     	b	0x20c920 <wd_record+0x4b8>
+  20c91c: 2a0e03eb     	mov	w11, w14
+  20c920: 2a0b03ed     	mov	w13, w11
+  20c924: 7107f97f     	cmp	w11, #0x1fe
+  20c928: 382d691f     	strb	wzr, [x8, x13]
+  20c92c: 54000948     	b.hi	0x20ca54 <wd_record+0x5ec>
+  20c930: 7107f97f     	cmp	w11, #0x1fe
+  20c934: 910005ac     	add	x12, x13, #0x1
+  20c938: 5280040e     	mov	w14, #0x20              // =32
+  20c93c: 382d690e     	strb	w14, [x8, x13]
+  20c940: 540008c0     	b.eq	0x20ca58 <wd_record+0x5f0>
+  20c944: 910009ae     	add	x14, x13, #0x2
+  20c948: 7107f17f     	cmp	w11, #0x1fc
+  20c94c: 52800c4f     	mov	w15, #0x62              // =98
+  20c950: 382c690f     	strb	w15, [x8, x12]
+  20c954: 2a0e03ec     	mov	w12, w14
+  20c958: 54000808     	b.hi	0x20ca58 <wd_record+0x5f0>
+  20c95c: 91000daf     	add	x15, x13, #0x3
+  20c960: 7107f17f     	cmp	w11, #0x1fc
+  20c964: 52800df0     	mov	w16, #0x6f              // =111
+  20c968: 2a0f03ec     	mov	w12, w15
+  20c96c: 382e6910     	strb	w16, [x8, x14]
+  20c970: 54000740     	b.eq	0x20ca58 <wd_record+0x5f0>
+  20c974: 910011ae     	add	x14, x13, #0x4
+  20c978: 7107e97f     	cmp	w11, #0x1fa
+  20c97c: 382f6910     	strb	w16, [x8, x15]
+  20c980: 2a0e03ec     	mov	w12, w14
+  20c984: 540006a8     	b.hi	0x20ca58 <wd_record+0x5f0>
+  20c988: 910015af     	add	x15, x13, #0x5
+  20c98c: 7107e97f     	cmp	w11, #0x1fa
+  20c990: 52800e91     	mov	w17, #0x74              // =116
+  20c994: 2a0f03ec     	mov	w12, w15
+  20c998: 382e6911     	strb	w17, [x8, x14]
+  20c99c: 540005e0     	b.eq	0x20ca58 <wd_record+0x5f0>
+  20c9a0: 910019b0     	add	x16, x13, #0x6
+  20c9a4: 7107e17f     	cmp	w11, #0x1f8
+  20c9a8: 382f6911     	strb	w17, [x8, x15]
+  20c9ac: 2a1003ec     	mov	w12, w16
+  20c9b0: 54000548     	b.hi	0x20ca58 <wd_record+0x5f0>
+  20c9b4: 91001dae     	add	x14, x13, #0x7
+  20c9b8: 52800d2c     	mov	w12, #0x69              // =105
+  20c9bc: 7107e17f     	cmp	w11, #0x1f8
+  20c9c0: 3830690c     	strb	w12, [x8, x16]
+  20c9c4: 2a0e03ec     	mov	w12, w14
+  20c9c8: 54000480     	b.eq	0x20ca58 <wd_record+0x5f0>
+  20c9cc: 910021af     	add	x15, x13, #0x8
+  20c9d0: 52800dac     	mov	w12, #0x6d              // =109
+  20c9d4: 7107d97f     	cmp	w11, #0x1f6
+  20c9d8: 382e690c     	strb	w12, [x8, x14]
+  20c9dc: 2a0f03ec     	mov	w12, w15
+  20c9e0: 540003c8     	b.hi	0x20ca58 <wd_record+0x5f0>
+  20c9e4: 910025ae     	add	x14, x13, #0x9
+  20c9e8: 52800cac     	mov	w12, #0x65              // =101
+  20c9ec: 7107d97f     	cmp	w11, #0x1f6
+  20c9f0: 382f690c     	strb	w12, [x8, x15]
+  20c9f4: 2a0e03ec     	mov	w12, w14
+  20c9f8: 54000300     	b.eq	0x20ca58 <wd_record+0x5f0>
+  20c9fc: 910029af     	add	x15, x13, #0xa
+  20ca00: 52800bec     	mov	w12, #0x5f              // =95
+  20ca04: 7107d17f     	cmp	w11, #0x1f4
+  20ca08: 382e690c     	strb	w12, [x8, x14]
+  20ca0c: 2a0f03ec     	mov	w12, w15
+  20ca10: 54000248     	b.hi	0x20ca58 <wd_record+0x5f0>
+  20ca14: 91002dae     	add	x14, x13, #0xb
+  20ca18: 52800dac     	mov	w12, #0x6d              // =109
+  20ca1c: 7107d17f     	cmp	w11, #0x1f4
+  20ca20: 382f690c     	strb	w12, [x8, x15]
+  20ca24: 2a0e03ec     	mov	w12, w14
+  20ca28: 54000180     	b.eq	0x20ca58 <wd_record+0x5f0>
+  20ca2c: 910031ad     	add	x13, x13, #0xc
+  20ca30: 52800e6c     	mov	w12, #0x73              // =115
+  20ca34: 7107c97f     	cmp	w11, #0x1f2
+  20ca38: 382e690c     	strb	w12, [x8, x14]
+  20ca3c: 2a0d03ec     	mov	w12, w13
+  20ca40: 540000c8     	b.hi	0x20ca58 <wd_record+0x5f0>
+  20ca44: 1100356c     	add	w12, w11, #0xd
+  20ca48: 528007ab     	mov	w11, #0x3d              // =61
+  20ca4c: 382d690b     	strb	w11, [x8, x13]
+  20ca50: 14000002     	b	0x20ca58 <wd_record+0x5f0>
+  20ca54: 2a0b03ec     	mov	w12, w11
+  20ca58: 382c491f     	strb	wzr, [x8, w12, uxtw]
+  20ca5c: b4000942     	cbz	x2, 0x20cb84 <wd_record+0x71c>
+  20ca60: b202e7ee     	mov	x14, #-0x3333333333333334 // =-3689348814741910324
+  20ca64: aa1f03eb     	mov	x11, xzr
+  20ca68: 9280000d     	mov	x13, #-0x1              // =-1
+  20ca6c: f29999ae     	movk	x14, #0xcccd
+  20ca70: 5280014f     	mov	w15, #0xa               // =10
+  20ca74: 910023f0     	add	x16, sp, #0x8
+  20ca78: aa0203f1     	mov	x17, x2
+  20ca7c: 9bce7e26     	umulh	x6, x17, x14
+  20ca80: f100597f     	cmp	x11, #0x16
+  20ca84: 910005ad     	add	x13, x13, #0x1
+  20ca88: d343fcc6     	lsr	x6, x6, #3
+  20ca8c: 1b0fc4c7     	msub	w7, w6, w15, w17
+  20ca90: 321c04e7     	orr	w7, w7, #0x30
+  20ca94: 382b6a07     	strb	w7, [x16, x11]
+  20ca98: 9100056b     	add	x11, x11, #0x1
+  20ca9c: 54000088     	b.hi	0x20caac <wd_record+0x644>
+  20caa0: f100263f     	cmp	x17, #0x9
+  20caa4: aa0603f1     	mov	x17, x6
+  20caa8: 54fffea8     	b.hi	0x20ca7c <wd_record+0x614>
+  20caac: 11000586     	add	w6, w12, #0x1
+  20cab0: 52804007     	mov	w7, #0x200              // =512
+  20cab4: 2a2c03f3     	mvn	w19, w12
+  20cab8: 710800df     	cmp	w6, #0x200
+  20cabc: d1000570     	sub	x16, x11, #0x1
+  20cac0: 1a8c94ee     	csinc	w14, w7, w12, ls
+  20cac4: 0b1301cf     	add	w15, w14, w19
+  20cac8: 910023ee     	add	x14, sp, #0x8
+  20cacc: eb0f021f     	cmp	x16, x15
+  20cad0: 9a8f3211     	csel	x17, x16, x15, lo
+  20cad4: f100423f     	cmp	x17, #0x10
+  20cad8: 54000403     	b.lo	0x20cb58 <wd_record+0x6f0>
+  20cadc: 710800df     	cmp	w6, #0x200
+  20cae0: 1a8c94e6     	csinc	w6, w7, w12, ls
+  20cae4: 0b1300c6     	add	w6, w6, w19
+  20cae8: eb06021f     	cmp	x16, x6
+  20caec: 9a863206     	csel	x6, x16, x6, lo
+  20caf0: 2b06019f     	cmn	w12, w6
+  20caf4: 54000322     	b.hs	0x20cb58 <wd_record+0x6f0>
+  20caf8: 91000631     	add	x17, x17, #0x1
+  20cafc: 52800107     	mov	w7, #0x8                // =8
+  20cb00: f2400a26     	ands	x6, x17, #0x7
+  20cb04: 9a8600e6     	csel	x6, x7, x6, eq
+  20cb08: eb0f01bf     	cmp	x13, x15
+  20cb0c: 8b0b01c7     	add	x7, x14, x11
+  20cb10: 9a8f31b3     	csel	x19, x13, x15, lo
+  20cb14: eb0f021f     	cmp	x16, x15
+  20cb18: d10020ed     	sub	x13, x7, #0x8
+  20cb1c: aa3303e7     	mvn	x7, x19
+  20cb20: 9a8f320f     	csel	x15, x16, x15, lo
+  20cb24: 4b060230     	sub	w16, w17, w6
+  20cb28: 8b0b00eb     	add	x11, x7, x11
+  20cb2c: aa2f03f1     	mvn	x17, x15
+  20cb30: 0b10018f     	add	w15, w12, w16
+  20cb34: 8b06016b     	add	x11, x11, x6
+  20cb38: 8b060230     	add	x16, x17, x6
+  20cb3c: fc5f85a0     	ldr	d0, [x13], #-0x8
+  20cb40: b1002210     	adds	x16, x16, #0x8
+  20cb44: 0e200800     	rev64	v0.8b, v0.8b
+  20cb48: fc2c4900     	str	d0, [x8, w12, uxtw]
+  20cb4c: 1100218c     	add	w12, w12, #0x8
+  20cb50: 54ffff61     	b.ne	0x20cb3c <wd_record+0x6d4>
+  20cb54: 2a0f03ec     	mov	w12, w15
+  20cb58: d10005cd     	sub	x13, x14, #0x1
+  20cb5c: 2a0c03ee     	mov	w14, w12
+  20cb60: 110005cc     	add	w12, w14, #0x1
+  20cb64: 7107fd9f     	cmp	w12, #0x1ff
+  20cb68: 540001c8     	b.hi	0x20cba0 <wd_record+0x738>
+  20cb6c: 386b69af     	ldrb	w15, [x13, x11]
+  20cb70: f100056b     	subs	x11, x11, #0x1
+  20cb74: 382e490f     	strb	w15, [x8, w14, uxtw]
+  20cb78: 2a0c03ee     	mov	w14, w12
+  20cb7c: 54ffff21     	b.ne	0x20cb60 <wd_record+0x6f8>
+  20cb80: 14000009     	b	0x20cba4 <wd_record+0x73c>
+  20cb84: 7107f99f     	cmp	w12, #0x1fe
+  20cb88: 540000e8     	b.hi	0x20cba4 <wd_record+0x73c>
+  20cb8c: 1100058b     	add	w11, w12, #0x1
+  20cb90: 5280060d     	mov	w13, #0x30              // =48
+  20cb94: 382c490d     	strb	w13, [x8, w12, uxtw]
+  20cb98: 2a0b03ec     	mov	w12, w11
+  20cb9c: 14000002     	b	0x20cba4 <wd_record+0x73c>
+  20cba0: 2a0e03ec     	mov	w12, w14
+  20cba4: 2a0c03eb     	mov	w11, w12
+  20cba8: 7107f99f     	cmp	w12, #0x1fe
+  20cbac: 382b691f     	strb	wzr, [x8, x11]
+  20cbb0: 54000388     	b.hi	0x20cc20 <wd_record+0x7b8>
+  20cbb4: 7107f99f     	cmp	w12, #0x1fe
+  20cbb8: 9100056d     	add	x13, x11, #0x1
+  20cbbc: 5280040e     	mov	w14, #0x20              // =32
+  20cbc0: 382b690e     	strb	w14, [x8, x11]
+  20cbc4: 54000300     	b.eq	0x20cc24 <wd_record+0x7bc>
+  20cbc8: 9100096e     	add	x14, x11, #0x2
+  20cbcc: 7107f19f     	cmp	w12, #0x1fc
+  20cbd0: 52800e0f     	mov	w15, #0x70              // =112
+  20cbd4: 382d690f     	strb	w15, [x8, x13]
+  20cbd8: 2a0e03ed     	mov	w13, w14
+  20cbdc: 54000248     	b.hi	0x20cc24 <wd_record+0x7bc>
+  20cbe0: 91000d6f     	add	x15, x11, #0x3
+  20cbe4: 52800d2d     	mov	w13, #0x69              // =105
+  20cbe8: 7107f19f     	cmp	w12, #0x1fc
+  20cbec: 382e690d     	strb	w13, [x8, x14]
+  20cbf0: 2a0f03ed     	mov	w13, w15
+  20cbf4: 54000180     	b.eq	0x20cc24 <wd_record+0x7bc>
+  20cbf8: 9100116b     	add	x11, x11, #0x4
+  20cbfc: 52800c8d     	mov	w13, #0x64              // =100
+  20cc00: 7107e99f     	cmp	w12, #0x1fa
+  20cc04: 382f690d     	strb	w13, [x8, x15]
+  20cc08: 2a0b03ed     	mov	w13, w11
+  20cc0c: 540000c8     	b.hi	0x20cc24 <wd_record+0x7bc>
+  20cc10: 1100158d     	add	w13, w12, #0x5
+  20cc14: 528007ac     	mov	w12, #0x3d              // =61
+  20cc18: 382b690c     	strb	w12, [x8, x11]
+  20cc1c: 14000002     	b	0x20cc24 <wd_record+0x7bc>
+  20cc20: 2a0c03ed     	mov	w13, w12
+  20cc24: 382d491f     	strb	wzr, [x8, w13, uxtw]
+  20cc28: f940002e     	ldr	x14, [x1]
+  20cc2c: b400092e     	cbz	x14, 0x20cd50 <wd_record+0x8e8>
+  20cc30: b202e7ef     	mov	x15, #-0x3333333333333334 // =-3689348814741910324
+  20cc34: aa1f03eb     	mov	x11, xzr
+  20cc38: 9280000c     	mov	x12, #-0x1              // =-1
+  20cc3c: f29999af     	movk	x15, #0xcccd
+  20cc40: 52800150     	mov	w16, #0xa               // =10
+  20cc44: 910023f1     	add	x17, sp, #0x8
+  20cc48: 9bcf7dc6     	umulh	x6, x14, x15
+  20cc4c: f100597f     	cmp	x11, #0x16
+  20cc50: 9100058c     	add	x12, x12, #0x1
+  20cc54: d343fcc6     	lsr	x6, x6, #3
+  20cc58: 1b10b8c7     	msub	w7, w6, w16, w14
+  20cc5c: 321c04e7     	orr	w7, w7, #0x30
+  20cc60: 382b6a27     	strb	w7, [x17, x11]
+  20cc64: 9100056b     	add	x11, x11, #0x1
+  20cc68: 54000088     	b.hi	0x20cc78 <wd_record+0x810>
+  20cc6c: f10025df     	cmp	x14, #0x9
+  20cc70: aa0603ee     	mov	x14, x6
+  20cc74: 54fffea8     	b.hi	0x20cc48 <wd_record+0x7e0>
+  20cc78: 110005a6     	add	w6, w13, #0x1
+  20cc7c: 52804007     	mov	w7, #0x200              // =512
+  20cc80: 2a2d03f3     	mvn	w19, w13
+  20cc84: 710800df     	cmp	w6, #0x200
+  20cc88: d1000570     	sub	x16, x11, #0x1
+  20cc8c: 1a8d94ee     	csinc	w14, w7, w13, ls
+  20cc90: 0b1301cf     	add	w15, w14, w19
+  20cc94: 910023ee     	add	x14, sp, #0x8
+  20cc98: eb0f021f     	cmp	x16, x15
+  20cc9c: 9a8f3211     	csel	x17, x16, x15, lo
+  20cca0: f100423f     	cmp	x17, #0x10
+  20cca4: 54000403     	b.lo	0x20cd24 <wd_record+0x8bc>
+  20cca8: 710800df     	cmp	w6, #0x200
+  20ccac: 1a8d94e6     	csinc	w6, w7, w13, ls
+  20ccb0: 0b1300c6     	add	w6, w6, w19
+  20ccb4: eb06021f     	cmp	x16, x6
+  20ccb8: 9a863206     	csel	x6, x16, x6, lo
+  20ccbc: 2b0601bf     	cmn	w13, w6
+  20ccc0: 54000322     	b.hs	0x20cd24 <wd_record+0x8bc>
+  20ccc4: 91000631     	add	x17, x17, #0x1
+  20ccc8: 52800107     	mov	w7, #0x8                // =8
+  20cccc: f2400a26     	ands	x6, x17, #0x7
+  20ccd0: 9a8600e6     	csel	x6, x7, x6, eq
+  20ccd4: eb0f019f     	cmp	x12, x15
+  20ccd8: 8b0b01c7     	add	x7, x14, x11
+  20ccdc: 9a8f3193     	csel	x19, x12, x15, lo
+  20cce0: eb0f021f     	cmp	x16, x15
+  20cce4: d10020ec     	sub	x12, x7, #0x8
+  20cce8: aa3303e7     	mvn	x7, x19
+  20ccec: 9a8f320f     	csel	x15, x16, x15, lo
+  20ccf0: 4b060230     	sub	w16, w17, w6
+  20ccf4: 8b0b00eb     	add	x11, x7, x11
+  20ccf8: aa2f03f1     	mvn	x17, x15
+  20ccfc: 0b1001af     	add	w15, w13, w16
+  20cd00: 8b06016b     	add	x11, x11, x6
+  20cd04: 8b060230     	add	x16, x17, x6
+  20cd08: fc5f8580     	ldr	d0, [x12], #-0x8
+  20cd0c: b1002210     	adds	x16, x16, #0x8
+  20cd10: 0e200800     	rev64	v0.8b, v0.8b
+  20cd14: fc2d4900     	str	d0, [x8, w13, uxtw]
+  20cd18: 110021ad     	add	w13, w13, #0x8
+  20cd1c: 54ffff61     	b.ne	0x20cd08 <wd_record+0x8a0>
+  20cd20: 2a0f03ed     	mov	w13, w15
+  20cd24: d10005cc     	sub	x12, x14, #0x1
+  20cd28: 2a0d03ee     	mov	w14, w13
+  20cd2c: 110005cd     	add	w13, w14, #0x1
+  20cd30: 7107fdbf     	cmp	w13, #0x1ff
+  20cd34: 540001c8     	b.hi	0x20cd6c <wd_record+0x904>
+  20cd38: 386b698f     	ldrb	w15, [x12, x11]
+  20cd3c: f100056b     	subs	x11, x11, #0x1
+  20cd40: 382e490f     	strb	w15, [x8, w14, uxtw]
+  20cd44: 2a0d03ee     	mov	w14, w13
+  20cd48: 54ffff21     	b.ne	0x20cd2c <wd_record+0x8c4>
+  20cd4c: 14000009     	b	0x20cd70 <wd_record+0x908>
+  20cd50: 7107f9bf     	cmp	w13, #0x1fe
+  20cd54: 540000e8     	b.hi	0x20cd70 <wd_record+0x908>
+  20cd58: 110005ab     	add	w11, w13, #0x1
+  20cd5c: 5280060c     	mov	w12, #0x30              // =48
+  20cd60: 382d490c     	strb	w12, [x8, w13, uxtw]
+  20cd64: 2a0b03ed     	mov	w13, w11
+  20cd68: 14000002     	b	0x20cd70 <wd_record+0x908>
+  20cd6c: 2a0e03ed     	mov	w13, w14
+  20cd70: 2a0d03ec     	mov	w12, w13
+  20cd74: 7107f9bf     	cmp	w13, #0x1fe
+  20cd78: 382c691f     	strb	wzr, [x8, x12]
+  20cd7c: 54000388     	b.hi	0x20cdec <wd_record+0x984>
+  20cd80: 7107f9bf     	cmp	w13, #0x1fe
+  20cd84: 9100058b     	add	x11, x12, #0x1
+  20cd88: 5280040e     	mov	w14, #0x20              // =32
+  20cd8c: 382c690e     	strb	w14, [x8, x12]
+  20cd90: 54000300     	b.eq	0x20cdf0 <wd_record+0x988>
+  20cd94: 9100098e     	add	x14, x12, #0x2
+  20cd98: 7107f1bf     	cmp	w13, #0x1fc
+  20cd9c: 52800e6f     	mov	w15, #0x73              // =115
+  20cda0: 382b690f     	strb	w15, [x8, x11]
+  20cda4: 2a0e03eb     	mov	w11, w14
+  20cda8: 54000248     	b.hi	0x20cdf0 <wd_record+0x988>
+  20cdac: 91000d8f     	add	x15, x12, #0x3
+  20cdb0: 52800d2b     	mov	w11, #0x69              // =105
+  20cdb4: 7107f1bf     	cmp	w13, #0x1fc
+  20cdb8: 382e690b     	strb	w11, [x8, x14]
+  20cdbc: 2a0f03eb     	mov	w11, w15
+  20cdc0: 54000180     	b.eq	0x20cdf0 <wd_record+0x988>
+  20cdc4: 9100118c     	add	x12, x12, #0x4
+  20cdc8: 52800c8b     	mov	w11, #0x64              // =100
+  20cdcc: 7107e9bf     	cmp	w13, #0x1fa
+  20cdd0: 382f690b     	strb	w11, [x8, x15]
+  20cdd4: 2a0c03eb     	mov	w11, w12
+  20cdd8: 540000c8     	b.hi	0x20cdf0 <wd_record+0x988>
+  20cddc: 110015ab     	add	w11, w13, #0x5
+  20cde0: 528007ad     	mov	w13, #0x3d              // =61
+  20cde4: 382c690d     	strb	w13, [x8, x12]
+  20cde8: 14000002     	b	0x20cdf0 <wd_record+0x988>
+  20cdec: 2a0d03eb     	mov	w11, w13
+  20cdf0: 382b491f     	strb	wzr, [x8, w11, uxtw]
+  20cdf4: f9400c2e     	ldr	x14, [x1, #0x18]
+  20cdf8: b400092e     	cbz	x14, 0x20cf1c <wd_record+0xab4>
+  20cdfc: b202e7ef     	mov	x15, #-0x3333333333333334 // =-3689348814741910324
+  20ce00: aa1f03ec     	mov	x12, xzr
+  20ce04: 9280000d     	mov	x13, #-0x1              // =-1
+  20ce08: f29999af     	movk	x15, #0xcccd
+  20ce0c: 52800150     	mov	w16, #0xa               // =10
+  20ce10: 910023f1     	add	x17, sp, #0x8
+  20ce14: 9bcf7dc6     	umulh	x6, x14, x15
+  20ce18: f100599f     	cmp	x12, #0x16
+  20ce1c: 910005ad     	add	x13, x13, #0x1
+  20ce20: d343fcc6     	lsr	x6, x6, #3
+  20ce24: 1b10b8c7     	msub	w7, w6, w16, w14
+  20ce28: 321c04e7     	orr	w7, w7, #0x30
+  20ce2c: 382c6a27     	strb	w7, [x17, x12]
+  20ce30: 9100058c     	add	x12, x12, #0x1
+  20ce34: 54000088     	b.hi	0x20ce44 <wd_record+0x9dc>
+  20ce38: f10025df     	cmp	x14, #0x9
+  20ce3c: aa0603ee     	mov	x14, x6
+  20ce40: 54fffea8     	b.hi	0x20ce14 <wd_record+0x9ac>
+  20ce44: 11000566     	add	w6, w11, #0x1
+  20ce48: 52804007     	mov	w7, #0x200              // =512
+  20ce4c: 2a2b03f3     	mvn	w19, w11
+  20ce50: 710800df     	cmp	w6, #0x200
+  20ce54: d1000590     	sub	x16, x12, #0x1
+  20ce58: 1a8b94ee     	csinc	w14, w7, w11, ls
+  20ce5c: 0b1301cf     	add	w15, w14, w19
+  20ce60: 910023ee     	add	x14, sp, #0x8
+  20ce64: eb0f021f     	cmp	x16, x15
+  20ce68: 9a8f3211     	csel	x17, x16, x15, lo
+  20ce6c: f100423f     	cmp	x17, #0x10
+  20ce70: 54000403     	b.lo	0x20cef0 <wd_record+0xa88>
+  20ce74: 710800df     	cmp	w6, #0x200
+  20ce78: 1a8b94e6     	csinc	w6, w7, w11, ls
+  20ce7c: 0b1300c6     	add	w6, w6, w19
+  20ce80: eb06021f     	cmp	x16, x6
+  20ce84: 9a863206     	csel	x6, x16, x6, lo
+  20ce88: 2b06017f     	cmn	w11, w6
+  20ce8c: 54000322     	b.hs	0x20cef0 <wd_record+0xa88>
+  20ce90: 91000631     	add	x17, x17, #0x1
+  20ce94: 52800107     	mov	w7, #0x8                // =8
+  20ce98: f2400a26     	ands	x6, x17, #0x7
+  20ce9c: 9a8600e6     	csel	x6, x7, x6, eq
+  20cea0: eb0f01bf     	cmp	x13, x15
+  20cea4: 8b0c01c7     	add	x7, x14, x12
+  20cea8: 9a8f31b3     	csel	x19, x13, x15, lo
+  20ceac: eb0f021f     	cmp	x16, x15
+  20ceb0: d10020ed     	sub	x13, x7, #0x8
+  20ceb4: aa3303e7     	mvn	x7, x19
+  20ceb8: 9a8f320f     	csel	x15, x16, x15, lo
+  20cebc: 4b060230     	sub	w16, w17, w6
+  20cec0: 8b0c00ec     	add	x12, x7, x12
+  20cec4: aa2f03f1     	mvn	x17, x15
+  20cec8: 0b10016f     	add	w15, w11, w16
+  20cecc: 8b06018c     	add	x12, x12, x6
+  20ced0: 8b060230     	add	x16, x17, x6
+  20ced4: fc5f85a0     	ldr	d0, [x13], #-0x8
+  20ced8: b1002210     	adds	x16, x16, #0x8
+  20cedc: 0e200800     	rev64	v0.8b, v0.8b
+  20cee0: fc2b4900     	str	d0, [x8, w11, uxtw]
+  20cee4: 1100216b     	add	w11, w11, #0x8
+  20cee8: 54ffff61     	b.ne	0x20ced4 <wd_record+0xa6c>
+  20ceec: 2a0f03eb     	mov	w11, w15
+  20cef0: d10005cd     	sub	x13, x14, #0x1
+  20cef4: 2a0b03ee     	mov	w14, w11
+  20cef8: 110005cb     	add	w11, w14, #0x1
+  20cefc: 7107fd7f     	cmp	w11, #0x1ff
+  20cf00: 540001c8     	b.hi	0x20cf38 <wd_record+0xad0>
+  20cf04: 386c69af     	ldrb	w15, [x13, x12]
+  20cf08: f100058c     	subs	x12, x12, #0x1
+  20cf0c: 382e490f     	strb	w15, [x8, w14, uxtw]
+  20cf10: 2a0b03ee     	mov	w14, w11
+  20cf14: 54ffff21     	b.ne	0x20cef8 <wd_record+0xa90>
+  20cf18: 14000009     	b	0x20cf3c <wd_record+0xad4>
+  20cf1c: 7107f97f     	cmp	w11, #0x1fe
+  20cf20: 540000e8     	b.hi	0x20cf3c <wd_record+0xad4>
+  20cf24: 1100056c     	add	w12, w11, #0x1
+  20cf28: 5280060d     	mov	w13, #0x30              // =48
+  20cf2c: 382b490d     	strb	w13, [x8, w11, uxtw]
+  20cf30: 2a0c03eb     	mov	w11, w12
+  20cf34: 14000002     	b	0x20cf3c <wd_record+0xad4>
+  20cf38: 2a0e03eb     	mov	w11, w14
+  20cf3c: 2a0b03ed     	mov	w13, w11
+  20cf40: 7107f97f     	cmp	w11, #0x1fe
+  20cf44: 382d691f     	strb	wzr, [x8, x13]
+  20cf48: 54001028     	b.hi	0x20d14c <wd_record+0xce4>
+  20cf4c: 7107f97f     	cmp	w11, #0x1fe
+  20cf50: 910005ac     	add	x12, x13, #0x1
+  20cf54: 5280040e     	mov	w14, #0x20              // =32
+  20cf58: 382d690e     	strb	w14, [x8, x13]
+  20cf5c: 54000fa0     	b.eq	0x20d150 <wd_record+0xce8>
+  20cf60: 910009ae     	add	x14, x13, #0x2
+  20cf64: 7107f17f     	cmp	w11, #0x1fc
+  20cf68: 52800c4f     	mov	w15, #0x62              // =98
+  20cf6c: 382c690f     	strb	w15, [x8, x12]
+  20cf70: 2a0e03ec     	mov	w12, w14
+  20cf74: 54000ee8     	b.hi	0x20d150 <wd_record+0xce8>
+  20cf78: 91000daf     	add	x15, x13, #0x3
+  20cf7c: 52800c2c     	mov	w12, #0x61              // =97
+  20cf80: 7107f17f     	cmp	w11, #0x1fc
+  20cf84: 382e690c     	strb	w12, [x8, x14]
+  20cf88: 2a0f03ec     	mov	w12, w15
+  20cf8c: 54000e20     	b.eq	0x20d150 <wd_record+0xce8>
+  20cf90: 910011ae     	add	x14, x13, #0x4
+  20cf94: 52800c6c     	mov	w12, #0x63              // =99
+  20cf98: 7107e97f     	cmp	w11, #0x1fa
+  20cf9c: 382f690c     	strb	w12, [x8, x15]
+  20cfa0: 2a0e03ec     	mov	w12, w14
+  20cfa4: 54000d68     	b.hi	0x20d150 <wd_record+0xce8>
+  20cfa8: 910015af     	add	x15, x13, #0x5
+  20cfac: 52800d6c     	mov	w12, #0x6b              // =107
+  20cfb0: 7107e97f     	cmp	w11, #0x1fa
+  20cfb4: 382e690c     	strb	w12, [x8, x14]
+  20cfb8: 2a0f03ec     	mov	w12, w15
+  20cfbc: 54000ca0     	b.eq	0x20d150 <wd_record+0xce8>
+  20cfc0: 910019ae     	add	x14, x13, #0x6
+  20cfc4: 52800cac     	mov	w12, #0x65              // =101
+  20cfc8: 7107e17f     	cmp	w11, #0x1f8
+  20cfcc: 382f690c     	strb	w12, [x8, x15]
+  20cfd0: 2a0e03ec     	mov	w12, w14
+  20cfd4: 54000be8     	b.hi	0x20d150 <wd_record+0xce8>
+  20cfd8: 91001daf     	add	x15, x13, #0x7
+  20cfdc: 52800dcc     	mov	w12, #0x6e              // =110
+  20cfe0: 7107e17f     	cmp	w11, #0x1f8
+  20cfe4: 382e690c     	strb	w12, [x8, x14]
+  20cfe8: 2a0f03ec     	mov	w12, w15
+  20cfec: 54000b20     	b.eq	0x20d150 <wd_record+0xce8>
+  20cff0: 910021ae     	add	x14, x13, #0x8
+  20cff4: 52800c8c     	mov	w12, #0x64              // =100
+  20cff8: 7107d97f     	cmp	w11, #0x1f6
+  20cffc: 382f690c     	strb	w12, [x8, x15]
+  20d000: 2a0e03ec     	mov	w12, w14
+  20d004: 54000a68     	b.hi	0x20d150 <wd_record+0xce8>
+  20d008: 910025af     	add	x15, x13, #0x9
+  20d00c: 528007ac     	mov	w12, #0x3d              // =61
+  20d010: 7107d97f     	cmp	w11, #0x1f6
+  20d014: 382e690c     	strb	w12, [x8, x14]
+  20d018: 2a0f03ec     	mov	w12, w15
+  20d01c: 540009a0     	b.eq	0x20d150 <wd_record+0xce8>
+  20d020: 910029ae     	add	x14, x13, #0xa
+  20d024: 52800e6c     	mov	w12, #0x73              // =115
+  20d028: 7107d17f     	cmp	w11, #0x1f4
+  20d02c: 382f690c     	strb	w12, [x8, x15]
+  20d030: 2a0e03ec     	mov	w12, w14
+  20d034: 540008e8     	b.hi	0x20d150 <wd_record+0xce8>
+  20d038: 91002daf     	add	x15, x13, #0xb
+  20d03c: 52800f2c     	mov	w12, #0x79              // =121
+  20d040: 7107d17f     	cmp	w11, #0x1f4
+  20d044: 382e690c     	strb	w12, [x8, x14]
+  20d048: 2a0f03ec     	mov	w12, w15
+  20d04c: 54000820     	b.eq	0x20d150 <wd_record+0xce8>
+  20d050: 910031ae     	add	x14, x13, #0xc
+  20d054: 52800e6c     	mov	w12, #0x73              // =115
+  20d058: 7107c97f     	cmp	w11, #0x1f2
+  20d05c: 382f690c     	strb	w12, [x8, x15]
+  20d060: 2a0e03ec     	mov	w12, w14
+  20d064: 54000768     	b.hi	0x20d150 <wd_record+0xce8>
+  20d068: 910035af     	add	x15, x13, #0xd
+  20d06c: 52800e4c     	mov	w12, #0x72              // =114
+  20d070: 7107c97f     	cmp	w11, #0x1f2
+  20d074: 382e690c     	strb	w12, [x8, x14]
+  20d078: 2a0f03ec     	mov	w12, w15
+  20d07c: 540006a0     	b.eq	0x20d150 <wd_record+0xce8>
+  20d080: 910039ae     	add	x14, x13, #0xe
+  20d084: 52800e2c     	mov	w12, #0x71              // =113
+  20d088: 7107c17f     	cmp	w11, #0x1f0
+  20d08c: 382f690c     	strb	w12, [x8, x15]
+  20d090: 2a0e03ec     	mov	w12, w14
+  20d094: 540005e8     	b.hi	0x20d150 <wd_record+0xce8>
+  20d098: 91003daf     	add	x15, x13, #0xf
+  20d09c: 528005ac     	mov	w12, #0x2d              // =45
+  20d0a0: 7107c17f     	cmp	w11, #0x1f0
+  20d0a4: 382e690c     	strb	w12, [x8, x14]
+  20d0a8: 2a0f03ec     	mov	w12, w15
+  20d0ac: 54000520     	b.eq	0x20d150 <wd_record+0xce8>
+  20d0b0: 910041ae     	add	x14, x13, #0x10
+  20d0b4: 52800c4c     	mov	w12, #0x62              // =98
+  20d0b8: 7107b97f     	cmp	w11, #0x1ee
+  20d0bc: 382f690c     	strb	w12, [x8, x15]
+  20d0c0: 2a0e03ec     	mov	w12, w14
+  20d0c4: 54000468     	b.hi	0x20d150 <wd_record+0xce8>
+  20d0c8: 910045af     	add	x15, x13, #0x11
+  20d0cc: 5280040c     	mov	w12, #0x20              // =32
+  20d0d0: 7107b97f     	cmp	w11, #0x1ee
+  20d0d4: 382e690c     	strb	w12, [x8, x14]
+  20d0d8: 2a0f03ec     	mov	w12, w15
+  20d0dc: 540003a0     	b.eq	0x20d150 <wd_record+0xce8>
+  20d0e0: 910049ae     	add	x14, x13, #0x12
+  20d0e4: 52800dac     	mov	w12, #0x6d              // =109
+  20d0e8: 7107b17f     	cmp	w11, #0x1ec
+  20d0ec: 382f690c     	strb	w12, [x8, x15]
+  20d0f0: 2a0e03ec     	mov	w12, w14
+  20d0f4: 540002e8     	b.hi	0x20d150 <wd_record+0xce8>
+  20d0f8: 91004daf     	add	x15, x13, #0x13
+  20d0fc: 52800dec     	mov	w12, #0x6f              // =111
+  20d100: 7107b17f     	cmp	w11, #0x1ec
+  20d104: 382e690c     	strb	w12, [x8, x14]
+  20d108: 2a0f03ec     	mov	w12, w15
+  20d10c: 54000220     	b.eq	0x20d150 <wd_record+0xce8>
+  20d110: 910051ae     	add	x14, x13, #0x14
+  20d114: 52800c8c     	mov	w12, #0x64              // =100
+  20d118: 7107a97f     	cmp	w11, #0x1ea
+  20d11c: 382f690c     	strb	w12, [x8, x15]
+  20d120: 2a0e03ec     	mov	w12, w14
+  20d124: 54000168     	b.hi	0x20d150 <wd_record+0xce8>
+  20d128: 910055ad     	add	x13, x13, #0x15
+  20d12c: 52800cac     	mov	w12, #0x65              // =101
+  20d130: 382e690c     	strb	w12, [x8, x14]
+  20d134: 2a0d03ec     	mov	w12, w13
+  20d138: 540000c0     	b.eq	0x20d150 <wd_record+0xce8>
+  20d13c: 1100596c     	add	w12, w11, #0x16
+  20d140: 528007ab     	mov	w11, #0x3d              // =61
+  20d144: 382d690b     	strb	w11, [x8, x13]
+  20d148: 14000002     	b	0x20d150 <wd_record+0xce8>
+  20d14c: 2a0b03ec     	mov	w12, w11
+  20d150: 90ffffab     	adrp	x11, 0x201000
+  20d154: 9121556b     	add	x11, x11, #0x855
+  20d158: 7100009f     	cmp	w4, #0x0
+  20d15c: 90ffffad     	adrp	x13, 0x201000
+  20d160: 9100b5ad     	add	x13, x13, #0x2d
+  20d164: 2a0c03ee     	mov	w14, w12
+  20d168: 9a8b01ad     	csel	x13, x13, x11, eq
+  20d16c: 382e691f     	strb	wzr, [x8, x14]
+  20d170: 394001ab     	ldrb	w11, [x13]
+  20d174: 340001ab     	cbz	w11, 0x20d1a8 <wd_record+0xd40>
+  20d178: 910005ad     	add	x13, x13, #0x1
+  20d17c: 1100058f     	add	w15, w12, #0x1
+  20d180: 7107fdff     	cmp	w15, #0x1ff
+  20d184: 540000c8     	b.hi	0x20d19c <wd_record+0xd34>
+  20d188: 382c490b     	strb	w11, [x8, w12, uxtw]
+  20d18c: 2a0f03ec     	mov	w12, w15
+  20d190: 384015ab     	ldrb	w11, [x13], #0x1
+  20d194: 35ffff4b     	cbnz	w11, 0x20d17c <wd_record+0xd14>
+  20d198: 14000002     	b	0x20d1a0 <wd_record+0xd38>
+  20d19c: 2a0c03ef     	mov	w15, w12
+  20d1a0: 2a0f03ee     	mov	w14, w15
+  20d1a4: 2a0f03ec     	mov	w12, w15
+  20d1a8: 7107f99f     	cmp	w12, #0x1fe
+  20d1ac: 382e691f     	strb	wzr, [x8, x14]
+  20d1b0: 540008c8     	b.hi	0x20d2c8 <wd_record+0xe60>
+  20d1b4: 2a0c03ed     	mov	w13, w12
+  20d1b8: 7107f99f     	cmp	w12, #0x1fe
+  20d1bc: 5280040f     	mov	w15, #0x20              // =32
+  20d1c0: 910005ab     	add	x11, x13, #0x1
+  20d1c4: 382e690f     	strb	w15, [x8, x14]
+  20d1c8: 54000820     	b.eq	0x20d2cc <wd_record+0xe64>
+  20d1cc: 910009ae     	add	x14, x13, #0x2
+  20d1d0: 7107f19f     	cmp	w12, #0x1fc
+  20d1d4: 52800c8f     	mov	w15, #0x64              // =100
+  20d1d8: 382b690f     	strb	w15, [x8, x11]
+  20d1dc: 2a0e03eb     	mov	w11, w14
+  20d1e0: 54000768     	b.hi	0x20d2cc <wd_record+0xe64>
+  20d1e4: 91000daf     	add	x15, x13, #0x3
+  20d1e8: 52800cab     	mov	w11, #0x65              // =101
+  20d1ec: 7107f19f     	cmp	w12, #0x1fc
+  20d1f0: 382e690b     	strb	w11, [x8, x14]
+  20d1f4: 2a0f03eb     	mov	w11, w15
+  20d1f8: 540006a0     	b.eq	0x20d2cc <wd_record+0xe64>
+  20d1fc: 910011ae     	add	x14, x13, #0x4
+  20d200: 52800c2b     	mov	w11, #0x61              // =97
+  20d204: 7107e99f     	cmp	w12, #0x1fa
+  20d208: 382f690b     	strb	w11, [x8, x15]
+  20d20c: 2a0e03eb     	mov	w11, w14
+  20d210: 540005e8     	b.hi	0x20d2cc <wd_record+0xe64>
+  20d214: 910015af     	add	x15, x13, #0x5
+  20d218: 52800c8b     	mov	w11, #0x64              // =100
+  20d21c: 7107e99f     	cmp	w12, #0x1fa
+  20d220: 382e690b     	strb	w11, [x8, x14]
+  20d224: 2a0f03eb     	mov	w11, w15
+  20d228: 54000520     	b.eq	0x20d2cc <wd_record+0xe64>
+  20d22c: 910019ae     	add	x14, x13, #0x6
+  20d230: 52800d8b     	mov	w11, #0x6c              // =108
+  20d234: 7107e19f     	cmp	w12, #0x1f8
+  20d238: 382f690b     	strb	w11, [x8, x15]
+  20d23c: 2a0e03eb     	mov	w11, w14
+  20d240: 54000468     	b.hi	0x20d2cc <wd_record+0xe64>
+  20d244: 91001daf     	add	x15, x13, #0x7
+  20d248: 52800d2b     	mov	w11, #0x69              // =105
+  20d24c: 7107e19f     	cmp	w12, #0x1f8
+  20d250: 382e690b     	strb	w11, [x8, x14]
+  20d254: 2a0f03eb     	mov	w11, w15
+  20d258: 540003a0     	b.eq	0x20d2cc <wd_record+0xe64>
+  20d25c: 910021ae     	add	x14, x13, #0x8
+  20d260: 52800dcb     	mov	w11, #0x6e              // =110
+  20d264: 7107d99f     	cmp	w12, #0x1f6
+  20d268: 382f690b     	strb	w11, [x8, x15]
+  20d26c: 2a0e03eb     	mov	w11, w14
+  20d270: 540002e8     	b.hi	0x20d2cc <wd_record+0xe64>
+  20d274: 910025af     	add	x15, x13, #0x9
+  20d278: 52800cab     	mov	w11, #0x65              // =101
+  20d27c: 7107d99f     	cmp	w12, #0x1f6
+  20d280: 382e690b     	strb	w11, [x8, x14]
+  20d284: 2a0f03eb     	mov	w11, w15
+  20d288: 54000220     	b.eq	0x20d2cc <wd_record+0xe64>
+  20d28c: 910029ae     	add	x14, x13, #0xa
+  20d290: 52800beb     	mov	w11, #0x5f              // =95
+  20d294: 7107d19f     	cmp	w12, #0x1f4
+  20d298: 382f690b     	strb	w11, [x8, x15]
+  20d29c: 2a0e03eb     	mov	w11, w14
+  20d2a0: 54000168     	b.hi	0x20d2cc <wd_record+0xe64>
+  20d2a4: 91002dad     	add	x13, x13, #0xb
+  20d2a8: 52800e6b     	mov	w11, #0x73              // =115
+  20d2ac: 382e690b     	strb	w11, [x8, x14]
+  20d2b0: 2a0d03eb     	mov	w11, w13
+  20d2b4: 540000c0     	b.eq	0x20d2cc <wd_record+0xe64>
+  20d2b8: 1100318b     	add	w11, w12, #0xc
+  20d2bc: 528007ac     	mov	w12, #0x3d              // =61
+  20d2c0: 382d690c     	strb	w12, [x8, x13]
+  20d2c4: 14000002     	b	0x20d2cc <wd_record+0xe64>
+  20d2c8: 2a0c03eb     	mov	w11, w12
+  20d2cc: 382b491f     	strb	wzr, [x8, w11, uxtw]
+  20d2d0: 34000943     	cbz	w3, 0x20d3f8 <wd_record+0xf90>
+  20d2d4: b202e7ef     	mov	x15, #-0x3333333333333334 // =-3689348814741910324
+  20d2d8: aa1f03ec     	mov	x12, xzr
+  20d2dc: 2a0303ee     	mov	w14, w3
+  20d2e0: 9280000d     	mov	x13, #-0x1              // =-1
+  20d2e4: f29999af     	movk	x15, #0xcccd
+  20d2e8: 52800150     	mov	w16, #0xa               // =10
+  20d2ec: 910023f1     	add	x17, sp, #0x8
+  20d2f0: 9bcf7dc3     	umulh	x3, x14, x15
+  20d2f4: f100599f     	cmp	x12, #0x16
+  20d2f8: 910005ad     	add	x13, x13, #0x1
+  20d2fc: d343fc63     	lsr	x3, x3, #3
+  20d300: 1b10b864     	msub	w4, w3, w16, w14
+  20d304: 321c0484     	orr	w4, w4, #0x30
+  20d308: 382c6a24     	strb	w4, [x17, x12]
+  20d30c: 9100058c     	add	x12, x12, #0x1
+  20d310: 54000088     	b.hi	0x20d320 <wd_record+0xeb8>
+  20d314: f10025df     	cmp	x14, #0x9
+  20d318: aa0303ee     	mov	x14, x3
+  20d31c: 54fffea8     	b.hi	0x20d2f0 <wd_record+0xe88>
+  20d320: 11000563     	add	w3, w11, #0x1
+  20d324: 52804004     	mov	w4, #0x200              // =512
+  20d328: 2a2b03e6     	mvn	w6, w11
+  20d32c: 7108007f     	cmp	w3, #0x200
+  20d330: d1000590     	sub	x16, x12, #0x1
+  20d334: 1a8b948e     	csinc	w14, w4, w11, ls
+  20d338: 0b0601cf     	add	w15, w14, w6
+  20d33c: 910023ee     	add	x14, sp, #0x8
+  20d340: eb0f021f     	cmp	x16, x15
+  20d344: 9a8f3211     	csel	x17, x16, x15, lo
+  20d348: f100423f     	cmp	x17, #0x10
+  20d34c: 54000403     	b.lo	0x20d3cc <wd_record+0xf64>
+  20d350: 7108007f     	cmp	w3, #0x200
+  20d354: 1a8b9483     	csinc	w3, w4, w11, ls
+  20d358: 0b060063     	add	w3, w3, w6
+  20d35c: eb03021f     	cmp	x16, x3
+  20d360: 9a833203     	csel	x3, x16, x3, lo
+  20d364: 2b03017f     	cmn	w11, w3
+  20d368: 54000322     	b.hs	0x20d3cc <wd_record+0xf64>
+  20d36c: 91000631     	add	x17, x17, #0x1
+  20d370: 52800104     	mov	w4, #0x8                // =8
+  20d374: f2400a23     	ands	x3, x17, #0x7
+  20d378: 9a830083     	csel	x3, x4, x3, eq
+  20d37c: eb0f01bf     	cmp	x13, x15
+  20d380: 8b0c01c4     	add	x4, x14, x12
+  20d384: 9a8f31a6     	csel	x6, x13, x15, lo
+  20d388: eb0f021f     	cmp	x16, x15
+  20d38c: d100208d     	sub	x13, x4, #0x8
+  20d390: aa2603e4     	mvn	x4, x6
+  20d394: 9a8f320f     	csel	x15, x16, x15, lo
+  20d398: 4b030230     	sub	w16, w17, w3
+  20d39c: 8b0c008c     	add	x12, x4, x12
+  20d3a0: aa2f03f1     	mvn	x17, x15
+  20d3a4: 0b10016f     	add	w15, w11, w16
+  20d3a8: 8b03018c     	add	x12, x12, x3
+  20d3ac: 8b030230     	add	x16, x17, x3
+  20d3b0: fc5f85a0     	ldr	d0, [x13], #-0x8
+  20d3b4: b1002210     	adds	x16, x16, #0x8
+  20d3b8: 0e200800     	rev64	v0.8b, v0.8b
+  20d3bc: fc2b4900     	str	d0, [x8, w11, uxtw]
+  20d3c0: 1100216b     	add	w11, w11, #0x8
+  20d3c4: 54ffff61     	b.ne	0x20d3b0 <wd_record+0xf48>
+  20d3c8: 2a0f03eb     	mov	w11, w15
+  20d3cc: d10005cd     	sub	x13, x14, #0x1
+  20d3d0: 2a0b03ee     	mov	w14, w11
+  20d3d4: 110005cb     	add	w11, w14, #0x1
+  20d3d8: 7107fd7f     	cmp	w11, #0x1ff
+  20d3dc: 540001c8     	b.hi	0x20d414 <wd_record+0xfac>
+  20d3e0: 386c69af     	ldrb	w15, [x13, x12]
+  20d3e4: f100058c     	subs	x12, x12, #0x1
+  20d3e8: 382e490f     	strb	w15, [x8, w14, uxtw]
+  20d3ec: 2a0b03ee     	mov	w14, w11
+  20d3f0: 54ffff21     	b.ne	0x20d3d4 <wd_record+0xf6c>
+  20d3f4: 14000009     	b	0x20d418 <wd_record+0xfb0>
+  20d3f8: 7107f97f     	cmp	w11, #0x1fe
+  20d3fc: 540000e8     	b.hi	0x20d418 <wd_record+0xfb0>
+  20d400: 1100056c     	add	w12, w11, #0x1
+  20d404: 5280060d     	mov	w13, #0x30              // =48
+  20d408: 382b490d     	strb	w13, [x8, w11, uxtw]
+  20d40c: 2a0c03eb     	mov	w11, w12
+  20d410: 14000002     	b	0x20d418 <wd_record+0xfb0>
+  20d414: 2a0e03eb     	mov	w11, w14
+  20d418: 2a0b03ec     	mov	w12, w11
+  20d41c: 382c691f     	strb	wzr, [x8, x12]
+  20d420: 34001b20     	cbz	w0, 0x20d784 <wd_record+0x131c>
+  20d424: 7100041f     	cmp	w0, #0x1
+  20d428: 54001220     	b.eq	0x20d66c <wd_record+0x1204>
+  20d42c: 7100101f     	cmp	w0, #0x4
+  20d430: 54007641     	b.ne	0x20e2f8 <wd_record+0x1e90>
+  20d434: 7107fd7f     	cmp	w11, #0x1ff
+  20d438: 54003162     	b.hs	0x20da64 <wd_record+0x15fc>
+  20d43c: 7107f97f     	cmp	w11, #0x1fe
+  20d440: 9100058d     	add	x13, x12, #0x1
+  20d444: 5280040e     	mov	w14, #0x20              // =32
+  20d448: 382c690e     	strb	w14, [x8, x12]
+  20d44c: 540030e0     	b.eq	0x20da68 <wd_record+0x1600>
+  20d450: 9100098e     	add	x14, x12, #0x2
+  20d454: 7107f17f     	cmp	w11, #0x1fc
+  20d458: 52800e4f     	mov	w15, #0x72              // =114
+  20d45c: 382d690f     	strb	w15, [x8, x13]
+  20d460: 2a0e03ed     	mov	w13, w14
+  20d464: 54003028     	b.hi	0x20da68 <wd_record+0x1600>
+  20d468: 91000d8f     	add	x15, x12, #0x3
+  20d46c: 52800cad     	mov	w13, #0x65              // =101
+  20d470: 7107f17f     	cmp	w11, #0x1fc
+  20d474: 382e690d     	strb	w13, [x8, x14]
+  20d478: 2a0f03ed     	mov	w13, w15
+  20d47c: 54002f60     	b.eq	0x20da68 <wd_record+0x1600>
+  20d480: 9100118e     	add	x14, x12, #0x4
+  20d484: 52800e6d     	mov	w13, #0x73              // =115
+  20d488: 7107e97f     	cmp	w11, #0x1fa
+  20d48c: 382f690d     	strb	w13, [x8, x15]
+  20d490: 2a0e03ed     	mov	w13, w14
+  20d494: 54002ea8     	b.hi	0x20da68 <wd_record+0x1600>
+  20d498: 9100158f     	add	x15, x12, #0x5
+  20d49c: 52800ead     	mov	w13, #0x75              // =117
+  20d4a0: 7107e97f     	cmp	w11, #0x1fa
+  20d4a4: 382e690d     	strb	w13, [x8, x14]
+  20d4a8: 2a0f03ed     	mov	w13, w15
+  20d4ac: 54002de0     	b.eq	0x20da68 <wd_record+0x1600>
+  20d4b0: 9100198e     	add	x14, x12, #0x6
+  20d4b4: 52800d8d     	mov	w13, #0x6c              // =108
+  20d4b8: 7107e17f     	cmp	w11, #0x1f8
+  20d4bc: 382f690d     	strb	w13, [x8, x15]
+  20d4c0: 2a0e03ed     	mov	w13, w14
+  20d4c4: 54002d28     	b.hi	0x20da68 <wd_record+0x1600>
+  20d4c8: 91001d8f     	add	x15, x12, #0x7
+  20d4cc: 52800e8d     	mov	w13, #0x74              // =116
+  20d4d0: 7107e17f     	cmp	w11, #0x1f8
+  20d4d4: 382e690d     	strb	w13, [x8, x14]
+  20d4d8: 2a0f03ed     	mov	w13, w15
+  20d4dc: 54002c60     	b.eq	0x20da68 <wd_record+0x1600>
+  20d4e0: 9100218e     	add	x14, x12, #0x8
+  20d4e4: 528007ad     	mov	w13, #0x3d              // =61
+  20d4e8: 7107d97f     	cmp	w11, #0x1f6
+  20d4ec: 382f690d     	strb	w13, [x8, x15]
+  20d4f0: 2a0e03ed     	mov	w13, w14
+  20d4f4: 54002ba8     	b.hi	0x20da68 <wd_record+0x1600>
+  20d4f8: 9100258f     	add	x15, x12, #0x9
+  20d4fc: 52800ccd     	mov	w13, #0x66              // =102
+  20d500: 7107d97f     	cmp	w11, #0x1f6
+  20d504: 382e690d     	strb	w13, [x8, x14]
+  20d508: 2a0f03ed     	mov	w13, w15
+  20d50c: 54002ae0     	b.eq	0x20da68 <wd_record+0x1600>
+  20d510: 9100298e     	add	x14, x12, #0xa
+  20d514: 52800c2d     	mov	w13, #0x61              // =97
+  20d518: 7107d17f     	cmp	w11, #0x1f4
+  20d51c: 382f690d     	strb	w13, [x8, x15]
+  20d520: 2a0e03ed     	mov	w13, w14
+  20d524: 54002a28     	b.hi	0x20da68 <wd_record+0x1600>
+  20d528: 91002d8f     	add	x15, x12, #0xb
+  20d52c: 52800d2d     	mov	w13, #0x69              // =105
+  20d530: 7107d17f     	cmp	w11, #0x1f4
+  20d534: 382e690d     	strb	w13, [x8, x14]
+  20d538: 2a0f03ed     	mov	w13, w15
+  20d53c: 54002960     	b.eq	0x20da68 <wd_record+0x1600>
+  20d540: 9100318e     	add	x14, x12, #0xc
+  20d544: 52800d8d     	mov	w13, #0x6c              // =108
+  20d548: 7107c97f     	cmp	w11, #0x1f2
+  20d54c: 382f690d     	strb	w13, [x8, x15]
+  20d550: 2a0e03ed     	mov	w13, w14
+  20d554: 540028a8     	b.hi	0x20da68 <wd_record+0x1600>
+  20d558: 9100358f     	add	x15, x12, #0xd
+  20d55c: 52800cad     	mov	w13, #0x65              // =101
+  20d560: 7107c97f     	cmp	w11, #0x1f2
+  20d564: 382e690d     	strb	w13, [x8, x14]
+  20d568: 2a0f03ed     	mov	w13, w15
+  20d56c: 540027e0     	b.eq	0x20da68 <wd_record+0x1600>
+  20d570: 9100398e     	add	x14, x12, #0xe
+  20d574: 52800c8d     	mov	w13, #0x64              // =100
+  20d578: 7107c17f     	cmp	w11, #0x1f0
+  20d57c: 382f690d     	strb	w13, [x8, x15]
+  20d580: 2a0e03ed     	mov	w13, w14
+  20d584: 54002728     	b.hi	0x20da68 <wd_record+0x1600>
+  20d588: 91003d8f     	add	x15, x12, #0xf
+  20d58c: 5280040d     	mov	w13, #0x20              // =32
+  20d590: 7107c17f     	cmp	w11, #0x1f0
+  20d594: 382e690d     	strb	w13, [x8, x14]
+  20d598: 2a0f03ed     	mov	w13, w15
+  20d59c: 54002660     	b.eq	0x20da68 <wd_record+0x1600>
+  20d5a0: 9100418e     	add	x14, x12, #0x10
+  20d5a4: 52800eed     	mov	w13, #0x77              // =119
+  20d5a8: 7107b97f     	cmp	w11, #0x1ee
+  20d5ac: 382f690d     	strb	w13, [x8, x15]
+  20d5b0: 2a0e03ed     	mov	w13, w14
+  20d5b4: 540025a8     	b.hi	0x20da68 <wd_record+0x1600>
+  20d5b8: 9100458f     	add	x15, x12, #0x11
+  20d5bc: 52800e4d     	mov	w13, #0x72              // =114
+  20d5c0: 7107b97f     	cmp	w11, #0x1ee
+  20d5c4: 382e690d     	strb	w13, [x8, x14]
+  20d5c8: 2a0f03ed     	mov	w13, w15
+  20d5cc: 540024e0     	b.eq	0x20da68 <wd_record+0x1600>
+  20d5d0: 9100498e     	add	x14, x12, #0x12
+  20d5d4: 52800d2d     	mov	w13, #0x69              // =105
+  20d5d8: 7107b17f     	cmp	w11, #0x1ec
+  20d5dc: 382f690d     	strb	w13, [x8, x15]
+  20d5e0: 2a0e03ed     	mov	w13, w14
+  20d5e4: 54002428     	b.hi	0x20da68 <wd_record+0x1600>
+  20d5e8: 91004d8f     	add	x15, x12, #0x13
+  20d5ec: 52800e8d     	mov	w13, #0x74              // =116
+  20d5f0: 7107b17f     	cmp	w11, #0x1ec
+  20d5f4: 382e690d     	strb	w13, [x8, x14]
+  20d5f8: 2a0f03ed     	mov	w13, w15
+  20d5fc: 54002360     	b.eq	0x20da68 <wd_record+0x1600>
+  20d600: 9100518e     	add	x14, x12, #0x14
+  20d604: 52800cad     	mov	w13, #0x65              // =101
+  20d608: 7107a97f     	cmp	w11, #0x1ea
+  20d60c: 382f690d     	strb	w13, [x8, x15]
+  20d610: 2a0e03ed     	mov	w13, w14
+  20d614: 540022a8     	b.hi	0x20da68 <wd_record+0x1600>
+  20d618: 9100558f     	add	x15, x12, #0x15
+  20d61c: 52800bed     	mov	w13, #0x5f              // =95
+  20d620: 7107a97f     	cmp	w11, #0x1ea
+  20d624: 382e690d     	strb	w13, [x8, x14]
+  20d628: 2a0f03ed     	mov	w13, w15
+  20d62c: 540021e0     	b.eq	0x20da68 <wd_record+0x1600>
+  20d630: 9100598e     	add	x14, x12, #0x16
+  20d634: 52800e4d     	mov	w13, #0x72              // =114
+  20d638: 7107a17f     	cmp	w11, #0x1e8
+  20d63c: 382f690d     	strb	w13, [x8, x15]
+  20d640: 2a0e03ed     	mov	w13, w14
+  20d644: 54002128     	b.hi	0x20da68 <wd_record+0x1600>
+  20d648: 91005d8c     	add	x12, x12, #0x17
+  20d64c: 52800c6d     	mov	w13, #0x63              // =99
+  20d650: 382e690d     	strb	w13, [x8, x14]
+  20d654: 2a0c03ed     	mov	w13, w12
+  20d658: 54002080     	b.eq	0x20da68 <wd_record+0x1600>
+  20d65c: 1100616d     	add	w13, w11, #0x18
+  20d660: 528007ab     	mov	w11, #0x3d              // =61
+  20d664: 382c690b     	strb	w11, [x8, x12]
+  20d668: 14000100     	b	0x20da68 <wd_record+0x1600>
+  20d66c: 7107fd7f     	cmp	w11, #0x1ff
+  20d670: 54000cc2     	b.hs	0x20d808 <wd_record+0x13a0>
+  20d674: 7107f97f     	cmp	w11, #0x1fe
+  20d678: 9100058d     	add	x13, x12, #0x1
+  20d67c: 5280040e     	mov	w14, #0x20              // =32
+  20d680: 382c690e     	strb	w14, [x8, x12]
+  20d684: 54000c40     	b.eq	0x20d80c <wd_record+0x13a4>
+  20d688: 9100098e     	add	x14, x12, #0x2
+  20d68c: 7107f17f     	cmp	w11, #0x1fc
+  20d690: 52800e6f     	mov	w15, #0x73              // =115
+  20d694: 382d690f     	strb	w15, [x8, x13]
+  20d698: 2a0e03ed     	mov	w13, w14
+  20d69c: 54000b88     	b.hi	0x20d80c <wd_record+0x13a4>
+  20d6a0: 91000d8f     	add	x15, x12, #0x3
+  20d6a4: 52800cad     	mov	w13, #0x65              // =101
+  20d6a8: 7107f17f     	cmp	w11, #0x1fc
+  20d6ac: 382e690d     	strb	w13, [x8, x14]
+  20d6b0: 2a0f03ed     	mov	w13, w15
+  20d6b4: 54000ac0     	b.eq	0x20d80c <wd_record+0x13a4>
+  20d6b8: 9100118e     	add	x14, x12, #0x4
+  20d6bc: 52800dcd     	mov	w13, #0x6e              // =110
+  20d6c0: 7107e97f     	cmp	w11, #0x1fa
+  20d6c4: 382f690d     	strb	w13, [x8, x15]
+  20d6c8: 2a0e03ed     	mov	w13, w14
+  20d6cc: 54000a08     	b.hi	0x20d80c <wd_record+0x13a4>
+  20d6d0: 9100158f     	add	x15, x12, #0x5
+  20d6d4: 52800c8d     	mov	w13, #0x64              // =100
+  20d6d8: 7107e97f     	cmp	w11, #0x1fa
+  20d6dc: 382e690d     	strb	w13, [x8, x14]
+  20d6e0: 2a0f03ed     	mov	w13, w15
+  20d6e4: 54000940     	b.eq	0x20d80c <wd_record+0x13a4>
+  20d6e8: 9100198e     	add	x14, x12, #0x6
+  20d6ec: 52800cad     	mov	w13, #0x65              // =101
+  20d6f0: 7107e17f     	cmp	w11, #0x1f8
+  20d6f4: 382f690d     	strb	w13, [x8, x15]
+  20d6f8: 2a0e03ed     	mov	w13, w14
+  20d6fc: 54000888     	b.hi	0x20d80c <wd_record+0x13a4>
+  20d700: 91001d8f     	add	x15, x12, #0x7
+  20d704: 52800e4d     	mov	w13, #0x72              // =114
+  20d708: 7107e17f     	cmp	w11, #0x1f8
+  20d70c: 382e690d     	strb	w13, [x8, x14]
+  20d710: 2a0f03ed     	mov	w13, w15
+  20d714: 540007c0     	b.eq	0x20d80c <wd_record+0x13a4>
+  20d718: 9100218e     	add	x14, x12, #0x8
+  20d71c: 52800bed     	mov	w13, #0x5f              // =95
+  20d720: 7107d97f     	cmp	w11, #0x1f6
+  20d724: 382f690d     	strb	w13, [x8, x15]
+  20d728: 2a0e03ed     	mov	w13, w14
+  20d72c: 54000708     	b.hi	0x20d80c <wd_record+0x13a4>
+  20d730: 9100258f     	add	x15, x12, #0x9
+  20d734: 52800e0d     	mov	w13, #0x70              // =112
+  20d738: 7107d97f     	cmp	w11, #0x1f6
+  20d73c: 382e690d     	strb	w13, [x8, x14]
+  20d740: 2a0f03ed     	mov	w13, w15
+  20d744: 54000640     	b.eq	0x20d80c <wd_record+0x13a4>
+  20d748: 9100298e     	add	x14, x12, #0xa
+  20d74c: 52800d2d     	mov	w13, #0x69              // =105
+  20d750: 7107d17f     	cmp	w11, #0x1f4
+  20d754: 382f690d     	strb	w13, [x8, x15]
+  20d758: 2a0e03ed     	mov	w13, w14
+  20d75c: 54000588     	b.hi	0x20d80c <wd_record+0x13a4>
+  20d760: 91002d8c     	add	x12, x12, #0xb
+  20d764: 52800c8d     	mov	w13, #0x64              // =100
+  20d768: 382e690d     	strb	w13, [x8, x14]
+  20d76c: 2a0c03ed     	mov	w13, w12
+  20d770: 540004e0     	b.eq	0x20d80c <wd_record+0x13a4>
+  20d774: 1100316d     	add	w13, w11, #0xc
+  20d778: 528007ab     	mov	w11, #0x3d              // =61
+  20d77c: 382c690b     	strb	w11, [x8, x12]
+  20d780: 14000023     	b	0x20d80c <wd_record+0x13a4>
+  20d784: 7107f97f     	cmp	w11, #0x1fe
+  20d788: 54000d68     	b.hi	0x20d934 <wd_record+0x14cc>
+  20d78c: 7107f97f     	cmp	w11, #0x1fe
+  20d790: 9100058d     	add	x13, x12, #0x1
+  20d794: 5280040e     	mov	w14, #0x20              // =32
+  20d798: 382c690e     	strb	w14, [x8, x12]
+  20d79c: 54000ce0     	b.eq	0x20d938 <wd_record+0x14d0>
+  20d7a0: 9100098e     	add	x14, x12, #0x2
+  20d7a4: 7107f17f     	cmp	w11, #0x1fc
+  20d7a8: 52800e10     	mov	w16, #0x70              // =112
+  20d7ac: 382d6910     	strb	w16, [x8, x13]
+  20d7b0: 2a0e03ed     	mov	w13, w14
+  20d7b4: 54000c28     	b.hi	0x20d938 <wd_record+0x14d0>
+  20d7b8: 91000d8f     	add	x15, x12, #0x3
+  20d7bc: 7107f17f     	cmp	w11, #0x1fc
+  20d7c0: 382e6910     	strb	w16, [x8, x14]
+  20d7c4: 2a0f03ed     	mov	w13, w15
+  20d7c8: 54000b80     	b.eq	0x20d938 <wd_record+0x14d0>
+  20d7cc: 9100118e     	add	x14, x12, #0x4
+  20d7d0: 52800d2d     	mov	w13, #0x69              // =105
+  20d7d4: 7107e97f     	cmp	w11, #0x1fa
+  20d7d8: 382f690d     	strb	w13, [x8, x15]
+  20d7dc: 2a0e03ed     	mov	w13, w14
+  20d7e0: 54000ac8     	b.hi	0x20d938 <wd_record+0x14d0>
+  20d7e4: 9100158c     	add	x12, x12, #0x5
+  20d7e8: 52800c8d     	mov	w13, #0x64              // =100
+  20d7ec: 382e690d     	strb	w13, [x8, x14]
+  20d7f0: 2a0c03ed     	mov	w13, w12
+  20d7f4: 54000a20     	b.eq	0x20d938 <wd_record+0x14d0>
+  20d7f8: 1100196d     	add	w13, w11, #0x6
+  20d7fc: 528007ab     	mov	w11, #0x3d              // =61
+  20d800: 382c690b     	strb	w11, [x8, x12]
+  20d804: 1400004d     	b	0x20d938 <wd_record+0x14d0>
+  20d808: 2a0b03ed     	mov	w13, w11
+  20d80c: 382d491f     	strb	wzr, [x8, w13, uxtw]
+  20d810: b4001365     	cbz	x5, 0x20da7c <wd_record+0x1614>
+  20d814: b202e7ee     	mov	x14, #-0x3333333333333334 // =-3689348814741910324
+  20d818: aa1f03eb     	mov	x11, xzr
+  20d81c: 9280000c     	mov	x12, #-0x1              // =-1
+  20d820: f29999ae     	movk	x14, #0xcccd
+  20d824: 5280014f     	mov	w15, #0xa               // =10
+  20d828: 910023f0     	add	x16, sp, #0x8
+  20d82c: 9bce7cb1     	umulh	x17, x5, x14
+  20d830: f100597f     	cmp	x11, #0x16
+  20d834: 9100058c     	add	x12, x12, #0x1
+  20d838: d343fe31     	lsr	x17, x17, #3
+  20d83c: 1b0f9620     	msub	w0, w17, w15, w5
+  20d840: 321c0400     	orr	w0, w0, #0x30
+  20d844: 382b6a00     	strb	w0, [x16, x11]
+  20d848: 9100056b     	add	x11, x11, #0x1
+  20d84c: 54000088     	b.hi	0x20d85c <wd_record+0x13f4>
+  20d850: f10024bf     	cmp	x5, #0x9
+  20d854: aa1103e5     	mov	x5, x17
+  20d858: 54fffea8     	b.hi	0x20d82c <wd_record+0x13c4>
+  20d85c: 110005a0     	add	w0, w13, #0x1
+  20d860: 52804001     	mov	w1, #0x200              // =512
+  20d864: 2a2d03e3     	mvn	w3, w13
+  20d868: 7108001f     	cmp	w0, #0x200
+  20d86c: d1000570     	sub	x16, x11, #0x1
+  20d870: 1a8d942e     	csinc	w14, w1, w13, ls
+  20d874: 0b0301cf     	add	w15, w14, w3
+  20d878: 910023ee     	add	x14, sp, #0x8
+  20d87c: eb0f021f     	cmp	x16, x15
+  20d880: 9a8f3211     	csel	x17, x16, x15, lo
+  20d884: f100423f     	cmp	x17, #0x10
+  20d888: 54000403     	b.lo	0x20d908 <wd_record+0x14a0>
+  20d88c: 7108001f     	cmp	w0, #0x200
+  20d890: 1a8d9420     	csinc	w0, w1, w13, ls
+  20d894: 0b030000     	add	w0, w0, w3
+  20d898: eb00021f     	cmp	x16, x0
+  20d89c: 9a803200     	csel	x0, x16, x0, lo
+  20d8a0: 2b0001bf     	cmn	w13, w0
+  20d8a4: 54000322     	b.hs	0x20d908 <wd_record+0x14a0>
+  20d8a8: 91000631     	add	x17, x17, #0x1
+  20d8ac: 52800101     	mov	w1, #0x8                // =8
+  20d8b0: f2400a20     	ands	x0, x17, #0x7
+  20d8b4: 9a800020     	csel	x0, x1, x0, eq
+  20d8b8: eb0f019f     	cmp	x12, x15
+  20d8bc: 8b0b01c1     	add	x1, x14, x11
+  20d8c0: 9a8f3183     	csel	x3, x12, x15, lo
+  20d8c4: eb0f021f     	cmp	x16, x15
+  20d8c8: d100202c     	sub	x12, x1, #0x8
+  20d8cc: aa2303e1     	mvn	x1, x3
+  20d8d0: 9a8f320f     	csel	x15, x16, x15, lo
+  20d8d4: 4b000230     	sub	w16, w17, w0
+  20d8d8: 8b0b002b     	add	x11, x1, x11
+  20d8dc: aa2f03f1     	mvn	x17, x15
+  20d8e0: 0b1001af     	add	w15, w13, w16
+  20d8e4: 8b00016b     	add	x11, x11, x0
+  20d8e8: 8b000230     	add	x16, x17, x0
+  20d8ec: fc5f8580     	ldr	d0, [x12], #-0x8
+  20d8f0: b1002210     	adds	x16, x16, #0x8
+  20d8f4: 0e200800     	rev64	v0.8b, v0.8b
+  20d8f8: fc2d4900     	str	d0, [x8, w13, uxtw]
+  20d8fc: 110021ad     	add	w13, w13, #0x8
+  20d900: 54ffff61     	b.ne	0x20d8ec <wd_record+0x1484>
+  20d904: 2a0f03ed     	mov	w13, w15
+  20d908: d10005cc     	sub	x12, x14, #0x1
+  20d90c: 2a0d03ee     	mov	w14, w13
+  20d910: 110005cd     	add	w13, w14, #0x1
+  20d914: 7107fdbf     	cmp	w13, #0x1ff
+  20d918: 54001768     	b.hi	0x20dc04 <wd_record+0x179c>
+  20d91c: 386b698f     	ldrb	w15, [x12, x11]
+  20d920: f100056b     	subs	x11, x11, #0x1
+  20d924: 382e490f     	strb	w15, [x8, w14, uxtw]
+  20d928: 2a0d03ee     	mov	w14, w13
+  20d92c: 54ffff21     	b.ne	0x20d910 <wd_record+0x14a8>
+  20d930: 1400005b     	b	0x20da9c <wd_record+0x1634>
+  20d934: 2a0b03ed     	mov	w13, w11
+  20d938: 382d491f     	strb	wzr, [x8, w13, uxtw]
+  20d93c: f940042e     	ldr	x14, [x1, #0x8]
+  20d940: b4000b2e     	cbz	x14, 0x20daa4 <wd_record+0x163c>
+  20d944: b202e7ef     	mov	x15, #-0x3333333333333334 // =-3689348814741910324
+  20d948: aa1f03eb     	mov	x11, xzr
+  20d94c: 9280000c     	mov	x12, #-0x1              // =-1
+  20d950: f29999af     	movk	x15, #0xcccd
+  20d954: 52800150     	mov	w16, #0xa               // =10
+  20d958: 910023f1     	add	x17, sp, #0x8
+  20d95c: 9bcf7dc0     	umulh	x0, x14, x15
+  20d960: f100597f     	cmp	x11, #0x16
+  20d964: 9100058c     	add	x12, x12, #0x1
+  20d968: d343fc00     	lsr	x0, x0, #3
+  20d96c: 1b10b803     	msub	w3, w0, w16, w14
+  20d970: 321c0463     	orr	w3, w3, #0x30
+  20d974: 382b6a23     	strb	w3, [x17, x11]
+  20d978: 9100056b     	add	x11, x11, #0x1
+  20d97c: 54000088     	b.hi	0x20d98c <wd_record+0x1524>
+  20d980: f10025df     	cmp	x14, #0x9
+  20d984: aa0003ee     	mov	x14, x0
+  20d988: 54fffea8     	b.hi	0x20d95c <wd_record+0x14f4>
+  20d98c: 110005a0     	add	w0, w13, #0x1
+  20d990: 52804003     	mov	w3, #0x200              // =512
+  20d994: 2a2d03e4     	mvn	w4, w13
+  20d998: 7108001f     	cmp	w0, #0x200
+  20d99c: d1000570     	sub	x16, x11, #0x1
+  20d9a0: 1a8d946e     	csinc	w14, w3, w13, ls
+  20d9a4: 0b0401cf     	add	w15, w14, w4
+  20d9a8: 910023ee     	add	x14, sp, #0x8
+  20d9ac: eb0f021f     	cmp	x16, x15
+  20d9b0: 9a8f3211     	csel	x17, x16, x15, lo
+  20d9b4: f100423f     	cmp	x17, #0x10
+  20d9b8: 54000403     	b.lo	0x20da38 <wd_record+0x15d0>
+  20d9bc: 7108001f     	cmp	w0, #0x200
+  20d9c0: 1a8d9460     	csinc	w0, w3, w13, ls
+  20d9c4: 0b040000     	add	w0, w0, w4
+  20d9c8: eb00021f     	cmp	x16, x0
+  20d9cc: 9a803200     	csel	x0, x16, x0, lo
+  20d9d0: 2b0001bf     	cmn	w13, w0
+  20d9d4: 54000322     	b.hs	0x20da38 <wd_record+0x15d0>
+  20d9d8: 91000631     	add	x17, x17, #0x1
+  20d9dc: 52800103     	mov	w3, #0x8                // =8
+  20d9e0: f2400a20     	ands	x0, x17, #0x7
+  20d9e4: 9a800060     	csel	x0, x3, x0, eq
+  20d9e8: eb0f019f     	cmp	x12, x15
+  20d9ec: 8b0b01c3     	add	x3, x14, x11
+  20d9f0: 9a8f3184     	csel	x4, x12, x15, lo
+  20d9f4: eb0f021f     	cmp	x16, x15
+  20d9f8: d100206c     	sub	x12, x3, #0x8
+  20d9fc: aa2403e3     	mvn	x3, x4
+  20da00: 9a8f320f     	csel	x15, x16, x15, lo
+  20da04: 4b000230     	sub	w16, w17, w0
+  20da08: 8b0b006b     	add	x11, x3, x11
+  20da0c: aa2f03f1     	mvn	x17, x15
+  20da10: 0b1001af     	add	w15, w13, w16
+  20da14: 8b00016b     	add	x11, x11, x0
+  20da18: 8b000230     	add	x16, x17, x0
+  20da1c: fc5f8580     	ldr	d0, [x12], #-0x8
+  20da20: b1002210     	adds	x16, x16, #0x8
+  20da24: 0e200800     	rev64	v0.8b, v0.8b
+  20da28: fc2d4900     	str	d0, [x8, w13, uxtw]
+  20da2c: 110021ad     	add	w13, w13, #0x8
+  20da30: 54ffff61     	b.ne	0x20da1c <wd_record+0x15b4>
+  20da34: 2a0f03ed     	mov	w13, w15
+  20da38: d10005cc     	sub	x12, x14, #0x1
+  20da3c: 2a0d03ee     	mov	w14, w13
+  20da40: 110005cd     	add	w13, w14, #0x1
+  20da44: 7107fdbf     	cmp	w13, #0x1ff
+  20da48: 54000e48     	b.hi	0x20dc10 <wd_record+0x17a8>
+  20da4c: 386b698f     	ldrb	w15, [x12, x11]
+  20da50: f100056b     	subs	x11, x11, #0x1
+  20da54: 382e490f     	strb	w15, [x8, w14, uxtw]
+  20da58: 2a0d03ee     	mov	w14, w13
+  20da5c: 54ffff21     	b.ne	0x20da40 <wd_record+0x15d8>
+  20da60: 1400006d     	b	0x20dc14 <wd_record+0x17ac>
+  20da64: 2a0b03ed     	mov	w13, w11
+  20da68: 382d491f     	strb	wzr, [x8, w13, uxtw]
+  20da6c: b7f802a5     	tbnz	x5, #0x3f, 0x20dac0 <wd_record+0x1658>
+  20da70: b4004805     	cbz	x5, 0x20e370 <wd_record+0x1f08>
+  20da74: aa0503ee     	mov	x14, x5
+  20da78: 14000019     	b	0x20dadc <wd_record+0x1674>
+  20da7c: 7107f9bf     	cmp	w13, #0x1fe
+  20da80: 540000e8     	b.hi	0x20da9c <wd_record+0x1634>
+  20da84: 110005ab     	add	w11, w13, #0x1
+  20da88: 5280060c     	mov	w12, #0x30              // =48
+  20da8c: 382d490c     	strb	w12, [x8, w13, uxtw]
+  20da90: 2a0b03ed     	mov	w13, w11
+  20da94: 2a0b03ec     	mov	w12, w11
+  20da98: 14000216     	b	0x20e2f0 <wd_record+0x1e88>
+  20da9c: 2a0d03ec     	mov	w12, w13
+  20daa0: 14000214     	b	0x20e2f0 <wd_record+0x1e88>
+  20daa4: 7107f9bf     	cmp	w13, #0x1fe
+  20daa8: 54000b68     	b.hi	0x20dc14 <wd_record+0x17ac>
+  20daac: 110005ab     	add	w11, w13, #0x1
+  20dab0: 5280060c     	mov	w12, #0x30              // =48
+  20dab4: 382d490c     	strb	w12, [x8, w13, uxtw]
+  20dab8: 2a0b03ed     	mov	w13, w11
+  20dabc: 14000056     	b	0x20dc14 <wd_record+0x17ac>
+  20dac0: 7107f9bf     	cmp	w13, #0x1fe
+  20dac4: 540000a8     	b.hi	0x20dad8 <wd_record+0x1670>
+  20dac8: 110005ab     	add	w11, w13, #0x1
+  20dacc: 528005ac     	mov	w12, #0x2d              // =45
+  20dad0: 382d490c     	strb	w12, [x8, w13, uxtw]
+  20dad4: 2a0b03ed     	mov	w13, w11
+  20dad8: cb0503ee     	neg	x14, x5
+  20dadc: b202e7ef     	mov	x15, #-0x3333333333333334 // =-3689348814741910324
+  20dae0: aa1f03eb     	mov	x11, xzr
+  20dae4: 9280000c     	mov	x12, #-0x1              // =-1
+  20dae8: f29999af     	movk	x15, #0xcccd
+  20daec: 52800150     	mov	w16, #0xa               // =10
+  20daf0: 910023f1     	add	x17, sp, #0x8
+  20daf4: 9bcf7dc0     	umulh	x0, x14, x15
+  20daf8: f100597f     	cmp	x11, #0x16
+  20dafc: 9100058c     	add	x12, x12, #0x1
+  20db00: d343fc00     	lsr	x0, x0, #3
+  20db04: 1b10b801     	msub	w1, w0, w16, w14
+  20db08: 321c0421     	orr	w1, w1, #0x30
+  20db0c: 382b6a21     	strb	w1, [x17, x11]
+  20db10: 9100056b     	add	x11, x11, #0x1
+  20db14: 54000088     	b.hi	0x20db24 <wd_record+0x16bc>
+  20db18: f10025df     	cmp	x14, #0x9
+  20db1c: aa0003ee     	mov	x14, x0
+  20db20: 54fffea8     	b.hi	0x20daf4 <wd_record+0x168c>
+  20db24: 110005a0     	add	w0, w13, #0x1
+  20db28: 52804001     	mov	w1, #0x200              // =512
+  20db2c: 2a2d03e3     	mvn	w3, w13
+  20db30: 7108001f     	cmp	w0, #0x200
+  20db34: d1000570     	sub	x16, x11, #0x1
+  20db38: 1a8d942e     	csinc	w14, w1, w13, ls
+  20db3c: 0b0301cf     	add	w15, w14, w3
+  20db40: 910023ee     	add	x14, sp, #0x8
+  20db44: eb0f021f     	cmp	x16, x15
+  20db48: 9a8f3211     	csel	x17, x16, x15, lo
+  20db4c: f100423f     	cmp	x17, #0x10
+  20db50: 54000403     	b.lo	0x20dbd0 <wd_record+0x1768>
+  20db54: 7108001f     	cmp	w0, #0x200
+  20db58: 1a8d9420     	csinc	w0, w1, w13, ls
+  20db5c: 0b030000     	add	w0, w0, w3
+  20db60: eb00021f     	cmp	x16, x0
+  20db64: 9a803200     	csel	x0, x16, x0, lo
+  20db68: 2b0001bf     	cmn	w13, w0
+  20db6c: 54000322     	b.hs	0x20dbd0 <wd_record+0x1768>
+  20db70: 91000631     	add	x17, x17, #0x1
+  20db74: 52800101     	mov	w1, #0x8                // =8
+  20db78: f2400a20     	ands	x0, x17, #0x7
+  20db7c: 9a800020     	csel	x0, x1, x0, eq
+  20db80: eb0f019f     	cmp	x12, x15
+  20db84: 8b0b01c1     	add	x1, x14, x11
+  20db88: 9a8f3183     	csel	x3, x12, x15, lo
+  20db8c: eb0f021f     	cmp	x16, x15
+  20db90: d100202c     	sub	x12, x1, #0x8
+  20db94: aa2303e1     	mvn	x1, x3
+  20db98: 9a8f320f     	csel	x15, x16, x15, lo
+  20db9c: 4b000230     	sub	w16, w17, w0
+  20dba0: 8b0b002b     	add	x11, x1, x11
+  20dba4: aa2f03f1     	mvn	x17, x15
+  20dba8: 0b1001af     	add	w15, w13, w16
+  20dbac: 8b00016b     	add	x11, x11, x0
+  20dbb0: 8b000230     	add	x16, x17, x0
+  20dbb4: fc5f8580     	ldr	d0, [x12], #-0x8
+  20dbb8: b1002210     	adds	x16, x16, #0x8
+  20dbbc: 0e200800     	rev64	v0.8b, v0.8b
+  20dbc0: fc2d4900     	str	d0, [x8, w13, uxtw]
+  20dbc4: 110021ad     	add	w13, w13, #0x8
+  20dbc8: 54ffff61     	b.ne	0x20dbb4 <wd_record+0x174c>
+  20dbcc: 2a0f03ed     	mov	w13, w15
+  20dbd0: d10005cc     	sub	x12, x14, #0x1
+  20dbd4: 2a0d03ee     	mov	w14, w13
+  20dbd8: 110005cd     	add	w13, w14, #0x1
+  20dbdc: 7107fdbf     	cmp	w13, #0x1ff
+  20dbe0: 540000e8     	b.hi	0x20dbfc <wd_record+0x1794>
+  20dbe4: 386b698f     	ldrb	w15, [x12, x11]
+  20dbe8: f100056b     	subs	x11, x11, #0x1
+  20dbec: 382e490f     	strb	w15, [x8, w14, uxtw]
+  20dbf0: 2a0d03ee     	mov	w14, w13
+  20dbf4: 54ffff21     	b.ne	0x20dbd8 <wd_record+0x1770>
+  20dbf8: 140001e4     	b	0x20e388 <wd_record+0x1f20>
+  20dbfc: 2a0e03ed     	mov	w13, w14
+  20dc00: 140001e2     	b	0x20e388 <wd_record+0x1f20>
+  20dc04: 2a0e03ed     	mov	w13, w14
+  20dc08: 2a0e03ec     	mov	w12, w14
+  20dc0c: 140001b9     	b	0x20e2f0 <wd_record+0x1e88>
+  20dc10: 2a0e03ed     	mov	w13, w14
+  20dc14: 2a0d03ec     	mov	w12, w13
+  20dc18: 7107f9bf     	cmp	w13, #0x1fe
+  20dc1c: 382c691f     	strb	wzr, [x8, x12]
+  20dc20: 54000428     	b.hi	0x20dca4 <wd_record+0x183c>
+  20dc24: 7107f9bf     	cmp	w13, #0x1fe
+  20dc28: 9100058b     	add	x11, x12, #0x1
+  20dc2c: 5280040e     	mov	w14, #0x20              // =32
+  20dc30: 382c690e     	strb	w14, [x8, x12]
+  20dc34: 540003a0     	b.eq	0x20dca8 <wd_record+0x1840>
+  20dc38: 9100098e     	add	x14, x12, #0x2
+  20dc3c: 7107f1bf     	cmp	w13, #0x1fc
+  20dc40: 52800e0f     	mov	w15, #0x70              // =112
+  20dc44: 382b690f     	strb	w15, [x8, x11]
+  20dc48: 2a0e03eb     	mov	w11, w14
+  20dc4c: 540002e8     	b.hi	0x20dca8 <wd_record+0x1840>
+  20dc50: 91000d8f     	add	x15, x12, #0x3
+  20dc54: 52800ceb     	mov	w11, #0x67              // =103
+  20dc58: 7107f1bf     	cmp	w13, #0x1fc
+  20dc5c: 382e690b     	strb	w11, [x8, x14]
+  20dc60: 2a0f03eb     	mov	w11, w15
+  20dc64: 54000220     	b.eq	0x20dca8 <wd_record+0x1840>
+  20dc68: 9100118e     	add	x14, x12, #0x4
+  20dc6c: 52800d2b     	mov	w11, #0x69              // =105
+  20dc70: 7107e9bf     	cmp	w13, #0x1fa
+  20dc74: 382f690b     	strb	w11, [x8, x15]
+  20dc78: 2a0e03eb     	mov	w11, w14
+  20dc7c: 54000168     	b.hi	0x20dca8 <wd_record+0x1840>
+  20dc80: 9100158c     	add	x12, x12, #0x5
+  20dc84: 52800c8b     	mov	w11, #0x64              // =100
+  20dc88: 382e690b     	strb	w11, [x8, x14]
+  20dc8c: 2a0c03eb     	mov	w11, w12
+  20dc90: 540000c0     	b.eq	0x20dca8 <wd_record+0x1840>
+  20dc94: 110019ab     	add	w11, w13, #0x6
+  20dc98: 528007ad     	mov	w13, #0x3d              // =61
+  20dc9c: 382c690d     	strb	w13, [x8, x12]
+  20dca0: 14000002     	b	0x20dca8 <wd_record+0x1840>
+  20dca4: 2a0d03eb     	mov	w11, w13
+  20dca8: 382b491f     	strb	wzr, [x8, w11, uxtw]
+  20dcac: f940082e     	ldr	x14, [x1, #0x10]
+  20dcb0: b400092e     	cbz	x14, 0x20ddd4 <wd_record+0x196c>
+  20dcb4: b202e7ef     	mov	x15, #-0x3333333333333334 // =-3689348814741910324
+  20dcb8: aa1f03ec     	mov	x12, xzr
+  20dcbc: 9280000d     	mov	x13, #-0x1              // =-1
+  20dcc0: f29999af     	movk	x15, #0xcccd
+  20dcc4: 52800150     	mov	w16, #0xa               // =10
+  20dcc8: 910023f1     	add	x17, sp, #0x8
+  20dccc: 9bcf7dc0     	umulh	x0, x14, x15
+  20dcd0: f100599f     	cmp	x12, #0x16
+  20dcd4: 910005ad     	add	x13, x13, #0x1
+  20dcd8: d343fc00     	lsr	x0, x0, #3
+  20dcdc: 1b10b803     	msub	w3, w0, w16, w14
+  20dce0: 321c0463     	orr	w3, w3, #0x30
+  20dce4: 382c6a23     	strb	w3, [x17, x12]
+  20dce8: 9100058c     	add	x12, x12, #0x1
+  20dcec: 54000088     	b.hi	0x20dcfc <wd_record+0x1894>
+  20dcf0: f10025df     	cmp	x14, #0x9
+  20dcf4: aa0003ee     	mov	x14, x0
+  20dcf8: 54fffea8     	b.hi	0x20dccc <wd_record+0x1864>
+  20dcfc: 11000560     	add	w0, w11, #0x1
+  20dd00: 52804003     	mov	w3, #0x200              // =512
+  20dd04: 2a2b03e4     	mvn	w4, w11
+  20dd08: 7108001f     	cmp	w0, #0x200
+  20dd0c: d1000590     	sub	x16, x12, #0x1
+  20dd10: 1a8b946e     	csinc	w14, w3, w11, ls
+  20dd14: 0b0401cf     	add	w15, w14, w4
+  20dd18: 910023ee     	add	x14, sp, #0x8
+  20dd1c: eb0f021f     	cmp	x16, x15
+  20dd20: 9a8f3211     	csel	x17, x16, x15, lo
+  20dd24: f100423f     	cmp	x17, #0x10
+  20dd28: 54000403     	b.lo	0x20dda8 <wd_record+0x1940>
+  20dd2c: 7108001f     	cmp	w0, #0x200
+  20dd30: 1a8b9460     	csinc	w0, w3, w11, ls
+  20dd34: 0b040000     	add	w0, w0, w4
+  20dd38: eb00021f     	cmp	x16, x0
+  20dd3c: 9a803200     	csel	x0, x16, x0, lo
+  20dd40: 2b00017f     	cmn	w11, w0
+  20dd44: 54000322     	b.hs	0x20dda8 <wd_record+0x1940>
+  20dd48: 91000631     	add	x17, x17, #0x1
+  20dd4c: 52800103     	mov	w3, #0x8                // =8
+  20dd50: f2400a20     	ands	x0, x17, #0x7
+  20dd54: 9a800060     	csel	x0, x3, x0, eq
+  20dd58: eb0f01bf     	cmp	x13, x15
+  20dd5c: 8b0c01c3     	add	x3, x14, x12
+  20dd60: 9a8f31a4     	csel	x4, x13, x15, lo
+  20dd64: eb0f021f     	cmp	x16, x15
+  20dd68: d100206d     	sub	x13, x3, #0x8
+  20dd6c: aa2403e3     	mvn	x3, x4
+  20dd70: 9a8f320f     	csel	x15, x16, x15, lo
+  20dd74: 4b000230     	sub	w16, w17, w0
+  20dd78: 8b0c006c     	add	x12, x3, x12
+  20dd7c: aa2f03f1     	mvn	x17, x15
+  20dd80: 0b10016f     	add	w15, w11, w16
+  20dd84: 8b00018c     	add	x12, x12, x0
+  20dd88: 8b000230     	add	x16, x17, x0
+  20dd8c: fc5f85a0     	ldr	d0, [x13], #-0x8
+  20dd90: b1002210     	adds	x16, x16, #0x8
+  20dd94: 0e200800     	rev64	v0.8b, v0.8b
+  20dd98: fc2b4900     	str	d0, [x8, w11, uxtw]
+  20dd9c: 1100216b     	add	w11, w11, #0x8
+  20dda0: 54ffff61     	b.ne	0x20dd8c <wd_record+0x1924>
+  20dda4: 2a0f03eb     	mov	w11, w15
+  20dda8: d10005cd     	sub	x13, x14, #0x1
+  20ddac: 2a0b03ee     	mov	w14, w11
+  20ddb0: 110005cb     	add	w11, w14, #0x1
+  20ddb4: 7107fd7f     	cmp	w11, #0x1ff
+  20ddb8: 540001c8     	b.hi	0x20ddf0 <wd_record+0x1988>
+  20ddbc: 386c69af     	ldrb	w15, [x13, x12]
+  20ddc0: f100058c     	subs	x12, x12, #0x1
+  20ddc4: 382e490f     	strb	w15, [x8, w14, uxtw]
+  20ddc8: 2a0b03ee     	mov	w14, w11
+  20ddcc: 54ffff21     	b.ne	0x20ddb0 <wd_record+0x1948>
+  20ddd0: 14000009     	b	0x20ddf4 <wd_record+0x198c>
+  20ddd4: 7107f97f     	cmp	w11, #0x1fe
+  20ddd8: 540000e8     	b.hi	0x20ddf4 <wd_record+0x198c>
+  20dddc: 1100056c     	add	w12, w11, #0x1
+  20dde0: 5280060d     	mov	w13, #0x30              // =48
+  20dde4: 382b490d     	strb	w13, [x8, w11, uxtw]
+  20dde8: 2a0c03eb     	mov	w11, w12
+  20ddec: 14000002     	b	0x20ddf4 <wd_record+0x198c>
+  20ddf0: 2a0e03eb     	mov	w11, w14
+  20ddf4: 7107fd7f     	cmp	w11, #0x1ff
+  20ddf8: 2a0b03ec     	mov	w12, w11
+  20ddfc: 540007a2     	b.hs	0x20def0 <wd_record+0x1a88>
+  20de00: 7107f97f     	cmp	w11, #0x1fe
+  20de04: 9100058d     	add	x13, x12, #0x1
+  20de08: 5280040e     	mov	w14, #0x20              // =32
+  20de0c: 382c690e     	strb	w14, [x8, x12]
+  20de10: 540005a0     	b.eq	0x20dec4 <wd_record+0x1a5c>
+  20de14: 9100098e     	add	x14, x12, #0x2
+  20de18: 7107f17f     	cmp	w11, #0x1fc
+  20de1c: 52800c6f     	mov	w15, #0x63              // =99
+  20de20: 382d690f     	strb	w15, [x8, x13]
+  20de24: 2a0e03ed     	mov	w13, w14
+  20de28: 540004e8     	b.hi	0x20dec4 <wd_record+0x1a5c>
+  20de2c: 91000d8f     	add	x15, x12, #0x3
+  20de30: 52800c2d     	mov	w13, #0x61              // =97
+  20de34: 7107f17f     	cmp	w11, #0x1fc
+  20de38: 382e690d     	strb	w13, [x8, x14]
+  20de3c: 2a0f03ed     	mov	w13, w15
+  20de40: 54000420     	b.eq	0x20dec4 <wd_record+0x1a5c>
+  20de44: 9100118e     	add	x14, x12, #0x4
+  20de48: 52800e0d     	mov	w13, #0x70              // =112
+  20de4c: 7107e97f     	cmp	w11, #0x1fa
+  20de50: 382f690d     	strb	w13, [x8, x15]
+  20de54: 2a0e03ed     	mov	w13, w14
+  20de58: 54000368     	b.hi	0x20dec4 <wd_record+0x1a5c>
+  20de5c: 9100158f     	add	x15, x12, #0x5
+  20de60: 52800bed     	mov	w13, #0x5f              // =95
+  20de64: 7107e97f     	cmp	w11, #0x1fa
+  20de68: 382e690d     	strb	w13, [x8, x14]
+  20de6c: 2a0f03ed     	mov	w13, w15
+  20de70: 540002a0     	b.eq	0x20dec4 <wd_record+0x1a5c>
+  20de74: 9100198e     	add	x14, x12, #0x6
+  20de78: 52800cad     	mov	w13, #0x65              // =101
+  20de7c: 7107e17f     	cmp	w11, #0x1f8
+  20de80: 382f690d     	strb	w13, [x8, x15]
+  20de84: 2a0e03ed     	mov	w13, w14
+  20de88: 540001e8     	b.hi	0x20dec4 <wd_record+0x1a5c>
+  20de8c: 91001d8f     	add	x15, x12, #0x7
+  20de90: 7107e17f     	cmp	w11, #0x1f8
+  20de94: 52800cd0     	mov	w16, #0x66              // =102
+  20de98: 2a0f03ed     	mov	w13, w15
+  20de9c: 382e6910     	strb	w16, [x8, x14]
+  20dea0: 54000120     	b.eq	0x20dec4 <wd_record+0x1a5c>
+  20dea4: 9100218c     	add	x12, x12, #0x8
+  20dea8: 7107d97f     	cmp	w11, #0x1f6
+  20deac: 382f6910     	strb	w16, [x8, x15]
+  20deb0: 2a0c03ed     	mov	w13, w12
+  20deb4: 54000088     	b.hi	0x20dec4 <wd_record+0x1a5c>
+  20deb8: 1100256d     	add	w13, w11, #0x9
+  20debc: 528007ab     	mov	w11, #0x3d              // =61
+  20dec0: 382c690b     	strb	w11, [x8, x12]
+  20dec4: 2a0d03eb     	mov	w11, w13
+  20dec8: 7107f9bf     	cmp	w13, #0x1fe
+  20decc: 382b691f     	strb	wzr, [x8, x11]
+  20ded0: f940102c     	ldr	x12, [x1, #0x20]
+  20ded4: 540000a8     	b.hi	0x20dee8 <wd_record+0x1a80>
+  20ded8: 7107f97f     	cmp	w11, #0x1fe
+  20dedc: 5280060d     	mov	w13, #0x30              // =48
+  20dee0: 382b690d     	strb	w13, [x8, x11]
+  20dee4: 54003701     	b.ne	0x20e5c4 <wd_record+0x215c>
+  20dee8: 52803feb     	mov	w11, #0x1ff             // =511
+  20deec: 14000003     	b	0x20def8 <wd_record+0x1a90>
+  20def0: 382c691f     	strb	wzr, [x8, x12]
+  20def4: f940102c     	ldr	x12, [x1, #0x20]
+  20def8: 5280078d     	mov	w13, #0x3c              // =60
+  20defc: 382b491f     	strb	wzr, [x8, w11, uxtw]
+  20df00: 14000004     	b	0x20df10 <wd_record+0x1aa8>
+  20df04: d10011ad     	sub	x13, x13, #0x4
+  20df08: b10011bf     	cmn	x13, #0x4
+  20df0c: 540001c0     	b.eq	0x20df44 <wd_record+0x1adc>
+  20df10: 1100056e     	add	w14, w11, #0x1
+  20df14: 7107fddf     	cmp	w14, #0x1ff
+  20df18: 54ffff68     	b.hi	0x20df04 <wd_record+0x1a9c>
+  20df1c: 9acd258f     	lsr	x15, x12, x13
+  20df20: 52800610     	mov	w16, #0x30              // =48
+  20df24: 12000df1     	and	w17, w15, #0xf
+  20df28: 33000df0     	bfxil	w16, w15, #0, #4
+  20df2c: 11015e2f     	add	w15, w17, #0x57
+  20df30: 71002a3f     	cmp	w17, #0xa
+  20df34: 1a8f320f     	csel	w15, w16, w15, lo
+  20df38: 382b490f     	strb	w15, [x8, w11, uxtw]
+  20df3c: 2a0e03eb     	mov	w11, w14
+  20df40: 17fffff1     	b	0x20df04 <wd_record+0x1a9c>
+  20df44: 7107fd7f     	cmp	w11, #0x1ff
+  20df48: 2a0b03ec     	mov	w12, w11
+  20df4c: 540007c2     	b.hs	0x20e044 <wd_record+0x1bdc>
+  20df50: 7107f97f     	cmp	w11, #0x1fe
+  20df54: 9100058d     	add	x13, x12, #0x1
+  20df58: 5280040e     	mov	w14, #0x20              // =32
+  20df5c: 382c690e     	strb	w14, [x8, x12]
+  20df60: 540005c0     	b.eq	0x20e018 <wd_record+0x1bb0>
+  20df64: 9100098e     	add	x14, x12, #0x2
+  20df68: 7107f17f     	cmp	w11, #0x1fc
+  20df6c: 52800c6f     	mov	w15, #0x63              // =99
+  20df70: 382d690f     	strb	w15, [x8, x13]
+  20df74: 2a0e03ed     	mov	w13, w14
+  20df78: 54000508     	b.hi	0x20e018 <wd_record+0x1bb0>
+  20df7c: 91000d8f     	add	x15, x12, #0x3
+  20df80: 52800c2d     	mov	w13, #0x61              // =97
+  20df84: 7107f17f     	cmp	w11, #0x1fc
+  20df88: 382e690d     	strb	w13, [x8, x14]
+  20df8c: 2a0f03ed     	mov	w13, w15
+  20df90: 54000440     	b.eq	0x20e018 <wd_record+0x1bb0>
+  20df94: 9100118e     	add	x14, x12, #0x4
+  20df98: 52800e0d     	mov	w13, #0x70              // =112
+  20df9c: 7107e97f     	cmp	w11, #0x1fa
+  20dfa0: 382f690d     	strb	w13, [x8, x15]
+  20dfa4: 2a0e03ed     	mov	w13, w14
+  20dfa8: 54000388     	b.hi	0x20e018 <wd_record+0x1bb0>
+  20dfac: 9100158f     	add	x15, x12, #0x5
+  20dfb0: 52800bed     	mov	w13, #0x5f              // =95
+  20dfb4: 7107e97f     	cmp	w11, #0x1fa
+  20dfb8: 382e690d     	strb	w13, [x8, x14]
+  20dfbc: 2a0f03ed     	mov	w13, w15
+  20dfc0: 540002c0     	b.eq	0x20e018 <wd_record+0x1bb0>
+  20dfc4: 9100198e     	add	x14, x12, #0x6
+  20dfc8: 52800e0d     	mov	w13, #0x70              // =112
+  20dfcc: 7107e17f     	cmp	w11, #0x1f8
+  20dfd0: 382f690d     	strb	w13, [x8, x15]
+  20dfd4: 2a0e03ed     	mov	w13, w14
+  20dfd8: 54000208     	b.hi	0x20e018 <wd_record+0x1bb0>
+  20dfdc: 91001d8f     	add	x15, x12, #0x7
+  20dfe0: 52800e4d     	mov	w13, #0x72              // =114
+  20dfe4: 7107e17f     	cmp	w11, #0x1f8
+  20dfe8: 382e690d     	strb	w13, [x8, x14]
+  20dfec: 2a0f03ed     	mov	w13, w15
+  20dff0: 54000140     	b.eq	0x20e018 <wd_record+0x1bb0>
+  20dff4: 9100218c     	add	x12, x12, #0x8
+  20dff8: 52800dad     	mov	w13, #0x6d              // =109
+  20dffc: 7107d97f     	cmp	w11, #0x1f6
+  20e000: 382f690d     	strb	w13, [x8, x15]
+  20e004: 2a0c03ed     	mov	w13, w12
+  20e008: 54000088     	b.hi	0x20e018 <wd_record+0x1bb0>
+  20e00c: 1100256d     	add	w13, w11, #0x9
+  20e010: 528007ab     	mov	w11, #0x3d              // =61
+  20e014: 382c690b     	strb	w11, [x8, x12]
+  20e018: 2a0d03eb     	mov	w11, w13
+  20e01c: 7107f9bf     	cmp	w13, #0x1fe
+  20e020: 382b691f     	strb	wzr, [x8, x11]
+  20e024: f940142c     	ldr	x12, [x1, #0x28]
+  20e028: 540000a8     	b.hi	0x20e03c <wd_record+0x1bd4>
+  20e02c: 7107f97f     	cmp	w11, #0x1fe
+  20e030: 5280060d     	mov	w13, #0x30              // =48
+  20e034: 382b690d     	strb	w13, [x8, x11]
+  20e038: 54002d01     	b.ne	0x20e5d8 <wd_record+0x2170>
+  20e03c: 52803feb     	mov	w11, #0x1ff             // =511
+  20e040: 14000003     	b	0x20e04c <wd_record+0x1be4>
+  20e044: 382c691f     	strb	wzr, [x8, x12]
+  20e048: f940142c     	ldr	x12, [x1, #0x28]
+  20e04c: 5280078d     	mov	w13, #0x3c              // =60
+  20e050: 382b491f     	strb	wzr, [x8, w11, uxtw]
+  20e054: 14000004     	b	0x20e064 <wd_record+0x1bfc>
+  20e058: d10011ad     	sub	x13, x13, #0x4
+  20e05c: b10011bf     	cmn	x13, #0x4
+  20e060: 540001c0     	b.eq	0x20e098 <wd_record+0x1c30>
+  20e064: 1100056e     	add	w14, w11, #0x1
+  20e068: 7107fddf     	cmp	w14, #0x1ff
+  20e06c: 54ffff68     	b.hi	0x20e058 <wd_record+0x1bf0>
+  20e070: 9acd258f     	lsr	x15, x12, x13
+  20e074: 52800610     	mov	w16, #0x30              // =48
+  20e078: 12000df1     	and	w17, w15, #0xf
+  20e07c: 33000df0     	bfxil	w16, w15, #0, #4
+  20e080: 11015e2f     	add	w15, w17, #0x57
+  20e084: 71002a3f     	cmp	w17, #0xa
+  20e088: 1a8f320f     	csel	w15, w16, w15, lo
+  20e08c: 382b490f     	strb	w15, [x8, w11, uxtw]
+  20e090: 2a0e03eb     	mov	w11, w14
+  20e094: 17fffff1     	b	0x20e058 <wd_record+0x1bf0>
+  20e098: 7107fd7f     	cmp	w11, #0x1ff
+  20e09c: 2a0b03ec     	mov	w12, w11
+  20e0a0: 540007c2     	b.hs	0x20e198 <wd_record+0x1d30>
+  20e0a4: 7107f97f     	cmp	w11, #0x1fe
+  20e0a8: 9100058d     	add	x13, x12, #0x1
+  20e0ac: 5280040e     	mov	w14, #0x20              // =32
+  20e0b0: 382c690e     	strb	w14, [x8, x12]
+  20e0b4: 540005c0     	b.eq	0x20e16c <wd_record+0x1d04>
+  20e0b8: 9100098e     	add	x14, x12, #0x2
+  20e0bc: 7107f17f     	cmp	w11, #0x1fc
+  20e0c0: 52800c6f     	mov	w15, #0x63              // =99
+  20e0c4: 382d690f     	strb	w15, [x8, x13]
+  20e0c8: 2a0e03ed     	mov	w13, w14
+  20e0cc: 54000508     	b.hi	0x20e16c <wd_record+0x1d04>
+  20e0d0: 91000d8f     	add	x15, x12, #0x3
+  20e0d4: 52800c2d     	mov	w13, #0x61              // =97
+  20e0d8: 7107f17f     	cmp	w11, #0x1fc
+  20e0dc: 382e690d     	strb	w13, [x8, x14]
+  20e0e0: 2a0f03ed     	mov	w13, w15
+  20e0e4: 54000440     	b.eq	0x20e16c <wd_record+0x1d04>
+  20e0e8: 9100118e     	add	x14, x12, #0x4
+  20e0ec: 52800e0d     	mov	w13, #0x70              // =112
+  20e0f0: 7107e97f     	cmp	w11, #0x1fa
+  20e0f4: 382f690d     	strb	w13, [x8, x15]
+  20e0f8: 2a0e03ed     	mov	w13, w14
+  20e0fc: 54000388     	b.hi	0x20e16c <wd_record+0x1d04>
+  20e100: 9100158f     	add	x15, x12, #0x5
+  20e104: 52800bed     	mov	w13, #0x5f              // =95
+  20e108: 7107e97f     	cmp	w11, #0x1fa
+  20e10c: 382e690d     	strb	w13, [x8, x14]
+  20e110: 2a0f03ed     	mov	w13, w15
+  20e114: 540002c0     	b.eq	0x20e16c <wd_record+0x1d04>
+  20e118: 9100198e     	add	x14, x12, #0x6
+  20e11c: 52800d2d     	mov	w13, #0x69              // =105
+  20e120: 7107e17f     	cmp	w11, #0x1f8
+  20e124: 382f690d     	strb	w13, [x8, x15]
+  20e128: 2a0e03ed     	mov	w13, w14
+  20e12c: 54000208     	b.hi	0x20e16c <wd_record+0x1d04>
+  20e130: 91001d8f     	add	x15, x12, #0x7
+  20e134: 52800dcd     	mov	w13, #0x6e              // =110
+  20e138: 7107e17f     	cmp	w11, #0x1f8
+  20e13c: 382e690d     	strb	w13, [x8, x14]
+  20e140: 2a0f03ed     	mov	w13, w15
+  20e144: 54000140     	b.eq	0x20e16c <wd_record+0x1d04>
+  20e148: 9100218c     	add	x12, x12, #0x8
+  20e14c: 52800d0d     	mov	w13, #0x68              // =104
+  20e150: 7107d97f     	cmp	w11, #0x1f6
+  20e154: 382f690d     	strb	w13, [x8, x15]
+  20e158: 2a0c03ed     	mov	w13, w12
+  20e15c: 54000088     	b.hi	0x20e16c <wd_record+0x1d04>
+  20e160: 1100256d     	add	w13, w11, #0x9
+  20e164: 528007ab     	mov	w11, #0x3d              // =61
+  20e168: 382c690b     	strb	w11, [x8, x12]
+  20e16c: 2a0d03eb     	mov	w11, w13
+  20e170: 7107f9bf     	cmp	w13, #0x1fe
+  20e174: 382b691f     	strb	wzr, [x8, x11]
+  20e178: f940182c     	ldr	x12, [x1, #0x30]
+  20e17c: 540000a8     	b.hi	0x20e190 <wd_record+0x1d28>
+  20e180: 7107f97f     	cmp	w11, #0x1fe
+  20e184: 5280060d     	mov	w13, #0x30              // =48
+  20e188: 382b690d     	strb	w13, [x8, x11]
+  20e18c: 54002301     	b.ne	0x20e5ec <wd_record+0x2184>
+  20e190: 52803feb     	mov	w11, #0x1ff             // =511
+  20e194: 14000003     	b	0x20e1a0 <wd_record+0x1d38>
+  20e198: 382c691f     	strb	wzr, [x8, x12]
+  20e19c: f940182c     	ldr	x12, [x1, #0x30]
+  20e1a0: 5280078d     	mov	w13, #0x3c              // =60
+  20e1a4: 382b491f     	strb	wzr, [x8, w11, uxtw]
+  20e1a8: 14000004     	b	0x20e1b8 <wd_record+0x1d50>
+  20e1ac: d10011ad     	sub	x13, x13, #0x4
+  20e1b0: b10011bf     	cmn	x13, #0x4
+  20e1b4: 540001c0     	b.eq	0x20e1ec <wd_record+0x1d84>
+  20e1b8: 1100056e     	add	w14, w11, #0x1
+  20e1bc: 7107fddf     	cmp	w14, #0x1ff
+  20e1c0: 54ffff68     	b.hi	0x20e1ac <wd_record+0x1d44>
+  20e1c4: 9acd258f     	lsr	x15, x12, x13
+  20e1c8: 52800610     	mov	w16, #0x30              // =48
+  20e1cc: 12000df1     	and	w17, w15, #0xf
+  20e1d0: 33000df0     	bfxil	w16, w15, #0, #4
+  20e1d4: 11015e2f     	add	w15, w17, #0x57
+  20e1d8: 71002a3f     	cmp	w17, #0xa
+  20e1dc: 1a8f320f     	csel	w15, w16, w15, lo
+  20e1e0: 382b490f     	strb	w15, [x8, w11, uxtw]
+  20e1e4: 2a0e03eb     	mov	w11, w14
+  20e1e8: 17fffff1     	b	0x20e1ac <wd_record+0x1d44>
+  20e1ec: 2a0b03ec     	mov	w12, w11
+  20e1f0: 7107f97f     	cmp	w11, #0x1fe
+  20e1f4: 382c691f     	strb	wzr, [x8, x12]
+  20e1f8: 540005a8     	b.hi	0x20e2ac <wd_record+0x1e44>
+  20e1fc: 7107f97f     	cmp	w11, #0x1fe
+  20e200: 9100058d     	add	x13, x12, #0x1
+  20e204: 5280040e     	mov	w14, #0x20              // =32
+  20e208: 382c690e     	strb	w14, [x8, x12]
+  20e20c: 54000520     	b.eq	0x20e2b0 <wd_record+0x1e48>
+  20e210: 9100098e     	add	x14, x12, #0x2
+  20e214: 7107f17f     	cmp	w11, #0x1fc
+  20e218: 52800c6f     	mov	w15, #0x63              // =99
+  20e21c: 382d690f     	strb	w15, [x8, x13]
+  20e220: 2a0e03ed     	mov	w13, w14
+  20e224: 54000468     	b.hi	0x20e2b0 <wd_record+0x1e48>
+  20e228: 91000d8f     	add	x15, x12, #0x3
+  20e22c: 52800ced     	mov	w13, #0x67              // =103
+  20e230: 7107f17f     	cmp	w11, #0x1fc
+  20e234: 382e690d     	strb	w13, [x8, x14]
+  20e238: 2a0f03ed     	mov	w13, w15
+  20e23c: 540003a0     	b.eq	0x20e2b0 <wd_record+0x1e48>
+  20e240: 9100118e     	add	x14, x12, #0x4
+  20e244: 52800e4d     	mov	w13, #0x72              // =114
+  20e248: 7107e97f     	cmp	w11, #0x1fa
+  20e24c: 382f690d     	strb	w13, [x8, x15]
+  20e250: 2a0e03ed     	mov	w13, w14
+  20e254: 540002e8     	b.hi	0x20e2b0 <wd_record+0x1e48>
+  20e258: 9100158f     	add	x15, x12, #0x5
+  20e25c: 52800ded     	mov	w13, #0x6f              // =111
+  20e260: 7107e97f     	cmp	w11, #0x1fa
+  20e264: 382e690d     	strb	w13, [x8, x14]
+  20e268: 2a0f03ed     	mov	w13, w15
+  20e26c: 54000220     	b.eq	0x20e2b0 <wd_record+0x1e48>
+  20e270: 9100198e     	add	x14, x12, #0x6
+  20e274: 52800ead     	mov	w13, #0x75              // =117
+  20e278: 7107e17f     	cmp	w11, #0x1f8
+  20e27c: 382f690d     	strb	w13, [x8, x15]
+  20e280: 2a0e03ed     	mov	w13, w14
+  20e284: 54000168     	b.hi	0x20e2b0 <wd_record+0x1e48>
+  20e288: 91001d8c     	add	x12, x12, #0x7
+  20e28c: 52800e0d     	mov	w13, #0x70              // =112
+  20e290: 382e690d     	strb	w13, [x8, x14]
+  20e294: 2a0c03ed     	mov	w13, w12
+  20e298: 540000c0     	b.eq	0x20e2b0 <wd_record+0x1e48>
+  20e29c: 1100216d     	add	w13, w11, #0x8
+  20e2a0: 528007ab     	mov	w11, #0x3d              // =61
+  20e2a4: 382c690b     	strb	w11, [x8, x12]
+  20e2a8: 14000002     	b	0x20e2b0 <wd_record+0x1e48>
+  20e2ac: 2a0b03ed     	mov	w13, w11
+  20e2b0: 2a0d03ec     	mov	w12, w13
+  20e2b4: 382c691f     	strb	wzr, [x8, x12]
+  20e2b8: 3941742b     	ldrb	w11, [x1, #0x5d]
+  20e2bc: 340001ab     	cbz	w11, 0x20e2f0 <wd_record+0x1e88>
+  20e2c0: 9101782c     	add	x12, x1, #0x5e
+  20e2c4: 110005ae     	add	w14, w13, #0x1
+  20e2c8: 7107fddf     	cmp	w14, #0x1ff
+  20e2cc: 540000c8     	b.hi	0x20e2e4 <wd_record+0x1e7c>
+  20e2d0: 382d490b     	strb	w11, [x8, w13, uxtw]
+  20e2d4: 2a0e03ed     	mov	w13, w14
+  20e2d8: 3840158b     	ldrb	w11, [x12], #0x1
+  20e2dc: 35ffff4b     	cbnz	w11, 0x20e2c4 <wd_record+0x1e5c>
+  20e2e0: 14000002     	b	0x20e2e8 <wd_record+0x1e80>
+  20e2e4: 2a0d03ee     	mov	w14, w13
+  20e2e8: 2a0e03ec     	mov	w12, w14
+  20e2ec: 2a0e03ed     	mov	w13, w14
+  20e2f0: 382c691f     	strb	wzr, [x8, x12]
+  20e2f4: 2a0d03eb     	mov	w11, w13
+  20e2f8: 7107f97f     	cmp	w11, #0x1fe
+  20e2fc: 540000c8     	b.hi	0x20e314 <wd_record+0x1eac>
+  20e300: 1100056d     	add	w13, w11, #0x1
+  20e304: 5280014b     	mov	w11, #0xa               // =10
+  20e308: 382c690b     	strb	w11, [x8, x12]
+  20e30c: 2a0d03eb     	mov	w11, w13
+  20e310: aa0d03ec     	mov	x12, x13
+  20e314: 382c691f     	strb	wzr, [x8, x12]
+  20e318: b900054b     	str	w11, [x10, #0x4]
+  20e31c: f9000542     	str	x2, [x10, #0x8]
+  20e320: 889ffd49     	stlr	w9, [x10]
+  20e324: f94013f3     	ldr	x19, [sp, #0x20]
+  20e328: 9100c3ff     	add	sp, sp, #0x30
+  20e32c: d65f03c0     	ret
+  20e330: 52804210     	mov	w16, #0x210             // =528
+  20e334: 52800e51     	mov	w17, #0x72              // =114
+  20e338: 7107f1ff     	cmp	w15, #0x1fc
+  20e33c: 9bb031d0     	umaddl	x16, w14, w16, x12
+  20e340: 8b0d0210     	add	x16, x16, x13
+  20e344: 39009611     	strb	w17, [x16, #0x25]
+  20e348: 540013a2     	b.hs	0x20e5bc <wd_record+0x2154>
+  20e34c: 52804210     	mov	w16, #0x210             // =528
+  20e350: 52800eb1     	mov	w17, #0x75              // =117
+  20e354: 7107c1bf     	cmp	w13, #0x1f0
+  20e358: 9bb031d0     	umaddl	x16, w14, w16, x12
+  20e35c: 8b0d0210     	add	x16, x16, x13
+  20e360: 39009a11     	strb	w17, [x16, #0x26]
+  20e364: 540014e1     	b.ne	0x20e600 <wd_record+0x2198>
+  20e368: 91003dab     	add	x11, x13, #0xf
+  20e36c: 17fff881     	b	0x20c570 <wd_record+0x108>
+  20e370: 7107f9bf     	cmp	w13, #0x1fe
+  20e374: 540000a8     	b.hi	0x20e388 <wd_record+0x1f20>
+  20e378: 110005ab     	add	w11, w13, #0x1
+  20e37c: 5280060c     	mov	w12, #0x30              // =48
+  20e380: 382d490c     	strb	w12, [x8, w13, uxtw]
+  20e384: 2a0b03ed     	mov	w13, w11
+  20e388: 2a0d03ec     	mov	w12, w13
+  20e38c: 7107f9bf     	cmp	w13, #0x1fe
+  20e390: 382c691f     	strb	wzr, [x8, x12]
+  20e394: 54000508     	b.hi	0x20e434 <wd_record+0x1fcc>
+  20e398: 9100058e     	add	x14, x12, #0x1
+  20e39c: 5280040b     	mov	w11, #0x20              // =32
+  20e3a0: 7107f9bf     	cmp	w13, #0x1fe
+  20e3a4: 382c690b     	strb	w11, [x8, x12]
+  20e3a8: 2a0e03eb     	mov	w11, w14
+  20e3ac: 54000460     	b.eq	0x20e438 <wd_record+0x1fd0>
+  20e3b0: 9100098f     	add	x15, x12, #0x2
+  20e3b4: 52800cab     	mov	w11, #0x65              // =101
+  20e3b8: 7107f1bf     	cmp	w13, #0x1fc
+  20e3bc: 382e690b     	strb	w11, [x8, x14]
+  20e3c0: 2a0f03eb     	mov	w11, w15
+  20e3c4: 540003a8     	b.hi	0x20e438 <wd_record+0x1fd0>
+  20e3c8: 91000d8e     	add	x14, x12, #0x3
+  20e3cc: 7107f1bf     	cmp	w13, #0x1fc
+  20e3d0: 52800e50     	mov	w16, #0x72              // =114
+  20e3d4: 2a0e03eb     	mov	w11, w14
+  20e3d8: 382f6910     	strb	w16, [x8, x15]
+  20e3dc: 540002e0     	b.eq	0x20e438 <wd_record+0x1fd0>
+  20e3e0: 9100118f     	add	x15, x12, #0x4
+  20e3e4: 7107e9bf     	cmp	w13, #0x1fa
+  20e3e8: 382e6910     	strb	w16, [x8, x14]
+  20e3ec: 2a0f03eb     	mov	w11, w15
+  20e3f0: 54000248     	b.hi	0x20e438 <wd_record+0x1fd0>
+  20e3f4: 9100158e     	add	x14, x12, #0x5
+  20e3f8: 52800dcb     	mov	w11, #0x6e              // =110
+  20e3fc: 7107e9bf     	cmp	w13, #0x1fa
+  20e400: 382f690b     	strb	w11, [x8, x15]
+  20e404: 2a0e03eb     	mov	w11, w14
+  20e408: 54000180     	b.eq	0x20e438 <wd_record+0x1fd0>
+  20e40c: 9100198c     	add	x12, x12, #0x6
+  20e410: 52800deb     	mov	w11, #0x6f              // =111
+  20e414: 7107e1bf     	cmp	w13, #0x1f8
+  20e418: 382e690b     	strb	w11, [x8, x14]
+  20e41c: 2a0c03eb     	mov	w11, w12
+  20e420: 540000c8     	b.hi	0x20e438 <wd_record+0x1fd0>
+  20e424: 11001dab     	add	w11, w13, #0x7
+  20e428: 528007ad     	mov	w13, #0x3d              // =61
+  20e42c: 382c690d     	strb	w13, [x8, x12]
+  20e430: 14000002     	b	0x20e438 <wd_record+0x1fd0>
+  20e434: 2a0d03eb     	mov	w11, w13
+  20e438: cb0503ee     	neg	x14, x5
+  20e43c: 382b491f     	strb	wzr, [x8, w11, uxtw]
+  20e440: ea85fdcc     	ands	x12, x14, x5, asr #63
+  20e444: 5400012b     	b.lt	0x20e468 <wd_record+0x2000>
+  20e448: b50001ec     	cbnz	x12, 0x20e484 <wd_record+0x201c>
+  20e44c: 7107f97f     	cmp	w11, #0x1fe
+  20e450: 54000ac8     	b.hi	0x20e5a8 <wd_record+0x2140>
+  20e454: 1100056c     	add	w12, w11, #0x1
+  20e458: 5280060d     	mov	w13, #0x30              // =48
+  20e45c: 382b490d     	strb	w13, [x8, w11, uxtw]
+  20e460: 2a0c03eb     	mov	w11, w12
+  20e464: 14000051     	b	0x20e5a8 <wd_record+0x2140>
+  20e468: 7107f97f     	cmp	w11, #0x1fe
+  20e46c: 540000a8     	b.hi	0x20e480 <wd_record+0x2018>
+  20e470: 1100056d     	add	w13, w11, #0x1
+  20e474: 528005ae     	mov	w14, #0x2d              // =45
+  20e478: 382b490e     	strb	w14, [x8, w11, uxtw]
+  20e47c: 2a0d03eb     	mov	w11, w13
+  20e480: cb0c03ee     	neg	x14, x12
+  20e484: b202e7ef     	mov	x15, #-0x3333333333333334 // =-3689348814741910324
+  20e488: aa1f03ec     	mov	x12, xzr
+  20e48c: 9280000d     	mov	x13, #-0x1              // =-1
+  20e490: f29999af     	movk	x15, #0xcccd
+  20e494: 52800150     	mov	w16, #0xa               // =10
+  20e498: 910023f1     	add	x17, sp, #0x8
+  20e49c: 9bcf7dc0     	umulh	x0, x14, x15
+  20e4a0: f100599f     	cmp	x12, #0x16
+  20e4a4: 910005ad     	add	x13, x13, #0x1
+  20e4a8: d343fc00     	lsr	x0, x0, #3
+  20e4ac: 1b10b801     	msub	w1, w0, w16, w14
+  20e4b0: 321c0421     	orr	w1, w1, #0x30
+  20e4b4: 382c6a21     	strb	w1, [x17, x12]
+  20e4b8: 9100058c     	add	x12, x12, #0x1
+  20e4bc: 54000088     	b.hi	0x20e4cc <wd_record+0x2064>
+  20e4c0: f10025df     	cmp	x14, #0x9
+  20e4c4: aa0003ee     	mov	x14, x0
+  20e4c8: 54fffea8     	b.hi	0x20e49c <wd_record+0x2034>
+  20e4cc: 11000560     	add	w0, w11, #0x1
+  20e4d0: 52804001     	mov	w1, #0x200              // =512
+  20e4d4: 2a2b03e3     	mvn	w3, w11
+  20e4d8: 7108001f     	cmp	w0, #0x200
+  20e4dc: d1000590     	sub	x16, x12, #0x1
+  20e4e0: 1a8b942e     	csinc	w14, w1, w11, ls
+  20e4e4: 0b0301cf     	add	w15, w14, w3
+  20e4e8: 910023ee     	add	x14, sp, #0x8
+  20e4ec: eb0f021f     	cmp	x16, x15
+  20e4f0: 9a8f3211     	csel	x17, x16, x15, lo
+  20e4f4: f100423f     	cmp	x17, #0x10
+  20e4f8: 54000403     	b.lo	0x20e578 <wd_record+0x2110>
+  20e4fc: 7108001f     	cmp	w0, #0x200
+  20e500: 1a8b9420     	csinc	w0, w1, w11, ls
+  20e504: 0b030000     	add	w0, w0, w3
+  20e508: eb00021f     	cmp	x16, x0
+  20e50c: 9a803200     	csel	x0, x16, x0, lo
+  20e510: 2b00017f     	cmn	w11, w0
+  20e514: 54000322     	b.hs	0x20e578 <wd_record+0x2110>
+  20e518: 91000631     	add	x17, x17, #0x1
+  20e51c: 52800101     	mov	w1, #0x8                // =8
+  20e520: f2400a20     	ands	x0, x17, #0x7
+  20e524: 9a800020     	csel	x0, x1, x0, eq
+  20e528: eb0f01bf     	cmp	x13, x15
+  20e52c: 8b0c01c1     	add	x1, x14, x12
+  20e530: 9a8f31a3     	csel	x3, x13, x15, lo
+  20e534: eb0f021f     	cmp	x16, x15
+  20e538: d100202d     	sub	x13, x1, #0x8
+  20e53c: aa2303e1     	mvn	x1, x3
+  20e540: 9a8f320f     	csel	x15, x16, x15, lo
+  20e544: 4b000230     	sub	w16, w17, w0
+  20e548: 8b0c002c     	add	x12, x1, x12
+  20e54c: aa2f03f1     	mvn	x17, x15
+  20e550: 0b10016f     	add	w15, w11, w16
+  20e554: 8b00018c     	add	x12, x12, x0
+  20e558: 8b000230     	add	x16, x17, x0
+  20e55c: fc5f85a0     	ldr	d0, [x13], #-0x8
+  20e560: b1002210     	adds	x16, x16, #0x8
+  20e564: 0e200800     	rev64	v0.8b, v0.8b
+  20e568: fc2b4900     	str	d0, [x8, w11, uxtw]
+  20e56c: 1100216b     	add	w11, w11, #0x8
+  20e570: 54ffff61     	b.ne	0x20e55c <wd_record+0x20f4>
+  20e574: 2a0f03eb     	mov	w11, w15
+  20e578: d10005cd     	sub	x13, x14, #0x1
+  20e57c: 2a0b03ee     	mov	w14, w11
+  20e580: 110005cb     	add	w11, w14, #0x1
+  20e584: 7107fd7f     	cmp	w11, #0x1ff
+  20e588: 540000e8     	b.hi	0x20e5a4 <wd_record+0x213c>
+  20e58c: 386c69af     	ldrb	w15, [x13, x12]
+  20e590: f100058c     	subs	x12, x12, #0x1
+  20e594: 382e490f     	strb	w15, [x8, w14, uxtw]
+  20e598: 2a0b03ee     	mov	w14, w11
+  20e59c: 54ffff21     	b.ne	0x20e580 <wd_record+0x2118>
+  20e5a0: 14000002     	b	0x20e5a8 <wd_record+0x2140>
+  20e5a4: 2a0e03eb     	mov	w11, w14
+  20e5a8: 2a0b03ec     	mov	w12, w11
+  20e5ac: 382c691f     	strb	wzr, [x8, x12]
+  20e5b0: 7107f97f     	cmp	w11, #0x1fe
+  20e5b4: 54ffeb08     	b.hi	0x20e314 <wd_record+0x1eac>
+  20e5b8: 17ffff52     	b	0x20e300 <wd_record+0x1e98>
+  20e5bc: 910039ab     	add	x11, x13, #0xe
+  20e5c0: 17fff7ec     	b	0x20c570 <wd_record+0x108>
+  20e5c4: 8b0b010d     	add	x13, x8, x11
+  20e5c8: 52800f0e     	mov	w14, #0x78              // =120
+  20e5cc: 1100096b     	add	w11, w11, #0x2
+  20e5d0: 390005ae     	strb	w14, [x13, #0x1]
+  20e5d4: 17fffe49     	b	0x20def8 <wd_record+0x1a90>
+  20e5d8: 8b0b010d     	add	x13, x8, x11
+  20e5dc: 52800f0e     	mov	w14, #0x78              // =120
+  20e5e0: 1100096b     	add	w11, w11, #0x2
+  20e5e4: 390005ae     	strb	w14, [x13, #0x1]
+  20e5e8: 17fffe99     	b	0x20e04c <wd_record+0x1be4>
+  20e5ec: 8b0b010d     	add	x13, x8, x11
+  20e5f0: 52800f0e     	mov	w14, #0x78              // =120
+  20e5f4: 1100096b     	add	w11, w11, #0x2
+  20e5f8: 390005ae     	strb	w14, [x13, #0x1]
+  20e5fc: 17fffee9     	b	0x20e1a0 <wd_record+0x1d38>
+  20e600: 52804210     	mov	w16, #0x210             // =528
+  20e604: 52800dd1     	mov	w17, #0x6e              // =110
+  20e608: 7107e9ff     	cmp	w15, #0x1fa
+  20e60c: 9bb031d0     	umaddl	x16, w14, w16, x12
+  20e610: 8b0d0210     	add	x16, x16, x13
+  20e614: 39009e11     	strb	w17, [x16, #0x27]
+  20e618: 54000142     	b.hs	0x20e640 <wd_record+0x21d8>
+  20e61c: 52804210     	mov	w16, #0x210             // =528
+  20e620: 52800bf1     	mov	w17, #0x5f              // =95
+  20e624: 7107b9bf     	cmp	w13, #0x1ee
+  20e628: 9bb031d0     	umaddl	x16, w14, w16, x12
+  20e62c: 8b0d0210     	add	x16, x16, x13
+  20e630: 3900a211     	strb	w17, [x16, #0x28]
+  20e634: 540000a1     	b.ne	0x20e648 <wd_record+0x21e0>
+  20e638: 910045ab     	add	x11, x13, #0x11
+  20e63c: 17fff7cd     	b	0x20c570 <wd_record+0x108>
+  20e640: 910041ab     	add	x11, x13, #0x10
+  20e644: 17fff7cb     	b	0x20c570 <wd_record+0x108>
+  20e648: 52804210     	mov	w16, #0x210             // =528
+  20e64c: 52800e91     	mov	w17, #0x74              // =116
+  20e650: 7107e1ff     	cmp	w15, #0x1f8
+  20e654: 9bb031d0     	umaddl	x16, w14, w16, x12
+  20e658: 8b0d0210     	add	x16, x16, x13
+  20e65c: 3900a611     	strb	w17, [x16, #0x29]
+  20e660: 54000142     	b.hs	0x20e688 <wd_record+0x2220>
+  20e664: 52804210     	mov	w16, #0x210             // =528
+  20e668: 52800df1     	mov	w17, #0x6f              // =111
+  20e66c: 7107b1bf     	cmp	w13, #0x1ec
+  20e670: 9bb031d0     	umaddl	x16, w14, w16, x12
+  20e674: 8b0d0210     	add	x16, x16, x13
+  20e678: 3900aa11     	strb	w17, [x16, #0x2a]
+  20e67c: 540000a1     	b.ne	0x20e690 <wd_record+0x2228>
+  20e680: 91004dab     	add	x11, x13, #0x13
+  20e684: 17fff7bb     	b	0x20c570 <wd_record+0x108>
+  20e688: 910049ab     	add	x11, x13, #0x12
+  20e68c: 17fff7b9     	b	0x20c570 <wd_record+0x108>
+  20e690: 52804210     	mov	w16, #0x210             // =528
+  20e694: 52800d71     	mov	w17, #0x6b              // =107
+  20e698: 7107d9ff     	cmp	w15, #0x1f6
+  20e69c: 9bb031d0     	umaddl	x16, w14, w16, x12
+  20e6a0: 8b0d0210     	add	x16, x16, x13
+  20e6a4: 3900ae11     	strb	w17, [x16, #0x2b]
+  20e6a8: 54000142     	b.hs	0x20e6d0 <wd_record+0x2268>
+  20e6ac: 52804210     	mov	w16, #0x210             // =528
+  20e6b0: 52800cb1     	mov	w17, #0x65              // =101
+  20e6b4: 7107a9bf     	cmp	w13, #0x1ea
+  20e6b8: 9bb031d0     	umaddl	x16, w14, w16, x12
+  20e6bc: 8b0d0210     	add	x16, x16, x13
+  20e6c0: 3900b211     	strb	w17, [x16, #0x2c]
+  20e6c4: 540000a1     	b.ne	0x20e6d8 <wd_record+0x2270>
+  20e6c8: 910055ab     	add	x11, x13, #0x15
+  20e6cc: 17fff7a9     	b	0x20c570 <wd_record+0x108>
+  20e6d0: 910051ab     	add	x11, x13, #0x14
+  20e6d4: 17fff7a7     	b	0x20c570 <wd_record+0x108>
+  20e6d8: 52804210     	mov	w16, #0x210             // =528
+  20e6dc: 7107d1ff     	cmp	w15, #0x1f4
+  20e6e0: 9bb031cc     	umaddl	x12, w14, w16, x12
+  20e6e4: 52800dd0     	mov	w16, #0x6e              // =110
+  20e6e8: 8b0d018e     	add	x14, x12, x13
+  20e6ec: 910059ac     	add	x12, x13, #0x16
+  20e6f0: 3900b5d0     	strb	w16, [x14, #0x2d]
+  20e6f4: 54fef2e3     	b.lo	0x20c550 <wd_record+0xe8>
+  20e6f8: 2a0c03eb     	mov	w11, w12
+  20e6fc: 17fff79d     	b	0x20c570 <wd_record+0x108>
+
+000000000020e700 <wd_expire>:
+  20e700: a9bc7bfd     	stp	x29, x30, [sp, #-0x40]!
+  20e704: f9000bf7     	str	x23, [sp, #0x10]
+  20e708: a90257f6     	stp	x22, x21, [sp, #0x20]
+  20e70c: a9034ff4     	stp	x20, x19, [sp, #0x30]
+  20e710: 910003fd     	mov	x29, sp
+  20e714: aa0003f7     	mov	x23, x0
+  20e718: 52800040     	mov	w0, #0x2                // =2
+  20e71c: aa1f03e5     	mov	x5, xzr
+  20e720: 2a0403f3     	mov	w19, w4
+  20e724: 2a0303f4     	mov	w20, w3
+  20e728: aa0203f5     	mov	x21, x2
+  20e72c: aa0103f6     	mov	x22, x1
+  20e730: 97fff74e     	bl	0x20c468 <wd_record>
+  20e734: 52800060     	mov	w0, #0x3                // =3
+  20e738: aa1603e1     	mov	x1, x22
+  20e73c: aa1503e2     	mov	x2, x21
+  20e740: 2a1403e3     	mov	w3, w20
+  20e744: 2a1303e4     	mov	w4, w19
+  20e748: aa1f03e5     	mov	x5, xzr
+  20e74c: 97fff747     	bl	0x20c468 <wd_record>
+  20e750: aa1703e0     	mov	x0, x23
+  20e754: 9400003a     	bl	0x20e83c <wd_dispatch>
+  20e758: aa0003f5     	mov	x21, x0
+  20e75c: 97fff72f     	bl	0x20c418 <wd_now>
+  20e760: aa0003e2     	mov	x2, x0
+  20e764: 52800080     	mov	w0, #0x4                // =4
+  20e768: aa1603e1     	mov	x1, x22
+  20e76c: 2a1403e3     	mov	w3, w20
+  20e770: 2a1303e4     	mov	w4, w19
+  20e774: aa1503e5     	mov	x5, x21
+  20e778: a9434ff4     	ldp	x20, x19, [sp, #0x30]
+  20e77c: f9400bf7     	ldr	x23, [sp, #0x10]
+  20e780: a94257f6     	ldp	x22, x21, [sp, #0x20]
+  20e784: a8c47bfd     	ldp	x29, x30, [sp], #0x40
+  20e788: 17fff738     	b	0x20c468 <wd_record>
+
+000000000020e83c <wd_dispatch>:
+  20e83c: d10043ff     	sub	sp, sp, #0x10
+  20e840: 52800c48     	mov	w8, #0x62               // =98
+  20e844: 910033e1     	add	x1, sp, #0xc
+  20e848: 52800022     	mov	w2, #0x1                // =1
+  20e84c: 390033e8     	strb	w8, [sp, #0xc]
+  20e850: 52800808     	mov	w8, #0x40               // =64
+  20e854: d4000001     	svc	#0
+  20e858: 910043ff     	add	sp, sp, #0x10
+  20e85c: d65f03c0     	ret
+
