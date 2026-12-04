@@ -11431,3 +11431,19 @@ zero apr_tx rules out clock-gated MMIO paths (up to
 oops. V2.7 kprobe plan CANCELED (superseded); re-briefing
 as v2.7-diag: per-child loop + non-FX3 capture +
 sscrpcd exclusion (all ramdisk/module, no Image).
+
+## E4F_SENSOR_DX_20261204
+
+SWE2.1 MAX sensor triage in (review-sensor-20261204/):
+storm = sscrpcd pid 554, domain 0 ADSP/LPASS, ~34/s,
+tms/servreg@sensor_pd never appears (PDR locate rc=-6).
+INDEPENDENT gap PROVEN (not ADSP-down symptom):
+audiopd created OK + audio-UP fires 8.733 s SAME boot,
+yet sensorspd gets DSP -EPERM 10+ s, no sensor QMI to
+79.7 s; SLPI never boots (zero PIL for qcom,ssc@5c00000
+despite DT ok); EUSERS storm secondary (teardown D-state).
+oplus_sensor_fb SIGABRT = 60 s QMI wait timeout, leaf
+daemon, not boot-completed-blocking. Erratum corrected:
+storm errno is EUSERS/-87 (not EPERM). Fix list: SLPI
+bring-up, DSP sensorspd payload, triplicated
+init.oplus.sensor.rc, fastrpc teardown robustness.
