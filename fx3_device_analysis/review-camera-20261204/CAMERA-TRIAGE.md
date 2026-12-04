@@ -42,7 +42,7 @@ early init path that opens kernel camera devices.
 1. Enable Spectra/CAMSS Kconfig + build `camera.ko`/`cam_*.ko` cohort for Kona.
 2. Add `kona.mk` to camera-devicetree/config (mirror kalama.mk structure).
 3. Add Find X3 board DTS wiring the sensor set (era-correct tree:
-   `/home/bruce/oplus_kernel_oneplus_sm8250`).
+   `/home/bruce/android_kernel_oneplus_sm8250`).
 4. Pass criteria on a camera boot: provider registers without SIGABRT,
    `get_number_of_cameras` > 0, preview frame.
 

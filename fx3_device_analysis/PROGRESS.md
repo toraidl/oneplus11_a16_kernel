@@ -11404,3 +11404,16 @@ votes first (no direct MMIO), later blocks admitted w/o
 selection; DeepSeek diagnostic repack (kprobe observer) +
 Spark conditional fix (swr clock-rc iff traced). v2.7
 brief already dispatched on this basis.
+
+## E4F_CAM_PORT_20261204
+
+Operator pointed at the real origin tree
+(~/android_kernel_oneplus_sm8250: Kona configs,
+techpack/camera{,-oneplus,-oppo}, vendor/20061 board,
+out/ + camera dumps). The oplus_kernel_oneplus_sm8250
+path in earlier briefs does NOT exist -- battery SWE task
+canceled before it could burn quota on a bad path (will
+re-dispatch corrected when a Devin slot frees; sensor +
+camera now occupy 2/2). Camera port-plan tasked to SWE2.1
+MAX (phased: enumerate -> preview -> full CamX, with
+per-phase gates). Triage doc path corrected.
