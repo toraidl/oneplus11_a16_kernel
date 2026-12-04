@@ -11988,3 +11988,34 @@ touches before the other macros' rendezvous), then instrument
 that single probe if the mechanism is not obvious.
 Consequence: populate + bolero ordering are now CLEAN
 (rc=0 everywhere); the remaining fault is one macro probe.
+
+## E4F_SOL_WSA_VERDICT_20261204
+
+Sol analyzed the wsa_macro stop (ordinal:7) with CKP
+evidence and reached two candidates plus one pre-staged fix:
+- wsa_macro_probe itself does ZERO MMIO/clock/SWR before
+  bolero_register_macro(); the 3/4 stop therefore sits at the
+  4/4 rendezvous, i.e. INSIDE bolero_register_macro ->
+  snd_soc_register_component -> bolero_soc_codec_probe.
+- Rank #1: first LPASS AHB read in bolero_soc_codec_probe
+  (BOLERO_CDC_VA_TOP_CSR_CORE_ID_0 at 0x3370000,
+  bolero-cdc.c:1185 -> __bolero_reg_read -> ioread32) or the
+  per-macro init writes (wsa_macro_init_reg at 0x3240000).
+- Rank #2: concurrent T63 path - tx_swr_ctrl swrm_probe reads
+  SWRM_COMP_HW_VERSION at 0x3230000 after DISCARDING
+  swrm_clk_request() rc (swr-mstr-ctrl.c:2906-2907); CKP shows
+  T63 sent APR cmd 0x100f4 (AFE_CMD_REMOTE_LPASS_CORE_HW_VOTE_
+  REQUEST) and got a reply 358 us before the silence.
+- BLIND SPOT: the stop is <1 ms after rx_macro registered, but
+  logger_main polls /dev/kmsg every 15 ms + fsync, so the last
+  lines are never drained -> source alone cannot separate them.
+- HARDWARE VERDICT: do NOT disable wsa-macro. It is an internal
+  SM8250 LPASS block, present in the stock PEDM00 DTBO, and
+  kona-asoc-snd hard-requires its DAIs (wsa_macro_rx1,
+  wsa_macro_rx_mix, wsa_macro_vifeedback, wsa_macro_echo);
+  disabling it makes card binding defer forever.
+v2.13 tasked (ordinal:8): msleep(50)-paced markers at the five
+MMIO boundaries + the swrm clk-request guard, with event-area
+extensions, so ONE boot resolves both candidates (guard trips
+and survives => Rank 2 and already fixed; dies after a named
+paced marker => that boundary is the fault).
