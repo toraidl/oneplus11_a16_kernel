@@ -1,0 +1,12 @@
+# Sol Follow-up Review — CFI First, Rank-2 Dropped (codex, same-model second verdict)
+
+**CFI Cross-DSO promoted to first place; my prior prescription corrected. v2.3 `7915b85d…` stays NO-GO. v2.4 fixes ONLY `q6_dlkm.ko` APR type boundary, keeps UNINIT guard, PDR tracing line withdrawn.**
+
+Direct re-verification of three packed `boot.img` modules: Hang-A `q6_dlkm.ko` differs in SHA from Hang-B/C's, but both carry the same wrong CFI type IDs. Shipped `qcom_apr.ko` demands `0xa6ff7d7aa39faa30` at probe/remove call sites, `0xd0150f4c9621c42a` at RX callback; both `q6_dlkm.ko` builds use shadow-type IDs for all three targets. Non-permissive CFI config + abort path to `panic()` verified. Effective DTB: nine APR children lack `qcom,protection-domain`. So once `apr_audio_svc` opens and binds the first CORE child, the indirect call panics before entering `q6_apr_probe()`. Closed populate gate cannot stop this path.
+
+Two tightenings:
+
+- **Deterministic fault proven; three-hang attribution is high-confidence inference.** No committed log shows `apr_audio_svc` open, first APR child probe, or CFI panic. Hang-C's last six records only prove parallel IPCRTR/QRTR ran 2.642 ms post-guard. Both PDR registrations succeeded; callback return + unlock unobserved. E5D4 prints first `Adding APR dev` 7.309 ms after `service=24` — supports the location but cannot restore Hang-C's 17 lost records, time the panic, or prove warm-reset failure.
+- **Rank-2 30 s block judgment deleted; do NOT merge the unlock change.** Shipped `apr_send_pkt()` ELF reloc explicitly calls `rpmsg_trysend()`; GLINK `qcom_glink_trysend()` passes `wait=false`, going `-EAGAIN` under hold. `get_device()` alone cannot guarantee the parent RPMSG endpoint stays usable post-unlock. This concurrency change stays for independent evidence + lifecycle review. (Refs: v5 `qcom_glink_native.c:2507`, `apr.c:54`.)
+
+**Next-round acceptance:** independent TU against native `apr.h` so probe/remove/callback all use canonical types. Before packing, verify from the FINAL shipped ELF that both caller IDs accept the three `.cfi_jt`, plus strict MODPOST, CRC, single-module delta. Then issue one START-only authorization with populate closed. Runtime acceptance: all nine APR services' `driver` links point at expected drivers, same-boot shell + heartbeat past START+35 s. Without continuous kernel stream, keep `dmesg` snapshots + reserve5/pstore; tail missing again = inconclusive.

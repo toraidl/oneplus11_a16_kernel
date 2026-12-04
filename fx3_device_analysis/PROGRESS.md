@@ -11123,3 +11123,14 @@ DeepSeek tracing task canceled (superseded; Neon forbids
 touching pdr_interface in v2.4). Fix = q6_dlkm ONLY (real
 apr.h TU + unlock-before-send), CFI IDs proven offline.
 Spark XHigh tasked (lane mapping: integration-grade).
+
+## E4F_SOL_CORRECT_20261204
+
+Sol second look: CFI-first CONFIRMED (both q6 SHAs share
+wrong IDs; non-permissive config + panic path verified),
+BUT (a) three-hang attribution = high-confidence inference
+(no committed probe/panic record — tail lost), (b) Rank-2
+DROPPED (shipped apr_send_pkt -> rpmsg_trysend wait=false,
+-EAGAIN under hold; get_device insufficient for endpoint
+lifetime). Spark v2.5 task canceled mid-start, re-tasked
+Rank-1-only (CFI TU split, no locking change).
