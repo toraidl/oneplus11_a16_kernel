@@ -12901,3 +12901,25 @@ not bound to the panel node -- next step is the DT compatible match /
 panel identification, not another module build.
 Image: review-input-20261204/boot-fixed2.img
 sha256 4624a0bd74de0b7a79bf8368680033ff818065dba631f47428effeeaaf7210a2
+
+## E4F_DATA_MODULE_LOADER_20261205
+
+Production note (operator): /data is a bring-up scaffold, not the release
+location. On this device /vendor is erofs read-only with 45 stock modules
+in /vendor/lib/modules, and there is no populated vendor_dlkm, so a
+release build means either rebuilding vendor.img (a partition write,
+needs approval plus a tested path back) or a systemless overlay. The
+96 MiB boot-partition ceiling only exists because `fastboot boot` has to
+carry kernel + ramdisk and cannot use a vendor partition.
+For now /data is used as the cheap expansion slot:
+- /data/local/tmp is device-encrypted (FBE), available before unlock,
+  33 GB free on this unit;
+- stage12 image `18da9c87df06efd1a6572a0c48a19331a711baacfbd0bf1092186a777b92826d`
+  adds a best-effort late module loader to the existing persist script:
+  after /data is up it insmods /data/local/tmp/fx3mods/*.ko in filename
+  order and logs each rc to /data/local/tmp/fx3log/modload.log;
+- a missing /data, a missing directory or a failing module is logged and
+  skipped, never fatal (unlike stock init, which aborts the boot);
+- i2c-qcom-geni.ko (427,968 B, CONFIG_I2C_QCOM_GENI was not set in the
+  pinned Image) is now carried INSIDE the ramdisk because it is small and
+  everything i2c depends on it; the big WLAN stack goes to /data.
