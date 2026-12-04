@@ -12287,3 +12287,23 @@ dmesg had rotated (703 lines) so the error is gone.
 NEXT: v2.18 instrument machine_dlkm probe (entry, dailink
 population rc per section, snd_soc_register_card rc, every
 failure return). Read live this time - no wedge to fight.
+
+## E4F_V217_RESERVE_20261204
+
+v2.17 reserve (45 durable events) confirms the fix path:
+ 47579 phase_child_create_skipped_wsa   (skip fired)
+ 47516/47808 rx/tx child_created
+ 47580/47865 rx/tx child_work_return
+ 47631 phase_child_work_return_wsa
+ heartbeat at 179593 ms -> the box was still alive at 179.6 s,
+ and it then returned to stock BY ITSELF at the ~180 s watchdog
+ deadline. FIRST OBSERVED WATCHDOG RESET. This validates Sol's
+ model: the legacy watchdog is functional when the system is
+ healthy; it only fails when a stalled probe blocks the reboot
+ path. (v2.16's SysRq-b emergency restart remains the right tool
+ for the wedged case.)
+OPEN ITEM unchanged: no soundcard, `sound` unbound. Now being
+handed to the agent to diagnose + fix with live dmesg available
+(no more wedge).
+OPS NOTE: operator will continue tonight with the 8T-flash
+workflow; no further device runs until then.
