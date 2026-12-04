@@ -12593,3 +12593,31 @@ runs off the physical battery, USB adb unaffected).
 Also learned: live trigger planting does nothing (helper is one-shot
 at boot; files need exact 6/9/8 B with newline) -- triggers must be
 pre-planted on stock. See slice-battery-stage2/FIRST-BOOT-CHECKLIST.
+
+## E4F_RSV5_STUCKBOOT_20261204  *** reserve confirms both killers ***
+
+Dumped 2 MiB tail of oplusreserve5 on stock right after the stuck
+stage1 boot died (ended in reboot-to-stock; up 800 s+, 7 x SWT kills
+of system_server seen in logcat). Parser v26: valid, main 9481,
+durable 3, checkpoints 64, hb valid.
+Reserve findings:
+- Last observer heartbeat n=81 at dt~41.3 s (ph=c:exit); everything
+  after is the fastrpc/sscrpcd dev_open storm (checkpoint pages at
+  t_ms~899 s are pure storm). The main-ring blind spot from v2.21
+  analysis is confirmed numerically: ~41 s of useful ring, then
+  ~860 s of storm.
+- Durable: watchdog_config deadline_s=900 (stage1 image proof),
+  boot_progress_first, plus 75 foreign_boot slots (shared reserve).
+- Non-storm init lines show a `hans` service restart loop and
+  missing ISensorManager/ISensors HAL starts -- sensors HAL joins
+  camera as failing HALs on this boot.
+Combined with logcat (CamX HwEnvironment::GetInstance SIGABRT x1629,
+no /dev/video*, 6 consecutive "Blocked in handler on main 69s" SWT
+kills), the stuck-animation mechanism is: missing camera kernel
+driver -> CamX abort storm -> CameraService blocks main -> SWT kills
+system_server -> zygote restarts -> PMS rescan -> repeat. Battery
+(level 0, capacity N/A) did NOT kill this boot -- SWT got there
+first every time.
+=> Camera is confirmed boot-blocking alongside battery. Stage2
+(battery ownership) still goes first for its own proof; camera
+Stage-1 device boot is now unblocked as the next gate.
