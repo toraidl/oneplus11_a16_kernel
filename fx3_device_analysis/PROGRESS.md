@@ -11356,3 +11356,16 @@ did NOT recover (past deadline, still hung) — needs
 hands again. v2.6 markers + ring-wrap reserve is the
 forensic target this time (by design it must contain
 gate-open -> enter -> child probes -> terminal event).
+
+## E4F_V26_RUN2_HANG_20261204
+
+run2 (boot c4242b61): single-command sealed+triggered at
++32 s (rproc running, IPCRTR + apr_audio_svc + 9 APR devs
+bound to FIXED driver, S1 green); POPULATE triggered
++117 s; shells dead <15 s. Reserve e dumped (c50a58b1...,
+hash-verified). Triage: populate_gate_open/enter present,
+of_entry present, CORE AVS round-trip rc=20/25/1, heartbeat
+n=230 last @118.03 s, NO populate_return/child/probe/panic
+records; heartbeat n=231+ absent => full wedge <=0.5 s post-
+enter, first child probe suspected (unclocked LPASS MMIO
+bus stall). DT child order extraction in progress.
