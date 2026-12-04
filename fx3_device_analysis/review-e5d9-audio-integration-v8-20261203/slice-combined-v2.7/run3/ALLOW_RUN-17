@@ -1,0 +1,8 @@
+ALLOW_RUN-17 (coordinator-issued; standing delegation + operator present):
+Image slice-combined-v2.7/boot.img SHA df17aa57...3a51a8. VARIANT: START trigger
+PRE-PLANTED on stock /data (exact `start\n`, byte-verified) -- helper consumes
+on its own schedule gated by START_FLOOR + firmware (source-verified:
+consume->validate->unlink, invalid waits, poll to 44s). W0 + S1 verify
+consumption + closed-then-started sequence; populate stays live-triggered.
+Scope: ONE temporary fastboot boot; S1 (9 links + UP/allow + checkpoint),
+populate ONCE +100-103, W2/W3; then `adb reboot` to stock + identity verify.
