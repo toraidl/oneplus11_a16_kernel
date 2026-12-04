@@ -11955,3 +11955,36 @@ case: they will show how far the bolero branch progressed
 (gate_open, queue, entry, per-macro registration, first SWR
 clock request, first register access) even after the 40 s
 reboot noise. Awaiting power-cycle to pull and parse.
+
+## E4F_WSA_MACRO_NAMED_20261204  *** TARGET IDENTIFIED ***
+
+v2.12 run1 durable event area (16/24 slots used, all after
+40 s of shutdown noise) gives the full ordered timeline:
+ 32281 outer_populate_enter gate=closed
+ 32385 bolero_held
+ 32525 q6core_nested_populate_return   (nested walk RETURNED)
+ 32578 outer_populate_return rc=0
+ 32579 gate_armed
+ 32580 populate_return rc=0
+ 62186 release_requested gate_before=armed
+ 63053 gate_open swr_probes=9
+ 63055 bolero_queue -> bolero_entry
+ 63061 macro_registered id=3 (va)  count=1 need=4
+ 63063 bolero_return
+ 63064 populate_done
+ 63081 macro_registered id=0 (tx)  count=2 need=4
+ 63084 macro_registered id=1 (rx)  count=3 need=4
+ ... and NOTHING after: macro_registered id=2 (wsa) NEVER
+ arrives -> bolero's 4-macro rendezvous stalls at 3/4.
+Critical negative evidence: phase_swr_clock_req (slots 18/19)
+and phase_swr_first_reg_access (20/21) are EMPTY, and
+phase_stall (23) is empty -> the box dies inside
+wsa_macro's own probe path BEFORE any SoundWire clock
+request or register access. So the fault is not the SWR
+clock/vote path we suspected; it is wsa_macro probe itself.
+NEXT: analyze wsa_macro probe in the pinned tree (ordering of
+its register/clock/vote/codec-registration steps and what it
+touches before the other macros' rendezvous), then instrument
+that single probe if the mechanism is not obvious.
+Consequence: populate + bolero ordering are now CLEAN
+(rc=0 everywhere); the remaining fault is one macro probe.
