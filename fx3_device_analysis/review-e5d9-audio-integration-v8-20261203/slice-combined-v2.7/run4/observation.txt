@@ -1,0 +1,10 @@
+run4 (boot unknown -- see seal below) observation, 20261204:
+- Both triggers pre-planted and byte-verified (start\n 6B, populate\n 9B).
+- First ADB 05:51:43Z. At up=9.58s: rproc=RUNNING (start consumed immediately),
+  /proc/asound/cards = no soundcards (expected pre-populate).
+- Next shell -> "error: closed" at ~up=15-20s; device then enumerated as
+  22d9:2767 with NO adb and NO fastboot for 60s+ (vs the transient
+  re-enumeration which resolves in 25-40s and keeps the same boot).
+=> WEDGE SIGNATURE: populate fired and took the machine down inside the
+   per-child walk. This is the decisive run; terminal data is in the
+   checkpoint ring (per-child enter/exit + post-latch all-kmsg).

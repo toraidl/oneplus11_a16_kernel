@@ -11509,3 +11509,14 @@ always wrap trigger writes in `adb shell`. Next run:
 pre-plant BOTH triggers (start is floor+firmware gated;
 populate is gated behind start + adsp_up) -> decisive
 per-child experiment, S1 already proven here.
+
+## E4F_V27_RUN4_WEDGE_20261204
+
+v2.7 run4 = DECISIVE: both triggers pre-planted -> start
+consumed by +9.58 s (rproc running), populate consumed
+right after ADSP-UP -> machine wedged (22d9:2767, no adb,
+no fastboot, >60 s; distinct from the transient 25-40 s
+re-enumeration). Per-child markers are in the checkpoint
+ring. Needs power-cycle, then stock su reserve pull ->
+per-child name + terminal fault lines. Expect the answer
+to the whole populate question in that dump.
