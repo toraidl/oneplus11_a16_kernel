@@ -12500,3 +12500,30 @@ either a specific snd_soc_register_card check that fails on the
 duplicated widgets / unmatched Digital Mic routes, or another unseen
 condition; and prescribe the fix (deduplicate widget ownership, or
 make the Digital Mic routes conditional like the codec skips).
+
+## E4F_CARD_REGISTERED_20261204  *** SOUND CARD UP ***
+
+v2.20 run1 (via 8T OTG, pre-planted triggers) — THE CARD
+REGISTERED. Live /proc/asound/cards at up 13.6 s:
+  0 [konamtpsndcard ]: kona-mtp-snd-ca - kona-mtp-snd-card
+Reserve confirms the mechanism with the new markers:
+ phase_kona_of_parse_done card=kona-mtp-snd-card links=96 aux=1
+ input: kona-mtp-snd-card Headset Jack / Button Jack created
+ phase_kona_register_card_return rc=0 check=snd_soc_bind_card
+ phase_kona_register_card_ok card=kona-mtp-snd-card links=96 aux=1
+ msm_asoc_machine_probe: Sound card kona-mtp-snd-card registered
+ phase_kona_probe_ok card=kona-mtp-snd-card ssr_rc=0
+CRITICAL: the reserve contains ZERO "blocked for more than" lines
+=> the historical SoundTrigger SWT kill loop is GONE (the HAL now
+finds the card). The three-layer fix chain is complete:
+  v2.17 skip wsa_swr_master -> no more fatal bus stall
+  v2.19 filter zero-line MI2S links -> PCM creation stops failing
+  v2.20 reverse supply/mic routes + rename duplicate VA widget ->
+       snd_soc_bind_card returns 0
+REMAINING: sys.boot_completed had not risen by up 102 s and the
+180 s helper watchdog reset the box before we could observe
+further. No SWT kills were recorded, so the remaining delay is
+some other boot step, not soundtrigger. NEXT (v2.21): extend the
+helper watchdog deadline (e.g. 900 s, or a control file) so a
+candidate can stay up long enough to see whether boot_completed
+rises, and if it does not, capture logcat to name the blocker.
