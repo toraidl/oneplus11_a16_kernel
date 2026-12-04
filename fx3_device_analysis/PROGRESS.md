@@ -11134,3 +11134,11 @@ DROPPED (shipped apr_send_pkt -> rpmsg_trysend wait=false,
 -EAGAIN under hold; get_device insufficient for endpoint
 lifetime). Spark v2.5 task canceled mid-start, re-tasked
 Rank-1-only (CFI TU split, no locking change).
+
+## E4F_V25_PACK_20261204
+
+v2.5 packed: `e393ff16…` (95.8 MB), verify green on
+re-run, CFI proof in-report (both IDs bound, shadows
+absent), single-module delta proven, Rank-2 excluded.
+ALLOW_RUN-8 issued (SHA correct). Next: START-only boot,
+populate closed — the 9-probe verdict run.
