@@ -12086,3 +12086,14 @@ identical; verify green on coordinator re-run. Outcome map:
 slot 32-36 pinpoints the sub-boundary, or survival proves the
 missing pre-registration vote was the root cause.
 ALLOW_RUN-26 issued.
+
+## E4F_V214_CLOCKFIRST_NO_20261204
+
+v2.14 run1 (boot 751c18b3): populate survived (kids=7),
+release at up 48.25 s -> dead within 4 s. The clock-first
+(pm_runtime + bolero clk vote before snd_soc_register_component)
+did NOT prevent the stop => a missing pre-registration vote is
+NOT the root cause. Awaiting reserve parse of the 37-slot event
+area to read which of clock_first_request / component_reg_pre /
+soc_codec_probe_entry / regmap_init_done / component_reg_post
+was the last to arrive.
