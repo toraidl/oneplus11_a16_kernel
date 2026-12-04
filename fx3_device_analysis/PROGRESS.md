@@ -12621,3 +12621,27 @@ first every time.
 => Camera is confirmed boot-blocking alongside battery. Stage2
 (battery ownership) still goes first for its own proof; camera
 Stage-1 device boot is now unblocked as the next gate.
+
+## E4F_STAGE2_RUN1_20261204  *** BATTERY + CARD PROVEN, freeze at ~363 s ***
+
+Stage2 boot (c22bfd97, smb5 dropped, triggers pre-planted 6/9/8):
+- `init: Loading module .../fx3_battery_bringup.ko` ->
+  `INTERIM fixed-capacity provider registered; capacity=80` ->
+  `Loaded kernel module`. SHIM OWNS battery. No smb5 conflict.
+- Audio: populate -> kona probe -> one defer -> macros id0-id3 ->
+  `phase_kona_register_card_ok` + `phase_kona_probe_ok` at t~11.3 s.
+  CARD REGISTERED with the shim live.
+- watchdog 900 armed, boot_progress sample=0 at 30 s, then durable
+  markers stop (known v2.22 gap).
+- Observer heartbeat block ends ~363 s ("hb done", disk_frozen=1,
+  lost 16134/ram-evicted 13793 to the storm); checkpoint pages all
+  sit at t~363 s and are pure sscrpcd storm. Main ring again eaten.
+- Phone presented frozen screen + dead USB (no adb/fastboot, 8T
+  lsusb empty); user force-rebooted to stock. Freeze mechanism NOT
+  in the ring (storm ate it) -- v2.22 reserve-side capture is now
+  required, not optional. SWT camera loop (stage1: 6 kills) remains
+  the prime suspect for the post-30 s phase; smb5/USB-enumeration
+  link is the second suspect for USB death specifically.
+NEXT: optical test (stage2 on plain charger, watch screen) to split
+"kernel freeze" from "USB-only death"; then stage3 = stage2 +
+reserve-side capture (+ camera Stage-1 staging).
