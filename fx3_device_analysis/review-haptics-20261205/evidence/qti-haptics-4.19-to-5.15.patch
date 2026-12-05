@@ -1,0 +1,38 @@
+--- /home/bruce/android_kernel_oneplus_sm8250/drivers/input/misc/qti-haptics.c	2026-08-12 09:07:49.577834453 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/src/qti-haptics.c	2026-12-05 18:50:33.262455484 +0800
+@@ -226,7 +226,7 @@
+ 
+ static int wf_repeat[8] = {1, 2, 4, 8, 16, 32, 64, 128};
+ static int wf_s_repeat[4] = {1, 2, 4, 8};
+-const static char * const wf_src_str[] = {"vmax", "buffer", "audio", "pwm"};
++static const char * const wf_src_str[] = {"vmax", "buffer", "audio", "pwm"};
+ 
+ static inline bool is_secure(u8 addr)
+ {
+@@ -1633,7 +1633,7 @@
+ 	char kbuf[WF_SRC_BYTES] = {0};
+ 	int rc, length;
+ 
+-	length = snprintf(kbuf, WF_SRC_BYTES, "%s",
++	length = scnprintf(kbuf, WF_SRC_BYTES, "%s",
+ 			wf_src_str[effect->wf_src]);
+ 
+ 	if (length > WF_SRC_BYTES - 2)
+@@ -1667,7 +1667,7 @@
+ 
+ 	tmp = kbuf;
+ 	for (length = 0, i = 0; i < HAP_BRAKE_PATTERN_MAX; i++) {
+-		len = snprintf(tmp, CHAR_PER_PATTERN, "0x%x ",
++		len = scnprintf(tmp, CHAR_PER_PATTERN, "0x%x ",
+ 				effect->brake[i]);
+ 		tmp += len;
+ 		length += len;
+@@ -1750,7 +1750,7 @@
+ 
+ 	tmp = kbuf;
+ 	for (length = 0, i = 0; i < effect->pattern_length; i++) {
+-		len = snprintf(tmp, CHAR_PER_PATTERN, "0x%x ",
++		len = scnprintf(tmp, CHAR_PER_PATTERN, "0x%x ",
+ 				effect->pattern[i]);
+ 		tmp += len;
+ 		length += len;

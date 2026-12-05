@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/src/qti-haptics.usyms := llvm-nm /home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/src/qti-haptics.lto.o | sed -n 's/^  *U //p' > /home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/src/qti-haptics.usyms

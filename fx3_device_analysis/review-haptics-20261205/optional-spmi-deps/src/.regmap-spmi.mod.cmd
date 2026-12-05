@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/optional-spmi-deps/src/regmap-spmi.mod := printf '%s\n'   regmap-spmi.o | awk '!x[$$0]++ { print("/home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/optional-spmi-deps/src/"$$0) }' > /home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/optional-spmi-deps/src/regmap-spmi.mod

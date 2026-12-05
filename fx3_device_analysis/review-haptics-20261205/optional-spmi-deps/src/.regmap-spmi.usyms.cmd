@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/optional-spmi-deps/src/regmap-spmi.usyms := llvm-nm /home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/optional-spmi-deps/src/regmap-spmi.lto.o | sed -n 's/^  *U //p' > /home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/optional-spmi-deps/src/regmap-spmi.usyms

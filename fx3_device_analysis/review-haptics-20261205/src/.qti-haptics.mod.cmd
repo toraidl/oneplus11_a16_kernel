@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/src/qti-haptics.mod := printf '%s\n'   qti-haptics.o | awk '!x[$$0]++ { print("/home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/src/"$$0) }' > /home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/src/qti-haptics.mod

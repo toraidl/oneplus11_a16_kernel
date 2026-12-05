@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/src/Module.symvers := sed 's/\.ko$$/.lto\.o/' /home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/src/modules.order | scripts/mod/modpost -m  -E -o /home/bruce/kernel_build/fx3_device_analysis/review-haptics-20261205/src/Module.symvers -e -v g9d97ca84adb3-dirty -i Module.symvers   -n -T -
