@@ -1,0 +1,51 @@
+=== kgsl repro 2026-12-05T09:06:50Z
+kernel=5.15.197-o-g5f6c469e916c-dirty boot=460e01db-5342-46e8-8043-8c91db25153c up=469.42
+libgsl=6f7ac0cb4dee1c2cfd79e3ddac22979f333c163453e8347e321f86c4f2c80323  /vendor/lib64/libgsl.so
+ev ok kgsl/adreno_drawctxt_wait_start
+ev ok kgsl/adreno_drawctxt_wait_done
+ev ok kgsl/adreno_cmdbatch_queued
+ev ok kgsl/adreno_cmdbatch_submitted
+ev ok kgsl/adreno_cmdbatch_retired
+ev ok kgsl/adreno_cmdbatch_fault
+ev ok kgsl/adreno_gpu_fault
+ev ok kgsl/kgsl_drawobj_timeline
+ev ok kgsl/kgsl_context_create
+ev ok kgsl/kgsl_context_detach
+ev ok kgsl/kgsl_context_destroy
+ev ok kgsl/adreno_drawctxt_invalidate
+ev ok kgsl/kgsl_waittimestamp_entry
+ev ok kgsl/kgsl_waittimestamp_exit
+ev ok kgsl/kgsl_register_event
+ev ok kgsl/kgsl_fire_event
+ev ok dma_fence/dma_fence_emit
+ev ok dma_fence/dma_fence_init
+ev ok dma_fence/dma_fence_enable_signal
+ev ok dma_fence/dma_fence_signaled
+ev ok dma_fence/dma_fence_wait_start
+ev ok dma_fence/dma_fence_wait_end
+uprobe ok: p:gsl_ep0 /vendor/lib64/libgsl.so:0x1eb254 arg=%x2:x64 cmdsize=+16(%x2):u32 numcmds=+20(%x2):u32 objsize=+32(%x2):u32 numobjs=+36(%x2):u32 syncsize=+48(%x2):u32 numsyncs=+52(%x2):u32 ctx=+56(%x2):u32 ts=+60(%x2):u32
+uprobe ok: p:gsl_ep1 /vendor/lib64/libgsl.so:0x1eb284 arg=%x2:x64
+uprobe ok: r:gsl_ret0 /vendor/lib64/libgsl.so:0x1eb258 rec=%x22:x64 ret=%x0:x64
+uprobe ok: r:gsl_ret1 /vendor/lib64/libgsl.so:0x1eb288 rec=%x22:x64 ret=%x0:x64
+uprobe ok: p:gsl_err /vendor/lib64/libgsl.so:0x1eb268 err=%x0:x64
+enable ok gsl_ep0
+enable ok gsl_ep1
+enable ok gsl_ret0
+enable ok gsl_ret1
+enable ok gsl_err
+uprobes=5
+--- wake ---
+  mCurrentFocus=Window{3aaf727 u0 NotificationShade}
+focus_after_wake=  mCurrentFocus=Window{21fd717 u0 com.android.launcher/com.android.launcher.Launcher}
+--- launcher swipe 1 ---
+--- launcher swipe 2 ---
+Starting: Intent { cmp=com.android.mms/.ui.ConversationList }
+Status: ok
+LaunchState: COLD
+Activity: com.android.mms/.ui.ConversationList
+TotalTime: 2225
+WaitTime: 2267
+Complete
+focus_mms=  mCurrentFocus=Window{50de022 u0 com.android.mms/com.android.mms.ui.ConversationList}
+trace_lines=39118
+focus_end=  mCurrentFocus=Window{88ca9ab u0 com.heytap.quicksearchbox/com.heytap.quicksearchbox.ui.activity.SearchHomeActivity}

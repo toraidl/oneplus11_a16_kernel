@@ -13381,3 +13381,19 @@ three inactive duplicate/touch-override files documented as outside the boot
 cohort. The two fake-capacity writers are removed, reserve5 raw writes
 disabled, watchdog cancellation retained, camera service left running. No
 device access; charging policy/USB-PD/SVOOC/RK826/firmware remain gated.
+
+## E4F_KGSL_ABI_RUNTIME_20261205  *** GPU_COMMAND aggregate lists queue/retire; max wait 12 ms ***
+Candidate 31bff422 (98,844,672 B, KSU v3.2.2 base, only msm_kgsl.ko
+daebbdfb changed) was booted temporarily at 16:58:56Z. With KGSL/dma_fence
+tracepoints, a libgsl uprobe at 0x1eb254 and kprobe/kretprobe on
+kgsl_ioctl_gpu_command, the coordinator drove the launcher and MMS via adb
+input for ~21 s (40,482 lines, 0 overrun/dropped). All 2794 GPU_COMMAND
+ioctls (0xc040094a) returned 0; all 363 aggregate submissions (281x 64/2,
+82x 96/3 command lists) were accepted and queued, 362 retired in-window,
+median queue 22 us / retire 8.7 ms. MMS ctx=13 ts=12480 -- the exact
+timestamp of the original 11.929 s stall -- queued in 35 us and retired in
+2.72 ms. Drawctxt waits: 9, max 11.9 ms (baseline 11.929 s / 9.254 s), 0
+GPU/cmdbatch faults, no ANR, no fallback (uptime 805 s), touch 3-004b,
+audio kona-mtp-snd-card and KSU root intact. Runtime only exercised
+command-list aggregates; multi-object/multi-syncpoint aggregate paths
+remain host-vector-covered. Evidence under kgsl-fix/runtime-20261205/.
