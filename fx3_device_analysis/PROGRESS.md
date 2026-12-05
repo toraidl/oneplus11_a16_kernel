@@ -13526,3 +13526,15 @@ review-charging-20261205/runtime-20261205-neon2/.
   __versions entries, zero CRC mismatches. The 20 fx3_override gate diagnostics
   are byte-identical pre-existing baseline properties, not regressions.
 - No device access, flashing, service changes, camera changes, or push.
+
+## 2026-12-06 -- stock post-mortem via direct wireless adb: sleep-death classification
+- Direct adb 192.168.144.247:5555 (root shell) on stock #155: PON history
+  shows power-key/cable/PON1 power-ons, poff RAW_DVDD_RB; pstore empty and
+  last_kmsg missing (expected after hard resets + intervening boots).
+- reserve5 last session dd8101 (wifi-6 boot): boot_completed 118.5 s,
+  orderly 'reboot,bootloader' shutdown at 418.1 s, zero kernel suspend
+  entries in ring and in the fx3log kmsg last segment (163,414 lines).
+- boot.txt shows same-boot_id capture restarts on every 5.15 boot (HANS
+  zygote soft reboots). Screen-off episodes are framework timeout (A) +
+  soft reboot (D), not suspend hang (B), on this evidence.
+- Evidence: fx3_device_analysis/review-sleep-20261206/STOCK-POSTMORTEM-20261206.md.
