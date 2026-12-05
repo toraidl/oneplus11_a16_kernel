@@ -13128,3 +13128,27 @@ success yesterday may be a different ADSP firmware/loader state. Not the
 /data audio calibration. Desk-only analysis delegated to Antigravity
 Gemini 4 Neon (thought_level=medium), task node:...2265ca21...; phone is
 back on stock 4.19 (boot_completed=1). 8T ~38%, not charging.
+
+## E4F_SOUNDTRIGGER_AUTOPLANT_20261205  *** non-native stopgap delivered; 5.15 boot still unverified ***
+
+Neon (Gemini 4 Neon) delivered a build-only permanent stopgap for the
+one-shot audio triggers: fx3-stage4-probe now auto-plants
+/data/local/tmp/fx3_adsp_start (6 B), fx3_populate_start (9 B) and
+fx3_bolero_release (8 B) once per boot (5 s poll, root, before the 44 s /
+134 s gates; atomic .tmp+rename; tmpfs sentinel /dev/.fx3_audio_triggers_planted).
+Three images built and structurally verified:
+- stage6 94c4cc16 + fixed stage6 ramdisk: 2d83b750...
+- stage13 95c83605 + orig DTB: 2ff4167b...
+- bisect-A 95c83605 + luna2 DTB: 7cc32db7...
+Coordinator verified kernel/DTB/ramdisk/footer and that the CPIO delta is
+only fx3-stage4-probe. The first fastboot attempt did NOT enter fastboot
+(boot-stage6.sh printed "< waiting for 7f95dee9 >"; the phone stayed/booted
+stock 4.19), so the auto-plant is NOT yet hardware-verified.
+IMPORTANT: this is a NON-NATIVE workaround for the project's own 5.15
+bring-up gates (q6-apr-compat + fx3-drm-test/init-stage4 shims), not the
+vendor mechanism. Stock 4.19 uses the vendor init + /vendor/lib/modules
+modules.load (audio_adsp_loader, audio_q6, audio_apr, audio_bolero_cdc,
+audio_wcd938x, audio_machine_kona, audio_swr, audio_tfa98xx-v6, ...) and
+the kernel PIL/APR/bolero/machine drivers; it has no /data trigger files.
+The native 5.15 fix is to port/align the vendor 4.19 techpack/audio stack
+and remove the q6-apr-compat/fx3 gates. 8T ~38%, not charging.

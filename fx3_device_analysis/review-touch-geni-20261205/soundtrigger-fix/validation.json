@@ -1,0 +1,123 @@
+{
+  "builds": {
+    "stage13_probe": {
+      "source": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/soundtrigger-fix/src/stage4-probe-stage13.c",
+      "binary": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/soundtrigger-fix/src/fx3-stage4-probe-stage13",
+      "size": 2173336,
+      "sha256": "52021671ca73f294015f6f917416055b91af2dc0c259f25f68f8bb55f3ed74b4",
+      "compiler_cmd": "/home/bruce/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android35-clang -static -O2 -Wall -Wextra -Werror -o /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/soundtrigger-fix/src/fx3-stage4-probe-stage13 /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/soundtrigger-fix/src/stage4-probe-stage13.c",
+      "compiler_stderr": "",
+      "elf_static_aarch64": true
+    },
+    "stage6_probe": {
+      "source": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/soundtrigger-fix/src/stage4-probe-stage6.c",
+      "binary": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/soundtrigger-fix/src/fx3-stage4-probe-stage6",
+      "size": 2173088,
+      "sha256": "f2ea9ad4c05fbaa9354658890a7b07d0110f4e0b207ae31a9875ec147a164f9f",
+      "compiler_cmd": "/home/bruce/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android35-clang -static -O2 -Wall -Wextra -Werror -o /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/soundtrigger-fix/src/fx3-stage4-probe-stage6 /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/soundtrigger-fix/src/stage4-probe-stage6.c",
+      "compiler_stderr": "",
+      "elf_static_aarch64": true
+    }
+  },
+  "images": [
+    {
+      "name": "stage13-95c83605-origdtb",
+      "output_image": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/soundtrigger-fix/boot-stage13-95c83605-soundtrigger-fix.img",
+      "output_size": 97042432,
+      "output_sha256": "2ff4167b3a7719764401193dbb77264e5a048771b656851b78bb08ecbc0a02f4",
+      "base_image": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/boot-geni-clkoptional.img",
+      "base_sha256": "3b5a51cff506dc40a40570f9cba97e9fd94df8bc692517b736c2bf9562788017",
+      "header": {
+        "version": 2,
+        "page_size": 4096,
+        "kernel_size": 41875968,
+        "ramdisk_size": 54582132,
+        "dtb_size": 576290,
+        "only_ramdisk_size_changed": true
+      },
+      "components": {
+        "kernel_sha256": "95c836053d1853f1cd31b60219a1a737332a74a2d69132929404aec17bca99bf",
+        "dtb_sha256": "8f5378f8da963857d58a7c5ddf65acfb29fcc399015355915b617d354b45dfae",
+        "ramdisk_sha256": "2b98d598aa77d13b3f2aee67cbc9d0c28677004750d6a4b577f36ec8a332633f",
+        "footer_size": 140,
+        "footer_sha256": "87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c",
+        "probe_sha256": "52021671ca73f294015f6f917416055b91af2dc0c259f25f68f8bb55f3ed74b4"
+      },
+      "cpio_delta": {
+        "added": [],
+        "removed": [],
+        "changed": [
+          "fx3-stage4-probe"
+        ],
+        "member_count": 154,
+        "order_preserved": true
+      }
+    },
+    {
+      "name": "bisect-A-95c83605-luna2dtb",
+      "output_image": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/soundtrigger-fix/boot-bisect-A-soundtrigger-fix.img",
+      "output_size": 97042432,
+      "output_sha256": "7cc32db7e61ed2847506ff1565a120137db18d7aa0cdfb9d8aa558f9609da7a9",
+      "base_image": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/bisect/boot-bisect-A-dtb-only.img",
+      "base_sha256": "12115bed8caee33f5bf0b8a452465889b240ef977e4f430838c4c904426cd389",
+      "header": {
+        "version": 2,
+        "page_size": 4096,
+        "kernel_size": 41875968,
+        "ramdisk_size": 54582132,
+        "dtb_size": 574690,
+        "only_ramdisk_size_changed": true
+      },
+      "components": {
+        "kernel_sha256": "95c836053d1853f1cd31b60219a1a737332a74a2d69132929404aec17bca99bf",
+        "dtb_sha256": "df2c98dcd87251cdfe5e31b6f8b60def98bda56d4402768199fe789b49424bd8",
+        "ramdisk_sha256": "2b98d598aa77d13b3f2aee67cbc9d0c28677004750d6a4b577f36ec8a332633f",
+        "footer_size": 140,
+        "footer_sha256": "87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c",
+        "probe_sha256": "52021671ca73f294015f6f917416055b91af2dc0c259f25f68f8bb55f3ed74b4"
+      },
+      "cpio_delta": {
+        "added": [],
+        "removed": [],
+        "changed": [
+          "fx3-stage4-probe"
+        ],
+        "member_count": 154,
+        "order_preserved": true
+      }
+    },
+    {
+      "name": "stage6-94c4cc16-control",
+      "output_image": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/soundtrigger-fix/boot-stage6-94c4cc16-soundtrigger-fix.img",
+      "output_size": 96907264,
+      "output_sha256": "2d83b75000339a1413b901e7a68a71b6d612b75c71ef0788547e1a0974706faa",
+      "base_image": "/home/bruce/kernel_build/fx3_device_analysis/review-battery-20261204/slice-battery-stage6/boot.img",
+      "base_sha256": "4ca8cc64082d37b366cacbbcc98291de276d29a27ccd534e29484d1bf0156748",
+      "header": {
+        "version": 2,
+        "page_size": 4096,
+        "kernel_size": 41875968,
+        "ramdisk_size": 54447808,
+        "dtb_size": 576290,
+        "only_ramdisk_size_changed": true
+      },
+      "components": {
+        "kernel_sha256": "94c4cc162a5891b9a116fdfd3e1af230874e5a6faccf829ff9a9ba0c6143ef53",
+        "dtb_sha256": "8f5378f8da963857d58a7c5ddf65acfb29fcc399015355915b617d354b45dfae",
+        "ramdisk_sha256": "c26c3c76e09cdacd871338e3605cb05df62e72a0e827753078048c6e225852f7",
+        "footer_size": 140,
+        "footer_sha256": "87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c",
+        "probe_sha256": "f2ea9ad4c05fbaa9354658890a7b07d0110f4e0b207ae31a9875ec147a164f9f"
+      },
+      "cpio_delta": {
+        "added": [],
+        "removed": [],
+        "changed": [
+          "fx3-stage4-probe"
+        ],
+        "member_count": 152,
+        "order_preserved": true
+      }
+    }
+  ]
+}

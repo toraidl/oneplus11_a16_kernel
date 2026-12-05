@@ -1,0 +1,113 @@
+--- a/stage4-probe.c
++++ b/stage4-probe-stage13.c
+@@ -532,6 +532,102 @@
+ 	output(" persist=fork_%d", (int)p);
+ }
+ 
++
++/*
++ * Once-per-boot planting of the three one-shot ADSP/APR/Bolero bring-up
++ * triggers in /data/local/tmp so 5.15 boots autonomously without manual
++ * trigger planting on stock 4.19.
++ *
++ * All downstream consumers keep their exact one-shot validation and unlink
++ * semantics:
++ *   - /data/local/tmp/fx3_adsp_start     = "start\n"    (6 B, deadline 44 s)
++ *   - /data/local/tmp/fx3_populate_start = "populate\n" (9 B, deadline ~134 s)
++ *   - /data/local/tmp/fx3_bolero_release = "release\n"  (8 B, polled until armed)
++ *
++ * A RAM-only sentinel in /dev (tmpfs, cleared on every reboot) ensures
++ * planting runs at most once per boot; atomic .tmp + rename prevents any
++ * consumer from observing a partial file.
++ */
++static int plant_one_trigger(const char *path, const char *tmp_path,
++			     const char *content, size_t len)
++{
++	struct stat st;
++	int fd, err;
++	ssize_t n;
++
++	if (lstat(path, &st) == 0)
++		return 0;
++	fd = open(tmp_path, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC,
++		  0600);
++	if (fd < 0)
++		return -errno;
++	n = write(fd, content, len);
++	err = n < 0 ? errno : EIO;
++	if (close(fd) < 0 && n == (ssize_t)len) {
++		n = -1;
++		err = errno;
++	}
++	if (n != (ssize_t)len) {
++		unlink(tmp_path);
++		return -err;
++	}
++	if (rename(tmp_path, path) < 0) {
++		err = errno;
++		unlink(tmp_path);
++		return -err;
++	}
++	return 1;
++}
++
++static void plant_audio_triggers(void)
++{
++	static const char sentinel[] = "/dev/.fx3_audio_triggers_planted";
++	static const struct {
++		const char *path;
++		const char *tmp;
++		const char *content;
++		size_t len;
++	} triggers[] = {
++		{ "/data/local/tmp/fx3_adsp_start",
++		  "/data/local/tmp/.fx3_adsp_start.tmp", "start\n", 6 },
++		{ "/data/local/tmp/fx3_populate_start",
++		  "/data/local/tmp/.fx3_populate_start.tmp", "populate\n", 9 },
++		{ "/data/local/tmp/fx3_bolero_release",
++		  "/data/local/tmp/.fx3_bolero_release.tmp", "release\n", 8 },
++	};
++	struct stat st;
++	int planted = 0, rc = 0, sfd;
++	size_t i;
++
++	if (stat(sentinel, &st) == 0) {
++		output(" audio_trig=done");
++		return;
++	}
++	if (stat("/data/local/tmp", &st) != 0 || !S_ISDIR(st.st_mode)) {
++		output(" audio_trig=no_data");
++		return;
++	}
++	for (i = 0; i < sizeof(triggers) / sizeof(triggers[0]); i++) {
++		int r = plant_one_trigger(triggers[i].path, triggers[i].tmp,
++					  triggers[i].content, triggers[i].len);
++		if (r < 0) {
++			rc = r;
++			break;
++		}
++		if (r > 0)
++			planted++;
++	}
++	if (rc < 0) {
++		output(" audio_trig=errno_%d", -rc);
++		return;
++	}
++	sfd = open(sentinel, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC,
++		   0600);
++	if (sfd >= 0)
++		close(sfd);
++	output(" audio_trig=planted_%d", planted);
++}
++
+ static void sample(int mount_ns)
+ {
+ 	static const char *const hidl[] = {
+@@ -552,6 +648,7 @@
+ 	if (mount_ns >= 0)
+ 		close(mount_ns);
+ 	guard_capacity();
++	plant_audio_triggers();
+ 	start_persist();
+ 	sample_class("udc", "/sys/class/udc", "state");
+ 	sample_class("role", "/sys/class/usb_role", "role");
