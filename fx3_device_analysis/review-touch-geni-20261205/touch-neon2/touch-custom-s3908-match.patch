@@ -1,0 +1,92 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/touch-neon2/work/touch.c.orig	2026-12-05 12:04:59.475241804 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/touch-neon2/work/touch_custom/touch.c	2026-12-05 12:05:24.956927124 +0800
+@@ -5,6 +5,7 @@
+ #include <linux/errno.h>
+ #include <linux/kernel.h>
+ #include <linux/module.h>
++#include <linux/of.h>
+ #include <linux/slab.h>
+ #include <linux/input.h>
+ #include <linux/serio.h>
+@@ -58,9 +59,58 @@
+ 
+ #define GET_TP_DEV_NAME(tp_type) ((tp_dev_names[tp_type].type == (tp_type))?tp_dev_names[tp_type].name:"UNMATCH")
+ 
++static void fx3_populate_dsi_display_primary(void)
++{
++	struct device_node *chosen;
++	const char *bootargs = NULL;
++	const char *p, *end;
++	size_t len;
++	int prj_id;
++
++	if (tp_dsi_display_primary[0] != '\0')
++		return;
++
++	chosen = of_find_node_by_path("/chosen");
++	if (chosen) {
++		if (!of_property_read_string(chosen, "bootargs", &bootargs) && bootargs) {
++			p = strstr(bootargs, "msm_drm.dsi_display0=");
++			if (p) {
++				p += strlen("msm_drm.dsi_display0=");
++				end = p;
++				while (*end && *end != ' ' && *end != '\t' && *end != '\n')
++					end++;
++				len = end - p;
++				if (len >= MAX_CMDLINE_PARAM_LEN)
++					len = MAX_CMDLINE_PARAM_LEN - 1;
++				if (len > 0) {
++					memcpy(tp_dsi_display_primary, p, len);
++					tp_dsi_display_primary[len] = '\0';
++					pr_info("[TP] fx3 parsed msm_drm.dsi_display0=%s\n",
++						tp_dsi_display_primary);
++				}
++			}
++		}
++		of_node_put(chosen);
++	}
++
++	if (tp_dsi_display_primary[0] == '\0') {
++		prj_id = get_project();
++		if (prj_id == 20061 || prj_id == 20062) {
++			strlcpy(tp_dsi_display_primary,
++				"mdss_dsi_oplus20061_samsung_1440_3216",
++				MAX_CMDLINE_PARAM_LEN);
++			pr_info("[TP] fx3 fallback dsi_display0=%s (prj=%d)\n",
++				tp_dsi_display_primary, prj_id);
++		}
++	}
++}
++
+ bool tp_judge_ic_match(char *tp_ic_name)
+ {
+-	pr_err("[TP] tp_ic_name = %s \n", tp_ic_name);
++	int prj_id = get_project();
++
++	fx3_populate_dsi_display_primary();
++	pr_err("[TP] tp_ic_name = %s prj_id = %d\n", tp_ic_name, prj_id);
+ 	pr_err("[TP] tp_dsi_display_primary = %s \n", tp_dsi_display_primary);
+ 	pr_err("[TP] tp_dsi_display_secondary = %s \n", tp_dsi_display_secondary);
+ 
+@@ -69,6 +119,13 @@
+ 		return true;
+ 	}
+ 
++	if (strstr("synaptics-s3908", tp_ic_name) &&
++	    (prj_id == 20061 || prj_id == 20062 ||
++	     strstr(tp_dsi_display_primary, "oplus20061"))) {
++		pr_err("[TP] tp_judge_ic_match fx3 s3908 match ok (prj=%d)\n", prj_id);
++		return true;
++	}
++
+ 	if (strstr(tp_dsi_display_secondary, tp_ic_name)) {
+ 		pr_err("[TP] secondary disp match ok\n");
+ 		return true;
+@@ -86,6 +143,7 @@
+ 	int i = 0;
+ 	struct touch_custom_data *p_touch_custom_data = NULL;
+ 
++	fx3_populate_dsi_display_primary();
+ 	prj_id = get_project();
+ 
+ 	p_touch_custom_data = kzalloc(sizeof(struct touch_custom_data), GFP_KERNEL|GFP_DMA);

@@ -13189,3 +13189,21 @@ Hardware: kernel c64f82f9, image a62708cf, boot_completed=1, bootanim stopped, k
 NEW: /sys/bus/i2c/devices/i2c-3 exists with clients 3-004b (synaptics-s3908) and 3-0048 (sec-s6sy791).
 STILL MISSING: no touchpanel input; both clients have no driver symlink; /sys/class/i2c-adapter absent though i2c-3 is on the bus; prjname 20061, product OP4E5D; stock FW name FW_S3908_SAMSUNG.
 Next: Neon diagnoses the panel driver bind (Samsung vs Synaptics, module registration, DT compatibles, project gating) and builds touch-neon2 on the audio-native baseline. 8T ~38%.
+
+## E4F_TOUCH_DRIVER_BIND_20261205  *** synaptics-s3908 driver registered; probe fails at DTS commandline/pinctrl ***
+
+touch-neon2 (patched 16-oplus_bsp_tp_custom.ko, sha 4384db7a) booted on the touch-neon i2c fix:
+- boot_completed=1; i2c-3; clients 3-0048/3-004b; kona-mtp-snd-card/audio-native no regression.
+- /sys/bus/i2c/drivers/synaptics-s3908 now exists: the 19 tcm_oncell driver's i2c_add_driver ran.
+- But the 3-004b probe fails: kmsg tp_dsi_display_primary =
+  qcom,mdss_dsi_oplus20061_samsung_1440_3216_dsc_cmd_dvt_id07:;
+  "commandline not match, please update dts"; register_common_touch_device:
+  dts init failed; Failed to init device information; probe -1.
+- pinctrl oplus_spi_active/oplus_int_active/oplus_reset_active -19;
+  cs-gpio/enable2v8/1v8 not specified; 3-004b waiting_for_supplier
+  (ldoa13/ldoc1/f000000.pinctrl); no touchpanel input.
+The patched custom ko did its job (driver registered); the next fix is the
+commandline normalization (qcom, prefix / _dsc_cmd_dvt_id07 suffix vs the DT
+mdss_dsi_oplus20061_samsung_1440_3216), the i2c-node pinctrl/gpios vs the
+driver's SPI-oriented expectations, and the supplier deferral. Neon
+touch-neon3 requested (build-only); coordinator boots. 8T ~38%.

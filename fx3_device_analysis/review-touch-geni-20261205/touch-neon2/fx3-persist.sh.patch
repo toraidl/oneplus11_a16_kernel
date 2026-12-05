@@ -1,0 +1,22 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/touch-neon2/work/fx3-persist.sh.orig	2026-12-05 12:06:10.037143940 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/touch-neon2/work/fx3-persist.sh.new	2026-12-05 12:06:10.037194995 +0800
+@@ -40,9 +40,17 @@
+ MODDIR=/data/local/tmp/fx3mods
+ if [ -d "$MODDIR" ]; then
+   echo "=== $(stamp) module load begin" >> "$D/modload.log"
++  OVRDIR=/lib/modules/5.15/fx3_override
+   for m in $(ls "$MODDIR"/*.ko 2>/dev/null | sort); do
+-    /system/bin/insmod "$m" >> "$D/modload.log" 2>&1
+-    echo "$(stamp) insmod $(basename "$m") rc=$?" >> "$D/modload.log"
++    bn=$(basename "$m")
++    src="$m"
++    tag=""
++    if [ -f "$OVRDIR/$bn" ]; then
++      src="$OVRDIR/$bn"
++      tag=" (ramdisk-override)"
++    fi
++    /system/bin/insmod "$src" >> "$D/modload.log" 2>&1
++    echo "$(stamp) insmod $bn$tag rc=$?" >> "$D/modload.log"
+   done
+   echo "=== $(stamp) module load end" >> "$D/modload.log"
+ else
