@@ -13433,3 +13433,19 @@ review-charging-20261205/runtime-20261205-neon2/.
 - camera-neon4 delegated: drop the gcc_ahb_clk request from cpas clocks /
   clock-names (or register the clock) on the KSU+KGSL base.
 - Evidence: fx3_device_analysis/review-camera-20261204/runtime-20261205-neon3/.
+
+## 2026-12-05 -- WiFi-5 runtime: all helpers load, PCI-MSM probe fails on clock/frequency contract
+- wifi-5 (img c437b545, KSU v3.2.2 + KGSL a688a055) booted; all nine WiFi
+  helpers rc=0 including 00-pci-msm-drv.ko; qca_cld3_wlan still EINVAL.
+- pci_msm_drv loads but binds neither 1c00000.qcom,pcie nor 1c10000.qcom,pcie:
+  msm_pcie_get_clk mismatch 11 != -22 (missing clock-frequency /
+  clock-suppressible; DT has max-clock-frequency-hz), probe ret -5; no PCI
+  devices, no wlan0.
+- aux_ucode.elf is absent from /vendor/firmware_mnt/image/qca6390 (m3.bin is
+  present).
+- wifi-6 delegated: driver fallback to max-clock-frequency-hz / default
+  suppressible (or add both DT arrays), rebuild pci-msm, repack KSU+KGSL.
+- Boot-time analysis added: boot_completed ~114 s (camera-neon3); largest gap
+  is system_server 39.8-82.7 s, then display enable ~29 s; module load ~4 s.
+- Evidence: fx3_device_analysis/review-wifi-20261205/wifi-5-runtime-20261205/,
+  fx3_device_analysis/BOOT-TIME-20261205.md.
