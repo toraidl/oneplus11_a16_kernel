@@ -13546,3 +13546,9 @@ review-charging-20261205/runtime-20261205-neon2/.
 - SMB5 capacity/current rc=-517 x291/x286; no bms supply; battery ENODATA.
 - Evidence: fx3_device_analysis/review-charging-20261205/runtime-20261206-neon3/.
   Owner notified (registration/matching investigation).
+
+## 2026-12-06 -- WiFi-7 runtime: driver never probes; manual triggers also inert
+- Helpers all rc=0, qca EINVAL; current-boot segment has zero pci-msm lines.
+- Manual drivers_probe/bind inert (WiFi-6 bind had triggered probe ->
+  11 != 12 clock-count mismatch). Devices unbound, no PCI enumeration.
+- Evidence: review-wifi-20261205/wifi-7-runtime-20261206/. Sol plan next.
