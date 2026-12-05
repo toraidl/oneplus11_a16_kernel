@@ -1,0 +1,15 @@
+#QCOM in tree
+ifeq ($(CONFIG_OPLUS_FEATURE_HANS), m)
+obj-$(CONFIG_OPLUS_FEATURE_HANS)          += oplus_hans.o
+oplus_hans-objs                           += hans_help.o hans.o hans_netfilter.o
+endif
+#MTK in tree
+ifeq ($(CONFIG_OPLUS_FEATURE_HANS_GKI), m)
+obj-$(CONFIG_OPLUS_FEATURE_HANS_GKI)          += oplus_hans.o
+oplus_hans-objs                           += hans_help.o hans.o hans_netfilter.o
+endif
+# Out-of-tree adaptation: the vendor in-tree build resolved the binder/sched
+# internal headers via relative paths (../../kernel/...). The deliverable keeps
+# the kernel-internal includes but needs the kernel source root on the include
+# path when built as an external module with O=<output>.
+ccflags-y += -I$(srctree)

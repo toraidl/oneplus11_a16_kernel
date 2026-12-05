@@ -1,0 +1,29 @@
+--- a/vendor/oplus/kernel/hans/hans.h
++++ b/vendor/oplus/kernel/hans/hans.h
+@@ -23,9 +23,9 @@
+ #include <trace/hooks/signal.h>
+ #include <linux/version.h>
+ #include <linux/sched/cputime.h>
+-#include "../../kernel/sched/sched.h"
+-#include "../../drivers/android/binder_internal.h"
+-#include "../../drivers/android/binder_alloc.h"
++#include <kernel/sched/sched.h>
++#include <drivers/android/binder_internal.h>
++#include <drivers/android/binder_alloc.h>
+ 
+ #define HANS_NOERROR             (0)
+ #define HANS_ERROR               (-1)
+--- a/vendor/oplus/kernel/hans/Kbuild
++++ b/vendor/oplus/kernel/hans/Kbuild
+@@ -7,4 +7,9 @@
+ ifeq ($(CONFIG_OPLUS_FEATURE_HANS_GKI), m)
+ obj-$(CONFIG_OPLUS_FEATURE_HANS_GKI)          += oplus_hans.o
+ oplus_hans-objs                           += hans_help.o hans.o hans_netfilter.o
+-endif
+\ No newline at end of file
++endif
++# Out-of-tree adaptation: the vendor in-tree build resolved the binder/sched
++# internal headers via relative paths (../../kernel/...). The deliverable keeps
++# the kernel-internal includes but needs the kernel source root on the include
++# path when built as an external module with O=<output>.
++ccflags-y += -I$(srctree)

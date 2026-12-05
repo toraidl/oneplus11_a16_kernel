@@ -13470,3 +13470,11 @@ review-charging-20261205/runtime-20261205-neon2/.
 - The WiFi-6 clock fallback is untested because the driver never probes;
   wifi-7 must fix registration/probe first.
 - Evidence: fx3_device_analysis/review-wifi-20261205/wifi-6-runtime-20261205/.
+
+## 2026-12-05 -- offline deliverables: HANS, camera-neon4, wifi-7
+- HANS: oplus_hans.ko a9c1b070, image 1cbd734f on KSU+KGSL base; 19/19
+  module+pack checks pass; runtime pending.
+- camera-neon4: image c9a9bc65; cpas gcc_ahb_clk consumer removed from the
+  camera DTB; KSU+KGSL preserved; runtime pending.
+- wifi-7: pci-msm 00-pci-msm-drv.ko 93b8218b; adds OF/platform aliases and
+  post-registration attach retries; image unchanged c437b545; runtime pending.

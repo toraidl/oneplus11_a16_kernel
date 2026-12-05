@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/review-hans-20261205/src/oplus_hans.mod := printf '%s\n'   hans_help.o hans.o hans_netfilter.o | awk '!x[$$0]++ { print("/home/bruce/kernel_build/fx3_device_analysis/review-hans-20261205/src/"$$0) }' > /home/bruce/kernel_build/fx3_device_analysis/review-hans-20261205/src/oplus_hans.mod

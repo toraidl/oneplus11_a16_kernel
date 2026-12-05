@@ -1,0 +1,160 @@
+--- pci-msm-wifi6.c
++++ pci-msm-wifi7.c
+@@ -41,6 +41,7 @@
+ #include <linux/random.h>
+ 
+ #include "../pci.h"
++#include <linux/device/bus.h>
+ 
+ #define PCIE_VENDOR_ID_QCOM (0x17cb)
+ 
+@@ -4307,6 +4308,8 @@
+ 	struct platform_device *pdev = pcie_dev->pdev;
+ 	u32 *clk_freq = NULL, *clk_suppressible = NULL;
+ 	int ret, i, total_num_clk;
++	const char *clk_freq_property;
++	bool suppressible_present;
+ 	struct clk_bulk_data *bulk_clks;
+ 	struct msm_pcie_clk_info_t *clk;
+ 
+@@ -4324,7 +4327,7 @@
+ 	/* Preserve vendor clock-frequency behavior; use the DT's existing
+ 	 * max-clock-frequency-hz list on SM8250 trees that omit it.
+ 	 */
+-	const char *clk_freq_property = "clock-frequency";
++	clk_freq_property = "clock-frequency";
+ 	if (!of_find_property(pdev->dev.of_node, clk_freq_property, NULL)) {
+ 		clk_freq_property = "max-clock-frequency-hz";
+ 		dev_info(&pdev->dev,
+@@ -4355,7 +4358,7 @@
+ 		return -EIO;
+ 	}
+ 
+-	bool suppressible_present = of_find_property(pdev->dev.of_node,
++	suppressible_present = of_find_property(pdev->dev.of_node,
+ 						      "clock-suppressible", NULL);
+ 	if (suppressible_present) {
+ 		ret = of_property_count_elems_of_size(pdev->dev.of_node,
+@@ -8711,10 +8714,22 @@
+ 	{ .compatible = "qcom,pci-msm", },
+ 	{}
+ };
++MODULE_DEVICE_TABLE(of, msm_pcie_match);
++
++/* OF enumeration names are stable on the target DT; retain platform-ID
++ * matches as a second, explicit path for already-created root devices.
++ */
++static const struct platform_device_id msm_pcie_platform_ids[] = {
++	{ "1c00000.qcom,pcie", 0 },
++	{ "1c10000.qcom,pcie", 0 },
++	{}
++};
++MODULE_DEVICE_TABLE(platform, msm_pcie_platform_ids);
+ 
+ static struct platform_driver msm_pcie_driver = {
+ 	.probe	= msm_pcie_probe,
+ 	.remove	= msm_pcie_remove,
++	.id_table = msm_pcie_platform_ids,
+ 	.driver	= {
+ 		.name		= "pci-msm",
+ 		.pm = &qcom_pcie_pm_ops,
+@@ -9040,6 +9055,38 @@
+ 
+ #endif
+ 
++static bool pcie_rpmsg_registered;
++
++static void msm_pcie_attach_existing_roots(void)
++{
++	static const char * const root_names[] = {
++		"1c00000.qcom,pcie",
++		"1c10000.qcom,pcie",
++	};
++	int i, ret;
++
++	for (i = 0; i < ARRAY_SIZE(root_names); i++) {
++		struct device *dev;
++
++		dev = bus_find_device_by_name(&platform_bus_type, NULL,
++					     root_names[i]);
++		if (!dev) {
++			pr_warn("pci-msm: root device %s is not registered\n",
++				root_names[i]);
++			continue;
++		}
++
++		if (dev->driver != &msm_pcie_driver.driver) {
++			ret = device_attach(dev);
++			if (ret <= 0 || dev->driver != &msm_pcie_driver.driver)
++				dev_warn(dev,
++					 "pci-msm: explicit attach did not bind root, ret=%d\n",
++					 ret);
++		}
++		put_device(dev);
++	}
++}
++
+ static int __init pcie_init(void)
+ {
+ 	int ret = 0, i;
+@@ -9118,8 +9165,10 @@
+ 
+ 	mpcie_wq = alloc_ordered_workqueue("mpcie_wq",
+ 						WQ_MEM_RECLAIM | WQ_HIGHPRI);
+-	if (!mpcie_wq)
++	if (!mpcie_wq) {
++		pci_unregister_driver(&msm_pci_driver);
+ 		return -ENOMEM;
++	}
+ 
+ 	pcie_drv.nb.notifier_call = msm_pcie_ssr_notifier;
+ 	INIT_WORK(&pcie_drv.drv_connect, msm_pcie_drv_connect_worker);
+@@ -9129,12 +9178,26 @@
+ 	if (ret)
+ 		pr_warn("PCIe: DRV: failed to register with rpmsg: ret: %d\n",
+ 			ret);
++	else
++		pcie_rpmsg_registered = true;
+ 
+ 	ret = platform_driver_register(&msm_pcie_driver);
+-	if (ret)
++	if (ret) {
++		if (pcie_rpmsg_registered) {
++			unregister_rpmsg_driver(&msm_pcie_drv_rpmsg_driver);
++			pcie_rpmsg_registered = false;
++		}
+ 		destroy_workqueue(mpcie_wq);
++		mpcie_wq = NULL;
++		pci_unregister_driver(&msm_pci_driver);
++		return ret;
++	}
+ 
+-	return ret;
++	/* The bus registration normally attaches existing devices. Retry the
++	 * two known OF roots explicitly to cover late module/device ordering.
++	 */
++	msm_pcie_attach_existing_roots();
++	return 0;
+ }
+ 
+ static void __exit pcie_exit(void)
+@@ -9147,10 +9210,16 @@
+ 	i2c_del_driver(&pcie_i2c_ctrl_driver);
+ #endif
+ 
+-	if (mpcie_wq)
+-		destroy_workqueue(mpcie_wq);
+-
+ 	platform_driver_unregister(&msm_pcie_driver);
++	if (pcie_rpmsg_registered) {
++		unregister_rpmsg_driver(&msm_pcie_drv_rpmsg_driver);
++		pcie_rpmsg_registered = false;
++	}
++	pci_unregister_driver(&msm_pci_driver);
++	if (mpcie_wq) {
++		destroy_workqueue(mpcie_wq);
++		mpcie_wq = NULL;
++	}
+ 
+ 	msm_pcie_debugfs_exit();
+ 

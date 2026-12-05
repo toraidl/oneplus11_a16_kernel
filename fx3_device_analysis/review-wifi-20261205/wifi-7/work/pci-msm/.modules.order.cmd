@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-7/work/pci-msm/modules.order := {   echo /home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-7/work/pci-msm/pci-msm-drv.ko; :; } | awk '!x[$$0]++' - > /home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-7/work/pci-msm/modules.order

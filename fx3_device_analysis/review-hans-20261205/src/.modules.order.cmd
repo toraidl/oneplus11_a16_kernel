@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/review-hans-20261205/src/modules.order := {   echo /home/bruce/kernel_build/fx3_device_analysis/review-hans-20261205/src/oplus_hans.ko; :; } | awk '!x[$$0]++' - > /home/bruce/kernel_build/fx3_device_analysis/review-hans-20261205/src/modules.order
