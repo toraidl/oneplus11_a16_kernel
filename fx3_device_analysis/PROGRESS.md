@@ -13552,3 +13552,26 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Manual drivers_probe/bind inert (WiFi-6 bind had triggered probe ->
   11 != 12 clock-count mismatch). Devices unbound, no PCI enumeration.
 - Evidence: review-wifi-20261205/wifi-7-runtime-20261206/. Sol plan next.
+
+## 2026-12-06 -- haptic bus: i2c@a8c000 GPI-DMA fix + combined audio/haptic candidate
+- Runtime evidence from the audio candidate 694e9541: aw8697 and
+  haptic_feedback insmod rc=0 ([haptic_hv]start, driver v1.3.6), but no
+  /dev/awinic_haptic or /sys/class/leds/vibrator. a8c000.i2c sits in
+  devices_deferred with "supplier a00000.qcom,gpi-dma not ready"; no i2c
+  adapter/client at 0x5a.
+- Root cause: /soc/i2c@a8c000 still carries dmas/dma-names pointing at
+  qcom,gpi-dma@a00000 (phandle 0x2a8); CONFIG_QCOM_GPI_DMA is unset, so the
+  supplier cannot probe. Same class as the already-fixed i2c@884000 amp bus.
+- Fix: remove exactly dmas and dma-names from i2c@a8c000 in the audio DTB.
+  Raw and DTBO-effective deltas are exactly those two lines; the stock DTBO
+  still enables the node and adds aw8697_haptic@5A. New DTB 891934a4
+  (576050 B, 80 B smaller).
+- Combined candidate: audio base 694e9541 + new DTB + the validated modules
+  haptic_feedback.ko (b7dca689) then aw8697.ko (155c9111); no haptic.ko.
+  kernel 6f1c834c, msm_kgsl a688a055, tfa98xx-v6 284c4b44, TFA firmware
+  3fef1668 and the /vendor,/odm firmware path are preserved byte-identically.
+  Image 99,217,408 B, sha256 758be13e..., under the 100,663,296 cap.
+- Offline only; runtime checklist prepared (a8c000 adapter not deferred,
+  0x5a client, /dev/awinic_haptic, /sys/class/leds/vibrator, device_id 833,
+  200-300 ms vibration; camera service untouched).
+- Evidence: fx3_device_analysis/review-audio-20261205/haptic-bus-fix-20261206/.
