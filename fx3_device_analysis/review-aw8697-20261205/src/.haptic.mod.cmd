@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/review-aw8697-20261205/src/haptic.mod := printf '%s\n'   aw8692x.o haptic_hv.o | awk '!x[$$0]++ { print("/home/bruce/kernel_build/fx3_device_analysis/review-aw8697-20261205/src/"$$0) }' > /home/bruce/kernel_build/fx3_device_analysis/review-aw8697-20261205/src/haptic.mod

@@ -1,0 +1,1 @@
+cmd_/home/bruce/kernel_build/fx3_device_analysis/review-aw8697-20261205/src/haptic.usyms := llvm-nm /home/bruce/kernel_build/fx3_device_analysis/review-aw8697-20261205/src/haptic.lto.o | sed -n 's/^  *U //p' > /home/bruce/kernel_build/fx3_device_analysis/review-aw8697-20261205/src/haptic.usyms
