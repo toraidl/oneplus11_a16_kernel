@@ -1,0 +1,194 @@
+{
+  "status": "PASS",
+  "required_conditions": {
+    "exact_vermagic": true,
+    "module_layout_crc": true,
+    "only_new_import_is_host_api": true,
+    "exports_match_wifi7": true,
+    "host_import_crc_matches_host_export": true,
+    "all_imports_resolved_with_exact_crc": true,
+    "no_package_export_collisions": true,
+    "bundle_names_exact": true,
+    "helpers_and_qcacld_unchanged": true,
+    "integrated_dt_overlay_matches_wifi8": true,
+    "handoff_guard_and_existing_rescan_preserved": true,
+    "no_CONFIG_PCI_MSM_enabled": true,
+    "recovered_pci_c_matches_source_checkpoint": true
+  },
+  "kernel": {
+    "release": "5.15.197-o-g5f6c469e916c-dirty",
+    "Module.symvers_sha256": "b728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f",
+    "vmlinux.symvers_sha256": "88cb4810380895c5a796989f415fb3b92b47ffbbcd042e1326de07ea73d351c3",
+    "module_layout_crc": "0x0222dd63"
+  },
+  "build_inputs": {
+    "toolchain": "Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)",
+    "KBUILD_EXTRA_SYMBOLS": [
+      {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-8/work/pci-msm/Module.symvers",
+        "sha256": "7f5235351adcb69611c7399dfbf6df9a042d6022e8abd5a956f629fe24ac1eca"
+      },
+      {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-8b/work/routeB-peer-providers.Module.symvers",
+        "sha256": "9d4ce2a4a4722e0daa88a879e7505cac43e821692cae8ef3db1706cd9763f88e"
+      }
+    ],
+    "routeB_peer_provider_modules": [
+      {
+        "name": "pinctrl-msm.ko",
+        "sha256": "141c00d4836ecf643aebae752fae1ed34160d852ba2461ded6f9072b252c6b55"
+      },
+      {
+        "name": "qmi_helpers.ko",
+        "sha256": "d384403eed8621ffe1ef72278161caf0353628ca8b1cb2935d48f646ceeaa729"
+      },
+      {
+        "name": "mhi.ko",
+        "sha256": "0312ece3098a47b880e0da7a0d3f0f270a09a6d5e069067eed14fd73684abca5"
+      }
+    ],
+    "built_platform_Module.symvers_sha256": "ccd5f31dbfbd937b49bbc9436f74b786167a8e67c7c5e4b4e54cfc19f555d0c0",
+    "CONFIG_PCI_MSM_enabled": false
+  },
+  "host": {
+    "module_sha256": "150cdc647ee68b69528837650f0840d6542cc1f04203ae9662f1ae1285891496",
+    "enumerate_export_crc": "0x83a5a53a",
+    "Module.symvers_sha256": "7f5235351adcb69611c7399dfbf6df9a042d6022e8abd5a956f629fe24ac1eca"
+  },
+  "source": {
+    "baseline_source_commit": "fab0f1e42911a3463ea1f89ae826465bfa390969",
+    "baseline_path": "fx3_device_analysis/review-wifi-20261204/stage1/work/wlan-src/platform/cnss2/pci.c",
+    "recovered_cnss2_pci_sha256": "4617a0c1eff231e823fb33f562a4fe6857f7864a19338f5dd1b695be85b13dc8",
+    "baseline_pci_platform_header_sha256": "7da48c9f5a84724f8d06ee81ab58fcf4124be225fded483e2527a36bf477cd14",
+    "patched_pci_platform_header_sha256": "0785280073144b0bcb4c9a861c64a3ce1b30e5147ec3f53b61351a55552b8cb5",
+    "routeB_build_tree_directly_recovered": false,
+    "provenance_note": "Recovered from the staged WLAN tree named as the Route B source in wifi-2-routeB/REPORT.md; exact target source hash and shipped CNSS2 import/export ABI map match are checked below."
+  },
+  "module": {
+    "file": "wifi-modules/60-cnss2.ko",
+    "sha256": "cd158ade4ade4cb49804722d638e5adf8d2a814d744a56fdaf0f91e060ad7323",
+    "size": 985320,
+    "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+    "imports": 323,
+    "exports": 66,
+    "old_wifi7_imports": 322,
+    "old_wifi7_exports": 66,
+    "removed_imports": [],
+    "added_imports": {
+      "msm_pcie_enumerate": "0x83a5a53a"
+    },
+    "changed_imports": {},
+    "export_changes": {
+      "removed": [],
+      "added": {},
+      "changed": {}
+    }
+  },
+  "closure": {
+    "unresolved": [],
+    "crc_mismatches": [],
+    "export_collisions": {}
+  },
+  "unchanged_wifi_modules": {
+    "05-cfg80211.ko": {
+      "sha256": "5f5f70f64bdf9cc87bd27a9bcb27e1fa1da86dff8290e15bac8447f84297870c",
+      "baseline_sha256": "5f5f70f64bdf9cc87bd27a9bcb27e1fa1da86dff8290e15bac8447f84297870c",
+      "identical": true
+    },
+    "10-qrtr-mhi.ko": {
+      "sha256": "f3bf9b03deb00cafc6bc8b3996f4c9534e7166f024f26dd81f7394fc6bdc966a",
+      "baseline_sha256": "f3bf9b03deb00cafc6bc8b3996f4c9534e7166f024f26dd81f7394fc6bdc966a",
+      "identical": true
+    },
+    "20-cnss_prealloc.ko": {
+      "sha256": "a10c55c9744fe35746b4b632f4ebfeea2ef6c050a65c685d59aa60c4038abf63",
+      "baseline_sha256": "a10c55c9744fe35746b4b632f4ebfeea2ef6c050a65c685d59aa60c4038abf63",
+      "identical": true
+    },
+    "30-cnss_utils.ko": {
+      "sha256": "c166ff5a5c89a91c17704f1f74e40896b7617bc0b92c4704c44f16331fd265f9",
+      "baseline_sha256": "c166ff5a5c89a91c17704f1f74e40896b7617bc0b92c4704c44f16331fd265f9",
+      "identical": true
+    },
+    "40-cnss_plat_ipc_qmi_svc.ko": {
+      "sha256": "bd91f7c5cdee5ea47f633fc2bb619c307a43c216c9a76dcb051c819850c1396e",
+      "baseline_sha256": "bd91f7c5cdee5ea47f633fc2bb619c307a43c216c9a76dcb051c819850c1396e",
+      "identical": true
+    },
+    "45-wlan_firmware_service.ko": {
+      "sha256": "db8844cb12caaa382c25ff4211b72156ad61d42b265c8f06e8ab9b6da6e205ab",
+      "baseline_sha256": "db8844cb12caaa382c25ff4211b72156ad61d42b265c8f06e8ab9b6da6e205ab",
+      "identical": true
+    },
+    "50-cnss_nl.ko": {
+      "sha256": "55a030d5c5cc13afaf9b16725e461af5f18ff9e18b2af68e74bd6782143aec5a",
+      "baseline_sha256": "55a030d5c5cc13afaf9b16725e461af5f18ff9e18b2af68e74bd6782143aec5a",
+      "identical": true
+    },
+    "90-qca_cld3_wlan.ko": {
+      "sha256": "b6adc3299cb57aa33a765b83185035ffa21960a6f2d755b498682547a81d5b8d",
+      "baseline_sha256": "b6adc3299cb57aa33a765b83185035ffa21960a6f2d755b498682547a81d5b8d",
+      "identical": true
+    }
+  },
+  "bundle": {
+    "files": [
+      {
+        "path": "wifi-modules/00-pci-msm-drv.ko",
+        "sha256": "150cdc647ee68b69528837650f0840d6542cc1f04203ae9662f1ae1285891496",
+        "size": 1449224
+      },
+      {
+        "path": "wifi-modules/05-cfg80211.ko",
+        "sha256": "5f5f70f64bdf9cc87bd27a9bcb27e1fa1da86dff8290e15bac8447f84297870c",
+        "size": 1988152
+      },
+      {
+        "path": "wifi-modules/10-qrtr-mhi.ko",
+        "sha256": "f3bf9b03deb00cafc6bc8b3996f4c9534e7166f024f26dd81f7394fc6bdc966a",
+        "size": 18488
+      },
+      {
+        "path": "wifi-modules/20-cnss_prealloc.ko",
+        "sha256": "a10c55c9744fe35746b4b632f4ebfeea2ef6c050a65c685d59aa60c4038abf63",
+        "size": 19560
+      },
+      {
+        "path": "wifi-modules/30-cnss_utils.ko",
+        "sha256": "c166ff5a5c89a91c17704f1f74e40896b7617bc0b92c4704c44f16331fd265f9",
+        "size": 32592
+      },
+      {
+        "path": "wifi-modules/40-cnss_plat_ipc_qmi_svc.ko",
+        "sha256": "bd91f7c5cdee5ea47f633fc2bb619c307a43c216c9a76dcb051c819850c1396e",
+        "size": 46472
+      },
+      {
+        "path": "wifi-modules/45-wlan_firmware_service.ko",
+        "sha256": "db8844cb12caaa382c25ff4211b72156ad61d42b265c8f06e8ab9b6da6e205ab",
+        "size": 66648
+      },
+      {
+        "path": "wifi-modules/50-cnss_nl.ko",
+        "sha256": "55a030d5c5cc13afaf9b16725e461af5f18ff9e18b2af68e74bd6782143aec5a",
+        "size": 15832
+      },
+      {
+        "path": "wifi-modules/60-cnss2.ko",
+        "sha256": "cd158ade4ade4cb49804722d638e5adf8d2a814d744a56fdaf0f91e060ad7323",
+        "size": 985320
+      },
+      {
+        "path": "wifi-modules/90-qca_cld3_wlan.ko",
+        "sha256": "b6adc3299cb57aa33a765b83185035ffa21960a6f2d755b498682547a81d5b8d",
+        "size": 16388800
+      }
+    ],
+    "dt_overlay": {
+      "path": "dt/wifi8-integrated.dtbo",
+      "sha256": "1b1ac00e55b58b6df042ec6954ee6c62482eb482b4200fe5f49d6d71c5ea7db5",
+      "size": 549
+    },
+    "audio_policy": "Inherited from the integrated package; WiFi-8b does not replace TFA, machine, audio-extend, or Q6 providers."
+  }
+}

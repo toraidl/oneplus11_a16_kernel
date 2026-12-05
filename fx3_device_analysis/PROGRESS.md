@@ -13629,3 +13629,17 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Stock 4.19 vendor only has soundtrigger v2.1-2.3 and VINTF v2; 5.15 asks v3.
 - Recovered to stock #155; no partition write. Sol plan for boot-loop fix next.
 - Evidence: review-integrated-20261206/runtime-20261206/.
+
+## 2026-12-06 -- WiFi-8b: CNSS2 baseline recovered, RC0 enumeration import added
+- 60-cnss2.ko cd158ade... (985,320 B): 323 imports (322 WiFi-7 imports
+  preserved + msm_pcie_enumerate CRC 0x83a5a53a), 66 exports, module_layout
+  0x0222dd63, exact vermagic. Only the _cnss_pci_enumerate shim changes;
+  pci.c/registration/rescan unchanged.
+- Source recovered from Git fab0f1e4 staged CNSS2 (pci.c 4617a0c1...,
+  pci_platform.h 7da48c9f...); full Route B build tree remains absent.
+- Bundle retains WiFi-8 host 150cdc64 + unchanged helpers/qcacld + integrated
+  overlay; does not replace inherited audio providers. No image produced;
+  runtime enumeration/WLAN unverified.
+- 21 MB uncompressed bundle cannot fit the 99.76 MB integrated image
+  (905 KB headroom); next integration must use /data late-load or drop
+  components. Evidence: review-wifi-20261205/wifi-8b/.

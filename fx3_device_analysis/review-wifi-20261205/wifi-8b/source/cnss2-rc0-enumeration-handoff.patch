@@ -1,0 +1,28 @@
+--- a/platform/cnss2/pci_platform.h
++++ b/platform/cnss2/pci_platform.h
+@@ -130,12 +130,23 @@
+ static inline int _cnss_pci_get_reg_dump(struct cnss_pci_data *pci_priv,
+ 			   u8 *buf, u32 len);
+ #else
++/* The Qualcomm host driver exposes this typed RC enumeration entry point. */
++extern int msm_pcie_enumerate(u32 rc_idx);
++
+ static inline int _cnss_pci_enumerate(struct cnss_plat_data *plat_priv, u32 rc_num)
+ {
+ 	struct pci_bus *bus = pci_find_bus(rc_num, 0);
++	int ret;
++
++	if (!bus) {
++		if (plat_priv->device_id != QCA6390_DEVICE_ID || rc_num != 0)
++			return -EPROBE_DEFER;
+ 
+-	if (!bus)
+-		return -EPROBE_DEFER;
++		pr_info("CNSS2: QCA6390 RC0 bus absent; handing off PCIe enumeration\n");
++		ret = msm_pcie_enumerate(0);
++		pr_info("CNSS2: QCA6390 RC0 enumeration handoff returned %d\n", ret);
++		return ret;
++	}
+ 	pci_lock_rescan_remove();
+ 	pci_rescan_bus(bus);
+ 	pci_unlock_rescan_remove();
