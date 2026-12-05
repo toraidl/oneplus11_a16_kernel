@@ -1,0 +1,35 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/touch-neon3/work/touchpanel_common_driver.c.orig	2026-12-05 12:17:23.557520709 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/touch-neon3/work/touchpanel-v2/touchpanel_common_driver.c	2026-12-05 12:17:33.181383460 +0800
+@@ -2769,15 +2769,26 @@
+ 	/*parse panel type and commandline*/
+ 	rc = of_property_count_u32_elems(np, "panel_type");
+ 
+-	if (!rc) {
+-		TP_BOOT_INFO(ts->tp_index, "panel_type not specified\n");
++	if (rc <= 0) {
++		int cmd_cnt;
++		u32 fallback_tp_type = TP_UNKNOWN;
+ 
+-	} else if (rc) {
++		TP_BOOT_INFO(ts->tp_index, "panel_type not specified (%d), falling back to tp_type\n", rc);
++		cmd_cnt = of_property_count_strings(np, "platform_support_project_commandline");
++		if (cmd_cnt <= 0)
++			cmd_cnt = 1;
++		else if (cmd_cnt > (int)ARRAY_SIZE(ts->panel_data.panel_type))
++			cmd_cnt = ARRAY_SIZE(ts->panel_data.panel_type);
++		ts->panel_data.panel_num = cmd_cnt;
++		if (!of_property_read_u32(np, "tp_type", &fallback_tp_type)) {
++			for (i = 0; i < ts->panel_data.panel_num; i++)
++				ts->panel_data.panel_type[i] = fallback_tp_type;
++		}
++		TP_BOOT_INFO(ts->tp_index, "fx3 fallback panel_num=%d tp_type=%u\n",
++			     ts->panel_data.panel_num, fallback_tp_type);
++	} else {
+ 		TP_BOOT_INFO(ts->tp_index, "now has %d num panel in dts\n", rc);
+ 		ts->panel_data.panel_num = rc;
+-	}
+-
+-	if (ts->panel_data.panel_num > 0) {
+ 		rc = of_property_read_u32_array(np, "panel_type", ts->panel_data.panel_type,
+ 						ts->panel_data.panel_num);
+ 

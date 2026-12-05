@@ -13207,3 +13207,28 @@ commandline normalization (qcom, prefix / _dsc_cmd_dvt_id07 suffix vs the DT
 mdss_dsi_oplus20061_samsung_1440_3216), the i2c-node pinctrl/gpios vs the
 driver's SPI-oriented expectations, and the supplier deferral. Neon
 touch-neon3 requested (build-only); coordinator boots. 8T ~38%.
+
+## E4F_TOUCH_WORKS_20261205  *** synaptics-s3908 touchpanel bound and live on 5.15 ***
+touch-neon3 (patched 17-oplus_bsp_tp_comon.ko, sha f7aa11c3) booted on the
+touch-neon2 base (kernel c64f82f9, DTB 3157c2de, footer 87929f6a; image
+8c78faeb, 98,693,120 B), with the patched 16 custom ko (sha 4384db7a) and
+patched 17 both loaded from /data/local/tmp/fx3mods (live loader does not read
+the ramdisk fx3_override). Verified on hardware:
+- uname 5.15.197-o-g5f6c469e916c-dirty; boot_completed=1; i2c-3 present with
+  clients 3-0048 and 3-004b.
+- /sys/bus/i2c/devices/3-004b/driver -> synaptics-s3908; all suppliers
+  (ldoa13, ldoc1, f000000.pinctrl, regulator.36/49) resolved.
+- /proc/bus/input/devices: "touchpanel" at a94000.i2c/i2c-3/3-004b/input/input1
+  (event1, ABS=6e5800200000000, KEY=420...4000000000000000) plus
+  "touchpanel_kpd" input2/event2.
+- /proc/interrupts: 466 msmgpio 39 Level touch-00, counting.
+- kona-mtp-snd-card still present; no SoundTrigger -19; native audio no
+  regression.
+ROOT CAUSE FIXED: 17-oplus_bsp_tp_comon.ko init_parse_dts() treated
+of_property_count_u32_elems(np,"panel_type") returning -22 as panel_num, so the
+platform_support_commandline[] loop never ran and tp_judge_ic_match_commandline
+always failed. The patched ko falls back to
+platform_support_project_commandline + tp_type (8=TP_SAMSUNG).
+REMAINING (non-blocking): request_firmware for tp/20061/FW_S3908_SAMSUNG.img
+and the grip configs fails -2 (not present on the 5.15 rootfs); the panel runs
+its factory FW and probe/input registration succeeds. 8T at ~16%, unplugged.
