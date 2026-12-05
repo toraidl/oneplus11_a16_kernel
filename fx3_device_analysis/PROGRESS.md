@@ -13322,3 +13322,11 @@ rebuild and no new DTBO. The Stage-1 gate proves the kernel media graph
 ICP/A5/IPE/BPS and preview/capture remain open for a later reviewed stage.
 Devin SWE-2.1 Max (thought_level max) is implementing under
 review-camera-20261204/merge-20261205/impl/.
+
+## E4F_WATCHDOG_DISARMED_20261205  *** watchdog cancel verified live; device past 900 s ***
+The replacement live /data/local/tmp/fx3log/capture.sh (sha 7416594e) was
+restarted by init on the same boot_id at uptime 444 s (13:29:25) and created
+/dev/fx3-e5bq-watchdog.cancel (rc=0 exists=1). The fx3-drm-test watchdog
+processes exited; the device passed the original 900 s deadline (13:36:56) and
+was still on 5.15 at uptime 1048 s with no reboot. The camera service was not
+stopped. Proof committed as touch-crash-20261205/watchdog-disarm-proof.txt.

@@ -1,0 +1,16 @@
+Watchdog disarm proof, touch-neon4 live boot (boot_id cd80a9e8-232d-41d3-bcf6-6b5d280dcb6e)
+
+# /data/local/tmp/fx3log/boot.txt (tail)
+=== start 2026-12-05T05:22:15Z kernel=5.15.197-o-g5f6c469e916c-dirty uptime=15.02 boot=cd80a9e8-232d-41d3-bcf6-6b5d280dcb6e
+=== start 2026-12-05T05:29:25Z kernel=5.15.197-o-g5f6c469e916c-dirty uptime=444.31 boot=cd80a9e8-232d-41d3-bcf6-6b5d280dcb6e
+2026-12-05T05:29:25Z watchdog_cancel path=/dev/fx3-e5bq-watchdog.cancel rc=0 exists=1 uptime=444.40
+
+# cancel node
+-rw-r--r-- 1 root root 0 2026-12-05 13:29 /dev/fx3-e5bq-watchdog.cancel
+
+# after the original deadline (900 s = 13:36:56 CST)
+uname -r = 5.15.197-o-g5f6c469e916c-dirty
+/proc/uptime = 1048.14 (no reboot; fx3-drm-test watchdog processes gone)
+
+# live script
+sha256 /data/local/tmp/fx3log/capture.sh = 7416594e0fa7b72d89327c8bdc7303896bcc6b7521356c796fc46485ff5f04b6 (4835 B)
