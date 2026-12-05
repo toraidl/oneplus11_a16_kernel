@@ -1,0 +1,128 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/apid31-quiesce-v2-20261129/modules/qpnp-smb5/smb5-lib.c	2026-11-27 13:51:04.520254490 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/smb5-path1/src/smb5-lib.c	2026-12-05 15:40:39.660658706 +0800
+@@ -1047,18 +1047,81 @@
+ 	return 0;
+ }
+ 
++static int smblib_bms_psy_prop(int channel)
++{
++	switch (channel) {
++	case SMB5_QG_CAPACITY:
++		return POWER_SUPPLY_PROP_CAPACITY;
++	case SMB5_QG_CURRENT_NOW:
++		return POWER_SUPPLY_PROP_CURRENT_NOW;
++	case SMB5_QG_VOLTAGE_NOW:
++		return POWER_SUPPLY_PROP_VOLTAGE_NOW;
++	case SMB5_QG_CHARGE_FULL:
++		return POWER_SUPPLY_PROP_CHARGE_FULL;
++	case SMB5_QG_TEMP:
++		return POWER_SUPPLY_PROP_TEMP;
++	case SMB5_QG_CHARGE_COUNTER:
++		return POWER_SUPPLY_PROP_CHARGE_COUNTER;
++	case SMB5_QG_CYCLE_COUNT:
++		return POWER_SUPPLY_PROP_CYCLE_COUNT;
++	case SMB5_QG_TIME_TO_FULL_NOW:
++		return POWER_SUPPLY_PROP_TIME_TO_FULL_NOW;
++	default:
++		return -EINVAL;
++	}
++}
++
++static bool smblib_ext_bms_psy_available(void)
++{
++	struct power_supply *psy = power_supply_get_by_name("bms");
++
++	if (!psy)
++		return false;
++	power_supply_put(psy);
++	return true;
++}
++
++/*
++ * Fallback narrow BMS reader used only when the DT-described QG IIO list
++ * is absent.  It consumes the standard read-only "bms" power_supply contract
++ * and deliberately has no write path.  Unsupported auxiliary QG channels
++ * remain errors so optional charge algorithms cannot act on synthetic data.
++ */
++static int smblib_get_prop_from_ext_bms(int channel, int *val)
++{
++	int psp = smblib_bms_psy_prop(channel);
++	struct power_supply *psy;
++	union power_supply_propval pval = {0, };
++	int rc;
++
++	if (psp < 0)
++		return -ENODATA;
++
++	psy = power_supply_get_by_name("bms");
++	if (!psy)
++		return -EPROBE_DEFER;
++
++	rc = power_supply_get_property(psy, psp, &pval);
++	power_supply_put(psy);
++	if (rc < 0)
++		return rc;
++
++	*val = pval.intval;
++	return 0;
++}
++
+ int smblib_get_prop_from_bms(struct smb_charger *chg,
+ 				int channel, int *val)
+ {
+ 	int rc;
+ 
+-	if (IS_ERR_OR_NULL(chg->iio_chan_list_qg))
+-		return -ENODEV;
+-
+-	rc = iio_read_channel_processed(chg->iio_chan_list_qg[channel],
+-		val);
++	if (!IS_ERR_OR_NULL(chg->iio_chan_list_qg)) {
++		rc = iio_read_channel_processed(chg->iio_chan_list_qg[channel],
++			val);
++		return rc < 0 ? rc : 0;
++	}
+ 
+-	return rc < 0 ? rc : 0;
++	return smblib_get_prop_from_ext_bms(channel, val);
+ }
+ 
+ void smblib_apsd_enable(struct smb_charger *chg, bool enable)
+@@ -7407,7 +7470,7 @@
+ 	int rc;
+ 
+ 	if (IS_ERR(chg->iio_chan_list_qg))
+-		return;
++		chg->iio_chan_list_qg = NULL;
+ 
+ 	if (!chg->iio_chan_list_qg) {
+ 		qg_list = get_ext_channels(chg->dev,
+@@ -7415,17 +7478,21 @@
+ 			ARRAY_SIZE(smblib_qg_ext_iio_chan));
+ 		if (IS_ERR(qg_list)) {
+ 			rc = PTR_ERR(qg_list);
+-			if (rc != -EPROBE_DEFER) {
+-				dev_err(chg->dev, "Failed to get channels, %d\n",
+-					rc);
+-				chg->iio_chan_list_qg = ERR_PTR(-EINVAL);
++			if (!smblib_ext_bms_psy_available()) {
++				if (rc != -EPROBE_DEFER && rc != -ENODEV)
++					dev_err(chg->dev, "Failed to get channels, %d\n",
++						rc);
++				return;
+ 			}
+-			return;
++			dev_info_once(chg->dev,
++				"using read-only external bms power_supply telemetry fallback\n");
++		} else {
++			chg->iio_chan_list_qg = qg_list;
+ 		}
+-		chg->iio_chan_list_qg = qg_list;
+ 	}
+ 
+-	smblib_config_charger_on_debug_battery(chg);
++	if (!IS_ERR_OR_NULL(chg->iio_chan_list_qg))
++		smblib_config_charger_on_debug_battery(chg);
+ 
+ 	if (chg->batt_psy)
+ 		power_supply_changed(chg->batt_psy);

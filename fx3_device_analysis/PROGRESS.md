@@ -13362,3 +13362,22 @@ ICP/A5/IPE/BPS, enumeration, preview and capture remain open.
 IMPORTANT: init runs the /data capture.sh, not the ramdisk fx3-persist.sh, so
 the camera loader is inert until the live /data script is updated (or the
 init is changed to run the ramdisk script). Do this before the camera boot.
+
+## E4F_CHARGING_PATH1_20261205  *** charging-neon1 candidate: real gauge via rebuilt SMB5 fallback ***
+Devin implemented SOL-PLAN PATH1 under review-charging-20261205/impl/: a
+rebuilt qpnp-smb5-main.ko (sha 6ad06101) that keeps the existing battery owner
+and normal DT/IIO path but falls back to the gauge's read-only bms
+power_supply when the stock-overwritten QG IIO channel list is absent. Only
+measured telemetry is mapped (capacity/current/voltage/temp/charge counter/
+charge full/cycle count/time-to-full); real_capacity/cc_soc/resistance_id/
+voltage_max/debug_battery/design remain -ENODATA and there is no synthetic
+profile/authorization/classification or second battery supply. The gauge
+fx3-bq28z610-bms.ko (899fa990) loads at modules.load line 44 immediately before
+SMB5 at 45. Candidate boot-charging-neon1.img sha 8c0a074e (98,820,096 B);
+Image c64f82f9, DTB 3157c2de and footer 87929f6a are byte-identical; six CPIO
+members changed and the gauge module added. The 126-row boot-load cohort
+passes strict ABI (0 CRC/unresolved/closure/load-order/vermagic), with the
+three inactive duplicate/touch-override files documented as outside the boot
+cohort. The two fake-capacity writers are removed, reserve5 raw writes
+disabled, watchdog cancellation retained, camera service left running. No
+device access; charging policy/USB-PD/SVOOC/RK826/firmware remain gated.
