@@ -13232,3 +13232,27 @@ platform_support_project_commandline + tp_type (8=TP_SAMSUNG).
 REMAINING (non-blocking): request_firmware for tp/20061/FW_S3908_SAMSUNG.img
 and the grip configs fails -2 (not present on the 5.15 rootfs); the panel runs
 its factory FW and probe/input registration succeeds. 8T at ~16%, unplugged.
+
+## E4F_TOUCH_OK_CRASH_20261205  *** touch verified; home-screen corruption then reboot to stock ***
+touch-neon3 (patched 16 sha 4384db7a + patched 17 sha f7aa11c3 in
+/data/local/tmp/fx3mods) booted on 5.15 and the Synaptics S3908 touchpanel is
+fully live: 3-004b bound to synaptics-s3908, /proc/bus/input/devices touchpanel
+at a94000.i2c/i2c-3/3-004b/input/input1 (event1, ABS 0..5759 x 0..12863) plus
+touchpanel_kpd input2, IRQ 466 msmgpio 39 Level touch-00. A real finger swipe
+produced 998 getevent lines and moved the IRQ count 17 -> 456; X/Y tracks are
+coherent in panel coords (DT display-coords 1440x3216). Native audio
+(kona-mtp-snd-card) and i2c-3 show no regression.
+FAILURE: around 12:43 the home screen showed one icon jittering while the
+other icons disappeared, and at 12:44:28 the device rebooted back to stock
+4.19 (fastboot-boot only, so a reboot lands on the installed boot).
+ro.boot.bootreason=reboot; /sys/fs/pstore empty, no /proc/last_kmsg, no
+SYSTEM_RESTART dropbox entry, so no captured kernel panic or system_server
+watchdog record. Whether the user force-rebooted the hung UI is unconfirmed.
+LOUD BUT PROBABLY UNRELATED: android.hardware.camera.provider@2.4-service_64
+SIGABRTs every ~5 s from 12:29 to 12:44 in CamX::HwEnvironment::GetInstance()
+(camera not ported to this image); dropbox has tombstone 17..21. The 5.15 kmsg
+also carries the review-e5c2-kgsl-stop7 instrumentation prints on every GPU
+wake-up, but no KGSL/IOMMU/SDE/DSI fault or ESD message. Evidence bundle
+(SYMPTOM.md, kmsg gz + tail, logcat crash tail, camera tombstone, dropbox
+listing) is committed under review-touch-geni-20261205/touch-crash-20261205 and
+sent to Neon for root-cause analysis.
