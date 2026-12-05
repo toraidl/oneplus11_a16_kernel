@@ -13461,3 +13461,12 @@ review-charging-20261205/runtime-20261205-neon2/.
   Image/Module.symvers do not expose it.
 - Evidence: fx3_device_analysis/review-audio-vib-20261205/.
 - Owners notified: audio (TFA firmware/DAI) and vibration (AW8697 symbol).
+
+## 2026-12-05 -- WiFi-6 runtime: helpers load, pci-msm driver never probes
+- wifi-6 module 00-pci-msm-drv.ko 1f22b963 loaded rc=0; qca still EINVAL.
+- 1c00000/1c10000 qcom,pcie remain unbound; waiting_for_supplier=0 and all
+  suppliers bound; drivers_probe rc=0 but no msm_pcie_probe in current kmsg;
+  per-driver bind rc=1; rmmod+reinsmod gives EBUSY.
+- The WiFi-6 clock fallback is untested because the driver never probes;
+  wifi-7 must fix registration/probe first.
+- Evidence: fx3_device_analysis/review-wifi-20261205/wifi-6-runtime-20261205/.
