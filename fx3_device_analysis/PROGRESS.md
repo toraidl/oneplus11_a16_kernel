@@ -13601,3 +13601,12 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Read-only collector + Perfetto config ready; phone unreachable at both ADB
   routes, so live capture is unverified; no stock 4.19 control trace.
 - Next: run collector/Perfetto on the integrated boot to pin the two gaps.
+
+## 2026-12-06 -- heartbeat captured sleep-death: screen SLEEP + no WAKE, zero suspend
+- Heartbeat ran 20.15->1035.97 s on boot 06568873; bl 498->0 at 716.70 s and
+  stayed 0; susp_ok/fail=0 throughout; no up/wall gaps.
+- WindowManager SLEEP transition at 05:02:06.048, no WAKE transition after;
+  user rebooted (bootreason=reboot). Not kernel suspend/panic.
+- Leading cause: physical key input path (PON/gpio-keys), same as broken
+  volume keys; adb keyevent wake works.
+- Evidence: review-sleep-20261206/HEARTBEAT-20261206-ANALYSIS.md.
