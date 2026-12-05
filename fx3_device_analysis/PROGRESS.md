@@ -13585,3 +13585,11 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Neon3 "probe never called" is not proven (failed probe removes driver
   symlink); one boot with the new logs settles it.
 - Evidence: review-charging-20261205/impl/ (REPORT/validation/diff).
+
+## 2026-12-06 -- boot-time evidence pack for Sol localization
+- Known logs: prior camera-neon3 analysis (boot_completed 114.2 s,
+  system_server 39.8->82.7 s gap, display 29.4 s), cam3 boot/events,
+  cumulative boot markers, audio-boot LIVE capture.
+- Phone offline from 8T at capture time; read-only device access allowed
+  once it returns.
+- Evidence: fx3_device_analysis/review-boottime-20261206/.
