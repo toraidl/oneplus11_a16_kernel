@@ -13538,3 +13538,11 @@ review-charging-20261205/runtime-20261205-neon2/.
   zygote soft reboots). Screen-off episodes are framework timeout (A) +
   soft reboot (D), not suspend hang (B), on this evidence.
 - Evidence: fx3_device_analysis/review-sleep-20261206/STOCK-POSTMORTEM-20261206.md.
+
+## 2026-12-06 -- charging-neon3 runtime: probe never called, capacity ENODATA, no 122s shutdown
+- Boot 46504a6c stayed up >488 s; charging icon shown, battery 0%.
+- fx3_bq28z610_bms loaded and driver dir registered, 3-0055 modalias exact,
+  waiting=0, not deferred — yet zero probe lines in current-boot kmsg.
+- SMB5 capacity/current rc=-517 x291/x286; no bms supply; battery ENODATA.
+- Evidence: fx3_device_analysis/review-charging-20261205/runtime-20261206-neon3/.
+  Owner notified (registration/matching investigation).
