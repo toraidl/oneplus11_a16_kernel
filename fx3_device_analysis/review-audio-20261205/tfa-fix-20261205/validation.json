@@ -1,0 +1,157 @@
+{
+  "base_image": "/home/bruce/kernel_build/fx3_device_analysis/review-launcher-20261205/kgsl-fix/boot-stage13-touch-neon4-ksu-v3.2.2-kgsl-abi-fix.img",
+  "base_sha256": "31bff422c55f3921ff2448d2560fef0159e3ad678aadc776780f53584d0318e2",
+  "boot_command": "fastboot boot /home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/tfa-fix-20261205/boot-stage13-touch-neon4-ksu-v3.2.2-kgsl-abi-fix-ampbus-tfa-fw.img",
+  "bootconfig": {
+    "new_firmware_path": "/vendor/firmware,/vendor/firmware_mnt/image,/odm/firmware",
+    "old_firmware_path": "/vendor/firmware,/vendor/firmware_mnt/image",
+    "payload": "kernel.firmware_class.path = \"/vendor/firmware,/vendor/firmware_mnt/image,/odm/firmware\"\nkernel.log_buf_len = \"4M\"\nkernel.audit = 0\n\u0000\u0000\u0000\u0000"
+  },
+  "checks": {
+    "ampbus_dtb_exact": true,
+    "android_boot_v2_header": true,
+    "audio_extend_module_present": true,
+    "audio_module_vermagic_exact": true,
+    "base_dtb_replaced_not_preserved": true,
+    "bootconfig_checksum_valid": true,
+    "bootconfig_exact_new_path": true,
+    "firmware_container_crc_valid": true,
+    "firmware_container_magic_pm3": true,
+    "firmware_container_oppo_tfa9874": true,
+    "firmware_container_tfa_load_cnt_v6_expected": true,
+    "firmware_member_exact": true,
+    "firmware_sha256_exact": true,
+    "firmware_size_3979": true,
+    "kernel_byte_preserved": true,
+    "machine_module_present": true,
+    "module_crc_mismatches_zero": true,
+    "msm_kgsl_preserved": true,
+    "no_unrelated_cpio_raw_diffs": true,
+    "offline_gate_crc_mismatches_zero": true,
+    "offline_gate_no_new_problems_vs_baseline": true,
+    "offline_gate_vermagic_flags_all_match": true,
+    "second_recovery_empty": true,
+    "section_extents_exact": true,
+    "tfa98xx_module_preserved": true,
+    "under_size_cap": true
+  },
+  "dai_link_analysis": {
+    "conclusion": "5.15 machine architecture already has the OPlus external-speaker backend replacement hook; no machine-driver patch required in this candidate. Missing runtime controls are explained by firmware-container load failure, which prevents tfa98xx_create_controls().",
+    "source_evidence": "techpack/audio/asoc/kona.c requests extend_codec_i2s_be_dailinks; DT provides oplus,speaker-i2s-id=2, codec names tfa98xx.2-0035/2-0034 and DAI names tfa98xx-aif-2-35/2-34"
+  },
+  "device_access": "none; offline OTA extraction, image construction, readback and modinfo only",
+  "dtb": {
+    "sha256": "711e4c2aa3a3de8d9ece60ae0740a384f3b2185e3e9eff1af0521375a360189e",
+    "source": "amp-bus i2c@884000 dmas/dma-names removal, byte-for-byte artifact reused"
+  },
+  "firmware": {
+    "container_prefix": "PM3_01 OPPO TFA 9874",
+    "path_in_ramdisk": "/vendor/firmware/tfa98xx.cnt",
+    "sha256": "3fef1668c1c2e4f8b4b7068379c4395a64a4c43c5360ef2ba884dc66d9abc349",
+    "size": 3979,
+    "source": "PEDM00_14.0.0.3002(CN01) OTA odm.img /firmware/tfa98xx.cnt"
+  },
+  "firmware_container_validation": {
+    "application": "TFA",
+    "crc32_calc": "0x05f22334",
+    "crc32_le_match": true,
+    "customer": "OPPO",
+    "declared_crc32": "0x05f22334",
+    "declared_size": 3979,
+    "driver_acceptance_model": {
+      "crc_ok": true,
+      "length_le_TFA_MAX_CNT_LENGTH": true,
+      "nonzero_size": true,
+      "params_header_PM": true,
+      "supported_subversion_01": true
+    },
+    "id": "PM",
+    "max_cnt_length": 262144,
+    "ndev": 2,
+    "nliveData": 0,
+    "nprof": 3,
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/tfa-fix-20261205/tfa98xx.cnt",
+    "size": 3979,
+    "size_equals_file_length": true,
+    "subversion": "01",
+    "tfa_load_cnt_v6_expected": true,
+    "type": "9874",
+    "version": "3_"
+  },
+  "modules": {
+    "crc_mismatch_count": 0,
+    "expected_vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+    "msm_kgsl_sha256": "a688a05500fd431da5f3591917ac2cdc2e6fcbb6166a3d37f716e1afc476bf1b",
+    "tfa98xx_module_sha256": "284c4b44831f04fb503818237649774b4903a90a411b2ab2f637e0ee585b8739",
+    "vermagic": {
+      "audio_extend_dlkm.ko": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "machine_dlkm.ko": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "platform_dlkm.ko": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "q6_dlkm.ko": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "tfa98xx-v6_dlkm.ko": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64"
+    }
+  },
+  "offline_module_gate": {
+    "candidate": {
+      "count": 20,
+      "crc_entries": 8533,
+      "crc_mismatch": 0,
+      "crc_unresolved": 6,
+      "gates": [
+        "GATE1 export collision vmlinux\u2229modules = 0; module\u2229module = 0",
+        "GATE2 module name \u2208 modules.builtin \u222a built-in param prefixes = 0 []",
+        "GATE3 this_module!=960 or vermagic-flag mismatch = 0",
+        "GATE4 __versions entries=8533 crc_mismatch=0 unresolved=6",
+        "GATE5 unresolved_undefined=6 provider_not_in_dep_closure=8 load_order_errors=0",
+        "GATE6 unknown module options = 0"
+      ],
+      "result": "RESULT FAIL (20)"
+    },
+    "candidate_problem_lines": [
+      "CRC-PROBLEM ('fx3_override/16-oplus_bsp_tp_custom.ko', 'get_project')",
+      "CRC-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'opticalfp_irq_handler')",
+      "CRC-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'panel_event_notifier_register')",
+      "CRC-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'panel_event_notifier_unregister')",
+      "CRC-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'request_firmware_select')",
+      "CRC-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'verified_bootstate')",
+      "LINK-PROBLEM ('fx3_override/16-oplus_bsp_tp_custom.ko', 'get_project')",
+      "LINK-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'display_esd_check_enable_bytouchpanel', 'fx3_override/16-oplus_bsp_tp_custom.ko')",
+      "LINK-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'get_boot_mode', 'boot_mode.ko')",
+      "LINK-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'opticalfp_irq_handler')",
+      "LINK-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'panel_event_notifier_register')",
+      "LINK-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'panel_event_notifier_unregister')",
+      "LINK-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'preconfig_power_control', 'fx3_override/16-oplus_bsp_tp_custom.ko')",
+      "LINK-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'reconfig_power_control', 'fx3_override/16-oplus_bsp_tp_custom.ko')",
+      "LINK-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'register_device_proc', 'device_info.ko')",
+      "LINK-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'register_devinfo', 'device_info.ko')",
+      "LINK-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'request_firmware_select')",
+      "LINK-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'tp_judge_ic_match_commandline', 'fx3_override/16-oplus_bsp_tp_custom.ko')",
+      "LINK-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'tp_util_get_vendor', 'fx3_override/16-oplus_bsp_tp_custom.ko')",
+      "LINK-PROBLEM ('fx3_override/17-oplus_bsp_tp_comon.ko', 'verified_bootstate')"
+    ],
+    "interpretation": "crc_mismatch is exactly zero. The six unresolved CRC references and fourteen link-order/dependency diagnostics are byte-identical pre-existing fx3_override touch-layer properties of the mandatory baseline, not regressions from this audio candidate. Audio module vermagic and CRC imports are unchanged because the audio modules are byte-preserved.",
+    "kernel_vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+    "mandatory_baseline": {
+      "count": 20,
+      "crc_entries": 8533,
+      "crc_mismatch": 0,
+      "crc_unresolved": 6,
+      "gates": [
+        "GATE1 export collision vmlinux\u2229modules = 0; module\u2229module = 0",
+        "GATE2 module name \u2208 modules.builtin \u222a built-in param prefixes = 0 []",
+        "GATE3 this_module!=960 or vermagic-flag mismatch = 0",
+        "GATE4 __versions entries=8533 crc_mismatch=0 unresolved=6",
+        "GATE5 unresolved_undefined=6 provider_not_in_dep_closure=8 load_order_errors=0",
+        "GATE6 unknown module options = 0"
+      ],
+      "result": "RESULT FAIL (20)"
+    },
+    "problem_lines_identical_to_mandatory_baseline": true,
+    "tool": "tools/offline-gate.py (copied from review-r47-qseecom-module-20261201 with nested-module temp-path fix)"
+  },
+  "output": "/home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/tfa-fix-20261205/boot-stage13-touch-neon4-ksu-v3.2.2-kgsl-abi-fix-ampbus-tfa-fw.img",
+  "output_sha256": "694e954164bcbef32529470646e50b410693167898c5c6ce9c507a713b7a4d2d",
+  "output_size": 98811904,
+  "result": "PASS",
+  "size_cap": 100663296
+}

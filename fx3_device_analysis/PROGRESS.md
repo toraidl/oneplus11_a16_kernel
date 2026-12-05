@@ -13501,3 +13501,28 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Offline only: no device access. RUNTIME-CHECKLIST.md prepared (expect
   /dev/awinic_haptic, /sys/class/leds/vibrator, device_id 833, 200-300 ms
   physical vibration). Evidence: fx3_device_analysis/review-aw8697-20261205/fix-20261205/.
+
+## 2026-12-05 -- TFA98xx firmware-path fix: offline candidate packed
+- Root cause: bootconfig firmware path searched only
+  /vendor/firmware,/vendor/firmware_mnt/image, while the stock TFA container
+  is /odm/firmware/tfa98xx.cnt; first-stage module loading also precedes the
+  /odm mount. The candidate embeds the stock 3979-byte container in the boot
+  ramdisk at /vendor/firmware/tfa98xx.cnt for the pre-mount race and appends
+  /odm/firmware to kernel.firmware_class.path for post-mount requests.
+- Firmware extracted offline from stock PEDM00_14.0.0.3002(CN01) ODM:
+  tfa98xx.cnt sha256 3fef1668, PM3_01 OPPO/TFA/9874, declared size=file size,
+  CRC32 0x05f22334 valid, 2 devices and 3 profiles; tfa_load_cnt_v6 acceptance
+  expected.
+- No machine-driver patch: machine_dlkm.ko references exported
+  extend_codec_i2s_be_dailinks; audio_extend_dlkm.ko exports it; DT supplies
+  speaker-i2s-id=2 and tfa98xx.2-0034/2-0035 names; modules.load order is
+  audio_extend(98), tfa98xx(116), machine(125). Missing controls are explained
+  by firmware init not completing; runtime checklist distinguishes DAI failure
+  from q6/APR failure.
+- Candidate: review-audio-20261205/tfa-fix-20261205/boot-stage13-touch-neon4-ksu-v3.2.2-kgsl-abi-fix-ampbus-tfa-fw.img,
+  98,811,904 B, sha256 694e9541, built on mandatory 31bff422 with kernel
+  6f1c834c, ampbus DTB 711e4c2a, KGSL a688a055 and TFA module 284c4b44
+  byte-preserved. Offline validation PASS; all module vermagic exact, 8533
+  __versions entries, zero CRC mismatches. The 20 fx3_override gate diagnostics
+  are byte-identical pre-existing baseline properties, not regressions.
+- No device access, flashing, service changes, camera changes, or push.
