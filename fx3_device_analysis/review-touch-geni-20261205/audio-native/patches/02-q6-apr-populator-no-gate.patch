@@ -1,0 +1,85 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/review-e5d9-audio-integration-v8-20261203/slice-combined-v2.20/work/source/dsp/q6-apr-compat.c	2026-12-04 12:15:13.931620913 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/audio-native/work/source/dsp/q6-apr-compat.c	2026-12-05 11:12:40.611736951 +0800
+@@ -337,39 +337,8 @@
+ 	struct platform_device *pdev;
+ 	struct delayed_work work;
+ 	bool populated;
+-	bool populate_gate_open;
+-	unsigned long populate_gate_deadline;
+ };
+ 
+-/* The initramfs helper consumes the exact one-shot file trigger and opens
+- * this latch through sysfs.  0=closed, 1=requested, 2=consumed.
+- */
+-static atomic_t q6_audio_apr_populate_gate = ATOMIC_INIT(0);
+-
+-static int q6_audio_apr_populate_gate_set(const char *val,
+-					  const struct kernel_param *kp)
+-{
+-	int prev;
+-
+-	if (!sysfs_streq(val, "open"))
+-		return -EINVAL;
+-
+-	prev = atomic_cmpxchg(&q6_audio_apr_populate_gate, 0, 1);
+-	if (prev) {
+-		pr_info("FX3E5D9 populate_setter_reject val=%s prev=%d rc=%d\n",
+-			val, prev, -EALREADY);
+-		return -EALREADY;
+-	}
+-	pr_info("FX3E5D9 populate_setter_accept val=%s prev=%d rc=0\n",
+-		val, prev);
+-	return 0;
+-}
+-
+-static const struct kernel_param_ops q6_audio_apr_populate_gate_ops = {
+-	.set = q6_audio_apr_populate_gate_set,
+-};
+-module_param_cb(fx3_populate_gate, &q6_audio_apr_populate_gate_ops, NULL, 0200);
+-
+ static void q6_audio_apr_populate_work(struct work_struct *work)
+ {
+ 	struct q6_audio_apr_populator *pop = container_of(to_delayed_work(work),
+@@ -379,29 +348,6 @@
+ 
+ 	if (pop->populated)
+ 		return;
+-	if (!pop->populate_gate_open) {
+-		if (atomic_cmpxchg(&q6_audio_apr_populate_gate, 1, 2) == 1) {
+-			pop->populate_gate_open = true;
+-			/* Latch consumption is persisted BEFORE the first
+-			 * readiness query so a hang inside CORE still leaves
+-			 * the request->consumed boundary on record. */
+-			pr_info("FX3E5D9 populate_latch_consumed gate=2 populated=%u\n",
+-				pop->populated ? 1 : 0);
+-			adsp_up = q6core_is_adsp_ready();
+-			dev_info(&pop->pdev->dev,
+-				 "FX3E5D9 populate_gate_open adsp_up=%u\n",
+-				 adsp_up ? 1 : 0);
+-		} else if (time_after_eq(jiffies, pop->populate_gate_deadline)) {
+-			adsp_up = q6core_is_adsp_ready();
+-			dev_info(&pop->pdev->dev,
+-				 "FX3E5D9 populate_gate_timeout adsp_up=%u fallback=closed\n",
+-				 adsp_up ? 1 : 0);
+-			return;
+-		} else {
+-			schedule_delayed_work(&pop->work, msecs_to_jiffies(500));
+-			return;
+-		}
+-	}
+ 	adsp_up = q6core_is_adsp_ready();
+ 	if (!adsp_up) {
+ 		schedule_delayed_work(&pop->work, msecs_to_jiffies(500));
+@@ -431,11 +377,10 @@
+ 	if (!pop)
+ 		return -ENOMEM;
+ 	pop->pdev = pdev;
+-	pop->populate_gate_deadline = jiffies + msecs_to_jiffies(150000);
+ 	INIT_DELAYED_WORK(&pop->work, q6_audio_apr_populate_work);
+ 	platform_set_drvdata(pdev, pop);
+ 	dev_info(&pdev->dev,
+-		 "qcom,msm-audio-apr populater probe; async gate closed timeout_ms=150000\n");
++		 "FX3_NATIVE_AUDIO qcom,msm-audio-apr populator probe; native async wait for ADSP\n");
+ 	schedule_delayed_work(&pop->work, 0);
+ 	return 0;
+ }

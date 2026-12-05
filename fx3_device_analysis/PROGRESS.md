@@ -13152,3 +13152,29 @@ audio_wcd938x, audio_machine_kona, audio_swr, audio_tfa98xx-v6, ...) and
 the kernel PIL/APR/bolero/machine drivers; it has no /data trigger files.
 The native 5.15 fix is to port/align the vendor 4.19 techpack/audio stack
 and remove the q6-apr-compat/fx3 gates. 8T ~38%, not charging.
+
+## E4F_AUDIO_NATIVE_20261205  *** vendor 4.19 audio port verified; auto-plant retired ***
+
+Neon delivered the kernel-native vendor audio port (desk-only build):
+- adsp_loader_dlkm: rproc_boot of qcom,kona-adsp-pas (17300000.qcom,lpass)
+  via of_find_compatible_node/of_find_device_by_node/device_find_child,
+  with bounded retries while /vendor/firmware_mnt/image becomes ready;
+  replaces the stubbed subsystem_get (CONFIG_MSM_SUBSYSTEM_RESTART unset)
+  and qcom_q6v5_pas auto_boot=false.
+- q6_dlkm: removed fx3_populate_gate + closed fallback; polls
+  q6core_is_adsp_ready every 500 ms and of_platform_populate() when ready.
+- bolero_cdc_dlkm: removed fx3-phase.o/kretprobe/fx3_bolero_gate; restored
+  vendor 4.19 schedule_work(bolero_add_child_devices_work).
+- ABI 535/535 exported symbols, exact vermagic; CPIO delta only the three
+  modules; no fx3 gates, no auto-plant; kernel/DTB/footer byte-identical.
+Hardware verification (no /data/local/tmp/fx3_* triggers):
+- stage6 94c4cc16 native (84fccf62): boot_completed=1, bootanim stopped,
+  kona-mtp-snd-card, triggers absent, SoundTriggerModule no -19.
+- stage13 95c83605 native (e684d101): boot_completed=1, bootanim stopped,
+  kona-mtp-snd-card, triggers absent, modload 03:28:34 12/12, i2c absent
+  (expected), SoundTriggerModule no -19.
+The auto-plant stopgap is retired. Remaining non-blocking: move
+/vendor/firmware_mnt/image into firmware_class.path cmdline; retire the now
+idle fx3 gate helpers after more boots; long-term migrate dsp/q6*.c off the
+q6-apr-compat APR transport adapter. luna2/luna3 i2c/GENI crash is separate.
+8T ~38%.

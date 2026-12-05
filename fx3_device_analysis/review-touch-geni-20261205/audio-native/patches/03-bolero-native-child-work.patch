@@ -1,0 +1,64 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/review-e5d9-audio-integration-v8-20261203/slice-combined-v2.20/work/source/asoc/codecs/bolero/bolero-cdc.c	2026-12-04 17:12:52.966504373 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/audio-native/work/source/asoc/codecs/bolero/bolero-cdc.c	2026-12-05 11:12:54.965526094 +0800
+@@ -18,7 +18,6 @@
+ #include "bolero-cdc.h"
+ #include "internal.h"
+ #include "bolero-clk-rsc.h"
+-#include "fx3-phase.h"
+ 
+ #define DRV_NAME "bolero_codec"
+ 
+@@ -1459,7 +1458,9 @@
+ 	}
+ 	priv->lpass_audio_hw_vote = lpass_audio_hw_vote;
+ 
+-	return fx3_bolero_hold(priv);
++	schedule_work(&priv->bolero_add_child_devices_work);
++	dev_info(&pdev->dev, "FX3_NATIVE_AUDIO bolero_probe queued child devices\n");
++	return 0;
+ }
+ 
+ static int bolero_remove(struct platform_device *pdev)
+@@ -1469,7 +1470,7 @@
+ 	if (!priv)
+ 		return -EINVAL;
+ 
+-	fx3_bolero_unhold(priv);
++	cancel_work_sync(&priv->bolero_add_child_devices_work);
+ 	of_platform_depopulate(&pdev->dev);
+ 	mutex_destroy(&priv->io_lock);
+ 	mutex_destroy(&priv->clk_lock);
+@@ -1611,14 +1612,9 @@
+ {
+ 	int rc;
+ 
+-	rc = fx3_bolero_diag_init();
+-	if (rc)
+-		return rc;
+ 	rc = bolero_drv_init();
+-	if (rc) {
+-		fx3_bolero_diag_exit();
++	if (rc)
+ 		return rc;
+-	}
+ 	bolero_clk_rsc_mgr_init();
+ 	return 0;
+ }
+@@ -1626,7 +1622,6 @@
+ 
+ static void __exit bolero_exit(void)
+ {
+-	fx3_bolero_diag_exit();
+ 	bolero_clk_rsc_mgr_exit();
+ 	bolero_drv_exit();
+ }
+--- /home/bruce/kernel_build/fx3_device_analysis/review-e5d9-audio-integration-v8-20261203/slice-combined-v2.20/work/source/asoc/codecs/bolero/Kbuild	2026-12-04 16:17:03.104788065 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/audio-native/work/source/asoc/codecs/bolero/Kbuild	2026-12-05 11:12:54.989525741 +0800
+@@ -76,7 +76,6 @@
+ # for BOLERO Codec
+ ifdef CONFIG_SND_SOC_BOLERO
+ 	BOLERO_OBJS += bolero-cdc.o
+-	BOLERO_OBJS += fx3-phase.o
+ 	BOLERO_OBJS += bolero-cdc-utils.o
+ 	BOLERO_OBJS += bolero-cdc-regmap.o
+ 	BOLERO_OBJS += bolero-cdc-tables.o
