@@ -13178,3 +13178,14 @@ The auto-plant stopgap is retired. Remaining non-blocking: move
 idle fx3 gate helpers after more boots; long-term migrate dsp/q6*.c off the
 q6-apr-compat APR transport adapter. luna2/luna3 i2c/GENI crash is separate.
 8T ~38%.
+
+## E4F_TOUCH_I2C_FIXED_20261205  *** i2c-3 adapter + panel clients up; touch driver/input pending ***
+
+Neon's touch-neon root cause was correct and is now hardware-proven:
+- The earlier "no QCOM GCC provider" premise was false. The stage13 ramdisk loads clk-qcom.ko/gcc-sm8250.ko; the 5.15 base DTB gcc@100000 is qcom,gcc-sm8250 (phandle 0x16).
+- The 4.19-derived DT clock IDs are +1 vs the 5.15 gcc-sm8250 bindings: i2c@a94000's <0x74 0x86 0x87> resolved to S5_CLK_SRC / S_AHB / WRAP2_M_AHB, so the SE branch and wrapper M-AHB were never enabled. luna2 removed dmas from all 20 i2c nodes with CONFIG_I2C_QCOM_GENI=y, so 7 enabled nodes probed and geni_se_read_proto() hung the NoC (~48 s minidump). luna3 fixed only a94000; the other 6 still hung.
+- touch-neon: -1 on all 20 i2c clock IDs; dmas removed only on i2c@a94000; strict devm_clk_get("se-clk")/devm_clk_bulk_get(m-ahb,s-ahb) so the probe defers until gcc-sm8250 binds; fx3-qup1-se5 provider removed. ABI 8,638/8,638; ramdisk byte-identical to audio-native.
+Hardware: kernel c64f82f9, image a62708cf, boot_completed=1, bootanim stopped, kona-mtp-snd-card, no triggers, SoundTrigger no -19.
+NEW: /sys/bus/i2c/devices/i2c-3 exists with clients 3-004b (synaptics-s3908) and 3-0048 (sec-s6sy791).
+STILL MISSING: no touchpanel input; both clients have no driver symlink; /sys/class/i2c-adapter absent though i2c-3 is on the bus; prjname 20061, product OP4E5D; stock FW name FW_S3908_SAMSUNG.
+Next: Neon diagnoses the panel driver bind (Samsung vs Synaptics, module registration, DT compatibles, project gating) and builds touch-neon2 on the audio-native baseline. 8T ~38%.
