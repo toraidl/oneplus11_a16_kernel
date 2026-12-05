@@ -1,0 +1,30 @@
+Capture host / bridge (verified):
+  host-visible ADB serial: 192.168.144.228:5555
+  model: OnePlus 8T / KB2000
+  phone-side ADB binary: /data/adb/modules/adb-ndk/system/bin/adb
+  target selection: phone-side ADB serial 7f95dee9
+
+Find X3 identity at capture start (reconstructed from the phone-side capture
+meta, boot logger, and nested ADB inventory recorded during capture):
+  model: PEDM00 / OPPO Find X3
+  kernel: 5.15.197-o-g5f6c469e916c-dirty
+  boot_id: 5c173842-b0bd-47f7-937b-6fe741183f70
+  uptime at capture start: 811.76 s
+  capture start: 2026-12-05T14:28:07+08:00 (2026-12-05T06:28:07Z)
+  last sampler sample: 2026-12-05T14:28:22+08:00, uptime 826.07 s
+
+Host bundle collection began: 2026-12-05T14:28:45+08:00.
+The identity fields are reconstructed because the target stopped responding
+before the host could finish a fresh identity query. They are not a new live
+query taken at the end of collection.
+
+Later target state (separate boot; do not mix with the 5.15 evidence):
+  kernel: 4.19.325-perf+
+  boot_id: 81c76059-1bd2-42e9-b40d-b1bb14569553
+  ro.boot.bootreason: reboot,shell
+  observed uptime after re-enumeration: about 58 s
+The capture commands did not request a reboot. Its initiator/cause is unknown.
+
+At final read-only check, the 8T's USB host manager reported
+host_connected=false, and its phone-side ADB listed only emulator-5554 (the
+8T itself); Find X3 was not currently reachable through the bridge.
