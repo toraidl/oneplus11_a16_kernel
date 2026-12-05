@@ -13643,3 +13643,10 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 21 MB uncompressed bundle cannot fit the 99.76 MB integrated image
   (905 KB headroom); next integration must use /data late-load or drop
   components. Evidence: review-wifi-20261205/wifi-8b/.
+
+## 2026-12-06 -- integrated boot loop: mock-HAL property does not contain it
+- capture.sh set debug.soundtrigger_middleware.use_mock_hal=1 (readback 1).
+- system_server still killed in SoundTriggerModule.attachToHal (PIDs
+  3200/7085/9943); boot_completed never set. Recovered stock #155.
+- Next: framework zero-module containment (patched services.jar) or permanent
+  Binder/manager fix. Evidence: runtime-20261206/mock-hal-test.txt.

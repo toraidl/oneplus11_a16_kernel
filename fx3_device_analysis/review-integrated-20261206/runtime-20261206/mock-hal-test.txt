@@ -1,0 +1,10 @@
+Integrated image 96de6464 boot with data-side capture.sh setting
+`debug.soundtrigger_middleware.use_mock_hal 1` at first stage (property readback = 1).
+
+Result: system_server still killed by Watchdog in the same SoundTrigger path:
+  3200 -> Watchdog at 06:21:45 (SoundTriggerModule.attachToHal)
+  7085 -> Watchdog at 06:23:52
+  9943 ...
+sys.boot_completed never set. The mock/test property does not select a
+non-blocking middleware path in this build. Framework containment (zero-module
+factory array) or a permanent Binder/manager fix is still required.
