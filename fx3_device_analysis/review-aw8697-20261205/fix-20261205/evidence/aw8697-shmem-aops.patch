@@ -1,0 +1,40 @@
+--- ../src/aw8697.c	2026-12-05 19:16:35.989741414 +0800
++++ src/aw8697.c	2026-12-05 23:27:00.360111068 +0800
+@@ -10657,7 +10657,16 @@
+     int ret = 0;
+ #if LINUX_VERSION_CODE > KERNEL_VERSION(4, 7, 0)
+ 	/*only accept PROT_READ, PROT_WRITE and MAP_SHARED from the API of mmap*/
+-	vm_flags_t vm_flags = calc_vm_prot_bits(PROT_READ|PROT_WRITE, 0) | calc_vm_flag_bits(filp, MAP_SHARED);
++	/*
++	 * Do not use calc_vm_flag_bits() here. On arm64 it expands to
++	 * arch_calc_vm_flag_bits() -> shmem_file() -> shmem_mapping(), which
++	 * takes the address of shmem_aops. The target 5.15 KSU kernel does
++	 * not export shmem_aops, so that helper makes this module unloadable
++	 * (Unknown symbol shmem_aops). For this private char device the
++	 * helper only contributes arch flag bits, which are zero unless the
++	 * file is an MTE-capable shmem file, so dropping it is equivalent.
++	 */
++	vm_flags_t vm_flags = calc_vm_prot_bits(PROT_READ|PROT_WRITE, 0);
+ 	vm_flags |= current->mm->def_flags | VM_MAYREAD | VM_MAYWRITE | VM_MAYEXEC| VM_SHARED | VM_MAYSHARE;
+ 	if (vma && (pgprot_val(vma->vm_page_prot) != pgprot_val(vm_get_page_prot(vm_flags))))
+         return -EPERM;
+--- ../src/haptic_hv.c	2026-12-05 19:16:35.990358282 +0800
++++ src/haptic_hv.c	2026-12-05 23:27:00.360111068 +0800
+@@ -7999,7 +7999,16 @@
+ 
+ #if LINUX_VERSION_CODE > KERNEL_VERSION(4, 7, 0)
+ 	/* only accept PROT_READ, PROT_WRITE and MAP_SHARED from the API of mmap */
+-	vm_flags_t vm_flags = calc_vm_prot_bits(PROT_READ|PROT_WRITE, 0) | calc_vm_flag_bits(filp, MAP_SHARED);
++	/*
++	 * Do not use calc_vm_flag_bits() here. On arm64 it expands to
++	 * arch_calc_vm_flag_bits() -> shmem_file() -> shmem_mapping(), which
++	 * takes the address of shmem_aops. The target 5.15 KSU kernel does
++	 * not export shmem_aops, so that helper makes this module unloadable
++	 * (Unknown symbol shmem_aops). For this private char device the
++	 * helper only contributes arch flag bits, which are zero unless the
++	 * file is an MTE-capable shmem file, so dropping it is equivalent.
++	 */
++	vm_flags_t vm_flags = calc_vm_prot_bits(PROT_READ|PROT_WRITE, 0);
+ 	vm_flags |= current->mm->def_flags | VM_MAYREAD | VM_MAYWRITE | VM_MAYEXEC | VM_SHARED | VM_MAYSHARE;
+ 	if (vma && (pgprot_val(vma->vm_page_prot) != pgprot_val(vm_get_page_prot(vm_flags))))
+ 		return -EPERM;

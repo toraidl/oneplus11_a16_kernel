@@ -13478,3 +13478,26 @@ review-charging-20261205/runtime-20261205-neon2/.
   camera DTB; KSU+KGSL preserved; runtime pending.
 - wifi-7: pci-msm 00-pci-msm-drv.ko 93b8218b; adds OF/platform aliases and
   post-registration attach retries; image unchanged c437b545; runtime pending.
+
+## 2026-12-05 -- AW8697 fix: remove the shmem_aops dependency (offline candidate)
+- Root cause confirmed: aw8697_file_mmap()/aw_file_mmap() call
+  calc_vm_flag_bits(); on arm64 that expands to arch_calc_vm_flag_bits ->
+  shmem_file -> shmem_mapping -> &shmem_aops. The running KSU Image's
+  Module.symvers (b728e000) does not export shmem_aops, so the module cannot
+  resolve it. The reference is in the thin-LTO bitcode, not visible to GNU nm.
+- Fix: drop calc_vm_flag_bits(filp, MAP_SHARED) in aw8697.c and haptic_hv.c;
+  for this private char device it only contributes arch flag bits that are
+  zero. Two expressions changed; haptic_hv.c patched for build hygiene only.
+- Rebuilt aw8697.ko and haptic_feedback.ko against .kernel-sources/e5-src
+  (release 5.15.197-o-g5f6c469e916c-dirty) with no KBUILD_EXTRA_SYMBOLS and no
+  fake shmem supplement. All undefined symbols (88 in aw8697.ko, 41 in
+  haptic_feedback.ko) resolve against the target Module.symvers with matching
+  CRCs; vermagic exact; no shmem refs.
+- Candidate: fix-20261205/boot-stage13-touch-neon4-ksu-v3.2.2-kgsl-abi-fix-aw8697-fix.img,
+  99,246,080 B, sha256 d1edde6e..., from mandatory base 31bff422. Only the two
+  modules and modules.load/modules.dep change; all other CPIO records,
+  kernel/Image, DTB, bootconfig and msm_kgsl.ko are byte-identical.
+  haptic.ko is built but not packaged.
+- Offline only: no device access. RUNTIME-CHECKLIST.md prepared (expect
+  /dev/awinic_haptic, /sys/class/leds/vibrator, device_id 833, 200-300 ms
+  physical vibration). Evidence: fx3_device_analysis/review-aw8697-20261205/fix-20261205/.
