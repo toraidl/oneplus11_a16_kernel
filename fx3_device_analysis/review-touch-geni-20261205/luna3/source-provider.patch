@@ -1,0 +1,469 @@
+--- a/drivers/clk/Kconfig
++++ b/drivers/clk/Kconfig
+@@ -33,6 +33,15 @@
+ 	  this option.
+ 
+ if COMMON_CLK
++
++config QCOM_FX3_GENI_SE5_CLK
++	bool "OnePlus Find X3 QUP1 SE5 clock provider"
++	depends on ARCH_QCOM && OF && MFD_SYSCON
++	help
++	  Provide the QUP1 SE5 serial-engine and AHB clocks used by the Find X3
++	  touch I2C controller.  This small provider is for boards whose boot
++	  DT has the Kona GCC node but whose kernel does not enable the full
++	  Qualcomm GCC clock controller.
+ 
+ config COMMON_CLK_WM831X
+ 	tristate "Clock driver for WM831x/2x PMICs"
+--- a/drivers/clk/Makefile
++++ b/drivers/clk/Makefile
+@@ -68,6 +68,7 @@
+ obj-$(CONFIG_COMMON_CLK_VC5)		+= clk-versaclock5.o
+ obj-$(CONFIG_COMMON_CLK_WM831X)		+= clk-wm831x.o
+ obj-$(CONFIG_COMMON_CLK_XGENE)		+= clk-xgene.o
++obj-$(CONFIG_QCOM_FX3_GENI_SE5_CLK)	+= qcom/fx3-qup1-se5.o
+ 
+ # please keep this section sorted lexicographically by directory path name
+ obj-y					+= actions/
+--- a/.config
++++ b/.config
+@@ -5203,6 +5203,7 @@
+ CONFIG_HAVE_CLK=y
+ CONFIG_HAVE_CLK_PREPARE=y
+ CONFIG_COMMON_CLK=y
++CONFIG_QCOM_FX3_GENI_SE5_CLK=y
+ 
+ #
+ # Clock driver for ARM Reference designs
+--- /dev/null
++++ b/drivers/clk/qcom/fx3-qup1-se5.c
+@@ -0,0 +1,428 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Minimal CCF provider for the Find X3 QUP1 SE5 touch I2C clocks.
++ *
++ * Kona vendor GCC data identifies SE5's 19.2 MHz source as bi_tcxo and
++ * uses RCG2 0x18600/0x18604, branch status 0x185fc and vote bits in
++ * 0x52008.  Keep the register operations behind clk_ops so GENI can only
++ * be accessed after clock preparation has completed successfully.
++ */
++
++#include <linux/bitops.h>
++#include <linux/clk-provider.h>
++#include <linux/delay.h>
++#include <linux/device.h>
++#include <linux/err.h>
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/mfd/syscon.h>
++#include <linux/module.h>
++#include <linux/mutex.h>
++#include <linux/of.h>
++#include <linux/platform_device.h>
++#include <linux/regmap.h>
++#include <linux/slab.h>
++
++#define FX3_SE5_RCG_CMD		0x18600
++#define FX3_SE5_RCG_CFG		0x18604
++#define FX3_SE5_BRANCH_STATUS	0x185fc
++#define FX3_QUP_VOTE_ENABLE	0x52008
++#define FX3_M_AHB_STATUS	0x18004
++#define FX3_S_AHB_STATUS	0x18008
++
++#define FX3_CMD_UPDATE		BIT(0)
++#define FX3_CMD_ROOT_EN		BIT(1)
++#define FX3_CMD_ROOT_OFF	BIT(31)
++#define FX3_CFG_DIV_MASK	GENMASK(4, 0)
++#define FX3_CFG_SRC_MASK	GENMASK(10, 8)
++#define FX3_CFG_MODE_MASK	GENMASK(13, 12)
++#define FX3_CFG_HW_CTRL		BIT(20)
++#define FX3_CFG_MASK		(FX3_CFG_DIV_MASK | FX3_CFG_SRC_MASK | \
++				 FX3_CFG_MODE_MASK | FX3_CFG_HW_CTRL)
++
++#define FX3_BRANCH_OFF		BIT(31)
++#define FX3_BRANCH_FSM_SHIFT	28
++#define FX3_BRANCH_FSM_MASK	GENMASK(30, 28)
++#define FX3_BRANCH_FSM_ON	(0x2 << FX3_BRANCH_FSM_SHIFT)
++#define FX3_BRANCH_HWC_GATING	BIT(1)
++
++#define FX3_SE5_RATE		19200000U
++#define FX3_RCG_TIMEOUT_US	500
++#define FX3_BRANCH_TIMEOUT_US	200
++
++enum fx3_qup1_se5_clock_id {
++	FX3_QUP1_SE5_CLK,
++	FX3_QUP1_M_AHB_CLK,
++	FX3_QUP1_S_AHB_CLK,
++	FX3_QUP1_NUM_CLKS,
++};
++
++struct fx3_qup1_se5_provider;
++
++struct fx3_qup1_se5_clock {
++	struct clk_hw hw;
++	struct clk_init_data init;
++	struct fx3_qup1_se5_provider *provider;
++	enum fx3_qup1_se5_clock_id id;
++};
++
++struct fx3_qup1_se5_provider {
++	struct device *dev;
++	struct regmap *gcc;
++	struct mutex lock;
++	unsigned long se_rate;
++	struct clk_hw_onecell_data *onecell;
++	struct fx3_qup1_se5_clock clocks[FX3_QUP1_NUM_CLKS];
++};
++
++static const char * const fx3_qup1_se5_clock_names[] = {
++	[FX3_QUP1_SE5_CLK] = "gcc_qupv3_wrap1_s5_clk_src",
++	[FX3_QUP1_M_AHB_CLK] = "gcc_qupv3_wrap_1_m_ahb_clk",
++	[FX3_QUP1_S_AHB_CLK] = "gcc_qupv3_wrap_1_s_ahb_clk",
++};
++
++static struct fx3_qup1_se5_clock *to_fx3_qup1_se5_clock(struct clk_hw *hw)
++{
++	return container_of(hw, struct fx3_qup1_se5_clock, hw);
++}
++
++static int fx3_qup1_wait_mask(struct fx3_qup1_se5_provider *provider,
++			      u32 reg, u32 mask, u32 expected, u32 timeout_us)
++{
++	u32 value;
++	int ret, i;
++
++	for (i = 0; i < timeout_us; i++) {
++		ret = regmap_read(provider->gcc, reg, &value);
++		if (ret)
++			return ret;
++		if ((value & mask) == expected)
++			return 0;
++		udelay(1);
++	}
++
++	return -ETIMEDOUT;
++}
++
++static int fx3_qup1_update_rcg(struct fx3_qup1_se5_provider *provider)
++{
++	int ret;
++
++	/* Vendor freq_tbl entry: bi_tcxo, HID divider 1, M/N bypass. */
++	ret = regmap_update_bits(provider->gcc, FX3_SE5_RCG_CFG,
++				 FX3_CFG_MASK, FX3_CFG_HW_CTRL | 1);
++	if (ret)
++		return ret;
++
++	ret = regmap_update_bits(provider->gcc, FX3_SE5_RCG_CMD,
++				 FX3_CMD_UPDATE, FX3_CMD_UPDATE);
++	if (ret)
++		return ret;
++
++	/* CMD_UPDATE is a self-clearing request; don't enable the output early. */
++	return fx3_qup1_wait_mask(provider, FX3_SE5_RCG_CMD,
++				  FX3_CMD_UPDATE, 0, FX3_RCG_TIMEOUT_US);
++}
++
++static int fx3_qup1_wait_branch(struct fx3_qup1_se5_provider *provider,
++				 u32 status_reg, bool enabling, bool hwcg)
++{
++	u32 value;
++	int ret, i;
++
++	if (hwcg) {
++		ret = regmap_read(provider->gcc, status_reg, &value);
++		if (ret)
++			return ret;
++		if (value & FX3_BRANCH_HWC_GATING)
++			return 0;
++	}
++
++	/* The vendor clock marks these as voted branches: disable is a 10 us
++	 * settling delay, while enable waits for branch-on (including NOC FSM).
++	 */
++	if (!enabling) {
++		udelay(10);
++		return 0;
++	}
++
++	for (i = 0; i < FX3_BRANCH_TIMEOUT_US; i++) {
++		ret = regmap_read(provider->gcc, status_reg, &value);
++		if (ret)
++			return ret;
++		value &= FX3_BRANCH_OFF | FX3_BRANCH_FSM_MASK;
++		if (!(value & FX3_BRANCH_OFF) ||
++		    value == FX3_BRANCH_FSM_ON)
++			return 0;
++		udelay(1);
++	}
++
++	return -ETIMEDOUT;
++}
++
++static int fx3_qup1_branch_enable(struct fx3_qup1_se5_provider *provider,
++				  u32 enable_mask, u32 status_reg, bool hwcg)
++{
++	int ret;
++
++	ret = regmap_update_bits(provider->gcc, FX3_QUP_VOTE_ENABLE,
++				 enable_mask, enable_mask);
++	if (!ret)
++		ret = fx3_qup1_wait_branch(provider, status_reg, true, hwcg);
++	if (!ret)
++		return 0;
++
++	/* A failed status check must not leave a partially enabled branch. */
++	if (!regmap_update_bits(provider->gcc, FX3_QUP_VOTE_ENABLE,
++				 enable_mask, 0))
++		fx3_qup1_wait_branch(provider, status_reg, false, hwcg);
++	return ret;
++}
++
++static int fx3_qup1_branch_disable(struct fx3_qup1_se5_provider *provider,
++				   u32 enable_mask, u32 status_reg, bool hwcg)
++{
++	int ret;
++
++	ret = regmap_update_bits(provider->gcc, FX3_QUP_VOTE_ENABLE,
++				 enable_mask, 0);
++	if (ret)
++		return ret;
++
++	return fx3_qup1_wait_branch(provider, status_reg, false, hwcg);
++}
++
++static int fx3_qup1_se5_prepare(struct clk_hw *hw)
++{
++	struct fx3_qup1_se5_clock *clock = to_fx3_qup1_se5_clock(hw);
++	struct fx3_qup1_se5_provider *provider = clock->provider;
++	int ret;
++
++	mutex_lock(&provider->lock);
++	if (clock->id == FX3_QUP1_SE5_CLK) {
++		ret = fx3_qup1_update_rcg(provider);
++		if (ret)
++			goto out;
++
++		ret = regmap_update_bits(provider->gcc, FX3_SE5_RCG_CMD,
++					 FX3_CMD_ROOT_EN, FX3_CMD_ROOT_EN);
++		if (ret)
++			goto disable_root;
++
++		ret = fx3_qup1_wait_mask(provider, FX3_SE5_RCG_CMD,
++					 FX3_CMD_ROOT_OFF, 0,
++					 FX3_RCG_TIMEOUT_US);
++		if (ret)
++			goto disable_root;
++
++		ret = fx3_qup1_branch_enable(provider, BIT(27),
++					     FX3_SE5_BRANCH_STATUS, false);
++		if (!ret)
++			goto out;
++
++disable_root:
++		/* Roll back the RCG before returning any post-enable error. */
++		regmap_update_bits(provider->gcc, FX3_SE5_RCG_CMD,
++				   FX3_CMD_ROOT_EN, 0);
++		fx3_qup1_wait_mask(provider, FX3_SE5_RCG_CMD,
++				   FX3_CMD_ROOT_OFF, FX3_CMD_ROOT_OFF,
++				   FX3_RCG_TIMEOUT_US);
++		goto out;
++	}
++
++	if (clock->id == FX3_QUP1_M_AHB_CLK)
++		ret = fx3_qup1_branch_enable(provider, BIT(20),
++					     FX3_M_AHB_STATUS, false);
++	else
++		ret = fx3_qup1_branch_enable(provider, BIT(21),
++					     FX3_S_AHB_STATUS, true);
++out:
++	mutex_unlock(&provider->lock);
++	if (ret)
++		dev_err(provider->dev, "failed to enable %s: %d\n",
++			fx3_qup1_se5_clock_names[clock->id], ret);
++	return ret;
++}
++
++static void fx3_qup1_se5_unprepare(struct clk_hw *hw)
++{
++	struct fx3_qup1_se5_clock *clock = to_fx3_qup1_se5_clock(hw);
++	struct fx3_qup1_se5_provider *provider = clock->provider;
++	int ret;
++
++	mutex_lock(&provider->lock);
++	if (clock->id == FX3_QUP1_SE5_CLK) {
++		ret = fx3_qup1_branch_disable(provider, BIT(27),
++					     FX3_SE5_BRANCH_STATUS, false);
++		if (ret)
++			goto err;
++
++		ret = regmap_update_bits(provider->gcc, FX3_SE5_RCG_CMD,
++					 FX3_CMD_ROOT_EN, 0);
++		if (ret)
++			goto err;
++
++		ret = fx3_qup1_wait_mask(provider, FX3_SE5_RCG_CMD,
++					 FX3_CMD_ROOT_OFF, FX3_CMD_ROOT_OFF,
++					 FX3_RCG_TIMEOUT_US);
++		if (ret)
++			goto err;
++	} else if (clock->id == FX3_QUP1_M_AHB_CLK) {
++		ret = fx3_qup1_branch_disable(provider, BIT(20),
++					     FX3_M_AHB_STATUS, false);
++		if (ret)
++			goto err;
++	} else {
++		ret = fx3_qup1_branch_disable(provider, BIT(21),
++					     FX3_S_AHB_STATUS, true);
++		if (ret)
++			goto err;
++	}
++	mutex_unlock(&provider->lock);
++	return;
++
++err:
++	mutex_unlock(&provider->lock);
++	dev_err(provider->dev, "failed to disable %s: %d\n",
++		fx3_qup1_se5_clock_names[clock->id], ret);
++}
++
++static unsigned long fx3_qup1_se5_recalc_rate(struct clk_hw *hw,
++					      unsigned long parent_rate)
++{
++	struct fx3_qup1_se5_clock *clock = to_fx3_qup1_se5_clock(hw);
++
++	(void)parent_rate;
++	return clock->provider->se_rate;
++}
++
++static long fx3_qup1_se5_round_rate(struct clk_hw *hw, unsigned long rate,
++				   unsigned long *parent_rate)
++{
++	struct fx3_qup1_se5_clock *clock = to_fx3_qup1_se5_clock(hw);
++
++	(void)rate;
++	(void)parent_rate;
++	return clock->provider->se_rate;
++}
++
++static int fx3_qup1_se5_set_rate(struct clk_hw *hw, unsigned long rate,
++				 unsigned long parent_rate)
++{
++	struct fx3_qup1_se5_clock *clock = to_fx3_qup1_se5_clock(hw);
++	struct fx3_qup1_se5_provider *provider = clock->provider;
++
++	/* The single supported rate is fixed. prepare() performs the RCG update
++	 * and checked enable sequence as one transaction before GENI is touched.
++	 */
++	if (clock->id != FX3_QUP1_SE5_CLK || rate != provider->se_rate)
++		return -EINVAL;
++	return 0;
++}
++
++static const struct clk_ops fx3_qup1_se5_clk_ops = {
++	.prepare = fx3_qup1_se5_prepare,
++	.unprepare = fx3_qup1_se5_unprepare,
++	.recalc_rate = fx3_qup1_se5_recalc_rate,
++	.round_rate = fx3_qup1_se5_round_rate,
++	.set_rate = fx3_qup1_se5_set_rate,
++};
++
++static const struct clk_ops fx3_qup1_branch_clk_ops = {
++	.prepare = fx3_qup1_se5_prepare,
++	.unprepare = fx3_qup1_se5_unprepare,
++};
++
++static int fx3_qup1_se5_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct fx3_qup1_se5_provider *provider;
++	u32 rate;
++	int ret, i;
++
++	ret = device_property_read_u32(dev, "clock-frequency", &rate);
++	if (ret)
++		return dev_err_probe(dev, ret, "missing clock-frequency\n");
++	if (rate != FX3_SE5_RATE)
++		return dev_err_probe(dev, -EINVAL,
++				     "unsupported SE5 rate %u\n", rate);
++
++	provider = devm_kzalloc(dev, sizeof(*provider), GFP_KERNEL);
++	if (!provider)
++		return -ENOMEM;
++	provider->dev = dev;
++	provider->se_rate = rate;
++	mutex_init(&provider->lock);
++
++	provider->gcc = syscon_regmap_lookup_by_phandle(dev->of_node,
++							"qcom,gcc-syscon");
++	if (IS_ERR(provider->gcc))
++		return dev_err_probe(dev, PTR_ERR(provider->gcc),
++				     "failed to resolve GCC syscon\n");
++
++	provider->onecell = devm_kzalloc(dev,
++			struct_size(provider->onecell, hws, FX3_QUP1_NUM_CLKS),
++			GFP_KERNEL);
++	if (!provider->onecell)
++		return -ENOMEM;
++	provider->onecell->num = FX3_QUP1_NUM_CLKS;
++
++	for (i = 0; i < FX3_QUP1_NUM_CLKS; i++) {
++		struct fx3_qup1_se5_clock *clock = &provider->clocks[i];
++
++		clock->provider = provider;
++		clock->id = i;
++		clock->init.name = fx3_qup1_se5_clock_names[i];
++		clock->init.ops = i == FX3_QUP1_SE5_CLK ?
++			&fx3_qup1_se5_clk_ops : &fx3_qup1_branch_clk_ops;
++		clock->init.flags = i == FX3_QUP1_SE5_CLK ? CLK_SET_RATE_GATE : 0;
++		clock->hw.init = &clock->init;
++
++		ret = devm_clk_hw_register(dev, &clock->hw);
++		if (ret)
++			return dev_err_probe(dev, ret,
++					     "failed to register clock %s\n",
++					     clock->init.name);
++		provider->onecell->hws[i] = &clock->hw;
++	}
++
++	ret = devm_of_clk_add_hw_provider(dev, of_clk_hw_onecell_get,
++					  provider->onecell);
++	if (ret)
++		return dev_err_probe(dev, ret, "failed to register clock provider\n");
++
++	platform_set_drvdata(pdev, provider);
++	dev_info(dev, "registered QUP1 SE5 clocks at %lu Hz\n",
++		 provider->se_rate);
++	return 0;
++}
++
++static const struct of_device_id fx3_qup1_se5_match[] = {
++	{ .compatible = "qcom,fx3-qup1-se5-clock" },
++	{}
++};
++MODULE_DEVICE_TABLE(of, fx3_qup1_se5_match);
++
++static struct platform_driver fx3_qup1_se5_driver = {
++	.probe = fx3_qup1_se5_probe,
++	.driver = {
++		.name = "fx3-qup1-se5-clock",
++		.of_match_table = fx3_qup1_se5_match,
++	},
++};
++
++/* Register in subsys_initcall, before built-in I2C platform drivers. */
++static int __init fx3_qup1_se5_init(void)
++{
++	return platform_driver_register(&fx3_qup1_se5_driver);
++}
++subsys_initcall(fx3_qup1_se5_init);
++
++static void __exit fx3_qup1_se5_exit(void)
++{
++	platform_driver_unregister(&fx3_qup1_se5_driver);
++}
++module_exit(fx3_qup1_se5_exit);
++
++MODULE_DESCRIPTION("Find X3 QUP1 SE5 GCC clock provider");
++MODULE_LICENSE("GPL v2");

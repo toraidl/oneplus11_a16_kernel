@@ -13083,3 +13083,22 @@ gcc_kona_init. The predecessor's raw GCC writes were a bypass attempt.
 Next: Luna (same T3 thread, ordinal 2) is building luna3 with a proper
 QUP1 SE5 clock provider (port vendor gcc-kona QUP clocks or a minimal
 clk_hw provider with the vendor RCG/branch sequence). Coordinator boots.
+
+## E4F_LUNA3_BOOT_CRASH_20261205  *** provider does not fix the 48 s hard hang ***
+
+Luna3 added a built-in CCF provider for QUP1 SE5 (SE/M-AHB/S-AHB, vendor
+RCG/branch sequence, subsys_initcall, provider phandle on i2c@a94000) and
+built Image b670835f / boot 21b7d5f9. Coordinator verified the structure
+(kernel 41,875,968 b670835f, ramdisk byte-identical to stage13, DTB
+574,927 208cdd42, footer 87929f6a) and fastboot-booted it at 09:53:09.
+The phone fell back to stock 4.19; XBL now records
+`kernel crash Minidump [2026-12-05 09:53:58]` (~49 s), the same pattern as
+luna2 (08:57:40, ~48 s). /data modload.log never advanced past 22:11; no
+luna3 console record.
+Luna's own code check says an unregistered DT clock provider returns
+-EPROBE_DEFER and clk_get_optional converts only -ENOENT, so the luna2 i2c
+probe should have deferred before MMIO; the crash may not be the i2c clock.
+Bisect requested (build-only): A) known-good 95c83605 kernel + luna2 DTB
+(dmas removed, no provider); B) luna3 kernel + original DTB 8f5378f8.
+Coordinator will boot A then B and feed back. 8T battery ~36% and not
+charging; OTG drain remains the operational risk.

@@ -1,0 +1,31 @@
+--- a/boot-geni-luna2.dts
++++ b/boot-geni-luna3.dts
+@@ -3089,8 +3089,17 @@
+ 			vdd_mm-supply = <0x68>;
+ 			#clock-cells = <0x01>;
+ 			#reset-cells = <0x01>;
+ 			phandle = <0x16>;
++		};
++
++		qcom,fx3-qup1-se5-clock {
++			compatible = "qcom,fx3-qup1-se5-clock";
++			#clock-cells = <0x01>;
++			clock-frequency = <0x124f800>;
++			qcom,gcc-syscon = <0x16>;
++			clock-output-names = "gcc_qupv3_wrap1_s5_clk_src\0gcc_qupv3_wrap_1_m_ahb_clk\0gcc_qupv3_wrap_1_s_ahb_clk";
++			phandle = <0x705>;
+ 		};
+ 
+ 		qcom,npucc@9980000 {
+ 			compatible = "qcom,npucc-kona-v2\0syscon";
+@@ -23492,9 +23501,9 @@
+ 			interrupts = <0x00 0x166 0x04>;
+ 			#address-cells = <0x01>;
+ 			#size-cells = <0x00>;
+ 			clock-names = "se-clk\0m-ahb\0s-ahb";
+-			clocks = <0x16 0x74 0x16 0x86 0x16 0x87>;
++			clocks = <0x705 0x00 0x705 0x01 0x705 0x02>;
+ 			pinctrl-names = "default\0sleep";
+ 			pinctrl-0 = <0x2b3>;
+ 			pinctrl-1 = <0x2b4>;
+ 			qcom,wrapper-core = <0x2a7>;

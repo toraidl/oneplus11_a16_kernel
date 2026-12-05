@@ -1,0 +1,54 @@
+{
+  "build_rc": 0,
+  "build_command": "PATH=/home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin:$PATH ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- make -j12 Image",
+  "image_path": "/tmp/e5-src/arch/arm64/boot/Image",
+  "image_sha256": "b670835f5ec1d46521b97f50510445182df42e72754f6fdf513dce59323cf834",
+  "boot_image_path": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/luna3/boot-touch-geni-luna3.img",
+  "boot_image_sha256": "21b7d5f93e6bcb89492c13d53b2d0693a95097ccf58fdaf62823134ca6e8c6e3",
+  "dtb_path": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/luna3/geni-luna3.dtb",
+  "dtb_sha256": "208cdd42be37872b6f0a57520f41f4adcb0fca0e232cb8177554e7e19dc6ed08",
+  "base_boot_image_sha256": "6abbb606912c741b8bb575bacd6b892d2392317abd9eb8d3625c639821be8e92",
+  "header": {
+    "magic": "ANDROID!",
+    "kernel_size_offset_8": 41875968,
+    "ramdisk_size_offset_16": 54581076,
+    "dtb_size_offset_1648": 574927,
+    "image_size": 97042432
+  },
+  "ramdisk_sha256": "253af816c12c740e3a99e8f09a983895e2aa619f891855d09d914dc63624fea6",
+  "ramdisk_matches_stage13": true,
+  "footer_size": 140,
+  "footer_sha256": "87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c",
+  "footer_matches_stage13": true,
+  "structure_checks": {
+    "android_magic": true,
+    "kernel_header_size_matches": true,
+    "kernel_readback_matches": true,
+    "ramdisk_header_size_matches": true,
+    "ramdisk_identical_to_stage13": true,
+    "dtb_header_size_matches": true,
+    "dtb_readback_matches": true,
+    "bootconfig_footer_140_bytes": true,
+    "bootconfig_footer_identical_to_stage13": true
+  },
+  "dtb_checks": {
+    "geni_i2c_node_count": 20,
+    "all_20_i2c_nodes_dma_free": true,
+    "target_clock_names": true,
+    "target_clocks_use_provider_phandle_0x705": true,
+    "target_wrapper_core_preserved": true,
+    "target_dma_properties_removed": true,
+    "provider_node_phandle_0x705": true,
+    "provider_uses_gcc_syscon_phandle_0x16": true
+  },
+  "source_checks": {
+    "provider_built_in": true,
+    "geni_i2c_built_in": true,
+    "full_qcom_clock_driver_disabled": true,
+    "provider_initcall_level4_before_i2c_level6": true,
+    "provider_initcall_symbol": "__initcall__kmod_fx3_qup1_se5__353_419_fx3_qup1_se5_init4",
+    "i2c_initcall_symbol": "__initcall__kmod_i2c_qcom_geni__488_809_geni_i2c_driver_init6",
+    "provider_initcall_address": "0xffffffc00a586ef4",
+    "i2c_initcall_address": "0xffffffc00a587550"
+  }
+}
