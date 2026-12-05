@@ -13449,3 +13449,15 @@ review-charging-20261205/runtime-20261205-neon2/.
   is system_server 39.8-82.7 s, then display enable ~29 s; module load ~4 s.
 - Evidence: fx3_device_analysis/review-wifi-20261205/wifi-5-runtime-20261205/,
   fx3_device_analysis/BOOT-TIME-20261205.md.
+
+## 2026-12-05 -- audio/vibration runtime: TFA firmware path + AW8697 shmem_aops
+- amp-bus works: 2-0034/2-0035 tfa98xx bind, sound card and tinyplay OK, but
+  no audible output. firmware_class path is /vendor/firmware,/vendor/firmware_mnt/image;
+  tfa98xx.cnt exists only at /odm/firmware/tfa98xx.cnt (3979 B), so the amp
+  firmware request cannot find it. No TFA mixer controls/DAI link visible.
+- AW8697: haptic_feedback loads, aw8697.ko fails Unknown symbol shmem_aops;
+  clean rebuild against the 5.15 kernel fails modpost for haptic.ko and
+  aw8697.ko. Kernel source has EXPORT_SYMBOL(shmem_aops) but the running KSU
+  Image/Module.symvers do not expose it.
+- Evidence: fx3_device_analysis/review-audio-vib-20261205/.
+- Owners notified: audio (TFA firmware/DAI) and vibration (AW8697 symbol).
