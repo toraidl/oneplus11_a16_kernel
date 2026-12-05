@@ -13293,3 +13293,16 @@ runs /system/bin/stop vendor.camera-provider-2-4 and retries once after 5 s.
 stopped -> running). KGSL stop7 prints were left alone: msm_kgsl.ko comes from
 the separate review-e5av/e5bt/e5c2 stack and the full module set stays
 byte-identical. Boot/verify pending the 8T bridge (50%, unplugged).
+
+## E4F_LIVE_LOADER_FIX_20261205  *** live capture.sh replaced: watchdog cancel only, camera left running ***
+touch-neon4's ramdisk hygiene was inert: init runs the stale
+/data/local/tmp/fx3log/capture.sh (4209 B, 06:10) instead of the ramdisk
+fx3-persist.sh, so no watchdog cancel and the camera service was never
+stopped. The live script was replaced through the 8T's adb with a 4835 B
+version (sha 7416594e, kept as touch-crash-20261205/fx3-capture-nocam.sh):
+once sys.boot_completed=1 it creates /dev/fx3-e5bq-watchdog.cancel and logs
+watchdog_cancel to boot.txt. Per the user the camera service is intentionally
+left running (camera is to be fixed, not stopped); the ramdisk script still
+contains a now-inert camera stop block that must be removed in a later ramdisk
+update. The next 5.15 boot disarms the 900 s watchdog; the fix is not active on
+the current boot, which will still reboot at 900 s to stock.
