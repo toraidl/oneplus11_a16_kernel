@@ -13414,3 +13414,10 @@ BCB bootonce-bootloader the phone disappeared from the 8T USB (no CC partner,
 no adb/fastboot); remote DR/PR swaps rejected (PD not in Ready state). Phone
 needs physical power/charger action; 8T at 39% not charging. Evidence under
 review-charging-20261205/runtime-20261205-neon2/.
+
+## 2026-12-05 -- pack baseline: KGSL fix + original upstream KSU mandatory
+- Every future candidate must contain the verified KGSL ABI fix
+  (msm_kgsl.ko a688a055) and the verified original upstream KernelSU v3.2.2
+  (not BakaSU). Reference pack: 31bff422.
+- Requirements recorded in fx3_device_analysis/PACK-REQUIREMENTS.md and sent to
+  the charging-neon3 and wifi-5 owners.
