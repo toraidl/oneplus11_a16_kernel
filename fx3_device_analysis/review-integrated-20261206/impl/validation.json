@@ -1,0 +1,112 @@
+{
+  "candidate": {
+    "cap_bytes": 100663296,
+    "headroom_bytes": 905216,
+    "path": "boot-integrated-pedm00-5.15.img",
+    "sha256": "96de6464ecbabfb46c6778884e55adbfb34f8e13c63bc4284f4b6d7595a92c1a",
+    "size": 99758080
+  },
+  "offline": {
+    "active_module_abi": {
+      "checks": [
+        "export ownership",
+        "built-in collisions",
+        "this_module size",
+        "vermagic",
+        "CRC",
+        "undefined symbols",
+        "dependency closure",
+        "load order",
+        "module options"
+      ],
+      "gate_log": "module-abi.log",
+      "module_count": 129,
+      "modules_load_entries": 129,
+      "result": "PASS",
+      "vmlinux_sha256": "440658f23f146633d53fd9878fcc046573667bef30ffe8ec6048adc90691f08d"
+    },
+    "all_record_baseline_comparison": {
+      "baseline_diagnostic_count": 20,
+      "comparison": "module-abi-comparison.md",
+      "exact_error_lines_match": true,
+      "integrated_diagnostic_count": 20,
+      "preserved_inactive_files": [
+        "fx3_override/16-oplus_bsp_tp_custom.ko",
+        "fx3_override/17-oplus_bsp_tp_comon.ko",
+        "i2c-qcom-geni.ko"
+      ],
+      "result": "PASS"
+    },
+    "cpio": {
+      "added": [
+        "lib/modules/5.15/fx3-bq28z610-bms.ko",
+        "lib/modules/5.15/oplus_hans.ko"
+      ],
+      "module_records": 132,
+      "modules_load_entries": 129,
+      "record_count_including_trailer": 164,
+      "removed": [],
+      "replaced": [
+        "fx3-persist.sh",
+        "fx3-stage4-probe",
+        "init",
+        "lib/modules/5.15/modules.dep",
+        "lib/modules/5.15/modules.load",
+        "lib/modules/5.15/qpnp-smb5-main.ko"
+      ]
+    },
+    "cpio_count_unique_records_order_and_preserved_bytes": "PASS",
+    "effective_dt_allowlist_after_stock_dtbo0": "PASS",
+    "effective_dt_diff": "DT-EFFECTIVE.diff",
+    "gauge_elf": {
+      "OF_and_I2C_match_tables": "present",
+      "probe_relocation": "fx3_bms_driver points to fx3_bms_probe CFI jump-table target",
+      "readelf_and_modversions": "gauge-elf-audit.txt",
+      "result": "PASS",
+      "sha256": "7d0f432ef19d1ee1e371b310f1231420902a1a8ab2935fda20375c218364f10a"
+    },
+    "image_readback": "PASS",
+    "kernel_hash": "PASS",
+    "ramdisk": {
+      "bootconfig_footer_bytes": 156,
+      "bootconfig_footer_sha256": "93d7907f56135fe2f1dd3420a52b3bb32b9a336d6b4ae3213bf34004597d712d",
+      "cpio_alignment_padding_bytes": 1,
+      "cpio_gzip_member_bytes": 57148599,
+      "cpio_uncompressed_bytes": 212412972,
+      "section_bytes": 57148756,
+      "section_sha256": "d800790962f981f702351ef11e29be8003549dda124484fa683616f41569cc51"
+    },
+    "ramdisk_footer_and_firmware_path": "PASS",
+    "raw_dt_allowlist": "PASS",
+    "raw_dt_diff": "DT-RAW.diff",
+    "wifi": {
+      "cap_bytes": 100663296,
+      "over_cap_bytes": 4284416,
+      "projected_image_bytes": 104947712,
+      "projection_evidence": "WIFI-SIZE-GATE.txt",
+      "reason": "WiFi-8 passes its own ABI report for 125 active ramdisk modules plus ten late modules, but that cohort replaces pinned TFA/audio providers and does not prove closure with the retained TFA 284c4b44, machine 0b9bb2cd, audio-extend 733ffa1c and Q6 944fb06f. The host candidate also leaves CNSS2 enumeration OPEN. With the retained audio cohort, a measured CPIO projection is 104947712 bytes, 4284416 over the 100663296 cap. The required provider-overlap and size gates fail; the complete WiFi provider, late-module, host, embedded and DT deltas are omitted together.",
+      "result": "OMITTED"
+    }
+  },
+  "read_only_device_check": {
+    "boot_id": "c294170a-53d0-404d-98ca-8e9d06e50799",
+    "candidate_booted": false,
+    "capture_sh_launch_line_present": true,
+    "details": "DEVICE-READONLY.md",
+    "device_state_changed": false,
+    "endpoint": "192.168.144.247:5555",
+    "heartbeat_files_present": true,
+    "identity": "PEDM00/OP4E5D, kona, C.3601857-f47121-f4775e",
+    "target_reached": true
+  },
+  "runtime_booted": false,
+  "runtime_gates": {
+    "HANS_and_sleep": "not run",
+    "KSU_touch_display_camera_GPU": "not run",
+    "WiFi": "omitted",
+    "charging": "not run",
+    "physical_power_and_volume": "not run",
+    "speaker": "not run",
+    "vibration": "not run"
+  }
+}

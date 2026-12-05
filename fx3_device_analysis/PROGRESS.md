@@ -13650,3 +13650,25 @@ review-charging-20261205/runtime-20261205-neon2/.
   3200/7085/9943); boot_completed never set. Recovered stock #155.
 - Next: framework zero-module containment (patched services.jar) or permanent
   Binder/manager fix. Evidence: runtime-20261206/mock-hal-test.txt.
+
+## 2026-12-06 -- SoundTrigger boot loop: ADSP trigger planting + SWR slave enumeration
+- Root cause 1: the integrated `fx3-stage4-probe` (charging lineage) did not
+  plant the three one-shot triggers. ADSP never started, the vendor
+  soundtrigger HAL failed (`getProperties_2_3 -19`), the framework retried the
+  HAL attach and Watchdog killed system_server on every cycle.
+- Fix 1: rebuilt the probe with `plant_audio_triggers()` (`c5c3fdbc...`,
+  source `impl/tools/stage4-probe-integrated.c`); image `91749406...`. The
+  `/dev` sentinel appears and all three triggers are consumed.
+- Root cause 2 (remaining): `wcd938x-slave.d01170224` never enumerates;
+  `wcd938x_slave_bind` -> `-EPROBE_DEFER`, so `snd_soc_register_card` defers
+  forever. `/proc/asound/cards` stays empty.
+- Restored the gated v2.20 bolero/q6/adsp modules from the Git-hosted v2.20
+  source (`fx3-phase.c`, `fx3_populate_gate`), rebuilt against the pinned
+  vmlinux `e301aa12`, ABI PASS (`module_layout 0x0222dd63`); image
+  `1ea03ab7...`. The gate flow matches v2.21 but the slave still fails.
+- Ruled out: DT (audio subtree identical to the known-good 8f5378f8 + dtbo),
+  kernel config, and the kernel binary (diagnostic with 94c4cc16 + integrated
+  ramdisk still fails, `57df9e14...`).
+- v2.21's stage13 init + `fx3-drm-test-v221` registered the card at 12.1 s;
+  next step is to rebuild that ramdisk pair with the charging changes.
+  Evidence: `review-integrated-20261206/ROOTCAUSE-SOUNDTRIGGER.md`.
