@@ -13062,3 +13062,24 @@ fastboot needs the 8T USB host. No boot attempted, no partition written.
 Next: when the 8T is back, push luna2/boot-touch-geni-luna2.img and
 `fastboot boot` (never flash), then feed uname/i2c/input/kmsg/reserve
 results back to the Luna owner thread.
+
+## E4F_LUNA2_BOOT_CRASH_20261205  *** luna2 hard-hangs; missing QCOM clock provider ***
+
+Coordinator booted luna2 (kernel 227abd60, image 6e55b1d6) at 08:56:52
+local after independent structure verification. The phone fell back to
+stock 4.19. The XBL bootlog now records
+`kernel crash Minidump [2026-12-05 08:57:40]` (~48 s after boot).
+ores5 contains no luna2 console log and no panic/oops: its 4.2 MB section
+is stock 4.19 (Linux 4.19.325, gcc_kona_init, qupv3_geni_se, a94000.i2c,
+i2c_geni), and the tail is older 5.15 FX3 records (FX3ST4 ~243 s,
+FX3SEL uptime 375 s). ores2 is zero at the header, ores3 is stock logcat,
+misc has bootonce-bootloader.
+Diagnosis: early hard hang at GENI MMIO, not an oops. The 5.15 tree has no
+QCOM clock provider (CONFIG_COMMON_CLK_QCOM not set, no gcc-kona), so
+devm_clk_get_optional("se-clk") is NULL and the driver still touches the
+SE registers; if XBL left the QUP1 SE5 clock gated, the bus access hangs
+and PHOENIX/minidump resets. Stock 4.19 works because it runs
+gcc_kona_init. The predecessor's raw GCC writes were a bypass attempt.
+Next: Luna (same T3 thread, ordinal 2) is building luna3 with a proper
+QUP1 SE5 clock provider (port vendor gcc-kona QUP clocks or a minimal
+clk_hw provider with the vendor RCG/branch sequence). Coordinator boots.
