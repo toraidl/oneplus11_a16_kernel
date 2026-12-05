@@ -13621,3 +13621,11 @@ review-charging-20261205/runtime-20261205-neon2/.
   audio_extend cce14c32 / Q6 90ee2233, conflicting with the integrated audio
   providers (TFA 284c4b44). Do not copy the WiFi image cohort blindly.
 - Evidence: review-wifi-20261205/wifi-8/ (text/validation; binaries local).
+
+## 2026-12-06 -- integrated image boot loop: system_server watchdog on soundtrigger3
+- boot 4c78879e: system_server killed every ~2 min in
+  SoundTriggerMiddlewareService -> ServiceManager.isDeclared
+  (android.hardware.soundtrigger3.ISoundTriggerHw/default) after 70 s block.
+- Stock 4.19 vendor only has soundtrigger v2.1-2.3 and VINTF v2; 5.15 asks v3.
+- Recovered to stock #155; no partition write. Sol plan for boot-loop fix next.
+- Evidence: review-integrated-20261206/runtime-20261206/.

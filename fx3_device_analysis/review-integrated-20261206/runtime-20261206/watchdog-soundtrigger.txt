@@ -1,0 +1,28 @@
+Integrated image 96de6464 (boot 4c78879e) system_server watchdog stack:
+
+Watchdog: **pre_watchdog happen **Blocked in handler on main thread (main) for 30s
+Watchdog: **SWT happen **Blocked in handler on main thread (main) for 70s
+Watchdog: *** WATCHDOG KILLING SYSTEM PROCESS: Blocked in handler on main thread (main) for 70s
+Watchdog: main annotated stack trace:
+  at android.os.BinderProxy.transactNative(Native Method)
+  at android.os.BinderProxy.transact(BinderProxy.java:231)
+  at android.os.IServiceManager$Stub$Proxy.isDeclared(IServiceManager.java:25)
+  at android.os.ServiceManagerProxy.isDeclared(ServiceManagerNative.java:2)
+  at android.os.ServiceManager.isDeclared(ServiceManager.java:4)
+  at com.android.server.soundtrigger_middleware.DefaultHalFactory.create(DefaultHalFactory.java:64)
+  at com.android.server.soundtrigger_middleware.SoundTriggerModule.attachToHal(SoundTriggerModule.java:187)
+  at com.android.server.soundtrigger_middleware.SoundTriggerModule.<init>(SoundTriggerModule.java:113)
+  at com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareImpl.<init>(SoundTriggerMiddlewareImpl.java:86)
+  at com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareService$Lifecycle.onStart(SoundTriggerMiddlewareService.java:248)
+  at com.android.server.SystemServiceManager.startService(SystemServiceManager.java:288)
+  at com.android.server.SystemServiceManager.startService(SystemServiceManager.java:265)
+  at com.android.server.SystemServer.startOtherServices(SystemServer.java:2752)
+  at com.android.server.SystemServer.run(SystemServer.java:1145)
+  at com.android.server.SystemServer.main(SystemServer.java:751)
+
+boot_progress restarts (same kernel boot id 4c78879e):
+  05:54:23 start PID 816 -> system_server 3219, PMS ready 39.082 s
+  05:57:01 start PID 6757 -> system_server 7114, PMS ready 196 s
+  05:59:07 start PID 9661 -> system_server 9983, PMS ready 322 s
+  06:01:13 start PID 12443 -> system_server 12768, PMS ready 447 s
+Each cycle ends with Watchdog killing system_server; boot_completed never set.

@@ -1,0 +1,13 @@
+Stock 4.19 #155 (same vendor/system partition):
+- service list:
+  313 soundtrigger: [com.android.internal.app.ISoundTriggerService]
+  314 soundtrigger_middleware: [android.media.soundtrigger_middleware.ISoundTriggerMiddlewareService]
+- vendor HAL libraries present:
+  /vendor/lib/hw/android.hardware.soundtrigger@2.1-impl.so
+  /vendor/lib/hw/android.hardware.soundtrigger@2.2-impl.so
+  /vendor/lib/hw/android.hardware.soundtrigger@2.3-impl.so
+  /vendor/lib64/hw/android.hardware.soundtrigger@2.2-impl.so
+  /vendor/lib64/hw/android.hardware.soundtrigger@2.3-impl.so
+- /vendor/etc/vintf/manifest.xml declares android.hardware.soundtrigger (v2 family), NOT soundtrigger3.
+- /dev/snd has pcmC0D0p; no separate soundtrigger device listed.
+So the stock framework starts the middleware successfully with the v2 vendor HAL; the 5.15 boot asks for soundtrigger3 ISoundTriggerHw/default and blocks in ServiceManager.isDeclared for 70 s.
