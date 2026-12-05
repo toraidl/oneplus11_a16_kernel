@@ -1,0 +1,128 @@
+{
+  "artifacts": {
+    "ampbus_effective_dtb": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/amp-bus-fix/work/ampbus-effective.dtb",
+      "sha256": "bd212e96b358c6fef9eeab7b9c1ca23b730a4138a02631d0b895df674b025149",
+      "size": 1147039
+    },
+    "ampbus_effective_dts": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/amp-bus-fix/work/ampbus-effective.dts",
+      "sha256": "fc2690148c7f2f76fc3ae771ace3432cb474db03c4b07623673001bee7cc4cd3",
+      "size": 2105061
+    },
+    "base_dts": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/amp-bus-fix/work/kgsl-base.dts",
+      "sha256": "be0d94471ec950ee74d59a8f7bd9bcb9451e88e53b52d237570946c14f8a629b",
+      "size": 748966
+    },
+    "base_effective_dtb": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/amp-bus-fix/work/base-effective.dtb",
+      "sha256": "906216d3b19356b18e8d15589b892ddca8b7550631728cebe37c5252dd885049",
+      "size": 1147119
+    },
+    "effective_diff": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/amp-bus-fix/work/ampbus-effective.diff",
+      "sha256": "f7e8de1b1297b3e716c2e1e4501f3ed8611559398219968ccb7cd0e2572b3df6"
+    },
+    "patched_dtb": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/amp-bus-fix/work/ampbus-raw.dtb",
+      "sha256": "711e4c2aa3a3de8d9ece60ae0740a384f3b2185e3e9eff1af0521375a360189e",
+      "size": 576130
+    },
+    "patched_dts": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/amp-bus-fix/work/ampbus-raw.dts",
+      "sha256": "0aeea94f2a7121e764b2fda8a00d35069c3a46a3bbe4b0bca4e9770dd4d2817f",
+      "size": 748866
+    },
+    "raw_diff": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/amp-bus-fix/work/ampbus-dtb.diff",
+      "sha256": "41cdb29e12bfc8bdf4f598845c43d024a8dfb663f38bf54136b824d42b6c20e8"
+    },
+    "roundtrip_dts": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/amp-bus-fix/work/ampbus-roundtrip.dts",
+      "sha256": "0aeea94f2a7121e764b2fda8a00d35069c3a46a3bbe4b0bca4e9770dd4d2817f",
+      "size": 748866
+    }
+  },
+  "base_dtb_sha256": "3157c2de649fd5fe1124e6203709c13b57244a2445235947d4e8803ca38160d2",
+  "base_dtb_size": 576210,
+  "base_image": "/home/bruce/kernel_build/fx3_device_analysis/review-launcher-20261205/kgsl-fix/boot-stage13-touch-neon4-ksu-v3.2.2-kgsl-abi-fix.img",
+  "base_image_sha256": "31bff422c55f3921ff2448d2560fef0159e3ad678aadc776780f53584d0318e2",
+  "checks": {
+    "base_dtb_extracted_from_image": true,
+    "base_image_sha256_pinned": true,
+    "dtb_size_reduction": 80,
+    "effective_delta_exactly_two_property_deletions": {
+      "deleted": [
+        "\t\t\tdmas = <0x2c6 0x00 0x01 0x03 0x40 0x00 0x2c6 0x01 0x01 0x03 0x40 0x00>;",
+        "\t\t\tdma-names = \"tx\\0rx\";"
+      ],
+      "inserted": [],
+      "non_equal_opcode_count": 1,
+      "replaced": []
+    },
+    "effective_i2c884000_validated": {
+      "all_required_children_present": true,
+      "children": [
+        "halo,hl6111r@25",
+        "qcom,smb1390_slave@18",
+        "qcom,smb1390@10",
+        "fsa4480@42",
+        "tfa98xx@34",
+        "tfa98xx@35",
+        "nq@64"
+      ],
+      "clocks_preserved": true,
+      "compatible_preserved": true,
+      "direct_dmas_or_dma_names_present": false,
+      "line_span_1_based": [
+        35237,
+        35352
+      ],
+      "node": "/soc/i2c@884000",
+      "pinctrl_preserved": true,
+      "required_children": [
+        "fsa4480@42",
+        "nq@64",
+        "qcom,smb1390@10",
+        "qcom,smb1390_slave@18",
+        "tfa98xx@34",
+        "tfa98xx@35"
+      ],
+      "status": "ok",
+      "wrapper_core_preserved": true
+    },
+    "patched_dtb_smaller_than_base": true,
+    "patched_roundtrip_dts_exact": true,
+    "raw_delta_exactly_two_property_deletions": {
+      "deleted": [
+        "\t\t\tdmas = <0x2c6 0x00 0x01 0x03 0x40 0x00 0x2c6 0x01 0x01 0x03 0x40 0x00>;",
+        "\t\t\tdma-names = \"tx\\0rx\";"
+      ],
+      "inserted": [],
+      "non_equal_opcode_count": 1,
+      "replaced": []
+    },
+    "stock_dtbo_unmodified_input": true,
+    "unmodified_base_recompiles_byte_identical": true
+  },
+  "config_qcom_gpi_dma_absent_or_unset": true,
+  "device_access": "none; offline extraction, compile, overlay and decompile only",
+  "diffs": {
+    "effective_unified_diff": "--- /home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/amp-bus-fix/work/base-effective.dts\n+++ /home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/amp-bus-fix/work/ampbus-effective.dts\n@@ -35240,12 +35240,10 @@\n \t\t\tinterrupts = <0x00 0x247 0x04>;\n \t\t\t#address-cells = <0x01>;\n \t\t\t#size-cells = <0x00>;\n \t\t\tclock-names = \"se-clk\\0m-ahb\\0s-ahb\";\n \t\t\tclocks = <0x16 0x79 0x16 0x87 0x16 0x88>;\n-\t\t\tdmas = <0x2c6 0x00 0x01 0x03 0x40 0x00 0x2c6 0x01 0x01 0x03 0x40 0x00>;\n-\t\t\tdma-names = \"tx\\0rx\";\n \t\t\tpinctrl-names = \"default\\0sleep\";\n \t\t\tpinctrl-0 = <0x2c9>;\n \t\t\tpinctrl-1 = <0x2ca>;\n \t\t\tqcom,wrapper-core = <0x2c3>;\n \t\t\tstatus = \"ok\";\n",
+    "raw_unified_diff": "--- /home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/amp-bus-fix/work/kgsl-base.dts\n+++ /home/bruce/kernel_build/fx3_device_analysis/review-audio-20261205/amp-bus-fix/work/ampbus-roundtrip.dts\n@@ -23715,12 +23715,10 @@\n \t\t\tinterrupts = <0x00 0x247 0x04>;\n \t\t\t#address-cells = <0x01>;\n \t\t\t#size-cells = <0x00>;\n \t\t\tclock-names = \"se-clk\\0m-ahb\\0s-ahb\";\n \t\t\tclocks = <0x16 0x79 0x16 0x87 0x16 0x88>;\n-\t\t\tdmas = <0x2c6 0x00 0x01 0x03 0x40 0x00 0x2c6 0x01 0x01 0x03 0x40 0x00>;\n-\t\t\tdma-names = \"tx\\0rx\";\n \t\t\tpinctrl-names = \"default\\0sleep\";\n \t\t\tpinctrl-0 = <0x2c9>;\n \t\t\tpinctrl-1 = <0x2ca>;\n \t\t\tqcom,wrapper-core = <0x2c3>;\n \t\t\tstatus = \"ok\";\n"
+  },
+  "removed_properties": {
+    "dma_names": "dma-names = \"tx\\0rx\";",
+    "dma_supplier_phandle": "0x2c6 (/soc/qcom,gpi-dma@800000 in the stock tree)",
+    "dmas": "dmas = <0x2c6 0x00 0x01 0x03 0x40 0x00 0x2c6 0x01 0x01 0x03 0x40 0x00>;",
+    "node": "/soc/i2c@884000"
+  },
+  "result": "PASS",
+  "tools": {
+    "dtc": "/tmp/e5d9-v8-kernel-out/scripts/dtc/dtc",
+    "fdtoverlay": "/tmp/e5d9-v8-kernel-out/scripts/dtc/fdtoverlay",
+    "stock_dtbo": "/home/bruce/kernel_build/fx3_device_analysis/dtbo/dtbo.0",
+    "stock_dtbo_sha256": "568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6"
+  }
+}
