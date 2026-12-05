@@ -13102,3 +13102,29 @@ Bisect requested (build-only): A) known-good 95c83605 kernel + luna2 DTB
 (dmas removed, no provider); B) luna3 kernel + original DTB 8f5378f8.
 Coordinator will boot A then B and feed back. 8T battery ~36% and not
 charging; OTG drain remains the operational risk.
+
+## E4F_SOUNDTRIGGER_REGRESSION_20261205  *** stage6 now fails even cold; stock 4.19 HAL succeeds ***
+
+The 5.15 candidate boots but Android stalls at bootanim; system_server
+logs SoundTriggerModule: Failed to init SoundTriggerHal,
+getProperties_2_3 (code -19) at SystemServer.startOtherServices. The
+vendor has only soundtrigger 2.x (no 3.0); lshal shows 2.0-2.3.
+Decisive new evidence:
+- The stage6 image (94c4cc16 + stage6 ramdisk + original DTB, sha
+  4ca8cc64) reached boot_completed=1 yesterday, but the SAME image fails
+  today with the same -19, including after a FULL POWER-OFF cold boot.
+  Warm/cold ADSP state is not sufficient.
+- /data/vendor/audio was cleared (backup /data/local/tmp/audio-backup-20261205);
+  the HAL recreated 0-byte acdbdelta files; no change. /data/misc/audio
+  does not exist; the only /data/adb/modules is cos17_boot_adbd_5555 (adb).
+- Stock 4.19 control: logcat -s SoundTriggerModule is EMPTY (no failure),
+  lshal 2.0-2.3, boot_completed=1. The vendor HAL works on stock.
+- Bisect A (95c83605 + luna2 DTB + stage13) boots 5.15, i2c absent, same
+  SoundTrigger stall. Bisect B (luna3 kernel + original DTB) pending.
+Leading hypothesis: the 5.15 ADSP/soundtrigger interface
+(adsp_loader/q6/apr/msm_soundtrigger/subsys, vendor 4.19 modules with the
+module bypass) does not bring up the vendor HAL soundtrigger; the stage6
+success yesterday may be a different ADSP firmware/loader state. Not the
+/data audio calibration. Desk-only analysis delegated to Antigravity
+Gemini 4 Neon (thought_level=medium), task node:...2265ca21...; phone is
+back on stock 4.19 (boot_completed=1). 8T ~38%, not charging.

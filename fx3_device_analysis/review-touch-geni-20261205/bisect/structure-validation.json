@@ -1,0 +1,100 @@
+{
+  "input_sha256": {
+    "/home/bruce/kernel_build/fx3_device_analysis/review-battery-20261204/slice-battery-stage13/boot.img": "6abbb606912c741b8bb575bacd6b892d2392317abd9eb8d3625c639821be8e92",
+    "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/boot-geni-clkoptional.img": "3b5a51cff506dc40a40570f9cba97e9fd94df8bc692517b736c2bf9562788017",
+    "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/luna3/boot-touch-geni-luna3.img": "21b7d5f93e6bcb89492c13d53b2d0693a95097ccf58fdaf62823134ca6e8c6e3",
+    "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/luna2/geni.dtb": "df2c98dcd87251cdfe5e31b6f8b60def98bda56d4402768199fe789b49424bd8"
+  },
+  "scope": "Offline extraction, packing and readback only; no build or device access.",
+  "variants": {
+    "A-dtb-only": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/bisect/boot-bisect-A-dtb-only.img",
+      "sha256": "12115bed8caee33f5bf0b8a452465889b240ef977e4f430838c4c904426cd389",
+      "header": {
+        "header_version": 2,
+        "page_size": 4096,
+        "kernel_size_offset_8": 41875968,
+        "ramdisk_size_offset_16": 54581076,
+        "dtb_size_offset_1648": 574690,
+        "kernel_offset": 4096,
+        "ramdisk_offset": 41881600,
+        "dtb_offset": 96464896,
+        "image_size": 97042432
+      },
+      "header_changed_offsets_from_stage13": [
+        1648,
+        1649
+      ],
+      "kernel_sha256": "95c836053d1853f1cd31b60219a1a737332a74a2d69132929404aec17bca99bf",
+      "kernel_readback_matches": true,
+      "ramdisk_sha256": "253af816c12c740e3a99e8f09a983895e2aa619f891855d09d914dc63624fea6",
+      "ramdisk_equals_stage13": true,
+      "footer_bytes": 140,
+      "footer_sha256": "87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c",
+      "footer_equals_stage13": true,
+      "dtb_sha256": "df2c98dcd87251cdfe5e31b6f8b60def98bda56d4402768199fe789b49424bd8",
+      "dtb_readback_matches": true,
+      "geni_i2c_node_count": 20,
+      "geni_i2c_nodes_with_dma_pair": 0,
+      "luna3_provider_node_present": false,
+      "a94000_clocks": [
+        22,
+        116,
+        22,
+        134,
+        22,
+        135
+      ],
+      "embedded_config": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/bisect/config-A.txt",
+        "sha256": "e9e5fa7ba91b2a11b97036abf80f2b63a2411530a979386fa349b76e93eb8786",
+        "i2c_qcom_geni": "# CONFIG_I2C_QCOM_GENI is not set",
+        "custom_provider_built_in": false,
+        "common_clk_qcom": "# CONFIG_COMMON_CLK_QCOM is not set"
+      }
+    },
+    "B-i2c-only": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/bisect/boot-bisect-B-i2c-only.img",
+      "sha256": "99640123417c56442db1627926ddb9c7fc0e78073bb04e99ee2b30859fd28c77",
+      "header": {
+        "header_version": 2,
+        "page_size": 4096,
+        "kernel_size_offset_8": 41875968,
+        "ramdisk_size_offset_16": 54581076,
+        "dtb_size_offset_1648": 576290,
+        "kernel_offset": 4096,
+        "ramdisk_offset": 41881600,
+        "dtb_offset": 96464896,
+        "image_size": 97042432
+      },
+      "header_changed_offsets_from_stage13": [],
+      "kernel_sha256": "b670835f5ec1d46521b97f50510445182df42e72754f6fdf513dce59323cf834",
+      "kernel_readback_matches": true,
+      "ramdisk_sha256": "253af816c12c740e3a99e8f09a983895e2aa619f891855d09d914dc63624fea6",
+      "ramdisk_equals_stage13": true,
+      "footer_bytes": 140,
+      "footer_sha256": "87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c",
+      "footer_equals_stage13": true,
+      "dtb_sha256": "8f5378f8da963857d58a7c5ddf65acfb29fcc399015355915b617d354b45dfae",
+      "dtb_readback_matches": true,
+      "geni_i2c_node_count": 20,
+      "geni_i2c_nodes_with_dma_pair": 20,
+      "luna3_provider_node_present": false,
+      "a94000_clocks": [
+        22,
+        116,
+        22,
+        134,
+        22,
+        135
+      ],
+      "embedded_config": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/bisect/config-B.txt",
+        "sha256": "463d52584768ba0ef0e2fe0971a316be1ad6d1837a75963504c083320df0a861",
+        "i2c_qcom_geni": "CONFIG_I2C_QCOM_GENI=y",
+        "custom_provider_built_in": true,
+        "common_clk_qcom": "# CONFIG_COMMON_CLK_QCOM is not set"
+      }
+    }
+  }
+}
