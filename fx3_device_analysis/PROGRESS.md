@@ -13593,3 +13593,11 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Phone offline from 8T at capture time; read-only device access allowed
   once it returns.
 - Evidence: fx3_device_analysis/review-boottime-20261206/.
+
+## 2026-12-06 -- boot-time localization plan: two windows bounded, capture kit ready
+- boot_completed 114.169 s; PMS->AMS 42.913 s; AMS->screen 29.407 s.
+- Logs locate both intervals but not the blocking service/display dependency;
+  launcher first draw follows an invisible-draw skip; touch-to-response unmeasured.
+- Read-only collector + Perfetto config ready; phone unreachable at both ADB
+  routes, so live capture is unverified; no stock 4.19 control trace.
+- Next: run collector/Perfetto on the integrated boot to pin the two gaps.

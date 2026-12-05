@@ -1,0 +1,40 @@
+# Template for a separately approved session. Remove unavailable events and
+# categories after capability checks. Verify buffer loss and trace bounds.
+buffers { size_kb: 131072 fill_policy: DISCARD }
+buffers { size_kb: 32768 fill_policy: DISCARD }
+duration_ms: 155000
+data_sources {
+  config {
+    name: "linux.ftrace"
+    target_buffer: 0
+    ftrace_config {
+      buffer_size_kb: 2048
+      drain_period_ms: 200
+      ftrace_events: "sched/sched_switch"
+      ftrace_events: "sched/sched_waking"
+      ftrace_events: "power/cpu_frequency"
+      ftrace_events: "power/cpu_idle"
+      ftrace_events: "binder/binder_transaction"
+      ftrace_events: "binder/binder_transaction_received"
+      ftrace_events: "block/block_rq_issue"
+      ftrace_events: "block/block_rq_complete"
+      ftrace_events: "irq/irq_handler_entry"
+      ftrace_events: "irq/irq_handler_exit"
+      ftrace_events: "input/input_event"
+      ftrace_events: "dma_fence/dma_fence_signaled"
+      ftrace_events: "sde/sde_evtlog"
+      atrace_categories: "am"
+      atrace_categories: "wm"
+      atrace_categories: "ss"
+      atrace_categories: "gfx"
+      atrace_categories: "view"
+      atrace_categories: "input"
+      atrace_categories: "hal"
+      atrace_categories: "dalvik"
+      atrace_apps: "com.android.launcher"
+      atrace_apps: "com.android.systemui"
+    }
+  }
+}
+data_sources { config { name: "linux.process_stats" target_buffer: 1 } }
+data_sources { config { name: "android.surfaceflinger.frametimeline" target_buffer: 1 } }
