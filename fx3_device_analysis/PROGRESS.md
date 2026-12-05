@@ -13346,3 +13346,19 @@ m3.bin/aux_ucode.elf could not be inspected offline (stock vendor has
 amss20.bin etc. under /vendor/firmware_mnt/image/qca6390). Boot and WiFi are
 unverified (phone battery dead, charging). The report's `fastboot flash boot`
 line must be replaced by `fastboot boot`; no partition write is authorized.
+
+## E4F_CAMERA_STAGE1_IMPL_20261205  *** camera-neon1 candidate validated offline ***
+Devin SWE-2.1 Max produced review-camera-20261204/merge-20261205/impl/
+boot-stage13-camera-neon1.img (sha 6573fa4b, 98,693,120 B) on the touch-neon4
+base: Image c64f82f9 and footer 87929f6a unchanged; the camera-raw DTB
+56179574 (576,911 B) is packed in the v2 DTB slot and repeats the stock merge
+as e840d743; the 31-row DT delta reproduced with zero validation errors; the
+CPIO delta is exactly fx3-persist.sh. The two camera-provider stop calls are
+removed, watchdog cancellation is retained, and a bounded loader verifies
+camcc-sm8250.ko (11151a18) -> qcom,camcc-kona-v2 binding -> camera.ko
+(c7fe85a0) with zero CRC/unresolved/owner/collision failures. Stage 1 is
+explicitly limited to kernel media-graph binding; CCI sensor children,
+ICP/A5/IPE/BPS, enumeration, preview and capture remain open.
+IMPORTANT: init runs the /data capture.sh, not the ramdisk fx3-persist.sh, so
+the camera loader is inert until the live /data script is updated (or the
+init is changed to run the ramdisk script). Do this before the camera boot.
