@@ -13256,3 +13256,26 @@ wake-up, but no KGSL/IOMMU/SDE/DSI fault or ESD message. Evidence bundle
 (SYMPTOM.md, kmsg gz + tail, logcat crash tail, camera tombstone, dropbox
 listing) is committed under review-touch-geni-20261205/touch-crash-20261205 and
 sent to Neon for root-cause analysis.
+
+## E4F_TOUCH_REBOOT_ROOTCAUSE_20261205  *** 900 s stage13 watchdog rebooted, not a crash ***
+Root cause of the 12:44 "auto fallback to stock": the stage13 ramdisk's
+/fx3-drm-test carries an observation watchdog (default_s=900, control
+/data/local/tmp/fx3_wd_secs, cancel /dev/fx3-e5bq-watchdog.cancel, action
+reboot(RB_AUTOBOOT)). kmsg at t=30.133 s:
+"FX3SEL E5D9V22 t_ms=30114 watchdog_config deadline_s=900
+source=default_missing_control control_rc=-2". Kernel t0 was 12:29:22.5 CST
+(boot.txt 04:29:38Z uptime=15.47), so the deadline fired at 12:44:22.5 and
+matches persist.sys.boot.reason.history "reboot,1796445875" (12:44:35) and the
+empty pstore. It was a clean software reboot of a fastboot-booted image, which
+therefore lands on the installed stock 4.19. Not GPU/display/touch/camera, not
+a system_server watchdog, not OOM/thermal.
+The camera HAL crash loop (vendor.camera-provider-2-4, CamX
+HwEnvironment::GetInstance SIGABRT every ~2-5 s) did not cause the reboot
+(keyProcess 0, CrashBox over limit) but it floods system_server: ANR in
+com.heytap.quicksearchbox, ANR in swipe-up, HWUI Davey 1468 ms and skipped
+81/95 frames at 12:40-12:42, which is the plausible context for the
+home-screen icon jitter/disappearance at ~12:43.
+Next: touch-neon4, ramdisk-only changes -- cancel the watchdog at
+boot_completed=1 (create /dev/fx3-e5bq-watchdog.cancel) and stop
+vendor.camera-provider-2-4; optional FX3_KGSL stop7 print strip. Build-only;
+boot after the 8T is charged. Neon analysis committed as NEON-ANALYSIS.md.
