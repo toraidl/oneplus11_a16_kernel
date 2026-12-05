@@ -13306,3 +13306,19 @@ left running (camera is to be fixed, not stopped); the ramdisk script still
 contains a now-inert camera stop block that must be removed in a later ramdisk
 update. The next 5.15 boot disarms the 900 s watchdog; the fix is not active on
 the current boot, which will still reboot at 900 s to stock.
+
+## E4F_CAMERA_PLAN_20261205  *** Sol plan: reuse stage1 camera ELFs, pre-merge camera DTBO into raw DTB, /data late load ***
+Sol 6.2 medium produced review-camera-20261204/merge-20261205/SOL-PLAN.md.
+Key decisions: reuse the ABI-validated stage1 camcc-sm8250.ko (509,584 B,
+sha 11151a18) then camera.ko (46,413,152 B, sha c7fe85a0) from a versioned
+/data/local/tmp/fx3mods subdirectory; the four providers (clk-qcom, qcom-scm,
+qcom_iommu_util, mem_buf_dev) already ship in the touch-neon4 ramdisk; apply
+the existing stage1 camera DTBO with fdtoverlay to the raw touch-neon4 DTB
+(camera-raw sha 56179574, 576,911 B; 31-row diff reproduced) and pack only
+camera-raw into the v2 DTB slot (the bootloader applies the stock overlay
+once); remove the provider-stop calls and keep the watchdog cancel. No kernel
+rebuild and no new DTBO. The Stage-1 gate proves the kernel media graph
+(CRM/SYNC/ISP/CSIPHY/JPEG/FD/CCI/SMMU/CPAS/CDM + CAMCC); CCI sensor children,
+ICP/A5/IPE/BPS and preview/capture remain open for a later reviewed stage.
+Devin SWE-2.1 Max (thought_level max) is implementing under
+review-camera-20261204/merge-20261205/impl/.
