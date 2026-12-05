@@ -1,0 +1,98 @@
+--- a/Kbuild
++++ b/Kbuild
+@@ -33,6 +33,11 @@
+         include $(KGSL_PATH)/config/gki_kona.conf
+ endif
+ 
++# PEDM00 local compatibility build: stock Adreno userspace advertises
++# whole-array byte counts in the GPU_COMMAND list-size fields. The exact
++# normalization policy is local to kgsl_ioctl_gpu_command() in kgsl.c.
++ccflags-y += -DPEDM00_KGSL_GPU_COMMAND_AGGREGATE_LIST_COMPAT=1
++
+ ccflags-y += -include $(KGSL_PATH)/fx3_e5b_kgsl.h
+ ccflags-y += -I$(KGSL_PATH) -I$(KGSL_PATH)/include/linux -I$(KGSL_PATH)/include -I$(KERNEL_SRC)/drivers/devfreq -I$(KERNEL_SRC)/drivers/iommu -I$(KERNEL_SRC)/mm/oplus_mm
+ 
+--- a/kgsl.c
++++ b/kgsl.c
+@@ -2142,6 +2142,34 @@
+ 	return result;
+ }
+ 
++/*
++ * PEDM00 stock Adreno userspace advertises whole-array byte counts in the
++ * GPU_COMMAND list-size fields: numcmds << 5, numobjs << 5 and
++ * numsyncs * 24. The E5D9 list parsers otherwise interpret those values as
++ * extensible per-element sizes and treat following elements as trailing
++ * padding. Admit only the exact aggregate form for a list with more than
++ * one element, using widened multiplication; every other size keeps the
++ * native copy_struct_from_user() path. The user-visible ioctl record is
++ * never rewritten, marker/count-zero handling is unchanged, and this hook
++ * is used only by IOCTL_KGSL_GPU_COMMAND (not GPU_AUX_COMMAND).
++ */
++static unsigned int kgsl_gpu_command_effective_size(unsigned int size,
++		unsigned int count, unsigned int elemsize)
++{
++#ifdef PEDM00_KGSL_GPU_COMMAND_AGGREGATE_LIST_COMPAT
++	u64 aggregate;
++
++	if (count <= 1)
++		return size;
++
++	aggregate = (u64) count * elemsize;
++	if (aggregate == size)
++		return elemsize;
++#endif
++
++	return size;
++}
++
+ /* Returns 0 on failure.  Returns command type(s) on success */
+ static unsigned int _process_command_input(struct kgsl_device *device,
+ 		unsigned int flags, unsigned int numcmds,
+@@ -2268,6 +2296,7 @@
+ 	struct kgsl_context *context;
+ 	struct kgsl_drawobj *drawobj[2];
+ 	unsigned int type;
++	unsigned int cmdsize, objsize, syncsize;
+ 	long result;
+ 	unsigned int i = 0;
+ 
+@@ -2280,6 +2309,13 @@
+ 	if (context == NULL)
+ 		return -EINVAL;
+ 
++	cmdsize = kgsl_gpu_command_effective_size(param->cmdsize,
++			param->numcmds, sizeof(struct kgsl_command_object));
++	objsize = kgsl_gpu_command_effective_size(param->objsize,
++			param->numobjs, sizeof(struct kgsl_command_object));
++	syncsize = kgsl_gpu_command_effective_size(param->syncsize,
++			param->numsyncs, sizeof(struct kgsl_command_syncpoint));
++
+ 	if (type & SYNCOBJ_TYPE) {
+ 		struct kgsl_drawobj_sync *syncobj =
+ 				kgsl_drawobj_sync_create(device, context);
+@@ -2293,7 +2329,7 @@
+ 
+ 		result = kgsl_drawobj_sync_add_synclist(device, syncobj,
+ 				u64_to_user_ptr(param->synclist),
+-				param->syncsize, param->numsyncs);
++				syncsize, param->numsyncs);
+ 		if (result)
+ 			goto done;
+ 	}
+@@ -2312,13 +2348,13 @@
+ 
+ 		result = kgsl_drawobj_cmd_add_cmdlist(device, cmdobj,
+ 			u64_to_user_ptr(param->cmdlist),
+-			param->cmdsize, param->numcmds);
++			cmdsize, param->numcmds);
+ 		if (result)
+ 			goto done;
+ 
+ 		result = kgsl_drawobj_cmd_add_memlist(device, cmdobj,
+ 			u64_to_user_ptr(param->objlist),
+-			param->objsize, param->numobjs);
++			objsize, param->numobjs);
+ 		if (result)
+ 			goto done;
+ 
