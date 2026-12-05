@@ -1,0 +1,42 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/touch-neon4/work/fx3-persist.sh.orig	2026-12-05 13:16:11.106379281 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/touch-neon4/work/fx3-persist.sh.new	2026-12-05 13:16:11.106428312 +0800
+@@ -60,6 +60,39 @@
+ 
+ echo "=== start $(stamp) kernel=$(uname -r) uptime=$(cut -d' ' -f1 /proc/uptime) boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)" >> "$D/boot.txt"
+ 
++# ---- post-boot hygiene: disarm 900s observation watchdog + stop camera HAL ----
++# Preserves the 900 s early-boot auto-reboot safety net if boot hangs before
++# sys.boot_completed=1. Once healthy boot completes, create the watchdog cancel
++# file and stop the unported vendor.camera-provider-2-4 crash loop.
++( while true; do
++    if [ "$(getprop sys.boot_completed 2>/dev/null)" = "1" ]; then
++      : > /dev/fx3-e5bq-watchdog.cancel 2>/dev/null
++      wd_rc=$?
++      chmod 0644 /dev/fx3-e5bq-watchdog.cancel 2>/dev/null
++      wd_exists=0
++      [ -f /dev/fx3-e5bq-watchdog.cancel ] && wd_exists=1
++      echo "$(stamp) watchdog_cancel path=/dev/fx3-e5bq-watchdog.cancel rc=$wd_rc exists=$wd_exists uptime=$(cut -d' ' -f1 /proc/uptime)" >> "$D/boot.txt"
++
++      /system/bin/stop vendor.camera-provider-2-4 >> "$D/boot.txt" 2>&1
++      cam_rc=$?
++      cam_svc=$(getprop init.svc.vendor.camera-provider-2-4 2>/dev/null)
++      echo "$(stamp) stop_camera_provider rc=$cam_rc svc=$cam_svc uptime=$(cut -d' ' -f1 /proc/uptime)" >> "$D/boot.txt"
++
++      # Re-check once after 5 s in case init was mid-restart when stop fired
++      sleep 5
++      cam_svc2=$(getprop init.svc.vendor.camera-provider-2-4 2>/dev/null)
++      if [ "$cam_svc2" != "stopped" ]; then
++        /system/bin/stop vendor.camera-provider-2-4 >> "$D/boot.txt" 2>&1
++        cam_rc2=$?
++        cam_svc2=$(getprop init.svc.vendor.camera-provider-2-4 2>/dev/null)
++        echo "$(stamp) stop_camera_provider_retry rc=$cam_rc2 svc=$cam_svc2 uptime=$(cut -d' ' -f1 /proc/uptime)" >> "$D/boot.txt"
++      fi
++      sync
++      break
++    fi
++    sleep 2
++  done ) &
++
+ # logcat owns its file so rotation is atomic; a shell pipe would lose the tail
+ ( while true; do
+     /system/bin/logcat -b all -v epoch -f "$D/logcat.txt" -r 4096 -n 6

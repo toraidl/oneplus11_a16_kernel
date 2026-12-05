@@ -13279,3 +13279,17 @@ Next: touch-neon4, ramdisk-only changes -- cancel the watchdog at
 boot_completed=1 (create /dev/fx3-e5bq-watchdog.cancel) and stop
 vendor.camera-provider-2-4; optional FX3_KGSL stop7 print strip. Build-only;
 boot after the 8T is charged. Neon analysis committed as NEON-ANALYSIS.md.
+
+## E4F_TOUCH_NEON4_20261205  *** touch-neon4 built: watchdog disarm + camera HAL stop (ramdisk-only) ***
+Built on touch-neon3 (8c78faeb) with only the ramdisk changed (1cd9acfd ->
+4934fc3d); kernel c64f82f9, DTB 3157c2de and the 140-byte footer 87929f6a stay
+byte-identical, image 775f4250 (98,693,120 B). CPIO delta is exactly one file:
+fx3-persist.sh. New post-boot hygiene block (runs as root, before the logcat/
+dmesg loops): once sys.boot_completed=1 it creates
+/dev/fx3-e5bq-watchdog.cancel (the 900 s fx3-drm-test watchdog's cancel path,
+kept armed for early-boot hangs), logs watchdog_cancel rc/exists/uptime, then
+runs /system/bin/stop vendor.camera-provider-2-4 and retries once after 5 s.
+/system/bin/stop was verified live on the stock vendor image (running ->
+stopped -> running). KGSL stop7 prints were left alone: msm_kgsl.ko comes from
+the separate review-e5av/e5bt/e5c2 stack and the full module set stays
+byte-identical. Boot/verify pending the 8T bridge (50%, unplugged).
