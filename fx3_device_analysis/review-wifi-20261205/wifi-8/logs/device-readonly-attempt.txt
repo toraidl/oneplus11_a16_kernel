@@ -1,0 +1,18 @@
+Read-only device discovery (2026-12-06; no module or device changes):
+
+Host command: /home/bruce/platform-tools/adb devices -l
+Observed: 192.168.144.228:5555 device, product OnePlus8T_CH, model KB2000, device OnePlus8T.
+
+Host command: adb -s 7f95dee9 get-state (and read-only getprop/uname/boot_id commands)
+Observed: error: device '7f95dee9' not found. No target queries completed.
+
+Host command: adb connect 192.168.144.247:5555
+Observed: failed to connect: No route to host.
+
+Read-only bridge check: through 192.168.144.228:5555, the on-device adb binary at
+/data/adb/modules/adb-ndk/system/bin/adb listed only emulator-5554, also product
+OnePlus8T_CH / model KB2000. This is not the Find X3 target.
+
+Conclusion: no PEDM00 runtime evidence was available in this attempt. No flash,
+reboot, module insertion/removal, service control, setting change, or partition
+write was performed.

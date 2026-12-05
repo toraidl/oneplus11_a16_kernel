@@ -1,0 +1,267 @@
+
+/home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-8/wifi-modules/60-cnss2.ko:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000001aa50 <cnss_pci_init>:
+   1aa50: 3f 23 03 d5  	hint	#25
+   1aa54: ff 03 01 d1  	sub	sp, sp, #64
+   1aa58: 5e 86 00 f8  	str	x30, [x18], #8
+   1aa5c: fd 7b 01 a9  	stp	x29, x30, [sp, #16]
+   1aa60: fd 43 00 91  	add	x29, sp, #16
+   1aa64: f6 57 02 a9  	stp	x22, x21, [sp, #32]
+   1aa68: f4 4f 03 a9  	stp	x20, x19, [sp, #48]
+   1aa6c: 08 41 38 d5  	mrs	x8, SP_EL0
+   1aa70: 01 00 00 90  	adrp	x1, 0x1a000 <cnss_pci_init+0x20>
+		000000000001aa70:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x4538
+   1aa74: 08 f1 42 f9  	ldr	x8, [x8, #1504]
+   1aa78: f3 03 00 aa  	mov	x19, x0
+   1aa7c: 21 00 00 91  	add	x1, x1, #0
+		000000000001aa7c:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x4538
+   1aa80: e2 13 00 91  	add	x2, sp, #4
+   1aa84: e8 07 00 f9  	str	x8, [sp, #8]
+   1aa88: 08 00 40 f9  	ldr	x8, [x0]
+   1aa8c: ff 07 00 b9  	str	wzr, [sp, #4]
+   1aa90: 00 81 41 f9  	ldr	x0, [x8, #768]
+   1aa94: 00 00 00 94  	bl	0x1aa94 <cnss_pci_init+0x44>
+		000000000001aa94:  R_AARCH64_CALL26	of_get_property
+   1aa98: e8 07 40 b9  	ldr	w8, [sp, #4]
+   1aa9c: 1f 00 00 f1  	cmp	x0, #0
+   1aaa0: 04 19 40 7a  	ccmp	w8, #0, #4, ne
+   1aaa4: 21 01 00 54  	b.ne	0x1aac8 <cnss_pci_init+0x78>
+   1aaa8: 08 41 38 d5  	mrs	x8, SP_EL0
+   1aaac: 09 41 00 91  	add	x9, x8, #16
+   1aab0: 2a fd df 88  	ldar	w10, [x9]
+   1aab4: 5f 0d 10 72  	tst	w10, #0xf0000
+   1aab8: 00 02 00 54  	b.eq	0x1aaf8 <cnss_pci_init+0xa8>
+   1aabc: 01 00 00 90  	adrp	x1, 0x1a000 <cnss_pci_init+0x6c>
+		000000000001aabc:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1897
+   1aac0: 21 00 00 91  	add	x1, x1, #0
+		000000000001aac0:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1897
+   1aac4: 1a 00 00 14  	b	0x1ab2c <cnss_pci_init+0xdc>
+   1aac8: 1f 11 00 71  	cmp	w8, #4
+   1aacc: cb 06 00 54  	b.lt	0x1aba4 <cnss_pci_init+0x154>
+   1aad0: 09 00 40 b9  	ldr	w9, [x0]
+   1aad4: 16 41 38 d5  	mrs	x22, SP_EL0
+   1aad8: c8 42 00 91  	add	x8, x22, #16
+   1aadc: 0a fd df 88  	ldar	w10, [x8]
+   1aae0: 5f 0d 10 72  	tst	w10, #0xf0000
+   1aae4: 34 09 c0 5a  	rev	w20, w9
+   1aae8: 40 01 00 54  	b.eq	0x1ab10 <cnss_pci_init+0xc0>
+   1aaec: 01 00 00 90  	adrp	x1, 0x1a000 <cnss_pci_init+0x9c>
+		000000000001aaec:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1897
+   1aaf0: 21 00 00 91  	add	x1, x1, #0
+		000000000001aaf0:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1897
+   1aaf4: 19 00 00 14  	b	0x1ab58 <cnss_pci_init+0x108>
+   1aaf8: 29 fd df 88  	ldar	w9, [x9]
+   1aafc: 3f 1d 18 72  	tst	w9, #0xff00
+   1ab00: 40 01 00 54  	b.eq	0x1ab28 <cnss_pci_init+0xd8>
+   1ab04: 01 00 00 90  	adrp	x1, 0x1a000 <cnss_pci_init+0xb4>
+		000000000001ab04:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x2b6e
+   1ab08: 21 00 00 91  	add	x1, x1, #0
+		000000000001ab08:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x2b6e
+   1ab0c: 08 00 00 14  	b	0x1ab2c <cnss_pci_init+0xdc>
+   1ab10: 08 fd df 88  	ldar	w8, [x8]
+   1ab14: 1f 1d 18 72  	tst	w8, #0xff00
+   1ab18: e0 01 00 54  	b.eq	0x1ab54 <cnss_pci_init+0x104>
+   1ab1c: 01 00 00 90  	adrp	x1, 0x1a000 <cnss_pci_init+0xcc>
+		000000000001ab1c:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x2b6e
+   1ab20: 21 00 00 91  	add	x1, x1, #0
+		000000000001ab20:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x2b6e
+   1ab24: 0d 00 00 14  	b	0x1ab58 <cnss_pci_init+0x108>
+   1ab28: 01 a1 1e 91  	add	x1, x8, #1960
+   1ab2c: 02 00 00 90  	adrp	x2, 0x1a000 <cnss_pci_init+0xdc>
+		000000000001ab2c:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xdf3
+   1ab30: 05 00 00 90  	adrp	x5, 0x1a000 <cnss_pci_init+0xe0>
+		000000000001ab30:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x34b5
+   1ab34: 42 00 00 91  	add	x2, x2, #0
+		000000000001ab34:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xdf3
+   1ab38: a5 00 00 91  	add	x5, x5, #0
+		000000000001ab38:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x34b5
+   1ab3c: e0 03 1f aa  	mov	x0, xzr
+   1ab40: 63 00 80 52  	mov	w3, #3
+   1ab44: 64 00 80 52  	mov	w4, #3
+   1ab48: 00 00 00 94  	bl	0x1ab48 <cnss_pci_init+0xf8>
+		000000000001ab48:  R_AARCH64_CALL26	cnss_debug_ipc_log_print
+   1ab4c: f4 03 1f 2a  	mov	w20, wzr
+   1ab50: 75 00 00 14  	b	0x1ad24 <cnss_pci_init+0x2d4>
+   1ab54: c1 a2 1e 91  	add	x1, x22, #1960
+   1ab58: 02 00 00 90  	adrp	x2, 0x1a000 <cnss_pci_init+0x108>
+		000000000001ab58:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x8cba
+   1ab5c: 05 00 00 90  	adrp	x5, 0x1a000 <cnss_pci_init+0x10c>
+		000000000001ab5c:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x3556
+   1ab60: 42 00 00 91  	add	x2, x2, #0
+		000000000001ab60:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x8cba
+   1ab64: a5 00 00 91  	add	x5, x5, #0
+		000000000001ab64:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x3556
+   1ab68: e0 03 1f aa  	mov	x0, xzr
+   1ab6c: e3 00 80 52  	mov	w3, #7
+   1ab70: e4 00 80 52  	mov	w4, #7
+   1ab74: e6 03 14 2a  	mov	w6, w20
+   1ab78: 00 00 00 94  	bl	0x1ab78 <cnss_pci_init+0x128>
+		000000000001ab78:  R_AARCH64_CALL26	cnss_debug_ipc_log_print
+   1ab7c: e0 03 14 2a  	mov	w0, w20
+   1ab80: e1 03 1f 2a  	mov	w1, wzr
+   1ab84: 00 00 00 94  	bl	0x1ab84 <cnss_pci_init+0x134>
+		000000000001ab84:  R_AARCH64_CALL26	pci_find_bus
+   1ab88: a0 03 00 b4  	cbz	x0, 0x1abfc <cnss_pci_init+0x1ac>
+   1ab8c: f5 03 00 aa  	mov	x21, x0
+   1ab90: 00 00 00 94  	bl	0x1ab90 <cnss_pci_init+0x140>
+		000000000001ab90:  R_AARCH64_CALL26	pci_lock_rescan_remove
+   1ab94: e0 03 15 aa  	mov	x0, x21
+   1ab98: 00 00 00 94  	bl	0x1ab98 <cnss_pci_init+0x148>
+		000000000001ab98:  R_AARCH64_CALL26	pci_rescan_bus
+   1ab9c: 00 00 00 94  	bl	0x1ab9c <cnss_pci_init+0x14c>
+		000000000001ab9c:  R_AARCH64_CALL26	pci_unlock_rescan_remove
+   1aba0: 74 b2 01 b9  	str	w20, [x19, #432]
+   1aba4: 15 00 00 90  	adrp	x21, 0x1a000 <cnss_pci_init+0x154>
+		000000000001aba4:  R_AARCH64_ADR_PREL_PG_HI21	.bss+0x2c
+   1aba8: a8 02 40 39  	ldrb	w8, [x21]
+		000000000001aba8:  R_AARCH64_LDST8_ABS_LO12_NC	.bss+0x2c
+   1abac: 68 00 00 36  	tbz	w8, #0, 0x1abb8 <cnss_pci_init+0x168>
+   1abb0: f4 03 1f 2a  	mov	w20, wzr
+   1abb4: 5c 00 00 14  	b	0x1ad24 <cnss_pci_init+0x2d4>
+   1abb8: 00 00 00 90  	adrp	x0, 0x1a000 <cnss_pci_init+0x168>
+		000000000001abb8:  R_AARCH64_ADR_PREL_PG_HI21	.data+0x310
+   1abbc: 01 00 00 90  	adrp	x1, 0x1a000 <cnss_pci_init+0x16c>
+		000000000001abbc:  R_AARCH64_ADR_PREL_PG_HI21	__this_module
+   1abc0: 02 00 00 90  	adrp	x2, 0x1a000 <cnss_pci_init+0x170>
+		000000000001abc0:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x5f17
+   1abc4: 00 00 00 91  	add	x0, x0, #0
+		000000000001abc4:  R_AARCH64_ADD_ABS_LO12_NC	.data+0x310
+   1abc8: 21 00 00 91  	add	x1, x1, #0
+		000000000001abc8:  R_AARCH64_ADD_ABS_LO12_NC	__this_module
+   1abcc: 42 00 00 91  	add	x2, x2, #0
+		000000000001abcc:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x5f17
+   1abd0: 00 00 00 94  	bl	0x1abd0 <cnss_pci_init+0x180>
+		000000000001abd0:  R_AARCH64_CALL26	__pci_register_driver
+   1abd4: 20 02 00 34  	cbz	w0, 0x1ac18 <cnss_pci_init+0x1c8>
+   1abd8: f4 03 00 2a  	mov	w20, w0
+   1abdc: 08 41 38 d5  	mrs	x8, SP_EL0
+   1abe0: 09 41 00 91  	add	x9, x8, #16
+   1abe4: 2a fd df 88  	ldar	w10, [x9]
+   1abe8: 5f 0d 10 72  	tst	w10, #0xf0000
+   1abec: 20 02 00 54  	b.eq	0x1ac30 <cnss_pci_init+0x1e0>
+   1abf0: 01 00 00 90  	adrp	x1, 0x1a000 <cnss_pci_init+0x1a0>
+		000000000001abf0:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1897
+   1abf4: 21 00 00 91  	add	x1, x1, #0
+		000000000001abf4:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1897
+   1abf8: 23 00 00 14  	b	0x1ac84 <cnss_pci_init+0x234>
+   1abfc: c8 42 00 91  	add	x8, x22, #16
+   1ac00: 09 fd df 88  	ldar	w9, [x8]
+   1ac04: 3f 0d 10 72  	tst	w9, #0xf0000
+   1ac08: 00 02 00 54  	b.eq	0x1ac48 <cnss_pci_init+0x1f8>
+   1ac0c: 01 00 00 90  	adrp	x1, 0x1a000 <cnss_pci_init+0x1bc>
+		000000000001ac0c:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1897
+   1ac10: 21 00 00 91  	add	x1, x1, #0
+		000000000001ac10:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1897
+   1ac14: 27 00 00 14  	b	0x1acb0 <cnss_pci_init+0x260>
+   1ac18: 68 06 40 f9  	ldr	x8, [x19, #8]
+   1ac1c: 28 02 00 b4  	cbz	x8, 0x1ac60 <cnss_pci_init+0x210>
+   1ac20: 28 00 80 52  	mov	w8, #1
+   1ac24: f4 03 1f 2a  	mov	w20, wzr
+   1ac28: a8 02 00 39  	strb	w8, [x21]
+		000000000001ac28:  R_AARCH64_LDST8_ABS_LO12_NC	.bss+0x2c
+   1ac2c: 3e 00 00 14  	b	0x1ad24 <cnss_pci_init+0x2d4>
+   1ac30: 29 fd df 88  	ldar	w9, [x9]
+   1ac34: 3f 1d 18 72  	tst	w9, #0xff00
+   1ac38: 40 02 00 54  	b.eq	0x1ac80 <cnss_pci_init+0x230>
+   1ac3c: 01 00 00 90  	adrp	x1, 0x1a000 <cnss_pci_init+0x1ec>
+		000000000001ac3c:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x2b6e
+   1ac40: 21 00 00 91  	add	x1, x1, #0
+		000000000001ac40:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x2b6e
+   1ac44: 10 00 00 14  	b	0x1ac84 <cnss_pci_init+0x234>
+   1ac48: 08 fd df 88  	ldar	w8, [x8]
+   1ac4c: 1f 1d 18 72  	tst	w8, #0xff00
+   1ac50: e0 02 00 54  	b.eq	0x1acac <cnss_pci_init+0x25c>
+   1ac54: 01 00 00 90  	adrp	x1, 0x1a000 <cnss_pci_init+0x204>
+		000000000001ac54:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x2b6e
+   1ac58: 21 00 00 91  	add	x1, x1, #0
+		000000000001ac58:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x2b6e
+   1ac5c: 15 00 00 14  	b	0x1acb0 <cnss_pci_init+0x260>
+   1ac60: 08 41 38 d5  	mrs	x8, SP_EL0
+   1ac64: 09 41 00 91  	add	x9, x8, #16
+   1ac68: 2a fd df 88  	ldar	w10, [x9]
+   1ac6c: 5f 0d 10 72  	tst	w10, #0xf0000
+   1ac70: 40 03 00 54  	b.eq	0x1acd8 <cnss_pci_init+0x288>
+   1ac74: 01 00 00 90  	adrp	x1, 0x1a000 <cnss_pci_init+0x224>
+		000000000001ac74:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1897
+   1ac78: 21 00 00 91  	add	x1, x1, #0
+		000000000001ac78:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1897
+   1ac7c: 1e 00 00 14  	b	0x1acf4 <cnss_pci_init+0x2a4>
+   1ac80: 01 a1 1e 91  	add	x1, x8, #1960
+   1ac84: 02 00 00 90  	adrp	x2, 0x1a000 <cnss_pci_init+0x234>
+		000000000001ac84:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xdf3
+   1ac88: 05 00 00 90  	adrp	x5, 0x1a000 <cnss_pci_init+0x238>
+		000000000001ac88:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xc389
+   1ac8c: 42 00 00 91  	add	x2, x2, #0
+		000000000001ac8c:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xdf3
+   1ac90: a5 00 00 91  	add	x5, x5, #0
+		000000000001ac90:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xc389
+   1ac94: e0 03 1f aa  	mov	x0, xzr
+   1ac98: 63 00 80 52  	mov	w3, #3
+   1ac9c: 64 00 80 52  	mov	w4, #3
+   1aca0: e6 03 14 2a  	mov	w6, w20
+   1aca4: 00 00 00 94  	bl	0x1aca4 <cnss_pci_init+0x254>
+		000000000001aca4:  R_AARCH64_CALL26	cnss_debug_ipc_log_print
+   1aca8: 1f 00 00 14  	b	0x1ad24 <cnss_pci_init+0x2d4>
+   1acac: c1 a2 1e 91  	add	x1, x22, #1960
+   1acb0: 02 00 00 90  	adrp	x2, 0x1a000 <cnss_pci_init+0x260>
+		000000000001acb0:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x8cba
+   1acb4: 05 00 00 90  	adrp	x5, 0x1a000 <cnss_pci_init+0x264>
+		000000000001acb4:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1c83
+   1acb8: 42 00 00 91  	add	x2, x2, #0
+		000000000001acb8:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x8cba
+   1acbc: a5 00 00 91  	add	x5, x5, #0
+		000000000001acbc:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1c83
+   1acc0: e0 03 1f aa  	mov	x0, xzr
+   1acc4: e3 00 80 52  	mov	w3, #7
+   1acc8: e4 00 80 52  	mov	w4, #7
+   1accc: 00 00 00 94  	bl	0x1accc <cnss_pci_init+0x27c>
+		000000000001accc:  R_AARCH64_CALL26	cnss_debug_ipc_log_print
+   1acd0: 94 40 80 12  	mov	w20, #-517
+   1acd4: 14 00 00 14  	b	0x1ad24 <cnss_pci_init+0x2d4>
+   1acd8: 29 fd df 88  	ldar	w9, [x9]
+   1acdc: 3f 1d 18 72  	tst	w9, #0xff00
+   1ace0: 80 00 00 54  	b.eq	0x1acf0 <cnss_pci_init+0x2a0>
+   1ace4: 01 00 00 90  	adrp	x1, 0x1a000 <cnss_pci_init+0x294>
+		000000000001ace4:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x2b6e
+   1ace8: 21 00 00 91  	add	x1, x1, #0
+		000000000001ace8:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x2b6e
+   1acec: 02 00 00 14  	b	0x1acf4 <cnss_pci_init+0x2a4>
+   1acf0: 01 a1 1e 91  	add	x1, x8, #1960
+   1acf4: 02 00 00 90  	adrp	x2, 0x1a000 <cnss_pci_init+0x2a4>
+		000000000001acf4:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xdf3
+   1acf8: 05 00 00 90  	adrp	x5, 0x1a000 <cnss_pci_init+0x2a8>
+		000000000001acf8:  R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x34db
+   1acfc: 42 00 00 91  	add	x2, x2, #0
+		000000000001acfc:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xdf3
+   1ad00: a5 00 00 91  	add	x5, x5, #0
+		000000000001ad00:  R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x34db
+   1ad04: e0 03 1f aa  	mov	x0, xzr
+   1ad08: 63 00 80 52  	mov	w3, #3
+   1ad0c: 64 00 80 52  	mov	w4, #3
+   1ad10: 00 00 00 94  	bl	0x1ad10 <cnss_pci_init+0x2c0>
+		000000000001ad10:  R_AARCH64_CALL26	cnss_debug_ipc_log_print
+   1ad14: 00 00 00 90  	adrp	x0, 0x1a000 <cnss_pci_init+0x2c4>
+		000000000001ad14:  R_AARCH64_ADR_PREL_PG_HI21	.data+0x310
+   1ad18: 00 00 00 91  	add	x0, x0, #0
+		000000000001ad18:  R_AARCH64_ADD_ABS_LO12_NC	.data+0x310
+   1ad1c: 00 00 00 94  	bl	0x1ad1c <cnss_pci_init+0x2cc>
+		000000000001ad1c:  R_AARCH64_CALL26	pci_unregister_driver
+   1ad20: 54 02 80 12  	mov	w20, #-19
+   1ad24: 08 41 38 d5  	mrs	x8, SP_EL0
+   1ad28: 08 f1 42 f9  	ldr	x8, [x8, #1504]
+   1ad2c: e9 07 40 f9  	ldr	x9, [sp, #8]
+   1ad30: 1f 01 09 eb  	cmp	x8, x9
+   1ad34: 21 01 00 54  	b.ne	0x1ad58 <cnss_pci_init+0x308>
+   1ad38: e0 03 14 2a  	mov	w0, w20
+   1ad3c: f4 4f 43 a9  	ldp	x20, x19, [sp, #48]
+   1ad40: f6 57 42 a9  	ldp	x22, x21, [sp, #32]
+   1ad44: fd 7b 41 a9  	ldp	x29, x30, [sp, #16]
+   1ad48: 5e 8e 5f f8  	ldr	x30, [x18, #-8]!
+   1ad4c: ff 03 01 91  	add	sp, sp, #64
+   1ad50: bf 23 03 d5  	hint	#29
+   1ad54: c0 03 5f d6  	ret
+   1ad58: 00 00 00 94  	bl	0x1ad58 <cnss_pci_init+0x308>
+		000000000001ad58:  R_AARCH64_CALL26	__stack_chk_fail

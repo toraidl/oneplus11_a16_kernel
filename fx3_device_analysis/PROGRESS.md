@@ -13610,3 +13610,14 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Leading cause: physical key input path (PON/gpio-keys), same as broken
   volume keys; adb keyevent wake works.
 - Evidence: review-sleep-20261206/HEARTBEAT-20261206-ANALYSIS.md.
+
+## 2026-12-06 -- WiFi-8 host-only handoff: host module/DT ready, enumeration open
+- Host 00-pci-msm-drv.ko 150cdc64..., module_layout 0x0222dd63,
+  msm_pcie_enumerate export CRC 0x83a5a53a; DT wifi8-integrated.dtbo on
+  891934a4 changes only two pcie clocks + qcom,wlan.
+- Route B CNSS2 source baseline unavailable: CNSS2 remains byte-identical to
+  WiFi-7 and does not import msm_pcie_enumerate; enumeration gate open.
+- WiFi-8 image cohort replaces TFA cd9b0bce / machine 574b568e /
+  audio_extend cce14c32 / Q6 90ee2233, conflicting with the integrated audio
+  providers (TFA 284c4b44). Do not copy the WiFi image cohort blindly.
+- Evidence: review-wifi-20261205/wifi-8/ (text/validation; binaries local).
