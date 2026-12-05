@@ -13330,3 +13330,19 @@ restarted by init on the same boot_id at uptime 444 s (13:29:25) and created
 processes exited; the device passed the original 900 s deadline (13:36:56) and
 was still on 5.15 at uptime 1048 s with no reboot. The camera service was not
 stopped. Proof committed as touch-crash-20261205/watchdog-disarm-proof.txt.
+
+## E4F_WIFI_CANDIDATE_20261205  *** wifi-1 built: working kernel + WiFi config, 9-module late load ***
+Luna built review-wifi-20261205/boot-stage13-wifi-1.img (sha 9a1ca810,
+98,693,120 B) on the touch-neon4 base: header, ramdisk, DTB and 140-byte
+footer stay byte-identical; the new kernel keeps the exact release/vermagic
+5.15.197-o-g5f6c469e916c-dirty and CONFIG_I2C_QCOM_GENI=y. The nine WiFi
+modules in wifi-modules/ (00-cfg80211 .. 90-qca_cld3_wlan) have zero imported
+CRC mismatches against the new kernel and fresh peers and zero unresolved
+symbols; LOAD-ORDER.txt documents the /data order. Runtime risks recorded:
+19 CRC differences against the older shared providers loaded from the
+unchanged base ramdisk (qrtr, qrtr-smd, qmi_helpers, mhi, pinctrl-msm; the
+kernel bypasses module version checks but the ABI is unproven), and
+m3.bin/aux_ucode.elf could not be inspected offline (stock vendor has
+amss20.bin etc. under /vendor/firmware_mnt/image/qca6390). Boot and WiFi are
+unverified (phone battery dead, charging). The report's `fastboot flash boot`
+line must be replaced by `fastboot boot`; no partition write is authorized.
