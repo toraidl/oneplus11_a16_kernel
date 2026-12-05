@@ -1,0 +1,34 @@
+=== pci-msm probe (all occurrences in current-boot kmsg) ===
+[  753.868668] pci-msm 1c00000.qcom,pcie: PCIe: msm_pcie_probe
+[  753.868908] msm_pcie_get_clk: PCIe: RC0: mismatch between number of clock and frequency entries: 11 != -22
+[  753.868917] msm_pcie_probe: PCIe: RC0: Driver probe failed. ret: -5
+[  753.868923] pci-msm: probe of 1c00000.qcom,pcie failed with error -5
+[  753.869463] pci-msm 1c10000.qcom,pcie: PCIe: msm_pcie_probe
+[  753.869627] msm_pcie_get_clk: PCIe: RC2: mismatch between number of clock and frequency entries: 11 != -22
+[  753.869633] msm_pcie_probe: PCIe: RC2: Driver probe failed. ret: -5
+[  753.869638] pci-msm: probe of 1c10000.qcom,pcie failed with error -5
+=== camera CPAS failure (from camera boot first135 excerpt) ===
+[   72.363021] FX3SEL hb n=140 c=5 dt=71608 ph=c:exit sb=erofs it=0 pr=408 st=132 t1=S/2/0 sw=9827 thr=1176 irq=466,322,324i,365,414,340,367,187 D0=6387:insmod:__kthread_create_on_node nD=1 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync dstk=6387:__switch_to<__kthread_create_on_node<kthread_create_on_node<init_rescuer<alloc_workqueue<cam_cpas_hw_probe [camera]
+[   72.368119] CAM_ERR: CAM-UTIL: cam_soc_util_request_platform_resource: 3048: get failed for gcc_ahb_clk 
+[   72.369278] cam_cpas_soc_init_resources+0xa4/0x214 [camera]
+[   72.369903] cam_cpas_hw_probe+0x280/0x7f8 [camera]
+[   72.370507] cam_cpas_dev_component_bind+0xa4/0x298 [camera]
+[   72.371112] cam_req_mgr_component_master_bind+0x300/0x524 [camera]
+[   72.373917] CAM_ERR: CAM-CPAS: cam_cpas_soc_init_resources: 1381: failed in request_platform_resource, rc=-2 
+[   72.373997] CAM_ERR: CAM-CPAS: cam_cpas_hw_probe: 3723: failed in hw probe 
+[   72.374002] CAM_ERR: CAM-CPAS: cam_cpas_dev_component_bind: 1172: Failed in hw probe, rc=-2 
+[   72.374008] CAM_ERR: CAM-CPAS: cam_cpas_dev_component_bind: 1211: CPAS component bind failed 
+[   72.374016] cam_req_mgr soc:qcom,cam-req-mgr: failed to bind ac40000.qcom,cam-cpas (ops cam_cpas_dev_component_ops [camera]): -2
+[   72.374887] CAM_ERR: CAM-CRM: cam_req_mgr_component_master_bind: 1030: Error in binding all components rc: -2, Camera initialization failed! 
+[   72.375205] cam_req_mgr soc:qcom,cam-req-mgr: master bind failed: -2
+=== abnormal reboot / boot_completed ===
+[  221.836473] init: processing action (sys.boot_completed=1) from (/odm/etc/init/vendor.oplus.hardware.gameopt-service.rc:8)
+[  221.844320] init: processing action (sys.boot_completed=1) from (/product/etc/init/init.fg.protect.rc-qcom:13)
+[  221.844865] init: processing action (sys.boot_completed=1) from (/product/etc/init/init.oplus.nandswap.rc:333)
+[  221.844970] init: processing action (sys.boot_completed=1) from (/product/etc/init/init.oplus.nandswap.rc:346)
+[  222.339055] init: processing action (sys.boot_completed=1 && sys.oplus.abnormal_reboot_record=1) from (/system_ext/etc/init/self_init_abnormal_reboot_record.rc:17)
+[  222.342282] init: starting service 'oplus_abnormal_reboot_records'...
+[  222.348902] init: ... started service 'oplus_abnormal_reboot_records' has pid 13257
+[  222.354542] KernelSU: hook_manager: unmark 13257 exec /system/system_ext/bin/oplus_abnormal_reboot_record
+[  222.383015] init: Service 'oplus_abnormal_reboot_records' (pid 13257) exited with status 0 oneshot service took 0.039000 seconds in background
+[  222.383049] init: Sending SIGKILL to service 'oplus_abnormal_reboot_records' (pid 13257) process group...

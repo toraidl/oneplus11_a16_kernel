@@ -13421,3 +13421,15 @@ review-charging-20261205/runtime-20261205-neon2/.
   (not BakaSU). Reference pack: 31bff422.
 - Requirements recorded in fx3_device_analysis/PACK-REQUIREMENTS.md and sent to
   the charging-neon3 and wifi-5 owners.
+
+## 2026-12-05 -- camera-neon3 runtime: loader reaches camera.ko; CPAS gcc_ahb_clk missing
+- camera-neon3 (img b08af11b, KSU v3.2.2 + KGSL a688a055) booted; data-side
+  capture.sh (d1ac4ddc) ran the camera loader: camcc insmod rc=0, bound at
+  72.09 s; camera.ko insmod rc=0 at 73.34 s; graph ended at 125.6 s with
+  crm/sync/media/video all missing.
+- kmsg: CAM-CPAS probe fails on gcc_ahb_clk (-ENOENT); cam_req_mgr master bind
+  fails -2. 5.15 gcc-sm8250 keeps GCC_CAMERA_AHB_CLK always-on (0x0b008 bit0)
+  and does not register the clock, while the stock cpas DT still requests it.
+- camera-neon4 delegated: drop the gcc_ahb_clk request from cpas clocks /
+  clock-names (or register the clock) on the KSU+KGSL base.
+- Evidence: fx3_device_analysis/review-camera-20261204/runtime-20261205-neon3/.
