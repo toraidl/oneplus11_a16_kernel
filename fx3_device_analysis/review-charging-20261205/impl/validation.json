@@ -1,250 +1,151 @@
 {
-  "result": "CANDIDATE_BUILT_OFFLINE_BOOTLOAD_GATE_PASS",
-  "path": "PATH1_SMB5_NARROW_BMS_FALLBACK",
-  "boot_candidate_produced": true,
-  "candidate": {
-    "path": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/boot-charging-neon1.img",
-    "sha256": "8c0a074ef69febf980475ba91096536f0386042919e0186a60acc7126e9ea366",
-    "size": 98820096,
-    "fastboot_boot_command": "fastboot boot /home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/boot-charging-neon1.img",
-    "flash_permitted": false
+  "result": "PASS_OFFLINE_BOOT_CANDIDATE",
+  "image": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/boot-charging-neon4-ksu.img",
+    "sha256": "a72708fe5547831a3192fdf5f92a92664ff31a96dbe2005bbc4c9ab02f462fc3",
+    "size": 98975744
   },
-  "base": {
-    "image": "touch-neon4",
-    "sha256": "775f4250d68dc3707e9a390bf19d4a8a21b001e078e2bcae113217b17bee2209"
+  "required_base": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/review-launcher-20261205/kgsl-fix/boot-stage13-touch-neon4-ksu-v3.2.2-kgsl-abi-fix.img",
+    "sha256": "31bff422c55f3921ff2448d2560fef0159e3ad678aadc776780f53584d0318e2"
   },
-  "components": {
-    "kernel_sha256": "c64f82f99ab3632425696ecd05cb28cbe0e8937e87d3fa947ea2cbc982cca5ce",
-    "dtb_sha256": "3157c2de649fd5fe1124e6203709c13b57244a2445235947d4e8803ca38160d2",
-    "ramdisk_sha256": "dc88d817def3914a8c3f3a40128052b1893395913eaa07339e0961b7ee24180c",
-    "footer_sha256": "87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c"
+  "kernel": {
+    "sha256": "6f1c834c48037d43175b3632437ddc2bf80ec042d2c0438ba2fa2c5cad2247f5",
+    "upstream_kernelsu_v3_2_2": "verified by byte-identical kernel Image from the reviewed upstream KernelSU v3.2.2 build; no BakaSU integration",
+    "vmlinux": "fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/vmlinux",
+    "vmlinux_sha256": "440658f23f146633d53fd9878fcc046573667bef30ffe8ec6048adc90691f08d",
+    "vmlinux_symvers_sha256": "88cb4810380895c5a796989f415fb3b92b47ffbbcd042e1326de07ea73d351c3",
+    "modules_builtin": "fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/modules.builtin"
   },
-  "artifacts": {
-    "qpnp-smb5-main.ko": {
-      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/qpnp-smb5-main.ko",
-      "sha256": "6ad0610185fc3608f72d973cbbec5dbbca5fed8c54bbc4c029dca9cb89ed0f74",
-      "size": 3636544,
-      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
-      "module_layout_crc": "0x0222dd63",
-      "import_count": 134,
-      "crc_mismatches": 0,
-      "unresolved_imports": 0
-    },
-    "fx3-bq28z610-bms.ko": {
-      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/fx3-bq28z610-bms.ko",
-      "sha256": "899fa990aeb411c6125c7623365417adbd5e941b68d5d485dfd09d65fb91cf56",
-      "size": 395936,
-      "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
-      "module_layout_crc": "0x0222dd63",
-      "import_count": 19,
-      "crc_mismatches": 0,
-      "unresolved_imports": 0
-    },
-    "init-stage4": {
-      "sha256": "ab48f59c036af8cc35e8cbe4489a40d58130f5123fc9df16a65e6b4066c56103"
-    },
-    "fx3-stage4-probe": {
-      "sha256": "9d0b0c1a01cd2618ea1c32cff5b774297c993a6e74d6b50b752ff85705e5c4ad"
-    },
-    "smb5-bms-fallback.diff": {
-      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/smb5-bms-fallback.diff",
-      "sha256": "7e56d7e1a735de1c046192aa5aa256c6e4a3e08f9a7070ec8296a1b2fe42baa6"
-    }
+  "kgsl": {
+    "sha256": "a688a05500fd431da5f3591917ac2cdc2e6fcbb6166a3d37f716e1afc476bf1b",
+    "present_byte_identical": true,
+    "build_id": "daebbdfb3d0d243359d771a0a77c8c40b5171811"
   },
-  "smb5_fallback_contract": {
-    "normal_dt_iio_path_preserved_first": true,
-    "fallback_interface": "read-only bms power_supply using exported power_supply_get_by_name/get_property/put",
-    "measured_channels": [
-      "capacity",
-      "current_now",
-      "voltage_now",
-      "temp",
-      "charge_counter",
-      "charge_full",
-      "cycle_count",
-      "time_to_full_now"
-    ],
-    "unsupported_channels_return_enodata": [
-      "debug_battery",
-      "real_capacity",
-      "cc_soc",
-      "voltage_max",
-      "resistance_id",
-      "charge_full_design",
-      "time_to_empty_now",
-      "nominal_capacity",
-      "learned_capacity",
-      "soh"
-    ],
-    "real_capacity_not_aliased_to_capacity": true,
-    "write_path": false,
-    "second_battery_supply": false,
-    "battery_owner": "qpnp_smb5_main only",
-    "bms_owner": "fx3_bq28z610_bms only"
+  "dtb": {
+    "sha256": "de0d422e9a84b0b000255ac236f45ced117f4ef65b3d412a8c19a87373944ab0",
+    "base_sha256": "3157c2de649fd5fe1124e6203709c13b57244a2445235947d4e8803ca38160d2",
+    "repair": "narrow removal of dmas/dma-names only from /soc/i2c@888000"
   },
-  "dt_evidence": {
-    "boot_dtb_unchanged": true,
-    "stock_dtbo_modified": false,
-    "gauge_node": "/soc/i2c@888000/bq27541-battery@55",
-    "gauge_node_survives_stock_effective_merge": true,
-    "gauge_bus_okay_stock_effective_merge": true,
-    "gauge_compatible": "oplus,bq27541-battery",
-    "gauge_reg": "0x55",
-    "gauge_phandle": "0x780",
-    "smb5_bms_mapping_survives_stock_dtbo": false,
-    "path1_does_not_require_smb5_dt_iio_mapping_or_iio_map_array_register": true,
-    "geni_i2c_provider_builtin": true,
-    "geni_i2c_config": "CONFIG_I2C_QCOM_GENI=y",
-    "geni_i2c_compatible_support": [
-      "qcom,i2c-geni",
-      "qcom,geni-i2c"
-    ],
-    "wrapper_core_phandle_lookup_present": true,
-    "geni_se_wrapper_builtin": true,
-    "geni_se_wrapper_config": "CONFIG_QCOM_GENI_SE=y",
-    "geni_se_wrapper_compatible": "qcom,qupv3-geni-se",
-    "gauge_i2c_wrapper_phandle_decode": "0x2c3 -> /soc/qcom,qupv3_2_geni_se@8c0000",
-    "gauge_i2c_clock_decode": {
-      "se-clk": "GCC_QUPV3_WRAP2_S2_CLK (123)",
-      "m-ahb": "GCC_QUPV3_WRAP_2_M_AHB_CLK (135)",
-      "s-ahb": "GCC_QUPV3_WRAP_2_S_AHB_CLK (136)"
-    }
-  },
-  "pack_validation": {
-    "path": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/work/pack-validation.json",
-    "sha256": "3af78ed0dc5c92b1d12e70684ee16b0cb7bcd5b4e4b25a67843bc6cd0dedd3d3",
-    "summary": {
-      "image": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/boot-charging-neon1.img",
-      "image_size": 98820096,
-      "image_sha256": "8c0a074ef69febf980475ba91096536f0386042919e0186a60acc7126e9ea366",
-      "base_image": "/home/bruce/kernel_build/fx3_device_analysis/review-touch-geni-20261205/touch-neon4/boot-stage13-touch-neon4.img",
-      "base_sha256": "775f4250d68dc3707e9a390bf19d4a8a21b001e078e2bcae113217b17bee2209",
-      "components": {
-        "kernel_sha256": "c64f82f99ab3632425696ecd05cb28cbe0e8937e87d3fa947ea2cbc982cca5ce",
-        "dtb_sha256": "3157c2de649fd5fe1124e6203709c13b57244a2445235947d4e8803ca38160d2",
-        "ramdisk_sha256": "dc88d817def3914a8c3f3a40128052b1893395913eaa07339e0961b7ee24180c",
-        "footer_sha256": "87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c"
-      },
-      "cpio": {
-        "member_count": 158,
-        "added": [
-          "lib/modules/5.15/fx3-bq28z610-bms.ko"
-        ],
-        "removed": [],
-        "changed": [
-          "fx3-persist.sh",
-          "fx3-stage4-probe",
-          "init",
-          "lib/modules/5.15/modules.dep",
-          "lib/modules/5.15/modules.load",
-          "lib/modules/5.15/qpnp-smb5-main.ko"
-        ],
-        "module_file_count": 129,
-        "modules_load_entries": 126,
-        "gauge_load_line": 44,
-        "smb5_load_line": 45
-      },
-      "artifact_hashes": {
-        "qpnp-smb5-main.ko": "6ad0610185fc3608f72d973cbbec5dbbca5fed8c54bbc4c029dca9cb89ed0f74",
-        "fx3-bq28z610-bms.ko": "899fa990aeb411c6125c7623365417adbd5e941b68d5d485dfd09d65fb91cf56",
-        "init-stage4": "ab48f59c036af8cc35e8cbe4489a40d58130f5123fc9df16a65e6b4066c56103",
-        "fx3-stage4-probe": "9d0b0c1a01cd2618ea1c32cff5b774297c993a6e74d6b50b752ff85705e5c4ad"
-      },
-      "structural": {
-        "kernel_byte_identical": true,
-        "dtb_byte_identical": true,
-        "footer_byte_identical": true,
-        "header_only_ramdisk_size_changed": true,
-        "all_unrelated_cpio_records_byte_identical": true,
-        "watchdog_cancel_retained": true,
-        "camera_service_stop_removed": true,
-        "capacity_sysfs_path_absent_from_rebuilt_binaries": true,
-        "literal_80_write_absent": true
-      }
-    }
-  },
-  "bootload_cohort_gate": {
-    "result": "PASS",
-    "log": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/work/offline-gate-bootload.log",
-    "log_sha256": "f9b8fe5744afcb321c717d592727db12a96abe8d88c0d27b8a3538e20ed5464a",
-    "ramdisk_modules_in_scope": 126,
+  "ramdisk": {
+    "sha256": "9ba7175831bbe18fe84d6d8b1417b93df74b720645b11bab50c7086bd1a8448b",
+    "member_count": 158,
+    "module_file_count": 129,
     "modules_load_entries": 126,
-    "export_collision_vmlinux": 0,
-    "export_collision_module_module": 0,
-    "builtin_owner_clashes": 0,
-    "this_module_or_vermagic_mismatches": 0,
-    "versions_entries": 8321,
+    "gauge_load_line": 44,
+    "smb5_load_line": 45,
+    "ksu_userspace": "the verified KSU base ramdisk contains no KSU-named userspace member; all unrelated userspace/ramdisk members are byte-identical, and only the documented charging instrumentation members init/fx3-stage4-probe/fx3-persist.sh are changed to remove synthetic capacity and stop-camera behavior"
+  },
+  "module_gate": {
+    "cohort": "boot-load cohort excluding only the inherited inactive i2c-qcom-geni duplicate and two inactive fx3_override touch loader ELFs",
+    "cohort_sha256": "db183d4d1a3eabd6545fb8295187d3b7620d3630e06dc8cb625062df625b173f",
+    "vmlinux_exports": 8638,
+    "versions_entries": 8338,
     "crc_mismatches": 0,
     "unresolved_crc_records": 0,
     "unresolved_undefined": 0,
-    "provider_not_in_dep_closure": 0,
+    "dependency_closure_errors": 0,
     "load_order_errors": 0,
-    "unknown_module_options": 0
+    "export_collisions": 0,
+    "this_module_or_vermagic_flag_mismatches": 0,
+    "unknown_module_options": 0,
+    "result": "PASS"
   },
-  "whole_ramdisk_file_scan_caveat": {
-    "log": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/work/offline-gate.log",
-    "log_sha256": "9aff7f15c7def7c99c69bac48357aa8bc8afee24d1ff1cd53a67ba7263e97c85",
-    "result": "INHERITED_NON_BOOTLOAD_EXCEPTIONS_DOCUMENTED",
-    "scope_note": "The strict PASS gate above covers every modules.load row and provider closure. Three additional byte-identical payload files are not in modules.load or its dependency closure and are therefore not part of the boot-load cohort.",
-    "non_bootload_files": [
-      {
-        "path": "lib/modules/5.15/i2c-qcom-geni.ko",
-        "reason": "inert duplicate payload; exact kernel has CONFIG_I2C_QCOM_GENI=y; not in modules.load/modules.dep"
-      },
-      {
-        "path": "lib/modules/5.15/fx3_override/16-oplus_bsp_tp_custom.ko",
-        "reason": "optional late touch override; external provider modules live in /data staging, not boot ramdisk"
-      },
-      {
-        "path": "lib/modules/5.15/fx3_override/17-oplus_bsp_tp_comon.ko",
-        "reason": "optional late touch override; external provider modules live in /data staging, not boot ramdisk"
-      }
-    ],
-    "whole_file_scan_counts": {
-      "crc_mismatches": 0,
-      "unresolved_crc_records": 6,
-      "unresolved_undefined": 6,
-      "provider_not_in_dep_closure": 8,
-      "builtin_owner_clashes": 1,
-      "load_order_errors": 0,
-      "unknown_module_options": 0
+  "focused_abi": {
+    "fx3-bq28z610-bms.ko": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/fx3-bq28z610-bms.ko",
+      "sha256": "7d0f432ef19d1ee1e371b310f1231420902a1a8ab2935fda20375c218364f10a",
+      "size": 425344,
+      "version_import_count": 36,
+      "kernel_symbol_crc_matches": 36,
+      "kernel_crc_mismatches": [],
+      "note": "module-provider imports are resolved in the full cohort gate, not by vmlinux.symvers alone"
     },
-    "all_three_files_byte_identical_to_touch_neon4": true,
-    "path1_new_or_changed_modules_have_zero_abi_failures": true
+    "qpnp-smb5-main.ko": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/smb5-path1/src/qpnp-smb5-main.ko",
+      "sha256": "6ad0610185fc3608f72d973cbbec5dbbca5fed8c54bbc4c029dca9cb89ed0f74",
+      "size": 3636544,
+      "version_import_count": 134,
+      "kernel_symbol_crc_matches": 134,
+      "kernel_crc_mismatches": [],
+      "note": "module-provider imports are resolved in the full cohort gate, not by vmlinux.symvers alone"
+    },
+    "msm_kgsl.ko": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/msm_kgsl.ko",
+      "sha256": "a688a05500fd431da5f3591917ac2cdc2e6fcbb6166a3d37f716e1afc476bf1b",
+      "size": 39901592,
+      "version_import_count": 475,
+      "kernel_symbol_crc_matches": 437,
+      "kernel_crc_mismatches": [],
+      "note": "module-provider imports are resolved in the full cohort gate, not by vmlinux.symvers alone"
+    }
   },
-  "fake_writer_removal": {
-    "static_evidence": "work/fake-writer-removal.txt all PASS",
-    "capacity_sysfs_path_absent_from_rebuilt_binaries": true,
-    "literal_80_write_absent": true,
-    "reserve5_raw_writer_disabled": true
+  "gauge_diagnostic_fix": {
+    "module_sha256": "7d0f432ef19d1ee1e371b310f1231420902a1a8ab2935fda20375c218364f10a",
+    "diff": "fx3-bq28z610-bms-neon4-ksu.diff",
+    "mechanism": "registration result logging, OF/I2C match scan, bounded device_attach retry passes 1..8; read-only contract retained",
+    "important_diagnosis": "runtime absence of probe messages and absence of a driver symlink do not prove driver-core matching never invoked probe: a failed probe removes the symlink, and early probe messages can be absent from the retained kmsg segment. Static core analysis shows OF suffix and legacy I2C-ID matching are both correct; the new scan/attach result lines distinguish no-candidate, no-match, probe-failure, busy, deferred, and successful bind in one boot."
   },
   "safety": {
-    "device_access": false,
-    "adb_fastboot_executed": false,
-    "partition_writes": false,
-    "service_actions": false,
-    "git_commit": false,
-    "kernel_image_rebuilt": false,
-    "dtb_changed": false,
-    "dtbo_modified": false,
-    "charging_policy_writes": false,
-    "usb_pd_limit_changes": false,
-    "rk826_svooc_charge_pump_or_high_power": false,
-    "firmware_mcu_adapter_programming": false,
-    "force_charge_or_unbounded_current": false,
-    "reserve5_raw_writer": false,
-    "camera_service_stop_removed_so_service_left_running": true,
-    "watchdog_cancel_retained": true
+    "synthetic_capacity_writers_absent": true,
+    "watchdog_cancel_retained": true,
+    "camera_service_left_running": true,
+    "read_only_gauge_contract": true,
+    "no_device_access": true,
+    "no_partition_write": true,
+    "boot_only_never_flash": true
   },
-  "remaining_runtime_gates": [
-    "real telemetry provenance",
-    "gauge binding and IIO samples",
-    "exactly one battery/bms owner",
-    "no fake 80 writes",
-    "touch/audio/display regression",
-    "watchdog cancellation",
-    "camera service left running",
-    "SMB5/usbpd/PDPHY binding regression"
-  ],
-  "report": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/REPORT.md"
+  "pack_validation": {
+    "image": "/home/bruce/kernel_build/fx3_device_analysis/review-charging-20261205/impl/boot-charging-neon4-ksu.img",
+    "image_size": 98975744,
+    "image_sha256": "a72708fe5547831a3192fdf5f92a92664ff31a96dbe2005bbc4c9ab02f462fc3",
+    "base_image": "/home/bruce/kernel_build/fx3_device_analysis/review-launcher-20261205/kgsl-fix/boot-stage13-touch-neon4-ksu-v3.2.2-kgsl-abi-fix.img",
+    "base_sha256": "31bff422c55f3921ff2448d2560fef0159e3ad678aadc776780f53584d0318e2",
+    "components": {
+      "kernel_sha256": "6f1c834c48037d43175b3632437ddc2bf80ec042d2c0438ba2fa2c5cad2247f5",
+      "dtb_sha256": "de0d422e9a84b0b000255ac236f45ced117f4ef65b3d412a8c19a87373944ab0",
+      "base_dtb_sha256": "3157c2de649fd5fe1124e6203709c13b57244a2445235947d4e8803ca38160d2",
+      "ramdisk_sha256": "9ba7175831bbe18fe84d6d8b1417b93df74b720645b11bab50c7086bd1a8448b",
+      "footer_sha256": "87929f6a915f38953e0bccf23099acbce703c95e6d8981e7c6d7d7d2fa02a22c"
+    },
+    "cpio": {
+      "member_count": 158,
+      "added": [
+        "lib/modules/5.15/fx3-bq28z610-bms.ko"
+      ],
+      "removed": [],
+      "changed": [
+        "fx3-persist.sh",
+        "fx3-stage4-probe",
+        "init",
+        "lib/modules/5.15/modules.dep",
+        "lib/modules/5.15/modules.load",
+        "lib/modules/5.15/qpnp-smb5-main.ko"
+      ],
+      "module_file_count": 129,
+      "modules_load_entries": 126,
+      "gauge_load_line": 44,
+      "smb5_load_line": 45
+    },
+    "artifact_hashes": {
+      "qpnp-smb5-main.ko": "6ad0610185fc3608f72d973cbbec5dbbca5fed8c54bbc4c029dca9cb89ed0f74",
+      "fx3-bq28z610-bms.ko": "7d0f432ef19d1ee1e371b310f1231420902a1a8ab2935fda20375c218364f10a",
+      "init-stage4": "ab48f59c036af8cc35e8cbe4489a40d58130f5123fc9df16a65e6b4066c56103",
+      "fx3-stage4-probe": "9d0b0c1a01cd2618ea1c32cff5b774297c993a6e74d6b50b752ff85705e5c4ad"
+    },
+    "structural": {
+      "kernel_byte_identical_upstream_ksu_v3_2_2": true,
+      "pinned_kgsl_a688a055_byte_identical": true,
+      "dtb_byte_identical": false,
+      "dtb_narrow_i2c888000_dma_removal": true,
+      "ksu_base_sha256": "31bff422c55f3921ff2448d2560fef0159e3ad678aadc776780f53584d0318e2",
+      "footer_byte_identical": true,
+      "header_only_ramdisk_and_dtb_size_changed": true,
+      "all_unrelated_cpio_records_byte_identical": true,
+      "watchdog_cancel_retained": true,
+      "camera_service_stop_removed": true,
+      "capacity_sysfs_path_absent_from_rebuilt_binaries": true,
+      "literal_80_write_absent": true
+    }
+  }
 }

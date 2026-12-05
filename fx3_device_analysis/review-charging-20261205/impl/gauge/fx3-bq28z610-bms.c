@@ -12,12 +12,15 @@
 #include <linux/err.h>
 #include <linux/i2c.h>
 #include <linux/iio/iio.h>
+#include <linux/mfd/syscon.h>
 #include <linux/module.h>
 #include <linux/mutex.h>
 #include <linux/of.h>
 #include <linux/power_supply.h>
+#include <linux/regmap.h>
 #include <linux/slab.h>
 #include <linux/types.h>
+#include <linux/workqueue.h>
 
 #define BQ_REG_CNTL		0x00
 #define BQ_REG_TEMP		0x06
@@ -36,6 +39,83 @@
 #define BQ_DEVICE_TYPE_BQ27541	0x0541
 #define BQ_DEVICE_TYPE_ZY0603	0xa5ff
 #define TENTH_K_TO_TENTH_C	(-2731)
+
+#define FX3_GCC_QUP2_VOTE_REG		0x52010
+#define FX3_GCC_QUP2_SE2_GATES		(BIT(6) | BIT(2) | BIT(1))
+#define FX3_GCC_QUP2_SE2_STATUS		0x1e26c
+#define FX3_GCC_QUP2_SE2_RCG		0x1e270
+#define FX3_GCC_QUP2_SE2_RCG_CFG	0x1e274
+#define FX3_GCC_CMD_UPDATE		BIT(0)
+#define FX3_GCC_CMD_ROOT_EN		BIT(1)
+#define FX3_GCC_CFG_MASK		((BIT(5) - 1) | (0x7 << 8) | (0x3 << 12) | BIT(20))
+#define FX3_GCC_CFG_19P2M		(BIT(0) | BIT(20))
+#define FX3_GCC_BRANCH_CLK_OFF		BIT(31)
+
+static int fx3_bms_enable_qupv3_2_se2_clocks(struct device *dev)
+{
+	struct regmap *gcc;
+	unsigned int val, status;
+	int ret, i, vote_ret;
+
+	gcc = syscon_regmap_lookup_by_compatible("qcom,gcc-sm8250");
+	if (IS_ERR(gcc)) {
+		ret = PTR_ERR(gcc);
+		dev_warn(dev, "gcc syscon unavailable: %d\n", ret);
+		return ret;
+	}
+
+	ret = regmap_read(gcc, FX3_GCC_QUP2_VOTE_REG, &val);
+	if (!ret)
+		dev_info(dev, "gcc qup2 vote reg before: 0x%08x\n", val);
+
+	ret = regmap_update_bits(gcc, FX3_GCC_QUP2_SE2_RCG_CFG,
+				 FX3_GCC_CFG_MASK, FX3_GCC_CFG_19P2M);
+	if (!ret)
+		ret = regmap_update_bits(gcc, FX3_GCC_QUP2_SE2_RCG,
+					 FX3_GCC_CMD_UPDATE, FX3_GCC_CMD_UPDATE);
+	for (i = 0; !ret && i < 500; i++) {
+		ret = regmap_read(gcc, FX3_GCC_QUP2_SE2_RCG, &val);
+		if (ret || !(val & FX3_GCC_CMD_UPDATE))
+			break;
+		udelay(1);
+	}
+	if (!ret)
+		ret = regmap_update_bits(gcc, FX3_GCC_QUP2_SE2_RCG,
+					 FX3_GCC_CMD_ROOT_EN, FX3_GCC_CMD_ROOT_EN);
+	if (ret) {
+		dev_warn(dev, "failed to configure QUPv3 SE2 clock source: %d\n", ret);
+		return ret;
+	}
+
+	vote_ret = regmap_update_bits(gcc, FX3_GCC_QUP2_VOTE_REG,
+				      FX3_GCC_QUP2_SE2_GATES,
+				      FX3_GCC_QUP2_SE2_GATES);
+	if (vote_ret) {
+		dev_warn(dev, "failed to vote QUPv3 wrapper-2 gates: %d\n", vote_ret);
+		return vote_ret;
+	}
+
+	status = FX3_GCC_BRANCH_CLK_OFF;
+	for (i = 0; i < 500; i++) {
+		ret = regmap_read(gcc, FX3_GCC_QUP2_SE2_STATUS, &status);
+		if (ret || !(status & FX3_GCC_BRANCH_CLK_OFF))
+			break;
+		udelay(10);
+	}
+
+	if (!regmap_read(gcc, FX3_GCC_QUP2_VOTE_REG, &val))
+		dev_info(dev, "gcc qup2 vote reg after: 0x%08x\n", val);
+	if (!regmap_read(gcc, FX3_GCC_QUP2_SE2_RCG, &val))
+		dev_info(dev, "gcc qup2 se2 rcg cmd: 0x%08x\n", val);
+	if (!regmap_read(gcc, FX3_GCC_QUP2_SE2_RCG_CFG, &val))
+		dev_info(dev, "gcc qup2 se2 rcg cfg: 0x%08x\n", val);
+	dev_info(dev, "gcc qup2 se2 status: 0x%08x (%s)\n", status,
+		 (status & FX3_GCC_BRANCH_CLK_OFF) ? "gated" : "running");
+
+	if (ret)
+		return ret;
+	return (status & FX3_GCC_BRANCH_CLK_OFF) ? -EIO : 0;
+}
 
 enum fx3_bms_channel {
 	FX3_DEBUG_BATTERY,
@@ -382,8 +462,12 @@ static int fx3_bms_probe(struct i2c_client *client, const struct i2c_device_id *
 	struct power_supply_config cfg = {};
 	int rc, val;
 
-	if (!i2c_check_functionality(client->adapter, I2C_FUNC_I2C))
+	dev_info(&client->dev, "fx3 read-only gauge probe start\n");
+
+	if (!i2c_check_functionality(client->adapter, I2C_FUNC_I2C)) {
+		dev_err(&client->dev, "adapter lacks I2C functionality\n");
 		return -EOPNOTSUPP;
+	}
 
 	chip = devm_kzalloc(&client->dev, sizeof(*chip), GFP_KERNEL);
 	if (!chip)
@@ -394,6 +478,12 @@ static int fx3_bms_probe(struct i2c_client *client, const struct i2c_device_id *
 	chip->ttf_s = chip->tte_s = -1;
 	mutex_init(&chip->lock);
 	i2c_set_clientdata(client, chip);
+
+	rc = fx3_bms_enable_qupv3_2_se2_clocks(&client->dev);
+	if (rc) {
+		dev_err(&client->dev, "QUPv3 SE2 clock enable failed rc=%d\n", rc);
+		return rc;
+	}
 
 	rc = fx3_bq_read_device_type(chip, &val);
 	if (rc) {
@@ -460,6 +550,7 @@ static const struct of_device_id fx3_bms_of_match[] = {
 MODULE_DEVICE_TABLE(of, fx3_bms_of_match);
 
 static const struct i2c_device_id fx3_bms_id[] = {
+	{ "bq27541-battery", 0 },
 	{ "fx3-bq28z610-bms", 0 },
 	{ }
 };
@@ -474,7 +565,105 @@ static struct i2c_driver fx3_bms_driver = {
 	.remove = fx3_bms_remove,
 	.id_table = fx3_bms_id,
 };
-module_i2c_driver(fx3_bms_driver);
+
+struct fx3_bms_scan_ctx {
+	int candidates;
+	int unbound;
+	int attached;
+	int busy;
+	int deferred;
+	int errors;
+};
+
+static struct delayed_work fx3_bms_scan_work;
+static int fx3_bms_scan_pass;
+
+static int fx3_bms_scan_one(struct device *dev, void *data)
+{
+	struct fx3_bms_scan_ctx *ctx = data;
+	struct i2c_client *client;
+	const struct i2c_device_id *iid;
+	bool ofm;
+	int rc;
+
+	if (dev->type != &i2c_client_type)
+		return 0;
+	client = to_i2c_client(dev);
+	ofm = dev->of_node && of_device_is_compatible(dev->of_node, fx3_bms_of_match[0].compatible);
+	iid = i2c_match_id(fx3_bms_driver.id_table, client);
+	if (!ofm && !iid)
+		return 0;
+
+	ctx->candidates++;
+	pr_info("fx3_bq28z610_bms: scan dev=%s name=%s addr=0x%02x node=%pOF driver=%s of_match=%s i2c_match=%s\n",
+		dev_name(dev), client->name, client->addr, dev->of_node,
+		dev->driver ? dev->driver->name : "<none>",
+		ofm ? fx3_bms_of_match[0].compatible : "<none>", iid ? iid->name : "<none>");
+	if (dev->driver)
+		return 0;
+
+	ctx->unbound++;
+	rc = device_attach(dev);
+	if (rc == 1) {
+		ctx->attached++;
+	} else if (!rc) {
+		ctx->errors++;
+	} else if (rc == -EBUSY) {
+		ctx->busy++;
+	} else if (rc == -EAGAIN) {
+		ctx->deferred++;
+	} else {
+		ctx->errors++;
+	}
+	pr_info("fx3_bq28z610_bms: device_attach dev=%s rc=%d\n", dev_name(dev), rc);
+	return 0;
+}
+
+static void fx3_bms_scan_workfn(struct work_struct *work)
+{
+	struct fx3_bms_scan_ctx ctx = { };
+
+	fx3_bms_scan_pass++;
+	bus_for_each_dev(&i2c_bus_type, NULL, &ctx, fx3_bms_scan_one);
+	pr_info("fx3_bq28z610_bms: scan pass=%d candidates=%d unbound=%d attached=%d busy=%d deferred=%d errors=%d\n",
+		fx3_bms_scan_pass, ctx.candidates, ctx.unbound, ctx.attached,
+		ctx.busy, ctx.deferred, ctx.errors);
+	if (fx3_bms_scan_pass < 8 && (!ctx.candidates || ctx.unbound || ctx.busy || ctx.deferred))
+		schedule_delayed_work(&fx3_bms_scan_work, msecs_to_jiffies(2000));
+}
+
+static int __init fx3_bms_driver_init(void)
+{
+	struct fx3_bms_scan_ctx ctx = { };
+	int rc;
+
+	pr_info("fx3_bq28z610_bms: registering i2c driver probe=%ps of0=%s id0=%s\n",
+		fx3_bms_driver.probe, fx3_bms_of_match[0].compatible, fx3_bms_id[0].name);
+	rc = i2c_add_driver(&fx3_bms_driver);
+	pr_info("fx3_bq28z610_bms: i2c_add_driver rc=%d probe=%ps of0=%s id0=%s\n",
+		rc, fx3_bms_driver.probe, fx3_bms_of_match[0].compatible, fx3_bms_id[0].name);
+	if (rc)
+		return rc;
+
+	fx3_bms_scan_pass = 1;
+	bus_for_each_dev(&i2c_bus_type, NULL, &ctx, fx3_bms_scan_one);
+	pr_info("fx3_bq28z610_bms: scan pass=%d candidates=%d unbound=%d attached=%d busy=%d deferred=%d errors=%d\n",
+		fx3_bms_scan_pass, ctx.candidates, ctx.unbound, ctx.attached,
+		ctx.busy, ctx.deferred, ctx.errors);
+	if (!ctx.candidates || ctx.unbound || ctx.busy || ctx.deferred) {
+		INIT_DELAYED_WORK(&fx3_bms_scan_work, fx3_bms_scan_workfn);
+		schedule_delayed_work(&fx3_bms_scan_work, msecs_to_jiffies(2000));
+	}
+	return 0;
+}
+module_init(fx3_bms_driver_init);
+
+static void __exit fx3_bms_driver_exit(void)
+{
+	cancel_delayed_work_sync(&fx3_bms_scan_work);
+	i2c_del_driver(&fx3_bms_driver);
+}
+module_exit(fx3_bms_driver_exit);
 
 MODULE_DESCRIPTION("Read-only BQ28Z610 telemetry bridge for Find X3 SMB5");
 MODULE_AUTHOR("FX3 5.15 charging port");

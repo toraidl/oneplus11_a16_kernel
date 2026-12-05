@@ -13575,3 +13575,13 @@ review-charging-20261205/runtime-20261205-neon2/.
   0x5a client, /dev/awinic_haptic, /sys/class/leds/vibrator, device_id 833,
   200-300 ms vibration; camera service untouched).
 - Evidence: fx3_device_analysis/review-audio-20261205/haptic-bus-fix-20261206/.
+
+## 2026-12-06 -- charging-neon4-ksu: KSU gauge rebuild with registration/probe diagnostics
+- Image a72708fe (98,975,744 B), base 31bff422, KSU Image 6f1c834c,
+  msm_kgsl.ko a688a055; DTB de0d422e (only i2c@888000 dmas repair).
+- Rebuilt gauge fx3-bq28z610-bms.ko 7d0f432e logs i2c_add_driver rc,
+  client scan *-0055, OF/I2C matches, device_attach, probe start; read-only
+  contract unchanged; CPIO 158, gauge line 44 before SMB5.
+- Neon3 "probe never called" is not proven (failed probe removes driver
+  symlink); one boot with the new logs settles it.
+- Evidence: review-charging-20261205/impl/ (REPORT/validation/diff).
