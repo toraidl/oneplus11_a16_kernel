@@ -1,0 +1,104 @@
+=== charging-neon2 check 2026-12-05T09:19:48Z
+kernel=5.15.197-o-g5f6c469e916c-dirty boot=9d10e140-2768-4218-a5aa-f6b3a71768e2 up=65.48 boot_completed=
+--- modules ---
+qpnp_power_on          49152  0 
+qpnp_pdphy             28672  0 
+usbpd                 106496  1 qpnp_pdphy
+qpnp_smb5_main        237568  0 
+fx3_bq28z610_bms       16384  0 
+--- power_supply list ---
+battery
+dc
+pc_port
+usb
+--- battery ---
+battery/capacity=cat: /sys/class/power_supply/battery/capacity: No data available
+battery/status=Discharging
+battery/voltage_now=cat: /sys/class/power_supply/battery/voltage_now: No data available
+battery/current_now=cat: /sys/class/power_supply/battery/current_now: No data available
+battery/temp=cat: /sys/class/power_supply/battery/temp: No data available
+battery/charge_counter=cat: /sys/class/power_supply/battery/charge_counter: No data available
+battery/cycle_count=cat: /sys/class/power_supply/battery/cycle_count: No data available
+battery/charge_full=cat: /sys/class/power_supply/battery/charge_full: No data available
+battery/health=Good
+battery/present=1
+--- bms supply ---
+--- usb/pc_port ---
+dir=/sys/class/power_supply/usb
+  online=0
+  present=1
+  voltage_now=4095540
+  current_now=205665
+  current_max=50000
+  voltage_max=5000000
+  type=USB_PD
+dir=/sys/class/power_supply/pc_port
+  online=0
+  current_max=50000
+  voltage_max=5000000
+  type=USB
+--- i2c adapters ---
+3-0048
+3-004b
+4-000a
+4-0055
+4-0068
+i2c-3
+i2c-4
+--- i2c@888000 DT ---
+node=/sys/firmware/devicetree/base/soc/i2c@888000
+#address-cells #size-cells bq27541-battery@55 clock-names clocks compatible da9313-divider@68 interrupts name phandle pinctrl-0 pinctrl-1 pinctrl-2 pinctrl-3 pinctrl-names qcom,clk-freq-out qcom,wrapper-core reg rk826_fastcg@0a status stm8s_fastcg@26 
+status=okay
+no dmas
+--- gauge/smb5 dmesg ---
+[   65.017152] [ T4112] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   65.607613] [ T4167] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   65.677969] [ T4172] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+--- kmsg capture ---
+[   14.792622] qrtr_smd(OE) qrtr(OE) glink_probe(E) rproc_qcom_common(E) qcom_glink_spss(E) qcom_glink_smem(E) qcom_glink(OE) qcom_smd(E) qcom_aoss(E) smp2p(E) qcom_ipcc(E) msm_kgsl(OE) msm_drm(OE) qcom_va_minidump(OE) msm_performance(OE) sched_walt(E) qcom_cpufreq_hw(E) qcom_pmu_lib(E) qcom_llcc_pmu(E) refgen(E) mdt_loader(E) qcom_dcvs(E) qcom_dma_heap_probe(OE) qcom_dma_heaps(E) msm_dma_iommu_mapping(E) mem_buf_dev(E) llcc_qcom(E) mdss_pll(OE) gpucc_sm8250(OE) dispcc_sm8250(OE) sg(E) qseecom(OE) dwc3_msm(OE) eud(E) redriver(E) phy_generic(E) phy_msm_ssusb_qmp(E) qpnp_pdphy(E) usbpd(E) qpnp_smb5_main(OE) fx3_bq28z610_bms(OE) phy_msm_snps_hs(E) pinctrl_kona(OE) pinctrl_msm(OE) qnoc_kona(E) qnoc_qos(E) icc_rpmh(E) icc_bcm_voter(E) icc_debug(E) socinfo(E) ufs_qcom(OE) phy_qcom_ufs_qmp_v4_kona(OE) phy_qcom_ufs_qmp_v4(OE) phy_qcom_ufs(OE) ufshcd_crypto_qti(OE) crypto_qti_common(OE) crypto_qti_tz(OE) minidump(OE) device_info(OE) qcom_pdc(E) gcc_sm8250(E) arm_smmu(OE)
+[   15.463127] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   19.040571] qmi_helpers(E) qrtr_smd(OE) qrtr(OE) glink_probe(E) rproc_qcom_common(E) qcom_glink_spss(E) qcom_glink_smem(E) qcom_glink(OE) qcom_smd(E) qcom_aoss(E) smp2p(E) qcom_ipcc(E) msm_kgsl(OE) msm_drm(OE) qcom_va_minidump(OE) msm_performance(OE) sched_walt(E) qcom_cpufreq_hw(E) qcom_pmu_lib(E) qcom_llcc_pmu(E) refgen(E) mdt_loader(E) qcom_dcvs(E) qcom_dma_heap_probe(OE) qcom_dma_heaps(E) msm_dma_iommu_mapping(E) mem_buf_dev(E) llcc_qcom(E) mdss_pll(OE) gpucc_sm8250(OE) dispcc_sm8250(OE) sg(E) qseecom(OE) dwc3_msm(OE) eud(E) redriver(E) phy_generic(E) phy_msm_ssusb_qmp(E) qpnp_pdphy(E) usbpd(E) qpnp_smb5_main(OE) fx3_bq28z610_bms(OE) phy_msm_snps_hs(E) pinctrl_kona(OE) pinctrl_msm(OE) qnoc_kona(E) qnoc_qos(E) icc_rpmh(E) icc_bcm_voter(E) icc_debug(E) socinfo(E) ufs_qcom(OE) phy_qcom_ufs_qmp_v4_kona(OE) phy_qcom_ufs_qmp_v4(OE) phy_qcom_ufs(OE) ufshcd_crypto_qti(OE) crypto_qti_common(OE) crypto_qti_tz(OE) minidump(OE) device_info(OE) qcom_pdc(E) gcc_sm8250(E)
+[   21.585685] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   21.585786] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   21.660299] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   24.784661] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   24.784784] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   27.274651] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   32.656510] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   38.113660] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   38.760165] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   38.760292] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   38.761540] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   38.761651] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   38.762403] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   38.762573] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   38.762681] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   38.843490] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   43.496384] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   48.880945] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   54.273055] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   59.657655] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   65.017152] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   65.607613] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   65.677969] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   70.418417] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   75.835002] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   78.884079] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   78.884212] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   78.885175] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   78.885283] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   78.887156] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   79.085380] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   79.085525] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   79.086553] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   79.086673] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   79.089393] pm8150b_charger: smblib_get_batt_current_now: Couldn't get current_now prop rc=-517
+[   81.308304] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+[   86.749179] pm8150b_charger: smblib_get_prop_batt_capacity: Couldn't get capacity prop rc=-517
+--- touch/audio/watchdog ---
+lrwxrwxrwx 1 root root 0 2026-12-05 17:18 /sys/bus/i2c/devices/3-004b/driver -> ../../../../../../bus/i2c/drivers/synaptics-s3908
+ 0 [konamtpsndcard ]: kona-mtp-snd-ca - kona-mtp-snd-card|                      kona-mtp-snd-card|
+ls: /dev/fx3-e5bq-watchdog.cancel: No such file or directory
+--- fake 80 check ---
+capacity_now=cat: /sys/class/power_supply/battery/capacity: No data available
+=== done

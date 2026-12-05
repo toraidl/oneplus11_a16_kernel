@@ -13397,3 +13397,20 @@ GPU/cmdbatch faults, no ANR, no fallback (uptime 805 s), touch 3-004b,
 audio kona-mtp-snd-card and KSU root intact. Runtime only exercised
 command-list aggregates; multi-object/multi-syncpoint aggregate paths
 remain host-vector-covered. Evidence under kgsl-fix/runtime-20261205/.
+
+## E4F_CHARGING_NEON2_RUNTIME_20261205  *** dmas fix ok; gauge still unbound; battery shutdown + FBE incident ***
+charging-neon2 (e5994fd2) booted at 17:18:38Z. live DT: i2c@888000 okay,
+no dmas; geni adapter i2c-4 registered; gauge client 4-0055 instantiated from
+.../bq27541-battery@55 with modalias of:N...Coplus,bq27541-battery. But 4-0055
+has no driver symlink: fx3_bq28z610_bms loaded and registered, alias matches,
+yet the client never bound; no bms supply; battery capacity/voltage/current
+No data; SMB5 still -517. At ~123 s the phone shut down (next boot
+ro.boot.bootreason=shutdown,battery) with stock battery 94%: 5.15 had
+status=Discharging and usb online=0, so Android battery protection acted on
+capacity=0, not a low battery or the KGSL stall. The unclean shutdown left
+stock FBE failing (recovery BCB boot-recovery --prompt_and_wipe_data
+--reason=enablefilecrypto_failed); NO wipe was performed. After fastbootd set
+BCB bootonce-bootloader the phone disappeared from the 8T USB (no CC partner,
+no adb/fastboot); remote DR/PR swaps rejected (PD not in Ready state). Phone
+needs physical power/charger action; 8T at 39% not charging. Evidence under
+review-charging-20261205/runtime-20261205-neon2/.
