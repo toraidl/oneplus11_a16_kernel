@@ -13972,3 +13972,26 @@ review-charging-20261205/runtime-20261205-neon2/.
   cnss_wlan_register_driver() failing before cnss2 was up.
 - Evidence: review-integrated-20261206/impl-msifix6/run-20261206/boot28-live-dmesg.txt
   (host-side stream, 16k lines, exact last two lines above).
+
+## 2026-12-06 (5th) -- WiFi: narrowing the qca_cld3 wedge; verbose cnss logging needs no rebuild
+- Neon's NEXT8 lists the five blocking points after `cnss: PCI link is already resumed`:
+  cnss_pci_set_wlaon_pwr_ctrl() (first BAR0 window read of WLAON_QFPROM_PWR_CTRL_REG),
+  set_mhi_state(INIT) -> mhi_prepare_for_power_up(), store_qrtr_node_id (no-op on single
+  card), set_mhi_state(POWER_ON) -> mhi_sync_power_up() (up to 60 s, and cnss_pci_init_smmu
+  is a stub without CONFIG_PCI_MSM), and finally the unbounded wait_for_completion on
+  CNSS_EVENT_SYNC_UNKILLABLE (blocks only insmod).
+  A silent whole-box death with no call trace points at the BAR0 MMIO read or the MHI
+  DMA/register access, i.e. a bus/NOC hang rather than a software wait.
+- Zero-build visibility: cnss2 prints go through cnss_debug_log_print(), and the level is
+  writable at runtime:
+      echo "kern_log_level 0" > /sys/kernel/debug/cnss/control_params
+  which enables DEBUG_LOG, so "Setting MHI state: INIT/POWER_ON" appears and tells us whether
+  the hang is before MHI init (wlaon/BAR0) or inside MHI power up.
+- qca_cld3_wlan exposes qdf_log_dump_at_kernel_enable=1 for kernel-side driver logs.
+- Firmware that must exist for QCA6390: amss20.bin (fallback amss.bin), m3.bin,
+  bdwlan.elf/e*/bin, regdb.bin, aux_ucode.elf, WCNSS_qcom_cfg.ini, wlan_mac.bin under
+  /vendor/firmware_mnt/image/qca6390 and /vendor/firmware/wlan/qca_cld/qca6390.
+- boot29 script prepared (/tmp/opencode/boot29.sh): firmware inventory, stock -> bootloader ->
+  fastboot boot, host-side dmesg stream, load 20..60, raise cnss log level, background
+  insmod of 90-qca, then poll aliveness and save the stream.
+- Evidence: review-neon-wifi2-20261206/NEXT8.md.
