@@ -73,3 +73,23 @@ SWR master resume (`wcd938x_slave_bind` only retries 100 us x N).
 
 Do not treat the mock/zero-module HAL or a patched framework as the fix; both
 hide the audio-card failure rather than resolving it.
+
+## CONFIRMED FIX (2026-12-06, live capture by Antigravity Neon 4 Medium)
+
+The earlier "DT ruled out" conclusion compared only the audio subtree. The real
+cause is outside it, under `/soc/pinctrl@f000000/`:
+
+- The DTB repack decodes with `dtc -s` (alphabetical sort) and recompiles the
+  sorted text. That moved `config` before `mux` in `wcd938x_reset_active` and
+  `wcd938x_reset_sleep`.
+- Both `mux` nodes carry `function = "func2"`, which does not exist in
+  pinctrl-kona for gpio32. `create_pinctrl()` keeps only the last map entry's
+  return value, so with `mux` last `devm_pinctrl_get()` returned `-EINVAL`,
+  `soc:msm_cdc_pinctrl@32` never probed, and the codec stayed in hardware reset.
+- Fix: set `function = "gpio"` in both `.../wcd938x_reset_{active,sleep}/mux`
+  nodes (gpio32's valid function) and allowlist the two updates. No kernel,
+  module or framework change.
+- Verified on image `93c50214...`: `msm-cdc-pinctrl` bound, `gpio32 out high`,
+  `kona-mtp-snd-card` registered, `sys.boot_completed=1` at ~130 s, no
+  SoundTrigger `-19`/Watchdog. Details:
+  `review-soundtrigger-neon4-20261206/CONFIRMED-FIX.md`.

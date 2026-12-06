@@ -13672,3 +13672,16 @@ review-charging-20261205/runtime-20261205-neon2/.
 - v2.21's stage13 init + `fx3-drm-test-v221` registered the card at 12.1 s;
   next step is to rebuild that ramdisk pair with the charging changes.
   Evidence: `review-integrated-20261206/ROOTCAUSE-SOUNDTRIGGER.md`.
+
+## 2026-12-06 -- SoundTrigger boot loop FIXED: WCD938x reset pinctrl func2 -> gpio
+- Neon 4 Medium live capture: `soc:msm_cdc_pinctrl@32` unbound, `gpio32` input
+  low, `func2` absent from pinctrl-kona. `dtc -s` sorting moved `config` before
+  `mux`; `create_pinctrl()` keeps only the last map entry's return, so
+  `devm_pinctrl_get()` failed and `wcd938x_reset()` (ignored) left the codec in
+  reset. SWR slaves never enumerated; card registration deferred forever.
+- Fix: final raw DTB `wcd938x_reset_{active,sleep}/mux` `function = "gpio"`,
+  two allowlisted updates. Image `93c50214...`, ABI/DT/CPIO gates PASS.
+- Boot verified: `msm-cdc-pinctrl` bound, `gpio32 out high`,
+  `kona-mtp-snd-card` registered, `sys.boot_completed=1` at ~130 s, no
+  SoundTrigger `-19`/Watchdog, ADSP running. Evidence:
+  `review-soundtrigger-neon4-20261206/CONFIRMED-FIX.md`.
