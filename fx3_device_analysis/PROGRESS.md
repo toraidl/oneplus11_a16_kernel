@@ -13953,3 +13953,22 @@ review-charging-20261205/runtime-20261205-neon2/.
   ends without an oops, so the next run streams dmesg to the host and loads 90-qca by hand.
 - Evidence: review-integrated-20261206/impl-msifix6/run-20261206/boot27*.txt,
   review-neon-wifi2-20261206/NEXT7.md.
+
+## 2026-12-06 (4th) -- WiFi: cnss2 fully works; the wedge is qca_cld3_wlan's init
+- With autoload off, boot28 stayed clean (no WiFi), then the stack was loaded by hand with
+  `dmesg -w` streamed to the host so the tail could not be lost:
+    [178.88] CNSS2: QCA6390 RC0 bus absent; handing off PCIe enumeration
+    [178.89] msm_pcie_enable / pcie_phy_init / msm_pcie_link_train all OK
+    [178.97] MSI: blocking root port 0000:00:00.0 from msm_msi pool
+    [178.98] CNSS2: alloc(32, flags=0x2) ret=32 ; cnss_pci_probe succeeded ; Platform driver probed
+  and no wedge: the box stayed alive with both driver links present and the endpoint config
+  readable (17cb:1101). Loading 20/30/40/45/50/60 by hand is therefore safe and repeatable.
+- Loading 90-qca_cld3_wlan.ko is what kills it:
+    [201.446] qca_cld3_wlan: Loading driver v5.2.1.62O +PANIC_ON_BUG; cld:; cmn:; dev:wlan
+    [201.447] cnss: PCI link is already resumed
+    <no further output, shell dead, USB still enumerated, power-key reset needed>
+  So the remaining blocker is the WLAN driver's own init path (firmware/QMI handshake with
+  cnss2), not PCIe, not enumeration, not MSI. Its earlier "Invalid argument" was only
+  cnss_wlan_register_driver() failing before cnss2 was up.
+- Evidence: review-integrated-20261206/impl-msifix6/run-20261206/boot28-live-dmesg.txt
+  (host-side stream, 16k lines, exact last two lines above).
