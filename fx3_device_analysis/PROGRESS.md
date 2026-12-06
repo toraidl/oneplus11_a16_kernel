@@ -13861,3 +13861,16 @@ review-charging-20261205/runtime-20261205-neon2/.
   powers on and enumerates.
 - Evidence: review-integrated-20261206/impl-cnss2fix/, review-neon-wifi2-20261206/NEXT3.md,
   NEXT4.md.
+
+## 2026-12-06 -- WiFi: RC-gate recovery patch built; cold boot did not come back
+- Neon built a second cnss2 (943f16cf) that, when the RC config space reads 0xffff, forces
+  msm_pcie_pm_control(SUSPEND, LINKDOWN|FORCE_SUSP) -> RESUME to retrain the link and then
+  rescans; it also keeps the QCA6390 32-vector MSI table with a one-MSI fallback and skips
+  cnss_pci_suspend_pwroff when !CONFIG_PCI_MSM. ABI: module_layout 0x0222dd63,
+  msm_pcie_enumerate 0x83a5a53a, msm_pcie_pm_control 0x632971a3, 328/328 imports resolved.
+- Staged into /data/local/tmp/fx3mods/60-cnss2.ko and cold booted on 17-wifidt; the phone did
+  not re-enumerate on the 8T afterwards (typec "Sink attached", no 22d9 device, no adb), so the
+  forced suspend/resume path cannot yet be judged — it may have hung the kernel.
+- Next session should prefer instrumentation over forced retrain: print cfg_access/link_status
+  in msm_pcie_oper_conf and the Linkdown IRQ/PERST transitions, then decide.
+- Evidence: review-integrated-20261206/impl-cnss2fix2/.

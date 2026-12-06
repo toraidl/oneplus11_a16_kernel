@@ -1,0 +1,165 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-8b/work/wlan-src/platform/cnss2/pci_platform.h	2026-12-06 05:53:25.092453673 +0800
++++ /tmp/opencode/cnss2fix2/wlan-src/platform/cnss2/pci_platform.h	2026-12-06 17:41:58.201721630 +0800
+@@ -130,13 +130,22 @@
+ static inline int _cnss_pci_get_reg_dump(struct cnss_pci_data *pci_priv,
+ 			   u8 *buf, u32 len);
+ #else
+-/* The Qualcomm host driver exposes this typed RC enumeration entry point. */
++/* The Qualcomm host driver exposes these typed RC entry points. */
+ extern int msm_pcie_enumerate(u32 rc_idx);
++extern int msm_pcie_pm_control(unsigned int pm_opt, u32 busnr, void *user,
++			       void *data, u32 options);
++
++#define CNSS_MSM_PCIE_SUSPEND		1U
++#define CNSS_MSM_PCIE_RESUME		2U
++#define CNSS_MSM_PCIE_OPT_LINKDOWN	BIT(0)
++#define CNSS_MSM_PCIE_OPT_FORCE_SUSP	BIT(4)
+ 
+ static inline int _cnss_pci_enumerate(struct cnss_plat_data *plat_priv, u32 rc_num)
+ {
+ 	struct pci_bus *bus = pci_find_bus(rc_num, 0);
+-	int ret;
++	struct pci_dev *rc_dev;
++	u16 vid = 0;
++	int ret, ret_s, ret_r;
+ 
+ 	if (!bus) {
+ 		if (plat_priv->device_id != QCA6390_DEVICE_ID || rc_num != 0)
+@@ -147,6 +156,24 @@
+ 		pr_info("CNSS2: QCA6390 RC0 enumeration handoff returned %d\n", ret);
+ 		return ret;
+ 	}
++
++	rc_dev = pci_get_slot(bus, 0);
++	if (rc_dev) {
++		pci_read_config_word(rc_dev, PCI_VENDOR_ID, &vid);
++		if (vid == 0xffff && plat_priv->device_id == QCA6390_DEVICE_ID &&
++		    rc_num == 0) {
++			ret_s = msm_pcie_pm_control(CNSS_MSM_PCIE_SUSPEND, rc_num,
++						    rc_dev, NULL,
++						    CNSS_MSM_PCIE_OPT_LINKDOWN |
++						    CNSS_MSM_PCIE_OPT_FORCE_SUSP);
++			ret_r = msm_pcie_pm_control(CNSS_MSM_PCIE_RESUME, rc_num,
++						    rc_dev, NULL, 0);
++			pr_info("CNSS2: RC%u config locked (vid=0xffff); pm_control susp=%d res=%d\n",
++				rc_num, ret_s, ret_r);
++		}
++		pci_dev_put(rc_dev);
++	}
++
+ 	pci_lock_rescan_remove();
+ 	pci_rescan_bus(bus);
+ 	pci_unlock_rescan_remove();
+@@ -192,8 +219,31 @@
+ 	return 0;
+ }
+ 
++static struct cnss_msi_config cnss_qca6390_msi_cfg __maybe_unused = {
++	.total_vectors = 32,
++	.total_users = MSI_USERS,
++	.users = (struct cnss_msi_user[]) {
++		{ .name = "MHI", .num_vectors = 3, .base_vector = 0 },
++		{ .name = "CE", .num_vectors = 10, .base_vector = 3 },
++		{ .name = "WAKE", .num_vectors = 1, .base_vector = 13 },
++		{ .name = "DP", .num_vectors = 18, .base_vector = 14 },
++	},
++};
++
++static struct cnss_msi_config cnss_qca6390_one_msi_cfg __maybe_unused = {
++	.total_vectors = 1,
++	.total_users = MSI_USERS,
++	.users = (struct cnss_msi_user[]) {
++		{ .name = "MHI", .num_vectors = 3, .base_vector = 0 },
++		{ .name = "CE", .num_vectors = 1, .base_vector = 0 },
++		{ .name = "WAKE", .num_vectors = 1, .base_vector = 0 },
++		{ .name = "DP", .num_vectors = 1, .base_vector = 0 },
++	},
++};
++
+ static inline int cnss_pci_get_msi_assignment(struct cnss_pci_data *pci_priv)
+ {
++	pci_priv->msi_config = &cnss_qca6390_msi_cfg;
+ 	return 0;
+ }
+ 
+@@ -215,23 +265,34 @@
+ 
+ static inline int cnss_pci_get_one_msi_assignment(struct cnss_pci_data *pci_priv)
+ {
+-	return -EOPNOTSUPP;
++	pci_priv->msi_config = &cnss_qca6390_one_msi_cfg;
++	return 0;
+ }
+ 
+ static inline bool cnss_pci_fallback_one_msi(struct cnss_pci_data *pci_priv,
+ 					     int *num_vectors)
+ {
+-	return false;
++	struct pci_dev *pci_dev = pci_priv->pci_dev;
++
++	cnss_pci_get_one_msi_assignment(pci_priv);
++	*num_vectors = pci_alloc_irq_vectors(pci_dev, 1, 1, PCI_IRQ_MSI);
++	if (*num_vectors < 0) {
++		pr_err("CNSS2: fallback one MSI failed: %d\n", *num_vectors);
++		return false;
++	}
++	pr_info("CNSS2: fallback to one MSI vector succeeded\n");
++	return true;
+ }
+ 
+ static inline bool cnss_pci_is_one_msi(struct cnss_pci_data *pci_priv)
+ {
+-	return false;
++	return pci_priv->msi_config &&
++	       pci_priv->msi_config->total_vectors == 1;
+ }
+ 
+ static inline int cnss_pci_get_one_msi_mhi_irq_array_size(struct cnss_pci_data *pci_priv)
+ {
+-	return 0;
++	return 3;
+ }
+ 
+ static inline bool cnss_pci_is_force_one_msi(struct cnss_pci_data *pci_priv)
+--- /home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-8b/work/wlan-src/platform/cnss2/pci.c	2026-12-06 05:52:39.257069165 +0800
++++ /tmp/opencode/cnss2fix2/wlan-src/platform/cnss2/pci.c	2026-12-06 17:41:58.257720845 +0800
+@@ -7289,16 +7289,22 @@
+ 	}
+ 
+ 	ret = cnss_pci_enable_bus(pci_priv);
+-	if (ret)
++	if (ret) {
++		pr_info("CNSS2: cnss_pci_enable_bus failed ret=%d\n", ret);
+ 		goto dereg_pci_event;
++	}
+ 
+ 	ret = cnss_pci_enable_msi(pci_priv);
+-	if (ret)
++	if (ret) {
++		pr_info("CNSS2: cnss_pci_enable_msi failed ret=%d\n", ret);
+ 		goto disable_bus;
++	}
+ 
+ 	ret = cnss_pci_register_mhi(pci_priv);
+-	if (ret)
++	if (ret) {
++		pr_info("CNSS2: cnss_pci_register_mhi failed ret=%d\n", ret);
+ 		goto disable_msi;
++	}
+ 
+ 	switch (pci_dev->device) {
+ 	case QCA6174_DEVICE_ID:
+@@ -7340,10 +7346,12 @@
+ 		goto out;
+ 	if (cnss_is_dual_wlan_enabled() && !plat_priv->enumerate_done)
+ 		goto probe_done;
+-	cnss_pci_suspend_pwroff(pci_dev);
++	if (IS_ENABLED(CONFIG_PCI_MSM))
++		cnss_pci_suspend_pwroff(pci_dev);
+ 
+ probe_done:
+ 	set_bit(CNSS_PCI_PROBE_DONE, &plat_priv->driver_state);
++	pr_info("CNSS2: cnss_pci_probe succeeded for 0x%x\n", pci_dev->device);
+ 
+ 	return 0;
+ 
