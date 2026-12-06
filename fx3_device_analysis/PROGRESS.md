@@ -13685,3 +13685,36 @@ review-charging-20261205/runtime-20261205-neon2/.
   `kona-mtp-snd-card` registered, `sys.boot_completed=1` at ~130 s, no
   SoundTrigger `-19`/Watchdog, ADSP running. Evidence:
   `review-soundtrigger-neon4-20261206/CONFIRMED-FIX.md`.
+
+## 2026-12-06 -- blocker re-review (Neon 4 High): probe persistence defect is the real blocker
+- Independent read-only audit (Neon 4, thought_level=high) of the current tree; the two
+  2026-11-29 conclusions are closed, not open: TLMM `gpio-reserved-ranges = <28 4>, <40 4>`
+  was fixed by `tlmm-reserved-ranges-20261129` (173 pins read clean) and is still present in
+  `final-raw.dtb`; ADC5 `board_id` ch 0x12 and `vcoin` 0x85 were repaired by
+  `adc5-channel-repair-20261129` (`qcom-spmi-adc5.ko 40b2ca9b`), and `93c50214` samples all
+  three ADC5 paths with IRQ 357/381/398.
+- New defect, coordinator-verified in source and in the packed binary: `fx3-stage4-probe`
+  still locks `/data/local/tmp/fx3log/pid` and `execl`s `/data/local/tmp/fx3log/capture.sh`,
+  so the `impl-gpl2` ramdisk `/fx3-persist.sh` fix is dead code and a stale `/data` PID can
+  again drop touch, keys, logging and the watchdog cancel.
+- Corrected ranking: (1) probe persistence chain + the unverified `impl-gpl` P0 fixes
+  (battery `.indexed=1`, speaker `EXPORT_SYMBOL_GPL`, physical keys), (2) WiFi-8b `mhi.ko`
+  plus the 4-symbol `q6_dlkm` ABI closure and `/data` late load, (3) camera CPAS
+  `gcc_ahb_clk`, the `sscrpcd -87` storm and the 114-130 s boot path.
+- Evidence: `review-neon-20261206/ANALYSIS.md`.
+
+## 2026-12-06 -- probefix: probe reads ramdisk /fx3-persist.sh, tmpfs PID lock; image built offline
+- Implemented by Hydrogen (Gemini 4, thought_level=medium) and re-verified by the coordinator.
+  Only `fx3-stage4-probe` changed: `load_ramdisk_persist_script()` reads `/fx3-persist.sh`
+  before the poll loop; `persist_pid_alive()` reads `/dev/.fx3-persist.pid`; `start_persist()`
+  stages the script atomically to `/dev/.fx3-persist.sh` and runs it via `sh`, with no `/data`
+  fallback (`persist=no_ramdisk_script` otherwise). `plant_audio_triggers()` and
+  `guard_capacity()` untouched.
+- `boot-integrated-8-probefix.img` d96486e7... (99,819,520 B, 843,776 B headroom) from base
+  dd959a39...; kernel Image 6f1c834c..., `final-raw.dtb` 82ef44b3..., 156 B bootconfig payload
+  and last-40-byte footer byte-identical; CPIO 164 records, exactly one member differs
+  (`fx3-stage4-probe` 185a66e3...); 129/129 modules ABI PASS; gzip padding grew by 1 B to keep
+  the bootconfig 4-byte aligned.
+- Probe rebuild from the new source is byte-identical (NDK r28c, `-Wall -Wextra -Werror`, zero
+  warnings). Offline only: the single reviewed `fastboot boot` is pending user approval.
+- Evidence: `review-integrated-20261206/impl-probefix/`.
