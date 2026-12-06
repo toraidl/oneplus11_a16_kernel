@@ -13823,3 +13823,20 @@ review-charging-20261205/runtime-20261205-neon2/.
   mitigation prevents the kernel freeze. Volume-key capture attempts failed because the device
   was off the bus.
 - Evidence: review-integrated-20261206/impl-audio16/.
+
+## 2026-12-06 -- WiFi: pcie device_type/bus-range DT fix; platform bind still open
+- Neon root cause: the 5.15 PCI host bridge only parses ranges for nodes with device_type="pci"
+  (or a pcie-like name). qcom,pcie@1c00000/1c10000 lacked it, so ranges fell back to the default
+  parser and the BAR windows were empty (BAR 13/14 no space, BAR 15 64bit-pref failed).
+- Second finding: the earlier config ID 0xffff / rc=134 (PCIBIOS_DEVICE_NOT_FOUND) came from
+  binding cnss2 by hand after RC0 had already enumerated: cnss_power_on_device toggles
+  wlan-en-gpio, the link drops, and config reads return all ones. The correct flow is cnss2
+  power-on first, then msm_pcie_enumerate(0), with no pre-enumeration.
+- boot-integrated-17-wifidt.img 9f498f59 (99,774,464 B) adds device_type="pci" and
+  bus-range=<0 1> to both pcie nodes via fdtoverlay; DTB 6e22728a -> 5146a521; CPIO and kernel
+  byte-identical to 13-mhi.
+- Runtime so far: RC0 still enumerates 17cb:1101, but the cnss2 platform device still has no
+  driver bound, so cnss_pci never registers and qca_cld3_wlan is not loaded. The host-bridge
+  ranges confirmation and the reason the platform probe does not bind still need the next run;
+  adb dropped again mid-check (8T link).
+- Evidence: review-integrated-20261206/impl-wifi17/, review-neon-wifi2-20261206/NEXT2.md.
