@@ -14256,3 +14256,24 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Caveat: this session came from `fastboot boot`; a reboot returns to stock. Persisting needs a
   decision on flashing the boot partition (device approval required). The 8T was at 3% battery and
   is no longer needed for this link.
+
+
+## 2026-12-07 (1st) -- Linux 6.18 迁移可行性调研：路线裁决 NO-GO / GO-Linux / RECOMMENDED
+- Question: 在当前已跑通 Android 17 (ColorOS) 的 Find X3 / SM8250 5.15.197 之上，
+  内核是否值得迁移到 Linux 6.18。
+- Delegated research (acpRegistry_devin / gemini-4-neon-high, thought_level=high, shared checkout):
+  [Kernel 6.18 migration research](t3-thread://v2/5345ece3-e892-4acd-ba14-3da70988e589/thread:delegated-task:command%3Amcp%3Ab71a2ff0-2e62-4c2e-8bc0-f28116ec63b8%3Adelegate-task%3A3f02bd5f-8575-4742-9874-75b3b5016f80)
+- Deliverables: fx3_device_analysis/kernel-6.18-migration-20261207/
+    KERNEL_6.18_MIGRATION_GUIDE.md (405 lines), API_BREAKAGE_MATRIX.tsv (48 rows),
+    SOURCES.md (89 sources), VERIFICATION.md (coordinator spot-check).
+- Verdict: A (ACK android17-6.18 + keep stock ColorOS) = NO-GO;
+  B (mainline 6.18 + non-Android Linux) = GO but loses FP/SuperVOOC/multi-cam/VoLTE;
+  C (stay 5.15.197 + selective backports) = RECOMMENDED.
+- Coordinator re-computed the load-bearing facts: kernel.org shows 6.18 longterm 6.18.67
+  (released 2025-11-30, EOL Dec 2028) and 5.15.227 is EOL; android17-6.18 refs and
+  bazel/constants.scl (KMI_GENERATION=5, clang r584948c) exist as cited; v6.18 headers confirm
+  timer_delete*/timer_container_of, int gpio_chip.set, i2c single-arg probe + void remove,
+  and removal of of_get_named_gpio_flags.
+- Corrections applied: kernel point versions 6.18.66/6.12.120/6.6.163 -> .67/.121/.164.
+- Caveat: 8 matrix rows stay marked 需验证; Qualcomm 6.18 kona BSP absence is a negative finding
+  not independently re-searched. Equipment untouched: no adb, no flash, no build.
