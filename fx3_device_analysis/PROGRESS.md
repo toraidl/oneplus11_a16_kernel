@@ -14209,3 +14209,17 @@ review-charging-20261205/runtime-20261205-neon2/.
   3. Rebuild the WLAN driver with MODNAME=qca_cld3_qca6390 so /proc/modules matches what the
      vendor HAL looks for (otherwise the UI path tries to insmod the 4.19 module from /vendor).
 - Evidence: review-neon-wifi2-20261206/NEXT14.md.
+- A first native image was produced by the analysis thread: impl-wifi18/boot-integrated-18-wifinative.img
+  (sha256 f065ba8c..., built from 17-wifidt). It adds `qcom,same-dt-multi-dev` to the cnss node and
+  extends the ramdisk loader to set firmware_class.path to
+  /data/vendor/wifi/fw,/vendor/firmware_mnt/image,/vendor/firmware,/odm/firmware, wait for the
+  cnss2+cnss_pci links, write fs_ready=1 before loading 90, then wait for wlan0, create /dev/wlan
+  and set wlan.driver.status=ok.
+- Not yet verified: it requires /data/vendor/wifi/fw/wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini
+  (with gInterfaceChangeWait=0 and gRuntimePM=0 before END) and the staged modules on /data; the
+  8T bridge dropped the phone before these could be checked. Also the module is still named
+  90-qca_cld3_wlan.ko, while the vendor HAL looks for qca_cld3_qca6390 in /proc/modules.
+- Next session order: (1) create the /data/vendor/wifi/fw ini override, (2) stage modules and
+  confirm SHAs, (3) `fastboot boot` the 18 image from stock, (4) check whether wlan0 comes up with
+  no manual steps and whether the UI can enable WiFi, (5) if the HAL still refuses, rebuild the
+  driver as MODNAME=qca_cld3_qca6390.

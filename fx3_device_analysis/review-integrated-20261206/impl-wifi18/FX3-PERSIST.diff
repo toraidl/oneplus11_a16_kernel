@@ -1,0 +1,55 @@
+--- 17-wifidt/fx3-persist.sh
++++ 18-wifinative/fx3-persist.sh
+@@ -41,6 +41,12 @@
+ done
+ echo "$(stamp) qup bind attempts=$BOUND" >> "$D/qupbind.log"
+ 
++# ---- native WiFi firmware search path (vendor override + stock fw) ----
++if [ -w /sys/module/firmware_class/parameters/path ]; then
++  printf '%s' '/data/vendor/wifi/fw,/vendor/firmware_mnt/image,/vendor/firmware,/odm/firmware' > /sys/module/firmware_class/parameters/path 2>>"$D/modload.log"
++  echo "$(stamp) firmware_class.path=$(cat /sys/module/firmware_class/parameters/path 2>/dev/null)" >> "$D/modload.log"
++fi
++
+ MODDIR=/data/local/tmp/fx3mods
+ if [ -d "$MODDIR" ]; then
+   echo "=== $(stamp) module load begin" >> "$D/modload.log"
+@@ -53,8 +59,38 @@
+       src="$OVRDIR/$bn"
+       tag=" (ramdisk-override)"
+     fi
++    if [ "$bn" = "90-qca_cld3_wlan.ko" ]; then
++      i=0
++      while [ "$i" -lt 25 ]; do
++        [ -e /sys/bus/platform/devices/b0000000.qcom,cnss-qca6390/driver ] && [ -e /sys/bus/pci/devices/0000:01:00.0/driver ] && break
++        sleep 0.2
++        i=$((i+1))
++      done
++      if [ -w /sys/devices/platform/soc/b0000000.qcom,cnss-qca6390/fs_ready ]; then
++        echo 1 > /sys/devices/platform/soc/b0000000.qcom,cnss-qca6390/fs_ready 2>>"$D/modload.log"
++        echo "$(stamp) cnss2 fs_ready=1 rc=$?" >> "$D/modload.log"
++      fi
++    fi
+     /system/bin/insmod "$src" >> "$D/modload.log" 2>&1
+-    echo "$(stamp) insmod $bn$tag rc=$?" >> "$D/modload.log"
++    ins_rc=$?
++    echo "$(stamp) insmod $bn$tag rc=$ins_rc" >> "$D/modload.log"
++    if [ "$bn" = "90-qca_cld3_wlan.ko" ] && [ "$ins_rc" -eq 0 ]; then
++      i=0
++      while [ "$i" -lt 25 ]; do
++        [ -d /sys/class/net/wlan0 ] && break
++        sleep 0.2
++        i=$((i+1))
++      done
++      if [ -d /sys/class/net/wlan0 ]; then
++        if [ ! -e /dev/wlan ]; then
++          ln -sf /dev/null /dev/wlan 2>>"$D/modload.log"
++          chmod 0666 /dev/wlan 2>>"$D/modload.log"
++        fi
++        setprop wlan.driver.status ok
++        setprop vendor.wlan.driver.status ok
++        echo "$(stamp) wifi_native_ready wlan0=1 dev_wlan=$(ls -l /dev/wlan 2>/dev/null) status=$(getprop wlan.driver.status)" >> "$D/modload.log"
++      fi
++    fi
+   done
+   echo "=== $(stamp) module load end" >> "$D/modload.log"
+ else
