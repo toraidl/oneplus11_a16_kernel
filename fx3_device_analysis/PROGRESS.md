@@ -13772,3 +13772,21 @@ review-charging-20261205/runtime-20261205-neon2/.
 - The swap tool used for 11/13 had a missing CPIO filesize update when the replacement
   changed size; the bad first 13 build (b32dac36) was discarded before booting.
 - Evidence: review-integrated-20261206/impl-wifi12/, impl-wifi13/.
+
+## 2026-12-06 -- WiFi RC0 enumerates after pci-msm clock-name fix; audio stall narrowed to audio_extend
+- pci-msm: the WiFi-8 patch built legacy clock names as "%s" instead of "pcie_%s", so the
+  pcie_tbu_clk lookup failed and probe returned -22. Rebuilt 00-pci-msm-drv.ko dbca1e47
+  (vermagic, module_layout 0x0222dd63 and msm_pcie_enumerate 0x83a5a53a unchanged; imports
+  and exports identical). On device, RC0 now enumerates: 0000:00:00.0 17cb:010b and
+  0000:01:00.0 17cb:1101 (QCA6390).
+- Remaining WiFi blocker: the cnss2 platform driver does not bind
+  b0000000.qcom,cnss-qca6390 (device and driver both present, no driver link, not deferred),
+  so no PCI driver is registered, and 90-qca_cld3_wlan fails EINVAL.
+- Audio: 11-gaugeonly + only q6_dlkm fe1e991a boots normally (2769 at 33 s, bootanim,
+  kona-mtp-snd-card registered, q6_dlkm refcount 13). 14-audio (q6 + audio_extend 4ea7294f)
+  hangs at 22d9:2767 with no boot animation, so the stall is in audio_extend_dlkm 4ea7294f;
+  the audioext-only confirmation image boot-15-audioext.img (2adf4361) is staged offline.
+- 8T bridge battery ran flat, so device runs are paused; the working base remains
+  11-gaugeonly (089a6742).
+- Evidence: review-integrated-20261206/impl-pciefix/, impl-audio15/run-20261206/,
+  impl-wifi13/run-20261206/boot13b-*.

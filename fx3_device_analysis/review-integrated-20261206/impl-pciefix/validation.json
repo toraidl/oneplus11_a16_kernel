@@ -1,0 +1,48 @@
+{
+  "artifact": "/home/bruce/kernel_build/fx3_device_analysis/review-integrated-20261206/impl-pciefix/00-pci-msm-drv.ko",
+  "sha256": "dbca1e475f0094abf7b5d129450cced03c4bc63955c375c757ac9a5ee6bab262",
+  "size_bytes": 1448688,
+  "baseline_artifact": "/home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-8/wifi-modules/00-pci-msm-drv.ko",
+  "baseline_sha256": "150cdc647ee68b69528837650f0840d6542cc1f04203ae9662f1ae1285891496",
+  "baseline_size_bytes": 1449224,
+  "patch_file": "/home/bruce/kernel_build/fx3_device_analysis/review-integrated-20261206/impl-pciefix/pci-msm-legacy-clk-prefix.patch",
+  "gates": {
+    "vermagic": {
+      "status": "PASS",
+      "expected": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "actual": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64"
+    },
+    "module_layout_crc": {
+      "status": "PASS",
+      "expected": "0x0222dd63",
+      "actual": "0x0222dd63"
+    },
+    "msm_pcie_enumerate_export_crc": {
+      "status": "PASS",
+      "expected": "0x83a5a53a",
+      "actual": "0x83a5a53a"
+    },
+    "modversions_import_diff_vs_baseline": {
+      "status": "PASS",
+      "diff_lines": 0,
+      "summary": "identical import symbol and CRC set"
+    },
+    "exports_diff_vs_baseline": {
+      "status": "PASS",
+      "diff_lines": 0,
+      "summary": "identical export symbol and CRC set"
+    },
+    "readelf_undefined_symbols": {
+      "status": "PASS",
+      "total_und": 192,
+      "diff_vs_baseline_lines": 0,
+      "missing_in_vmlinux_or_module_symvers": 0,
+      "readelf_output": "logs/readelf-s.txt"
+    },
+    "format_string_present": {
+      "status": "PASS",
+      "matched_strings": ["pcie_%s", "pcie_%u_%s"]
+    }
+  },
+  "overall": "PASS"
+}
