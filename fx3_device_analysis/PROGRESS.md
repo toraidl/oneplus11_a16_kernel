@@ -13995,3 +13995,22 @@ review-charging-20261205/runtime-20261205-neon2/.
   fastboot boot, host-side dmesg stream, load 20..60, raise cnss log level, background
   insmod of 90-qca, then poll aliveness and save the stream.
 - Evidence: review-neon-wifi2-20261206/NEXT8.md.
+
+## 2026-12-06 (6th) -- WiFi: the wedge is the first BAR0 access during MHI power-on
+- boot29 loaded 20..60 by hand (all rc=0, box stable), set
+  `echo "kern_log_level 0" > /sys/kernel/debug/cnss/control_params` (kern_log_level: 0 read back),
+  then insmod'ed 90-qca_cld3_wlan in the background with
+  qdf_log_dump_at_kernel_enable=1 while dmesg streamed to the host.
+- Last two lines before the box died:
+    151.637 qca_cld3_wlan: Loading driver v5.2.1.62O +PANIC_ON_BUG; cld:; cmn:; dev:wlan
+    151.647 mhi mhi0: Requested to power ON
+  then no output at all: no oops, no call trace, adb dead, power-key reset needed.
+- So cnss_wlan_register_driver / cnss_power_on_device / wlaon pwr ctrl all pass and the hang
+  is inside mhi_sync_power_up(), i.e. the first MMIO access to the endpoint BAR0 (MHI/BHI
+  registers). Config-space access works (the RC's own config mechanism), so the suspect is the
+  outbound iATU window mapping for the BAR0 MEM range, not the PCIe link.
+- Cheapest next probe: read the same CPU-visible BAR0 address from userspace on stock (baseline)
+  and on 5.15 after enumeration but before 90-qca (devmem 0x60300000). If the 5.15 read wedges
+  the box, the iATU window is confirmed broken and pci-msm's outbound mapping is the target.
+- Evidence: review-integrated-20261206/impl-msifix6/run-20261206/boot29-live-dmesg.txt,
+  /tmp/opencode/boot29.sh (driverless flow), NEXT8.md.
