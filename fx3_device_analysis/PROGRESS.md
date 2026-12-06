@@ -14057,3 +14057,26 @@ review-charging-20261205/runtime-20261205-neon2/.
   the DMS lookup can be established (cnss-daemon / qmi_rmnet userspace) or whether the MAC
   fetch must be bypassed (fallback MAC) so the driver can boot the firmware.
 - Evidence: impl-msifix6/run-20261206/boot30*.txt, boot31-live-dmesg.txt, /tmp/opencode/fwlink.sh.
+
+## 2026-12-06 (9th) -- WiFi: driver loads; MAC is the last link in the chain
+- impl-msifix7 (56f37624) makes the DMS MAC step non-fatal and shortens the retry loop.
+  boot32 result: no more wedge (box alive 260 s+), and for the first time
+    90-qca_cld3_wlan.ko insmod rc=0
+  with qca_cld3_wlan (10.9 MB) resident and cnss2 held by it. No wlan0 yet.
+- Sequence:
+    152.963 cnss: QMI WLFW service connected   <- firmware is up and QMI works
+    153.024 cnss: Failed to load REGDB: regdb.bin, ret: -2        (file absent everywhere,
+                                                                   incl. stock -> non-fatal)
+    153.057 cnss: Unable to load qdss_trace_config_v2.cfg ret -2  (same)
+    153.059 cnss: Qmi fail: respons with error:57 / request rejected, req 55 /
+                 pcss recovery setting failed
+    153.304 cnss: DMS MAC unavailable, continuing without MAC
+    153.305 cnss: Failed to probe host driver, err = -1     <- 1 ms after the MAC step
+    153.305 cnss: Failed to request force wake
+    153.365 cnss: QMI WLFW service disconnected
+- Conclusion: the host (WLAN) driver's probe returns -EPERM because it cannot get a MAC.
+  Next build (impl-msifix8) synthesises a locally administered MAC when DMS is unavailable
+  and still sends it to the firmware via cnss_wlfw_wlan_mac_req_send_sync().
+- Firmware inventory: /vendor/firmware/wlan/qca_cld/qca6390/{WCNSS_qcom_cfg.ini,wlan_mac.bin}
+  exist; regdb.bin and qdss_trace_config_v2.cfg do not exist anywhere on the device.
+- Evidence: impl-msifix6/run-20261206/boot32*.txt, /tmp/opencode/dmesg-live29.txt (boot32 stream).

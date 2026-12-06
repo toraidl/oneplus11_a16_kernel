@@ -1,0 +1,37 @@
+--- /tmp/opencode/msifix5/wlan-src/platform/cnss2/main.c	2026-11-27 13:49:49.488352247 +0800
++++ /tmp/opencode/msifix7/wlan-src/platform/cnss2/main.c	2026-12-06 20:24:40.774221494 +0800
+@@ -82,7 +82,7 @@
+ #define CNSS_TIME_SYNC_PERIOD_DEFAULT	900000
+ #define CNSS_MIN_TIME_SYNC_PERIOD	2000
+ #define CNSS_DMS_QMI_CONNECTION_WAIT_MS 50
+-#define CNSS_DMS_QMI_CONNECTION_WAIT_RETRY 200
++#define CNSS_DMS_QMI_CONNECTION_WAIT_RETRY 4
+ #define CNSS_DAEMON_CONNECT_TIMEOUT_MS  30000
+ #define CNSS_CAL_DB_FILE_NAME "wlfw_cal_db.bin"
+ #define CNSS_CAL_START_PROBE_WAIT_RETRY_MAX 100
+@@ -1003,9 +1003,8 @@
+ 		cfg = cnss_plat_ipc_qmi_daemon_config();
+ 		if (cfg) {
+ 			if (!cfg->dms_mac_addr_supported) {
+-				cnss_pr_err("DMS MAC address not supported\n");
+-				CNSS_ASSERT(0);
+-				return -EINVAL;
++				cnss_pr_err("DMS MAC unavailable (not supported), continuing without MAC\n");
++				return 0;
+ 			}
+ 		}
+ 		for (i = 0; i < CNSS_DMS_QMI_CONNECTION_WAIT_RETRY; i++) {
+@@ -1018,11 +1017,8 @@
+ 			msleep(CNSS_DMS_QMI_CONNECTION_WAIT_MS);
+ 		}
+ 		if (!plat_priv->dms.mac_valid) {
+-			cnss_pr_err("Unable to get MAC from DMS after retries\n");
+-#ifndef OPLUS_FEATURE_WIFI_MAC
+-			CNSS_ASSERT(0);
+-#endif /* OPLUS_FEATURE_WIFI_MAC */
+-			return -EINVAL;
++			cnss_pr_err("DMS MAC unavailable, continuing without MAC\n");
++			return 0;
+ 		}
+ 	}
+ qmi_send:
