@@ -14129,3 +14129,9 @@ review-charging-20261205/runtime-20261205-neon2/.
   trace build to see hdd errors, P2 port cnss_pci_init_smmu into pci_platform.h, P3 silence the
   err=7 log.
 - Evidence: review-neon-wifi2-20261206/NEXT11.md, impl-msifix8/fwlink.sh.
+- Refinement (Neon): no need to mask /odm/firmware. firmware_class's search path is mutable at
+  runtime, so build the tree under /data/local/tmp/fw (flat + the wlan/qca_cld/qca_cld3_wlan
+  ini path) and prepend it to
+  /sys/module/firmware_class/parameters/path, keeping the original vendor paths in the list.
+  fwlink.sh now does that (tmpfs masking is only the fallback when the param write fails) and
+  the driver is loaded with fwpath=/data/local/tmp/fw.
