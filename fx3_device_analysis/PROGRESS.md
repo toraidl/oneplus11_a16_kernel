@@ -14080,3 +14080,27 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Firmware inventory: /vendor/firmware/wlan/qca_cld/qca6390/{WCNSS_qcom_cfg.ini,wlan_mac.bin}
   exist; regdb.bin and qdss_trace_config_v2.cfg do not exist anywhere on the device.
 - Evidence: impl-msifix6/run-20261206/boot32*.txt, /tmp/opencode/dmesg-live29.txt (boot32 stream).
+
+## 2026-12-06 (10th) -- WiFi: host driver probe still -EPERM; fwpath is empty by default
+- impl-msifix8 (f7e0bc18) synthesises a MAC when DMS is unavailable. boot33: the box stays
+  alive, the MAC reaches cnss2, but the FW rejects it and the host probe still fails:
+    142.878 cnss: DMS MAC unavailable, synthesized local MAC 02:e3:87:46:a7:33
+    142.882 cnss: Failed to send WLAN MAC 02:e3:87:46:a7:33 to FW, err = 7 (continuing)
+    142.883 cnss: Failed to probe host driver, err = -1
+    142.883 cnss: Failed to request force wake
+    142.939 cnss: QMI WLFW service disconnected
+- -1 is not informative: qdf_status_to_os_return() maps any unmapped QDF status to -EPERM
+  (default branch), so the driver's real failure status is unknown without its own logs.
+- The driver's kernel logs never appear even with qdf_log_dump_at_kernel_enable=Y
+  (/sys/module/qca_cld3_wlan/parameters shows Y, fwpath empty, qdf_log_flush_timer_period=0).
+  fwpath is empty by default, i.e. the driver has no path for WCNSS_qcom_cfg.ini /
+  wlan_mac.bin, which live under /vendor/firmware/wlan/qca_cld/qca6390 (wlan_mac.bin is a
+  symlink to /mnt/vendor/persist/qca6390/wlan_mac.bin, and that persist directory does not
+  exist, so the NV MAC is unavailable too).
+- The firmware itself does run: /data/vendor/wifi/wlfw_cal_01.bin (875 KB) was written by it.
+- Hazard found: rmmod qca_cld3_wlan then insmod again wedges the whole box (no USB). Do not
+  reload the driver without a reboot.
+- Next: load 90-qca with fwpath=/odm/firmware (where the qca6390 files are symlinked) plus
+  log flush, at first load; and dump the MHI execution environment to see whether the device
+  really reaches mission mode.
+- Evidence: impl-msifix8/, NEXT10.md, /tmp/opencode/dmesg-live29.txt (boot33 stream).

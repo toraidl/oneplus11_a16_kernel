@@ -1,0 +1,59 @@
+--- /tmp/opencode/msifix7/wlan-src/platform/cnss2/main.c	2026-12-06 20:24:40.774221494 +0800
++++ /tmp/opencode/msifix8/wlan-src/platform/cnss2/main.c	2026-12-06 20:34:13.363220468 +0800
+@@ -13,6 +13,7 @@
+ #include <linux/of_device.h>
+ #include <linux/of_gpio.h>
+ #include <linux/pm_wakeup.h>
++#include <linux/random.h>
+ #include <linux/reboot.h>
+ #include <linux/rwsem.h>
+ #include <linux/suspend.h>
+@@ -1003,8 +1004,13 @@
+ 		cfg = cnss_plat_ipc_qmi_daemon_config();
+ 		if (cfg) {
+ 			if (!cfg->dms_mac_addr_supported) {
+-				cnss_pr_err("DMS MAC unavailable (not supported), continuing without MAC\n");
+-				return 0;
++				get_random_bytes(plat_priv->dms.mac,
++						 sizeof(plat_priv->dms.mac));
++				plat_priv->dms.mac[0] = 0x02;
++				plat_priv->dms.mac_valid = 1;
++				cnss_pr_info("DMS MAC unavailable (not supported), synthesized local MAC %pM\n",
++					     plat_priv->dms.mac);
++				goto qmi_send;
+ 			}
+ 		}
+ 		for (i = 0; i < CNSS_DMS_QMI_CONNECTION_WAIT_RETRY; i++) {
+@@ -1017,17 +1023,25 @@
+ 			msleep(CNSS_DMS_QMI_CONNECTION_WAIT_MS);
+ 		}
+ 		if (!plat_priv->dms.mac_valid) {
+-			cnss_pr_err("DMS MAC unavailable, continuing without MAC\n");
+-			return 0;
++			get_random_bytes(plat_priv->dms.mac,
++					 sizeof(plat_priv->dms.mac));
++			plat_priv->dms.mac[0] = 0x02;
++			plat_priv->dms.mac_valid = 1;
++			cnss_pr_info("DMS MAC unavailable, synthesized local MAC %pM\n",
++				     plat_priv->dms.mac);
+ 		}
+ 	}
+ qmi_send:
+-	if (plat_priv->dms.mac_valid)
+-		ret =
+-		cnss_wlfw_wlan_mac_req_send_sync(plat_priv, plat_priv->dms.mac,
+-						 ARRAY_SIZE(plat_priv->dms.mac));
++	if (plat_priv->dms.mac_valid) {
++		ret = cnss_wlfw_wlan_mac_req_send_sync(
++			plat_priv, plat_priv->dms.mac,
++			ARRAY_SIZE(plat_priv->dms.mac));
++		if (ret)
++			cnss_pr_err("Failed to send WLAN MAC %pM to FW, err = %d (continuing)\n",
++				    plat_priv->dms.mac, ret);
++	}
+ 
+-	return ret;
++	return 0;
+ }
+ 
+ static int cnss_cal_db_mem_update(struct cnss_plat_data *plat_priv,
