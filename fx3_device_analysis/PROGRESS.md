@@ -13736,3 +13736,22 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Next: finer markers inside the modload gap (before `[ -d "$MODDIR" ]`, before/after `ls`,
   module count) and a durable record of the probe's own `persist=` line instead of stdout only.
 - Evidence: `review-integrated-20261206/impl-probefix2/run-20261206/`.
+
+## 2026-12-06 -- gauge-only image boots; freeze is the USB replug path, not the image
+- `boot-integrated-11-gaugeonly.img` (089a6742...) is `5-dtfix` with exactly one CPIO
+  member swapped: `fx3-bq28z610-bms.ko` 7d0f432e -> ca0df7a2. Kernel, DTB, bootconfig and the
+  other 163 members are byte-identical.
+- Booted with `cap=94`, `boot_completed=1`, `bootanim=stopped` at uptime 147 s. The same base
+  without the swap reports `battery/capacity: No data available` and
+  `smblib_get_prop_batt_capacity ... rc=-517`, and is shut down by the framework at ~105 s.
+  So the battery shutdown is the gauge module, and the gpl gauge build is not itself a hang.
+- The freeze follows the USB replug: unplugged at boot animation and never replugged, the
+  phone stays fully usable; replugging freezes it. The oplusreserve5 tail ends on
+  `usbpd0: Type-C Sink connected` -> `current_now rc=-19` -> `USB_STATE=DISCONNECTED` ->
+  `DWC3 in low power mode`, then nothing.
+- The 8T host port has cycled with `error -71` / `attempt power cycle` since ~10:20, so every
+  re-enumeration was a replug event. That explains why images that ran 29 min at 08:36 froze
+  in 60-200 s today: the host link changed, not the image.
+- 6-gpl still stalls before Android adb; its remaining delta is `audio_extend_dlkm.ko` and
+  `q6_dlkm.ko`, independent of this freeze.
+- Evidence: `review-integrated-20261206/impl-probefix3/gaugeonly/`.
