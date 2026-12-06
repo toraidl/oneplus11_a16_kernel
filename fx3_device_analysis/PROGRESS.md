@@ -13755,3 +13755,20 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 6-gpl still stalls before Android adb; its remaining delta is `audio_extend_dlkm.ko` and
   `q6_dlkm.ko`, independent of this freeze.
 - Evidence: `review-integrated-20261206/impl-probefix3/gaugeonly/`.
+
+## 2026-12-06 -- WiFi: mhi swap lets cnss2 load; RC probe -22 and cnss export mismatch remain
+- 12-wifi (dc7199ef) = 11-gaugeonly + wifi8-integrated.dtbo + loader changes. In this
+  lineage the ramdisk /fx3-persist.sh is dead code (the old probe runs /data capture.sh),
+  so the effective loader was patched on /data instead: WiFi modules are loaded in
+  LOAD-ORDER, dwc3 power/control=on is applied at boot, usb_online/cap are logged.
+- 13-mhi (41702368) = 12-wifi with only lib/modules/5.15/mhi.ko replaced by Route-B
+  0312ece3. With it, mhi exports mhi_prepare_for_transfer/queue_skb, and qrtr_mhi and
+  cnss2 both load rc=0 (pci_msm_drv, cfg80211, cnss_prealloc/utils/plat_ipc/fw/nl too).
+- Two blockers remain: pci-msm RC0/RC2 probe returns -22 ("no mhi/tcsr/rumi resource
+  found"), so no 17cb:1101 and no wlan0; and qca_cld3_wlan rc=1 with 20+ Unknown symbol
+  cnss_*, most likely an EXPORT_SYMBOL_GPL rebuild in cnss2.
+- Also today: battery shutdown root cause is the gauge (fixed by ca0df7a2); the freeze
+  root cause is USB replug into the dwc3 runtime-PM path (mitigated by power/control=on).
+- The swap tool used for 11/13 had a missing CPIO filesize update when the replacement
+  changed size; the bad first 13 build (b32dac36) was discarded before booting.
+- Evidence: review-integrated-20261206/impl-wifi12/, impl-wifi13/.

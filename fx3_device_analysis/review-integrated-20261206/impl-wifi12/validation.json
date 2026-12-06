@@ -1,0 +1,122 @@
+{
+  "baseline": {
+    "path": "fx3_device_analysis/review-integrated-20261206/impl-probefix3/gaugeonly/boot-integrated-11-gaugeonly.img",
+    "sha256": "089a6742090ad2c3d6743c1161d58d57e1b11d5f301b9410b8c15543fbb47600",
+    "size": 99819520
+  },
+  "candidate": {
+    "cap_bytes": 100663296,
+    "headroom_bytes": 843776,
+    "path": "fx3_device_analysis/review-integrated-20261206/impl-wifi12/boot-integrated-12-wifi.img",
+    "sha256": "dc7199efe6e883eb689e33042e7fc8208111ff9b8b17e6e9450d2aebadefb058",
+    "size": 99819520
+  },
+  "device_operations_performed": false,
+  "offline": {
+    "active_module_abi": {
+      "all_record_baseline_diagnostics": 20,
+      "all_record_candidate_diagnostics_match_baseline": true,
+      "gate_log": "module-abi.log",
+      "module_count": 129,
+      "modules_load_entries": 129,
+      "result": "PASS"
+    },
+    "bootconfig_footer": {
+      "bytes": 156,
+      "identical_to_baseline": true,
+      "result": "PASS",
+      "sha256": "93d7907f56135fe2f1dd3420a52b3bb32b9a336d6b4ae3213bf34004597d712d"
+    },
+    "cpio": {
+      "added": [],
+      "gauge_sha256": "ca0df7a2bebfd88814e2084db94854159b8faed05c877e288b13ebf3aa02f931",
+      "msm_kgsl_sha256": "a688a05500fd431da5f3591917ac2cdc2e6fcbb6166a3d37f716e1afc476bf1b",
+      "record_count_including_trailer": 164,
+      "removed": [],
+      "replaced": [
+        "fx3-persist.sh"
+      ],
+      "result": "PASS"
+    },
+    "dtb": {
+      "dtc_decompile_readback": "PASS",
+      "effective_delta": [
+        {
+          "after": "<boolean>",
+          "before": null,
+          "node": "/soc/qcom,cnss-qca6390@b0000000",
+          "property": "qcom,wlan"
+        },
+        {
+          "after": "<0x16 0x35 0x15 0x00 0x16 0x31 0x16 0x33 0x16 0x34 0x16 0x36 0x16 0x49 0x16 0x37 0x16 0x04 0x16 0x2e 0x16 0x16>",
+          "before": "<0x16 0x36 0x15 0x00 0x16 0x32 0x16 0x34 0x16 0x35 0x16 0x37 0x16 0x4a 0x16 0x38 0x16 0x03 0x16 0x2f 0x16 0x17>",
+          "node": "/soc/qcom,pcie@1c00000",
+          "property": "clocks"
+        },
+        {
+          "after": "<0x16 0x43 0x15 0x00 0x16 0x3f 0x16 0x41 0x16 0x42 0x16 0x44 0x16 0x46 0x16 0x45 0x16 0x04 0x16 0x30 0x16 0x16>",
+          "before": "<0x16 0x44 0x15 0x00 0x16 0x40 0x16 0x42 0x16 0x43 0x16 0x45 0x16 0x47 0x16 0x46 0x16 0x03 0x16 0x31 0x16 0x17>",
+          "node": "/soc/qcom,pcie@1c10000",
+          "property": "clocks"
+        }
+      ],
+      "effective_sha256": "8439dc339ec1d9f1b496291ffb8fa33336dabaf88f40f42f302c2c93065fee53",
+      "raw_delta": [
+        {
+          "after": "<boolean>",
+          "before": null,
+          "node": "/soc/qcom,cnss-qca6390@b0000000",
+          "property": "qcom,wlan"
+        },
+        {
+          "after": "<0x16 0x35 0x15 0x00 0x16 0x31 0x16 0x33 0x16 0x34 0x16 0x36 0x16 0x49 0x16 0x37 0x16 0x04 0x16 0x2e 0x16 0x16>",
+          "before": "<0x16 0x36 0x15 0x00 0x16 0x32 0x16 0x34 0x16 0x35 0x16 0x37 0x16 0x4a 0x16 0x38 0x16 0x03 0x16 0x2f 0x16 0x17>",
+          "node": "/soc/qcom,pcie@1c00000",
+          "property": "clocks"
+        },
+        {
+          "after": "<0x16 0x43 0x15 0x00 0x16 0x3f 0x16 0x41 0x16 0x42 0x16 0x44 0x16 0x46 0x16 0x45 0x16 0x04 0x16 0x30 0x16 0x16>",
+          "before": "<0x16 0x44 0x15 0x00 0x16 0x40 0x16 0x42 0x16 0x43 0x16 0x45 0x16 0x47 0x16 0x46 0x16 0x03 0x16 0x31 0x16 0x17>",
+          "node": "/soc/qcom,pcie@1c10000",
+          "property": "clocks"
+        }
+      ],
+      "raw_sha256": "6e22728a299292ce6b4864f98e3916637cd9dcf84866015fd46af10e81ba2a10",
+      "result": "PASS",
+      "wifi8_dtbo_sha256": "1b1ac00e55b58b6df042ec6954ee6c62482eb482b4200fe5f49d6d71c5ea7db5"
+    },
+    "fx3_persist": {
+      "forbidden_strings_absent": [
+        "skip WiFi module"
+      ],
+      "required_strings_present": [
+        "/data/local/tmp/fx3mods",
+        "stage=dwc3_pm_off",
+        "a600000.ssusb",
+        "a600000.dwc3",
+        "/sys/class/power_supply/usb/online",
+        "/sys/class/power_supply/battery/capacity",
+        "module load begin",
+        "module load end",
+        "insmod \"$src\"",
+        "sync"
+      ],
+      "result": "PASS",
+      "sh_n_syntax": "PASS",
+      "sha256": "351a7d06fce2be4fb084f9e410ff1c63a66e4f15cd9610a6b6057dacaa42df5b",
+      "size_bytes": 5243
+    },
+    "kernel_hash": {
+      "identical_to_baseline": true,
+      "result": "PASS",
+      "sha256": "6f1c834c48037d43175b3632437ddc2bf80ec042d2c0438ba2fa2c5cad2247f5"
+    },
+    "size_gate": {
+      "cap_bytes": 100663296,
+      "headroom_bytes": 843776,
+      "result": "PASS",
+      "size_bytes": 99819520
+    }
+  },
+  "runtime_booted": false
+}

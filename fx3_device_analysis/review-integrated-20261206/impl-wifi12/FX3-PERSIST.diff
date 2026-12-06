@@ -1,0 +1,35 @@
+--- 11-gaugeonly/fx3-persist.sh
++++ wifi12/fx3-persist.sh
+@@ -16,6 +16,10 @@
+ echo $$ > "$D/pid"
+ 
+ stamp() { date -u +%FT%TZ; }
++
++# ---- temporary workaround: disable dwc3 runtime suspend to prevent USB replug freeze ----
++for d in /sys/bus/platform/devices/a600000.ssusb /sys/bus/platform/devices/a600000.dwc3; do [ -e "$d/power/control" ] && echo on > "$d/power/control" 2>/dev/null; done
++echo "$(stamp) stage=dwc3_pm_off usb_online=$(cat /sys/class/power_supply/usb/online 2>/dev/null) cap=$(cat /sys/class/power_supply/battery/capacity 2>/dev/null)" >> "$D/boot.txt"
+ 
+ # ---- late module loader -------------------------------------------------
+ # Non-boot-critical modules live on /data so the 96 MiB boot partition does
+@@ -43,12 +47,6 @@
+   OVRDIR=/lib/modules/5.15/fx3_override
+   for m in $(ls "$MODDIR"/*.ko 2>/dev/null | sort); do
+     bn=$(basename "$m")
+-    case "$bn" in
+-      00-pci-msm-drv.ko|05-cfg80211.ko|10-qrtr-mhi.ko|20-cnss_prealloc.ko|30-cnss_utils.ko|40-cnss_plat_ipc_qmi_svc.ko|45-wlan_firmware_service.ko|50-cnss_nl.ko|60-cnss2.ko|90-qca_cld3_wlan.ko)
+-        echo "$(stamp) skip WiFi module $bn (integrated WiFi cohort omitted)" >> "$D/modload.log"
+-        continue
+-        ;;
+-    esac
+     src="$m"
+     tag=""
+     if [ -f "$OVRDIR/$bn" ]; then
+@@ -64,7 +62,7 @@
+ fi
+ 
+ 
+-echo "=== start $(stamp) kernel=$(uname -r) uptime=$(cut -d' ' -f1 /proc/uptime) boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)" >> "$D/boot.txt"
++echo "=== start $(stamp) kernel=$(uname -r) uptime=$(cut -d' ' -f1 /proc/uptime) boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null) usb_online=$(cat /sys/class/power_supply/usb/online 2>/dev/null) cap=$(cat /sys/class/power_supply/battery/capacity 2>/dev/null)" >> "$D/boot.txt"
+ 
+ # ---- post-boot hygiene: disarm 900s observation watchdog ----
+ # Preserve the early-boot watchdog and leave the camera provider available.
