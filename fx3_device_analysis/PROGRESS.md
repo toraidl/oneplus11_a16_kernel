@@ -13718,3 +13718,21 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Probe rebuild from the new source is byte-identical (NDK r28c, `-Wall -Wextra -Werror`, zero
   warnings). Offline only: the single reviewed `fastboot boot` is pending user approval.
 - Evidence: `review-integrated-20261206/impl-probefix/`.
+
+## 2026-12-06 -- probefix verified live: probe starts the ramdisk script; boot freezes at modload_begin
+- `boot-integrated-9-probefix2.img` (1a37a10e...) booted 12:19:18 CST with no `/data` pid
+  fixture. The new `boot.txt` start line (the 84th, boot f026933e, uptime 12.64 s) is followed
+  by `seq=1 stage=qupbind_begin` 12.73 s, `seq=2 stage=qupbind_end attempts=0` 12.90 s and
+  `seq=3 stage=modload_begin` 12.98 s, then nothing.
+- So the chain works: the probe read the ramdisk `/fx3-persist.sh` and executed
+  `/dev/.fx3-persist.sh` at 12.6 s, which closes the `impl-gpl2` dead-code defect.
+- The boot then freezes: `modload.log` gets no new "module load begin" line, so the stall sits
+  between `modload_begin` and the first module (no `insmod_pre` was written). Early adb
+  `22d9:2767` stayed up ~27 min with no Android, no 900 s watchdog reset and no adb shell;
+  a forced power cycle recovered stock 4.19 at 12:46.
+- Earlier attempts left no markers at all: 11:29 (probefix), 11:42 (`7-gpl2` control) and 11:53
+  (probefix) kept `boot.txt` at 83 starts and fell back to stock within 60-150 s, i.e. their
+  persist chain never started.
+- Next: finer markers inside the modload gap (before `[ -d "$MODDIR" ]`, before/after `ls`,
+  module count) and a durable record of the probe's own `persist=` line instead of stdout only.
+- Evidence: `review-integrated-20261206/impl-probefix2/run-20261206/`.

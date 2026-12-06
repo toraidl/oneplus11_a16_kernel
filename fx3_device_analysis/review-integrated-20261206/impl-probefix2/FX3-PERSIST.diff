@@ -1,0 +1,66 @@
+--- img8/fx3-persist.sh
++++ img9/fx3-persist.sh
+@@ -18,6 +18,15 @@
+ 
+ stamp() { date -u +%FT%TZ; }
+ 
++SEQ=0
++mark() {
++  SEQ=$((SEQ+1))
++  echo "$(stamp) seq=$SEQ $1 uptime=$(cut -d' ' -f1 /proc/uptime)" >> "$D/boot.txt"
++  sync
++}
++echo "=== start $(stamp) kernel=$(uname -r) uptime=$(cut -d' ' -f1 /proc/uptime) boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)" >> "$D/boot.txt"
++sync
++
+ # ---- late module loader -------------------------------------------------
+ # Non-boot-critical modules live on /data so the 96 MiB boot partition does
+ # not have to carry them. Best effort: a missing /data, a missing directory or
+@@ -27,18 +36,24 @@
+ # The built-in geni_se_qup driver only matches "qcom,geni-se-qup", while this
+ # board's DT uses "qcom,qupv3-geni-se". Writing to /sys/.../bind bypasses the
+ # of_match check, so the wrapper probes and its SE children become usable.
++mark "stage=qupbind_begin"
+ BOUND=0
+ for d in /sys/bus/platform/devices/*qupv3*_geni_se /sys/bus/platform/devices/*qupv3*_geni_se@*; do
+   [ -e "$d" ] || continue
+   n=$(basename "$d")
+   [ -e "$d/driver" ] && continue
++  mark "stage=qupbind_pre dev=$n"
+   echo "$n" > /sys/bus/platform/drivers/geni_se_qup/bind 2>>"$D/qupbind.log"
+-  echo "$(stamp) bind $n rc=$?" >> "$D/qupbind.log"
++  bind_rc=$?
++  echo "$(stamp) bind $n rc=$bind_rc" >> "$D/qupbind.log"
++  mark "stage=qupbind_post dev=$n rc=$bind_rc"
+   BOUND=$((BOUND+1))
+ done
+ echo "$(stamp) qup bind attempts=$BOUND" >> "$D/qupbind.log"
++mark "stage=qupbind_end attempts=$BOUND"
+ 
+ MODDIR=/data/local/tmp/fx3mods
++mark "stage=modload_begin"
+ if [ -d "$MODDIR" ]; then
+   echo "=== $(stamp) module load begin" >> "$D/modload.log"
+   OVRDIR=/lib/modules/5.15/fx3_override
+@@ -56,16 +71,19 @@
+       src="$OVRDIR/$bn"
+       tag=" (ramdisk-override)"
+     fi
++    mark "stage=insmod_pre mod=$bn"
+     /system/bin/insmod "$src" >> "$D/modload.log" 2>&1
+-    echo "$(stamp) insmod $bn$tag rc=$?" >> "$D/modload.log"
++    ins_rc=$?
++    echo "$(stamp) insmod $bn$tag rc=$ins_rc" >> "$D/modload.log"
++    mark "stage=insmod_post mod=$bn rc=$ins_rc"
+   done
+   echo "=== $(stamp) module load end" >> "$D/modload.log"
+ else
+   echo "$(stamp) no $MODDIR, skipping late modules" >> "$D/modload.log"
+ fi
++mark "stage=modload_end"
+ 
+ 
+-echo "=== start $(stamp) kernel=$(uname -r) uptime=$(cut -d' ' -f1 /proc/uptime) boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)" >> "$D/boot.txt"
+ 
+ # ---- post-boot hygiene: disarm 900s observation watchdog ----
+ # Preserve the early-boot watchdog and leave the camera provider available.

@@ -1,0 +1,31 @@
+# Integrated PEDM00 5.15 pack inputs
+
+Output SHA-256 1a37a10e4fa35e6fe0938ec8657a500f6ac215160ec1af1531808ba420edfd1d  boot-integrated-9-probefix2.img
+Output bytes 99819520 / cap 100663296
+Ramdisk section 57211868 bytes SHA-256 a691b00a7df87f73bccb9b5191d3fd6e5f2df1bfc4b38e56b8df5276628698ec
+CPIO gzip member 57211712 bytes; alignment pad 0 bytes
+Bootconfig footer 156 bytes SHA-256 93d7907f56135fe2f1dd3420a52b3bb32b9a336d6b4ae3213bf34004597d712d
+
+758be13e9daadb0493966bc32c0dd12fd14af03f84113bd5257229d77518f56d 99217408 fx3_device_analysis/review-audio-20261205/haptic-bus-fix-20261206/boot-stage13-touch-neon4-ksu-v3.2.2-kgsl-abi-fix-ampbus-tfa-hapticbus.img
+a72708fe5547831a3192fdf5f92a92664ff31a96dbe2005bbc4c9ab02f462fc3 98975744 fx3_device_analysis/review-charging-20261205/impl/boot-charging-neon4-ksu.img
+31bff422c55f3921ff2448d2560fef0159e3ad678aadc776780f53584d0318e2 98844672 fx3_device_analysis/review-launcher-20261205/kgsl-fix/boot-stage13-touch-neon4-ksu-v3.2.2-kgsl-abi-fix.img
+ca0df7a2bebfd88814e2084db94854159b8faed05c877e288b13ebf3aa02f931 425344 fx3_device_analysis/review-charging-20261205/impl/gauge-ksu/fx3-bq28z610-bms.ko
+6ad0610185fc3608f72d973cbbec5dbbca5fed8c54bbc4c029dca9cb89ed0f74 3636544 fx3_device_analysis/review-charging-20261205/impl/smb5-path1/src/qpnp-smb5-main.ko
+a9c1b070f86466c7f3f0e8e75c6e28ddd81d065b5d2b5d8b56318971b166684d 1376328 fx3_device_analysis/review-hans-20261205/out/oplus_hans.ko
+568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6 657822 fx3_device_analysis/dtbo/dtbo.0
+185a66e344cd7b4c2acc557b8bd7588135197e340703dbe349060b3bd9ccbddf 2173664 fx3_device_analysis/review-integrated-20261206/impl-probefix/tools/fx3-stage4-probe-probefix
+f69b061c697bdd541753eacaedd838626b8d11f1263075cb9d66c199c694ebf3 1398872 /tmp/opencode/gated-src/asoc/codecs/bolero/bolero_cdc_dlkm.ko
+fe1e991af2e31b0e7f329ce28a0f2cf229e7f453ed13bdddb96059c739ac054c 6514480 /tmp/opencode/gated-src/dsp/q6_dlkm.ko
+7103088cc6dbe985b62e6a73966ae2f8194b9ae72bf5e7bf1f68d49a0cd37eee 362968 /tmp/opencode/gated-src/dsp/adsp_loader_dlkm.ko
+4ea7294fad1c07aa42c90c24eec85e079006d107cf667cc46fd72f75a4c8b86d 356360 /tmp/opencode/gated-src/oppo/driver/audio_extend_dlkm.ko
+b7dca6895369078b5fa1efa9b9e0f5912fcfc2acb48b8f79785e5711d0b0bb83 336632 fx3_device_analysis/review-audio-20261205/haptic-bus-fix-20261206/haptic_feedback.ko
+155c9111be2a4a40f0c0bfe439c0acba5f5a1d6392926a48706f79b22856d8b4 1477096 fx3_device_analysis/review-audio-20261205/haptic-bus-fix-20261206/aw8697.ko
+150cdc647ee68b69528837650f0840d6542cc1f04203ae9662f1ae1285891496 1449224 fx3_device_analysis/review-wifi-20261205/wifi-8/wifi-modules/00-pci-msm-drv.ko
+1b1ac00e55b58b6df042ec6954ee6c62482eb482b4200fe5f49d6d71c5ea7db5 549 fx3_device_analysis/review-wifi-20261205/wifi-8/dt/wifi8-integrated.dtbo
+5ca18068f7104af2b81899b1078c5c9f1cd32c843a28183789e16f60b86474fb 88682496 fx3_device_analysis/review-wifi-20261205/wifi-8/boot-stage13-wifi-8.img
+49409c1d87252ad98456aca94f8fcd6a83146f04262d2b95084855b006d2c172 70287 fx3_device_analysis/review-wifi-20261205/wifi-8/validation.json
+69cfec01ad62c754195aa8cc3ad08fb79c4fcaf7fd1d65bf7d7d31b3f5054ae1 895 fx3_device_analysis/review-wifi-20261205/wifi-8/wifi-modules/LOAD-ORDER.txt
+
+DT source: inherited raw DTB 891934a4a4a84839a5e0d9efd011654290de606cdc7b864e9c18e6c331fe0ccb already contains the i2c@884000 and i2c@a8c000 deletions; this build adds only i2c@888000. Final raw/effective allowlist against KSU baseline is the six property deletions in DT-RAW.diff and DT-EFFECTIVE.diff.
+WiFi-8 artifacts are recorded above for the omission decision only; none are pack inputs. The owner cohort ABI report passes for its own provider set, but that set replaces the pinned audio cohort. The measured compatible projection is 104947712 bytes, 4284416 over cap; see WIFI-SIZE-GATE.txt.
+WiFi host and DT deltas are omitted together with all ten late modules and all provider replacements.
