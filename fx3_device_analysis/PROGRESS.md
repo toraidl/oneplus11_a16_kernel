@@ -14223,3 +14223,22 @@ review-charging-20261205/runtime-20261205-neon2/.
   confirm SHAs, (3) `fastboot boot` the 18 image from stock, (4) check whether wlan0 comes up with
   no manual steps and whether the UI can enable WiFi, (5) if the HAL still refuses, rebuild the
   driver as MODNAME=qca_cld3_qca6390.
+
+
+## 2026-12-06 (16th) -- WiFi NATIVE and VERIFIED: framework enables it, joins an AP, gets DHCP
+- Booted impl-wifi18 (DT gains qcom,same-dt-multi-dev) with the native capture.sh restored:
+  cnss2 fs_ready=1 rc=0, 90-qca_cld3_wlan rc=0, wifi_native_ready wlan0=1 status=ok.
+- Verified directly on the running device (not from a report):
+    /proc/device-tree/soc/qcom,cnss-qca6390@b0000000/qcom,same-dt-multi-dev   present
+    wlan.driver.status = ok, vendor.wlan.driver.status = ok
+    cmd wifi status -> "Wifi is enabled", "Wifi is connected to NETGEAR3-5G",
+    Supplicant state COMPLETED, IP 192.168.144.247/24 dynamic (DHCP by the framework)
+- The chain that made it native: DT same-dt-multi-dev -> cnss2 prefixes qca6390/ so the firmware
+  resolves under /vendor/firmware_mnt/image/qca6390; firmware_class.path narrowed to
+  /data/vendor/wifi/fw,/vendor/firmware_mnt/image,/vendor/firmware,/odm/firmware with only the ini
+  overridden (gInterfaceChangeWait=0, gRuntimePM=0 before END); capture.sh (the only script the
+  ramdisk runs) loads the stack at boot, writes fs_ready, creates /dev/wlan and sets the
+  wlan.driver.status properties.
+- Note: this is a `fastboot boot` session - a reboot returns to stock. Persisting it needs a
+  decision about flashing boot (device approval required).
+- Evidence: impl-wifi18/run-20261206/native-verified.txt, impl-wifi18/REPORT.md, NEXT14.md.
