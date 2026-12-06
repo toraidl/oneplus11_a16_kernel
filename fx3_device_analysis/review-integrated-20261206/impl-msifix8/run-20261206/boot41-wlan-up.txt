@@ -1,0 +1,54 @@
+=== boot41: psoc idle disabled (gInterfaceChangeWait=0, gRuntimePM=0); wlan0 up OK
+2026-12-06T21:57:41+08:00
+BSS cc:62:fe:c8:70:98(on wlan0)
+	freq: 2412.0
+	signal: -78.00 dBm
+	SSID: CMCC-bWcR
+		 * center freq segment 1: 1
+		 * center freq segment 2: 0
+BSS ce:62:fe:a8:70:98(on wlan0)
+	freq: 2412.0
+	signal: -79.00 dBm
+	SSID: CMCC-bWcR-GUEST
+		 * center freq segment 1: 1
+		 * center freq segment 2: 0
+BSS a4:39:b3:c4:d0:3c(on wlan0)
+	freq: 2412.0
+	signal: -81.00 dBm
+	SSID: HH60111
+		 * SSID List
+		 * center freq segment 1: 1
+		 * center freq segment 2: 0
+BSS ee:b9:70:53:83:1d(on wlan0)
+	freq: 2412.0
+	signal: -74.00 dBm
+		 * center freq segment 1: 0
+		 * center freq segment 2: 0
+BSS 02:99:1d:1f:6d:68(on wlan0)
+	freq: 2412.0
+	signal: -86.00 dBm
+	SSID: 1604
+		 * center freq segment 1: 1
+		 * center freq segment 2: 0
+
+=== scan works ===
+iw dev wlan0 scan returns real BSS entries:
+  cc:62:fe:c8:70:98  freq 2412.0  signal -78 dBm  SSID: CMCC-bWcR
+  ce:62:fe:a8:70:98  freq 2412.0  signal -79 dBm  SSID: CMBC-bWcR-GUEST
+  a4:39:b3:c4:d0:3c  freq 2412.0  signal -81 dBm  SSID: HH60111
+  02:99:1d:1f:6d:68  freq 2412.0  signal -86 dBm  SSID: 1604
+
+Working recipe:
+  1. boot 17-wifidt
+  2. firmware_class.path = /data/local/tmp/fw,/vendor/firmware,/odm/firmware,/vendor/firmware_mnt/image
+     (COMMAS; the kernel splits fw_path on ',' only)
+  3. WCNSS_qcom_cfg.ini copy in /data/local/tmp/fw/wlan/qca_cld/qca_cld3_wlan/ with,
+     BEFORE the standalone END marker:
+       gInterfaceChangeWait=0
+       gRuntimePM=0
+     (default 250 ms idle timer otherwise shuts the psoc down ~5 s after insmod)
+  4. load 20/30/40/45/50/60-cnss2, confirm cnss2 + cnss_pci links and
+     "Platform driver probed successfully"
+  5. insmod 90-qca_cld3_wlan.ko fwpath=/data/local/tmp/fw qdf_log_dump_at_kernel_enable=1
+  6. ip link set wlan0 up   -> rc=0, no wedge
+  7. iw dev wlan0 scan      -> real SSIDs

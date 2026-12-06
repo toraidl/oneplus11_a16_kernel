@@ -19,18 +19,35 @@ for d in /vendor/firmware_mnt/image/qca6390 /vendor/firmware/wlan/qca_cld/qca639
     ln -sf "$f" "$FW/wlan/qca_cld/qca6390/$(basename "$f")"
   done
 done
-ln -sf /vendor/firmware/wlan/qca_cld/qca6390/WCNSS_qcom_cfg.ini \
-       "$FW/wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini"
+# The driver's idle-PSOC timer uses gInterfaceChangeWait, whose built-in default
+# is 250 ms here: the stack tears itself down ("Psoc idle timeout elapsed")
+# before userspace can bring wlan0 up. 0 disables idle module stop.
+INI_SRC=/vendor/etc/wifi/qca6390/WCNSS_qcom_cfg.ini
+INI_DST="$FW/wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini"
+if [ -f "$INI_SRC" ]; then
+  # The parser stops at the standalone END marker, so the override has to be
+  # inserted BEFORE it - appending after END is silently ignored (that is why
+  # the first attempt still hit the psoc idle shutdown).
+  grep -v -e '^[[:space:]]*gInterfaceChangeWait[[:space:]]*=' \
+          -e '^[[:space:]]*gRuntimePM[[:space:]]*=' "$INI_SRC" \
+    | awk 'BEGIN{done=0} /^[[:space:]]*END[[:space:]]*$/ && !done {print "gInterfaceChangeWait=0"; print "gRuntimePM=0"; done=1} {print}' > "$INI_DST"
+  echo "ini: $(grep -nE '^(gInterfaceChangeWait|gRuntimePM)' "$INI_DST" | tr '\n' ' ') / END at $(grep -n '^END' "$INI_DST" | head -1)"
+else
+  echo "missing $INI_SRC"
+fi
 ln -sf /vendor/firmware/wlan/qca_cld/qca6390/wlan_mac.bin \
        "$FW/wlan/qca_cld/qca_cld3_wlan/wlan_mac.bin"
 # the real NV MAC lives on persist, which this port has not populated yet
 [ -e /mnt/vendor/persist/qca6390/wlan_mac.bin ] || mkdir -p /mnt/vendor/persist/qca6390 2>/dev/null
 
+# firmware_class.path is split on COMMAS only (drivers/base/firmware_loader/main.c),
+# so the separator must be "," - a ":" produces one bogus path and disables every
+# lookup, which wedges the box the moment something else needs firmware.
 P=/sys/module/firmware_class/parameters/path
-ORIG=$(cat "$P" 2>/dev/null)
-case ":$ORIG:" in
-  *":$FW:"*) NEW="$ORIG" ;;
-  *)         NEW="$FW${ORIG:+:$ORIG}" ;;
+ORIG=$(cat "$P" 2>/dev/null | tr ':' ',')
+case ",$ORIG," in
+  *",$FW,"*) NEW="$ORIG" ;;
+  *)         NEW="$FW${ORIG:+,$ORIG}" ;;
 esac
 if echo -n "$NEW" > "$P" 2>/dev/null; then
   echo "fwpath_param=$(cat "$P")"

@@ -14169,3 +14169,19 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Bringing the interface up (or the moments right after) wedged the box again; the on-device
   live log is /data/local/tmp/fx3log/live39.txt (to be read after the next reboot).
 - Evidence: impl-msifix8/run-20261206/boot39-wlan0.txt.
+
+## 2026-12-06 (14th) -- WiFi WORKS: wlan0 up and scanning real networks
+- Two more pieces, both from Neon's NEXT13:
+  1. gInterfaceChangeWait=0 disables the idle-PSOC shutdown (hdd_config.h CFG_INTERFACE_CHANGE_WAIT,
+     built-in default 250 ms here). The override must be inserted BEFORE the standalone END
+     marker of WCNSS_qcom_cfg.ini - anything after END is ignored by the parser, which is why the
+     first attempt still hit "Psoc idle timeout elapsed".
+  2. gRuntimePM=0 as well, otherwise runtime PM later suspends the link through the empty
+     cnss_auto_suspend stub.
+- With both keys before END, the host driver stays up, `ip link set wlan0 up` returns 0 without
+  wedging, and `iw dev wlan0 scan` returns real BSS entries (CMCC-bWcR -78 dBm, HH60111, ...).
+- Working recipe recorded in impl-msifix8/run-20261206/boot41-wlan-up.txt:
+  comma-separated firmware_class.path -> /data/local/tmp/fw with the patched ini ->
+  load 20..60 with the cnss2 gate -> insmod 90 fwpath=/data/local/tmp/fw -> ip link up -> scan.
+- Remaining for the original goal (adb over WiFi): associate with an AP (needs credentials),
+  get an IP, then `adb tcpip 5555` / connect.
