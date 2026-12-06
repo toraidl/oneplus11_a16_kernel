@@ -1,0 +1,23 @@
+=== boot39: wlan0 appears (impl-msifix8 + fwpath=/data/local/tmp/fw) ===
+
+Setup that worked:
+  firmware_class.path = /data/local/tmp/fw,/vendor/firmware,/odm/firmware,/vendor/firmware_mnt/image
+  (comma separated: the kernel splits fw_path on ',' only, a ':' makes one bogus
+   path and disables every lookup - that was the boot37 wedge trigger)
+  /data/local/tmp/fw holds flat=33 qca6390 files plus
+  wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini
+
+Gate before loading the host driver (all green):
+  b0000000.qcom,cnss-qca6390/driver -> cnss2
+  0000:01:00.0/driver -> cnss_pci
+  CNSS2: alloc(32, flags=0x2) ret=32
+  cnss: Platform driver probed successfully.
+
+Host driver load:
+  insmod 90-qca_cld3_wlan.ko fwpath=/data/local/tmp/fw qdf_log_dump_at_kernel_enable=1
+  rc=0
+  lsmod qca_cld entries = 3
+  17: wlan0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN mode DEFAULT group default qlen 3000
+
+Then `ip link set wlan0 up` (or the moments right after) wedged the box again;
+the on-device live log is /data/local/tmp/fx3log/live39.txt.

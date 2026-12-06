@@ -14153,3 +14153,19 @@ review-charging-20261205/runtime-20261205-neon2/.
   next attempt must (a) verify cnss2 is bound and "Platform driver probed successfully" appears
   BEFORE loading 90, and (b) keep kern_log_level at 7 so MHI/QMI detail is captured.
 - Evidence: impl-msifix8/run-20261206/boot37-live37.txt.
+
+## 2026-12-06 (13th) -- WiFi MILESTONE: wlan0 appears
+- Two corrections from Neon's NEXT12 made this possible:
+  1. firmware_class.path is split on COMMAS only, so the earlier "fw:vendor,vendor"
+     spelling produced one bogus path and disabled every firmware lookup - that is what
+     wedged boot37 (the box died inside insmod 60-cnss2, the WLAN driver never even started;
+     the "CLD80211: Initializing" line came from 50-cnss_nl, not from 90).
+  2. The host driver must not be loaded until cnss2 is really up.
+- With the comma-separated path and a hard gate (cnss2 + cnss_pci links, "Platform driver
+  probed successfully", 32 MSI vectors) the whole stack finally comes up:
+    insmod 90-qca_cld3_wlan.ko fwpath=/data/local/tmp/fw qdf_log_dump_at_kernel_enable=1
+    rc=0
+    17: wlan0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN ...
+- Bringing the interface up (or the moments right after) wedged the box again; the on-device
+  live log is /data/local/tmp/fx3log/live39.txt (to be read after the next reboot).
+- Evidence: impl-msifix8/run-20261206/boot39-wlan0.txt.
