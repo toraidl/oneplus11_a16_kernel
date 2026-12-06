@@ -14030,3 +14030,30 @@ review-charging-20261205/runtime-20261205-neon2/.
   read of BAR0[0]. A value means the iATU window is fine and the next suspect is MHI
   DMA/SMMU (cnss_pci_init_smmu is a stub without CONFIG_PCI_MSM); a silent hang confirms
   the outbound window and the fix is to program region 1 for the MEM range.
+
+## 2026-12-06 (8th) -- WiFi: firmware load solved; MHI powers on; next wall is QMI DMS
+- The "whole box dies" at MHI power-on was really a firmware lookup failure, not a bus hang:
+    mhi mhi0: Requested to power ON
+    mhi mhi0: Direct firmware load for amss20.bin failed with error -2
+  cnss2 builds the name as a bare "amss20.bin" (use_fw_path_with_prefix is false because the
+  cnss DT node has none of qcom,converged-dt / same-dt-multi-dev / multi-wlan-exchg, and the
+  stock DT does not either), while the file only exists at
+  /vendor/firmware_mnt/image/qca6390/amss20.bin. The firmware_class search path is
+  /vendor/firmware:/vendor/firmware_mnt/image:/odm/firmware.
+- Zero-rebuild workaround that works: mount a tmpfs on /odm/firmware (one of the search
+  paths, normally empty) and symlink every file from image/qca6390 into it
+  (/data/local/tmp/fwlink.sh, 31 links). With that:
+    152.704 qca_cld3_wlan: Loading driver v5.2.1.62O
+    152.728 mhi mhi0: Requested to power ON
+    152.743 mhi mhi0: Power on setup success
+    152.806 mhi mhi0: Wait for device to enter SBL or Mission mode
+  i.e. the firmware is now loaded and MHI is waiting for the device to enter SBL/Mission mode.
+- New blocker, immediately after: cnss2 needs the WLAN MAC over QMI DMS
+  (cnss_qmi_get_dms_mac(), qmi.c:3706) and the DMS client is not connected, so it floods
+      cnss: DMS QMI connection not established
+  every ~60 ms until adb stops answering. This is the QRTR/QMI service dependency (DMS lives
+  on the modem/ADSP side), the same subsystem as the earlier 15.58 s cnss_plat wedge.
+- Next: capture remoteproc states and qrtr/glink modules before loading 90-qca, decide whether
+  the DMS lookup can be established (cnss-daemon / qmi_rmnet userspace) or whether the MAC
+  fetch must be bypassed (fallback MAC) so the driver can boot the firmware.
+- Evidence: impl-msifix6/run-20261206/boot30*.txt, boot31-live-dmesg.txt, /tmp/opencode/fwlink.sh.
