@@ -1,0 +1,156 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-8b/work/wlan-src/platform/cnss2/pci_platform.h	2026-12-06 05:53:25.092453673 +0800
++++ /tmp/opencode/msifix5/wlan-src/platform/cnss2/pci_platform.h	2026-12-06 18:41:22.576393930 +0800
+@@ -192,8 +192,32 @@
+ 	return 0;
+ }
+ 
++static struct cnss_msi_config cnss_qca6390_msi_cfg __maybe_unused = {
++	.total_vectors = 32,
++	.total_users = MSI_USERS,
++	.users = (struct cnss_msi_user[]) {
++		{ .name = "MHI", .num_vectors = 3, .base_vector = 0 },
++		{ .name = "CE", .num_vectors = 10, .base_vector = 3 },
++		{ .name = "WAKE", .num_vectors = 1, .base_vector = 13 },
++		{ .name = "DP", .num_vectors = 18, .base_vector = 14 },
++	},
++};
++
++#define CNSS_ONE_MSI_MHI_IRQ_NUM 3
++static struct cnss_msi_config cnss_qca6390_one_msi_cfg __maybe_unused = {
++	.total_vectors = 1,
++	.total_users = MSI_USERS,
++	.users = (struct cnss_msi_user[]) {
++		{ .name = "MHI", .num_vectors = 1, .base_vector = 0 },
++		{ .name = "CE", .num_vectors = 1, .base_vector = 0 },
++		{ .name = "WAKE", .num_vectors = 1, .base_vector = 0 },
++		{ .name = "DP", .num_vectors = 1, .base_vector = 0 },
++	},
++};
++
+ static inline int cnss_pci_get_msi_assignment(struct cnss_pci_data *pci_priv)
+ {
++	pci_priv->msi_config = &cnss_qca6390_msi_cfg;
+ 	return 0;
+ }
+ 
+@@ -215,23 +239,33 @@
+ 
+ static inline int cnss_pci_get_one_msi_assignment(struct cnss_pci_data *pci_priv)
+ {
+-	return -EOPNOTSUPP;
++	pci_priv->msi_config = &cnss_qca6390_one_msi_cfg;
++	return 0;
+ }
+ 
+ static inline bool cnss_pci_fallback_one_msi(struct cnss_pci_data *pci_priv,
+ 					     int *num_vectors)
+ {
+-	return false;
++	struct pci_dev *pci_dev = pci_priv->pci_dev;
++
++	cnss_pci_get_one_msi_assignment(pci_priv);
++	*num_vectors = pci_alloc_irq_vectors(pci_dev, 1, 1,
++					     PCI_IRQ_MSI | PCI_IRQ_MSIX);
++	pr_info("CNSS2: fallback one-MSI/MSI-X ret=%d\n", *num_vectors);
++	if (*num_vectors < 0)
++		return false;
++	return true;
+ }
+ 
+ static inline bool cnss_pci_is_one_msi(struct cnss_pci_data *pci_priv)
+ {
+-	return false;
++	return pci_priv->msi_config &&
++	       pci_priv->msi_config->total_vectors == 1;
+ }
+ 
+ static inline int cnss_pci_get_one_msi_mhi_irq_array_size(struct cnss_pci_data *pci_priv)
+ {
+-	return 0;
++	return CNSS_ONE_MSI_MHI_IRQ_NUM;
+ }
+ 
+ static inline bool cnss_pci_is_force_one_msi(struct cnss_pci_data *pci_priv)
+--- /home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-8b/work/wlan-src/platform/cnss2/pci.c	2026-12-06 05:52:39.257069165 +0800
++++ /tmp/opencode/msifix5/wlan-src/platform/cnss2/pci.c	2026-12-06 18:41:22.725391826 +0800
+@@ -5277,10 +5277,35 @@
+ 		goto out;
+ 	}
+ 
+-	num_vectors = pci_alloc_irq_vectors(pci_dev,
+-					    msi_config->total_vectors,
+-					    msi_config->total_vectors,
+-					    PCI_IRQ_MSI | PCI_IRQ_MSIX);
++	{
++		int msi_vc = pci_msi_vec_count(pci_dev);
++		int msix_vc = pci_msix_vec_count(pci_dev);
++		u16 msi_flags = 0;
++		unsigned int irq_flags = PCI_IRQ_MSI | PCI_IRQ_MSIX;
++
++		if (pci_dev->msi_cap)
++			pci_read_config_word(pci_dev,
++					     pci_dev->msi_cap + PCI_MSI_FLAGS,
++					     &msi_flags);
++		pr_info("CNSS2: pre-MSI msi_vec=%d msix_vec=%d msi_cap=0x%x msix_cap=0x%x no_msi=%u msi_en=%u msix_en=%u pm_state=%d msi_flags=0x%04x msi_dom=%s\n",
++			msi_vc, msix_vc, pci_dev->msi_cap, pci_dev->msix_cap,
++			pci_dev->no_msi, pci_dev->msi_enabled,
++			pci_dev->msix_enabled, pci_dev->current_state,
++			msi_flags,
++			dev_get_msi_domain(&pci_dev->dev) ? "yes" : "no");
++
++		if (msix_vc >= msi_config->total_vectors)
++			irq_flags = PCI_IRQ_MSIX;
++		else if (msi_vc >= msi_config->total_vectors)
++			irq_flags = PCI_IRQ_MSI;
++
++		num_vectors = pci_alloc_irq_vectors(pci_dev,
++						    msi_config->total_vectors,
++						    msi_config->total_vectors,
++						    irq_flags);
++		pr_info("CNSS2: alloc(%d, flags=0x%x) ret=%d\n",
++			msi_config->total_vectors, irq_flags, num_vectors);
++	}
+ 	if ((num_vectors != msi_config->total_vectors) &&
+ 	    !cnss_pci_fallback_one_msi(pci_priv, &num_vectors)) {
+ 		cnss_pr_err("Failed to get enough MSI vectors (%d), available vectors = %d",
+@@ -7289,16 +7314,22 @@
+ 	}
+ 
+ 	ret = cnss_pci_enable_bus(pci_priv);
+-	if (ret)
++	if (ret) {
++		pr_info("CNSS2: cnss_pci_enable_bus failed ret=%d\n", ret);
+ 		goto dereg_pci_event;
++	}
+ 
+ 	ret = cnss_pci_enable_msi(pci_priv);
+-	if (ret)
++	if (ret) {
++		pr_info("CNSS2: cnss_pci_enable_msi failed ret=%d\n", ret);
+ 		goto disable_bus;
++	}
+ 
+ 	ret = cnss_pci_register_mhi(pci_priv);
+-	if (ret)
++	if (ret) {
++		pr_info("CNSS2: cnss_pci_register_mhi failed ret=%d\n", ret);
+ 		goto disable_msi;
++	}
+ 
+ 	switch (pci_dev->device) {
+ 	case QCA6174_DEVICE_ID:
+@@ -7340,10 +7371,13 @@
+ 		goto out;
+ 	if (cnss_is_dual_wlan_enabled() && !plat_priv->enumerate_done)
+ 		goto probe_done;
+-	cnss_pci_suspend_pwroff(pci_dev);
++	if (IS_ENABLED(CONFIG_PCI_MSM))
++		cnss_pci_suspend_pwroff(pci_dev);
+ 
+ probe_done:
+ 	set_bit(CNSS_PCI_PROBE_DONE, &plat_priv->driver_state);
++	pr_info("CNSS2: cnss_pci_probe succeeded for 0x%x (one_msi=%d)\n",
++		pci_dev->device, cnss_pci_is_one_msi(pci_priv));
+ 
+ 	return 0;
+ 

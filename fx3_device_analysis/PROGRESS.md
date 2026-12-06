@@ -13908,3 +13908,24 @@ review-charging-20261205/runtime-20261205-neon2/.
   pci_msix_vec_count() and the MSI/MSI-X capability words in cnss_pci_enable_msi().
 - Evidence: review-integrated-20261206/impl-msifix3/ (run-20261206/boot24*, boot25*),
   impl-msifix4/, review-neon-wifi2-20261206/NEXT5.md, reference-stock-wifi-20261206/.
+
+## 2026-12-06 (2nd) -- WiFi: pci-msm platform probe has never bound; the blocker is a clock-name contract
+- Real root cause found one level above MSI: the pci-msm platform probe fails on every boot with
+    pci-msm 1c00000.qcom,pcie: error -EINVAL: RC0 legacy clock 8 has unexpected name
+    pci-msm: probe of 1c00000.qcom,pcie failed with error -22
+  so drv_ready stays false and cnss2's enumeration is refused with -EPROBE_DEFER (-517) before
+  cnss_pci_enable_msi is ever reached (the new pre-MSI diagnostics printed nothing).
+- Source: msm_pcie_get_clk() (pci-msm.c:4272+) in the legacy_contract path expects
+  "pcie_<rc>_<suffix>" for i<8 but bare "tbu_clk"/"phy_refgen_clk"/"ddrss_sf_tbu_clk" for i>=8,
+  while the stock 4.19 DT (which our assembled DT copies verbatim) names them
+  "pcie_tbu_clk"/"pcie_phy_refgen_clk"/"pcie_ddrss_sf_tbu_clk". i=8 therefore mismatches.
+- Build discipline problem found: the two pci-msm builds used in boot25 and boot26 came from
+  different source states (the boot26 one carries an extra "legacy 19.2 MHz AUX / no ICC path /
+  clock contract" block); boot25's probe succeeded, boot26's did not. Future builds must name
+  their source baseline in REPORT.md.
+- Removed /data/local/tmp/fx3mods/60-cnss2-retrain.ko (943f16cf): the early loader picks up every
+  *.ko in that directory, so the wedging retrain build was being insmod'ed at ~15 s in boot26
+  (it only failed because cnss_utils was not loaded yet). Only 60-cnss2.ko remains.
+- Next: impl-msifix6 = same diagnostics + clock-name tolerance for i>=8 (accept both bare and
+  pcie_-prefixed), keeping the root-port MSI block and no forced retrain.
+- Evidence: review-integrated-20261206/impl-msifix5/run-20261206/boot26*.txt.
