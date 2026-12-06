@@ -14242,3 +14242,17 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Note: this is a `fastboot boot` session - a reboot returns to stock. Persisting it needs a
   decision about flashing boot (device approval required).
 - Evidence: impl-wifi18/run-20261206/native-verified.txt, impl-wifi18/REPORT.md, NEXT14.md.
+
+
+## 2026-12-06 (17th) -- adb over WiFi on the 5.15 port: the original goal is met
+- The phone (native WiFi, IP 192.168.144.247 by DHCP) now serves adb on TCP:
+    adb -s 7f95dee9 tcpip 5555        -> restarting in TCP mode port: 5555
+    adb connect 192.168.144.247:5555  -> connected
+    adb devices -> 192.168.144.228:5555 (8T bridge) + 192.168.144.247:5555 (phone, direct)
+- Verified over that direct link: uname 5.15.197-o-g5f6c469e916c-dirty, wlan0 inet
+  192.168.144.247/24 dynamic, cmd wifi status "Wifi is enabled".
+- So the unstable USB path is no longer required: the phone is reachable over WiFi while running
+  the 5.15 port.
+- Caveat: this session came from `fastboot boot`; a reboot returns to stock. Persisting needs a
+  decision on flashing the boot partition (device approval required). The 8T was at 3% battery and
+  is no longer needed for this link.
