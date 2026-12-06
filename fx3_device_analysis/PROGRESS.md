@@ -13805,3 +13805,21 @@ review-charging-20261205/runtime-20261205-neon2/.
   DTB byte-identical. Offline gate flags one LINK-PROBLEM because the static modules.dep was not
   regenerated; the loader insmods audio_extend before machine, so it is a metadata gap.
 - Evidence: review-integrated-20261206/impl-audio16/.
+
+## 2026-12-06 -- speaker works: CFI fix lands, TFA joins TERT_MI2S_RX
+- boot-integrated-16-audiofix.img 80fe1dad booted on the 11-gaugeonly base with machine_dlkm
+  f1892ae4, audio_extend_dlkm ab5c0ec5 and q6_dlkm fe1e991a. The early-adb hang is gone:
+  2769 appears at ~38 s, no CFI failure in dmesg, boot progresses to the launcher.
+- Evidence that the audio path is really rewired: audio_extend_dlkm refcount 1 (machine_dlkm
+  holds it), tfa98xx_v6_dlkm refcount 2 (was 0), tfa98xx-aif-2-34/2-35 appear under
+  /sys/kernel/debug/asoc/dais, and tinymix lists TFA98XX Volume / TFA Profile=speaker /
+  TFA Stop / TFA Calibration 6077,6236 plus TERT_MI2S_RX Audio Mixer routes.
+- tinyplay of fx3_test_1khz.wav on pcmC0D0p plays and the kernel logs APR dispatch to ADSP
+  (apr_rx_dispatch ... svc=7 rc=0). The user confirmed audible sound from the speaker.
+- Open: hardware volume keys raise no volume panel and the UI slider did not change the
+  tinyplay tone, but tinyplay writes the PCM directly and bypasses AudioFlinger, so the slider
+  observation is not yet a valid test. Key events still need a getevent/interrupt capture.
+- USB: the 8T link keeps dropping (typec "Nothing attached") although the dwc3 power/control=on
+  mitigation prevents the kernel freeze. Volume-key capture attempts failed because the device
+  was off the bus.
+- Evidence: review-integrated-20261206/impl-audio16/.
