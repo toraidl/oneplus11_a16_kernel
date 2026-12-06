@@ -1,0 +1,56 @@
+--- fx3_device_analysis/review-wifi-20261205/wifi-8/work/pci-msm/drivers/pci/controller/pci-msm.c	2026-12-06 05:24:37.472077381 +0800
++++ /tmp/opencode/pci-msm-msifix4/drivers/pci/controller/pci-msm.c	2026-12-06 18:25:40.916838318 +0800
+@@ -9314,6 +9314,31 @@
+ 	}
+ }
+ 
++static int msm_pcie_rc_no_msi_notifier(struct notifier_block *nb,
++				       unsigned long action, void *data)
++{
++	struct device *dev = data;
++	struct pci_dev *pdev;
++
++	if (action != BUS_NOTIFY_ADD_DEVICE || !dev_is_pci(dev))
++		return NOTIFY_DONE;
++	pdev = to_pci_dev(dev);
++	/* The RC port and the WLAN endpoint share one 32-doorbell MSI pool. The
++	 * port driver allocates a whole aligned block for PME/AER first, which
++	 * makes the endpoint's 32-vector multi-MSI request impossible (-ENOSPC).
++	 * Keep the port on INTx so the endpoint gets the full pool.
++	 */
++	if (pdev->vendor == 0x17cb && (pdev->class >> 8) == PCI_CLASS_BRIDGE_PCI) {
++		pdev->no_msi = 1;
++		dev_info(&pdev->dev, "pci-msm: keeping RC port off the MSI pool\n");
++	}
++	return NOTIFY_DONE;
++}
++
++static struct notifier_block msm_pcie_bus_nb = {
++	.notifier_call = msm_pcie_rc_no_msi_notifier,
++};
++
+ static int __init pcie_init(void)
+ {
+ 	int ret = 0, i;
+@@ -9408,6 +9433,8 @@
+ 	if (ret)
+ 		goto fail;
+ 	pcie_platform_registered = true;
++	if (bus_register_notifier(&pci_bus_type, &msm_pcie_bus_nb))
++		pr_err("%s: failed to register pci bus notifier\n", __func__);
+ 	msm_pcie_log_existing_roots();
+ 	return 0;
+ 
+--- fx3_device_analysis/review-wifi-20261205/wifi-8/work/pci-msm/drivers/pci/controller/pci-msm-msi.c	2026-12-05 22:55:38.364336319 +0800
++++ /tmp/opencode/pci-msm-msifix4/drivers/pci/controller/pci-msm-msi.c	2026-12-06 18:25:40.991837370 +0800
+@@ -379,6 +379,10 @@
+ 	if (pos < msi->nr_virqs) {
+ 		bitmap_set(msi->bitmap, pos, nr_irqs);
+ 	} else {
++		dev_err(msi->dev,
++			"MSI: alloc %u failed (nr_virqs=%d bitmap0=0x%lx)\n",
++			nr_irqs, msi->nr_virqs,
++			msi->nr_virqs ? msi->bitmap[0] : 0);
+ 		ret = -ENOSPC;
+ 		goto out;
+ 	}

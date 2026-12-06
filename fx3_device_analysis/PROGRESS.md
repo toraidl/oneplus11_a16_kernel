@@ -13874,3 +13874,37 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Next session should prefer instrumentation over forced retrain: print cfg_access/link_status
   in msm_pcie_oper_conf and the Linkdown IRQ/PERST transitions, then decide.
 - Evidence: review-integrated-20261206/impl-cnss2fix2/.
+
+## 2026-12-06 (later) -- WiFi: first clean probe captured; the wall is MSI vector count, not the link
+- Fixed the capture itself: /data/local/tmp/fx3log/capture.sh used to start `dmesg -w` only
+  AFTER the module loader, so the first cnss2 probe (the one that matters) was never logged.
+  It now starts the kernel log first, and WiFi/cnss modules are deferred until
+  sys.boot_completed (flag-gated by /data/local/tmp/fx3log/wifi-autoload) so a failed probe
+  cannot wedge the boot path.
+- Two early-boot wedges were reproduced and are NOT caused by the WiFi patch:
+  boot20 died at 15.58 s inside `insmod 40-cnss_plat_ipc_qmi_svc.ko` (after
+  "CNSS Platform IPC QMI Service is started" + qrtr glink traffic), boot21 died at 46.3 s
+  during Android service start. Boot18/23/25 survived to boot_completed with the same code.
+- The 943f16cf build (forced msm_pcie_pm_control SUSPEND/RESUME retrain when config reads
+  0xffff) DOES hard-wedge the kernel: with it, the deferred load stops inside
+  `insmod 60-cnss2.ko` (rc line never written) and the box needs a 15 s power-key reset.
+  Do not keep that path in any build.
+- First clean probe (17-wifidt + cnss2 0e02d300, modules loaded after boot_completed):
+  125.916 pci 0000:01:00.0: 5.0 GT/s x1 link          <- link trained, endpoint enumerated
+  125.964 CNSS2: QCA6390 RC0 enumeration handoff returned 0
+  125.970 cnss: Failed to get enough MSI vectors (32), available vectors = -28
+  125.972 pcieport AER: Corrected RxErr, then 126.02 "PCIe link is down for RC0"
+  126.528 bridge configuration invalid ([bus ff-ff])  -> cfg_access closed -> 0xffff
+  So every earlier 0xffff/rc=134 was downstream of this MSI failure, not a pci-msm gate bug.
+- MSI domain geometry: DT qcom,pcie0_msi@17a10040 exposes 32 doorbells (0x300..0x31f) and
+  msm_msi_irq_domain_alloc() needs a 32-aligned free run, i.e. only bit0..31 with an empty
+  bitmap. Stock 4.19 used MSI-X ("MSI base data is 800", IRQ 432..434 for MHI).
+- pci-msm RC no_msi patch (impl-msifix4, 9d6512cc) applied and verified live: the root port
+  no longer holds a vector (/proc/interrupts has no gic_msm_pci_msi, RC has no msi_irqs).
+  The -28 nevertheless persists and the -ENOSPC diagnostic in msm_msi_irq_domain_alloc never
+  fires, so 5.15 rejects it earlier: drivers/pci/msi.c:1025 `if (nvec < minvec) return
+  -ENOSPC;` with nvec = pci_msi_vec_count(dev) (the endpoint's MSI capability count), while
+  MSI-X was tried first and also failed. Next step is to read pci_msi_vec_count()/
+  pci_msix_vec_count() and the MSI/MSI-X capability words in cnss_pci_enable_msi().
+- Evidence: review-integrated-20261206/impl-msifix3/ (run-20261206/boot24*, boot25*),
+  impl-msifix4/, review-neon-wifi2-20261206/NEXT5.md, reference-stock-wifi-20261206/.

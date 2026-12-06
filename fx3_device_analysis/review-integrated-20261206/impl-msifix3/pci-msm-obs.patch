@@ -1,0 +1,19 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-8/work/pci-msm/drivers/pci/controller/pci-msm-msi.c	2026-12-05 22:55:38.364336319 +0800
++++ /tmp/opencode/msifix3/pci-msm/drivers/pci/controller/pci-msm-msi.c	2026-12-06 18:22:00.435626397 +0800
+@@ -379,6 +379,16 @@
+ 	if (pos < msi->nr_virqs) {
+ 		bitmap_set(msi->bitmap, pos, nr_irqs);
+ 	} else {
++		dev_err(msi->dev,
++			"MSI: ENOSPC dev=%s req=%u nr_virqs=%u bitmap=0x%*pb\n",
++			dev_name(dev), nr_irqs, msi->nr_virqs,
++			msi->nr_virqs, msi->bitmap);
++		list_for_each_entry(tmp, &msi->clients, node) {
++			if (tmp->nr_irqs)
++				dev_err(msi->dev,
++					"MSI: holder dev=%s nr_irqs=%u\n",
++					dev_name(tmp->dev), tmp->nr_irqs);
++		}
+ 		ret = -ENOSPC;
+ 		goto out;
+ 	}
