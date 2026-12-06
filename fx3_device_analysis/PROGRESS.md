@@ -13840,3 +13840,24 @@ review-charging-20261205/runtime-20261205-neon2/.
   ranges confirmation and the reason the platform probe does not bind still need the next run;
   adb dropped again mid-check (8T link).
 - Evidence: review-integrated-20261206/impl-wifi17/, review-neon-wifi2-20261206/NEXT2.md.
+
+## 2026-12-06 -- WiFi: cnss2 MSI stub fixed; remaining blocker is the pci-msm config gate
+- Neon root cause: 60-cnss2.ko was built without CONFIG_PCI_MSM, so
+  cnss_pci_get_msi_assignment() was an empty stub and cnss_pci_enable_msi() always failed
+  with "msi_config is NULL!", after which cleanup powered the chip off and the link never
+  came back. Rebuilt 60-cnss2.ko 0e02d300 with the QCA6390 32-vector static table and with
+  cnss_pci_suspend_pwroff skipped when !CONFIG_PCI_MSM (vermagic/module_layout/imports/
+  exports identical to cd158ade).
+- Runtime with the fixed module still fails earlier than MSI: of_irq_parse_pci returns 134,
+  then "PCI device ID mismatch, config ID: 0xffff, probe ID: 0x1101". Reading config directly
+  shows the RC itself (0000:00:00.0) returns ffffffff for most words (only the class word
+  reads 060400ff) while /sys vendor/device still shows cached 17cb:1101 — so pci-msm's config
+  gate is closed, not the endpoint physically absent.
+- DT property set of the RC node matches stock 4.19 (dma-coherent, qcom,config-recovery,
+  qcom,drv-supported, qcom,no-l0s-supported, qcom,use-19p2mhz-aux-clk, phy-sequence, vregs
+  are all present), so no missing-property candidate was found.
+- Next: find what closes the gate (link down IRQ / config_recovery / suspend) and either
+  re-train via msm_pcie_pm_control on a failed config read or fix the ordering where cnss2
+  powers on and enumerates.
+- Evidence: review-integrated-20261206/impl-cnss2fix/, review-neon-wifi2-20261206/NEXT3.md,
+  NEXT4.md.
