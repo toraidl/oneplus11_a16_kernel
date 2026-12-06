@@ -14185,3 +14185,27 @@ review-charging-20261205/runtime-20261205-neon2/.
   load 20..60 with the cnss2 gate -> insmod 90 fwpath=/data/local/tmp/fw -> ip link up -> scan.
 - Remaining for the original goal (adb over WiFi): associate with an AP (needs credentials),
   get an IP, then `adb tcpip 5555` / connect.
+
+## 2026-12-06 (15th) -- WiFi: native integration plan (NEXT14)
+- Requirement changed: the manual recipe (insmod + a second wpa_supplicant) is not acceptable; WiFi
+  must work from the Android UI at boot, like stock 4.19.
+- Findings that shaped the plan:
+  * Stock loads the driver with a plain modprobe at init.target.rc:206
+    (`modprobe -a -d /vendor/lib/modules/ qca_cld3_qca6390 qca_cld3_qca6490`), no modprobe.d.
+  * 4.19 qcacld uses WLAN_INI_FILE "wlan/qca_cld/WCNSS_qcom_cfg.ini", which exists on the X3
+    vendor image; the 5.15 driver we built from the OnePlus 11 tree expects
+    "wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini", which does not.
+  * 4.19 cnss2 has QCA6390_PATH_PREFIX "qca6390/": with the prefix the firmware resolves to
+    /vendor/firmware_mnt/image/qca6390/amss20.bin, which is exactly where it lives.
+- Neon's NEXT14 plan:
+  1. DT: add `qcom,same-dt-multi-dev;` to the cnss node (NOT converged-dt, which forces
+     wlan_sw_ctrl GPIO and chip_cfg child nodes and breaks probe) so cnss2 prefixes qca6390/
+     and firmware loads natively; keep firmware_class.path narrow
+     (/data/vendor/wifi/fw,/vendor/firmware_mnt/image,/vendor/firmware) and only override the ini
+     in /data/vendor/wifi/fw/... with gInterfaceChangeWait=0 and gRuntimePM=0 before END.
+  2. Add a ramdisk init service (init.wifi515.rc) that loads /data/vendor/wifi/modules/*.ko on
+     post-fs-data before the HAL, writes fs_ready 1, sets wlan.driver.status=ok, restarts
+     vendor.wifi_hal_legacy and starts wifiserver.
+  3. Rebuild the WLAN driver with MODNAME=qca_cld3_qca6390 so /proc/modules matches what the
+     vendor HAL looks for (otherwise the UI path tries to insmod the 4.19 module from /vendor).
+- Evidence: review-neon-wifi2-20261206/NEXT14.md.
