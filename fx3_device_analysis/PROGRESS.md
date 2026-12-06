@@ -14135,3 +14135,21 @@ review-charging-20261205/runtime-20261205-neon2/.
   /sys/module/firmware_class/parameters/path, keeping the original vendor paths in the list.
   fwlink.sh now does that (tmpfs masking is only the fallback when the param write fails) and
   the driver is loaded with fwpath=/data/local/tmp/fw.
+
+## 2026-12-06 (12th) -- WiFi: ini path fix lets the driver go deeper; it dies in CLD80211 init
+- Test A (boot37): set firmware_class.path to /data/local/tmp/fw (with the nested
+  wlan/qca_cld/qca_cld3_wlan ini path) but leave the driver's fwpath empty and no flush timer.
+  The box wedged again at ~160 s.
+- On-device live log (/data/local/tmp/fx3log/live37.txt, written by dmesg -w straight to /data,
+  so adb loss does not matter) ends with:
+    155.675 cnss_plat: CNSS Platform IPC QMI Service is started
+    159.987 CLD80211: Initializing
+    <nothing further; the machine was still printing init/servicemanager lines until 160.7 s>
+  and contains NO cnss2 lines at all - neither "Platform driver probed successfully" nor
+  "Requested to power ON" - so in this boot the cnss2 platform side did not come up before
+  90-qca_cld3_wlan started. The WLAN driver then enters its own init (cfg80211/CLD80211) and
+  the box stops.
+- Therefore the ini-path fix is real progress (the driver now gets past the 1 ms -EPERM), but the
+  next attempt must (a) verify cnss2 is bound and "Platform driver probed successfully" appears
+  BEFORE loading 90, and (b) keep kern_log_level at 7 so MHI/QMI detail is captured.
+- Evidence: impl-msifix8/run-20261206/boot37-live37.txt.
