@@ -14014,3 +14014,19 @@ review-charging-20261205/runtime-20261205-neon2/.
   the box, the iATU window is confirmed broken and pci-msm's outbound mapping is the target.
 - Evidence: review-integrated-20261206/impl-msifix6/run-20261206/boot29-live-dmesg.txt,
   /tmp/opencode/boot29.sh (driverless flow), NEXT8.md.
+
+## 2026-12-06 (7th) -- WiFi: the 5.15 pci-msm never programs an outbound MEM iATU region
+- Code review of the driver family in review-wifi-20261205/wifi-8/work/pci-msm (the built
+  drivers/pci/controller/pci-msm.c and all vendor variants: pci-msm-vendor.c, -v6.c,
+  -wifi6.c, -wifi7.c): `msm_pcie_iatu_config()` has exactly one caller,
+  `msm_pcie_cfg_bdf()`, and it only programs **region 0** for config cycles
+  (PCIE20_CTRL1_TYPE_CFG0/CFG1). No code programs the outbound MEM window (region 1) that
+  the endpoint BAR0 (0x60300000, inside the DT MEM ranges) lives in.
+- That fits the observed failure exactly: config-space cycles work (enumeration, BAR
+  assignment, vendor/device reads all succeed), then the first real MMIO to BAR0 inside
+  mhi_sync_power_up() kills the box with no output at all.
+- Decisive one-boot test prepared: with the link up and only 20..60 loaded,
+  `dd if=/sys/bus/pci/devices/0000:01:00.0/resource bs=4 count=1` performs a genuine MMIO
+  read of BAR0[0]. A value means the iATU window is fine and the next suspect is MHI
+  DMA/SMMU (cnss_pci_init_smmu is a stub without CONFIG_PCI_MSM); a silent hang confirms
+  the outbound window and the fix is to program region 1 for the MEM range.
