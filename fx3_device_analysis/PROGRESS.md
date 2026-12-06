@@ -13790,3 +13790,18 @@ review-charging-20261205/runtime-20261205-neon2/.
   11-gaugeonly (089a6742).
 - Evidence: review-integrated-20261206/impl-pciefix/, impl-audio15/run-20261206/,
   impl-wifi13/run-20261206/boot13b-*.
+
+## 2026-12-06 -- audio hang root cause: CFI fatal indirect call; 16-audiofix built offline
+- The GPL-built audio_extend_dlkm did not deadlock; strict CFI panicked. kona_extend_dai_links
+  took extend_codec_i2s_be_dailinks via symbol_request() and called it indirectly. With the old
+  non-GPL export the lookup failed and the call never ran; with EXPORT_SYMBOL_GPL the lookup
+  succeeds but returns the body address (.text+0x160) instead of the CFI jump entry (.text+0x128),
+  so __cfi_slowpath_diag panics with "CFI failure" inside machine_dlkm probe, before bootanim.
+  That is why q6_dlkm alone boots and audio_extend_dlkm 4ea7294f alone hangs at 22d9:2767.
+- Fix: call extend_codec_i2s_be_dailinks() directly from kona.c (no symbol_request), and replace
+  the five snd_soc_lookup_component(NULL, ...) checks with snd_soc_find_dai_with_mutex().
+- boot-integrated-16-audiofix.img 80fe1dad, 99,819,520 B: 164 CPIO records, only machine_dlkm
+  f1892ae4, audio_extend_dlkm ab5c0ec5 and q6_dlkm fe1e991a differ from 11-gaugeonly; kernel and
+  DTB byte-identical. Offline gate flags one LINK-PROBLEM because the static modules.dep was not
+  regenerated; the loader insmods audio_extend before machine, so it is a metadata gap.
+- Evidence: review-integrated-20261206/impl-audio16/.
