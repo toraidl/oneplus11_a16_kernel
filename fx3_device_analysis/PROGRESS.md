@@ -14104,3 +14104,28 @@ review-charging-20261205/runtime-20261205-neon2/.
   log flush, at first load; and dump the MHI execution environment to see whether the device
   really reaches mission mode.
 - Evidence: impl-msifix8/, NEXT10.md, /tmp/opencode/dmesg-live29.txt (boot33 stream).
+
+## 2026-12-06 (11th) -- WiFi: root cause of the 1 ms -EPERM found (missing ini path); zero-rebuild fix ready
+- Neon's NEXT11, with source and web evidence:
+  1. 90-qca_cld3_wlan.ko hardcodes WLAN_INI_FILE as
+     "wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini". Our /odm/firmware only carries flat
+     symlinks, so cfg_parse() cannot open the ini, hdd_context_create() fails within 1 ms with
+     QDF_STATUS_E_FAILURE, and qdf_status_to_os_return()'s default branch turns it into -EPERM.
+     That is the whole "Failed to probe host driver, err = -1".
+  2. "Failed to send WLAN MAC ... err = 7" is NOT an error: 7 is the byte count returned by
+     qmi_decode_message() and the FW answered SUCCESS. The synthesised MAC did reach the FW.
+  3. MHI reached Mission Mode: "QMI WLFW service connected" and the 875 KB wlfw_cal_01.bin
+     written by the firmware are only possible after that. The "Failed to request force wake"
+     line is a teardown artefact of the failed probe.
+  4. Driver logs never reach dmesg because print_to_console() is compiled out without
+     QDF_TRACE_PRINT_ENABLE; qdf_log_flush_timer_period is in ms and only governs the netlink
+     flush.
+- Zero-rebuild fix prepared (impl-msifix8/fwlink.sh and /tmp/opencode/fwlink.sh): mount tmpfs
+  on /odm/firmware, keep the flat symlinks, and additionally create
+  /odm/firmware/wlan/qca_cld/qca_cld3_wlan/{WCNSS_qcom_cfg.ini,wlan_mac.bin} plus the
+  per-chip layout. Load with fwpath=/odm/firmware qdf_log_dump_at_kernel_enable=1
+  qdf_log_flush_timer_period=100.
+- Expected: the 1 ms -EPERM disappears and wlan0 appears. Fallbacks in NEXT11: P1 netlink/QDF
+  trace build to see hdd errors, P2 port cnss_pci_init_smmu into pci_platform.h, P3 silence the
+  err=7 log.
+- Evidence: review-neon-wifi2-20261206/NEXT11.md, impl-msifix8/fwlink.sh.
