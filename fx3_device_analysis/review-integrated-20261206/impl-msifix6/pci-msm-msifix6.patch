@@ -1,0 +1,83 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-8/work/pci-msm/drivers/pci/controller/pci-msm.c	2026-12-06 05:24:37.472077381 +0800
++++ /tmp/opencode/msifix6/pci-msm/drivers/pci/controller/pci-msm.c	2026-12-06 18:50:57.895269901 +0800
+@@ -4312,17 +4312,28 @@
+ 				"RC%u legacy clock count %d, expected 11\n",
+ 				pcie_dev->rc_idx, count);
+ 		for (i = 0; i < count; i++) {
+-			if (i < 8)
++			if (i < 8) {
+ 				snprintf(legacy_name, sizeof(legacy_name), "pcie_%u_%s",
+ 					 pcie_dev->rc_idx, legacy_suffixes[i]);
+-			else
+-				snprintf(legacy_name, sizeof(legacy_name), "%s",
++				if (!bulk_clks[i].id || strcmp(bulk_clks[i].id,
++							       legacy_name))
++					return dev_err_probe(&pdev->dev, -EINVAL,
++						"RC%u legacy clock %d has unexpected name '%s' (expected '%s')\n",
++						pcie_dev->rc_idx, i,
++						bulk_clks[i].id ?: "(null)",
++						legacy_name);
++			} else {
++				snprintf(legacy_name, sizeof(legacy_name), "pcie_%s",
+ 					 legacy_suffixes[i]);
+-			if (!bulk_clks[i].id || strcmp(bulk_clks[i].id,
+-						       legacy_name))
+-				return dev_err_probe(&pdev->dev, -EINVAL,
+-					"RC%u legacy clock %d has unexpected name\n",
+-					pcie_dev->rc_idx, i);
++				if (!bulk_clks[i].id ||
++				    (strcmp(bulk_clks[i].id, legacy_suffixes[i]) &&
++				     strcmp(bulk_clks[i].id, legacy_name)))
++					return dev_err_probe(&pdev->dev, -EINVAL,
++						"RC%u legacy clock %d has unexpected name '%s' (expected '%s' or '%s')\n",
++						pcie_dev->rc_idx, i,
++						bulk_clks[i].id ?: "(null)",
++						legacy_suffixes[i], legacy_name);
++			}
+ 		}
+ 		ret = of_property_count_elems_of_size(pdev->dev.of_node,
+ 						      "max-clock-frequency-hz",
+--- /home/bruce/kernel_build/fx3_device_analysis/review-wifi-20261205/wifi-8/work/pci-msm/drivers/pci/controller/pci-msm-msi.c	2026-12-05 22:55:38.364336319 +0800
++++ /tmp/opencode/msifix6/pci-msm/drivers/pci/controller/pci-msm-msi.c	2026-12-06 18:41:22.826390400 +0800
+@@ -231,6 +231,24 @@
+ {
+ 	struct msm_msi *msi = domain->parent->host_data;
+ 	struct msm_msi_client *client;
++	struct pci_dev *pdev = dev_is_pci(dev) ? to_pci_dev(dev) : NULL;
++
++	if (pdev) {
++		int pcie_type = pci_pcie_type(pdev);
++
++		dev_info(msi->dev,
++			 "MSI: prepare dev=%s devfn=0x%02x pcie_type=%d nvec=%d\n",
++			 dev_name(dev), pdev->devfn, pcie_type, nvec);
++		if (pcie_type == PCI_EXP_TYPE_ROOT_PORT) {
++			dev_info(msi->dev,
++				 "MSI: blocking root port %s (devfn=0x%02x) from msm_msi pool\n",
++				 dev_name(dev), pdev->devfn);
++			return -ENODEV;
++		}
++	} else {
++		dev_info(msi->dev, "MSI: prepare non-pci dev=%s nvec=%d\n",
++			 dev_name(dev), nvec);
++	}
+ 
+ 	client = kzalloc(sizeof(*client), GFP_KERNEL);
+ 	if (!client)
+@@ -379,6 +397,16 @@
+ 	if (pos < msi->nr_virqs) {
+ 		bitmap_set(msi->bitmap, pos, nr_irqs);
+ 	} else {
++		dev_err(msi->dev,
++			"MSI: ENOSPC dev=%s req=%u nr_virqs=%u bitmap=0x%*pb\n",
++			dev_name(dev), nr_irqs, msi->nr_virqs,
++			msi->nr_virqs, msi->bitmap);
++		list_for_each_entry(tmp, &msi->clients, node) {
++			if (tmp->nr_irqs)
++				dev_err(msi->dev,
++					"MSI: holder dev=%s nr_irqs=%u\n",
++					dev_name(tmp->dev), tmp->nr_irqs);
++		}
+ 		ret = -ENOSPC;
+ 		goto out;
+ 	}

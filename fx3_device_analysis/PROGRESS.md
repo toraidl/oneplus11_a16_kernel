@@ -13929,3 +13929,27 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Next: impl-msifix6 = same diagnostics + clock-name tolerance for i>=8 (accept both bare and
   pcie_-prefixed), keeping the root-port MSI block and no forced retrain.
 - Evidence: review-integrated-20261206/impl-msifix5/run-20261206/boot26*.txt.
+
+## 2026-12-06 (3rd) -- WiFi BREAKTHROUGH: pci-msm binds, cnss2 probes with all 32 MSI vectors
+- Root cause of the "platform driver never binds" mystery: msm_pcie_get_clk() rejected the
+  stock 4.19 clock naming for the tail clocks. impl-msifix6 (pci-msm a623bdaa) accepts both
+  bare and pcie_-prefixed names for i>=8, keeps the msm_msi_domain_prepare root-port block,
+  and does not contain any forced retrain.
+- First boot with it (boot27): the whole path finally works end to end:
+    129.011 msm_pcie_enable: Assert the reset of endpoint of RC0
+    129.016 pcie_phy_init: PCIe RC0 PHY is ready!
+    129.045 msm_pcie_link_train: PCIe RC0 link initialized
+    129.079 pci 0000:01:00.0: 5.0 GT/s PCIe x1 link
+    129.148 MSI: prepare dev=0000:00:00.0 nvec=32
+    129.148 MSI: blocking root port 0000:00:00.0 from msm_msi pool
+    129.149 CNSS2: QCA6390 RC0 enumeration handoff returned 0
+    129.163 CNSS2: pre-MSI msi_vec=32 msix_vec=-22 msi_cap=0x50 msix_cap=0x0 msi_flags=0x010a
+    129.164 CNSS2: alloc(32, flags=0x2) ret=32
+    129.167 CNSS2: cnss_pci_probe succeeded for 0x1101 (one_msi=0)
+    129.168 cnss: Platform driver probed successfully.
+  i.e. link training, enumeration, MSI and the cnss2 PCI probe all succeed, matching stock.
+- The box then went silent at ~136 s (probe +7 s), during WiFi framework bring-up and just
+  before the deferred 90-qca_cld3_wlan.ko load, and needed a power-key reset. The kmsg stream
+  ends without an oops, so the next run streams dmesg to the host and loads 90-qca by hand.
+- Evidence: review-integrated-20261206/impl-msifix6/run-20261206/boot27*.txt,
+  review-neon-wifi2-20261206/NEXT7.md.
