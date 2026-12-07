@@ -1,0 +1,76 @@
+--- boot18/fx3-persist.sh
++++ boot19/fx3-persist.sh
+@@ -20,6 +20,15 @@
+ # ---- temporary workaround: disable dwc3 runtime suspend to prevent USB replug freeze ----
+ for d in /sys/bus/platform/devices/a600000.ssusb /sys/bus/platform/devices/a600000.dwc3; do [ -e "$d/power/control" ] && echo on > "$d/power/control" 2>/dev/null; done
+ echo "$(stamp) stage=dwc3_pm_off usb_online=$(cat /sys/class/power_supply/usb/online 2>/dev/null) cap=$(cat /sys/class/power_supply/battery/capacity 2>/dev/null)" >> "$D/boot.txt"
++
++if [ -b /dev/block/zram0 ] && ! grep -Eq '(^|/)zram0[[:space:]]' /proc/swaps; then
++  (
++    echo 4294967296 > /sys/block/zram0/disksize &&
++      mkswap /dev/block/zram0 &&
++      swapon /dev/block/zram0
++  ) >> "$D/modload.log" 2>&1
++  echo "$(stamp) zram0 swap rc=$?" >> "$D/modload.log"
++fi
+ 
+ # ---- late module loader -------------------------------------------------
+ # Non-boot-critical modules live on /data so the 96 MiB boot partition does
+@@ -47,12 +56,27 @@
+   echo "$(stamp) firmware_class.path=$(cat /sys/module/firmware_class/parameters/path 2>/dev/null)" >> "$D/modload.log"
+ fi
+ 
++OVRDIR=/lib/modules/5.15/fx3_override
++module_loaded() { grep -q "^$1 " /proc/modules; }
++
++load_override() {
++  /system/bin/insmod "$OVRDIR/$1" >> "$D/modload.log" 2>&1
++  echo "$(stamp) insmod $1 (ramdisk-override) rc=$?" >> "$D/modload.log"
++}
++
+ MODDIR=/data/local/tmp/fx3mods
+ if [ -d "$MODDIR" ]; then
+   echo "=== $(stamp) module load begin" >> "$D/modload.log"
+-  OVRDIR=/lib/modules/5.15/fx3_override
+   for m in $(ls "$MODDIR"/*.ko 2>/dev/null | sort); do
+     bn=$(basename "$m")
++    case "$bn" in
++      90-oplus_kmsg_wb.ko) module_loaded oplus_kmsg_wb && continue ;;
++      91-zsmalloc.ko) module_loaded zsmalloc && continue ;;
++      92-zram.ko) module_loaded zram && continue ;;
++      93-msm-tsens-driver.ko) module_loaded msm_tsens_driver && continue ;;
++      94-msm_geni_serial.ko|95-btpower.ko) continue ;;
++      goodix_optical_fp.ko) continue ;;
++    esac
+     src="$m"
+     tag=""
+     if [ -f "$OVRDIR/$bn" ]; then
+@@ -74,6 +98,10 @@
+     /system/bin/insmod "$src" >> "$D/modload.log" 2>&1
+     ins_rc=$?
+     echo "$(stamp) insmod $bn$tag rc=$ins_rc" >> "$D/modload.log"
++    if [ "$bn" = "15-fingerprint_spi.ko" ] && [ "$ins_rc" -eq 0 ] &&
++        ! module_loaded goodix_optical_fp; then
++      load_override goodix_optical_fp.ko
++    fi
+     if [ "$bn" = "90-qca_cld3_wlan.ko" ] && [ "$ins_rc" -eq 0 ]; then
+       i=0
+       while [ "$i" -lt 25 ]; do
+@@ -95,6 +123,17 @@
+   echo "=== $(stamp) module load end" >> "$D/modload.log"
+ else
+   echo "$(stamp) no $MODDIR, skipping late modules" >> "$D/modload.log"
++fi
++
++if ! module_loaded msm_geni_serial; then
++  load_override 94-msm_geni_serial.ko
++fi
++if [ -e /dev/ttyHS0 ]; then
++  (chown bluetooth:net_bt /dev/ttyHS0 && chmod 0660 /dev/ttyHS0) >> "$D/modload.log" 2>&1
++  echo "$(stamp) ttyHS0 permissions rc=$?" >> "$D/modload.log"
++fi
++if ! module_loaded btpower; then
++  load_override 95-btpower.ko
+ fi
+ 
+ 

@@ -1,0 +1,227 @@
+--- boot19d-raw
++++ phase1-raw
+@@ -7,6 +7,7 @@
+ 	interrupt-parent = <0x01>;
+ 	model = "Qualcomm Technologies, Inc. kona v2.1 SoC";
+ 	oplus,dtsi_no = <0x4e5d>;
++	oplus,project-id = <0x4e5d>;
+ 	qcom,board-id = <0x00 0x00>;
+ 	qcom,msm-id = <0x164 0x20001>;
+ 
+@@ -13905,17 +13906,19 @@
+ 			clock-names = "soc_fast_ahb\0icp_ahb_clk\0icp_clk_src\0icp_clk";
+ 			clock-rates = <0x5f5e100 0x00 0x17d78400 0x00 0xbebc200 0x00 0x1c9c3800 0x00 0x11e1a300 0x00 0x23c34600 0x00 0x17d78400 0x00 0x23c34600 0x00 0x17d78400 0x00 0x23c34600 0x00>;
+ 			clocks = <0x6c 0x21 0x6c 0x26 0x6c 0x28 0x6c 0x27>;
+-			compatible = "qcom,cam-a5";
++			compatible = "qcom,cam-icp_v1";
+ 			fw_name = "CAMERA_ICP.elf";
+-			interrupt-names = "a5";
++			icp-version = <0x100>;
++			interrupt-names = "icp";
+ 			interrupts = <0x00 0x1cf 0x01>;
+ 			phandle = <0x5a7>;
++			qos-val = <0xa0a>;
+ 			reg = <0xac00000 0x6000 0xac10000 0x8000 0xac18000 0x3000>;
+ 			reg-cam-base = <0x00 0x10000 0x18000>;
+-			reg-names = "a5_qgic\0a5_sierra\0a5_csr";
++			reg-names = "icp_qgic\0icp_sierra\0icp_csr";
+ 			regulator-names = "camss-vdd";
+ 			src-clock-name = "icp_clk_src";
+-			status = "ok";
++			status = "okay";
+ 			ubwc-bps-fetch-cfg = <0x707b 0x7083>;
+ 			ubwc-bps-write-cfg = <0x161ef 0x1620f>;
+ 			ubwc-ipe-fetch-cfg = <0x707b 0x7083>;
+@@ -13953,7 +13956,7 @@
+ 			reg-names = "bps_top";
+ 			regulator-names = "bps-vdd";
+ 			src-clock-name = "bps_clk_src";
+-			status = "ok";
++			status = "okay";
+ 		};
+ 
+ 		qcom,bus_proxy_client {
+@@ -13978,6 +13981,8 @@
+ 
+ 		qcom,cam-cpas@ac40000 {
+ 			arch-compat = "cpas_top";
++			cam-ahb-bw-KBps = <0x00 0x00 0x00 0x12c00 0x00 0x12c00 0x00 0x249f0 0x00 0x249f0 0x00 0x493e0 0x00 0x493e0 0x00 0x493e0>;
++			cam-ahb-num-cases = <0x08>;
+ 			camnoc-axi-clk-bw-margin-perc = <0x14>;
+ 			camnoc-axi-min-ib-bw = <0xb2d05e00>;
+ 			camnoc-bus-width = <0x20>;
+@@ -13986,11 +13991,13 @@
+ 			client-id-based;
+ 			client-names = "csiphy0\0csiphy1\0csiphy2\0csiphy3\0csiphy4\0csiphy5\0cci0\0cci1\0csid0\0csid1\0csid2\0csid3\0csid4\0csid5\0csid6\0ife0\0ife1\0ife2\0ife3\0custom0\0ipe0\0cam-cdm-intf0\0cpas-cdm0\0bps0\0icp0\0jpeg-dma0\0jpeg-enc0\0fd0";
+ 			clock-cntl-level = "suspend\0minsvs\0lowsvs\0svs\0svs_l1\0nominal\0nominal_l1\0turbo";
+-			clock-names = "gcc_ahb_clk\0gcc_axi_hf_clk\0gcc_axi_sf_clk\0slow_ahb_clk_src\0cpas_ahb_clk\0cpas_core_ahb_clk\0camnoc_axi_clk_src\0camnoc_axi_clk";
+-			clock-rates = <0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x124f800 0x00 0x00 0x124f800 0x00 0x00 0x00 0x00 0x4c4b400 0x00 0x00 0x11e1a300 0x00 0x00 0x00 0x00 0x4c4b400 0x00 0x00 0x17d78400 0x00 0x00 0x00 0x00 0x4c4b400 0x00 0x00 0x17d78400 0x00 0x00 0x00 0x00 0x4c4b400 0x00 0x00 0x17d78400 0x00 0x00 0x00 0x00 0x4c4b400 0x00 0x00 0x17d78400 0x00 0x00 0x00 0x00 0x4c4b400 0x00 0x00 0x1c9c3800 0x00>;
+-			clocks = <0x16 0x0b 0x16 0x0c 0x16 0x0d 0x6c 0x6d 0x6c 0x0d 0x6c 0x0c 0x6c 0x06 0x6c 0x05>;
++			clock-names = "gcc_axi_hf_clk\0gcc_axi_sf_clk\0slow_ahb_clk_src\0cpas_ahb_clk\0cpas_core_ahb_clk\0camnoc_axi_clk_src\0camnoc_axi_clk";
++			clock-rates = <0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x124f800 0x00 0x00 0x124f800 0x00 0x00 0x00 0x4c4b400 0x00 0x00 0x11e1a300 0x00 0x00 0x00 0x4c4b400 0x00 0x00 0x17d78400 0x00 0x00 0x00 0x4c4b400 0x00 0x00 0x17d78400 0x00 0x00 0x00 0x4c4b400 0x00 0x00 0x17d78400 0x00 0x00 0x00 0x4c4b400 0x00 0x00 0x17d78400 0x00 0x00 0x00 0x4c4b400 0x00 0x00 0x1c9c3800 0x00>;
++			clocks = <0x16 0x0b 0x16 0x0c 0x6c 0x6d 0x6c 0x0d 0x6c 0x0c 0x6c 0x06 0x6c 0x05>;
+ 			compatible = "qcom,cam-cpas";
+ 			control-camnoc-axi-clk;
++			interconnect-names = "cam_ahb";
++			interconnects = <0x66a 0x02 0x667 0x205>;
+ 			interrupt-names = "cpas_camnoc";
+ 			interrupts = <0x00 0x1cb 0x01>;
+ 			label = "cpas";
+@@ -14400,6 +14407,8 @@
+ 						traffic-merge-type = <0x00>;
+ 
+ 						qcom,axi-port-mnoc {
++							interconnect-names = "cam_sf_0_mnoc";
++							interconnects = <0x66c 0x0f 0x66b 0x200>;
+ 							qcom,msm-bus,name = "cam_sf_0_mnoc";
+ 							qcom,msm-bus,num-cases = <0x02>;
+ 							qcom,msm-bus,num-paths = <0x01>;
+@@ -14416,6 +14425,8 @@
+ 						traffic-merge-type = <0x00>;
+ 
+ 						qcom,axi-port-mnoc {
++							interconnect-names = "cam_sf_icp_mnoc";
++							interconnects = <0x66c 0x0e 0x66b 0x200>;
+ 							qcom,msm-bus,name = "cam_sf_icp_mnoc";
+ 							qcom,msm-bus,num-cases = <0x02>;
+ 							qcom,msm-bus,num-paths = <0x01>;
+@@ -14433,6 +14444,8 @@
+ 						traffic-merge-type = <0x00>;
+ 
+ 						qcom,axi-port-mnoc {
++							interconnect-names = "cam_hf_0_mnoc";
++							interconnects = <0x66c 0x0d 0x66b 0x200>;
+ 							qcom,msm-bus,name = "cam_hf_0_mnoc";
+ 							qcom,msm-bus,num-cases = <0x02>;
+ 							qcom,msm-bus,num-paths = <0x01>;
+@@ -14458,8 +14471,9 @@
+ 			ipe_bps_pc_en;
+ 			num-a5 = <0x01>;
+ 			num-bps = <0x01>;
++			num-icp = <0x01>;
+ 			num-ipe = <0x01>;
+-			status = "ok";
++			status = "okay";
+ 		};
+ 
+ 		qcom,cam-isp {
+@@ -14481,17 +14495,25 @@
+ 			status = "ok";
+ 		};
+ 
++		qcom,cam-sync {
++			compatible = "qcom,cam-sync";
++			status = "okay";
++		};
++
+ 		qcom,cam_smmu {
+-			compatible = "qcom,msm-cam-smmu";
++			compatible = "qcom,msm-cam-smmu\0simple-bus";
+ 			status = "ok";
+ 
+ 			msm_cam_icp_fw {
++				cam-smmu-label = "icp";
+ 				compatible = "qcom,msm-cam-smmu-fw-dev";
+ 				label = "icp";
+ 				memory-region = <0x25b>;
++				status = "okay";
+ 			};
+ 
+ 			msm_cam_smmu_cpas_cdm {
++				cam-smmu-label = "cpas-cdm";
+ 				compatible = "qcom,msm-cam-smmu-cb";
+ 				iommus = <0x47 0x20c0 0x400 0x47 0x24c0 0x400>;
+ 				label = "cpas-cdm0";
+@@ -14511,6 +14533,7 @@
+ 			};
+ 
+ 			msm_cam_smmu_fd {
++				cam-smmu-label = "fd";
+ 				compatible = "qcom,msm-cam-smmu-cb";
+ 				iommus = <0x47 0x2080 0x400 0x47 0x2480 0x400>;
+ 				label = "fd";
+@@ -14530,11 +14553,13 @@
+ 			};
+ 
+ 			msm_cam_smmu_icp {
++				cam-smmu-label = "icp";
+ 				compatible = "qcom,msm-cam-smmu-cb";
+ 				iommus = <0x47 0x20e2 0x400 0x47 0x24e2 0x400 0x47 0x2000 0x400 0x47 0x2001 0x400 0x47 0x2400 0x400 0x47 0x2401 0x400 0x47 0x2060 0x400 0x47 0x2061 0x400 0x47 0x2460 0x400 0x47 0x2461 0x400 0x47 0x2020 0x400 0x47 0x2021 0x400 0x47 0x2420 0x400 0x47 0x2421 0x400>;
+ 				iova-region-discard = <0xdff00000 0x300000>;
+ 				label = "icp";
+ 				qcom,iommu-dma-addr-pool = <0x10c00000 0xee300000>;
++				status = "okay";
+ 
+ 				iova-mem-map {
+ 					phandle = <0x583>;
+@@ -14584,6 +14609,7 @@
+ 			};
+ 
+ 			msm_cam_smmu_ife {
++				cam-smmu-label = "ife";
+ 				compatible = "qcom,msm-cam-smmu-cb";
+ 				iommus = <0x47 0x800 0x400 0x47 0x801 0x400 0x47 0x840 0x400 0x47 0x841 0x400 0x47 0xc00 0x400 0x47 0xc01 0x400 0x47 0xc40 0x400 0x47 0xc41 0x400>;
+ 				label = "ife";
+@@ -14603,6 +14629,7 @@
+ 			};
+ 
+ 			msm_cam_smmu_jpeg {
++				cam-smmu-label = "jpeg";
+ 				compatible = "qcom,msm-cam-smmu-cb";
+ 				iommus = <0x47 0x2040 0x400 0x47 0x2440 0x400>;
+ 				label = "jpeg";
+@@ -14622,6 +14649,7 @@
+ 			};
+ 
+ 			msm_cam_smmu_secure {
++				cam-smmu-label = "cam-secure";
+ 				compatible = "qcom,msm-cam-smmu-cb";
+ 				label = "cam-secure";
+ 				qcom,secure-cb;
+@@ -14631,8 +14659,8 @@
+ 		qcom,camcc@ad00000 {
+ 			#clock-cells = <0x01>;
+ 			#reset-cells = <0x01>;
+-			clock-names = "cfg_ahb_clk";
+-			clocks = <0x16 0x0b>;
++			clock-names = "iface\0bi_tcxo\0bi_tcxo_ao\0sleep_clk";
++			clocks = <0x16 0x0a 0x15 0x00 0x15 0x01 0x373 0x00>;
+ 			compatible = "qcom,camcc-kona-v2\0syscon";
+ 			phandle = <0x6c>;
+ 			reg = <0xad00000 0x10000>;
+@@ -16029,7 +16057,7 @@
+ 
+ 		qcom,gdsc@ad0a004 {
+ 			clock-names = "ahb_clk";
+-			clocks = <0x16 0x0b>;
++			clocks = <0x16 0x0a>;
+ 			compatible = "qcom,gdsc";
+ 			parent-supply = <0x68>;
+ 			phandle = <0x26c>;
+@@ -16045,7 +16073,7 @@
+ 
+ 		qcom,gdsc@ad0b004 {
+ 			clock-names = "ahb_clk";
+-			clocks = <0x16 0x0b>;
++			clocks = <0x16 0x0a>;
+ 			compatible = "qcom,gdsc";
+ 			parent-supply = <0x68>;
+ 			phandle = <0x26d>;
+@@ -16061,7 +16089,7 @@
+ 
+ 		qcom,gdsc@ad0c144 {
+ 			clock-names = "ahb_clk";
+-			clocks = <0x16 0x0b>;
++			clocks = <0x16 0x0a>;
+ 			compatible = "qcom,gdsc";
+ 			parent-supply = <0x68>;
+ 			phandle = <0x252>;
+@@ -16695,7 +16723,7 @@
+ 			reg-names = "ipe0_top";
+ 			regulator-names = "ipe0-vdd";
+ 			src-clock-name = "ipe_0_clk_src";
+-			status = "ok";
++			status = "okay";
+ 		};
+ 
+ 		qcom,jpegdma@ac57000 {

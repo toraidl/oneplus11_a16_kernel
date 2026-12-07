@@ -1,0 +1,333 @@
+=== PCI_DEVICES ===
+total 0
+drwxr-xr-x 2 root root 0 2026-12-07 14:07 .
+drwxr-xr-x 5 root root 0 2026-12-07 14:07 ..
+lrwxrwxrwx 1 root root 0 2026-12-07 14:07 0000:00:00.0 -> ../../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0
+lrwxrwxrwx 1 root root 0 2026-12-07 14:07 0000:01:00.0 -> ../../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0
+/sys/bus/pci/devices/0000:00:00.0: vendor=0x17cb device=0x010b driver=pcieport
+/sys/bus/pci/devices/0000:01:00.0: vendor=0x17cb device=0x1101 driver=cnss_pci
+=== LSMOD_ALL ===
+Module                  Size  Used by
+camera              10346496  41 
+leds_qpnp_flash_v2     49152  1 camera
+camcc_sm8250           94208  118 
+qcom_pm8008_regulator    32768  0 
+pm8008_pinctrl_gpio    24576  1 
+qcom_i2c_pmic          24576  0 
+qca_cld3_wlan       10952704  0 
+btpower                36864  0 
+cnss2                 557056  1 qca_cld3_wlan
+cnss_nl                20480  0 
+wlan_firmware_service    57344  1 cnss2,[permanent]
+cnss_plat_ipc_qmi_svc    28672  1 cnss2
+cnss_utils             28672  2 btpower,cnss2
+cnss_prealloc          16384  1 cnss2
+qrtr_mhi               20480  0 
+cfg80211             1347584  1 qca_cld3_wlan
+pci_msm_drv           188416  1 cnss2,[permanent]
+oplus_sensor           61440  0 [permanent]
+msm_geni_serial       106496  0 
+qpnp_power_on          49152  0 
+oplus_bsp_tp_tcm_oncell   135168  0 
+oplus_bsp_tp_syna_comnon    45056  1 oplus_bsp_tp_tcm_oncell
+oplus_bsp_tp_comon    430080  2 oplus_bsp_tp_tcm_oncell,oplus_bsp_tp_syna_comnon
+oplus_bsp_tp_custom    20480  2 oplus_bsp_tp_tcm_oncell,oplus_bsp_tp_comon
+goodix_optical_fp      40960  0 
+oplus_fp_common        32768  2 oplus_bsp_tp_comon,goodix_optical_fp
+panel_event_notifier    16384  1 oplus_bsp_tp_comon
+oplus_bsp_fw_update    16384  1 oplus_bsp_tp_comon
+oplus_project          24576  1 oplus_bsp_tp_custom
+oplusboot              20480  2 oplus_bsp_tp_comon,oplus_project
+buildvariant           16384  1 oplus_project
+fx3_cdsp_boot          16384  0 
+fx3_reboot_mode        16384  0 
+sensors_ssc            24576  0 
+oplus_hans             32768  0 
+aw8697                540672  6 
+haptic_feedback        24576  0 
+machine_dlkm          217088  8 
+wsa_macro_dlkm         90112  1 machine_dlkm
+wcd938x_dlkm          151552  2 machine_dlkm
+va_macro_dlkm         139264  0 
+tx_macro_dlkm         159744  0 
+rx_macro_dlkm         139264  0 
+native_dlkm           221184  0 
+wcd9xxx_dlkm           65536  16 wcd938x_dlkm
+usf_dlkm               65536  0 
+tfa98xx_v6_dlkm       221184  2 
+swr_ctrl_dlkm          73728  4 wsa_macro_dlkm,va_macro_dlkm,tx_macro_dlkm,rx_macro_dlkm
+platform_dlkm        3313664  65 native_dlkm
+pinctrl_lpi_dlkm       32768  6 
+bolero_cdc_dlkm        73728  6 machine_dlkm,wsa_macro_dlkm,va_macro_dlkm,tx_macro_dlkm,rx_macro_dlkm
+adsp_loader_dlkm       16384  0 
+q6_dlkm              1122304  13 machine_dlkm,va_macro_dlkm,native_dlkm,wcd9xxx_dlkm,usf_dlkm,tfa98xx_v6_dlkm,swr_ctrl_dlkm,platform_dlkm,pinctrl_lpi_dlkm,bolero_cdc_dlkm,adsp_loader_dlkm
+wsa881x_dlkm           65536  1 machine_dlkm
+wcd938x_slave_dlkm     28672  0 
+q6_notifier_dlkm       24576  2 pinctrl_lpi_dlkm,q6_dlkm
+mbhc_dlkm              90112  1 wcd938x_dlkm
+wcd_core_dlkm          40960  7 machine_dlkm,wsa_macro_dlkm,wcd938x_dlkm,va_macro_dlkm,tx_macro_dlkm,rx_macro_dlkm,wsa881x_dlkm
+swr_dlkm               40960  5 machine_dlkm,wcd938x_dlkm,swr_ctrl_dlkm,wsa881x_dlkm,wcd938x_slave_dlkm
+stub_dlkm              16384  1 
+snd_event_dlkm         16384  4 machine_dlkm,pinctrl_lpi_dlkm,bolero_cdc_dlkm,q6_dlkm
+q6_pdr_dlkm            16384  1 q6_notifier_dlkm
+pinctrl_wcd_dlkm       20480  0 
+hdmi_dlkm              28672  0 
+audio_extend_dlkm      16384  1 machine_dlkm
+ak4376_dlkm            45056  0 
+touchpanel_common_driver    16384  1 mbhc_dlkm
+boot_mode              16384  3 oplus_bsp_tp_comon,goodix_optical_fp,tfa98xx_v6_dlkm
+mhi                    90112  3 cnss2,qrtr_mhi,q6_dlkm
+qcom_apr               24576  1 q6_dlkm
+frpc_adsprpc          507904  6 
+pdr_interface          28672  3 q6_pdr_dlkm,qcom_apr,frpc_adsprpc
+qcom_q6v5_pas          77824  3 
+qcom_q6v5              28672  1 qcom_q6v5_pas
+oplus_mdmrst           24576  1 qcom_q6v5
+qcom_ramdump           16384  2 frpc_adsprpc,qcom_q6v5_pas
+qcom_pil_info          16384  1 qcom_q6v5_pas
+qcom_sysmon            32768  2 qcom_q6v5_pas,qcom_q6v5
+qmi_helpers            28672  5 cnss2,wlan_firmware_service,cnss_plat_ipc_qmi_svc,pdr_interface,qcom_sysmon
+qrtr_smd               16384  0 
+qrtr                   86016  112 qrtr_mhi,qrtr_smd
+glink_probe            20480  0 
+rproc_qcom_common      45056  5 frpc_adsprpc,qcom_q6v5_pas,qcom_q6v5,qcom_sysmon,glink_probe
+qcom_glink_spss        16384  1 glink_probe
+qcom_glink_smem        16384  2 glink_probe,rproc_qcom_common
+qcom_glink             73728  6 pdr_interface,qrtr_smd,glink_probe,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem
+qcom_smd               36864  1 rproc_qcom_common
+qcom_aoss              40960  2 qcom_q6v5_pas,rproc_qcom_common
+smp2p                  28672  0 
+qcom_ipcc              20480  6 
+msm_kgsl             1896448  15 
+msm_drm              2326528  5 
+qcom_va_minidump       24576  0 
+msm_performance        57344  0 [permanent]
+sched_walt            491520  1 msm_performance,[permanent]
+qcom_cpufreq_hw        40960  1 sched_walt
+qcom_pmu_lib           40960  1 msm_performance
+qcom_llcc_pmu          20480  1 qcom_pmu_lib
+refgen                 16384  8 
+mdt_loader             16384  2 qcom_q6v5_pas,msm_kgsl
+qcom_dcvs              86016  0 
+qcom_dma_heap_probe    20480  1 
+qcom_dma_heaps         86016  240 qcom_dma_heap_probe,[permanent]
+msm_dma_iommu_mapping    28672  1 qcom_dma_heaps
+mem_buf_dev            61440  6 camera,frpc_adsprpc,msm_kgsl,msm_drm,qcom_dma_heap_probe,qcom_dma_heaps
+llcc_qcom              45056  0 
+mdss_pll               57344  2 
+gpucc_sm8250           24576  8 
+dispcc_sm8250          61440  22 
+sg                     86016  0 
+qseecom                61440  548 [permanent]
+dwc3_msm              118784  0 
+eud                    24576  0 
+redriver               20480  1 dwc3_msm
+phy_generic            20480  0 
+phy_msm_ssusb_qmp      20480  2 
+qpnp_pdphy             28672  0 
+usbpd                 106496  1 qpnp_pdphy
+qpnp_smb5_main        237568  0 
+fx3_bq28z610_bms       24576  0 
+phy_msm_snps_hs        28672  4 
+pinctrl_kona           98304  22 
+pinctrl_msm            65536  85 cnss2,wcd_core_dlkm,msm_drm,pinctrl_kona
+qnoc_kona             184320  0 [permanent]
+qnoc_qos               16384  1 qnoc_kona
+icc_rpmh               24576  1 qnoc_kona
+icc_bcm_voter          28672  1 icc_rpmh,[permanent]
+icc_debug              16384  1 icc_rpmh
+socinfo                73728  3 frpc_adsprpc,msm_kgsl,icc_rpmh
+msm_tsens_driver       57344  0 
+zram                   49152  2 
+zsmalloc               57344  1 zram
+oplus_kmsg_wb          20480  0 
+ufs_qcom              188416  0 
+phy_qcom_ufs_qmp_v4_kona    20480  0 
+phy_qcom_ufs_qmp_v4    20480  1 
+phy_qcom_ufs           32768  3 ufs_qcom,phy_qcom_ufs_qmp_v4_kona,phy_qcom_ufs_qmp_v4
+ufshcd_crypto_qti      16384  1 ufs_qcom
+crypto_qti_common      20480  2 ufs_qcom,ufshcd_crypto_qti
+crypto_qti_tz          16384  1 crypto_qti_common
+minidump             1155072  4 frpc_adsprpc,qcom_va_minidump,ufs_qcom,phy_qcom_ufs
+device_info            36864  2 oplus_bsp_tp_comon,ufs_qcom,[permanent]
+qcom_pdc               24576  0 [permanent]
+gcc_sm8250            135168  99 
+arm_smmu              192512  31 
+qcom_iommu_util        94208  4 camera,msm_kgsl,msm_drm,arm_smmu,[permanent]
+iommu_logger           16384  1 arm_smmu
+secure_buffer          40960  7 frpc_adsprpc,qcom_q6v5_pas,msm_kgsl,qcom_dma_heap_probe,qcom_dma_heaps,mem_buf_dev,qcom_iommu_util
+qcom_scm              135168  16 camera,qcom_q6v5_pas,msm_kgsl,msm_drm,mdt_loader,llcc_qcom,qseecom,eud,phy_msm_snps_hs,pinctrl_msm,msm_tsens_driver,ufs_qcom,crypto_qti_tz,qcom_pdc,arm_smmu,secure_buffer
+clk_qcom              266240  9 camera,camcc_sm8250,msm_kgsl,mdss_pll,gpucc_sm8250,dispcc_sm8250,dwc3_msm,ufs_qcom,gcc_sm8250
+rpmh_regulator         32768  197 
+gdsc_regulator         32768  54 clk_qcom
+clk_rpmh               57344  11 
+qcom_rpmh              73728  3 icc_bcm_voter,rpmh_regulator,clk_rpmh,[permanent]
+cmd_db                 20480  5 msm_kgsl,icc_rpmh,rpmh_regulator,clk_rpmh,qcom_rpmh,[permanent]
+smem                   24576  11 oplus_sensor,oplus_project,qcom_q6v5_pas,qcom_q6v5,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem,qcom_smd,smp2p,socinfo,minidump
+qcom_hwspinlock        16384  1 
+pinctrl_spmi_gpio      45056  17 
+qcom_spmi_adc5         45056  0 
+qcom_vadc_common       32768  1 qcom_spmi_adc5
+rtc_pm8xxx             24576  1 
+qcom_spmi_pmic         20480  0 
+qti_regmap_debugfs     28672  1 qcom_spmi_pmic
+spmi_pmic_arb          57344  0 
+regmap_spmi            20480  1 qcom_spmi_pmic
+qcom_ipc_logging       40960  13 qrtr,glink_probe,qcom_glink_smem,qcom_glink,qcom_aoss,smp2p,dwc3_msm,usbpd,msm_tsens_driver,ufs_qcom,qcom_pdc,rpmh_regulator,qcom_rpmh
+fx3e5d8_observer       16384  0 
+=== VENDOR_419_MODS ===
+total 12164
+drwxr-xr-x  3 root shell     1282 2022-03-30 18:21 .
+drwxr-xr-x 11 root shell    24570 2022-03-30 18:21 ..
+drwxr-xr-x  2 root root       881 2022-03-30 18:21 5.15
+-rw-r--r--  1 root root     18894 2022-03-30 18:21 audio_adsp_loader.ko
+-rw-r--r--  1 root root     45846 2022-03-30 18:21 audio_ak4376.ko
+-rw-r--r--  1 root root     52094 2022-03-30 18:21 audio_apr.ko
+-rw-r--r--  1 root root     86030 2022-03-30 18:21 audio_bolero_cdc.ko
+-rw-r--r--  1 root root     20918 2022-03-30 18:21 audio_extend.ko
+-rw-r--r--  1 root root     28694 2022-03-30 18:21 audio_hdmi.ko
+-rw-r--r--  1 root root    242966 2022-03-30 18:21 audio_machine_kona.ko
+-rw-r--r--  1 root root    114318 2022-03-30 18:21 audio_max98937.ko
+-rw-r--r--  1 root root    110438 2022-03-30 18:21 audio_mbhc.ko
+-rw-r--r--  1 root root    252118 2022-03-30 18:21 audio_native.ko
+-rw-r--r--  1 root root     32286 2022-03-30 18:21 audio_pinctrl_lpi.ko
+-rw-r--r--  1 root root     15582 2022-03-30 18:21 audio_pinctrl_wcd.ko
+-rw-r--r--  1 root root   3120014 2022-03-30 18:21 audio_platform.ko
+-rw-r--r--  1 root root   1078190 2022-03-30 18:21 audio_q6.ko
+-rw-r--r--  1 root root     23958 2022-03-30 18:21 audio_q6_notifier.ko
+-rw-r--r--  1 root root     10894 2022-03-30 18:21 audio_q6_pdr.ko
+-rw-r--r--  1 root root    164822 2022-03-30 18:21 audio_rx_macro.ko
+-rw-r--r--  1 root root     15846 2022-03-30 18:21 audio_snd_event.ko
+-rw-r--r--  1 root root      8198 2022-03-30 18:21 audio_stub.ko
+-rw-r--r--  1 root root     38006 2022-03-30 18:21 audio_swr.ko
+-rw-r--r--  1 root root     93358 2022-03-30 18:21 audio_swr_ctrl.ko
+-rw-r--r--  1 root root    325718 2022-03-30 18:21 audio_tfa98xx-v6.ko
+-rw-r--r--  1 root root    190694 2022-03-30 18:21 audio_tx_macro.ko
+-rw-r--r--  1 root root     86886 2022-03-30 18:21 audio_usf.ko
+-rw-r--r--  1 root root    169774 2022-03-30 18:21 audio_va_macro.ko
+-rw-r--r--  1 root root    163934 2022-03-30 18:21 audio_wcd938x.ko
+-rw-r--r--  1 root root      9254 2022-03-30 18:21 audio_wcd938x_slave.ko
+-rw-r--r--  1 root root     82862 2022-03-30 18:21 audio_wcd9xxx.ko
+-rw-r--r--  1 root root     45326 2022-03-30 18:21 audio_wcd_core.ko
+-rw-r--r--  1 root root     59734 2022-03-30 18:21 audio_wsa881x.ko
+-rw-r--r--  1 root root    105614 2022-03-30 18:21 audio_wsa_macro.ko
+-rw-r--r--  1 root root     45902 2022-03-30 18:21 gspca_main.ko
+-rw-r--r--  1 root root     16014 2022-03-30 18:21 lcd.ko
+-rw-r--r--  1 root root     34726 2022-03-30 18:21 llcc_perfmon.ko
+-rw-r--r--  1 root root      4434 2022-03-30 18:21 modules.alias
+-rw-r--r--  1 root root      5996 2022-03-30 18:21 modules.dep
+-rw-r--r--  1 root root       689 2022-03-30 18:21 modules.load
+-rw-r--r--  1 root root        55 2022-03-30 18:21 modules.softdep
+-rw-r--r--  1 root root     26342 2022-03-30 18:21 mpq-adapter.ko
+-rw-r--r--  1 root root     89246 2022-03-30 18:21 mpq-dmx-hw-plugin.ko
+-rw-r--r--  1 root root  13603710 2022-03-30 18:21 qca_cld3_qca6390.ko
+-rw-r--r--  1 root root  13806102 2022-03-30 18:21 qca_cld3_qca6490.ko
+-rw-r--r--  1 root root     23614 2022-03-30 18:21 rdbg.ko
+-rw-r--r--  1 root root     61550 2022-03-30 18:21 rmnet_perf.ko
+-rw-r--r--  1 root root    185622 2022-03-30 18:21 rmnet_shs.ko
+=== MODEM_DEV_SYS ===
+lrwxrwxrwx 1 root root 0 2026-12-07 14:07 /sys/bus/mhi/devices/mhi0 -> ../../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0
+lrwxrwxrwx 1 root root 0 2026-12-07 14:07 /sys/bus/mhi/devices/mhi0_DIAG -> ../../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/mhi0_DIAG
+lrwxrwxrwx 1 root root 0 2026-12-07 14:07 /sys/bus/mhi/devices/mhi0_IPCR -> ../../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/mhi0_IPCR
+lrwxrwxrwx 1 root root 0 2026-12-07 14:07 /sys/bus/mhi/devices/mhi0_LOOPBACK -> ../../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/mhi0_LOOPBACK
+=== MODEM_LOGCAT_MAIN ===
+12-07 14:04:26.702  3344  3344 D VRI[Launcher]: relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(1080, 2412), mWidth:1080, mHeight:2412, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2121203456, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][1080,2412]}, relayoutResult:0, relayoutAsync:true, mSyncSeqId:0
+12-07 14:04:27.013  1772  2912 I AppWidgetServiceImpl: ProviderLoad step=get_installed callerUser=0 profileId=0 categoryFilter=1 packageName=com.android.launcher mProviders=96 result=0 skipZombie=0 skipPkg=96 skipCategory=0 skipProfile=0 skipAccess=0 skipHidden=0
+12-07 14:04:27.463  8818  8818 D VRI[Settings]: relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(1080, 2412), mWidth:1080, mHeight:2412, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:false, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][1080,2412]}, relayoutResult:0, relayoutAsync:true, mSyncSeqId:0
+12-07 14:04:27.480  1772  1992 D VRR [OPlusSAManager]: updateAutoMinfps for 4630946358012694401 with nits: 85.6535, mHistOK true, mAmbientOK true, mCctOK true, mIrOK true, mBrightnessOK true, isPkgOK true, SA min fps: 11
+12-07 14:04:30.060  8818  8818 D VRI[Settings]: relayoutWindow result, sizeChanged:false, surfaceControlChanged:true, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(1080, 2412), mWidth:1080, mHeight:2412, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][1080,2412]}, relayoutResult:3, relayoutAsync:true, mSyncSeqId:0
+12-07 14:04:30.135  1772  1992 D VRR [OPlusSAManager]: updateAutoMinfps for 4630946358012694401 with nits: 85.6535, mHistOK true, mAmbientOK true, mCctOK true, mIrOK true, mBrightnessOK true, isPkgOK true, SA min fps: 11
+12-07 14:04:31.948  1772  3275 I AppWidgetServiceImpl: ProviderLoad step=get_installed callerUser=0 profileId=0 categoryFilter=1 packageName=com.coloros.calendar mProviders=96 result=4 skipZombie=0 skipPkg=92 skipCategory=0 skipProfile=0 skipAccess=0 skipHidden=0
+12-07 14:04:49.897  8818  8818 D VRI[OplusSettingsActivity$DeviceInfoSettingsActivity]: relayoutWindow result, sizeChanged:true, surfaceControlChanged:true, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(0, 0), mWidth:-1, mHeight:-1, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][0,0]}, relayoutResult:3, relayoutAsync:false, mSyncSeqId:0
+12-07 14:04:50.478  8818  8818 D VRI[Settings]: relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(1080, 2412), mWidth:1080, mHeight:2412, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:false, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][1080,2412]}, relayoutResult:0, relayoutAsync:true, mSyncSeqId:0
+12-07 14:04:52.796  8818  8818 D VRI[SubSettings]: relayoutWindow result, sizeChanged:true, surfaceControlChanged:true, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(0, 0), mWidth:-1, mHeight:-1, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][0,0]}, relayoutResult:3, relayoutAsync:false, mSyncSeqId:0
+12-07 14:04:53.414  8818  8818 D VRI[OplusSettingsActivity$DeviceInfoSettingsActivity]: relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(1080, 2412), mWidth:1080, mHeight:2412, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:false, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][1080,2412]}, relayoutResult:0, relayoutAsync:true, mSyncSeqId:0
+12-07 14:04:53.428  8818  8818 D VRI[OplusSettingsActivity$DeviceInfoSettingsActivity]: relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(1080, 2412), mWidth:1080, mHeight:2412, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:false, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][1080,2412]}, relayoutResult:0, relayoutAsync:true, mSyncSeqId:0
+12-07 14:04:54.354  8818  8818 D VRI[OplusSettingsActivity$DeviceInfoSettingsActivity]: relayoutWindow result, sizeChanged:false, surfaceControlChanged:true, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(1080, 2412), mWidth:1080, mHeight:2412, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][1080,2412]}, relayoutResult:3, relayoutAsync:true, mSyncSeqId:0
+12-07 14:04:54.944  8818  8818 D VRI[SubSettings]: relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(1080, 2412), mWidth:1080, mHeight:2412, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:false, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][1080,2412]}, relayoutResult:0, relayoutAsync:true, mSyncSeqId:0
+12-07 14:04:54.965  1772  3916 D ActivityTaskManager: removeAppToken: ActivityRecord{192117179 u0 com.android.settings/.SubSettings t283 f}} delayed=false parent=Task{cd4603c #283 type=standard A=1000:com.android.settings.root} animating=false Callers=com.android.server.wm.DisplayContent.removeAppToken:2153 com.android.server.wm.ActivityRecord.removeFromHistory:5087 com.android.server.wm.ActivityRecord.destroyed:5215 com.android.server.wm.ActivityClientController.activityDestroyed:360 
+12-07 14:04:55.120  8818  8818 D VRI[SubSettings]: relayoutWindow result, sizeChanged:true, surfaceControlChanged:true, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(0, 0), mWidth:-1, mHeight:-1, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][0,0]}, relayoutResult:3, relayoutAsync:false, mSyncSeqId:0
+12-07 14:04:55.758  8818  8818 D VRI[OplusSettingsActivity$DeviceInfoSettingsActivity]: relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(1080, 2412), mWidth:1080, mHeight:2412, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:false, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][1080,2412]}, relayoutResult:0, relayoutAsync:true, mSyncSeqId:0
+12-07 14:04:55.767  8818  8818 D VRI[OplusSettingsActivity$DeviceInfoSettingsActivity]: relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(1080, 2412), mWidth:1080, mHeight:2412, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:false, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][1080,2412]}, relayoutResult:0, relayoutAsync:true, mSyncSeqId:0
+12-07 14:04:58.706  1772  3000 I AppFeature_provider: com.coloros.note query feature:com.oplus.aipaper.handpaint_edit from app_feature table.
+12-07 14:05:56.472  1772  1948 D BatteryStatsImplExtImpl: PowerDetails: time=2026-12-07-14-05-56, top=com.android.settings.SubSettings, ref_counts=0, ref_mode=0, brightness=0, refs_per_sec=0.0, modem_txTimeMs=[0, 0, 0, 0, 0], traffic=[0,0,0,0], ctr_drain=[0,0,0,0], rpmstat=[], sap=false, audio=[spk:0, headset:0]
+12-07 14:05:56.472  1772  1948 D BatteryStatsImplExtImpl: , modem=[activity:0]
+12-07 14:06:47.952  1772  1992 D VRR [OPlusSAManager]: updateAutoMinfps for 4630946358012694401 with nits: 73.784546, mHistOK true, mAmbientOK true, mCctOK true, mIrOK true, mBrightnessOK true, isPkgOK true, SA min fps: 11
+12-07 14:06:47.993  1772  1992 D VRR [OPlusSAManager]: updateAutoMinfps for 4630946358012694401 with nits: 62.16646, mHistOK true, mAmbientOK true, mCctOK true, mIrOK true, mBrightnessOK true, isPkgOK true, SA min fps: 11
+12-07 14:06:48.036  1772  1992 D VRR [OPlusSAManager]: updateAutoMinfps for 4630946358012694401 with nits: 51.85421, mHistOK true, mAmbientOK true, mCctOK true, mIrOK true, mBrightnessOK true, isPkgOK true, SA min fps: 11
+12-07 14:06:48.086  1772  1992 D VRR [OPlusSAManager]: updateAutoMinfps for 4630946358012694401 with nits: 40.77493, mHistOK true, mAmbientOK true, mCctOK true, mIrOK true, mBrightnessOK true, isPkgOK true, SA min fps: 0
+12-07 14:06:48.134  1772  1992 D VRR [OPlusSAManager]: updateAutoMinfps for 4630946358012694401 with nits: 30.559883, mHistOK true, mAmbientOK true, mCctOK true, mIrOK true, mBrightnessOK true, isPkgOK true, SA min fps: 0
+12-07 14:06:48.202  1772  1992 D VRR [OPlusSAManager]: updateAutoMinfps for 4630946358012694401 with nits: 19.717932, mHistOK true, mAmbientOK true, mCctOK true, mIrOK true, mBrightnessOK true, isPkgOK true, SA min fps: 0
+12-07 14:06:48.293  1772  1992 D VRR [OPlusSAManager]: updateAutoMinfps for 4630946358012694401 with nits: 9.32357, mHistOK true, mAmbientOK true, mCctOK true, mIrOK true, mBrightnessOK true, isPkgOK true, SA min fps: 0
+12-07 14:06:52.630  1772  2211 V AlarmManager: sending alarm Alarm{9b34529 type 3 origWhen 350013 whenElapsed 350013 com.oplus.subsys} uid 1000 whenElapsed 350013 windowLength 225000 maxWhenElapsed 575013 repeatInterval 300000 action oplus.intent.action.INTERNAL_LOOP_UPDATE_ACTIVITYINFO_ALARM component ComponentInfo{com.oplus.subsys/com.oplus.subsys.nhs.modemaci.ModemAciAlarmHostReceiver} flags 0x8 procName com.oplus.subsys
+12-07 14:07:41.068  3469  3683 D OplusLowLatencyService: Receive ACTION_SCREEN_OFF, reset modem level.
+12-07 14:07:41.143   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/name (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/name): Permission denied
+12-07 14:07:41.143   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/active_count (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/active_count): Permission denied
+12-07 14:07:41.143   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/last_change_ms (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/last_change_ms): Permission denied
+12-07 14:07:41.143   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/max_time_ms (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/max_time_ms): Permission denied
+12-07 14:07:41.143   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/total_time_ms (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/total_time_ms): Permission denied
+12-07 14:07:41.143   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/active_time_ms (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/active_time_ms): Permission denied
+12-07 14:07:41.143   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/event_count (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/event_count): Permission denied
+12-07 14:07:41.143   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/expire_count (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/expire_count): Permission denied
+12-07 14:07:41.143   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/prevent_suspend_time_ms (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/prevent_suspend_time_ms): Permission denied
+12-07 14:07:41.143   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/wakeup_count (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/wakeup_count): Permission denied
+12-07 14:07:41.190   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/name (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/name): Permission denied
+12-07 14:07:41.190   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/active_count (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/active_count): Permission denied
+12-07 14:07:41.190   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/last_change_ms (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/last_change_ms): Permission denied
+12-07 14:07:41.190   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/max_time_ms (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/max_time_ms): Permission denied
+12-07 14:07:41.190   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/total_time_ms (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/total_time_ms): Permission denied
+12-07 14:07:41.190   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/active_time_ms (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/active_time_ms): Permission denied
+12-07 14:07:41.190   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/event_count (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/event_count): Permission denied
+12-07 14:07:41.190   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/expire_count (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/expire_count): Permission denied
+12-07 14:07:41.190   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/prevent_suspend_time_ms (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/prevent_suspend_time_ms): Permission denied
+12-07 14:07:41.190   533   537 E android.system.suspend-service: Error opening kernel wakelock stats for: wakeup46/wakeup_count (../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/wakeup/wakeup46/wakeup_count): Permission denied
+12-07 14:07:41.405  6615  6615 D AlipayStoreDetect: [BluetoothDataCollection - 2,main,main] Screen turned off
+12-07 14:07:41.405  6615  6615 D AlipayStoreDetect: [BluetoothDataCollection - 2,main,main] stopLeScan: adapter is null false or enabled true
+12-07 14:07:41.408  6615  6615 D AlipayStoreDetect: [BluetoothDataCollection - 2,main,main] BLE scan stopped
+12-07 14:07:42.325 22871 22871 E libmdmdetect: Failed to open SSR root dir: No such file or directory
+12-07 14:07:42.327 22872 22872 E libmdmdetect: Failed to open SSR root dir: No such file or directory
+12-07 14:07:42.430  4875 22875 I ostats_pullerd: AtomsAcquire cmdMain in!!!
+12-07 14:07:42.434  4875 22875 I ostats_pullerd: AtomsAcquire cmdMain done!!!
+12-07 14:07:44.702 22917 22917 E ADPL_SDM_INFO: [adpl_main.c:400] main():error opening socinfo file:/sys/bus/esoc/devices/esoc0/esoc_name
+12-07 14:07:44.702 22917 22917 E libmdmdetect: Failed to open SSR root dir: No such file or directory
+12-07 14:07:44.703 22917 22917 E ADPL_SDM_INFO: [adpl_modem.c:234] adpl_modem_init_thru_qmuxd():Failed to get a QMUX handle for ADPL
+12-07 14:07:44.703 22917 22917 E ADPL_SDM_INFO: [adpl_main.c:478] main():Failed to initialize ADPL modem interface
+12-07 14:07:46.091  3376  3979 W Battery :  gearVal:[6], cpuVal:2, gpuVal:3, restrictVal:2, brightnessVal:0, chargeVal:0, modemVal:0, disFlashVal:0, stopCameraVideoVal:0, cameraBrightnessVal:200, disCameraVal:0, disWifiHotSpotVal:0, disTorchVal:0, disFrameInsertVal:0, fpsVal:0, refreshRateVal:0, cpuPowerVal:-2, disVideoSRVal:0, thermalSerious:-2, speedChargeAdd:-2, ipaweight:-2,-2,-2, boostBreak1:-2, boostBreak2:-2, heatoffPolicy:-2, freezer:-2 
+12-07 14:07:46.096  3376  3979 W Battery : ThermalControlUtils: not set the same modem=0
+12-07 14:07:46.741  3578  4246 W ModemAci: [AppInfo] failed to update app info due to empty map!
+12-07 14:07:47.328 22970 22970 E libmdmdetect: Failed to open SSR root dir: No such file or directory
+12-07 14:07:47.331 22971 22971 E libmdmdetect: Failed to open SSR root dir: No such file or directory
+12-07 14:07:49.706 23010 23010 E ADPL_SDM_INFO: [adpl_main.c:400] main():error opening socinfo file:/sys/bus/esoc/devices/esoc0/esoc_name
+12-07 14:07:49.706 23010 23010 E libmdmdetect: Failed to open SSR root dir: No such file or directory
+12-07 14:07:49.706 23010 23010 E ADPL_SDM_INFO: [adpl_modem.c:234] adpl_modem_init_thru_qmuxd():Failed to get a QMUX handle for ADPL
+12-07 14:07:49.706 23010 23010 E ADPL_SDM_INFO: [adpl_main.c:478] main():Failed to initialize ADPL modem interface
+12-07 14:07:50.781 23039 23039 E QTI_SDM_INFO: [qti_main.c:513] main():error opening socinfo file:/sys/bus/esoc/devices/esoc0/esoc_name
+12-07 14:07:52.330 23083 23083 E libmdmdetect: Failed to open SSR root dir: No such file or directory
+12-07 14:07:52.331 23084 23084 E libmdmdetect: Failed to open SSR root dir: No such file or directory
+12-07 14:07:53.506 23100 23100 E libmdmdetect: Failed to open SSR root dir: No such file or directory
+12-07 14:07:54.706 23136 23136 E ADPL_SDM_INFO: [adpl_main.c:400] main():error opening socinfo file:/sys/bus/esoc/devices/esoc0/esoc_name
+12-07 14:07:54.706 23136 23136 E libmdmdetect: Failed to open SSR root dir: No such file or directory
+12-07 14:07:54.706 23136 23136 E ADPL_SDM_INFO: [adpl_modem.c:234] adpl_modem_init_thru_qmuxd():Failed to get a QMUX handle for ADPL
+12-07 14:07:54.706 23136 23136 E ADPL_SDM_INFO: [adpl_main.c:478] main():Failed to initialize ADPL modem interface
+12-07 14:07:56.741  3376  3979 W Battery :  gearVal:[6], cpuVal:-1, gpuVal:-1, restrictVal:0, brightnessVal:0, chargeVal:3, modemVal:0, disFlashVal:0, stopCameraVideoVal:0, cameraBrightnessVal:255, disCameraVal:0, disWifiHotSpotVal:0, disTorchVal:0, disFrameInsertVal:0, fpsVal:0, refreshRateVal:0, cpuPowerVal:-2, disVideoSRVal:0, thermalSerious:-2, speedChargeAdd:-2, ipaweight:-2,-2,-2, boostBreak1:-2, boostBreak2:-2, heatoffPolicy:-2, freezer:-2 
+12-07 14:07:56.742  3376  3979 W Battery : ThermalControlUtils: not set the same modem=0
+12-07 14:07:56.772  5206  5206 I adbd    : echo === MODEM_DEV_SYS ===
+12-07 14:07:56.772  5206  5206 I adbd    : ls -la /dev/mhi* /dev/esoc* /dev/ipa* /dev/rmnet* /dev/qmi* /sys/bus/esoc/devices/* /sys/bus/mhi/devices/* 2>/dev/null || true
+12-07 14:07:56.772  5206  5206 I adbd    : echo === MODEM_LOGCAT_MAIN ===
+12-07 14:07:56.772  5206  5206 I adbd    : logcat -d | grep -iE "esoc|mdm|mhi|qcril|rild|ipa|qrtr|modem|tftp|rmt_storage|pd-mapper" | tail -100 || true
+12-07 14:07:56.827  1772  1992 D VRR [OPlusSAManager]: updateAutoMinfps for 4630946358012694401 with nits: 9.32357, mHistOK true, mAmbientOK true, mCctOK true, mIrOK true, mBrightnessOK true, isPkgOK true, SA min fps: 0
+12-07 14:07:56.887  1772  1992 D VRR [OPlusSAManager]: updateAutoMinfps for 4630946358012694401 with nits: 85.6535, mHistOK true, mAmbientOK true, mCctOK true, mIrOK true, mBrightnessOK true, isPkgOK true, SA min fps: 11
+12-07 14:07:56.930  6615  6615 D AlipayStoreDetect: [BluetoothDataCollection - 2,main,main] Screen turned on
+12-07 14:07:56.930  6615  6615 D AlipayStoreDetect: [BluetoothDataCollection - 2,main,main] startLeScan: adapter is null false or enabled true
+12-07 14:07:56.937  6615  6615 D AlipayStoreDetect: [BluetoothDataCollection - 2,main,main] BLE scan started, Scan Mode: 0 (LOW_POWER), Service Data UUID filter: 00000e60-0000-1000-8000-00805f9b34fb, Data mask: 00
+12-07 14:07:57.072  1772  2822 D CommSceneService: notify modem stationary changed state=0
+12-07 14:07:57.115  4868  4907 I midasd  : OplusObrainService::notifyEventIntArray eventId:13 iParams.size:5
+12-07 14:07:57.179 23191 23285 D UnifiedJsApiStaticFileManager: yhh5.sipaphoto.com#Common|1956412800#Action|1956412800#Stat|1956412800#Comment|1956412800#webview|1956412800#Redirection|1956412800#Article|1956412800#User|1956412800#Download|1956412800#Login|1956412800#BrowserBridge|1956412800#SDKComment|1956412800
+12-07 14:07:57.179 23191 23285 D j       : yhh5.sipaphoto.com#Common|1956412800#Action|1956412800#Stat|1956412800#Comment|1956412800#webview|1956412800#Redirection|1956412800#Article|1956412800#User|1956412800#Download|1956412800#Login|1956412800#BrowserBridge|1956412800#SDKComment|1956412800
+12-07 14:07:57.180 23191 23285 I j       : [magazine.heytapimage.com#AndroidInterface|2026051200#CommentInterface|2026051200#Common|2026051200#Action|2026051200#Stat|2026051200#Comment|2026051200#webview|2026051200#Redirection|2026051200#Article|2026051200#User|2026051200#Download|2026051200#Login|2026051200#BrowserBridge|2026051200#SDKComment|2026051200, dhfs.heytapimage.com#AndroidInterface|2089036800#CommentInterface|2089036800#Common|2089036800#Action|2089036800#Stat|2089036800#Comment|2089036800#webview|2089036800#Redirection|2089036800#Article|2089036800#User|2089036800, yiyouliao.com#Common|1956412800#Action|1956412800#Stat|1956412800#Comment|1956412800#webview|1956412800#Redirection|1956412800#Article|1956412800#User|1956412800#Download|1956412800#Login|1956412800#BrowserBridge|1956412800#SDKComment|1956412800, x.paixin.com#Common|1956412800#Action|1956412800#Stat|1956412800#Comment|1956412800#webview|1956412800#Redirection|1956412800#Article|1956412800#User|1956412800#Download|1956412800#Login|1956412800#BrowserBridge|1956412800#SDKComment|1956412800, osp.pinbaitai.com#Common|1956412800#Action|1956412800#Stat|1956412800#Comment|1956412800#webview|1956412800#Redirection|1956412800#Article|1956412800#User|1956412800#Download|1956412800#Login|1956412800#BrowserBridge|1956412800#SDKComment|1956412800, yhh5.sipaphoto.com#Common|1956412800#Action|1956412800#Stat|1956412800#Comment|1956412800#webview|1956412800#Redirection|1956412800#Article|1956412800#User|1956412800#Download|1956412800#Login|1956412800#BrowserBridge|1956412800#SDKComment|1956412800, h5.bizhiquan.com#Common|1956412800#Action|1956412800#Stat|1956412800#Comment|1956412800#webview|1956412800#Redirection|1956412800#Article|1956412800#User|1956412800#Download|1956412800#Login|1956412800#BrowserBridge|1956412800#SDKComment|1956412800, h5.visualchina.com#Common|1956412800#Action|1956412800#Stat|1956412800#Comment|1956412800#webview|1956412800#Redirection|1956412800#Article|1956412800#User|1956412800#Download|1956412800#Login|1956412800#BrowserBridge|1956412800#SDKComment|1956412800, www.17getfun.com#Common|1956412800#Action|1956412800#Stat|1956412800#Comment|1956412800#webview|1956412800#Redirection|1956412800#Article|1956412800#User|1956412800#Download|1956412800#Login|1956412800#BrowserBridge|1956412800#SDKComment|1956412800, www.pinbaitai.com#Common|1956412800#Action|1956412800#Stat|1956412800#Comment|1956412800#webview|1956412800#Redirection|1956412800#Article|1956412800#User|1956412800#Download|1956412800#Login|1956412800#BrowserBridge|1956412800#SDKComment|1956412800, coop.pinbaitai.com#Common|1956412800#Action|1956412800#Stat|1956412800#Comment|1956412800#webview|1956412800#Redirection|1956412800#Article|1956412800#User|1956412800#Download|1956412800#Login|1956412800#BrowserBridge|1956412800#SDKComment|1956412800, open.toutiao.com#Common|1956412800#Action|1956412800#Stat|1956412800#Comment|1956412800#webview|1956412800#Redirection|1956412800#Article|1956412800#User|1956412800#Download|1956412800#Login|1956412800#BrowserBridge|1956412800#SDKComment|1956412800, actcpc.heytapimage.com#Common|2026656000#Action|2026656000#Stat|2026656000#Comment|2026656000#webview|2026656000#Redirection|2026656000#Article|2026656000#User|2026656000#Download|2026656000#Login|2026656000#BrowserBridge|2026656000#SDKComment|2026656000, cms.browser.oppoer.me#AndroidInterface|1956412800#CommentInterface|1956412800#Common|1956412800#Action|1956412800#Stat|1956412800#Comment|1956412800#webview|1956412800#Redirection|1956412800#Article|1956412800#User|1956412800#Download|1956412800#Login|1956412800#BrowserBridge|1956412800#SDKComment|1956412800, magazine.heytapdownload.com#Common|1924876800#Action|1924876800#Stat|1924876800#Comment|1924876800#webview|1924876800#Redirection|1924876800#Article|1924876800#User|1924876800#Download|1924876800#Login|1924876800#BrowserBridge|1924876800#SDKComment|1924876800, activity-cdo.heytapimage.com#AndroidInterface|2147483647#Common|2147483647#Redirection|2147483647#User|2147483647#Download|2147483647#Login|2147483647, cdo-activity.youlishipin.com#AndroidInterf
+12-07 14:07:57.330  1772  1992 D VRR [OPlusSAManager]: updateAutoMinfps for 4630946358012694401 with nits: 85.6535, mHistOK true, mAmbientOK true, mCctOK true, mIrOK true, mBrightnessOK true, isPkgOK true, SA min fps: 11
+12-07 14:07:57.347 23323 23323 E libmdmdetect: Failed to open SSR root dir: No such file or directory
+12-07 14:07:57.374 23322 23322 E libmdmdetect: Failed to open SSR root dir: No such file or directory
+12-07 14:07:58.192  8818  8818 D VRI[SubSettings]: relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1080, 2412), mLastSurfaceSize:Point(1080, 2412), mWidth:1080, mHeight:2412, requestedWidth:1080, requestedHeight:2412, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2412] display=[0,0][1080,2412] parentFrame=[0,0][1080,2412]}, relayoutResult:0, relayoutAsync:true, mSyncSeqId:0
+12-07 14:07:58.419  1772  1772 D OplusWifiBroadCastDispatcher: mHighPriorityReceiver: onReceiver  action=android.intent.action.USER_PRESENT
+12-07 14:07:58.779  1772  1772 D OplusWifiBroadCastDispatcher: mHighPriorityReceiver: onReceiver  action=android.intent.action.USER_PRESENT

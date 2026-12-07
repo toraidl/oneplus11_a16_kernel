@@ -1,0 +1,30 @@
+esoc_rc=0
+shim_rc=0
+=== LSMOD ===
+fx3_esoc_subsys_shim    20480  0 
+qcom_esoc             106496  0 
+qcom_sysmon            32768  3 qcom_esoc,qcom_q6v5_pas,qcom_q6v5
+qcom_ipc_logging       40960  14 qcom_esoc,qrtr,glink_probe,qcom_glink_smem,qcom_glink,qcom_aoss,smp2p,dwc3_msm,usbpd,msm_tsens_driver,ufs_qcom,qcom_pdc,rpmh_regulator,qcom_rpmh
+=== DEV NODES ===
+crw------- 1 root   root   495,   0 2026-12-07 09:51 /dev/esoc-0
+crw-r----- 1 system system 494,   0 2026-12-07 09:51 /dev/subsys_esoc0
+=== SYS BUS ESOC ===
+/sys/bus/esoc/devices:
+total 0
+drwxr-xr-x 2 root root 0 2026-12-07 09:51 .
+drwxr-xr-x 4 root root 0 2026-12-07 09:51 ..
+lrwxrwxrwx 1 root root 0 2026-12-07 09:51 esoc0 -> ../../../devices/platform/soc/soc:qcom,mdm0/esoc0
+
+/sys/bus/esoc/drivers:
+total 0
+drwxr-xr-x 3 root root 0 2026-12-07 09:51 .
+drwxr-xr-x 4 root root 0 2026-12-07 09:51 ..
+drwxr-xr-x 2 root root 0 2026-12-07 09:51 mdm-4x
+=== DMESG ===
+[ 1052.539324] FX3E5C9 sysmon_lookup_add self=SDX55M ssctl_instance=16 svc=43 ver=0 inst=0
+[ 1052.539365] FX3E5C9 ssctl_new_server self=SDX55M svc=43 ver=2 inst=20 node=5 port=2 expect_inst=16
+[ 1052.539369] FX3E5C9 ssctl_match self=SDX55M decision=reject_v2_instance inst=20 expect=16
+[ 1052.539372] FX3E5C9 ssctl_new_server self=SDX55M svc=43 ver=2 inst=22 node=9 port=2 expect_inst=16
+[ 1052.539374] FX3E5C9 ssctl_match self=SDX55M decision=reject_v2_instance inst=22 expect=16
+[ 1052.540585] remoteproc remoteproc3: esoc0 is available
+[ 1052.553453] msm_subsys subsys0: SSR shim ready: name=esoc0 /dev/subsys_esoc0 (parent soc:qcom,mdm0)

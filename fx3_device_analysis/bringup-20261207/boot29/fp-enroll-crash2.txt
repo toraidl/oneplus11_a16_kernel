@@ -1,0 +1,45 @@
+=== DMESG_AROUND_GF ===
+=== LOGCAT_FATAL_LAST5000 ===
+12-07 14:38:31.102 15996 15996 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+--------- beginning of crash
+12-07 14:38:31.105 15996 15996 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 15996 (android.hardwar), pid 15996 (android.hardwar)
+12-07 14:38:31.136 12215 12263 I system_server: gc_priority_optimize fd is empty
+12-07 14:38:31.137 12215 12263 I system_server: open sharedFd failed with No such file or directory
+12-07 14:38:31.138 12215 12620 I OplusHansManager : HansAppRecordManager: addHansProcessRecord: HansConfig is not updated, return
+12-07 14:38:31.139 12215 12620 W ActivityManager: Slow operation: 193ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-07 14:38:31.139 12215 12620 W ActivityManager: Slow operation: 194ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-07 14:38:31.141 12215 12263 I system_server: gc_priority_optimize fd is empty
+12-07 14:38:31.141 12215 12263 I system_server: open sharedFd failed with No such file or directory
+12-07 14:38:31.141 12215 12263 I system_server: gc_priority_optimize set UX fail-2
+12-07 14:38:31.147 12215 12620 W ActivityManager: Slow operation: 202ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-07 14:38:31.147 16009 16009 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstoneProto
+12-07 14:38:31.149   567   567 I tombstoned: received crash request for pid 15996
+12-07 14:38:31.150 16009 16009 I crash_dump64: performing dump of process 15996 (target tid = 15996)
+12-07 14:38:31.148 12215 12263 I system_server: gc_priority_optimize fd is empty
+12-07 14:38:31.150 12215 12263 I system_server: open sharedFd failed with No such file or directory
+12-07 14:38:31.151 16009 16009 E DEBUG   : failed to read process info: failed to open /proc/15996: No such file or directory
+12-07 14:38:31.152 12215 12263 I system_server: gc_priority_optimize fd is empty
+12-07 14:38:31.152 12215 12263 I system_server: open sharedFd failed with No such file or directory
+12-07 14:38:31.152 12215 12263 I system_server: gc_priority_optimize set UX fail-2
+--
+12-07 14:38:31.238  4780  4780 I adbd    : dmesg | grep -B 15 -A 5 "gf_release" | head -40 || true
+12-07 14:38:31.238  4780  4780 I adbd    : echo === LOGCAT_FATAL_LAST5000 ===
+12-07 14:38:31.238  4780  4780 I adbd    : logcat -d -t 5000 | grep -B 2 -A 18 -E "FATAL EXCEPTION|Fatal signal|QSEECOMAPI.*Error|GF_HAL|TA DEAD|BiometricEnroll|FingerprintEnroll" | tail -100 || true
+12-07 14:38:31.238  4780  4780 I adbd    : ''
+12-07 14:38:31.239 13185 13199 I ndroid.launcher: gc_priority_optimize fd is empty
+12-07 14:38:31.239 13185 13199 I ndroid.launcher: open sharedFd failed with No such file or directory
+12-07 14:38:31.239 13185 13199 I ndroid.launcher: gc_priority_optimize set UX fail-2
+12-07 14:38:31.243 15157 15727 I MediaProvider: Observed non-standard /my_product/media/quickboot/.nomedia
+12-07 14:38:31.244 15157 15727 W MediaProvider: Failed to change directory dirty: /my_product/media/quickboot. isDirty: false
+12-07 14:38:31.247 15333 16002 I PTC.DATATRANS.WorkThread: TRACK_Task: Init topo and router layer[0] executed.
+12-07 14:38:31.248 15333 15449 D b       : MCS-->getMcsPackageNameInner packageUid = 1000, systemUid = 1000, userId = 0
+12-07 14:38:31.249 12215 12812 D OplusProviderCacheManager: client call not in black list com.oplus.deepthinker uri: content://com.oplus.romupdate.provider.db/...
+12-07 14:38:31.254 12215 12342 D BootPressureHolder: onReceive android.intent.action.USER_PRESENT
+12-07 14:38:31.256 15532 15941 I DeepThinker: CommonAbilityProvider: updateUiStatus, state is 1
+12-07 14:38:31.256 15532 15941 I DeepThinker: CommonAbilityProvider: updateFeatureByUi end
+12-07 14:38:31.256 15532 15941 I DeepThinker: CommonAbilityProvider: init end
+12-07 14:38:31.257 15333 15999 I PTC.DATATRANS.DbsSdkSubCreator: updateSessionTopics,after update, local map: {com.heytap.accessory=DbsSession(packageName='com.heytap.accessory', publisherTopics={SdkParticipant(pkgName=com.heytap.accessory, pid=15333, customizedId=49946607, qosOption={notify_available_sub=true}, callback=49946607) }=[ONetTopic{name='DEVICEMGR_TOPIC', tag=0, qosOption=null}]}, sdkSubscribers={SdkParticipant(pkgName=com.heytap.accessory, pid=15333, customizedId=202676988, qosOption=null, callback=202676988) }=[ONetTopic{name='DEVICEMGR_TOPIC', tag=0, qosOption=null}]}, staticSubscribers={})}
+12-07 14:38:31.259 15333 16006 E PTC.DATATRANS.DBR_DbrClientManager: Broadcast msg, but neighbors is empty!
+12-07 14:38:31.259 15333 15451 E PTC.NDSF.NdsfProxy: getAcHashValue timeout after 2000ms, return null
+12-07 14:38:31.261 15333 15998 W PTC.DATATRANS.d: No cached Peer Ids found!
+12-07 14:38:31.263   567   567 E tombstoned: Tombstone written to: tombstone_20

@@ -1,0 +1,70 @@
+Offline proof that the loaded boot-21 provider's qcom_sg_vmap() returns -EPERM
+=============================================================================
+Target binary : fx3_device_analysis/bringup-20261207/enforcing-full/boot27-modules/qcom_dma_heaps.ko
+SHA-256       : 907681326e55e0d7065830e2f5736a47c827155e456d18c94f827469323c0d4e
+Role          : the provider whose qcom_sg_buf_ops (CRC 0x6238fa85) is imported by
+                qcom_dma_heap_probe.ko to register /dev/dma_heap/qcom,secure-cdsp
+Toolchain     : llvm-objdump from clang-r450784e
+
+1. The provider imports the mem-buf vmperm permission helpers
+-------------------------------------------------------------
+$ nm -u qcom_dma_heaps.ko | grep vmperm_can
+                 U mem_buf_vmperm_can_cmo
+                 U mem_buf_vmperm_can_mmap
+                 U mem_buf_vmperm_can_vmap
+
+2. qcom_sg_vmap() disassembly (the only -EPERM in the vmap callback)
+-------------------------------------------------------------------
+$ llvm-objdump -d --no-show-raw-insn --start-address=0x1fa8 --stop-address=0x2060 qcom_dma_heaps.ko
+
+0000000000001fa8 <qcom_sg_vmap...>:
+    1fe0:       ldr     x23, [x0, #160]        ; buffer = dmabuf->priv
+    1fe4:       ldr     x0, [x23, #120]        ; buffer->vmperm
+    1fe8:       bl      mem_buf_vmperm_pin
+    1fec:       ldr     x0, [x23, #120]
+    1ff0:       bl      mem_buf_vmperm_can_vmap
+    1ff4:       tbz     w0, #0, 0x2028         ; can_vmap == false -> 0x2028
+    1ff8:       add     x19, x23, #24
+    2000:       bl      mutex_lock
+    2004:       ldr     w8, [x23, #96]         ; buffer->vmap_cnt
+    2008:       cbz     w8, 0x2038
+    200c:       add     w8, w8, #1
+    2010:       ldr     x9, [x23, #104]        ; buffer->vaddr
+    2014:       mov     w22, wzr               ; ret = 0
+    2018:       str     w8, [x23, #96]
+    201c:       str     x9, [x20]
+    2024:       b       0x2144
+    2028:       ldr     x0, [x23, #120]
+    202c:       bl      mem_buf_vmperm_unpin
+    2030:       mov     w22, #-1               ; ret = -EPERM
+    2034:       b       0x214c
+
+3. Call-site relocations (readelf -rW), matching the bl above
+-------------------------------------------------------------
+0000000000001fe8  R_AARCH64_CALL26  mem_buf_vmperm_pin + 0
+0000000000001ff0  R_AARCH64_CALL26  mem_buf_vmperm_can_vmap + 0
+0000000000002000  R_AARCH64_CALL26  mutex_lock + 0
+000000000000202c  R_AARCH64_CALL26  mem_buf_vmperm_unpin + 0
+
+4. qcom_sg_dma_buf_begin_cpu_access() has no -EPERM exit
+-------------------------------------------------------
+$ llvm-objdump -d --no-show-raw-insn --start-address=0x1b3c --stop-address=0x1cb4 \
+      qcom_dma_heaps.ko | grep -E 'mov +w0, #-1|ret'
+    1bd0:       ret
+    1cb0:       ret
+No `mov w0, #-1` exists in either begin_cpu_access or end_cpu_access. Both
+return 0 when mem_buf_vmperm_can_cmo() is false (the "keep ion behaviour"
+branch), so the CPU-access step that precedes vmap in qseecom_dmabuf_map()
+cannot be the source of errno 1.
+
+5. Consequence for the QSEECOM modified-command path
+---------------------------------------------------
+qseecom_dmabuf_map() runs, in order:
+   dma_buf_get -> dma_buf_attach -> dma_buf_map_attachment ->
+   qseecom_validate_contiguous -> dma_buf_get_flags -> dma_buf_begin_cpu_access ->
+   dma_buf_vmap
+The live trace reached the Goodix TA send, therefore get/attach/map/validate
+succeeded (a failure there would have produced a different errno, and the 4 MiB
+carveout allocation itself is logged as successful). The only remaining
+-EPERM in the chain is qcom_sg_vmap() above, taken because the SPSS/CDSP
+carveout carries permissions for VMID_CP_CDSP only.

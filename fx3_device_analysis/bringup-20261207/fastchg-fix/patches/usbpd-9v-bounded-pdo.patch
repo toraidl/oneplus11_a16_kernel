@@ -1,0 +1,11 @@
+--- /home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/usb/pd/policy_engine.c	2026-11-27 13:51:04.887820504 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/fastchg-fix/usbpd-src/policy_engine.c	2026-12-07 14:40:57.484406468 +0800
+@@ -876,6 +876,8 @@
+ 	type = PD_SRC_PDO_TYPE(pdo);
+ 	if (type == PD_SRC_PDO_TYPE_FIXED) {
+ 		curr = max_current = PD_SRC_PDO_FIXED_MAX_CURR(pdo) * 10;
++		if (ua > 0 && (ua / 1000) < curr)
++			curr = max_current = ua / 1000;
+ 
+ 		/*
+ 		 * Check if the PDO has enough current, otherwise set the

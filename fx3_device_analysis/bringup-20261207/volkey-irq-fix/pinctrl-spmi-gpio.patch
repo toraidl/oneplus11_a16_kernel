@@ -1,0 +1,103 @@
+--- a/drivers/pinctrl/qcom/pinctrl-spmi-gpio.c
++++ b/drivers/pinctrl/qcom/pinctrl-spmi-gpio.c
+@@ -24,6 +24,7 @@
+ #include "../pinctrl-utils.h"
+ 
+ #define PMIC_GPIO_ADDRESS_RANGE			0x100
++#define PMIC_GPIO_GENERIC_MATCH_DATA		((void *)-1UL)
+ 
+ /* type and subtype registers base address offsets */
+ #define PMIC_GPIO_REG_TYPE			0x4
+@@ -1048,8 +1049,9 @@
+ 	struct pmic_gpio_state *state;
+ 	struct gpio_irq_chip *girq;
+ 	const struct spmi_device *parent_spmi_dev;
++	const void *match_data;
+ 	int ret, npins, i;
+-	u32 reg;
++	u32 reg, reg_size;
+ 
+ 	ret = of_property_read_u32(dev->of_node, "reg", &reg);
+ 	if (ret < 0) {
+@@ -1057,7 +1059,40 @@
+ 		return ret;
+ 	}
+ 
+-	npins = (uintptr_t) device_get_match_data(&pdev->dev);
++	match_data = device_get_match_data(dev);
++	if (match_data == PMIC_GPIO_GENERIC_MATCH_DATA) {
++		if (!dev->parent || !dev->parent->of_node ||
++		    !of_device_is_compatible(dev->parent->of_node,
++					"qcom,spmi-pmic")) {
++			dev_err(dev, "generic GPIO node has non-SPMI parent\n");
++			return -ENODEV;
++		}
++		ret = of_property_read_u32_index(dev->of_node, "reg", 1,
++					   &reg_size);
++		if (ret) {
++			dev_err(dev, "generic GPIO node missing reg window size\n");
++			return ret;
++		}
++		if (!reg_size || reg_size % PMIC_GPIO_ADDRESS_RANGE) {
++			dev_err(dev, "invalid generic GPIO reg window 0x%x\n",
++				reg_size);
++			return -EINVAL;
++		}
++		npins = reg_size / PMIC_GPIO_ADDRESS_RANGE;
++		if (npins > (int)ARRAY_SIZE(pmic_gpio_groups)) {
++			dev_err(dev, "generic GPIO reg window too large: 0x%x\n",
++				reg_size);
++			return -EINVAL;
++		}
++		dev_info(dev, "PMIC_GPIO_GENERIC reg_size=0x%x ngpios=%d\n",
++			 reg_size, npins);
++	} else {
++		npins = (uintptr_t)match_data;
++	}
++	if (npins <= 0 || npins > (int)ARRAY_SIZE(pmic_gpio_groups)) {
++		dev_err(dev, "invalid GPIO count %d\n", npins);
++		return -EINVAL;
++	}
+ 
+ 	state = devm_kzalloc(dev, sizeof(*state), GFP_KERNEL);
+ 	if (!state)
+@@ -1130,6 +1165,31 @@
+ 	if (!parent_domain)
+ 		return -ENXIO;
+ 
++	{
++		unsigned int disposed = 0;
++
++		for (i = 0; i < pdev->num_resources; i++) {
++			struct resource *r = &pdev->resource[i];
++			struct irq_data *irqd;
++
++			if (resource_type(r) != IORESOURCE_IRQ ||
++			    (r->flags & IORESOURCE_DISABLED) || !r->start)
++				continue;
++
++			irqd = irq_get_irq_data(r->start);
++			if (irqd && irqd->domain == parent_domain) {
++				irq_dispose_mapping(r->start);
++				r->start = 0;
++				r->end = 0;
++				r->flags |= IORESOURCE_DISABLED;
++				disposed++;
++			}
++		}
++		if (disposed)
++			dev_info(dev, "disposed %u legacy pre-mapped parent IRQ(s)\n",
++				 disposed);
++	}
++
+ 	state->irq.name = "spmi-gpio",
+ 	state->irq.irq_ack = irq_chip_ack_parent,
+ 	state->irq.irq_mask = irq_chip_mask_parent,
+@@ -1250,6 +1310,7 @@
+ 	{ .compatible = "qcom,pm8009-gpio", .data = (void *) 4 },
+ 	{ .compatible = "qcom,pmi632-gpio", .data = (void *) 6 },
+ 	{ .compatible = "qcom,pmxr2230-gpio", .data = (void *) 12 },
++	{ .compatible = "qcom,spmi-gpio", .data = PMIC_GPIO_GENERIC_MATCH_DATA },
+ 	{ },
+ };
+ 

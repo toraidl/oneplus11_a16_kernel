@@ -1,0 +1,71 @@
+=== KERNEL
+Linux localhost 5.15.197-o-g5f6c469e916c-dirty #18 SMP PREEMPT Sat Dec 5 11:53:06 CST 2026 aarch64 Toybox
+ 03:42:52 up 3 min,  0 users,  load average: 18.67, 8.66, 3.30
+1
+=== BOOT TIMING ===
+12-07 03:39:46.758   894   894 I boot_progress_start: 8650
+12-07 03:39:51.306   894   894 I boot_progress_preload_start: 13198
+12-07 03:39:53.170   894   894 I boot_progress_preload_end: 15062
+12-07 03:39:53.587  2265  2265 I boot_progress_system_run: 15479
+12-07 03:39:54.368  2265  2265 I boot_progress_pms_start: 16260
+12-07 03:39:54.939  2265  2265 I boot_progress_pms_system_scan_start: 16831
+12-07 03:39:56.328  2265  2265 I boot_progress_pms_data_scan_start: 18220
+12-07 03:39:56.865  2265  2265 I boot_progress_pms_scan_end: 18757
+12-07 03:39:57.508  2265  2265 I boot_progress_pms_ready: 19400
+12-07 03:40:50.467  2265  2265 I boot_progress_ams_ready: 72359
+12-07 03:41:05.391  2265  2294 I boot_progress_enable_screen: 87283
+12-07 03:41:06.507  1177  1370 I sf_stop_bootanim: 88399
+=== CPUFREQ ===
+total 0
+drwxr-xr-x  5 root root    0 1970-04-15 23:31 .
+drwxr-xr-x 16 root root    0 1970-04-15 23:31 ..
+-rw-r--r--  1 root root 4096 2026-12-07 03:41 boost
+drwxr-xr-x  4 root root    0 1970-04-15 23:31 policy0
+drwxr-xr-x  4 root root    0 1970-04-15 23:31 policy4
+drwxr-xr-x  4 root root    0 1970-04-15 23:31 policy7
+/sys/devices/system/cpu/cpufreq/policy0: cur=614400 max=1804800 gov=schedutil
+/sys/devices/system/cpu/cpufreq/policy4: cur=2419200 max=2419200 gov=schedutil
+/sys/devices/system/cpu/cpufreq/policy7: cur=844800 max=2841600 gov=schedutil
+=== ZRAM
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	4194300		429312		32758
+2202
+=== NEW MODULES ===
+btpower                36864  0 
+cnss_utils             28672  2 btpower,cnss2
+sensors_ssc            24576  0 
+tfa98xx_v6_dlkm       221184  2 
+q6_dlkm              1122304  13 machine_dlkm,va_macro_dlkm,native_dlkm,wcd9xxx_dlkm,usf_dlkm,tfa98xx_v6_dlkm,swr_ctrl_dlkm,platform_dlkm,pinctrl_lpi_dlkm,bolero_cdc_dlkm,adsp_loader_dlkm
+audio_extend_dlkm      16384  1 machine_dlkm
+boot_mode              16384  2 oplus_bsp_tp_comon,tfa98xx_v6_dlkm
+qcom_q6v5_pas          77824  0 
+qcom_q6v5              28672  1 qcom_q6v5_pas
+qcom_ramdump           16384  2 frpc_adsprpc,qcom_q6v5_pas
+qcom_pil_info          16384  1 qcom_q6v5_pas
+qcom_sysmon            32768  2 qcom_q6v5_pas,qcom_q6v5
+rproc_qcom_common      45056  5 frpc_adsprpc,qcom_q6v5_pas,qcom_q6v5,qcom_sysmon,glink_probe
+qcom_aoss              40960  2 qcom_q6v5_pas,rproc_qcom_common
+qcom_cpufreq_hw        40960  1 sched_walt
+mdt_loader             16384  2 qcom_q6v5_pas,msm_kgsl
+msm_tsens_driver       57344  0 
+zram                   49152  2 
+zsmalloc               57344  1 zram
+oplus_kmsg_wb          20480  0 
+secure_buffer          40960  6 frpc_adsprpc,qcom_q6v5_pas,msm_kgsl,qcom_dma_heaps,mem_buf_dev,qcom_iommu_util
+qcom_scm              135168  15 qcom_q6v5_pas,msm_kgsl,msm_drm,mdt_loader,llcc_qcom,qseecom,eud,phy_msm_snps_hs,pinctrl_msm,msm_tsens_driver,ufs_qcom,crypto_qti_tz,qcom_pdc,arm_smmu,secure_buffer
+smem                   24576  10 oplus_project,qcom_q6v5_pas,qcom_q6v5,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem,qcom_smd,smp2p,socinfo,minidump
+qcom_ipc_logging       40960  13 qrtr,glink_probe,qcom_glink_smem,qcom_glink,qcom_aoss,smp2p,dwc3_msm,usbpd,msm_tsens_driver,ufs_qcom,qcom_pdc,rpmh_regulator,qcom_rpmh
+=== REMOTEPROC ===
+/sys/class/remoteproc/remoteproc0: name=17300000.qcom,lpass state=running fw=adsp.mdt
+=== FP
+ls: /proc/fp_id: No such file or directory
+ls: /dev/goodix_fp: No such file or directory
+ls: /dev/sensors: No such file or directory
+ls: /dev/ttyHS0: No such file or directory
+=== I2C 984000
+lrwxrwxrwx 1 root root 0 2026-12-07 03:42 /sys/bus/platform/devices/984000.i2c/driver -> ../../../../bus/platform/drivers/geni_i2c
+lrwxrwxrwx 1 root root 0 2026-12-07 03:42 /sys/bus/platform/devices/994000.i2c/driver -> ../../../../bus/platform/drivers/geni_i2c
+=== WIFI ===
+15: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc htb state UP group default qlen 3000
+    inet 192.168.144.247/24 brd 192.168.144.255 scope global dynamic wlan0
+       valid_lft 43121sec preferred_lft 43121sec

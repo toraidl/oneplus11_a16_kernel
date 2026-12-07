@@ -1,0 +1,77 @@
+=== CAMERAS READY ===
+
+== Service global info: ==
+
+Number of camera devices: 0
+Number of normal camera devices: 0
+Number of public camera devices visible to API1: 0
+Active Camera Clients:
+[]
+Allowed user IDs: 0
+Active Client listener PIDs: 1645, 2901, 1645, 3517, 5683, 3533, 9735
+
+== Camera service events log (most recent at top): ==
+  12-07 13:23:21 : USER_SWITCH previous allowed user IDs: <None>, current allowed user IDs: 0
+
+
+=== LAUNCH COM.OPLUS.CAMERA ===
+Starting: Intent { cmp=com.oplus.camera/.Camera }
+Status: timeout
+LaunchState: UNKNOWN (-1)
+Activity: com.oplus.camera/.Camera
+WaitTime: 10126
+Complete
+=== POST-LAUNCH CAMERA STATE ===
+cameraserver 16171     1    2847372 145960 0                   0 R android.hardware.camera.provider@2.4-service_64
+u0_a187      16215   734   10700444 204624 do_epoll_wait       0 S com.oplus.camera
+Number of camera devices: 0
+Number of normal camera devices: 0
+Number of public camera devices visible to API1: 0
+Active Camera Clients:
+Active Client listener PIDs: 1645, 2901, 1645, 3517, 5683, 3533, 9735
+  12-07 13:27:44 : REMOVE device 7, reason: (Device status changed from 1 to 0)
+  12-07 13:27:44 : REMOVE device 6, reason: (Device status changed from 1 to 0)
+  12-07 13:27:44 : REMOVE device 5, reason: (Device status changed from 1 to 0)
+  12-07 13:27:44 : REMOVE device 4, reason: (Device status changed from 1 to 0)
+  12-07 13:27:44 : REMOVE device 3, reason: (Device status changed from 1 to 0)
+  12-07 13:27:44 : REMOVE device 2, reason: (Device status changed from 1 to 0)
+  12-07 13:27:44 : REMOVE device 1, reason: (Device status changed from 1 to 0)
+  12-07 13:27:44 : REMOVE device 0, reason: (Device status changed from 1 to 0)
+  12-07 13:27:41 : ADD device 0, reason: (Device added)
+  12-07 13:27:41 : ADD device 1, reason: (Device added)
+  12-07 13:27:41 : ADD device 2, reason: (Device added)
+  12-07 13:27:41 : ADD device 3, reason: (Device added)
+  12-07 13:27:41 : ADD device 4, reason: (Device added)
+  12-07 13:27:41 : ADD device 5, reason: (Device added)
+  12-07 13:27:41 : ADD device 7, reason: (Device added)
+  12-07 13:27:41 : ADD device 6, reason: (Device added)
+      #00 pc 0000000000056c60  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+512) (BuildId: efad45064b343032132c43db62d8eb9b)
+      #02 pc 0000000000041bd4  /system/lib64/libhidlbase.so (android::hardware::IPCThreadState::joinThreadPool(bool)+264) (BuildId: 71ff6636465303147cb722622839f345)
+      #09 pc 0000000000042ce8  /system/lib64/libhidlbase.so (android::hardware::IPCThreadState::joinThreadPool(bool)+4636) (BuildId: 71ff6636465303147cb722622839f345)
+      #02 pc 0000000000056c60  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+512) (BuildId: efad45064b343032132c43db62d8eb9b)
+      #12 pc 000000000005b3d8  /system/lib64/libbinder.so (android::IPCThreadState::executeCommand(int)+5620) (BuildId: efad45064b343032132c43db62d8eb9b)
+      #13 pc 0000000000056d34  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+724) (BuildId: efad45064b343032132c43db62d8eb9b)
+      #02 pc 0000000000041bd4  /system/lib64/libhidlbase.so (android::hardware::IPCThreadState::joinThreadPool(bool)+264) (BuildId: 71ff6636465303147cb722622839f345)
+      #02 pc 0000000000041bd4  /system/lib64/libhidlbase.so (android::hardware::IPCThreadState::joinThreadPool(bool)+264) (BuildId: 71ff6636465303147cb722622839f345)
+=== DMESG CAM_ERR / ACQUIRE / PROVIDER ===
+[  304.202205] CAM_ERR: CAM-SENSOR: cam_sensor_start: 1352: cam_sensor_start s_ctrl or arg is null  
+[  304.744460] CAM_INFO: CAM-SENSOR: cam_sensor_driver_cmd: 1462: CAM_ACQUIRE_DEV Success for  sensor_id:0x766,sensor_slave_addr:0x20 
+[  304.760189] CAM_INFO: CAM-CSIPHY: cam_csiphy_core_cfg: 2302: CAM_ACQUIRE_DEV: 3 Type: DPHY acquire_count: 1 combo: 0 cphy+dphy combo: 0 
+[  304.772618] CAM_INFO: CAM-FLASH: cam_flash_driver_cmd: 101: CAM_ACQUIRE_DEV for dev_hdl: 0xd0106 
+[  305.339400] CAM_ERR: CAM-ICP: cam_icp_v1_power_collapse: 378: WFI poll timed out: status=0x00000200 
+[  305.361137] init: Service 'vendor.camera-provider-2-4' (pid 14367) received SIGPIPE
+[  305.361156] init: Sending SIGKILL to service 'vendor.camera-provider-2-4' (pid 14367) process group...
+[  305.366579] init: starting service 'vendor.camera-provider-2-4'...
+[  305.368769] init: ... started service 'vendor.camera-provider-2-4' has pid 16171
+=== LOGCAT CAMERA ERRORS ===
+--------- beginning of main
+12-07 13:27:41.969 14367 15949 E CamX    : [ INFO][HAL    ] camxhal3.cpp:1066 configure_streams() Number of streams: 7
+12-07 13:27:41.970 14367 15949 E CHIUSECASE: [ERROR  ] WUTONG.cpp:658 initPackageName() get vendor tags com.oplus.caller.package.name error!!
+12-07 13:27:41.970 14367 15949 E CHIUSECASE: [ERROR  ] WUTONG.cpp:1049 GetOplusCameraType() logicalCameraId 7, cameraType = 12
+12-07 13:27:42.156 14367 15949 E CHIUSECASE: [ERROR  ] ArcZoomTranslator.cpp:75 Init() enter into zoomtranslator init
+12-07 13:27:42.949  1349 15951 E Camera3-Device: Camera 7: sendRequestsBatch: RequestThread: Unable to submit capture request 0 to HAL device: Broken pipe (-32)
+12-07 13:27:43.056  1349  1349 E Camera3-Device: Camera 7: disconnectImpl: Shutting down in an error state
+12-07 13:27:43.057  1349  1349 E Camera3-Device: disconnectImpl: Stream 1 leaked! strong reference (2)!
+12-07 13:27:44.583  1349  1349 W CameraService: updateStatus: Not able to get camera characteristics for camera id 7
+12-07 13:27:44.588  1349  1349 W CameraService: updateOpenCloseStatus: Could not update the status for 7, no such device exists
+12-07 13:27:44.590  1349  1349 E CameraService: onTorchStatusChanged: Could not get system camera kind for camera id 0

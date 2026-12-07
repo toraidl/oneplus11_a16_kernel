@@ -1,0 +1,180 @@
+--- a/Kbuild
++++ b/Kbuild
+@@ -1,4 +1,4 @@
+-ccflags-y += -I/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include
++ccflags-y += -I$(KERNEL_ROOT)/include
+ obj-m += qcom-i2c-pmic.o
+ obj-m += qcom_pm8008-regulator.o
+ obj-m += pm8008-pinctrl-gpio.o
+--- a/qcom_pm8008-regulator.c
++++ b/qcom_pm8008-regulator.c
+@@ -26,7 +26,6 @@
+ 	pr_debug("%s: " message, (reg)->rdesc.name, ##__VA_ARGS__)
+ 
+ #define STARTUP_DELAY_USEC		20
+-#define VSET_STEP_SIZE_MV		1
+ #define VSET_STEP_MV			8
+ #define VSET_STEP_UV			(VSET_STEP_MV * 1000)
+ 
+@@ -121,6 +120,7 @@
+ 	bool			chip_enabled;
+ 	int			mode;
+ 	int			uv;
++	int			nominal_max_uv;
+ 	enum pmic_subtype	pmic_subtype;
+ };
+ 
+@@ -286,6 +286,44 @@
+ }
+ 
+ /* PM8008 LDO Regulator callbacks */
++/*
++ * Find X3's stock DT specifies nominal camera rail limits. The stock
++ * driver encodes these limits at the next 8 mV VSET point. Expose that
++ * single setpoint under its nominal value to the regulator framework.
++ */
++static int pm8008_vset_to_nominal(const struct pm8008_regulator *reg, int uv)
++{
++	if (reg->nominal_max_uv && uv == roundup(reg->nominal_max_uv, VSET_STEP_UV))
++		return reg->nominal_max_uv;
++	return uv;
++}
++
++static int pm8008_list_voltage(struct regulator_dev *rdev, unsigned int selector)
++{
++	return pm8008_vset_to_nominal(rdev_get_drvdata(rdev),
++				     regulator_list_voltage_linear(rdev, selector));
++}
++
++static void pm8008_init_fx3_nominal_max(struct pm8008_regulator *reg,
++				     unsigned int ldo, int max_uv)
++{
++	struct device_node *root;
++	u32 project = 0;
++
++	if (reg->pmic_subtype != PM8008_SUBTYPE)
++		return;
++	if (!((ldo == 0 && max_uv == 1100000) ||
++	      ((ldo == 2 || ldo == 6) && max_uv == 2900000)))
++		return;
++	root = of_find_node_by_path("/");
++	if (!root)
++		return;
++	of_property_read_u32(root, "oplus,project-id", &project);
++	of_node_put(root);
++	if (project == 20061)
++		reg->nominal_max_uv = max_uv;
++}
++
+ static int pm8008_regulator_get_voltage(struct regulator_dev *rdev)
+ {
+ 	struct pm8008_regulator *pm8008_reg = rdev_get_drvdata(rdev);
+@@ -306,7 +344,8 @@
+ 
+ 	pm8008_debug(pm8008_reg, "VSET read [%x][%x]\n",
+ 			vset_raw[1], vset_raw[0]);
+-	return (vset_raw[1] << 8 | vset_raw[0]) * 1000;
++	return pm8008_vset_to_nominal(pm8008_reg,
++		(vset_raw[1] << 8 | vset_raw[0]) * 1000);
+ }
+ 
+ static int _pm8008_regulator_is_enabled(struct pm8008_regulator *pm8008_reg)
+@@ -447,22 +486,23 @@
+ static int pm8008_write_voltage(struct pm8008_regulator *pm8008_reg, int min_uv,
+ 				int max_uv)
+ {
+-	int rc = 0, mv;
++	int rc, mv, set_uv, nominal_uv;
+ 	u8 vset_raw[2];
+ 
+-	mv = DIV_ROUND_UP(min_uv, 1000);
+-	if (mv * 1000 > max_uv) {
+-		pm8008_err(pm8008_reg,
+-			"requested voltage above maximum limit\n");
++	if (min_uv < pm8008_reg->rdesc.min_uV || min_uv > max_uv ||
++	    min_uv > pm8008_reg->rdesc.min_uV +
++		     (pm8008_reg->rdesc.n_voltages - 1) * VSET_STEP_UV)
+ 		return -EINVAL;
+-	}
+-
+-	/*
+-	 * Each LSB of regulator is 1mV and the voltage setpoint
+-	 * should be multiple of 8mV(step).
+-	 */
+-	mv = DIV_ROUND_UP(DIV_ROUND_UP(mv, VSET_STEP_MV) * VSET_STEP_MV,
+-				VSET_STEP_SIZE_MV);
++
++	/* The selector step is 8 mV; the hardware VSET encoding is in mV. */
++	set_uv = roundup(min_uv, VSET_STEP_UV);
++	nominal_uv = pm8008_vset_to_nominal(pm8008_reg, set_uv);
++	if (nominal_uv < min_uv || nominal_uv > max_uv) {
++		pm8008_err(pm8008_reg, "no VSET point in requested range\n");
++		return -EINVAL;
++	}
++
++	mv = set_uv / 1000;
+ 
+ 	vset_raw[0] = mv & 0xff;
+ 	vset_raw[1] = (mv & 0xff00) >> 8;
+@@ -473,7 +513,7 @@
+ 		return rc;
+ 	}
+ 
+-	pm8008_reg->uv = mv * 1000;
++	pm8008_reg->uv = nominal_uv;
+ 	pm8008_debug(pm8008_reg, "VSET=[%x][%x]\n", vset_raw[1], vset_raw[0]);
+ 	return 0;
+ }
+@@ -483,7 +523,8 @@
+ {
+ 	struct pm8008_regulator *pm8008_reg = rdev_get_drvdata(rdev);
+ 
+-	return DIV_ROUND_UP(abs(new_uv - old_uV), pm8008_reg->step_rate);
++	return DIV_ROUND_UP(abs(roundup(new_uv, VSET_STEP_UV) -
++				roundup(old_uV, VSET_STEP_UV)), pm8008_reg->step_rate);
+ }
+ 
+ static int pm8008_regulator_set_voltage(struct regulator_dev *rdev,
+@@ -577,7 +618,7 @@
+ 	.is_enabled		= pm8008_regulator_is_enabled,
+ 	.set_voltage		= pm8008_regulator_set_voltage,
+ 	.get_voltage		= pm8008_regulator_get_voltage,
+-	.list_voltage		= regulator_list_voltage_linear,
++	.list_voltage		= pm8008_list_voltage,
+ 	.set_mode		= pm8008_regulator_set_mode,
+ 	.get_mode		= pm8008_regulator_get_mode,
+ 	.set_load		= pm8008_regulator_set_load,
+@@ -745,15 +786,6 @@
+ 		return -EINVAL;
+ 	}
+ 
+-	/* configure the initial voltage for the regulator */
+-	if (init_voltage > 0) {
+-		rc = pm8008_write_voltage(pm8008_reg, init_voltage,
+-					init_data->constraints.max_uV);
+-		if (rc < 0)
+-			pr_err("%s: failed to set initial voltage rc=%d\n",
+-					name, rc);
+-	}
+-
+ 	init_data->constraints.input_uV = init_data->constraints.max_uV;
+ 	init_data->constraints.valid_ops_mask |= REGULATOR_CHANGE_STATUS
+ 						| REGULATOR_CHANGE_VOLTAGE
+@@ -773,6 +805,17 @@
+ 	pm8008_reg->rdesc.n_voltages
+ 		= ((reg_data[i].max_uv - reg_data[i].min_uv)
+ 			/ pm8008_reg->rdesc.uV_step) + 1;
++
++	pm8008_init_fx3_nominal_max(pm8008_reg, i, init_data->constraints.max_uV);
++	/* configure the initial voltage for the regulator */
++	if (init_voltage > 0) {
++		rc = pm8008_write_voltage(pm8008_reg, init_voltage,
++					init_data->constraints.max_uV);
++		if (rc < 0)
++			pr_err("%s: failed to set initial voltage rc=%d\n",
++					name, rc);
++	}
++
+ 
+ 	pm8008_reg->rdesc.min_dropout_uV = reg_data[i].min_dropout_uv;
+ 	of_property_read_u32(reg_node, "qcom,min-dropout-voltage",

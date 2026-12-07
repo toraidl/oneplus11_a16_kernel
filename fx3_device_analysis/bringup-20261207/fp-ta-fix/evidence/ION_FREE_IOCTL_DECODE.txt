@@ -1,0 +1,50 @@
+ION ioctl 0xc0044901 decode and its role in the live trace
+==========================================================
+
+Observed dmesg lines (diag-20261207-1407/fingerprint_hal.txt):
+  [  441.514848] qsee_ion_ioctl: cmd=0xc0044901 -> ENOTTY
+  [  441.670455] qsee_ion_ioctl: cmd=0xc0044901 -> ENOTTY
+
+Decode of 0xc0044901 (Linux _IOC encoding)
+-------------------------------------------
+0xc0044901
+  bits 31..30  dir  = 0b11            -> _IOC_READ | _IOC_WRITE  (_IOWR)
+  bits 29..16  size = 0x004           -> 4-byte payload
+  bits 15..8   type = 0x49            -> 'I'
+  bits  7..0   nr   = 0x01
+
+  _IOWR('I', 1, <4-byte struct>)
+
+The legacy kona/4.19 ION UAPI defines:
+
+  struct ion_handle_data { __s32 handle; };          /* 4 bytes */
+  #define ION_IOC_FREE   _IOWR('I', 1, struct ion_handle_data)
+
+so cmd=0xc0044901 is ION_IOC_FREE. It is not ION_IOC_ABI_VERSION (which
+uses nr 9 and an int payload) and not ION_IOC_HEAP_QUERY (nr 8, struct
+ion_heap_query, 0xc0184908 in this ABI).
+
+The QSEECOM shim only implements the two ioctls its callers need:
+  ION_IOC_ALLOC      0xc0184900  (24-byte fd-returning ion_allocation_data)
+  ION_IOC_HEAP_QUERY 0xc0184908
+  everything else    -> -ENOTTY, with the ratelimited log above
+  (src/qseecom/qseecom_mem.c:803-817)
+
+Why this is not on the crash path
+---------------------------------
+* Both occurrences are at t=441.5 s and t=441.7 s, i.e. before the first
+  successful open of /dev/goodix_fp at t=442.914 s. The TA-dead retry
+  burst runs at t=443.2-443.5 s and produces no further ENOTTY.
+* The shim's ALLOC endpoint returns a dma-buf file descriptor, so the
+  buffer lifetime is the descriptor, not a legacy ION handle. A missing
+  ION_IOC_FREE cannot corrupt state; the dma-buf is released when the
+  caller closes the descriptor (or when the process exits, which the log
+  shows happening right after each failed attempt).
+* The failure that stops the HAL is a different ioctl
+  (QSEECOM_IOCTL_SEND_MODFD_CMD_64_REQ) returning EPERM, see the report.
+
+Recommendation: leave ION_IOC_FREE unimplemented. Implementing it as a
+"close someone else's file descriptor" operation from the kernel is not
+safe, and returning success without doing anything would only hide a
+bookkeeping detail. If the ENOTTY noise is wanted away later, it should
+be done by confirming the HAL also closes the fd, not by faking FREE.

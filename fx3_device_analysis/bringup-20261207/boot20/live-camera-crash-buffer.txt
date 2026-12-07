@@ -1,0 +1,77 @@
+=== CRASH BUFFER ===
+--------- beginning of crash
+12-07 10:10:54.744  4299  4299 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x138 in tid 4299 (fingerprint@2.1), pid 4299 (fingerprint@2.1)
+12-07 10:10:54.795 17330 17330 F DEBUG   : Process name is /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service, uid is 1000, not key_process
+12-07 10:10:54.795 17330 17330 F DEBUG   : keyProcess: 0
+12-07 10:10:54.795 17330 17330 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-07 10:10:54.795 17330 17330 F DEBUG   : Build fingerprint: 'OnePlus/PEDM00/OP4E5D:17/CP2A.260605.016/C.3601857-f47121-f4775e:user/release-keys'
+12-07 10:10:54.795 17330 17330 F DEBUG   : Kernel Release: '5.15.197-o-g5f6c469e916c-dirty'
+12-07 10:10:54.795 17330 17330 F DEBUG   : Revision: '0'
+12-07 10:10:54.795 17330 17330 F DEBUG   : ABI: 'arm64'
+12-07 10:10:54.795 17330 17330 F DEBUG   : Timestamp: 2026-12-07 10:10:54.775892432+0800
+12-07 10:10:54.795 17330 17330 F DEBUG   : Process uptime: 151s
+12-07 10:10:54.795 17330 17330 F DEBUG   : Executable: /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service
+12-07 10:10:54.795 17330 17330 F DEBUG   : Cmdline: /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service
+12-07 10:10:54.795 17330 17330 F DEBUG   : pid: 4299, ppid: 1, tid: 4299, name: fingerprint@2.1  >>> /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service <<<
+12-07 10:10:54.795 17330 17330 F DEBUG   : uid: 1000
+12-07 10:10:54.795 17330 17330 F DEBUG   : tagged_addr_ctrl: 0000000000000001 (PR_TAGGED_ADDR_ENABLE)
+12-07 10:10:54.795 17330 17330 F DEBUG   : esr: 0000000092000005 (Data Abort Exception 0x24)
+12-07 10:10:54.795 17330 17330 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000138 (read)
+12-07 10:10:54.795 17330 17330 F DEBUG   : Cause: null pointer dereference
+12-07 10:10:54.795 17330 17330 F DEBUG   :     x0  0000000000000000  x1  0000000000000000  x2  0000000000000004  x3  00000000da65c070
+12-07 10:10:54.795 17330 17330 F DEBUG   :     x4  00ffffffffffffff  x5  00000000000138e4  x6  0000544150000000  x7  000080d0c1d40000
+12-07 10:10:54.795 17330 17330 F DEBUG   :     x8  0000007fede2f020  x9  0000000000000001  x10 0000007b089b4130  x11 000000000000012c
+12-07 10:10:54.795 17330 17330 F DEBUG   :     x12 0000007b089b412c  x13 000000007fffffff  x14 00000000000138e4  x15 00000000da678205
+12-07 10:10:54.795 17330 17330 F DEBUG   :     x16 0000007b089b3528  x17 0000007b08dc8400  x18 0000007b0a1dc000  x19 0000007fede2f8c0
+12-07 10:10:54.795 17330 17330 F DEBUG   :     x20 b400007a82057140  x21 0000000000000000  x22 000000642005b041  x23 000000642005b041
+12-07 10:10:54.795 17330 17330 F DEBUG   :     x24 0000007b09076f00  x25 0000007fede2fdc8  x26 0000000000000000  x27 0000000000000001
+12-07 10:10:54.795 17330 17330 F DEBUG   :     x28 0000000000000000  x29 0000007fede2f860
+12-07 10:10:54.795 17330 17330 F DEBUG   :     lr  0000006420065850  sp  0000007fede2f720  pc  0000006420065858  pst 0000000020001000
+12-07 10:10:54.795 17330 17330 F DEBUG   :     esr 0000000092000005  vg  0000000000000000
+12-07 10:10:54.795 17330 17330 F DEBUG   : 8 total frames
+12-07 10:10:54.795 17330 17330 F DEBUG   : backtrace:
+12-07 10:10:54.795 17330 17330 F DEBUG   :       #00 pc 0000000000015858  /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service (vendor::oplus::hardware::biometrics::fingerprint::V2_1::implementation::OpticalFingerprint::sendFingerprintCmd(int, android::hardware::hidl_vec<signed char> const&)+840) (BuildId: 311bb26514df48d144a163d436ee4e55)
+12-07 10:10:54.795 17330 17330 F DEBUG   :       #01 pc 0000000000017a84  /odm/lib64/vendor.oplus.hardware.biometrics.fingerprint@2.1.so (vendor::oplus::hardware::biometrics::fingerprint::V2_1::BnHwBiometricsFingerprint::_hidl_sendFingerprintCmd(android::hidl::base::V1_0::BnHwBase*, android::hardware::Parcel const&, android::hardware::Parcel*, std::__1::function<void (android::hardware::Parcel&)>)+240) (BuildId: bd8e0db2bb56cb243046c68a5ecb46e5)
+12-07 10:10:54.795 17330 17330 F DEBUG   :       #02 pc 0000000000017f6c  /odm/lib64/vendor.oplus.hardware.biometrics.fingerprint@2.1.so (vendor::oplus::hardware::biometrics::fingerprint::V2_1::BnHwBiometricsFingerprint::onTransact(unsigned int, android::hardware::Parcel const&, android::hardware::Parcel*, unsigned int, std::__1::function<void (android::hardware::Parcel&)>)+844) (BuildId: bd8e0db2bb56cb243046c68a5ecb46e5)
+12-07 10:10:54.795 17330 17330 F DEBUG   :       #03 pc 00000000000826d0  /apex/com.android.vndk.v30/lib64/libhidlbase.so (android::hardware::BHwBinder::transact(unsigned int, android::hardware::Parcel const&, android::hardware::Parcel*, unsigned int, std::__1::function<void (android::hardware::Parcel&)>)+68) (BuildId: bdc764630cb78156de4d84000d90ce5f)
+12-07 10:10:54.795 17330 17330 F DEBUG   :       #04 pc 0000000000086668  /apex/com.android.vndk.v30/lib64/libhidlbase.so (android::hardware::IPCThreadState::getAndExecuteCommand()+1076) (BuildId: bdc764630cb78156de4d84000d90ce5f)
+12-07 10:10:54.795 17330 17330 F DEBUG   :       #05 pc 00000000000878b0  /apex/com.android.vndk.v30/lib64/libhidlbase.so (android::hardware::IPCThreadState::joinThreadPool(bool)+96) (BuildId: bdc764630cb78156de4d84000d90ce5f)
+12-07 10:10:54.795 17330 17330 F DEBUG   :       #06 pc 000000000000e5c4  /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service (main+1260) (BuildId: 311bb26514df48d144a163d436ee4e55)
+12-07 10:10:54.795 17330 17330 F DEBUG   :       #07 pc 000000000009547c  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+124) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+12-07 10:10:54.795 17330 17330 F DEBUG   : Note: To display stack pointer information, use the pbtombstone tool:
+12-07 10:10:54.795 17330 17330 F DEBUG   :         pbtombstone --display-sp tombstone_XX.pb
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: FATAL EXCEPTION: CameraUnitControl
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: Process: com.oplus.camera, PID: 18261
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'int com.oplus.ocs.camera.producer.info.CameraIdType.getCameraId()' on a null object reference
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at com.oplus.ocs.camera.producer.info.CameraIdType.split(CameraIdType.java:28)
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at com.oplus.ocs.camera.CameraUnitImpl.openCamera(CameraUnitImpl.java:133)
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at com.oplus.ocs.camera.CameraUnitClientAdapter.openCamera(CameraUnitClientAdapter.java:10)
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at com.oplus.ocs.camera.CameraUnitClient.openCamera(CameraUnitClient.java:5)
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at d7.t0.r(OneCameraImpl.java:148)
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at com.oplus.camera.CameraManager$q.r(CameraManager.java:37)
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at lf.c$c.run(DeviceProcessor.java:24)
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:2)
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at android.os.Handler.dispatchMessageImpl(Handler.java:4)
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:0)
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:400)
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:53)
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:28)
+12-07 10:11:05.083 18261 18693 E AndroidRuntime: 	at j6.a.run(CameraHandlerThread.java:53)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: FATAL EXCEPTION: CameraUnitControl
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: Process: com.oplus.camera, PID: 19295
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'int com.oplus.ocs.camera.producer.info.CameraIdType.getCameraId()' on a null object reference
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at com.oplus.ocs.camera.producer.info.CameraIdType.split(CameraIdType.java:28)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at com.oplus.ocs.camera.CameraUnitImpl.openCamera(CameraUnitImpl.java:133)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at com.oplus.ocs.camera.CameraUnitClientAdapter.openCamera(CameraUnitClientAdapter.java:10)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at com.oplus.ocs.camera.CameraUnitClient.openCamera(CameraUnitClient.java:5)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at d7.t0.r(OneCameraImpl.java:148)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at com.oplus.camera.CameraManager$q.r(CameraManager.java:37)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at lf.c$c.run(DeviceProcessor.java:24)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:2)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at android.os.Handler.dispatchMessageImpl(Handler.java:4)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:0)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:400)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:53)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:28)
+12-07 10:12:13.363 19295 22034 E AndroidRuntime: 	at j6.a.run(CameraHandlerThread.java:53)
+=== CAM_ERR IN DMESG ===

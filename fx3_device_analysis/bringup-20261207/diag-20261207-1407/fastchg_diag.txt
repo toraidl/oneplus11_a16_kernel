@@ -1,0 +1,75 @@
+=== POWER_SUPPLY_LIST ===
+total 0
+drwxr-xr-x  2 root root 0 1970-01-01 13:18 .
+drwxr-xr-x 88 root root 0 1970-01-01 13:18 ..
+lrwxrwxrwx  1 root root 0 2026-12-07 14:25 battery -> ../../devices/platform/soc/c440000.qcom,spmi/spmi-0/0-02/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/power_supply/battery
+lrwxrwxrwx  1 root root 0 2026-12-07 14:27 bms -> ../../devices/platform/soc/888000.i2c/i2c-3/3-0055/power_supply/bms
+lrwxrwxrwx  1 root root 0 2026-12-07 14:24 dc -> ../../devices/platform/soc/c440000.qcom,spmi/spmi-0/0-02/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/power_supply/dc
+lrwxrwxrwx  1 root root 0 2026-12-07 14:24 pc_port -> ../../devices/platform/soc/c440000.qcom,spmi/spmi-0/0-02/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/power_supply/pc_port
+lrwxrwxrwx  1 root root 0 1970-01-01 13:18 usb -> ../../devices/platform/soc/c440000.qcom,spmi/spmi-0/0-02/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/power_supply/usb
+--- /sys/class/power_supply/battery ---
+type=Battery
+status=Charging
+present=1
+capacity=93
+voltage_now=8675000
+current_now=211000
+charge_type=Fast
+--- /sys/class/power_supply/bms ---
+type=Mains
+present=1
+capacity=93
+voltage_now=8675000
+current_now=-211000
+--- /sys/class/power_supply/dc ---
+type=Mains
+online=0
+present=0
+voltage_now=-22
+--- /sys/class/power_supply/pc_port ---
+type=USB
+online=1
+--- /sys/class/power_supply/usb ---
+type=USB_PD
+online=0
+present=1
+voltage_now=4777548
+current_now=16865
+=== OPLUS_CHG_PROC_SYS ===
+=== CHG_LSMOD ===
+qcom_i2c_pmic          24576  0 
+oplus_sensor           61440  0 [permanent]
+oplus_bsp_tp_tcm_oncell   135168  0 
+oplus_bsp_tp_syna_comnon    45056  1 oplus_bsp_tp_tcm_oncell
+oplus_bsp_tp_comon    430080  2 oplus_bsp_tp_tcm_oncell,oplus_bsp_tp_syna_comnon
+oplus_bsp_tp_custom    20480  2 oplus_bsp_tp_tcm_oncell,oplus_bsp_tp_comon
+oplus_fp_common        32768  2 oplus_bsp_tp_comon,goodix_optical_fp
+panel_event_notifier    16384  1 oplus_bsp_tp_comon
+oplus_bsp_fw_update    16384  1 oplus_bsp_tp_comon
+oplus_project          24576  1 oplus_bsp_tp_custom
+oplusboot              20480  2 oplus_bsp_tp_comon,oplus_project
+buildvariant           16384  1 oplus_project
+oplus_hans             32768  0 
+q6_pdr_dlkm            16384  1 q6_notifier_dlkm
+boot_mode              16384  3 oplus_bsp_tp_comon,goodix_optical_fp,tfa98xx_v6_dlkm
+pdr_interface          28672  3 q6_pdr_dlkm,qcom_apr,frpc_adsprpc
+oplus_mdmrst           24576  1 qcom_q6v5
+qmi_helpers            28672  5 cnss2,wlan_firmware_service,cnss_plat_ipc_qmi_svc,pdr_interface,qcom_sysmon
+qcom_glink             73728  6 pdr_interface,qrtr_smd,glink_probe,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem
+phy_msm_ssusb_qmp      20480  2 
+qpnp_pdphy             28672  0 
+usbpd                 106496  1 qpnp_pdphy
+qpnp_smb5_main        237568  0 
+fx3_bq28z610_bms       24576  0 
+oplus_kmsg_wb          20480  0 
+device_info            36864  2 oplus_bsp_tp_comon,ufs_qcom,[permanent]
+qcom_pdc               24576  0 [permanent]
+qcom_scm              135168  16 camera,qcom_q6v5_pas,msm_kgsl,msm_drm,mdt_loader,llcc_qcom,qseecom,eud,phy_msm_snps_hs,pinctrl_msm,msm_tsens_driver,ufs_qcom,crypto_qti_tz,qcom_pdc,arm_smmu,secure_buffer
+smem                   24576  11 oplus_sensor,oplus_project,qcom_q6v5_pas,qcom_q6v5,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem,qcom_smd,smp2p,socinfo,minidump
+qcom_ipc_logging       40960  13 qrtr,glink_probe,qcom_glink_smem,qcom_glink,qcom_aoss,smp2p,dwc3_msm,usbpd,msm_tsens_driver,ufs_qcom,qcom_pdc,rpmh_regulator,qcom_rpmh
+=== CHG_PROCS ===
+u:r:kernel:s0                  root           518     2          0      0 rescuer_thread      0 I [charger_pump0]
+u:r:hal_health_default:s0      system         829     1    2165056   5872 geni_i2c_xfer       0 D android.hardware.health@2.1-service
+u:r:hal_charger_oplus:s0       system         880     1    2385060   9060 binder_wait_for_work 0 S vendor.oplus.hardware.charger-V6-service
+u:r:priv_app:s0:c512,c768      u0_a332      16793   751    8848272 130124 do_freezer_trap     0 S com.android.healthconnect.controller
+=== CHG_DMESG ===

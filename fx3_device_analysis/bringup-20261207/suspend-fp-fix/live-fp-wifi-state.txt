@@ -1,0 +1,39 @@
+=== FP HAL
+crw------- 1 system system u:object_r:fingerprintd_device:s0  499,   0 2026-12-07 03:47 /dev/goodix_fp
+-rw-rw-rw- 1 root   root   u:object_r:proc:s0                        0 2026-12-07 03:53 /proc/fp_id
+-rw-rw-rw- 1 root   root   u:object_r:proc:s0                        0 2026-12-07 03:53 /proc/fp_kernel_event
+-r--r--r-- 1 root   root   u:object_r:proc:s0                        0 2026-12-07 03:53 /proc/lcd_type
+u:r:hal_face_oplus:s0          system        1829     1 0 03:47:39 ?     00:00:00 vendor.oplus.hardware.biometrics.face@1.0-service
+u:r:hal_fingerprintpay_oplus:s0 system       1858     1 0 03:47:39 ?     00:00:00 vendor.oplus.hardware.biometrics.fingerprintpay@1.0-service
+u:r:hal_fingerprint_oplus:s0   system       17733     1 0 03:50:22 ?     00:00:00 vendor.oplus.hardware.biometrics.fingerprint@2.1-service
+12-07 03:50:02.315 15592 15592 F DEBUG   :       #06 pc 000000000000e5c4  /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service (main+1260) (BuildId: 311bb26514df48d144a163d436ee4e55)
+12-07 03:50:13.854 16098 16127 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x138 in tid 16127 (HwBinder:16098_), pid 16098 (fingerprint@2.1)
+12-07 03:50:13.892 16896 16896 F DEBUG   : Process name is /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service, uid is 1000, not key_process
+12-07 03:50:13.892 16896 16896 F DEBUG   : Executable: /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service
+12-07 03:50:13.892 16896 16896 F DEBUG   : Cmdline: /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service
+12-07 03:50:13.892 16896 16896 F DEBUG   : pid: 16098, ppid: 1, tid: 16127, name: HwBinder:16098_  >>> /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service <<<
+12-07 03:50:13.892 16896 16896 F DEBUG   :       #00 pc 0000000000015858  /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service (vendor::oplus::hardware::biometrics::fingerprint::V2_1::implementation::OpticalFingerprint::sendFingerprintCmd(int, android::hardware::hidl_vec<signed char> const&)+840) (BuildId: 311bb26514df48d144a163d436ee4e55)
+12-07 03:50:13.892 16896 16896 F DEBUG   :       #01 pc 0000000000017a84  /odm/lib64/vendor.oplus.hardware.biometrics.fingerprint@2.1.so (vendor::oplus::hardware::biometrics::fingerprint::V2_1::BnHwBiometricsFingerprint::_hidl_sendFingerprintCmd(android::hidl::base::V1_0::BnHwBase*, android::hardware::Parcel const&, android::hardware::Parcel*, std::__1::function<void (android::hardware::Parcel&)>)+240) (BuildId: bd8e0db2bb56cb243046c68a5ecb46e5)
+12-07 03:50:13.892 16896 16896 F DEBUG   :       #02 pc 0000000000017f6c  /odm/lib64/vendor.oplus.hardware.biometrics.fingerprint@2.1.so (vendor::oplus::hardware::biometrics::fingerprint::V2_1::BnHwBiometricsFingerprint::onTransact(unsigned int, android::hardware::Parcel const&, android::hardware::Parcel*, unsigned int, std::__1::function<void (android::hardware::Parcel&)>)+844) (BuildId: bd8e0db2bb56cb243046c68a5ecb46e5)
+12-07 03:50:14.907 16906 16906 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x138 in tid 16906 (fingerprint@2.1), pid 16906 (fingerprint@2.1)
+12-07 03:50:14.978 17023 17023 F DEBUG   : Process name is /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service, uid is 1000, not key_process
+12-07 03:50:14.978 17023 17023 F DEBUG   : Executable: /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service
+12-07 03:50:14.978 17023 17023 F DEBUG   : Cmdline: /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service
+12-07 03:50:14.978 17023 17023 F DEBUG   : pid: 16906, ppid: 1, tid: 16906, name: fingerprint@2.1  >>> /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service <<<
+12-07 03:50:14.978 17023 17023 F DEBUG   :       #00 pc 0000000000015858  /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service (vendor::oplus::hardware::biometrics::fingerprint::V2_1::implementation::OpticalFingerprint::sendFingerprintCmd(int, android::hardware::hidl_vec<signed char> const&)+840) (BuildId: 311bb26514df48d144a163d436ee4e55)
+12-07 03:50:14.978 17023 17023 F DEBUG   :       #01 pc 0000000000017a84  /odm/lib64/vendor.oplus.hardware.biometrics.fingerprint@2.1.so (vendor::oplus::hardware::biometrics::fingerprint::V2_1::BnHwBiometricsFingerprint::_hidl_sendFingerprintCmd(android::hidl::base::V1_0::BnHwBase*, android::hardware::Parcel const&, android::hardware::Parcel*, std::__1::function<void (android::hardware::Parcel&)>)+240) (BuildId: bd8e0db2bb56cb243046c68a5ecb46e5)
+12-07 03:50:14.978 17023 17023 F DEBUG   :       #02 pc 0000000000017f6c  /odm/lib64/vendor.oplus.hardware.biometrics.fingerprint@2.1.so (vendor::oplus::hardware::biometrics::fingerprint::V2_1::BnHwBiometricsFingerprint::onTransact(unsigned int, android::hardware::Parcel const&, android::hardware::Parcel*, unsigned int, std::__1::function<void (android::hardware::Parcel&)>)+844) (BuildId: bd8e0db2bb56cb243046c68a5ecb46e5)
+12-07 03:50:14.978 17023 17023 F DEBUG   :       #06 pc 000000000000e5c4  /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service (main+1260) (BuildId: 311bb26514df48d144a163d436ee4e55)
+12-07 03:50:19.499 17534 17534 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x138 in tid 17534 (fingerprint@2.1), pid 17534 (fingerprint@2.1)
+12-07 03:50:19.626 17557 17557 F DEBUG   : Process name is /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service, uid is 1000, not key_process
+12-07 03:50:19.626 17557 17557 F DEBUG   : Executable: /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service
+12-07 03:50:19.626 17557 17557 F DEBUG   : Cmdline: /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service
+12-07 03:50:19.626 17557 17557 F DEBUG   : pid: 17534, ppid: 1, tid: 17534, name: fingerprint@2.1  >>> /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service <<<
+12-07 03:50:19.627 17557 17557 F DEBUG   :       #00 pc 0000000000015858  /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service (vendor::oplus::hardware::biometrics::fingerprint::V2_1::implementation::OpticalFingerprint::sendFingerprintCmd(int, android::hardware::hidl_vec<signed char> const&)+840) (BuildId: 311bb26514df48d144a163d436ee4e55)
+12-07 03:50:19.627 17557 17557 F DEBUG   :       #01 pc 0000000000017a84  /odm/lib64/vendor.oplus.hardware.biometrics.fingerprint@2.1.so (vendor::oplus::hardware::biometrics::fingerprint::V2_1::BnHwBiometricsFingerprint::_hidl_sendFingerprintCmd(android::hidl::base::V1_0::BnHwBase*, android::hardware::Parcel const&, android::hardware::Parcel*, std::__1::function<void (android::hardware::Parcel&)>)+240) (BuildId: bd8e0db2bb56cb243046c68a5ecb46e5)
+12-07 03:50:19.627 17557 17557 F DEBUG   :       #02 pc 0000000000017f6c  /odm/lib64/vendor.oplus.hardware.biometrics.fingerprint@2.1.so (vendor::oplus::hardware::biometrics::fingerprint::V2_1::BnHwBiometricsFingerprint::onTransact(unsigned int, android::hardware::Parcel const&, android::hardware::Parcel*, unsigned int, std::__1::function<void (android::hardware::Parcel&)>)+844) (BuildId: bd8e0db2bb56cb243046c68a5ecb46e5)
+12-07 03:50:19.627 17557 17557 F DEBUG   :       #06 pc 000000000000e5c4  /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service (main+1260) (BuildId: 311bb26514df48d144a163d436ee4e55)
+12-07 03:53:02.538  7488  7488 I adbd    : ls -laZ /dev/goodix_fp /proc/fp_id /proc/lcd_type /proc/fp_kernel_event 2>&1 || true
+12-07 03:53:02.538  7488  7488 I adbd    : ps -efZ | grep -iE \"fingerprint|biometrics|fps_hal\" | grep -v grep
+12-07 03:53:02.538  7488  7488 I adbd    : logcat -d | grep -iE \"goodix|fp_id|fingerprint@2.1|fps_hal|gf_hal|oplus_fp\" | tail -n 30
+=== WIFI INI WOW ===

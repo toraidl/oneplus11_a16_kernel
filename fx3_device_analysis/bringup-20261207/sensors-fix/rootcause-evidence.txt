@@ -1,0 +1,123 @@
+## live rpmsg evidence (boot-19 live-sensors-state.txt)
+lrwxrwxrwx 1 root root 0 2026-12-07 03:53 soc:adsp.IPCRTR.-1.-1 -> ../../../devices/platform/soc/soc:qcom,glink/soc:adsp/soc:adsp.IPCRTR.-1.-1
+lrwxrwxrwx 1 root root 0 2026-12-07 03:53 soc:adsp.LOOPBACK_CTL_LPASS.-1.-1 -> ../../../devices/platform/soc/soc:qcom,glink/soc:adsp/soc:adsp.LOOPBACK_CTL_LPASS.-1.-1
+lrwxrwxrwx 1 root root 0 2026-12-07 03:53 soc:adsp.apr_audio_svc.-1.-1 -> ../../../devices/platform/soc/soc:qcom,glink/soc:adsp/soc:adsp.apr_audio_svc.-1.-1
+lrwxrwxrwx 1 root root 0 2026-12-07 03:53 soc:adsp.fastrpcglink-apps-dsp.-1.-1 -> ../../../devices/platform/soc/soc:qcom,glink/soc:adsp/soc:adsp.fastrpcglink-apps-dsp.-1.-1
+lrwxrwxrwx 1 root root 0 2026-12-07 03:53 soc:adsp.mhi_sat.-1.-1 -> ../../../devices/platform/soc/soc:qcom,glink/soc:adsp/soc:adsp.mhi_sat.-1.-1
+lrwxrwxrwx 1 root root 0 2026-12-07 03:53 soc:adsp.pcie_drv.-1.-1 -> ../../../devices/platform/soc/soc:qcom,glink/soc:adsp/soc:adsp.pcie_drv.-1.-1
+lrwxrwxrwx 1 root root 0 2026-12-07 03:53 soc:adsp.rpmsg_ctrl.0.0 -> ../../../devices/platform/soc/soc:qcom,glink/soc:adsp/soc:adsp.rpmsg_ctrl.0.0
+
+dsps/slpi IPCRTR entries in live rpmsg listing:
+NONE
+
+glink-edge in boot18 final-effective.dts / boot19 diff:
+NONE
+
+central dsps glink node in effective DT:
+
+			dsps {
+				interrupt-parent = <0x89>;
+				interrupts = <0x04 0x00 0x01>;
+				label = "slpi";
+				mbox-names = "dsps_smem";
+				mboxes = <0x89 0x04 0x00>;
+				phandle = <0x8b>;
+				qcom,glink-label = "dsps";
+				qcom,remote-pid = <0x03>;
+				transport = "smem";
+
+				qcom,msm_fastrpc_rpmsg {
+					compatible = "qcom,msm-fastrpc-rpmsg";
+					qcom,glink-channels = "fastrpcglink-apps-dsp";
+					qcom,intents = <0x64 0x40>;
+				};
+
+				qcom,slpi_glink_ssr {
+					qcom,glink-channels = "glink_ssr";
+					qcom,notify-edges = <0x8c 0x8a>;
+				};
+
+				qcom,slpi_qrtr {
+					qcom,glink-channels = "IPCRTR";
+					qcom,intents = <0x800 0x05 0x2000 0x03 0x4400 0x02>;
+					qcom,low-latency;
+					qcom,net-id = <0x02>;
+				};
+			};
+
+
+q6v5 SLPI SSR data:
+static const struct adsp_data kona_slpi_resource = {
+	.crash_reason_smem = 424,
+	.firmware_name = "slpi.mdt",
+	.pas_id = 12,
+	.has_aggre2_clk = false,
+	.auto_boot = false,
+	.ssr_name = "dsps",
+	.sysmon_name = "slpi",
+	.qmp_name = "slpi",
+	.ssctl_id = 0x16,
+};
+
+qcom_add_glink_subdev child lookup:
+	glink->node = of_get_child_by_name(dev->parent->of_node, "glink-edge");
+	if (!glink->node)
+		return;
+
+	glink->ssr_name = kstrdup_const(ssr_name, GFP_KERNEL);
+	if (!glink->ssr_name)
+		return;
+
+	glink->dev = dev;
+	glink->subdev.start = glink_subdev_start;
+	glink->subdev.prepare = glink_subdev_prepare;
+	glink->subdev.stop = glink_subdev_stop;
+	glink->subdev.unprepare = glink_subdev_unprepare;
+
+	rproc_add_subdev(rproc, &glink->subdev);
+}
+
+qcom,glink legacy SSR registration logic:
+}
+
+static void probe_subsystem(struct device *dev, struct device_node *np)
+{
+	struct edge_info *einfo;
+	const char *transport;
+	int ret;
+	void *handle;
+
+	einfo = devm_kzalloc(dev, sizeof(*einfo), GFP_KERNEL);
+	if (!einfo)
+		return;
+
+	ret = of_property_read_string(np, "label", &einfo->ssr_label);
+	if (ret < 0)
+		einfo->ssr_label = np->name;
+
+	ret = of_property_read_string(np, "qcom,glink-label",
+				      &einfo->glink_label);
+	if (ret < 0) {
+		GLINK_ERR(dev, "no qcom,glink-label for %s\n",
+			  einfo->ssr_label);
+		return;
+	}
+
+	einfo->dev = dev;
+	einfo->node = np;
+
+	ret = of_property_read_string(np, "transport", &transport);
+	if (ret < 0) {
+		GLINK_ERR(dev, "%s missing transport\n", einfo->ssr_label);
+		return;
+	}
+
+	if (!strcmp(transport, "smem")) {
+		einfo->register_fn = glink_probe_smem_reg;
+		einfo->unregister_fn = glink_probe_smem_unreg;
+	} else if (!strcmp(transport, "spss")) {
+		einfo->register_fn = glink_probe_spss_reg;
+		einfo->unregister_fn = glink_probe_spss_unreg;
+	}
+
+	einfo->nb.notifier_call = glink_probe_ssr_cb;

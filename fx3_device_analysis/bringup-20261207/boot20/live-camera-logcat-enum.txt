@@ -1,0 +1,85 @@
+=== PS ===
+system        1067     1    2248720   6140 binder_wait_for_work 0 S vendor.oplus.hardware.engcamera@1.0-service
+cameraserver 30184     1    3475576 206148 binder_wait_for_work 0 S android.hardware.camera.provider@2.4-service_64
+cameraserver 31334     1    3107608  51068 binder_wait_for_work 0 S cameraserver
+=== LOGCAT CAMERASERVER
+12-07 09:45:09.592  2302  5055 D CameraService_proxy: unregisterCameraRotateObserver
+12-07 09:45:09.593  2302  5055 W CameraService_proxy: Could not notify cameraserver, camera service not available
+12-07 09:45:09.593  2302  5055 E CameraService_proxy: Calling UID: 1000 doesn't match expected camera service UID!
+12-07 09:45:09.715 31334 31334 I CameraService: CameraService started (pid=31334)
+12-07 09:45:09.733 31334 31334 I CameraServiceExtFactory: getInstance Open Camera Ext Factory (system_ext/lib64/libcsextimpl.so) success
+12-07 09:45:09.733 31334 31334 I CameraServiceExtFactory: getInstance Create Camera Ext Factory Impl success
+12-07 09:45:09.759 31334 31334 I CameraService: CameraService process starting
+12-07 09:45:09.764   441   441 I hwservicemanager: Since android.hardware.camera.provider@2.4::ICameraProvider/legacy/0 is not registered, trying to start it as a lazy HAL (if it's not configured to be a lazy HAL, it may be stuck starting or still starting).
+12-07 09:45:09.764 31334 31334 W CameraProviderManager: tryToInitializeHidlProviderLocked: HIDL Camera provider HAL 'legacy/0' is not actually available
+12-07 09:45:09.764 31334 31334 W CameraProviderManager: tryToInitAndAddHidlProvidersLocked: Skip virtual/0
+12-07 09:45:09.765 31334 31334 D CameraProviderManager: tryGetService: AIDL Camera provider HAL 'android.hardware.camera.provider.ICameraProvider/virtual/0' is not actually available
+12-07 09:45:09.765 31334 31334 W CameraProviderManager: tryToInitializeAidlProviderLocked: AIDL Camera provider HAL 'android.hardware.camera.provider.ICameraProvider/virtual/0' is not actually available
+12-07 09:45:09.765 31334 31334 E OplusCameraService: CameraServiceExtImpl.cpp: 4646 closeAON() closeAON: no front camera device path
+12-07 09:45:09.772 31334 31334 I HidlServiceManagement: Registered android.frameworks.cameraservice.service@2.2::ICameraService/default
+12-07 09:45:09.772 31334 31334 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.frameworks.cameraservice.service.ICameraService/default
+12-07 09:45:09.773 31334 31334 I CameraService: CameraService pinged cameraservice proxy
+12-07 09:45:09.782 31355 31355 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.frameworks.cameraservice.service.ICameraService/default
+12-07 09:45:14.763 31500 31500 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.frameworks.cameraservice.service.ICameraService/default
+12-07 09:45:18.471 30184 30184 E CHIUSECASE: [ERROR  ] opluschxextensionmodule.cpp:3149 LoadCamSubDevice() No more media devices found on /dev/media2,error:No such file or directory
+12-07 09:45:18.473 30184 30184 E CHIUSECASE: [ERROR  ] opluschxextensionmodule.cpp:263 DoBoostPool() Unsunpport to set camera pid in boostpool
+12-07 09:45:18.476 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1873 EnumerateCameras() BPS Realtime Sensor ID = -1
+12-07 09:45:18.478 30184 30184 E CHIUSECASE: [ERROR  ] chxextensionmodule.cpp:1655 BuildLogicalCameraInfo() Invalid Primary Cam Id. Check if logical id:6 is configured right!
+12-07 09:45:18.478 30184 30184 E CHIUSECASE: [ERROR  ] chxextensionmodule.cpp:1692 BuildLogicalCameraInfo() Please check if sensor id:3 is probed successfully!
+12-07 09:45:18.478 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1901 EnumerateCameras() Camera Count: m_numExposedLogicalCameras = 4, m_numLogicalCameras = 4 Physical camera = 3
+12-07 09:45:18.478 30184 30184 I CHIUSECASE: [INFO   ] opluschxextensionmodule.cpp:2982 setAllSensorInfo() all sensor info cameraid: 0, numberSensors: 3, sensorName: imx766, oisname: ois_ssc, index: 0, m_numPhysicalCameras: 3
+12-07 09:45:18.478 30184 30184 I CHIUSECASE: [INFO   ] opluschxextensionmodule.cpp:2982 setAllSensorInfo() all sensor info cameraid: 1, numberSensors: 3, sensorName: imx766_uw, oisname: , index: 1, m_numPhysicalCameras: 3
+12-07 09:45:18.478 30184 30184 I CHIUSECASE: [INFO   ] opluschxextensionmodule.cpp:2982 setAllSensorInfo() all sensor info cameraid: 2, numberSensors: 3, sensorName: gc5035, oisname: , index: 2, m_numPhysicalCameras: 3
+12-07 09:45:18.478 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:4336 SetMaxLogicalCameraResourceCost() [CAMX_RC_DEBUG] IFE Resources used 2 max 2
+12-07 09:45:18.478 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1916 EnumerateCameras() Internal camera ID = 0 Num Devices = 1, logical camera(APP) ID = 0,isExposed:1 cost 100
+12-07 09:45:18.478 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1920 EnumerateCameras() CameraID Published ID = 0 DeviceID = 0
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:4336 SetMaxLogicalCameraResourceCost() [CAMX_RC_DEBUG] IFE Resources used 2 max 2
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1916 EnumerateCameras() Internal camera ID = 1 Num Devices = 1, logical camera(APP) ID = 1,isExposed:1 cost 100
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1920 EnumerateCameras() CameraID Published ID = 1 DeviceID = 1
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:4336 SetMaxLogicalCameraResourceCost() [CAMX_RC_DEBUG] IFE Resources used 1 max 2
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1916 EnumerateCameras() Internal camera ID = 2 Num Devices = 1, logical camera(APP) ID = 2,isExposed:1 cost 50
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1920 EnumerateCameras() CameraID Published ID = 2 DeviceID = 2
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1916 EnumerateCameras() Internal camera ID = 3 Num Devices = 2, logical camera(APP) ID = 3,isExposed:1 cost 100
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1920 EnumerateCameras() CameraID Published ID = 3 DeviceID = 1
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1920 EnumerateCameras() CameraID Published ID = 3 DeviceID = 0
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1933 EnumerateCameras() position:1,index:0,
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1944 EnumerateCameras() Number of IFE for a given target=2
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1933 EnumerateCameras() position:3,index:1,
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1933 EnumerateCameras() position:3,index:2,
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1954 EnumerateCameras()  m_totalResourceBudget=100,  m_singleISPResourceCost=50
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] opluschxextensionmodule.cpp:546 UpdateMotionTrackingStaticTag() motiontrack camera ID i = 0
+12-07 09:45:18.479 30184 30184 I CHIUSECASE: [INFO   ] opluschxextensionmodule.cpp:556 UpdateMotionTrackingStaticTag() motiontrack camera name = 5148E55
+12-07 09:45:18.483 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1042 GetCameraIdIndex() AppId => LogicalId:0  =>  0
+12-07 09:45:18.484 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1042 GetCameraIdIndex() AppId => LogicalId:1  =>  1
+12-07 09:45:18.484 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1042 GetCameraIdIndex() AppId => LogicalId:2  =>  2
+12-07 09:45:18.484 30184 30184 I CHIUSECASE: [INFO   ] chxextensionmodule.cpp:1042 GetCameraIdIndex() AppId => LogicalId:3  =>  3
+12-07 09:45:18.486 30184 30184 I HidlServiceManagement: Registered android.hardware.camera.provider@2.4::ICameraProvider/legacy/0
+12-07 09:45:18.487 30184 30184 I LegacySupport: Registration complete for android.hardware.camera.provider@2.4::ICameraProvider/legacy/0.
+12-07 09:45:18.493 31334 31352 I CameraProviderManager: Enumerating new camera device: device@3.5/legacy/0
+12-07 09:45:18.498 31334 31352 E OplusCameraService: CameraServiceExtImpl.cpp: 252 sendExtRegister() connect sendextcamcmdservice fail
+12-07 09:45:18.498 31334 31352 E OplusCameraService: CameraServiceExtImpl.cpp: 5394 getTorchDefaultStrengthLevel() connect sendextcamcmdservice fail
+12-07 09:45:18.499 31334 31352 E CameraProviderManager: addDevice mManagerex == nullptr
+12-07 09:45:18.499 31334 31352 I CameraProviderManager: Enumerating new camera device: device@3.5/legacy/1
+12-07 09:45:18.501 31334 31352 E OplusCameraService: CameraServiceExtImpl.cpp: 252 sendExtRegister() connect sendextcamcmdservice fail
+12-07 09:45:18.501 31334 31352 E OplusCameraService: CameraServiceExtImpl.cpp: 5394 getTorchDefaultStrengthLevel() connect sendextcamcmdservice fail
+12-07 09:45:18.501 31334 31352 E CameraProviderManager: addDevice mManagerex == nullptr
+12-07 09:45:18.501 31334 31352 I CameraProviderManager: Enumerating new camera device: device@3.5/legacy/2
+12-07 09:45:18.502 31334 31352 E OplusCameraService: CameraServiceExtImpl.cpp: 252 sendExtRegister() connect sendextcamcmdservice fail
+12-07 09:45:18.502 31334 31352 E OplusCameraService: CameraServiceExtImpl.cpp: 5394 getTorchDefaultStrengthLevel() connect sendextcamcmdservice fail
+12-07 09:45:18.502 31334 31352 E CameraProviderManager: addDevice mManagerex == nullptr
+12-07 09:45:18.502 31334 31352 I CameraProviderManager: Enumerating new camera device: device@3.5/legacy/3
+12-07 09:45:18.503 31334 31352 E OplusCameraService: CameraServiceExtImpl.cpp: 252 sendExtRegister() connect sendextcamcmdservice fail
+12-07 09:45:18.503 31334 31352 E OplusCameraService: CameraServiceExtImpl.cpp: 5394 getTorchDefaultStrengthLevel() connect sendextcamcmdservice fail
+12-07 09:45:18.503 31334 31352 E CameraProviderManager: addDevice mManagerex == nullptr
+12-07 09:45:18.503 31334 31352 I CameraProviderManager: Camera provider legacy/0 ready with 4 camera devices
+12-07 09:45:18.503 31334 31352 I CameraService: onDeviceStatusChanged: Status changed for cameraId=3, newStatus=1
+12-07 09:45:18.504 31334 31352 I CameraService: onDeviceStatusChanged: Unknown camera ID 3, a new camera is added
+12-07 09:45:18.508 31334 31352 I CameraService: onDeviceStatusChanged: Status changed for cameraId=2, newStatus=1
+12-07 09:45:18.508 31334 31352 I CameraService: onDeviceStatusChanged: Unknown camera ID 2, a new camera is added
+12-07 09:45:18.508 31334 31352 I CameraService: onDeviceStatusChanged: Status changed for cameraId=1, newStatus=1
+12-07 09:45:18.508 31334 31352 I CameraService: onDeviceStatusChanged: Unknown camera ID 1, a new camera is added
+12-07 09:45:18.509 31334 31352 I CameraService: onDeviceStatusChanged: Status changed for cameraId=0, newStatus=1
+12-07 09:45:18.509 31334 31352 I CameraService: onDeviceStatusChanged: Unknown camera ID 0, a new camera is added
+12-07 09:45:18.510 31334 31352 E OplusCameraService: CameraServiceExtImpl.cpp: 4646 closeAON() closeAON: no front camera device path
+12-07 09:45:19.794 31623 31623 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.frameworks.cameraservice.service.ICameraService/default
+12-07 09:45:24.788 31753 31753 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.frameworks.cameraservice.service.ICameraService/default

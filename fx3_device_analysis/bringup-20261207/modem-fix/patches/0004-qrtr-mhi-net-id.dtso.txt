@@ -1,0 +1,51 @@
+QRTR net-id node for the SDX55M (optional, NOT required for Milestone A)
+========================================================================
+
+Why: the deployed /vendor/lib/modules/5.15/qrtr_mhi.ko (upstream ABI, already
+working for the QCA6390 WiFi instance) looks up a node with
+
+    compatible = "qcom,qrtr-mhi"
+
+and reads "qcom,dev-id" / "qcom,net-id" from it (see
+work/cohort-qrtr-mhi/mhi.c: qrtr_mhi_of_parse()).  The FX3 /vendor DTB has no
+such node, so the SDX55M QRTR endpoint registers with QRTR_EP_NET_ID_AUTO
+instead of the stock 4.19 net id 3 (the DT mhi_devices/mhi_qrtr node carries
+qcom,net-id = <3>, but its shape is 4.19-MHI-specific and the 5.15 mhi core
+does not instantiate it).
+
+QMI service discovery runs through qrtr-ns (service-id based), so this usually
+does not matter for gsm.version.baseband / IMEI.  Add the node only if RIL
+cannot reach the modem after SSCTL is up.
+
+Node (anywhere under /soc; the driver searches from the root):
+
+    qcom,qrtr-mhi {
+        compatible = "qcom,qrtr-mhi";
+        qcom,dev-id = <0x0306>;   /* SDX55M PCI device id */
+        qcom,net-id = <3>;
+        /* qcom,low-latency; */   /* set only if the 4.19 build had it */
+    };
+
+fdtoverlay-style fragment for the boot DTB (raw phandles are not needed):
+
+    /dts-v1/;
+    /plugin/;
+    / {
+        fragment@0 {
+            target-path = "/soc";
+            __overlay__ {
+                qcom-qrtr-mhi {
+                    compatible = "qcom,qrtr-mhi";
+                    qcom,dev-id = <0x0306>;
+                    qcom,net-id = <3>;
+                };
+            };
+        };
+    };
+
+This changes the boot image (DTB), not the vendor image; apply it with the same
+fdtoverlay + effective-tree diff gate used for earlier overlays.  The
+alternative, which stays inside the vendor image, is to rebuild qrtr_mhi.ko
+with a `dev_id == 0x0306 -> net_id = 3` default in qrtr_mhi_of_parse(); that
+module is upstream-ABI and therefore safe to replace, but it is shared with the
+WiFi QRTR endpoint, so it needs its own WiFi parity check.

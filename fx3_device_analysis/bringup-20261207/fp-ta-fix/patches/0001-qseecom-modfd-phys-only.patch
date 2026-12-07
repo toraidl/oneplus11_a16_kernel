@@ -1,0 +1,99 @@
+--- a/src/qseecom/qseecom_dev.c
++++ b/src/qseecom/qseecom_dev.c
+@@ -64,6 +64,7 @@
+ 
+ struct qseecom_buf {
+ 	bool cpu_owned;
++	bool phys_only;
+ 	struct dma_buf *dmabuf;
+ 	struct dma_buf_attachment *attach;
+ 	struct sg_table *sgt;
+@@ -462,7 +463,22 @@
+ 	return 0;
+ }
+ 
+-static int qseecom_dmabuf_map(int fd, struct qseecom_buf *out)
++/*
++ * Map a dma-buf for a QSEE transaction.
++ *
++ * Every buffer needs its contiguous physical address, because the secure
++ * world only ever consumes physical addresses.  Only the buffers that the
++ * AP itself reads or writes (the shared buffer, the TA image and the
++ * listener buffer) also need a kernel virtual address.
++ *
++ * A secure carveout exported for a remote VM, such as the SPSS/CDSP heap
++ * the Goodix TA allocates with heap 14, carries permissions for that VM
++ * only.  qcom_sg_vmap() therefore rejects dma_buf_vmap() with -EPERM for
++ * the HLOS VM.  The vendor 4.19 driver never vmap()ed a modified-command
++ * buffer either: it resolved the physical address with ion_phys() and left
++ * the buffer to the TA.  Keep that behaviour for phys_only buffers.
++ */
++static int qseecom_dmabuf_map(int fd, struct qseecom_buf *out, bool need_vaddr)
+ {
+ 	unsigned long flags = 0;
+ 	int ret;
+@@ -491,6 +507,10 @@
+ 	ret = qseecom_validate_contiguous(out->sgt, &out->phys, &out->len);
+ 	if (ret)
+ 		goto err_unmap;
++	if (!need_vaddr) {
++		out->phys_only = true;
++		return 0;
++	}
+ 	ret = dma_buf_get_flags(out->dmabuf, &flags);
+ 	if (!ret && (flags & ION_FLAG_SECURE_R47)) {
+ 		ret = -EOPNOTSUPP;
+@@ -551,7 +571,7 @@
+ {
+ 	int ret = 0;
+ 
+-	if (!buf->dmabuf || !buf->cpu_owned)
++	if (!buf->dmabuf || buf->phys_only || !buf->cpu_owned)
+ 		return 0;
+ 	ret = dma_buf_end_cpu_access(buf->dmabuf, DMA_BIDIRECTIONAL);
+ 	if (!ret)
+@@ -563,7 +583,7 @@
+ {
+ 	int ret;
+ 
+-	if (!buf->dmabuf || buf->cpu_owned)
++	if (!buf->dmabuf || buf->phys_only || buf->cpu_owned)
+ 		return 0;
+ 	ret = dma_buf_begin_cpu_access(buf->dmabuf, DMA_BIDIRECTIONAL);
+ 	if (!ret)
+@@ -630,7 +650,7 @@
+ 		mutex_unlock(&qseecom.app_lock);
+ 		return -ENOMEM;
+ 	}
+-	ret = qseecom_dmabuf_map(req.ifd_data_fd, &svc->buf);
++	ret = qseecom_dmabuf_map(req.ifd_data_fd, &svc->buf, true);
+ 	if (ret)
+ 		goto err_free;
+ 	if (svc->buf.len < req.sb_size || svc->buf.len > U32_MAX) {
+@@ -921,7 +941,7 @@
+ 		return -EFAULT;
+ 	if (data->sb.dmabuf)
+ 		return -EBUSY;
+-	ret = qseecom_dmabuf_map(req.ifd_data_fd, &data->sb);
++	ret = qseecom_dmabuf_map(req.ifd_data_fd, &data->sb, true);
+ 	if (ret)
+ 		return ret;
+ 	if (data->sb.len < req.sb_len) {
+@@ -1061,7 +1081,7 @@
+ 		if (off >= buf_len || width > buf_len - off ||
+ 		    (u64)off + user_off_base >= BIT_ULL(30))
+ 			return -EINVAL;
+-		ret = qseecom_dmabuf_map(fds[i].fd, buf);
++		ret = qseecom_dmabuf_map(fds[i].fd, buf, false);
+ 		if (ret)
+ 			return ret;
+ 		if (buf->len > U32_MAX || (!is64 &&
+@@ -1224,7 +1244,7 @@
+ 	size_t cmd_len;
+ 	int ret;
+ 
+-	ret = qseecom_dmabuf_map(req->ifd_data_fd, &img);
++	ret = qseecom_dmabuf_map(req->ifd_data_fd, &img, true);
+ 	if (ret)
+ 		return ret;
+ 	if (req->mdt_len > img.len || req->img_len > img.len) {

@@ -1,0 +1,179 @@
+cam_rc=0
+=== V4L SUBDEVS ===
+v4l-subdev0: cam-cpas
+v4l-subdev1: cam-isp
+v4l-subdev10: cam-actuator-driver
+v4l-subdev11: cam-sensor-driver
+v4l-subdev12: cam-sensor-driver
+v4l-subdev13: cam-sensor-driver
+v4l-subdev14: cam-sensor-driver
+v4l-subdev15: cam-sensor-driver
+v4l-subdev16: cam-eeprom
+v4l-subdev17: cam-eeprom
+v4l-subdev18: cam-eeprom
+v4l-subdev19: cam-eeprom
+v4l-subdev2: cam-csiphy-driver0
+v4l-subdev20: cam-eeprom
+v4l-subdev21: cam-ois
+v4l-subdev22: cam-icp
+v4l-subdev23: cam-jpeg
+v4l-subdev24: cam-fd
+v4l-subdev3: cam-csiphy-driver1
+v4l-subdev4: cam-csiphy-driver2
+v4l-subdev5: cam-csiphy-driver3
+v4l-subdev6: cam-csiphy-driver4
+v4l-subdev7: cam-csiphy-driver5
+v4l-subdev8: cam-actuator-driver
+v4l-subdev9: cam-actuator-driver
+=== START PROVIDER ===
+=== PS ===
+system        1067     1    2248720   6140 binder_wait_for_work 0 S vendor.oplus.hardware.engcamera@1.0-service
+cameraserver  1604     1    3328504  45452 binder_wait_for_work 0 S cameraserver
+cameraserver 30184     1    3411636 138956 futex_wait_queue_me 0 S android.hardware.camera.provider@2.4-service_64
+=== DUMPSYS CAMERA ===
+
+== Service global info: ==
+
+Number of camera devices: 0
+Number of normal camera devices: 0
+Number of public camera devices visible to API1: 0
+Active Camera Clients:
+[]
+Allowed user IDs: 0
+Active Client listener PIDs: 2302, 4899, 4610, 2302, 7986, 5703
+
+== Camera service events log (most recent at top): ==
+  12-07 09:34:22 : USER_SWITCH previous allowed user IDs: <None>, current allowed user IDs: 0
+
+
+== Vendor tags: ==
+
+  Dumping vendor tag descriptors for vendor with id 14172875900359437128 
+  Dumping configured vendor tag descriptors: 670 entries
+    0x80000000 (private_property) with type 0 (byte) defined in section org.codeaurora.qcamera3.internal_private
+    0x80010000 (exposure_metering_mode) with type 1 (int32) defined in section org.codeaurora.qcamera3.exposure_metering
+    0x80010001 (available_modes) with type 1 (int32) defined in section org.codeaurora.qcamera3.exposure_metering
+    0x80020000 (aec_speed) with type 2 (float) defined in section org.codeaurora.qcamera3.aec_convergence_speed
+    0x80030000 (strength) with type 1 (int32) defined in section org.codeaurora.qcamera3.sharpness
+    0x80030001 (range) with type 1 (int32) defined in section org.codeaurora.qcamera3.sharpness
+    0x80040000 (level) with type 1 (int32) defined in section org.codeaurora.qcamera3.contrast
+    0x80050000 (use_iso_exp_priority) with type 3 (int64) defined in section org.codeaurora.qcamera3.iso_exp_priority
+    0x80050001 (use_iso_value) with type 1 (int32) defined in section org.codeaurora.qcamera3.iso_exp_priority
+    0x80050002 (select_priority) with type 1 (int32) defined in section org.codeaurora.qcamera3.iso_exp_priority
+    0x80050003 (iso_available_modes) with type 1 (int32) defined in section org.codeaurora.qcamera3.iso_exp_priority
+    0x80050004 (exposure_time_range) with type 3 (int64) defined in section org.codeaurora.qcamera3.iso_exp_priority
+    0x80050005 (use_gain_value) with type 2 (float) defined in section org.codeaurora.qcamera3.iso_exp_priority
+    0x80060000 (enable) with type 0 (byte) defined in section org.codeaurora.qcamera3.histogram
+    0x80060001 (buckets) with type 1 (int32) defined in section org.codeaurora.qcamera3.histogram
+    0x80060002 (max_count) with type 1 (int32) defined in section org.codeaurora.qcamera3.histogram
+    0x80060003 (stats) with type 1 (int32) defined in section org.codeaurora.qcamera3.histogram
+    0x80060004 (stats_type) with type 1 (int32) defined in section org.codeaurora.qcamera3.histogram
+    0x80070000 (enable) with type 0 (byte) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80070001 (width) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80070002 (height) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80070003 (r_stats) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80070004 (g_stats) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80070005 (b_stats) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80070006 (stats_type) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80080000 (enable) with type 0 (byte) defined in section org.codeaurora.qcamera3.bayer_exposure
+=== DMESG CAM ===
+[  642.285465] CAM_INFO: CAM-ACTUATOR: cam_actuator_parse_dt: 68: get is_update_pid failed rc:0, default 0 
+[  642.285468] CAM_ERR: CAM-OIS: cam_actuator_parse_dt: 72: get actuator,name failed rc:-22 
+[  642.285470] CAM_INFO: CAM-ACTUATOR: cam_actuator_parse_dt: 106: get failed for is_af_parklens = 0 
+[  642.285472] CAM_ERR: CAM-OIS: cam_actuator_parse_dt: 151: get actuator,name failed rc:-22 
+[  642.286419] CAM_INFO: CAM-ACTUATOR: cam_actuator_platform_component_bind: 485: not need update pid 
+[  642.286427] cam_req_mgr soc:qcom,cam-req-mgr: bound ac4f000.qcom,cci:qcom,actuator0 (ops cam_actuator_platform_component_ops [camera])
+[  642.286657] CAM_INFO: CAM-ACTUATOR: cam_actuator_parse_dt: 68: get is_update_pid failed rc:0, default 0 
+[  642.286660] CAM_ERR: CAM-OIS: cam_actuator_parse_dt: 72: get actuator,name failed rc:-22 
+[  642.286661] CAM_INFO: CAM-ACTUATOR: cam_actuator_parse_dt: 106: get failed for is_af_parklens = 0 
+[  642.286663] CAM_ERR: CAM-OIS: cam_actuator_parse_dt: 151: get actuator,name failed rc:-22 
+[  642.287530] CAM_INFO: CAM-ACTUATOR: cam_actuator_platform_component_bind: 485: not need update pid 
+[  642.287538] cam_req_mgr soc:qcom,cam-req-mgr: bound ac4f000.qcom,cci:qcom,actuator1 (ops cam_actuator_platform_component_ops [camera])
+[  642.287779] CAM_INFO: CAM-ACTUATOR: cam_actuator_parse_dt: 68: get is_update_pid failed rc:0, default 0 
+[  642.287781] CAM_ERR: CAM-OIS: cam_actuator_parse_dt: 72: get actuator,name failed rc:-22 
+[  642.287783] CAM_INFO: CAM-ACTUATOR: cam_actuator_parse_dt: 106: get failed for is_af_parklens = 0 
+[  642.287784] CAM_ERR: CAM-OIS: cam_actuator_parse_dt: 151: get actuator,name failed rc:-22 
+[  642.288718] CAM_INFO: CAM-ACTUATOR: cam_actuator_platform_component_bind: 485: not need update pid 
+[  642.288727] cam_req_mgr soc:qcom,cam-req-mgr: bound ac50000.qcom,cci:qcom,actuator2 (ops cam_actuator_platform_component_ops [camera])
+[  642.292567] cam_req_mgr soc:qcom,cam-req-mgr: bound ac4f000.qcom,cci:qcom,cam-sensor0 (ops cam_sensor_component_ops [camera])
+[  642.295372] cam_req_mgr soc:qcom,cam-req-mgr: bound ac4f000.qcom,cci:qcom,cam-sensor1 (ops cam_sensor_component_ops [camera])
+[  642.297256] cam_req_mgr soc:qcom,cam-req-mgr: bound ac50000.qcom,cci:qcom,cam-sensor2 (ops cam_sensor_component_ops [camera])
+[  642.299557] cam_req_mgr soc:qcom,cam-req-mgr: bound ac50000.qcom,cci:qcom,cam-sensor3 (ops cam_sensor_component_ops [camera])
+[  642.301798] cam_req_mgr soc:qcom,cam-req-mgr: bound ac50000.qcom,cci:qcom,cam-sensor4 (ops cam_sensor_component_ops [camera])
+[  642.304316] cam_req_mgr soc:qcom,cam-req-mgr: bound ac4f000.qcom,cci:qcom,eeprom0 (ops cam_eeprom_component_ops [camera])
+[  642.306291] cam_req_mgr soc:qcom,cam-req-mgr: bound ac4f000.qcom,cci:qcom,eeprom1 (ops cam_eeprom_component_ops [camera])
+[  642.308013] cam_req_mgr soc:qcom,cam-req-mgr: bound ac50000.qcom,cci:qcom,eeprom2 (ops cam_eeprom_component_ops [camera])
+[  642.309802] cam_req_mgr soc:qcom,cam-req-mgr: bound ac50000.qcom,cci:qcom,eeprom3 (ops cam_eeprom_component_ops [camera])
+[  642.311520] cam_req_mgr soc:qcom,cam-req-mgr: bound ac50000.qcom,cci:qcom,eeprom4 (ops cam_eeprom_component_ops [camera])
+[  642.312035] CAM_INFO: CAM-OIS: cam_ois_get_dt_data: 69: No GPIO found 
+[  642.312042] CAM_INFO: CAM-OIS: cam_ois_driver_soc_init_oem: 25: read ois_gyro,position success, value:3 
+[  642.312046] CAM_INFO: CAM-OIS: cam_ois_driver_soc_init_oem: 34: read ois,type success, value:0 
+[  642.312049] CAM_INFO: CAM-OIS: cam_ois_driver_soc_init_oem: 43: read ois_gyro,type success, value:3 
+[  642.312051] CAM_INFO: CAM-OIS: cam_ois_driver_soc_init_oem: 51: read ois,name success, value:bu63169 
+[  642.312054] CAM_INFO: CAM-OIS: cam_ois_driver_soc_init_oem: 60: read ois_module,vendor success, value:1 
+[  642.312057] CAM_INFO: CAM-OIS: cam_ois_driver_soc_init_oem: 69: read ois_actuator,vednor success, value:2 
+[  642.312059] CAM_INFO: CAM-OIS: cam_ois_driver_soc_init_oem: 78: read ois,fw success, value:1 
+[  642.312375] CAM_ERR: CAM-OIS: InitOISResource: 3612: ois name bu63169 
+[  642.312380] CAM_INFO: CAM-OIS: InitOISResource: 3631: ois type=0,ois_ctrls[0] = 000000001e620fd1 
+[  642.312395] CAM_INFO: CAM-OIS: InitOISResource: 3689: Create successs 
+[  642.312398] CAM_INFO: CAM-OIS: InitOISResource: 3705: Create successs 
+[  642.312400] cam_req_mgr soc:qcom,cam-req-mgr: bound ac4f000.qcom,cci:qcom,ois0 (ops cam_ois_component_ops [camera])
+[  642.313090] cam_req_mgr soc:qcom,cam-req-mgr: bound ac00000.qcom,a5 (ops cam_icp_v1_component_ops [camera])
+[  642.313891] cam_req_mgr soc:qcom,cam-req-mgr: bound ac9a000.qcom,ipe0 (ops cam_ipe_component_ops [camera])
+[  642.314619] cam_req_mgr soc:qcom,cam-req-mgr: bound ac7a000.qcom,bps (ops cam_bps_component_ops [camera])
+[  642.315811] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam-icp (ops cam_icp_component_ops [camera])
+[  642.316604] cam_req_mgr soc:qcom,cam-req-mgr: bound ac53000.qcom,jpegenc (ops cam_jpeg_enc_component_ops [camera])
+[  642.317237] cam_req_mgr soc:qcom,cam-req-mgr: bound ac57000.qcom,jpegdma (ops cam_jpeg_dma_component_ops [camera])
+[  642.318341] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam-jpeg (ops cam_jpeg_dev_component_ops [camera])
+[  642.319964] cam_req_mgr soc:qcom,cam-req-mgr: bound ac5f000.qcom,fd (ops cam_fd_hw_dev_component_ops [camera])
+[  642.320837] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam-fd (ops cam_fd_dev_component_ops [camera])
+[  642.321050] CAM_INFO: CAM-CRM: cam_req_mgr_component_master_bind: 1104: All components bound successfully, Spectra camera driver initialized 
+[  644.805041] CAM_INFO: CAM-SMMU: cam_smmu_need_force_alloc_cached: 453: force_cache_allocs=0 
+[  644.805052] CAM_WARN: CAM-MEM: cam_mem_mgr_get_dma_heaps: 632: qcom,display unavailable, rc=0 
+[  644.805057] CAM_INFO: CAM-MEM: cam_mem_mgr_get_dma_heaps: 656: Heaps : system=0000000000000000, system_uncached=0000000000000000, camera=0000000000000000, camera-uncached=0000000000000000, secure_display=0000000000000000, ubwc_p_heap=0000000000000000 
+[  644.811428] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1481: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  644.811699] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1481: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  644.811756] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1481: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  644.811790] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1481: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  644.811826] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1481: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  644.812274] CAM_WARN: CAM-SMMU: cam_smmu_get_region_info: 1916: FW uncached region not supported 
+[  644.813695] CAM_INFO: CAM-ICP: cam_icp_v1_download_fw: 80: Downloading firmware CAMERA_ICP.elf 
+[  644.819218] CAM_INFO: CAM-ICP: cam_icp_mgr_process_dbg_buf: 2917: FW_DBG:CICP_FW_E : HFI  :QC_IMAGE_VERSION_STRING=CICP.FW.1.0-09-OPPOSHDR,OEM_IMAGE_VERSION_STRING=HARV-PSOMANCH,BUILD_TIME: Sep 21 2020 12:00:53,CACHE_ENABLED at icphostinterface.c:636 
+[  644.819223] CAM_INFO: CAM-ICP: cam_icp_mgr_process_dbg_buf: 2917: FW_DBG:CICP_FW_E : HFI  :ELF variant: CACHE-ENABLED:T480:API_V2:USE_CDM_1_1: , API version: 0x2000058 at icphostinterface.c:637 QC_IMAGE_VERSION_STRING=CICP.FW.1.0-09-OPPOSHDR OEM_IMAGE_VERSION_STRING=HARV-PSOMANCH 
+[  644.819251] CAM_INFO: CAM-ICP: cam_icp_mgr_hw_open: 4586: FW download done successfully 
+[  645.552981] CAM_INFO: CAM-SENSOR: cam_sensor_update_id_info: 688: vendor_slave_addr:  0x0, vendor_id_Addr: 0x0, bin vendorID: 0x0, vendor_mask: 0x0 
+[  645.581787] CAM_INFO: CAM-SENSOR: cam_sensor_power_up_advance: 1259: Sensor Power up success for  sensor_id:0x766, slave_addr:0x20 
+[  645.598267] CAM_INFO: CAM-SENSOR: cam_sensor_power_down_advance: 1319: Power down success for  sensor_id: 0x766, slave_addr: 0x20 
+[  645.598275] CAM_INFO: CAM-SENSOR: cam_sensor_driver_cmd: 1373: Probe success for  slot:0,slave_addr:0x20,sensor_id:0x766 
+[  645.598541] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1481: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  646.187806] CAM_INFO: CAM-SENSOR: cam_sensor_update_id_info: 688: vendor_slave_addr:  0x0, vendor_id_Addr: 0x0, bin vendorID: 0x0, vendor_mask: 0x0 
+[  646.190060] CAM_ERR: CAM-UTIL: cam_soc_util_regulator_enable: 2569: cam_vana set voltage failed 
+[  646.190062] CAM_ERR: CAM-SENSOR: cam_sensor_core_power_up: 2300: Reg Enable failed for cam_vana 
+[  646.190064] CAM_ERR: CAM-SENSOR: cam_sensor_core_power_up: 2349: failed. rc:-22 
+[  646.192105] CAM_ERR: CAM-SENSOR: cam_sensor_power_up: 2245: core power up failed:-22 
+[  646.192108] CAM_ERR: CAM-SENSOR: cam_sensor_power_up_advance: 1243: Sensor Power up failed for  sensor_id:0x615, slave_addr:0x20 
+[  646.192112] CAM_ERR: CAM-SENSOR: cam_sensor_subdev_ioctl: 87: Failed in Driver cmd: -22 
+[  646.192288] CAM_INFO: CAM-SENSOR: cam_sensor_update_id_info: 688: vendor_slave_addr:  0x0, vendor_id_Addr: 0x0, bin vendorID: 0x0, vendor_mask: 0x0 
+[  646.194412] CAM_ERR: CAM-UTIL: cam_soc_util_regulator_enable: 2569: cam_vana set voltage failed 
+[  646.194414] CAM_ERR: CAM-SENSOR: cam_sensor_core_power_up: 2300: Reg Enable failed for cam_vana 
+[  646.194415] CAM_ERR: CAM-SENSOR: cam_sensor_core_power_up: 2349: failed. rc:-22 
+[  646.196471] CAM_ERR: CAM-SENSOR: cam_sensor_power_up: 2245: core power up failed:-22 
+[  646.196490] CAM_ERR: CAM-SENSOR: cam_sensor_power_up_advance: 1243: Sensor Power up failed for  sensor_id:0x616, slave_addr:0x20 
+[  646.196495] CAM_ERR: CAM-SENSOR: cam_sensor_subdev_ioctl: 87: Failed in Driver cmd: -22 
+[  646.196724] CAM_INFO: CAM-SENSOR: cam_sensor_update_id_info: 688: vendor_slave_addr:  0x0, vendor_id_Addr: 0x0, bin vendorID: 0x0, vendor_mask: 0x0 
+[  646.225419] CAM_INFO: CAM-SENSOR: cam_sensor_power_up_advance: 1259: Sensor Power up success for  sensor_id:0x766f, slave_addr:0x34 
+[  646.242323] CAM_INFO: CAM-SENSOR: cam_sensor_power_down_advance: 1319: Power down success for  sensor_id: 0x766f, slave_addr: 0x34 
+[  646.242331] CAM_INFO: CAM-SENSOR: cam_sensor_driver_cmd: 1373: Probe success for  slot:1,slave_addr:0x34,sensor_id:0x766f 
+[  646.242656] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1481: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  646.615451] CAM_INFO: CAM-SENSOR: cam_sensor_update_id_info: 688: vendor_slave_addr:  0x0, vendor_id_Addr: 0x0, bin vendorID: 0x0, vendor_mask: 0x0 
+[  646.624208] CAM_ERR: CAM-UTIL: cam_soc_util_regulator_enable: 2569: cam_vdig set voltage failed 
+[  646.624211] CAM_ERR: CAM-SENSOR: cam_sensor_core_power_up: 2300: Reg Enable failed for cam_vdig 
+[  646.624212] CAM_ERR: CAM-SENSOR: cam_sensor_core_power_up: 2349: failed. rc:-22 
+[  646.631021] CAM_ERR: CAM-SENSOR: cam_sensor_power_up: 2245: core power up failed:-22 
+[  646.631026] CAM_ERR: CAM-SENSOR: cam_sensor_power_up_advance: 1243: Sensor Power up failed for  sensor_id:0x30d5, slave_addr:0x5a 
+[  646.631030] CAM_ERR: CAM-SENSOR: cam_sensor_subdev_ioctl: 87: Failed in Driver cmd: -22 
+[  646.631217] CAM_INFO: CAM-SENSOR: cam_sensor_update_id_info: 688: vendor_slave_addr:  0x0, vendor_id_Addr: 0x0, bin vendorID: 0x0, vendor_mask: 0x0 
+[  646.672798] CAM_INFO: CAM-SENSOR: cam_sensor_power_up_advance: 1259: Sensor Power up success for  sensor_id:0x5035, slave_addr:0x7e 
+[  646.709579] CAM_INFO: CAM-SENSOR: cam_sensor_power_down_advance: 1319: Power down success for  sensor_id: 0x5035, slave_addr: 0x7e 
+[  646.709587] CAM_INFO: CAM-SENSOR: cam_sensor_driver_cmd: 1373: Probe success for  slot:4,slave_addr:0x7e,sensor_id:0x5035 
+[  646.709713] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1481: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 

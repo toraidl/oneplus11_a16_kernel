@@ -1,0 +1,87 @@
+=== P0_PRECHECK ===
+/vendor/firmware,/vendor/firmware_mnt/image,/odm/firmware
+-r--r--r-- 1 system system 547904 2026-07-10 22:27 /vendor/firmware_mnt/image/sdx55m/sbl1.mbn
+
+/vendor/firmware_mnt/image/sdx55m:
+total 87136
+dr-xr-xr-x 2 system system    16384 2011-07-06 01:30 .
+dr-xr-xr-x 6 system system    32768 2011-07-06 01:30 ..
+-r--r--r-- 1 system system   131112 2026-07-10 22:26 acdb.mbn
+-r--r--r-- 1 system system   154688 2026-07-10 22:26 aop.mbn
+-r--r--r-- 1 system system    13508 2026-07-10 23:17 apdp.mbn
+total 0
+drwxr-xr-x 2 root root 0 2026-12-07 14:43 .
+drwxr-xr-x 5 root root 0 2026-12-07 14:43 ..
+lrwxrwxrwx 1 root root 0 2026-12-07 14:43 0000:00:00.0 -> ../../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0
+lrwxrwxrwx 1 root root 0 2026-12-07 14:43 0000:01:00.0 -> ../../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0
+=== P2_P3_INSMOD ===
+crw------- 1 root   root   495,   0 2026-12-07 14:43 /dev/esoc-0
+crw-r----- 1 system system 494,   0 2026-12-07 14:43 /dev/subsys_esoc0
+
+/sys/bus/esoc/devices/esoc0:
+total 0
+drwxr-xr-x 5 root root    0 2026-12-07 14:43 .
+drwxr-xr-x 6 root root    0 2026-12-07 14:43 ..
+lrwxrwxrwx 1 root root    0 2026-12-07 14:43 driver -> ../../../../../bus/esoc/drivers/mdm-4x
+drwxr-xr-x 3 root root    0 2026-12-07 14:43 esoc-dev
+-r--r--r-- 1 root root 4096 2026-12-07 14:43 esoc_link
+-r--r--r-- 1 root root 4096 2026-12-07 14:43 esoc_link_info
+-r--r--r-- 1 root root 4096 2026-12-07 14:43 esoc_name
+drwxr-xr-x 2 root root    0 2026-12-07 14:43 power
+drwxr-xr-x 3 root root    0 2026-12-07 14:43 remoteproc
+lrwxrwxrwx 1 root root    0 2026-12-07 14:43 subsystem -> ../../../../../bus/esoc
+-rw-r--r-- 1 root root 4096 2026-12-07 14:43 uevent
+
+/sys/bus/msm_subsys/devices/subsys0:
+total 0
+drwxr-xr-x 3 root root    0 2026-12-07 14:43 .
+drwxr-xr-x 6 root root    0 2026-12-07 14:43 ..
+-r--r--r-- 1 root root 4096 2026-12-07 14:43 crash_count
+-rw-r--r-- 1 root root 4096 2026-12-07 14:43 firmware_name
+-r--r--r-- 1 root root 4096 2026-12-07 14:43 name
+drwxr-xr-x 2 root root    0 2026-12-07 14:43 power
+-rw-r--r-- 1 root root 4096 2026-12-07 14:43 restart_level
+-r--r--r-- 1 root root 4096 2026-12-07 14:43 state
+lrwxrwxrwx 1 root root    0 2026-12-07 14:43 subsystem -> ../../../../../bus/msm_subsys
+-rw-r--r-- 1 root root 4096 2026-12-07 14:43 system_debug
+-rw-r--r-- 1 root root 4096 2026-12-07 14:43 uevent
+=== P4_ARM_AND_BOOT ===
+=== PCI_AFTER_6S ===
+total 0
+drwxr-xr-x 2 root root 0 2026-12-07 14:43 .
+drwxr-xr-x 5 root root 0 2026-12-07 14:43 ..
+lrwxrwxrwx 1 root root 0 2026-12-07 14:43 0000:00:00.0 -> ../../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0
+lrwxrwxrwx 1 root root 0 2026-12-07 14:43 0000:01:00.0 -> ../../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0
+/sys/bus/pci/devices/0000:00:00.0: vendor=0x17cb device=0x010b driver=pcieport
+/sys/bus/pci/devices/0000:01:00.0: vendor=0x17cb device=0x1101 driver=cnss_pci
+=== MHI_NODES ===
+crw------- 1 root   root   493,   0 2026-12-07 14:43 /dev/mhi_1101_00.01.00_pipe_0
+crw-rw---- 1 system system 493,   1 2026-12-07 14:43 /dev/mhi_1101_00.01.00_pipe_4
+0306_02.01.00=== BASEBAND_PROPS ===
+
+
+
+=== DMESG_ESOC_MHI ===
+[  375.977041] KernelSU: hook_manager: unmark 29087 exec /system/vendor/bin/subsystem_ramdump
+[  380.980466] KernelSU: hook_manager: unmark 29184 exec /system/vendor/bin/subsystem_ramdump
+[  385.982986] KernelSU: hook_manager: unmark 29303 exec /system/vendor/bin/subsystem_ramdump
+[  390.986000] KernelSU: hook_manager: unmark 29403 exec /system/vendor/bin/subsystem_ramdump
+[  395.579506] logd: UpdateProgInfo progname:com.oplus.subsys pid:13703
+[  395.988937] KernelSU: hook_manager: unmark 29503 exec /system/vendor/bin/subsystem_ramdump
+[  398.824443] FX3E5C9 sysmon_lookup_add self=SDX55M ssctl_instance=16 svc=43 ver=0 inst=0
+[  398.825716] remoteproc remoteproc3: esoc0 is available
+[  398.841243] msm_subsys subsys0: SSR shim ready: name=esoc0 /dev/subsys_esoc0 (parent soc:qcom,mdm0)
+[  400.897383] msm_subsys subsys0: esoc0: power-up vote from sh
+[  400.897392] remoteproc remoteproc3: powering up esoc0
+[  400.900426] FX3E5C9 sysmon_notify_attempt self=adsp src=SDX55M src_state=0 dest_ver=2
+[  400.901501] FX3E5C9 sysmon_send_event dest=adsp src=SDX55M dest_ver=2 has_ept=0 ret=0 path=ssctl
+[  400.901505] FX3E5C9 sysmon_notify_attempt self=slpi src=SDX55M src_state=0 dest_ver=2
+[  400.902073] FX3E5C9 sysmon_send_event dest=slpi src=SDX55M dest_ver=2 has_ept=0 ret=0 path=ssctl
+[  400.902076] FX3E5C9 sysmon_notify_attempt self=cdsp src=SDX55M src_state=0 dest_ver=2
+[  400.903287] FX3E5C9 sysmon_send_event dest=cdsp src=SDX55M dest_ver=2 has_ept=0 ret=0 path=ssctl
+[  400.903289] FX3E5C9 sysmon_notify_skip self=SDX55M src=SDX55M self_state=0 src_state=0
+[  400.992812] KernelSU: hook_manager: unmark 29631 exec /system/vendor/bin/subsystem_ramdump
+[  405.995128] KernelSU: hook_manager: unmark 29726 exec /system/vendor/bin/subsystem_ramdump
+[  410.997422] KernelSU: hook_manager: unmark 29829 exec /system/vendor/bin/subsystem_ramdump
+=== WIFI_CHECK ===
+wlan0            UP             192.168.2.169/24 fe80::f032:5aff:fee8:58cc/64 

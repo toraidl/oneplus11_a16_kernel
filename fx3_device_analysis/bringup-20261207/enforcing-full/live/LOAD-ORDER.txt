@@ -1,0 +1,16 @@
+PEDM00 QCA6390 WiFi late-load order (WiFi-5)
+
+1. 00-pci-msm-drv.ko — bind the SM8250 qcom,pci-msm PCIe root controllers first
+2. 05-cfg80211.ko
+3. 10-qrtr-mhi.ko
+4. 20-cnss_prealloc.ko
+5. 30-cnss_utils.ko
+6. 40-cnss_plat_ipc_qmi_svc.ko
+7. 45-wlan_firmware_service.ko
+8. 50-cnss_nl.ko
+9. 60-cnss2.ko
+10. 90-qca_cld3_wlan.ko
+
+The pci-msm-drv.ko host controller must be loaded before cnss2. The five
+ramdisk providers and rebuilt audio cohort retain their existing modules.load
+positions. msm_kgsl.ko is built into the candidate ramdisk, not this late set.

@@ -1,0 +1,2945 @@
+--- a/Kbuild
++++ b/Kbuild
+@@ -107,6 +107,8 @@
+ 	drivers/cam_cdm/cam_cdm_core_common.o \
+ 	drivers/cam_cdm/cam_cdm_virtual_core.o \
+ 	drivers/cam_cdm/cam_cdm_hw_core.o
++
++camera-y += drivers/cam_utils/cam_uapi_compat.o
+ 
+ ifeq (,$(filter $(CONFIG_CAM_PRESIL),y m))
+ 	camera-y += drivers/cam_presil/stub/cam_presil_hw_access_stub.o
+@@ -289,15 +291,13 @@
+ 	drivers/oplus/cam_sensor_module/cam_tof8801/tof8801_app0.o \
+ 	drivers/oplus/cam_sensor_module/cam_sensor_utils/oplus_cam_sensor_util.o
+ 
+-camera-$(CONFIG_LEDS_QPNP_FLASH_V2) += \
++ifneq ($(filter y m,$(CONFIG_LEDS_QPNP_FLASH_V2) $(CONFIG_LEDS_QTI_FLASH) $(CONFIG_SPECTRA_OPLUS) $(CONFIG_SPECTRA_FLASH)),)
++camera-y += \
+ 	drivers/cam_sensor_module/cam_flash/cam_flash_dev.o \
+ 	drivers/cam_sensor_module/cam_flash/cam_flash_core.o \
+ 	drivers/cam_sensor_module/cam_flash/cam_flash_soc.o
+-
+-camera-$(CONFIG_LEDS_QTI_FLASH) += \
+-	drivers/cam_sensor_module/cam_flash/cam_flash_dev.o \
+-	drivers/cam_sensor_module/cam_flash/cam_flash_core.o \
+-	drivers/cam_sensor_module/cam_flash/cam_flash_soc.o
++endif
++
+ 
+ camera-$(CONFIG_SPECTRA_CUSTOM) += \
+ 	drivers/cam_cust/cam_custom_hw_mgr/cam_custom_hw1/cam_custom_sub_mod_soc.o \
+--- a/config/kona.mk
++++ b/config/kona.mk
+@@ -13,3 +13,14 @@
+ ccflags-y += -DCONFIG_SPECTRA_ICP=1
+ ccflags-y += -DCONFIG_SPECTRA_JPEG=1
+ ccflags-y += -DCONFIG_SPECTRA_SENSOR=1
++
++ifeq ($(CAMERA_KONA_E5),1)
++CONFIG_SPECTRA_OPLUS := y
++ccflags-y += -DCONFIG_SPECTRA_OPLUS=1 -DOPLUS_FEATURE_CAMERA_COMMON
++endif
++
++
++ifeq ($(CAMERA_KONA_E5):$(CAMERA_KONA_FLASH),1:1)
++CONFIG_SPECTRA_FLASH := y
++ccflags-y += -DCONFIG_LEDS_QPNP_FLASH_V2_MODULE=1
++endif
+--- a/drivers/cam_core/cam_node.c
++++ b/drivers/cam_core/cam_node.c
+@@ -861,8 +861,13 @@
+ 		void *acquire_ptr = NULL;
+ 		size_t acquire_size;
+ 
++		CAM_DBG(CAM_CORE, "%s CAM_ACQUIRE_HW size %u",
++			node->name, cmd->size);
++
+ 		if (copy_from_user(&api_version, (void __user *)cmd->handle,
+ 			sizeof(api_version))) {
++			CAM_ERR(CAM_CORE, "%s acquire HW version read failed",
++				node->name);
+ 			rc = -EFAULT;
+ 			break;
+ 		}
+@@ -887,6 +892,8 @@
+ 
+ 		if (copy_from_user(acquire_ptr, (void __user *)cmd->handle,
+ 			acquire_size)) {
++			CAM_ERR(CAM_CORE, "%s acquire HW v%u request read failed",
++				node->name, api_version);
+ 			rc = -EFAULT;
+ 			goto acquire_kfree;
+ 		}
+@@ -908,10 +915,15 @@
+ 		}
+ 
+ 		if (copy_to_user((void __user *)cmd->handle, acquire_ptr,
+-			acquire_size))
+-			rc = -EFAULT;
++			acquire_size)) {
++			CAM_ERR(CAM_CORE, "%s acquire HW v%u reply write failed",
++				node->name, api_version);
++			rc = -EFAULT;
++		}
+ 
+ acquire_kfree:
++		CAM_DBG(CAM_CORE, "%s CAM_ACQUIRE_HW v%u size %u rc %d",
++			node->name, api_version, cmd->size, rc);
+ 		kfree(acquire_ptr);
+ 		break;
+ 	}
+--- a/drivers/cam_isp/isp_hw_mgr/cam_ife_hw_mgr.c
++++ b/drivers/cam_isp/isp_hw_mgr/cam_ife_hw_mgr.c
+@@ -4,6 +4,7 @@
+  * Copyright (c) 2022-2023, Qualcomm Innovation Center, Inc. All rights reserved.
+  */
+ 
++#include "cam_uapi_compat.h"
+ #include <linux/slab.h>
+ #include <linux/string.h>
+ #include <linux/uaccess.h>
+@@ -489,6 +490,35 @@
+ 	*cdm_cmd = NULL;
+ }
+ 
++static int cam_ife_mgr_get_legacy_hw_caps(
++	struct cam_ife_hw_mgr *hw_mgr, struct cam_query_cap_cmd *query)
++{
++	struct cam_419_isp_cap caps = {0};
++	int i;
++
++	if (query->size && query->size != sizeof(caps))
++		return -EINVAL;
++
++	caps.device_iommu.non_secure = hw_mgr->mgr_common.img_iommu_hdl;
++	caps.device_iommu.secure = hw_mgr->mgr_common.img_iommu_hdl_secure;
++	caps.cdm_iommu.non_secure = hw_mgr->mgr_common.cmd_iommu_hdl;
++	caps.cdm_iommu.secure = hw_mgr->mgr_common.cmd_iommu_hdl_secure;
++
++	/* Match the Kona 4.19 IFE capability records exposed to CamX. */
++	caps.num_dev = 2;
++	for (i = 0; i < caps.num_dev; i++) {
++		caps.dev_caps[i].hw_type = CAM_ISP_HW_IFE;
++		caps.dev_caps[i].hw_version.major = 1;
++		caps.dev_caps[i].hw_version.minor = 7;
++	}
++
++	if (copy_to_user(u64_to_user_ptr(query->caps_handle), &caps,
++		sizeof(caps)))
++		return -EFAULT;
++
++	return 0;
++}
++
+ static int cam_ife_mgr_get_hw_caps(void *hw_mgr_priv,
+ 	void *hw_caps_args)
+ {
+@@ -496,7 +526,7 @@
+ 	int i;
+ 	struct cam_ife_hw_mgr             *hw_mgr = hw_mgr_priv;
+ 	struct cam_query_cap_cmd          *query = hw_caps_args;
+-	struct cam_isp_query_cap_cmd       query_isp;
++	struct cam_isp_query_cap_cmd       query_isp = {0};
+ 	struct cam_isp_dev_cap_info       *ife_full_hw_info = NULL;
+ 	struct cam_isp_dev_cap_info       *ife_lite_hw_info = NULL;
+ 	struct cam_isp_dev_cap_info       *csid_full_hw_info = NULL;
+@@ -505,12 +535,11 @@
+ 
+ 	CAM_DBG(CAM_ISP, "enter");
+ 
+-	if (copy_from_user(&query_isp,
+-		u64_to_user_ptr(query->caps_handle),
+-		sizeof(struct cam_isp_query_cap_cmd))) {
+-		rc = -EFAULT;
+-		return rc;
+-	}
++	if (cam_uapi_legacy() || query->size == sizeof(struct cam_419_isp_cap))
++		return cam_ife_mgr_get_legacy_hw_caps(hw_mgr, query);
++
++	if (query->size && query->size != sizeof(query_isp))
++		return -EINVAL;
+ 
+ 	query_isp.device_iommu.non_secure = hw_mgr->mgr_common.img_iommu_hdl;
+ 	query_isp.device_iommu.secure = hw_mgr->mgr_common.img_iommu_hdl_secure;
+@@ -610,8 +639,8 @@
+ 		}
+ 	}
+ 
+-	if (copy_to_user(u64_to_user_ptr(query->caps_handle),
+-		&query_isp, sizeof(struct cam_isp_query_cap_cmd)))
++	if (copy_to_user(u64_to_user_ptr(query->caps_handle), &query_isp,
++		sizeof(query_isp)))
+ 		rc = -EFAULT;
+ 
+ 	CAM_DBG(CAM_ISP, "exit rc :%d", rc);
+--- a/drivers/cam_req_mgr/cam_mem_mgr.c
++++ b/drivers/cam_req_mgr/cam_mem_mgr.c
+@@ -629,10 +629,8 @@
+ 	tbl.secure_display_heap = dma_heap_find("qcom,display");
+ 	if (IS_ERR_OR_NULL(tbl.secure_display_heap)) {
+ 		rc = PTR_ERR(tbl.secure_display_heap);
+-		CAM_ERR(CAM_MEM, "qcom,display heap not found, rc=%d",
+-			rc);
++		CAM_WARN(CAM_MEM, "qcom,display unavailable, rc=%d", rc);
+ 		tbl.secure_display_heap = NULL;
+-		goto put_heaps;
+ 	}
+ 
+ 	tbl.camera_heap = dma_heap_find("qcom,camera");
+@@ -716,6 +714,10 @@
+ 			return -EINVAL;
+ 		}
+ 	}
++
++	if ((cam_flags & (CAM_MEM_FLAG_PROTECTED_MODE | CAM_MEM_FLAG_EVA_NOPIXEL)) &&
++	    !tbl.secure_display_heap)
++		return -EOPNOTSUPP;
+ 
+ 	if (cam_flags & CAM_MEM_FLAG_PROTECTED_MODE) {
+ 		heap = tbl.secure_display_heap;
+@@ -1450,16 +1452,13 @@
+ 
+ 	mutex_lock(&tbl.m_lock);
+ 	for (i = 1; i < CAM_MEM_BUFQ_MAX; i++) {
+-		if (!tbl.bufq[i].active) {
+-			CAM_DBG(CAM_MEM,
+-				"Buffer inactive at idx=%d, continuing", i);
++		if (!tbl.bufq[i].active)
+ 			continue;
+-		} else {
+-			CAM_DBG(CAM_MEM,
++
++		CAM_DBG(CAM_MEM,
+ 			"Active buffer at idx=%d, possible leak needs unmapping",
+ 			i);
+-			cam_mem_mgr_unmap_active_buf(i);
+-		}
++		cam_mem_mgr_unmap_active_buf(i);
+ 
+ 		mutex_lock(&tbl.bufq[i].q_lock);
+ 		if (tbl.bufq[i].dma_buf) {
+--- a/drivers/cam_req_mgr/cam_req_mgr_dev.c
++++ b/drivers/cam_req_mgr/cam_req_mgr_dev.c
+@@ -4,6 +4,7 @@
+  * Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
+  */
+ 
++#include "cam_uapi_compat.h"
+ #include <linux/module.h>
+ #include <linux/slab.h>
+ #include <linux/platform_device.h>
+@@ -349,6 +350,7 @@
+ 	bool valid_prio, unsigned int cmd, void *arg)
+ {
+ 	int rc = 0;
++	u32 opcode;
+ 	struct cam_control *k_ioctl;
+ 
+ 	if ((!arg) || (cmd != VIDIOC_CAM_CONTROL))
+@@ -356,10 +358,23 @@
+ 
+ 	k_ioctl = (struct cam_control *)arg;
+ 
+-	if (!k_ioctl->handle)
++	opcode = k_ioctl->op_code;
++	if (cam_uapi_legacy()) {
++		u32 base = cam_uapi_legacy_req_base();
++
++		if (opcode <= base || opcode > base + 14)
++			return -EINVAL;
++		opcode = CAM_COMMON_OPCODE_MAX + (opcode - base);
++	}
++
++	if (!k_ioctl->handle &&
++	    !(cam_uapi_legacy() && opcode == CAM_REQ_MGR_CREATE_DEV_NODES))
+ 		return -EINVAL;
+ 
+-	switch (k_ioctl->op_code) {
++	switch (opcode) {
++	case CAM_REQ_MGR_CREATE_DEV_NODES:
++		/* The component master creates the nodes before opening CRM. */
++		return cam_uapi_legacy() ? 0 : -EINVAL;
+ 	case CAM_REQ_MGR_CREATE_SESSION: {
+ 		struct cam_req_mgr_session_info ses_info;
+ 
+@@ -426,6 +441,28 @@
+ 	case CAM_REQ_MGR_LINK_V2: {
+ 		struct cam_req_mgr_ver_info ver_info;
+ 
++		if (cam_uapi_legacy()) {
++			struct cam_419_link_v2 legacy;
++			struct cam_req_mgr_link_info_v2 *link = &ver_info.u.link_info_v2;
++			void __user *argp = u64_to_user_ptr(k_ioctl->handle);
++
++			if (k_ioctl->size != sizeof(legacy))
++				return -EINVAL;
++			if (copy_from_user(&legacy, argp, sizeof(legacy)))
++				return -EFAULT;
++			if (legacy.num_devices > ARRAY_SIZE(legacy.dev_hdls))
++				return -EINVAL;
++			memset(&ver_info, 0, sizeof(ver_info));
++			ver_info.version = VERSION_2;
++			link->session_hdl = legacy.session_hdl;
++			link->num_devices = legacy.num_devices;
++			memcpy(link->dev_hdls, legacy.dev_hdls, sizeof(legacy.dev_hdls));
++			rc = cam_req_mgr_link_v2(&ver_info);
++			if (rc)
++				return rc;
++			legacy.link_hdl = link->link_hdl;
++			return copy_to_user(argp, &legacy, sizeof(legacy)) ? -EFAULT : 0;
++		}
+ 		if (k_ioctl->size != sizeof(ver_info.u.link_info_v2))
+ 			return -EINVAL;
+ 
+@@ -690,12 +727,23 @@
+ 	case CAM_REQ_MGR_LINK_CONTROL: {
+ 		struct cam_req_mgr_link_control cmd;
+ 
+-		if (k_ioctl->size != sizeof(cmd))
+-			return -EINVAL;
+-
+-		if (copy_from_user(&cmd,
+-			u64_to_user_ptr(k_ioctl->handle),
+-			sizeof(struct cam_req_mgr_link_control))) {
++		if (cam_uapi_legacy()) {
++			struct cam_419_link_control legacy;
++
++			if (k_ioctl->size != sizeof(legacy))
++				return -EINVAL;
++			if (copy_from_user(&legacy, u64_to_user_ptr(k_ioctl->handle),
++				sizeof(legacy)))
++				return -EFAULT;
++			memset(&cmd, 0, sizeof(cmd));
++			cmd.ops = legacy.ops;
++			cmd.session_hdl = legacy.session_hdl;
++			cmd.num_links = legacy.num_links;
++			memcpy(cmd.link_hdls, legacy.link_hdls, sizeof(legacy.link_hdls));
++		} else if (k_ioctl->size != sizeof(cmd)) {
++			return -EINVAL;
++		} else if (copy_from_user(&cmd,
++			u64_to_user_ptr(k_ioctl->handle), sizeof(cmd))) {
+ 			rc = -EFAULT;
+ 			break;
+ 		}
+@@ -833,7 +881,7 @@
+ 	uint32_t id,
+ 	uint32_t type)
+ {
+-	struct v4l2_event event;
++	struct v4l2_event event = {};
+ 	struct cam_req_mgr_message *ev_header;
+ 
+ 	if (!msg)
+@@ -843,7 +891,28 @@
+ 	event.type = type;
+ 	ev_header = CAM_REQ_MGR_GET_PAYLOAD_PTR(event,
+ 		struct cam_req_mgr_message);
+-	memcpy(ev_header, msg, sizeof(struct cam_req_mgr_message));
++	if (cam_uapi_legacy() && type == V4L_EVENT_CAM_REQ_MGR_EVENT) {
++		struct cam_419_message legacy = { .session_hdl = msg->session_hdl };
++
++		switch (id) {
++		case V4L_EVENT_CAM_REQ_MGR_SOF:
++		case V4L_EVENT_CAM_REQ_MGR_SOF_BOOT_TS:
++			legacy.u.frame_msg = msg->u.frame_msg;
++			break;
++		case V4L_EVENT_CAM_REQ_MGR_ERROR:
++			legacy.u.err_msg.error_type = msg->u.err_msg.error_type;
++			legacy.u.err_msg.request_id = msg->u.err_msg.request_id;
++			legacy.u.err_msg.device_hdl = msg->u.err_msg.device_hdl;
++			legacy.u.err_msg.link_hdl = msg->u.err_msg.link_hdl;
++			legacy.u.err_msg.resource_size = msg->u.err_msg.resource_size;
++			break;
++		default:
++			return 0;
++		}
++		memcpy(ev_header, &legacy, sizeof(legacy));
++	} else {
++		memcpy(ev_header, msg, sizeof(*msg));
++	}
+ 	v4l2_event_queue(g_dev.video, &event);
+ 
+ 	return 0;
+@@ -1089,6 +1158,14 @@
+ 	return 0;
+ }
+ 
++static void cam_req_mgr_depopulate_cci(void *data)
++{
++	struct device *cci = data;
++
++	of_platform_depopulate(cci);
++	put_device(cci);
++}
++
+ static int cam_req_mgr_probe(struct platform_device *pdev)
+ {
+ 	int rc = 0, i;
+@@ -1120,6 +1197,30 @@
+ 		}
+ 	}
+ 
++	np = NULL;
++	while ((np = of_find_compatible_node(np, NULL, "qcom,cci"))) {
++		struct platform_device *cci;
++
++		if (!of_device_is_available(np) ||
++		    of_node_check_flag(np, OF_POPULATED_BUS))
++			continue;
++
++		cci = of_find_device_by_node(np);
++		if (!cci) {
++			rc = -EPROBE_DEFER;
++			goto end;
++		}
++
++		rc = of_platform_populate(np, NULL, NULL, &cci->dev);
++		if (rc) {
++			cam_req_mgr_depopulate_cci(&cci->dev);
++			goto end;
++		}
++		rc = devm_add_action_or_reset(dev, cam_req_mgr_depopulate_cci, &cci->dev);
++		if (rc)
++			goto end;
++	}
++
+ 	rc = camera_component_match_add_drivers(dev, &match_list);
+ 	if (rc) {
+ 		CAM_ERR(CAM_CRM,
+--- a/drivers/cam_sensor_module/cam_actuator/cam_actuator_core.c
++++ b/drivers/cam_sensor_module/cam_actuator/cam_actuator_core.c
+@@ -55,6 +55,32 @@
+ 	power_info->power_setting_size = 0;
+ 	return rc;
+ }
++
++#ifdef OPLUS_FEATURE_CAMERA_COMMON
++static void cam_actuator_fx3_check_pid(struct cam_actuator_ctrl_t *a_ctrl)
++{
++	struct camera_io_master *io = &a_ctrl->io_master_info;
++	struct cam_sensor_cci_client *cci = io->cci_client;
++	u32 value;
++	int rc;
++
++	if (!a_ctrl->fx3_check_pid || io->master_type != CCI_MASTER ||
++	    !cci || cci->cci_device != CCI_DEVICE_0 || cci->cci_i2c_master != MASTER_1)
++		return;
++
++	/* Use the stock probe register for the matching slave only. */
++	if (cci->sid != (0x18 >> 1) && cci->sid != (0xe8 >> 1))
++		return;
++	msleep(10);
++	rc = camera_io_dev_read(io, cci->sid == (0x18 >> 1) ? 0x10 : 0xff,
++		&value, CAMERA_SENSOR_I2C_TYPE_BYTE, CAMERA_SENSOR_I2C_TYPE_BYTE, false);
++	if (rc)
++		CAM_WARN(CAM_ACTUATOR, "FX3 PID read failed: %d", rc);
++	else if (value != (cci->sid == (0x18 >> 1) ? 0x30 : 0x05))
++		CAM_WARN(CAM_ACTUATOR, "FX3 actuator SID 0x%x unexpected PID value 0x%x",
++			cci->sid, value);
++}
++#endif
+ 
+ static int32_t cam_actuator_power_up(struct cam_actuator_ctrl_t *a_ctrl)
+ {
+@@ -143,6 +169,9 @@
+ 		goto cci_failure;
+ 	}
+ 
++#ifdef OPLUS_FEATURE_CAMERA_COMMON
++	cam_actuator_fx3_check_pid(a_ctrl);
++#endif
+ 	return rc;
+ cci_failure:
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
+--- a/drivers/cam_sensor_module/cam_actuator/cam_actuator_dev.h
++++ b/drivers/cam_sensor_module/cam_actuator/cam_actuator_dev.h
+@@ -134,6 +134,7 @@
+ 	struct task_struct *actuator_parklens_thread;
+ 	uint32_t is_af_parklens;
+ 	bool is_update_pid;
++	bool fx3_check_pid;
+ 	struct task_struct *actuator_update_pid_thread;
+ 	struct semaphore actuator_sem;
+ 	bool reactive_ctrl_support;
+--- a/drivers/cam_sensor_module/cam_actuator/cam_actuator_soc.c
++++ b/drivers/cam_sensor_module/cam_actuator/cam_actuator_soc.c
+@@ -4,6 +4,7 @@
+  * Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
+  */
+ 
++#include "cam_uapi_compat.h"
+ #include <linux/of.h>
+ #include <linux/of_gpio.h>
+ #include <cam_sensor_cmn_header.h>
+@@ -55,7 +56,10 @@
+ 	CAM_DBG(CAM_SENSOR, "I3C Target: %s", CAM_BOOL_TO_YESNO(a_ctrl->is_i3c_device));
+ 
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
+-	rc = of_property_read_bool(of_node, "is_update_pid");
++	a_ctrl->fx3_check_pid = cam_uapi_profile == CAM_UAPI_FX3_419 &&
++		(of_property_read_bool(of_node, "need-check-pid") ||
++		 of_property_read_bool(of_node, "need-check-data"));
++	rc = !a_ctrl->fx3_check_pid && of_property_read_bool(of_node, "is_update_pid");
+ 	if (rc) {
+ 		a_ctrl->is_update_pid = true;
+ 		CAM_INFO(CAM_ACTUATOR, "read is_update_pid success, value:%d", a_ctrl->is_update_pid);
+@@ -67,7 +71,7 @@
+ 	if (rc) {
+ 		CAM_ERR(CAM_OIS, "get actuator,name failed rc:%d", rc);
+ 	} else {
+-		memcpy(a_ctrl->actuator_name, p, sizeof(a_ctrl->actuator_name));
++		strscpy(a_ctrl->actuator_name, p, sizeof(a_ctrl->actuator_name));
+ 		CAM_ERR(CAM_OIS, "read actuator,name success, value:%s", a_ctrl->actuator_name);
+ 	}
+ #endif
+--- a/drivers/cam_sensor_module/cam_cci/cam_cci_dev.c
++++ b/drivers/cam_sensor_module/cam_cci/cam_cci_dev.c
+@@ -4,6 +4,7 @@
+  * Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
+  */
+ 
++#include <linux/of_platform.h>
+ #include "cam_cci_dev.h"
+ #include "cam_req_mgr_dev.h"
+ #include "cam_cci_soc.h"
+--- a/drivers/cam_sensor_module/cam_csiphy/cam_csiphy_core.c
++++ b/drivers/cam_sensor_module/cam_csiphy/cam_csiphy_core.c
+@@ -441,6 +441,10 @@
+ 	int csiphy_idx;
+ 	uint32_t size;
+ 	struct csiphy_reg_t *csiphy_common_reg;
++
++	/* Kona programs its common registers with the selected lane mask. */
++	if (csiphy_dev->hw_version == CSIPHY_VERSION_V121)
++		return;
+ 
+ 	csiphy_common_reg = csiphy_dev->ctrl_reg->csiphy_common_reg;
+ 	size = csiphy_dev->ctrl_reg->csiphy_reg->csiphy_common_reg_array_size;
+@@ -736,8 +740,8 @@
+ 		}
+ 	}
+ 
+-	preamble_en = (cam_cmd_csiphy_info->mipi_flags &
+-		PREAMBLE_PATTEN_CAL_MASK);
++	if (csiphy_dev->ctrl_reg->csiphy_bist_reg)
++		preamble_en = cam_cmd_csiphy_info->mipi_flags & PREAMBLE_PATTEN_CAL_MASK;
+ 
+ 	/* Cannot support CPHY combo mode with One sensor setting
+ 	 * preamble enable and second/third sensor is without
+@@ -1307,6 +1311,87 @@
+ 	return rc;
+ }
+ 
++static int cam_csiphy_config_v121(struct csiphy_device *phy, int index)
++{
++	static const u32 dphy_rows[] = { DPHY_LANE_0, DPHY_CLK_LN,
++		DPHY_LANE_1, DPHY_LANE_2, DPHY_LANE_3 };
++	static const u32 cphy_rows[] = { CPHY_LANE_0, CPHY_LANE_1, CPHY_LANE_2 };
++	struct csiphy_ctrl_t *ctrl = phy->ctrl_reg;
++	struct csiphy_reg_t (*lanes)[MAX_SETTINGS_PER_LANE];
++	struct csiphy_reg_t *settings;
++	void __iomem *base = phy->soc_info.reg_map[0].mem_base;
++	bool cphy = phy->csiphy_info[index].csiphy_3phase;
++	u32 enabled = phy->csiphy_info[index].lane_enable;
++	u64 settle = phy->csiphy_info[index].settle_time;
++	const u32 *rows;
++	unsigned int row_count, row, i, count;
++	int rc;
++
++	if (!base || !enabled)
++		return -EINVAL;
++
++	if (cphy) {
++		settings = ctrl->csiphy_3ph_reg;
++		rows = cphy_rows;
++		row_count = ARRAY_SIZE(cphy_rows);
++		count = ctrl->csiphy_reg->csiphy_3ph_config_array_size;
++	} else {
++		settings = phy->combo_mode ? ctrl->csiphy_2ph_combo_mode_reg :
++			ctrl->csiphy_2ph_reg;
++		rows = dphy_rows;
++		row_count = ARRAY_SIZE(dphy_rows);
++		count = phy->combo_mode ? ctrl->csiphy_reg->csiphy_2ph_combo_config_array_size :
++			ctrl->csiphy_reg->csiphy_2ph_config_array_size;
++	}
++	lanes = (struct csiphy_reg_t (*)[MAX_SETTINGS_PER_LANE])settings;
++	do_div(settle, 200000000);
++
++	if (!phy->start_dev_count) {
++		for (i = 0; i < ctrl->csiphy_reg->csiphy_common_reg_array_size; i++) {
++			const struct csiphy_reg_t *reg = &ctrl->csiphy_common_reg[i];
++
++			if ((reg->csiphy_param_type == CSIPHY_2PH_REGS && cphy) ||
++			    (reg->csiphy_param_type == CSIPHY_3PH_REGS && !cphy))
++				continue;
++			cam_io_w_mb(reg->csiphy_param_type == CSIPHY_LANE_ENABLE ?
++				enabled : reg->reg_data, base + reg->reg_addr);
++		}
++	}
++
++	for (row = 0; row < row_count; row++) {
++		if (!(enabled & rows[row]))
++			continue;
++		for (i = 0; i < count; i++) {
++			const struct csiphy_reg_t *reg = &lanes[row][i];
++			u32 value = reg->reg_data;
++
++			switch (reg->csiphy_param_type) {
++			case CSIPHY_SETTLE_CNT_LOWER_BYTE:
++				value = settle & 0xff;
++				break;
++			case CSIPHY_SETTLE_CNT_HIGHER_BYTE:
++				value = (settle >> 8) & 0xff;
++				break;
++			case CSIPHY_DEFAULT_PARAMS:
++				break;
++			default:
++				continue;
++			}
++			cam_io_w_mb(value, base + reg->reg_addr);
++			if (reg->delay)
++				usleep_range(reg->delay * 1000, reg->delay * 1000 + 10);
++		}
++	}
++
++	if (cphy) {
++		rc = cam_csiphy_cphy_data_rate_config(phy, index, 0);
++		if (rc)
++			return rc;
++	}
++	cam_csiphy_cphy_irq_config(phy);
++	return 0;
++}
++
+ int32_t cam_csiphy_config_dev(struct csiphy_device *csiphy_dev,
+ 	int32_t dev_handle, uint8_t datarate_variant_idx)
+ {
+@@ -1343,6 +1428,9 @@
+ 		"Index: %d: expected dev_hdl: 0x%x : derived dev_hdl: 0x%x",
+ 		index, dev_handle,
+ 		csiphy_dev->csiphy_info[index].hdl_data.device_hdl);
++
++	if (csiphy_dev->hw_version == CSIPHY_VERSION_V121)
++		return cam_csiphy_config_v121(csiphy_dev, index);
+ 
+ 	if (csiphy_dev->csiphy_info[index].csiphy_3phase)
+ 		is_3phase = true;
+@@ -2107,6 +2195,13 @@
+ 			goto release_mutex;
+ 		}
+ 
++		if (csiphy_dev->hw_version == CSIPHY_VERSION_V121 &&
++		    (csiphy_acq_params.cphy_dphy_combo_mode ||
++		     (csiphy_acq_params.combo_mode && csiphy_acq_params.csiphy_3phase))) {
++			rc = -EOPNOTSUPP;
++			goto release_mutex;
++		}
++
+ 		if (csiphy_acq_params.combo_mode &&
+ 			csiphy_acq_params.cphy_dphy_combo_mode) {
+ 			CAM_ERR(CAM_CSIPHY,
+@@ -2506,7 +2601,11 @@
+ 				}
+ 			}
+ 
+-			if (csiphy_dev->csiphy_info[offset].csiphy_3phase) {
++			if (csiphy_dev->hw_version == CSIPHY_VERSION_V121) {
++				rc = cam_csiphy_config_v121(csiphy_dev, offset);
++				if (rc)
++					goto release_mutex;
++			} else if (csiphy_dev->csiphy_info[offset].csiphy_3phase) {
+ 				rc = cam_csiphy_cphy_data_rate_config(
+ 					csiphy_dev, offset, data_rate_variant_idx);
+ 				if (rc) {
+--- a/drivers/cam_sensor_module/cam_csiphy/cam_csiphy_dev.h
++++ b/drivers/cam_sensor_module/cam_csiphy/cam_csiphy_dev.h
+@@ -48,6 +48,7 @@
+ #define CSIPHY_2PH_REGS                  4
+ #define CSIPHY_3PH_REGS                  5
+ #define CSIPHY_SKEW_CAL                  6
++#define CSIPHY_DNP_PARAMS                0xff
+ #define CSIPHY_2PH_COMBO_REGS            7
+ #define CSIPHY_3PH_COMBO_REGS            8
+ #define CSIPHY_2PH_3PH_COMBO_REGS        9
+--- a/drivers/cam_sensor_module/cam_csiphy/cam_csiphy_soc.c
++++ b/drivers/cam_sensor_module/cam_csiphy/cam_csiphy_soc.c
+@@ -6,6 +6,7 @@
+ 
+ #include "cam_csiphy_soc.h"
+ #include "cam_csiphy_core.h"
++#include "include/cam_csiphy_1_2_1_hwreg.h"
+ #include "include/cam_csiphy_1_2_3_hwreg.h"
+ #include "include/cam_csiphy_2_1_0_hwreg.h"
+ #include "include/cam_csiphy_2_1_1_hwreg.h"
+@@ -301,7 +302,13 @@
+ 
+ 	csiphy_dev->prgm_cmn_reg_across_csiphy = (bool) is_regulator_enable_sync;
+ 
+-	if (of_device_is_compatible(soc_info->dev->of_node, "qcom,csiphy-v1.2.3")) {
++	if (of_device_is_compatible(soc_info->dev->of_node, "qcom,csiphy-v1.2.1")) {
++		csiphy_dev->ctrl_reg = &ctrl_reg_1_2_1;
++		csiphy_dev->hw_version = CSIPHY_VERSION_V121;
++		csiphy_dev->is_divisor_32_comp = true;
++		csiphy_dev->clk_lane = 0;
++		csiphy_dev->prgm_cmn_reg_across_csiphy = false;
++	} else if (of_device_is_compatible(soc_info->dev->of_node, "qcom,csiphy-v1.2.3")) {
+ 		csiphy_dev->ctrl_reg = &ctrl_reg_1_2_3;
+ 		csiphy_dev->hw_version = CSIPHY_VERSION_V123;
+ 		csiphy_dev->is_divisor_32_comp = true;
+--- a/drivers/cam_sensor_module/cam_csiphy/cam_csiphy_soc.h
++++ b/drivers/cam_sensor_module/cam_csiphy/cam_csiphy_soc.h
+@@ -25,6 +25,7 @@
+ #define CSIPHY_VERSION_V10                        0x10
+ #define CSIPHY_VERSION_V11                        0x11
+ #define CSIPHY_VERSION_V12                        0x12
++#define CSIPHY_VERSION_V121                       0x121
+ #define CSIPHY_VERSION_V121                       0x121
+ #define CSIPHY_VERSION_V123                       0x123
+ #define CSIPHY_VERSION_V124                       0x124
+--- /dev/null
++++ b/drivers/cam_sensor_module/cam_csiphy/include/cam_csiphy_1_2_1_hwreg.h
+@@ -0,0 +1,499 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/*
++ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
++ */
++
++#ifndef _CAM_CSIPHY_1_2_1_HWREG_H_
++#define _CAM_CSIPHY_1_2_1_HWREG_H_
++
++#include "../cam_csiphy_dev.h"
++
++static struct csiphy_reg_t csiphy_common_reg_1_2_1[] = {
++	{0x0814, 0xd5, 0x00, CSIPHY_LANE_ENABLE},
++	{0x0818, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x081C, 0x02, 0x00, CSIPHY_2PH_REGS},
++	{0x081C, 0x52, 0x00, CSIPHY_3PH_REGS},
++	{0x0800, 0x02, 0x00, CSIPHY_2PH_REGS},
++	{0x0800, 0x0E, 0x00, CSIPHY_3PH_REGS},
++};
++
++static struct csiphy_reg_t csiphy_reset_reg_1_2_1[] = {
++	{0x0814, 0x00, 5000, CSIPHY_LANE_ENABLE},
++	{0x0818, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x081C, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x0800, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x0800, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++};
++
++static struct csiphy_reg_t csiphy_irq_reg_1_2_1[] = {
++	{0x082c, 0xFF, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x0830, 0xFF, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x0834, 0xFB, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x0838, 0xFF, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x083c, 0x7F, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x0840, 0xFF, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x0844, 0xFF, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x0848, 0xEF, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x084c, 0xFF, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x0850, 0xFF, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x0854, 0xFF, 0x00, CSIPHY_DEFAULT_PARAMS},
++};
++
++struct
++csiphy_reg_t csiphy_2ph_v1_2_1_reg[MAX_LANES][MAX_SETTINGS_PER_LANE] = {
++	{
++		{0x0030, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0900, 0x05, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0908, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0904, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0904, 0x03, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0004, 0x0C, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x002C, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0034, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0010, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x001C, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x003C, 0xB8, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0008, 0x10, 0x00, CSIPHY_SETTLE_CNT_LOWER_BYTE},
++		{0x0000, 0x8D, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x000c, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0038, 0xFE, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0014, 0x60, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0028, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0024, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0800, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0884, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	},
++	{
++		{0x0730, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C80, 0x05, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C88, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C84, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C84, 0x03, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0704, 0x0C, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x072C, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0734, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0710, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x071C, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x073C, 0xB8, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0708, 0x10, 0x00, CSIPHY_SETTLE_CNT_LOWER_BYTE},
++		{0x0700, 0x80, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x070c, 0xA5, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0738, 0x1F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0714, 0x60, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0728, 0x04, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0724, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0800, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0884, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	},
++	{
++		{0x0230, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A00, 0x05, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A08, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A04, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A04, 0x03, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0204, 0x0C, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x022C, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0234, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0210, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x021C, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x023C, 0xB8, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0208, 0x10, 0x00, CSIPHY_SETTLE_CNT_LOWER_BYTE},
++		{0x0200, 0x8D, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x020c, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0238, 0xFE, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0214, 0x60, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0228, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0224, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0800, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0884, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	},
++	{
++		{0x0430, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B00, 0x05, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B08, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B04, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B04, 0x03, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0404, 0x0C, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x042C, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0434, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0410, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x041C, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x043C, 0xB8, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0408, 0x10, 0x00, CSIPHY_SETTLE_CNT_LOWER_BYTE},
++		{0x0400, 0x8D, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x040c, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0438, 0xFE, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0414, 0x60, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0428, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0424, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0800, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0884, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	},
++	{
++		{0x0630, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C00, 0x05, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C08, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C04, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C04, 0x03, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0604, 0x0C, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x062C, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0634, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0610, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x061C, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x063C, 0xB8, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0608, 0x10, 0x00, CSIPHY_SETTLE_CNT_LOWER_BYTE},
++		{0x0600, 0x8D, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x060c, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0638, 0xFE, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0614, 0x60, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0628, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0624, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0800, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0884, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	},
++};
++
++static struct csiphy_reg_t
++	csiphy_2ph_v1_2_1_combo_mode_reg[MAX_LANES][MAX_SETTINGS_PER_LANE] = {
++	{
++		{0x0030, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0900, 0x05, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0908, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0904, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0904, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0004, 0x0C, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x002C, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0034, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0010, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x001C, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x003C, 0xB8, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0008, 0x10, 0x00, CSIPHY_SETTLE_CNT_LOWER_BYTE},
++		{0x0000, 0x8D, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x000c, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0038, 0xFE, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0014, 0x60, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0028, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0024, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0800, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0884, 0x01, 0x00, CSIPHY_DNP_PARAMS},
++	},
++	{
++		{0x0730, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C80, 0x05, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C88, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C84, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C84, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0704, 0x0C, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x072C, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0734, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0710, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x071C, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x073C, 0xB8, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0708, 0x10, 0x00, CSIPHY_SETTLE_CNT_LOWER_BYTE},
++		{0x0700, 0x80, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x070c, 0xA5, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0738, 0x1F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0714, 0x60, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0728, 0x04, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0724, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0800, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0884, 0x01, 0x00, CSIPHY_DNP_PARAMS},
++	},
++	{
++		{0x0230, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A00, 0x05, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A08, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A04, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A04, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0204, 0x0C, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x022C, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0234, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0210, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x021C, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x023C, 0xB8, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0208, 0x10, 0x00, CSIPHY_SETTLE_CNT_LOWER_BYTE},
++		{0x0200, 0x8D, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x020c, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0238, 0xFE, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0214, 0x60, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0228, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0224, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0800, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0884, 0x01, 0x00, CSIPHY_DNP_PARAMS},
++	},
++	{
++		{0x0430, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B00, 0x05, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B08, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B04, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B04, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0404, 0x0C, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x042C, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0434, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0410, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x041C, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x043C, 0xB8, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0408, 0x10, 0x00, CSIPHY_SETTLE_CNT_LOWER_BYTE},
++		{0x0400, 0x8D, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x040C, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0438, 0xFE, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0414, 0x60, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0428, 0x0A, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0424, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0800, 0x00, 0x00, CSIPHY_DNP_PARAMS},
++		{0x0884, 0x01, 0x00, CSIPHY_DNP_PARAMS},
++	},
++	{
++		{0x0630, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C00, 0x05, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C08, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C04, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0C04, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0604, 0x0C, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x062C, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0634, 0x07, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0610, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x061C, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x063C, 0xB8, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0608, 0x10, 0x00, CSIPHY_SETTLE_CNT_LOWER_BYTE},
++		{0x0600, 0x80, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x060C, 0xA5, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0638, 0x1F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0614, 0x60, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0628, 0x0E, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0624, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0800, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0884, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	},
++};
++
++struct
++csiphy_reg_t csiphy_3ph_v1_2_1_reg[MAX_LANES][MAX_SETTINGS_PER_LANE] = {
++	{
++		{0x0990, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0994, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0998, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0990, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0994, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0998, 0x1A, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x098C, 0xAF, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0168, 0xAC, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0104, 0x06, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x010C, 0x07, 0x00, CSIPHY_SETTLE_CNT_LOWER_BYTE},
++		{0x0108, 0x00, 0x00, CSIPHY_SETTLE_CNT_HIGHER_BYTE},
++		{0x0114, 0x20, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0150, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0188, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x018C, 0x7F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0190, 0x7F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0118, 0x3E, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x011C, 0x41, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0120, 0x41, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0124, 0x7F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0128, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x012C, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0160, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x01CC, 0x41, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0164, 0x33, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x01DC, 0x50, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x09C0, 0x80, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x09C4, 0x7D, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x09C8, 0x7F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0984, 0x20, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0988, 0x05, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0980, 0x60, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x09B0, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0800, 0x0E, 0x00, CSIPHY_DEFAULT_PARAMS},
++	},
++	{
++		{0x0A90, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A94, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A98, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A90, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A94, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A98, 0x1F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A8C, 0xBF, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0368, 0xAC, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0304, 0x06, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x030C, 0x07, 0x00, CSIPHY_SETTLE_CNT_LOWER_BYTE},
++		{0x0308, 0x00, 0x00, CSIPHY_SETTLE_CNT_HIGHER_BYTE},
++		{0x0314, 0x20, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0350, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0388, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x038C, 0x7F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0390, 0x7F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0318, 0x3E, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x031C, 0x41, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0320, 0x41, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0324, 0x7F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0328, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x032C, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0360, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x03CC, 0x41, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0364, 0x33, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x03DC, 0x50, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0AC0, 0x80, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0AC4, 0x7D, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0AC8, 0x7F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A84, 0x20, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A88, 0x05, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0A80, 0x60, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0AB0, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0800, 0x0E, 0x00, CSIPHY_DEFAULT_PARAMS},
++	},
++	{
++		{0x0B90, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B94, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B98, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B90, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B94, 0x08, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B98, 0x1A, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B8C, 0xAF, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0568, 0xAC, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0504, 0x06, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x050C, 0x07, 0x00, CSIPHY_SETTLE_CNT_LOWER_BYTE},
++		{0x0508, 0x00, 0x00, CSIPHY_SETTLE_CNT_HIGHER_BYTE},
++		{0x0514, 0x20, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0550, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0588, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x058C, 0x7F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0590, 0x7F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0518, 0x3E, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x051C, 0x41, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0520, 0x41, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0524, 0x7F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0528, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x052C, 0x00, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0560, 0x02, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x05CC, 0x41, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0564, 0x33, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x05DC, 0x50, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0BC0, 0x80, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0BC4, 0x7D, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0BC8, 0x7F, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B84, 0x20, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B88, 0x05, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0B80, 0x60, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0BB0, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++		{0x0800, 0x0E, 0x00, CSIPHY_DEFAULT_PARAMS},
++	},
++};
++
++static struct csiphy_reg_t csiphy_data_rate_1_2_1_0[] = {
++	{0x15C, 0x66, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x35C, 0x66, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x55C, 0x66, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x9B4, 0x03, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0xAB4, 0x03, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0xBB4, 0x03, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x144, 0x22, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x344, 0x22, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x544, 0x22, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x16C, 0xAD, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x36C, 0xAD, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x56C, 0xAD, 0x00, CSIPHY_DEFAULT_PARAMS},
++};
++
++static struct csiphy_reg_t csiphy_data_rate_1_2_1_1[] = {
++	{0x15C, 0x46, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x35C, 0x46, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x55C, 0x46, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x9B4, 0x03, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0xAB4, 0x03, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0xBB4, 0x03, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x9B0, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0xAB0, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0xBB0, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x144, 0xA2, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x344, 0xA2, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x544, 0xA2, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x13C, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x33C, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x53C, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x140, 0x81, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x340, 0x81, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x540, 0x81, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x168, 0xA0, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x368, 0xA0, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x568, 0xA0, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x16C, 0x25, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x36C, 0x25, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x56C, 0x25, 0x00, CSIPHY_DEFAULT_PARAMS},
++};
++
++static struct csiphy_reg_t csiphy_data_rate_1_2_1_2[] = {
++	{0x15C, 0x46, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x35C, 0x46, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x55C, 0x46, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x9B4, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0xAB4, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0xBB4, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x9B0, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0xAB0, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0xBB0, 0x01, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x144, 0xA2, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x344, 0xA2, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x544, 0xA2, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x13C, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x33C, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x53C, 0x10, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x140, 0x81, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x340, 0x81, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x540, 0x81, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x168, 0xA0, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x368, 0xA0, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x568, 0xA0, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x16C, 0x1D, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x36C, 0x1D, 0x00, CSIPHY_DEFAULT_PARAMS},
++	{0x56C, 0x1D, 0x00, CSIPHY_DEFAULT_PARAMS},
++};
++
++static struct data_rate_reg_info_t csiphy_data_rates_1_2_1[] = {
++	{
++		.bandwidth = 5700000000ULL,
++		.data_rate_reg_array_size = ARRAY_SIZE(csiphy_data_rate_1_2_1_0),
++		.data_rate_reg_array = { csiphy_data_rate_1_2_1_0 },
++	},
++	{
++		.bandwidth = 7980000000ULL,
++		.data_rate_reg_array_size = ARRAY_SIZE(csiphy_data_rate_1_2_1_1),
++		.data_rate_reg_array = { csiphy_data_rate_1_2_1_1 },
++	},
++	{
++		.bandwidth = 10260000000ULL,
++		.data_rate_reg_array_size = ARRAY_SIZE(csiphy_data_rate_1_2_1_2),
++		.data_rate_reg_array = { csiphy_data_rate_1_2_1_2 },
++	},
++};
++
++static struct data_rate_settings_t data_rate_delta_table_1_2_1 = {
++	.num_data_rate_settings = ARRAY_SIZE(csiphy_data_rates_1_2_1),
++	.data_rate_settings = csiphy_data_rates_1_2_1,
++};
++
++static struct csiphy_reg_parms_t csiphy_v1_2_1 = {
++	.mipi_csiphy_interrupt_status0_addr = 0x8b0,
++	.mipi_csiphy_interrupt_clear0_addr = 0x858,
++	.mipi_csiphy_glbl_irq_cmd_addr = 0x828,
++	.csiphy_interrupt_status_size = ARRAY_SIZE(csiphy_irq_reg_1_2_1),
++	.csiphy_common_reg_array_size = ARRAY_SIZE(csiphy_common_reg_1_2_1),
++	.csiphy_reset_enter_array_size = ARRAY_SIZE(csiphy_reset_reg_1_2_1),
++	.csiphy_2ph_config_array_size = 20,
++	.csiphy_3ph_config_array_size = 34,
++	.csiphy_2ph_combo_config_array_size = 20,
++};
++
++static struct csiphy_ctrl_t ctrl_reg_1_2_1 = {
++	.csiphy_reg = &csiphy_v1_2_1,
++	.csiphy_common_reg = csiphy_common_reg_1_2_1,
++	.csiphy_irq_reg = csiphy_irq_reg_1_2_1,
++	.csiphy_reset_enter_regs = csiphy_reset_reg_1_2_1,
++	.csiphy_lane_config_reg = &csiphy_common_reg_1_2_1[0],
++	.csiphy_2ph_reg = csiphy_2ph_v1_2_1_reg[0],
++	.csiphy_2ph_combo_mode_reg = csiphy_2ph_v1_2_1_combo_mode_reg[0],
++	.csiphy_3ph_reg = csiphy_3ph_v1_2_1_reg[0],
++	.getclockvoting = get_clk_voting_dynamic,
++	.data_rates_settings_table = &data_rate_delta_table_1_2_1,
++};
++
++#endif /* _CAM_CSIPHY_1_2_1_HWREG_H_ */
+--- a/drivers/cam_sensor_module/cam_flash/cam_flash_core.c
++++ b/drivers/cam_sensor_module/cam_flash/cam_flash_core.c
+@@ -4,6 +4,7 @@
+  * Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
+  */
+ 
++#include "cam_uapi_compat.h"
+ #include <linux/module.h>
+ 
+ #include "cam_sensor_cmn_header.h"
+@@ -68,7 +69,7 @@
+ 		fctrl->nrt_info.num_iterations = 0;
+ 		fctrl->nrt_info.led_on_delay_ms = 0;
+ 		fctrl->nrt_info.led_off_delay_ms = 0;
+-		for (j = 0; j < CAM_FLASH_MAX_LED_TRIGGERS; j++)
++		for (j = 0; j < CAM_FLASH_INTERNAL_LEDS; j++)
+ 			fctrl->nrt_info.led_current_ma[j] = 0;
+ 	}
+ 
+@@ -252,7 +253,7 @@
+ 			flash_data->cmn_attr.request_id = 0;
+ 			flash_data->cmn_attr.is_settings_valid = false;
+ 			flash_data->cmn_attr.count = 0;
+-			for (j = 0; j < CAM_FLASH_MAX_LED_TRIGGERS; j++)
++			for (j = 0; j < CAM_FLASH_INTERNAL_LEDS; j++)
+ 				flash_data->led_current_ma[j] = 0;
+ 		}
+ 
+@@ -275,7 +276,7 @@
+ 		flash_data->cmn_attr.is_settings_valid =
+ 			false;
+ 		flash_data->cmn_attr.count = 0;
+-		for (i = 0; i < CAM_FLASH_MAX_LED_TRIGGERS; i++)
++		for (i = 0; i < CAM_FLASH_INTERNAL_LEDS; i++)
+ 			flash_data->led_current_ma[i] = 0;
+ 	} else if ((type == FLUSH_REQ) && (req_id == 0)) {
+ 		/* Handels NonRealTime usecase */
+@@ -392,6 +393,21 @@
+ 
+ 	soc_private = (struct cam_flash_private_soc *)
+ 		flash_ctrl->soc_info.soc_private;
++
++	if (cam_uapi_profile == CAM_UAPI_FX3_419) {
++		bool torch = op == CAMERA_SENSOR_FLASH_OP_FIRELOW;
++		struct led_trigger **triggers = torch ? flash_ctrl->torch_trigger :
++			flash_ctrl->flash_trigger;
++		u32 count = torch ? flash_ctrl->torch_num_sources :
++			flash_ctrl->flash_num_sources;
++
++		if (!count || !cam_flash_trigger_ready(flash_ctrl->switch_trigger))
++			return -ENODEV;
++		for (i = 0; i < count; i++)
++			if (flash_data->led_current_ma[i] &&
++			    !cam_flash_trigger_ready(triggers[i]))
++				return -ENODEV;
++	}
+ 
+ 	if (op == CAMERA_SENSOR_FLASH_OP_FIRELOW) {
+ 		for (i = 0; i < flash_ctrl->torch_num_sources; i++) {
+@@ -681,7 +697,7 @@
+ 	flash_data->cmn_attr.is_settings_valid = false;
+ 	flash_data->cmn_attr.count = 0;
+ 
+-	for (i = 0; i < CAM_FLASH_MAX_LED_TRIGGERS; i++)
++	for (i = 0; i < CAM_FLASH_INTERNAL_LEDS; i++)
+ 		flash_data->led_current_ma[i] = 0;
+ 
+ 	return 0;
+@@ -1496,8 +1512,14 @@
+ 	struct cam_config_dev_cmd config;
+ 	struct cam_req_mgr_add_request add_req = {0};
+ 	struct cam_flash_init *cam_flash_info = NULL;
+-	struct cam_flash_set_rer *flash_rer_info = NULL;
+-	struct cam_flash_set_on_off *flash_operation_info = NULL;
++	struct cam_419_flash_rer rer;
++	struct cam_419_flash_on_off operation;
++	struct cam_419_flash_rer *flash_rer_info = &rer;
++	struct cam_419_flash_on_off *flash_operation_info = &operation;
++	bool legacy = cam_uapi_legacy();
++	size_t on_off_size = legacy ? sizeof(operation) : sizeof(struct cam_flash_set_on_off);
++	size_t rer_size = legacy ? sizeof(rer) : sizeof(struct cam_flash_set_rer);
++	u32 max_leds = legacy ? CAM_FLASH_INTERNAL_LEDS : CAM_FLASH_MAX_LED_TRIGGERS;
+ 	struct cam_flash_query_curr *flash_query_info = NULL;
+ 	struct cam_flash_frame_setting *flash_data = NULL;
+ 	struct cam_flash_private_soc *soc_private = NULL;
+@@ -1619,7 +1641,7 @@
+ 			CAM_INFO(CAM_FLASH, "INIT_FIRE Operation for dev_hdl: 0x%x",
+ 				fctrl->bridge_intf.device_hdl);
+ 
+-			if (remain_len < sizeof(struct cam_flash_set_on_off)) {
++			if (min_t(size_t, remain_len, cmd_desc->length) < on_off_size) {
+ 				CAM_ERR(CAM_FLASH, "Not enough buffer");
+ 				rc = -EINVAL;
+ 				cam_mem_put_cpu_buf(cmd_desc->mem_handle);
+@@ -1627,18 +1649,10 @@
+ 				return rc;
+ 			}
+ 
+-			flash_operation_info =
+-				(struct cam_flash_set_on_off *) cmd_buf;
+-			if (!flash_operation_info) {
+-				CAM_ERR(CAM_FLASH,
+-					"flash_operation_info Null");
+-				cam_mem_put_cpu_buf(cmd_desc->mem_handle);
+-				cam_mem_put_cpu_buf(config.packet_handle);
+-				rc = -EINVAL;
+-				return rc;
+-			}
+-			if (flash_operation_info->count >
+-				CAM_FLASH_MAX_LED_TRIGGERS) {
++			memset(&operation, 0, sizeof(operation));
++			memcpy(&operation, cmd_buf, legacy ? sizeof(operation) :
++				offsetof(struct cam_flash_set_on_off, time_on_duration_ns));
++			if (flash_operation_info->count > max_leds) {
+ 				CAM_ERR(CAM_FLASH, "led count out of limit");
+ 				cam_mem_put_cpu_buf(cmd_desc->mem_handle);
+ 				cam_mem_put_cpu_buf(config.packet_handle);
+@@ -1727,7 +1741,7 @@
+ 				flash_data->cmn_attr.is_settings_valid = false;
+ 				return -EINVAL;
+ 			}
+-			if (remain_len < sizeof(struct cam_flash_set_on_off)) {
++			if (min_t(size_t, remain_len, cmd_desc->length) < on_off_size) {
+ 				CAM_ERR(CAM_FLASH, "Not enough buffer");
+ 				rc = -EINVAL;
+ 				cam_mem_put_cpu_buf(cmd_desc->mem_handle);
+@@ -1735,18 +1749,10 @@
+ 				return rc;
+ 			}
+ 
+-			flash_operation_info =
+-				(struct cam_flash_set_on_off *) cmd_buf;
+-			if (!flash_operation_info) {
+-				CAM_ERR(CAM_FLASH,
+-					"flash_operation_info Null");
+-				rc = -EINVAL;
+-				cam_mem_put_cpu_buf(cmd_desc->mem_handle);
+-				cam_mem_put_cpu_buf(config.packet_handle);
+-				return rc;
+-			}
+-			if (flash_operation_info->count >
+-				CAM_FLASH_MAX_LED_TRIGGERS) {
++			memset(&operation, 0, sizeof(operation));
++			memcpy(&operation, cmd_buf, legacy ? sizeof(operation) :
++				offsetof(struct cam_flash_set_on_off, time_on_duration_ns));
++			if (flash_operation_info->count > max_leds) {
+ 				CAM_ERR(CAM_FLASH, "led count out of limit");
+ 				cam_mem_put_cpu_buf(cmd_desc->mem_handle);
+ 				cam_mem_put_cpu_buf(config.packet_handle);
+@@ -1769,10 +1775,10 @@
+ 				CAMERA_SENSOR_FLASH_OP_FIREDURATION) {
+ 				/* Active time for the preflash */
+ 				flash_data->flash_active_time_ms =
+-				(flash_operation_info->time_on_duration_ns)
++				((legacy ? 0 : ((struct cam_flash_set_on_off *)cmd_buf)->time_on_duration_ns))
+ 					/ 1000000;
+ 				flash_data->flash_on_wait_time_ms =
+-				(flash_operation_info->led_on_wait_time_ns)
++				((legacy ? 0 : ((struct cam_flash_set_on_off *)cmd_buf)->led_on_wait_time_ns))
+ 					/ 1000000;
+ 				CAM_DBG(CAM_FLASH,
+ 					"PRECISE FLASH: active wait tme:%llu duration: %llu",
+@@ -1820,25 +1826,17 @@
+ 		switch (cmn_hdr->cmd_type) {
+ 		case CAMERA_SENSOR_FLASH_CMD_TYPE_WIDGET: {
+ 			CAM_DBG(CAM_FLASH, "Widget Flash Operation");
+-			if (remain_len < sizeof(struct cam_flash_set_on_off)) {
++			if (min_t(size_t, remain_len, cmd_desc->length) < on_off_size) {
+ 				CAM_ERR(CAM_FLASH, "Not enough buffer");
+ 				rc = -EINVAL;
+ 				cam_mem_put_cpu_buf(cmd_desc->mem_handle);
+ 				cam_mem_put_cpu_buf(config.packet_handle);
+ 				return rc;
+ 			}
+-			flash_operation_info =
+-				(struct cam_flash_set_on_off *) cmd_buf;
+-			if (!flash_operation_info) {
+-				CAM_ERR(CAM_FLASH,
+-					"flash_operation_info Null");
+-				rc = -EINVAL;
+-				cam_mem_put_cpu_buf(cmd_desc->mem_handle);
+-				cam_mem_put_cpu_buf(config.packet_handle);
+-				return rc;
+-			}
+-			if (flash_operation_info->count >
+-				CAM_FLASH_MAX_LED_TRIGGERS) {
++			memset(&operation, 0, sizeof(operation));
++			memcpy(&operation, cmd_buf, legacy ? sizeof(operation) :
++				offsetof(struct cam_flash_set_on_off, time_on_duration_ns));
++			if (flash_operation_info->count > max_leds) {
+ 				CAM_ERR(CAM_FLASH, "led count out of limit");
+ 				rc = -EINVAL;
+ 				cam_mem_put_cpu_buf(cmd_desc->mem_handle);
+@@ -1880,13 +1878,25 @@
+ 				(struct cam_flash_query_curr *)cmd_buf;
+ #if __or(IS_REACHABLE(CONFIG_LEDS_QPNP_FLASH_V2), \
+ 			IS_REACHABLE(CONFIG_LEDS_QTI_FLASH))
+-#ifdef OPLUS_FEATURE_CAMERA_COMMON
++#if defined(OPLUS_FEATURE_CAMERA_COMMON) && IS_REACHABLE(CONFIG_LEDS_QTI_FLASH)
+ 			rc = set_flash_max_current_mA(fctrl->flash_max_current);
+ 			CAM_DBG(CAM_FLASH,"set_flash_max_current_mA");
+ #endif
+-			rc = cam_flash_led_prepare(fctrl->switch_trigger,
+-				QUERY_MAX_AVAIL_CURRENT, &query_curr_ma,
+-				soc_private->is_wled_flash);
++			if (cam_uapi_profile == CAM_UAPI_FX3_419 &&
++			    !cam_flash_trigger_ready(fctrl->switch_trigger)) {
++				rc = 0;
++			} else {
++				rc = cam_flash_led_prepare(fctrl->switch_trigger,
++					QUERY_MAX_AVAIL_CURRENT, &query_curr_ma,
++					soc_private->is_wled_flash);
++			}
++			if (cam_uapi_profile == CAM_UAPI_FX3_419 &&
++			    (rc == -ENODEV || rc == -ENOENT || rc == -ENXIO ||
++			     rc == -EPROBE_DEFER)) {
++				/* The stock DT can lack battery IIO channels. */
++				query_curr_ma = 0;
++				rc = 0;
++			}
+ 
+ 			CAM_DBG(CAM_FLASH, "query_curr_ma = %d",
+ 				query_curr_ma);
+@@ -1906,24 +1916,16 @@
+ 		}
+ 		case CAMERA_SENSOR_FLASH_CMD_TYPE_RER: {
+ 			rc = 0;
+-			if (remain_len < sizeof(struct cam_flash_set_rer)) {
++			if (min_t(size_t, remain_len, cmd_desc->length) < rer_size) {
+ 				CAM_ERR(CAM_FLASH, "Not enough buffer");
+ 				rc = -EINVAL;
+ 				cam_mem_put_cpu_buf(cmd_desc->mem_handle);
+ 				cam_mem_put_cpu_buf(config.packet_handle);
+ 				return rc;
+ 			}
+-			flash_rer_info = (struct cam_flash_set_rer *)cmd_buf;
+-			if (!flash_rer_info) {
+-				CAM_ERR(CAM_FLASH,
+-					"flash_rer_info Null");
+-				rc = -EINVAL;
+-				cam_mem_put_cpu_buf(cmd_desc->mem_handle);
+-				cam_mem_put_cpu_buf(config.packet_handle);
+-				return rc;
+-			}
+-			if (flash_rer_info->count >
+-				CAM_FLASH_MAX_LED_TRIGGERS) {
++			memset(&rer, 0, sizeof(rer));
++			memcpy(&rer, cmd_buf, rer_size);
++			if (flash_rer_info->count > max_leds) {
+ 				CAM_ERR(CAM_FLASH, "led count out of limit");
+ 				rc = -EINVAL;
+ 				cam_mem_put_cpu_buf(cmd_desc->mem_handle);
+--- a/drivers/cam_sensor_module/cam_flash/cam_flash_dev.c
++++ b/drivers/cam_sensor_module/cam_flash/cam_flash_dev.c
+@@ -5,6 +5,7 @@
+  *
+  */
+ 
++#include "cam_uapi_compat.h"
+ #include <linux/module.h>
+ #include "cam_flash_dev.h"
+ #include "cam_flash_soc.h"
+@@ -88,6 +89,9 @@
+ 		if (rc) {
+ 			CAM_ERR(CAM_FLASH, "Failed Copy to User with rc = %d",
+ 				rc);
++			cam_destroy_device_hdl(flash_acq_dev.device_handle);
++			fctrl->bridge_intf.device_hdl = -1;
++			fctrl->bridge_intf.session_hdl = -1;
+ 			rc = -EFAULT;
+ 			goto release_mutex;
+ 		}
+@@ -146,6 +150,33 @@
+ 	case CAM_QUERY_CAP: {
+ 		struct cam_flash_query_cap_info flash_cap = {0};
+ 
++		if (cam_uapi_legacy()) {
++			struct cam_419_flash_cap legacy = { .slot_info = fctrl->soc_info.index };
++
++			if (cam_uapi_profile != CAM_UAPI_FX3_419 ||
++			    cam_flash_trigger_ready(fctrl->switch_trigger)) {
++				for (i = 0; i < fctrl->flash_num_sources; i++) {
++					if (cam_uapi_profile == CAM_UAPI_FX3_419 &&
++					    !cam_flash_trigger_ready(fctrl->flash_trigger[i]))
++						continue;
++					legacy.max_current_flash[i] = soc_private->flash_max_current[i];
++					legacy.max_duration_flash[i] = soc_private->flash_max_duration[i];
++				}
++				for (i = 0; i < fctrl->torch_num_sources; i++) {
++					if (cam_uapi_profile == CAM_UAPI_FX3_419 &&
++					    !cam_flash_trigger_ready(fctrl->torch_trigger[i]))
++						continue;
++					legacy.max_current_torch[i] = soc_private->torch_max_current[i];
++				}
++			}
++			if (copy_to_user(u64_to_user_ptr(cmd->handle), &legacy, sizeof(legacy))) {
++				rc = -EFAULT;
++				goto release_mutex;
++			}
++			fctrl->apply_streamoff = false;
++			break;
++		}
++
+ 		CAM_DBG(CAM_FLASH, "CAM_QUERY_CAP_V1");
+ 		flash_cap.slot_info  = fctrl->soc_info.index;
+ 		for (i = 0; i < fctrl->flash_num_sources; i++) {
+@@ -177,14 +208,14 @@
+ 		flash_cap.flash_type = soc_private->flash_type;
+ 		flash_cap.version = 1;
+ 		flash_cap.num_valid_params = 0;
+-		for (i = 0; i < fctrl->flash_num_sources; i++) {
++		for (i = 0; i < min_t(u32, fctrl->flash_num_sources, CAM_FLASH_MAX_LED_TRIGGERS); i++) {
+ 			flash_cap.max_current_flash[i] =
+ 				soc_private->flash_max_current[i];
+ 			flash_cap.max_duration_flash[i] =
+ 				soc_private->flash_max_duration[i];
+ 		}
+ 
+-		for (i = 0; i < fctrl->torch_num_sources; i++)
++		for (i = 0; i < min_t(u32, fctrl->torch_num_sources, CAM_FLASH_MAX_LED_TRIGGERS); i++)
+ 			flash_cap.max_current_torch[i] =
+ 				soc_private->torch_max_current[i];
+ 
+@@ -479,8 +510,9 @@
+ 	rc = cam_flash_get_dt_data(fctrl, &fctrl->soc_info);
+ 	if (rc) {
+ 		CAM_ERR(CAM_FLASH, "cam_flash_get_dt_data failed with %d", rc);
++		platform_set_drvdata(pdev, NULL);
+ 		kfree(fctrl);
+-		return -EINVAL;
++		return rc;
+ 	}
+ 
+ 	if (of_find_property(pdev->dev.of_node, "cci-master", NULL)) {
+@@ -595,7 +627,9 @@
+ 
+ 	fctrl->flash_state = CAM_FLASH_STATE_INIT;
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
+-	oplus_cam_flash_proc_init(fctrl, pdev);
++	/* FX3 uses the CamX control path; do not publish legacy factory hooks. */
++	if (cam_uapi_profile != CAM_UAPI_FX3_419)
++		oplus_cam_flash_proc_init(fctrl, pdev);
+ #endif
+ 	CAM_DBG(CAM_FLASH, "Component bound successfully");
+ 	return rc;
+@@ -604,6 +638,8 @@
+ 	kfree(fctrl->io_master_info.cci_client);
+ 	fctrl->io_master_info.cci_client = NULL;
+ free_resource:
++	cam_flash_put_source_node_data(fctrl);
++	platform_set_drvdata(pdev, NULL);
+ 	kfree(fctrl->i2c_data.per_frame);
+ 	kfree(fctrl->soc_info.soc_private);
+ 	cam_soc_util_release_platform_resource(&fctrl->soc_info);
+@@ -636,6 +672,7 @@
+ 	mutex_unlock(&fctrl->flash_mutex);
+ 	cam_unregister_subdev(&(fctrl->v4l2_dev_str));
+ 	cam_flash_put_source_node_data(fctrl);
++	kfree(fctrl->soc_info.soc_private);
+ 	platform_set_drvdata(pdev, NULL);
+ 	v4l2_set_subdevdata(&fctrl->v4l2_dev_str.sd, NULL);
+ 	kfree(fctrl);
+--- a/drivers/cam_sensor_module/cam_flash/cam_flash_dev.h
++++ b/drivers/cam_sensor_module/cam_flash/cam_flash_dev.h
+@@ -7,6 +7,8 @@
+ 
+ #ifndef _CAM_FLASH_DEV_H_
+ #define _CAM_FLASH_DEV_H_
++
++#define CAM_FLASH_INTERNAL_LEDS 3
+ 
+ #include <linux/leds.h>
+ #include <linux/platform_device.h>
+@@ -51,6 +53,23 @@
+ #define CAM_FLASH_PACKET_OPCODE_STREAM_OFF           3
+ #define CAM_FLASH_PACKET_OPCODE_INIT_FIRE            4
+ 
++/* A DT trigger can exist before its physical LED has bound. */
++static inline bool cam_flash_trigger_ready(struct led_trigger *trigger)
++{
++#if IS_ENABLED(CONFIG_LEDS_TRIGGERS)
++	bool ready;
++
++	if (!trigger)
++		return false;
++	read_lock(&trigger->leddev_list_lock);
++	ready = !list_empty(&trigger->led_cdevs);
++	read_unlock(&trigger->leddev_list_lock);
++	return ready;
++#else
++	return false;
++#endif
++}
++
+ struct cam_flash_ctrl;
+ 
+ enum cam_flash_switch_trigger_ops {
+@@ -128,7 +147,7 @@
+ 	uint16_t                     led_on_delay_ms;
+ 	uint16_t                     led_off_delay_ms;
+ 	int8_t                       opcode;
+-	uint32_t                     led_current_ma[CAM_FLASH_MAX_LED_TRIGGERS];
++	uint32_t                     led_current_ma[CAM_FLASH_INTERNAL_LEDS];
+ 	uint64_t                     flash_active_time_ms;
+ 	uint64_t                     flash_on_wait_time_ms;
+ };
+@@ -149,13 +168,13 @@
+ 
+ struct cam_flash_private_soc {
+ 	const char   *switch_trigger_name;
+-	const char   *flash_trigger_name[CAM_FLASH_MAX_LED_TRIGGERS];
+-	uint32_t     flash_op_current[CAM_FLASH_MAX_LED_TRIGGERS];
+-	uint32_t     flash_max_current[CAM_FLASH_MAX_LED_TRIGGERS];
+-	uint32_t     flash_max_duration[CAM_FLASH_MAX_LED_TRIGGERS];
+-	const char   *torch_trigger_name[CAM_FLASH_MAX_LED_TRIGGERS];
+-	uint32_t     torch_op_current[CAM_FLASH_MAX_LED_TRIGGERS];
+-	uint32_t     torch_max_current[CAM_FLASH_MAX_LED_TRIGGERS];
++	const char   *flash_trigger_name[CAM_FLASH_INTERNAL_LEDS];
++	uint32_t     flash_op_current[CAM_FLASH_INTERNAL_LEDS];
++	uint32_t     flash_max_current[CAM_FLASH_INTERNAL_LEDS];
++	uint32_t     flash_max_duration[CAM_FLASH_INTERNAL_LEDS];
++	const char   *torch_trigger_name[CAM_FLASH_INTERNAL_LEDS];
++	uint32_t     torch_op_current[CAM_FLASH_INTERNAL_LEDS];
++	uint32_t     torch_max_current[CAM_FLASH_INTERNAL_LEDS];
+ 	bool         is_wled_flash;
+ 	uint32_t     flash_type;
+ };
+@@ -217,8 +236,8 @@
+ 	uint8_t                             flash_type;
+ 	bool                                is_regulator_enabled;
+ 	struct cam_flash_func_tbl           func_tbl;
+-	struct led_trigger           *flash_trigger[CAM_FLASH_MAX_LED_TRIGGERS];
+-	struct led_trigger           *torch_trigger[CAM_FLASH_MAX_LED_TRIGGERS];
++	struct led_trigger           *flash_trigger[CAM_FLASH_INTERNAL_LEDS];
++	struct led_trigger           *torch_trigger[CAM_FLASH_INTERNAL_LEDS];
+ /* I2C related setting */
+ 	enum   cci_i2c_master_t             cci_i2c_master;
+ 	enum   cci_device_num               cci_num;
+--- a/drivers/cam_sensor_module/cam_flash/cam_flash_soc.c
++++ b/drivers/cam_sensor_module/cam_flash/cam_flash_soc.c
+@@ -5,6 +5,7 @@
+  *
+  */
+ 
++#include "cam_uapi_compat.h"
+ #include <linux/of.h>
+ #include <linux/of_gpio.h>
+ #include "cam_flash_soc.h"
+@@ -30,7 +31,7 @@
+ 	}
+ 
+ 	if (fctrl->flash_num_sources) {
+-		if (fctrl->flash_num_sources > CAM_FLASH_MAX_LED_TRIGGERS) {
++		if (fctrl->flash_num_sources > CAM_FLASH_INTERNAL_LEDS) {
+ 			CAM_ERR(CAM_FLASH, "Invalid LED count: %d", count);
+ 			return;
+ 		}
+@@ -46,7 +47,7 @@
+ 	}
+ 
+ 	if (fctrl->torch_num_sources) {
+-		if (fctrl->torch_num_sources > CAM_FLASH_MAX_LED_TRIGGERS) {
++		if (fctrl->torch_num_sources > CAM_FLASH_INTERNAL_LEDS) {
+ 			CAM_ERR(CAM_FLASH, "Invalid LED count: %d", count);
+ 			return;
+ 		}
+@@ -95,6 +96,7 @@
+ 		if (rc) {
+ 			CAM_ERR(CAM_FLASH,
+ 				"default-led-trigger read failed rc=%d", rc);
++			rc = 0;
+ 		} else {
+ 			CAM_DBG(CAM_FLASH, "switch trigger %s",
+ 				soc_private->switch_trigger_name);
+@@ -109,7 +111,8 @@
+ 	if (of_get_property(of_node, "flash-source", &count)) {
+ 		count /= sizeof(uint32_t);
+ 
+-		if (count > CAM_FLASH_MAX_LED_TRIGGERS) {
++		if (count > (cam_uapi_legacy() ? CAM_FLASH_INTERNAL_LEDS :
++		    CAM_FLASH_MAX_LED_TRIGGERS)) {
+ 			CAM_ERR(CAM_FLASH, "Invalid LED count: %d", count);
+ 			return -EINVAL;
+ 		}
+@@ -130,6 +133,7 @@
+ 			if (rc) {
+ 				CAM_WARN(CAM_FLASH,
+ 				"defalut-led-trigger read failed rc=%d", rc);
++				rc = 0;
+ 				of_node_put(flash_src_node);
+ 				continue;
+ 			}
+@@ -158,14 +162,16 @@
+ 				rc = of_property_read_u32(flash_src_node,
+ 					"qcom,max-current",
+ 					&soc_private->flash_max_current[i]);
+-				rc &= of_property_read_u32(flash_src_node,
+-					"qcom,max-current-ma",
+-					&soc_private->flash_max_current[i]);
++				if (rc)
++					rc = of_property_read_u32(flash_src_node,
++						"qcom,max-current-ma",
++						&soc_private->flash_max_current[i]);
+ 				if (rc < 0) {
+ 					CAM_WARN(CAM_FLASH,
+ 					"LED FLASH max-current read fail: %d",
+ 						rc);
+ 					of_node_put(flash_src_node);
++					rc = 0;
+ 					continue;
+ 				}
+ 			}
+@@ -198,7 +204,8 @@
+ 
+ 	if (of_get_property(of_node, "torch-source", &count)) {
+ 		count /= sizeof(uint32_t);
+-		if (count > CAM_FLASH_MAX_LED_TRIGGERS) {
++		if (count > (cam_uapi_legacy() ? CAM_FLASH_INTERNAL_LEDS :
++		    CAM_FLASH_MAX_LED_TRIGGERS)) {
+ 			CAM_ERR(CAM_FLASH, "Invalid LED count : %d", count);
+ 			return -EINVAL;
+ 		}
+@@ -221,6 +228,7 @@
+ 			if (rc < 0) {
+ 				CAM_WARN(CAM_FLASH,
+ 					"default-trigger read failed");
++				rc = 0;
+ 				of_node_put(torch_src_node);
+ 				continue;
+ 			}
+@@ -248,14 +256,16 @@
+ 				rc = of_property_read_u32(torch_src_node,
+ 					"qcom,max-current",
+ 					&soc_private->torch_max_current[i]);
+-				rc &= of_property_read_u32(torch_src_node,
+-					"qcom,max-current-ma",
+-					&soc_private->torch_max_current[i]);
++				if (rc)
++					rc = of_property_read_u32(torch_src_node,
++						"qcom,max-current-ma",
++						&soc_private->torch_max_current[i]);
+ 				if (rc < 0) {
+ 					CAM_WARN(CAM_FLASH,
+ 					"LED-TORCH max-current read failed: %d",
+ 						rc);
+ 					of_node_put(torch_src_node);
++					rc = 0;
+ 					continue;
+ 				}
+ 			}
+@@ -277,7 +287,7 @@
+ 		}
+ 	}
+ 
+-	return rc;
++	return 0;
+ }
+ #endif
+ 
+@@ -328,7 +338,7 @@
+ 	fctrl->flash_max_current = 0;
+ 	rc = of_property_read_u32(of_node, "oplus,flash-max-current",
+ 		&fctrl->flash_max_current);
+-		pr_err("get flash_max_current = %d\n", &fctrl->flash_max_current);
++
+ 	if (rc < 0) {
+ 		pr_err("get flash_max_current failed rc %d\n", rc);
+ 	}
+@@ -341,6 +351,7 @@
+ 	if (rc) {
+ 		CAM_ERR(CAM_FLASH,
+ 			"cam_flash_get_pmic_source_info failed rc %d", rc);
++		cam_flash_put_source_node_data(fctrl);
+ 		goto free_soc_private;
+ 	}
+ #endif
+--- a/drivers/cam_sensor_module/cam_ois/cam_ois_core.c
++++ b/drivers/cam_sensor_module/cam_ois/cam_ois_core.c
+@@ -4,6 +4,7 @@
+  * Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
+  */
+ 
++#include "cam_uapi_compat.h"
+ #include <linux/module.h>
+ #include <linux/firmware.h>
+ 
+@@ -1420,6 +1421,9 @@
+ #endif
+ 
+ 	mutex_lock(&(o_ctrl->ois_mutex));
++	if (cam_uapi_profile == CAM_UAPI_FX3_419 && cmd->op_code == 0x8001)
++		cmd->op_code = 0x10d;
++
+ 	switch (cmd->op_code) {
+ 	case CAM_QUERY_CAP:
+ 		ois_cap.slot_info = o_ctrl->soc_info.index;
+--- a/drivers/cam_sensor_module/cam_res_mgr/cam_res_mgr.c
++++ b/drivers/cam_sensor_module/cam_res_mgr/cam_res_mgr.c
+@@ -42,6 +42,7 @@
+ 	mutex_lock(&cam_res->flash_res_lock);
+ 	list_for_each_entry_safe(flash_res, flash_temp,
+ 		&cam_res->flash_res_list, list) {
++		led_trigger_unregister_simple(flash_res->trigger);
+ 		list_del_init(&flash_res->list);
+ 		kfree(flash_res);
+ 	}
+@@ -50,14 +51,9 @@
+ 
+ void cam_res_mgr_led_trigger_register(const char *name, struct led_trigger **tp)
+ {
+-	bool found = false;
+ 	struct cam_flash_res *flash_res;
+ 
+ 	if (!cam_res) {
+-		/*
+-		 * If this driver not probed, then just register the
+-		 * led trigger.
+-		 */
+ 		led_trigger_register_simple(name, tp);
+ 		return;
+ 	}
+@@ -65,62 +61,53 @@
+ 	mutex_lock(&cam_res->flash_res_lock);
+ 	list_for_each_entry(flash_res, &cam_res->flash_res_list, list) {
+ 		if (!strcmp(flash_res->name, name)) {
+-			found = true;
+-			break;
+-		}
+-	}
++			flash_res->users++;
++			*tp = flash_res->trigger;
++			goto unlock;
++		}
++	}
++
++	*tp = NULL;
++	flash_res = kzalloc(sizeof(*flash_res), GFP_KERNEL);
++	if (!flash_res)
++		goto unlock;
++	led_trigger_register_simple(name, tp);
++	if (!*tp) {
++		kfree(flash_res);
++		goto unlock;
++	}
++
++	flash_res->trigger = *tp;
++	flash_res->name = name;
++	flash_res->users = 1;
++	list_add_tail(&flash_res->list, &cam_res->flash_res_list);
++
++unlock:
+ 	mutex_unlock(&cam_res->flash_res_lock);
+-
+-	if (found) {
+-		*tp = flash_res->trigger;
+-	} else {
+-		flash_res = kzalloc(sizeof(struct cam_flash_res), GFP_KERNEL);
+-		if (!flash_res) {
+-			CAM_ERR(CAM_RES,
+-				"Failed to malloc memory for flash_res:%s",
+-				name);
+-			*tp = NULL;
+-			return;
+-		}
+-
+-		led_trigger_register_simple(name, tp);
+-		INIT_LIST_HEAD(&flash_res->list);
+-		flash_res->trigger = *tp;
+-		flash_res->name = name;
+-
+-		mutex_lock(&cam_res->flash_res_lock);
+-		list_add_tail(&flash_res->list, &cam_res->flash_res_list);
+-		mutex_unlock(&cam_res->flash_res_lock);
+-	}
+ }
+ EXPORT_SYMBOL(cam_res_mgr_led_trigger_register);
+ 
+ void cam_res_mgr_led_trigger_unregister(struct led_trigger *tp)
+ {
+-	bool found = false;
+ 	struct cam_flash_res *flash_res;
+ 
++	if (!tp)
++		return;
+ 	if (!cam_res) {
+-		/*
+-		 * If this driver not probed, then just unregister the
+-		 * led trigger.
+-		 */
+ 		led_trigger_unregister_simple(tp);
+ 		return;
+ 	}
+ 
+ 	mutex_lock(&cam_res->flash_res_lock);
+ 	list_for_each_entry(flash_res, &cam_res->flash_res_list, list) {
+-		if (flash_res->trigger == tp) {
+-			found = true;
+-			break;
+-		}
+-	}
+-
+-	if (found) {
+-		led_trigger_unregister_simple(tp);
+-		list_del_init(&flash_res->list);
+-		kfree(flash_res);
++		if (flash_res->trigger != tp)
++			continue;
++		if (--flash_res->users == 0) {
++			led_trigger_unregister_simple(tp);
++			list_del(&flash_res->list);
++			kfree(flash_res);
++		}
++		break;
+ 	}
+ 	mutex_unlock(&cam_res->flash_res_lock);
+ }
+--- a/drivers/cam_sensor_module/cam_res_mgr/cam_res_mgr_private.h
++++ b/drivers/cam_sensor_module/cam_res_mgr/cam_res_mgr_private.h
+@@ -61,6 +61,7 @@
+ 	struct list_head   list;
+ 	const char         *name;
+ 	struct led_trigger *trigger;
++	unsigned int users;
+ };
+ 
+ /**
+--- a/drivers/cam_sensor_module/cam_sensor/cam_sensor_core.c
++++ b/drivers/cam_sensor_module/cam_sensor/cam_sensor_core.c
+@@ -4,6 +4,7 @@
+  * Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
+  */
+ 
++#include "cam_uapi_compat.h"
+ #include <linux/module.h>
+ #include <cam_sensor_cmn_header.h>
+ #include "cam_sensor_core.h"
+@@ -1054,6 +1055,8 @@
+ 	}
+ 
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
++	if (s_ctrl->hw_no_ops)
++		return 0;
+ 	chipid = cam_override_chipid(s_ctrl);
+ 
+ 	CAM_DBG(CAM_SENSOR, "%s read id: 0x%x expected id 0x%x || 0x%x:",
+@@ -1088,7 +1091,8 @@
+ 	}
+ #endif
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
+-        rc = cam_sensor_match_id_oem(s_ctrl,chipid);
++	if (cam_uapi_profile != CAM_UAPI_FX3_419)
++		rc = cam_sensor_match_id_oem(s_ctrl, chipid);
+ #endif
+ 
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
+@@ -1161,6 +1165,15 @@
+ 		return -EINVAL;
+ 	}
+ 
++	if (cam_uapi_legacy()) {
++		if (cmd->op_code == cam_uapi_legacy_req_base() + 1)
++			cmd->op_code = CAM_SENSOR_PROBE_CMD;
++		else if (cmd->op_code == CAM_SENSOR_PROBE_CMD)
++			return -EINVAL;
++		if (cam_uapi_profile == CAM_UAPI_FX3_419 && cmd->op_code == 0x153)
++			cmd->op_code = 0x8007;
++	}
++
+ 	power_info = &s_ctrl->sensordata->power_info;
+ 
+ 	if (cmd->op_code != CAM_SENSOR_PROBE_CMD) {
+@@ -1179,6 +1192,8 @@
+ 	switch (cmd->op_code) {
+ 	case CAM_SENSOR_PROBE_CMD: {
+ 		if (s_ctrl->is_probe_succeed == 1) {
++			if (cam_uapi_profile == CAM_UAPI_FX3_419)
++				cmd->reserved = s_ctrl->sensordata->slave_info.sensor_version;
+ 			CAM_WARN(CAM_SENSOR,
+ 				"Sensor %s already Probed in the slot",
+ 				s_ctrl->sensor_name);
+@@ -1345,6 +1360,8 @@
+ 		 * Set probe succeeded flag to 1 so that no other camera shall
+ 		 * probed on this slot
+ 		 */
++		if (cam_uapi_profile == CAM_UAPI_FX3_419)
++			cmd->reserved = s_ctrl->sensordata->slave_info.sensor_version;
+ 		s_ctrl->is_probe_succeed = 1;
+ 		s_ctrl->sensor_state = CAM_SENSOR_INIT;
+ 
+--- a/drivers/cam_sensor_module/cam_sensor/cam_sensor_dev.c
++++ b/drivers/cam_sensor_module/cam_sensor/cam_sensor_dev.c
+@@ -72,8 +72,12 @@
+ 		v4l2_get_subdevdata(sd);
+ 
+ 	switch (cmd) {
+-	case VIDIOC_CAM_CONTROL:
++	case VIDIOC_CAM_CONTROL: {
++		struct cam_control *control = arg;
++		u32 opcode = control->op_code;
++
+ 		rc = cam_sensor_driver_cmd(s_ctrl, arg);
++		control->op_code = opcode;
+ 		if (rc) {
+ 			if (rc == -EBADR)
+ 				CAM_INFO(CAM_SENSOR,
+@@ -83,6 +87,7 @@
+ 					"Failed in Driver cmd: %d", rc);
+ 		}
+ 		break;
++	}
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
+ 	/* Add for AT camera test */
+ 	case VIDIOC_CAM_FTM_POWNER_DOWN:
+--- a/drivers/cam_sensor_module/cam_sensor_utils/cam_sensor_cmn_header.h
++++ b/drivers/cam_sensor_module/cam_sensor_utils/cam_sensor_cmn_header.h
+@@ -277,6 +277,7 @@
+ 	uint8_t  addr_type;
+ 	uint8_t  data_type;
+ 	uint16_t sec_sensor_id;
++	u32 sensor_version;
+ #endif
+ };
+ 
+--- a/drivers/cam_sensor_module/cam_sensor_utils/cam_sensor_util.c
++++ b/drivers/cam_sensor_module/cam_sensor_utils/cam_sensor_util.c
+@@ -2296,8 +2296,9 @@
+ 					soc_info->rgltr_delay[vreg_idx]);
+ 				if (rc) {
+ 					CAM_ERR(CAM_SENSOR,
+-						"Reg Enable failed for %s",
+-						soc_info->rgltr_name[vreg_idx]);
++						"%s: enable %s failed: %d (packet %ld uV, vote %u..%u uV)",
++						soc_info->dev_name, soc_info->rgltr_name[vreg_idx],
++						rc, power_setting->config_val, seq_min_volt, seq_max_volt);
+ 					goto power_up_failed;
+ 				}
+ 				power_setting->data[0] =
+--- a/drivers/cam_utils/cam_soc_util.c
++++ b/drivers/cam_utils/cam_soc_util.c
+@@ -2260,13 +2260,10 @@
+ 			rc = gpio_request_one(gpio_tbl[i].gpio,
+ 				gpio_tbl[i].flags, gpio_tbl[i].label);
+ 			if (rc) {
+-				/*
+-				 * After GPIO request fails, contine to
+-				 * apply new gpios, outout a error message
+-				 * for driver bringup debug
+-				 */
+ 				CAM_ERR(CAM_UTIL, "gpio %d:%s request fails",
+ 					gpio_tbl[i].gpio, gpio_tbl[i].label);
++				gpio_free_array(gpio_tbl, i);
++				return rc;
+ 			}
+ 		}
+ 	} else {
+@@ -2540,7 +2537,9 @@
+ 
+ 	if (regulator_count_voltages(rgltr) > 0) {
+ 		regulator_set_load(rgltr, 0);
+-		regulator_set_voltage(rgltr, 0, rgltr_max_volt);
++		/* A disabled consumer must release its ceiling on a shared rail. */
++		if (rgltr_max_volt && regulator_set_voltage(rgltr, 0, INT_MAX))
++			CAM_WARN(CAM_UTIL, "%s failed to release voltage vote", rgltr_name);
+ 	}
+ 
+ 	return rc;
+@@ -2563,11 +2562,14 @@
+ 		CAM_DBG(CAM_UTIL, "voltage min=%d, max=%d",
+ 			rgltr_min_volt, rgltr_max_volt);
+ 
+-		rc = regulator_set_voltage(
+-			rgltr, rgltr_min_volt, rgltr_max_volt);
+-		if (rc) {
+-			CAM_ERR(CAM_UTIL, "%s set voltage failed", rgltr_name);
+-			return rc;
++		/* A 0..0 uV entry describes an enable-only supply. */
++		if (rgltr_min_volt || rgltr_max_volt) {
++			rc = regulator_set_voltage(rgltr, rgltr_min_volt, rgltr_max_volt);
++			if (rc) {
++				CAM_ERR(CAM_UTIL, "%s set voltage %u..%u uV failed: %d",
++					rgltr_name, rgltr_min_volt, rgltr_max_volt, rc);
++				return rc;
++			}
+ 		}
+ 
+ 		rc = regulator_set_load(rgltr, rgltr_op_mode);
+@@ -2600,7 +2602,7 @@
+ 
+ 	struct cam_soc_pinctrl_info *pctrl_info = &soc_info->pinctrl_info;
+ 
+-	if (pctrl_idx >= CAM_SOC_MAX_PINCTRL_MAP) {
++	if (pctrl_idx < 0 || pctrl_idx >= CAM_SOC_MAX_PINCTRL_MAP) {
+ 		CAM_ERR(CAM_UTIL, "Invalid Map idx: %d max supported: %d",
+ 			pctrl_idx, CAM_SOC_MAX_PINCTRL_MAP);
+ 		return -EINVAL;
+@@ -2622,19 +2624,41 @@
+ 		}
+ 	}
+ 
+-	if (pctrl_info->pctrl_state[pctrl_idx].gpio_state_suspend &&
+-		!active &&
+-		pctrl_info->pctrl_state[pctrl_idx].is_active) {
+-		rc = pinctrl_select_state(pctrl_info->pinctrl,
+-			pctrl_info->pctrl_state[pctrl_idx].gpio_state_suspend);
+-		if (rc)
+-			CAM_ERR(CAM_UTIL,
+-				"Pinctrl suspend state transition failed: rc: %d",
+-				rc);
+-		else {
++	if (!active && pctrl_info->pctrl_state[pctrl_idx].is_active) {
++		int j;
++		bool still_active = false;
++
++		if (!pctrl_info->pctrl_state[pctrl_idx].gpio_state_suspend) {
+ 			pctrl_info->pctrl_state[pctrl_idx].is_active = false;
+-			CAM_DBG(CAM_UTIL, "Pctrl_idx: %d is in suspend state",
++			return 0;
++		}
++
++		for (j = 0; j < CAM_SOC_MAX_PINCTRL_MAP; j++) {
++			if (j != pctrl_idx &&
++			    pctrl_info->pctrl_state[j].is_active &&
++			    pctrl_info->pctrl_state[j].gpio_state_suspend ==
++			    pctrl_info->pctrl_state[pctrl_idx].gpio_state_suspend) {
++				still_active = true;
++				break;
++			}
++		}
++
++		if (still_active) {
++			pctrl_info->pctrl_state[pctrl_idx].is_active = false;
++			CAM_DBG(CAM_UTIL, "Pctrl_idx: %d shared suspend deferred",
+ 				pctrl_idx);
++		} else {
++			rc = pinctrl_select_state(pctrl_info->pinctrl,
++				pctrl_info->pctrl_state[pctrl_idx].gpio_state_suspend);
++			if (rc)
++				CAM_ERR(CAM_UTIL,
++					"Pinctrl suspend state transition failed: rc: %d",
++					rc);
++			else {
++				pctrl_info->pctrl_state[pctrl_idx].is_active = false;
++				CAM_DBG(CAM_UTIL, "Pctrl_idx: %d is in suspend state",
++					pctrl_idx);
++			}
+ 		}
+ 	}
+ 
+@@ -2657,26 +2681,50 @@
+ 	int32_t num_of_string = 0;
+ 
+ 	device_pctrl->pinctrl = devm_pinctrl_get(dev);
+-	if (IS_ERR_OR_NULL(device_pctrl->pinctrl)) {
+-		CAM_DBG(CAM_UTIL, "Pinctrl not available");
++	if (IS_ERR(device_pctrl->pinctrl)) {
++		rc = PTR_ERR(device_pctrl->pinctrl);
+ 		device_pctrl->pinctrl = NULL;
+-		return 0;
++		return rc == -EPROBE_DEFER ? rc : 0;
+ 	}
+ 
+ 	num_of_map_idx = of_property_count_u32_elems(
+ 		of_node, "pctrl-idx-mapping");
+-	if (num_of_map_idx <= 0) {
++	if (!of_find_property(of_node, "pctrl-idx-mapping", NULL)) {
++		struct pinctrl_state *legacy_active;
++		struct pinctrl_state *legacy_suspend;
++
++		legacy_active = pinctrl_lookup_state(device_pctrl->pinctrl,
++			CAM_SOC_PINCTRL_STATE_DEFAULT);
++		legacy_suspend = pinctrl_lookup_state(device_pctrl->pinctrl,
++			CAM_SOC_PINCTRL_STATE_SLEEP);
++		if (!IS_ERR_OR_NULL(legacy_active)) {
++			if (IS_ERR(legacy_suspend))
++				legacy_suspend = NULL;
++			for (i = 0; i < CAM_SOC_MAX_PINCTRL_MAP; i++) {
++				device_pctrl->pctrl_state[i].gpio_state_active =
++					legacy_active;
++				device_pctrl->pctrl_state[i].gpio_state_suspend =
++					legacy_suspend;
++				device_pctrl->pctrl_state[i].is_active = false;
++			}
++			CAM_INFO(CAM_UTIL,
++				"Using legacy 4.19 cam_default/cam_suspend pinctrl for %s",
++				soc_info->dev_name);
++			return 0;
++		}
+ 		CAM_ERR(CAM_UTIL,
+ 			"Reading pctrl-idx-mapping failed");
+ 		return -EINVAL;
+ 	}
++
++	if (num_of_map_idx <= 0)
++		return -EINVAL;
+ 
+ 	num_of_string = of_property_count_strings(
+ 		of_node, "pctrl-map-names");
+ 	if (num_of_string <= 0) {
+ 		CAM_ERR(CAM_UTIL, "no pinctrl-mapping found for: %s",
+ 			soc_info->dev_name);
+-		device_pctrl->pinctrl = NULL;
+ 		return -EINVAL;
+ 	}
+ 
+@@ -2684,7 +2732,6 @@
+ 		CAM_ERR(CAM_UTIL,
+ 			"Incorrect inputs mapping-idx count: %d mapping-names: %d",
+ 			num_of_map_idx, num_of_string);
+-		device_pctrl->pinctrl = NULL;
+ 		return -EINVAL;
+ 	}
+ 
+@@ -2695,8 +2742,10 @@
+ 	}
+ 
+ 	for (i = 0; i < num_of_map_idx; i++) {
+-		of_property_read_u32_index(of_node,
++		rc = of_property_read_u32_index(of_node,
+ 			"pctrl-idx-mapping", i, &idx);
++		if (rc)
++			return rc;
+ 
+ 		if (idx >= CAM_SOC_MAX_PINCTRL_MAP) {
+ 			CAM_ERR(CAM_UTIL, "Invalid Index: %d max supported: %d",
+@@ -2751,6 +2800,7 @@
+ {
+ 	if (soc_info->pinctrl_info.pinctrl)
+ 		devm_pinctrl_put(soc_info->pinctrl_info.pinctrl);
++	memset(&soc_info->pinctrl_info, 0, sizeof(soc_info->pinctrl_info));
+ }
+ 
+ static void cam_soc_util_regulator_disable_default(
+@@ -2858,6 +2908,8 @@
+ 	mem_base = ioremap(mem_block_start, mem_block_size);
+ 
+ 	if (!mem_base) {
++		if (reserve_mem)
++			release_mem_region(mem_block_start, mem_block_size);
+ 		CAM_ERR(CAM_UTIL, "get mem base failed");
+ 	}
+ 
+@@ -2917,6 +2969,8 @@
+ 	}
+ 
+ 	if (!mem_base) {
++		if (reserve_mem)
++			release_mem_region(mem_block_start, mem_block_size);
+ 		CAM_ERR(CAM_UTIL, "get mem base failed");
+ 	}
+ 
+@@ -3013,6 +3067,7 @@
+ 	for (i = 0; i < soc_info->num_rgltr; i++) {
+ 		if (soc_info->rgltr_name[i] == NULL) {
+ 			CAM_ERR(CAM_UTIL, "can't find regulator name");
++			rc = -EINVAL;
+ 			goto put_regulator;
+ 		}
+ 
+@@ -3043,10 +3098,11 @@
+ 	for (i = 0; i < soc_info->num_clk; i++) {
+ 		soc_info->clk[i] = clk_get(soc_info->dev,
+ 			soc_info->clk_name[i]);
+-		if (!soc_info->clk[i]) {
++		if (IS_ERR_OR_NULL(soc_info->clk[i])) {
+ 			CAM_ERR(CAM_UTIL, "get failed for %s",
+ 				soc_info->clk_name[i]);
+-			rc = -ENOENT;
++			rc = soc_info->clk[i] ? PTR_ERR(soc_info->clk[i]) : -ENOENT;
++			soc_info->clk[i] = NULL;
+ 			goto put_clk;
+ 		}
+ 
+@@ -3117,13 +3173,13 @@
+ 	rc = cam_soc_util_request_pinctrl(soc_info);
+ 	if (rc) {
+ 		CAM_ERR(CAM_UTIL, "Failed in requesting Pinctrl, rc: %d", rc);
+-		goto put_clk;
++		goto put_pinctrl;
+ 	}
+ 
+ 	rc = cam_soc_util_request_gpio_table(soc_info, true);
+ 	if (rc) {
+ 		CAM_ERR(CAM_UTIL, "Failed in request gpio table, rc=%d", rc);
+-		goto put_clk;
++		goto put_pinctrl;
+ 	}
+ 
+ 	if (soc_info->clk_control_enable)
+@@ -3131,6 +3187,8 @@
+ 
+ 	return rc;
+ 
++put_pinctrl:
++	cam_soc_util_release_pinctrl(soc_info);
+ put_clk:
+ 
+ 	if (soc_info->mmrm_handle) {
+@@ -3154,33 +3212,29 @@
+ 	}
+ 
+ 	if (soc_info->irq_line) {
+-		disable_irq(soc_info->irq_line->start);
+-		devm_free_irq(soc_info->dev,
+-			soc_info->irq_line->start, irq_data);
++		devm_free_irq(soc_info->dev, soc_info->irq_line->start, irq_data);
++		soc_info->irq_data = NULL;
+ 	}
+ 
+ put_regulator:
+-	if (i == -1)
+-		i = soc_info->num_rgltr;
+-	for (i = i - 1; i >= 0; i--) {
++	/* Acquisition only takes references, so there is no enable to undo. */
++	for (i = soc_info->num_rgltr - 1; i >= 0; i--) {
+ 		if (soc_info->rgltr[i]) {
+-			regulator_disable(soc_info->rgltr[i]);
+ 			regulator_put(soc_info->rgltr[i]);
+ 			soc_info->rgltr[i] = NULL;
+ 		}
+ 	}
+ 
+ unmap_base:
+-	if (i == -1)
+-		i = soc_info->num_reg_map;
+-	for (i = i - 1; i >= 0; i--) {
++	for (i = soc_info->num_reg_map - 1; i >= 0; i--) {
++		iounmap(soc_info->reg_map[i].mem_base);
+ 		if (soc_info->reserve_mem)
+ 			release_mem_region(soc_info->mem_block[i]->start,
+ 				resource_size(soc_info->mem_block[i]));
+-		iounmap(soc_info->reg_map[i].mem_base);
+ 		soc_info->reg_map[i].mem_base = NULL;
+ 		soc_info->reg_map[i].size = 0;
+ 	}
++	soc_info->num_reg_map = 0;
+ 
+ 	return rc;
+ }
+@@ -3218,12 +3272,6 @@
+ 			regulator_put(soc_info->rgltr[i]);
+ 			soc_info->rgltr[i] = NULL;
+ 		}
+-	}
+-
+-	for (i = soc_info->num_reg_map - 1; i >= 0; i--) {
+-		iounmap(soc_info->reg_map[i].mem_base);
+-		soc_info->reg_map[i].mem_base = NULL;
+-		soc_info->reg_map[i].size = 0;
+ 	}
+ 
+ 	if (soc_info->irq_line) {
+@@ -3236,10 +3284,21 @@
+ 			}
+ 		}
+ 
+-		disable_irq(soc_info->irq_line->start);
+ 		devm_free_irq(soc_info->dev,
+ 			soc_info->irq_line->start, soc_info->irq_data);
+-	}
++		soc_info->irq_data = NULL;
++	}
++
++	for (i = soc_info->num_reg_map - 1; i >= 0; i--) {
++		iounmap(soc_info->reg_map[i].mem_base);
++		if (soc_info->reserve_mem)
++			release_mem_region(soc_info->mem_block[i]->start,
++				resource_size(soc_info->mem_block[i]));
++		soc_info->reg_map[i].mem_base = NULL;
++		soc_info->reg_map[i].size = 0;
++	}
++
++	soc_info->num_reg_map = 0;
+ 
+ 	cam_soc_util_release_pinctrl(soc_info);
+ 
+--- /dev/null
++++ b/drivers/cam_utils/cam_uapi_compat.c
+@@ -0,0 +1,49 @@
++// SPDX-License-Identifier: GPL-2.0-only
++#include <linux/module.h>
++#include <linux/of.h>
++#include "cam_uapi_compat.h"
++
++enum cam_uapi_profile cam_uapi_profile;
++static char *compat_profile = "auto";
++module_param(compat_profile, charp, 0444);
++MODULE_PARM_DESC(compat_profile, "auto, fx3_419, op_sm8250_419, or native_515");
++
++int cam_uapi_init(void)
++{
++	struct device_node *root;
++	const char *model;
++	u32 project = 0;
++
++	cam_uapi_check_layout();
++	if (!strcmp(compat_profile, "native_515"))
++		return 0;
++	if (!strcmp(compat_profile, "fx3_419")) {
++		cam_uapi_profile = CAM_UAPI_FX3_419;
++		return 0;
++	}
++	if (!strcmp(compat_profile, "op_sm8250_419")) {
++		cam_uapi_profile = CAM_UAPI_OP_SM8250_419;
++		return 0;
++	}
++	if (strcmp(compat_profile, "auto"))
++		return -EINVAL;
++
++	root = of_find_node_by_path("/");
++	if (!root)
++		return 0;
++	of_property_read_u32(root, "oplus,project-id", &project);
++	if (project == 20061 || of_machine_is_compatible("oppo,pedm00") ||
++	    (!of_property_read_string(root, "model", &model) &&
++	     (strstr(model, "PEDM00") || strstr(model, "Find X3"))))
++		cam_uapi_profile = CAM_UAPI_FX3_419;
++	else if (project == 19805 || project == 20828 ||
++		 project == 19821 || project == 19811 ||
++		 of_machine_is_compatible("oneplus,kebab") ||
++		 of_machine_is_compatible("oneplus,lemonades") ||
++		 of_machine_is_compatible("oneplus,instantnoodle") ||
++		 of_machine_is_compatible("oneplus,instantnoodlep"))
++		cam_uapi_profile = CAM_UAPI_OP_SM8250_419;
++	of_node_put(root);
++	pr_info("camera: selected UAPI profile %u\n", cam_uapi_profile);
++	return 0;
++}
+--- /dev/null
++++ b/drivers/cam_utils/cam_uapi_compat.h
+@@ -0,0 +1,150 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef CAM_UAPI_COMPAT_H
++#define CAM_UAPI_COMPAT_H
++
++#include <linux/build_bug.h>
++#include <media/cam_isp.h>
++#include <media/cam_req_mgr.h>
++
++enum cam_uapi_profile {
++	CAM_UAPI_NATIVE_515,
++	CAM_UAPI_FX3_419,
++	CAM_UAPI_OP_SM8250_419,
++};
++
++extern enum cam_uapi_profile cam_uapi_profile;
++int cam_uapi_init(void);
++
++static inline bool cam_uapi_legacy(void)
++{
++	return cam_uapi_profile != CAM_UAPI_NATIVE_515;
++}
++
++static inline u32 cam_uapi_legacy_req_base(void)
++{
++	return cam_uapi_profile == CAM_UAPI_FX3_419 ? 0x109 : 0x114;
++}
++
++struct cam_419_isp_dev_cap {
++	__u32 hw_type;
++	__u32 reserved;
++	struct cam_hw_version hw_version;
++};
++
++struct cam_419_isp_cap {
++	struct cam_iommu_handle device_iommu;
++	struct cam_iommu_handle cdm_iommu;
++	__s32 num_dev;
++	__u32 reserved;
++	struct cam_419_isp_dev_cap dev_caps[5];
++};
++
++struct cam_419_link_v2 {
++	__s32 session_hdl;
++	__u32 num_devices;
++	__s32 dev_hdls[128];
++	__s32 link_hdl;
++};
++
++struct cam_419_ver_info {
++	__u32 version;
++	union {
++		struct cam_req_mgr_link_info link_info_v1;
++		struct cam_419_link_v2 link_info_v2;
++	} u;
++};
++
++struct cam_419_link_control {
++	__s32 ops;
++	__s32 session_hdl;
++	__s32 num_links;
++	__s32 reserved;
++	__s32 link_hdls[2];
++};
++
++struct cam_419_error_msg {
++	__u32 error_type;
++	__u32 request_id;
++	__s32 device_hdl;
++	__s32 link_hdl;
++	__u64 resource_size;
++};
++
++struct cam_419_message {
++	__s32 session_hdl;
++	__s32 reserved;
++	union {
++		struct cam_419_error_msg err_msg;
++		struct cam_req_mgr_frame_msg frame_msg;
++	} u;
++};
++
++struct cam_419_flash_cap {
++	__u32 slot_info;
++	__u32 max_current_flash[3];
++	__u32 max_duration_flash[3];
++	__u32 max_current_torch[3];
++} __packed;
++
++struct cam_419_flash_rer {
++	__u32 count;
++	__u8 opcode;
++	__u8 cmd_type;
++	__u16 num_iteration;
++	__u32 led_on_delay_ms;
++	__u32 led_off_delay_ms;
++	__u32 led_current_ma[3];
++} __packed;
++
++struct cam_419_flash_on_off {
++	__u32 count;
++	__u8 opcode;
++	__u8 cmd_type;
++	__u16 reserved;
++	__u32 led_current_ma[3];
++} __packed;
++
++struct cam_419_eeprom_write {
++	__u32 cam_id;
++	__u32 baseAddr;
++	__u32 calibDataSize;
++	__u32 isWRP;
++	__u32 WRPaddr;
++	__u8 calibData[1689];
++} __packed;
++
++static inline void cam_uapi_check_layout(void)
++{
++	BUILD_BUG_ON(sizeof(struct cam_419_isp_dev_cap) != 24);
++	BUILD_BUG_ON(offsetof(struct cam_419_isp_dev_cap, reserved) != 4);
++	BUILD_BUG_ON(offsetof(struct cam_419_isp_dev_cap, hw_version) != 8);
++	BUILD_BUG_ON(sizeof(struct cam_419_isp_cap) != 144);
++	BUILD_BUG_ON(offsetof(struct cam_419_isp_cap, dev_caps) != 24);
++	BUILD_BUG_ON(sizeof(struct cam_isp_query_cap_cmd) != 216);
++	BUILD_BUG_ON(offsetof(struct cam_isp_query_cap_cmd, dev_caps) != 24);
++	BUILD_BUG_ON(sizeof(struct cam_acquire_hw_cmd_v1) != 32);
++	BUILD_BUG_ON(sizeof(struct cam_acquire_hw_cmd_v2) != 120);
++	BUILD_BUG_ON(offsetof(struct cam_acquire_hw_cmd_v1, resource_hdl) != 24);
++	BUILD_BUG_ON(offsetof(struct cam_acquire_hw_cmd_v2, hw_info) != 32);
++	BUILD_BUG_ON(sizeof(struct cam_419_link_v2) != 524);
++	BUILD_BUG_ON(offsetof(struct cam_419_link_v2, dev_hdls) != 8);
++	BUILD_BUG_ON(offsetof(struct cam_419_link_v2, link_hdl) != 520);
++	BUILD_BUG_ON(sizeof(struct cam_419_ver_info) != 528);
++	BUILD_BUG_ON(offsetof(struct cam_419_ver_info, u) != 4);
++	BUILD_BUG_ON(sizeof(struct cam_419_link_control) != 24);
++	BUILD_BUG_ON(offsetof(struct cam_419_link_control, link_hdls) != 16);
++	BUILD_BUG_ON(sizeof(struct cam_419_message) != 48);
++	BUILD_BUG_ON(offsetof(struct cam_419_message, u) != 8);
++	BUILD_BUG_ON(offsetof(struct cam_419_message, u.err_msg.resource_size) != 24);
++	BUILD_BUG_ON(sizeof(struct cam_419_flash_cap) != 40);
++	BUILD_BUG_ON(offsetof(struct cam_419_flash_cap, max_duration_flash) != 16);
++	BUILD_BUG_ON(offsetof(struct cam_419_flash_cap, max_current_torch) != 28);
++	BUILD_BUG_ON(sizeof(struct cam_419_flash_rer) != 28);
++	BUILD_BUG_ON(offsetof(struct cam_419_flash_rer, led_current_ma) != 16);
++	BUILD_BUG_ON(sizeof(struct cam_419_flash_on_off) != 20);
++	BUILD_BUG_ON(offsetof(struct cam_419_flash_on_off, led_current_ma) != 8);
++	BUILD_BUG_ON(sizeof(struct cam_419_eeprom_write) != 1709);
++	BUILD_BUG_ON(offsetof(struct cam_419_eeprom_write, calibData) != 20);
++}
++
++#endif
+--- a/drivers/camera_main.c
++++ b/drivers/camera_main.c
+@@ -3,6 +3,7 @@
+  * Copyright (c) 2019-2021, The Linux Foundation. All rights reserved.
+  * Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
+  */
++#include "cam_uapi_compat.h"
+ #include <linux/module.h>
+ #include <linux/build_bug.h>
+ 
+@@ -299,6 +300,10 @@
+ {
+ 	int rc;
+ 	uint i, j, num_inits;
++
++	rc = cam_uapi_init();
++	if (rc)
++		return rc;
+ 
+ 	CAM_INFO(CAM_UTIL, "%s", camera_banner);
+ 	rc = camera_verify_submodules();
+--- a/drivers/oplus/cam_sensor_module/cam_eeprom/oplus_cam_eeprom_core.c
++++ b/drivers/oplus/cam_sensor_module/cam_eeprom/oplus_cam_eeprom_core.c
+@@ -1,4 +1,5 @@
+ 
++#include "cam_uapi_compat.h"
+ #include <linux/module.h>
+ #include <linux/crc32.h>
+ #include <media/cam_sensor.h>
+@@ -628,7 +629,7 @@
+ 	int i = 0;
+ 	int j = 0;
+ 	uint32_t readcalibData;
+-	int32_t  rc = 0;
++	int32_t  rc = 0, write_rc = 0;
+ 	uint32_t    star_addr = 0x0000;
+ 	int32_t  m_eeprom_size;
+ 	struct cam_sensor_i2c_reg_setting  i2c_reg_settings;
+@@ -715,11 +716,13 @@
+ 			rc = camera_io_dev_write_continuous(&e_ctrl->io_master_info, &i2c_reg_settings, 1);
+ 			if (rc) {
+ 				CAM_ERR(CAM_EEPROM, "eeprom write failed rc %d", rc);
+-				return rc;
++				write_rc = rc;
++				break;
+ 			}
+ 		}
+ 	} else {
+ 		CAM_ERR(CAM_EEPROM, "eeprom write failed ");
++		write_rc = -EINVAL;
+ 	}
+ 
+ 	if (cam_write_eeprom->isWRP == 0x01) {
+@@ -769,7 +772,7 @@
+ 	}
+ 	CAM_INFO(CAM_EEPROM, "exit write eeprom !!!");
+ 
+-	return rc;
++	return write_rc ?: rc;
+ }
+ 
+ static int32_t cam_eeprom_write_data(struct cam_eeprom_ctrl_t *e_ctrl,
+@@ -787,7 +790,20 @@
+ 	}
+ 
+ 	memset(&cam_write_eeprom, 0, sizeof(struct cam_write_eeprom_t));
+-	if (copy_from_user(&cam_write_eeprom,
++	if (cam_uapi_legacy()) {
++		void __user *data = u64_to_user_ptr(cmd->handle);
++		size_t prefix = offsetof(struct cam_419_eeprom_write, calibData);
++
++		if (cmd->size != sizeof(struct cam_419_eeprom_write))
++			return -EINVAL;
++		if (copy_from_user(&cam_write_eeprom, data, prefix) ||
++		    copy_from_user(cam_write_eeprom.calibData, data + prefix,
++				   sizeof(cam_write_eeprom.calibData)))
++			return -EFAULT;
++		/* Fixed write-protection values from the stock FX3 driver. */
++		cam_write_eeprom.CloseWRP = 0x00;
++		cam_write_eeprom.OpenWRP = 0x0e;
++	} else if (copy_from_user(&cam_write_eeprom,
+ 		(void __user *) cmd->handle,
+ 		sizeof(struct cam_write_eeprom_t))) {
+ 
+@@ -869,7 +885,12 @@
+ 	struct cam_control            *cmd = (struct cam_control *)arg;
+ 	COMPARE_EEPROM_DATA eeprom_data;
+ 	uint32_t userspace_crash = 0;
+-	switch (cmd->op_code) {
++	u32 opcode = cmd->op_code;
++
++	if (cam_uapi_profile == CAM_UAPI_OP_SM8250_419 &&
++	    opcode >= 0x110 && opcode <= 0x112)
++		opcode = CAM_WRITE_CALIBRATION_DATA + (opcode - 0x110);
++	switch (opcode) {
+ 		case CAM_WRITE_CALIBRATION_DATA:
+ 			e_ctrl->userspace_crash =FALSE;
+ 			CAM_DBG(CAM_EEPROM, "CAM_WRITE_CALIBRATION_DATA");
+--- a/drivers/oplus/cam_sensor_module/cam_sensor/oplus_cam_sensor_core.c
++++ b/drivers/oplus/cam_sensor_module/cam_sensor/oplus_cam_sensor_core.c
+@@ -2,6 +2,7 @@
+ /*
+  * Copyright (c) 2017-2020, The Linux Foundation. All rights reserved.
+  */
++#include "cam_uapi_compat.h"
+ #include <linux/module.h>
+ #include <cam_sensor_cmn_header.h>
+ #include "cam_sensor_util.h"
+@@ -759,6 +760,70 @@
+ 	return 0;
+ }
+ 
++static u32 cam_fx3_read_chipid(struct cam_sensor_ctrl_t *s_ctrl)
++{
++	struct cam_camera_slave_info *slave = &s_ctrl->sensordata->slave_info;
++	struct camera_io_master *io = &s_ctrl->io_master_info;
++	struct cam_sensor_cci_client eeprom;
++	enum camera_sensor_i2c_type data_type = s_ctrl->sensor_probe_data_type;
++	u32 high, low, chipid, version, vcm;
++	int rc;
++
++	if (slave->sensor_id == 0x5035) {
++		rc = camera_io_dev_read(io, 0xf0, &high, CAMERA_SENSOR_I2C_TYPE_BYTE,
++			CAMERA_SENSOR_I2C_TYPE_BYTE, false);
++		if (rc)
++			return 0;
++		rc = camera_io_dev_read(io, 0xf1, &low, CAMERA_SENSOR_I2C_TYPE_BYTE,
++			CAMERA_SENSOR_I2C_TYPE_BYTE, false);
++		return rc ? 0 : ((high & 0xff) << 8) | (low & 0xff);
++	}
++
++	/* Stock 4.19 reads the full 16-bit IMX615/616 ID at the probe address. */
++	if (slave->sensor_id == 0x0615 || slave->sensor_id == 0x0616)
++		data_type = CAMERA_SENSOR_I2C_TYPE_WORD;
++
++	rc = camera_io_dev_read(io, slave->sensor_id_reg_addr, &chipid,
++		s_ctrl->sensor_probe_addr_type, data_type, false);
++	if (rc)
++		return 0;
++	if (slave->sensor_id != 0x766 && slave->sensor_id != 0x766e &&
++	    slave->sensor_id != 0x766f)
++		return chipid;
++	if (chipid != 0x766)
++		return 0;
++
++	/* Stock reads 0x0018; the MP cut (including 0x100b) maps to 3. */
++	rc = camera_io_dev_read(io, 0x0018, &version, CAMERA_SENSOR_I2C_TYPE_WORD,
++		CAMERA_SENSOR_I2C_TYPE_WORD, false);
++	if (!rc) {
++		switch (version >> 8) {
++		case 0:
++			slave->sensor_version = 0;
++			break;
++		case 1:
++			slave->sensor_version = 1;
++			break;
++		case 9:
++			slave->sensor_version = 2;
++			break;
++		default:
++			if ((version >> 8) >= 0x10)
++				slave->sensor_version = 3;
++			break;
++		}
++	}
++	if (slave->sensor_id == 0x766)
++		return chipid;
++	if (io->master_type != CCI_MASTER || !io->cci_client)
++		return 0;
++	eeprom = *io->cci_client;
++	eeprom.sid = 0xa2 >> 1;
++	rc = cam_cci_i2c_read(&eeprom, 0x0a, &vcm, CAMERA_SENSOR_I2C_TYPE_WORD,
++		CAMERA_SENSOR_I2C_TYPE_BYTE, false);
++	return rc ? 0 : (vcm == 0xe9 ? 0x766e : 0x766f);
++}
++
+ uint32_t cam_override_chipid(struct cam_sensor_ctrl_t *s_ctrl)
+ {
+ 	int rc = 0;
+@@ -828,6 +893,8 @@
+ 	}
+ */
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
++	if (cam_uapi_profile == CAM_UAPI_FX3_419)
++		return cam_fx3_read_chipid(s_ctrl);
+ 	oplus_shift_sensor_mode(s_ctrl);
+ #endif
+ 
+@@ -937,6 +1004,31 @@
+ 					.data_type = CAMERA_SENSOR_I2C_TYPE_BYTE,
+ 					.delay = 0x00,
+ 		};
++		if (cam_uapi_profile == CAM_UAPI_FX3_419) {
++			struct camera_io_master *io = &s_ctrl->io_master_info;
++			struct cam_sensor_cci_client eeprom;
++			u32 flag_addr, version;
++
++			if (io->master_type != CCI_MASTER || !io->cci_client)
++				return 0;
++			eeprom = *io->cci_client;
++			switch (slave_info->sensor_slave_addr) {
++			case 0x20:
++				eeprom.sid = 0xa0 >> 1;
++				flag_addr = 0x2a32;
++				break;
++			case 0x34:
++				eeprom.sid = 0xa2 >> 1;
++				flag_addr = 0x2bd0;
++				break;
++			default:
++				return 0;
++			}
++			rc = cam_cci_i2c_read(&eeprom, flag_addr, &version,
++				CAMERA_SENSOR_I2C_TYPE_WORD, CAMERA_SENSOR_I2C_TYPE_BYTE, false);
++			if (rc || version != 3)
++				return 0;
++		}
+ 		rc = camera_io_dev_write(&(s_ctrl->io_master_info), &qsc_tool_write);
+ 		CAM_INFO(CAM_SENSOR, "update the qsc tool version %d", rc);
+ 	}
+
+--- a/drivers/cam_cdm/cam_cdm_intf.c
++++ b/drivers/cam_cdm/cam_cdm_intf.c
+@@ -76,11 +76,14 @@
+ 	return rc;
+ }
+ 
+-static int get_cdm_index_by_id(char *identifier,
++static int get_cdm_index_by_id(const char *identifier,
+ 	uint32_t cell_index, uint32_t *hw_index)
+ {
+-	int rc = -EPERM, i, j;
++	int rc = -EPERM, i, j, pass;
+ 	char client_name[128], name_index[160];
++
++	if (!identifier || !hw_index)
++		return -EINVAL;
+ 
+ 	snprintf(client_name, sizeof(client_name), "%s", identifier);
+ 	snprintf(name_index, sizeof(name_index), "%s%d",
+@@ -90,29 +93,38 @@
+ 		"Looking for HW id of =%s or %s and index=%d cdm_count %d",
+ 		identifier, name_index, cell_index, cdm_mgr.cdm_count);
+ 	mutex_lock(&cam_cdm_mgr_lock);
+-	for (i = 0; i < cdm_mgr.cdm_count; i++) {
+-		mutex_lock(&cdm_mgr.nodes[i].lock);
+-		CAM_DBG(CAM_CDM, "dt_num_supported_clients=%d",
+-			cdm_mgr.nodes[i].data->dt_num_supported_clients);
+-
+-		for (j = 0; j <
+-			cdm_mgr.nodes[i].data->dt_num_supported_clients; j++) {
+-			CAM_DBG(CAM_CDM, "client name:%s dev Index: %d",
+-				cdm_mgr.nodes[i].data->dt_cdm_client_name[j],
+-				i);
+-			if (!strcmp(
+-				cdm_mgr.nodes[i].data->dt_cdm_client_name[j],
+-				client_name) || !strcmp(
+-				cdm_mgr.nodes[i].data->dt_cdm_client_name[j],
+-				name_index)) {
+-				rc = 0;
+-				*hw_index = i;
++	/* Prefer an indexed client (for example ife1) over a shared alias (ife).
++	 * Kona may expose both forms; selecting the generic alias first binds all
++	 * indexed clients to the first CDM that advertises the base name.
++	 */
++	for (pass = 0; pass < 2 && rc; pass++) {
++		const char *wanted = pass ? client_name : name_index;
++
++		for (i = 0; i < cdm_mgr.cdm_count; i++) {
++			mutex_lock(&cdm_mgr.nodes[i].lock);
++			if (!cdm_mgr.nodes[i].data) {
++				mutex_unlock(&cdm_mgr.nodes[i].lock);
++				continue;
++			}
++			CAM_DBG(CAM_CDM, "dt_num_supported_clients=%d",
++				cdm_mgr.nodes[i].data->dt_num_supported_clients);
++
++			for (j = 0; j < cdm_mgr.nodes[i].data->dt_num_supported_clients; j++) {
++				const char *client =
++					cdm_mgr.nodes[i].data->dt_cdm_client_name[j];
++
++				CAM_DBG(CAM_CDM, "client name:%s dev Index: %d",
++					client, i);
++				if (client && !strcmp(client, wanted)) {
++					rc = 0;
++					*hw_index = i;
++					break;
++				}
++			}
++			mutex_unlock(&cdm_mgr.nodes[i].lock);
++			if (!rc)
+ 				break;
+-			}
+-		}
+-		mutex_unlock(&cdm_mgr.nodes[i].lock);
+-		if (rc == 0)
+-			break;
++		}
+ 	}
+ 	mutex_unlock(&cam_cdm_mgr_lock);
+ 
+@@ -188,31 +200,39 @@
+ 	}
+ 	rc = get_cdm_index_by_id(data->identifier, data->cell_index,
+ 		&hw_index);
+-	if ((rc < 0) && (hw_index < CAM_CDM_INTF_MGR_MAX_SUPPORTED_CDM)) {
+-		CAM_ERR(CAM_CDM, "Failed to identify associated hw id");
++	if (rc < 0) {
++		CAM_ERR(CAM_CDM,
++			"No CDM advertises client %s (index %u)",
++			data->identifier, data->cell_index);
+ 		goto end;
++	}
++	if (hw_index >= CAM_CDM_INTF_MGR_MAX_SUPPORTED_CDM ||
++		!cdm_mgr.nodes[hw_index].device) {
++		CAM_ERR(CAM_CDM, "Invalid CDM manager index %u for client %s",
++			hw_index, data->identifier);
++		rc = -ENODEV;
++		goto end;
++	}
++
++	hw = cdm_mgr.nodes[hw_index].device;
++	if (hw->hw_ops.process_cmd) {
++		cdm_hw = hw->hw_priv;
++		core = (struct cam_cdm *)cdm_hw->core_info;
++		data->id = core->id;
++		data->hw_idx = hw->hw_idx;
++		CAM_DBG(CAM_CDM,
++			"Device = %s, hw_index = %d, CDM id = %d",
++			data->identifier, hw_index, data->id);
++		rc = hw->hw_ops.process_cmd(hw->hw_priv,
++			CAM_CDM_HW_INTF_CMD_ACQUIRE, data,
++			sizeof(struct cam_cdm_acquire_data));
++		if (rc < 0) {
++			CAM_ERR(CAM_CDM, "CDM hw acquire failed");
++			goto end;
++		}
+ 	} else {
+-		hw = cdm_mgr.nodes[hw_index].device;
+-		if (hw && hw->hw_ops.process_cmd) {
+-			cdm_hw = hw->hw_priv;
+-			core = (struct cam_cdm *)cdm_hw->core_info;
+-			data->id = core->id;
+-			data->hw_idx = hw->hw_idx;
+-			CAM_DBG(CAM_CDM,
+-				"Device = %s, hw_index = %d, CDM id = %d",
+-				data->identifier, hw_index, data->id);
+-			rc = hw->hw_ops.process_cmd(hw->hw_priv,
+-				CAM_CDM_HW_INTF_CMD_ACQUIRE, data,
+-				sizeof(struct cam_cdm_acquire_data));
+-			if (rc < 0) {
+-				CAM_ERR(CAM_CDM, "CDM hw acquire failed");
+-				goto end;
+-			}
+-		} else {
+-			CAM_ERR(CAM_CDM, "idx %d doesn't have acquire ops",
+-				hw_index);
+-			rc = -EPERM;
+-		}
++		CAM_ERR(CAM_CDM, "idx %d doesn't have acquire ops", hw_index);
++		rc = -EPERM;
+ 	}
+ end:
+ 	if (rc < 0) {

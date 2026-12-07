@@ -1,0 +1,82 @@
+=== POWER_SUPPLY ===
+total 0
+drwxr-xr-x  2 root root 0 1970-04-15 22:45 .
+drwxr-xr-x 88 root root 0 1970-04-15 22:45 ..
+lrwxrwxrwx  1 root root 0 2026-12-07 02:56 battery -> ../../devices/platform/soc/c440000.qcom,spmi/spmi-0/0-02/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/power_supply/battery
+lrwxrwxrwx  1 root root 0 2026-12-07 03:01 bms -> ../../devices/platform/soc/888000.i2c/i2c-3/3-0055/power_supply/bms
+lrwxrwxrwx  1 root root 0 2026-12-07 03:00 dc -> ../../devices/platform/soc/c440000.qcom,spmi/spmi-0/0-02/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/power_supply/dc
+lrwxrwxrwx  1 root root 0 2026-12-07 02:56 pc_port -> ../../devices/platform/soc/c440000.qcom,spmi/spmi-0/0-02/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/power_supply/pc_port
+lrwxrwxrwx  1 root root 0 1970-04-15 22:45 usb -> ../../devices/platform/soc/c440000.qcom,spmi/spmi-0/0-02/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/power_supply/usb
+--- /sys/class/power_supply/battery ---
+  type=Battery
+  status=Charging
+  present=1
+  capacity=37
+  voltage_now=7817000
+  current_now=300000
+  input_current_limit=0
+  constant_charge_current_max=-22
+--- /sys/class/power_supply/bms ---
+  type=Mains
+  present=1
+  capacity=37
+  voltage_now=7817000
+  current_now=-301000
+--- /sys/class/power_supply/dc ---
+  type=Mains
+  online=0
+  present=0
+  voltage_now=-22
+  input_current_limit=0
+--- /sys/class/power_supply/pc_port ---
+  type=USB
+  online=0
+--- /sys/class/power_supply/usb ---
+  type=USB_PD
+  online=1
+  present=1
+  voltage_now=4784166
+  current_now=38275
+  input_current_limit=-22
+=== LOADED CHG/USB/VOOC MODULES ===
+oplus_kmsg_wb          20480  0 
+qpnp_power_on          49152  0 
+oplus_bsp_tp_tcm_oncell   135168  0 
+oplus_bsp_tp_syna_comnon    45056  1 oplus_bsp_tp_tcm_oncell
+oplus_bsp_tp_comon    430080  2 oplus_bsp_tp_tcm_oncell,oplus_bsp_tp_syna_comnon
+oplus_bsp_tp_custom    20480  2 oplus_bsp_tp_tcm_oncell,oplus_bsp_tp_comon
+fingerprint_spi        45056  1 oplus_bsp_tp_comon
+panel_event_notifier    16384  1 oplus_bsp_tp_comon
+oplus_bsp_fw_update    16384  1 oplus_bsp_tp_comon
+oplus_project          24576  1 oplus_bsp_tp_custom
+oplusboot              20480  2 oplus_bsp_tp_comon,oplus_project
+buildvariant           16384  1 oplus_project
+oplus_hans             32768  0 
+q6_pdr_dlkm            16384  1 q6_notifier_dlkm
+boot_mode              16384  2 oplus_bsp_tp_comon,tfa98xx_v6_dlkm
+pdr_interface          28672  3 q6_pdr_dlkm,qcom_apr,frpc_adsprpc
+oplus_mdmrst           24576  1 qcom_q6v5
+qmi_helpers            28672  5 cnss2,wlan_firmware_service,cnss_plat_ipc_qmi_svc,pdr_interface,qcom_sysmon
+qcom_glink             73728  6 pdr_interface,qrtr_smd,glink_probe,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem
+phy_msm_ssusb_qmp      20480  2 
+qpnp_pdphy             28672  0 
+usbpd                 106496  1 qpnp_pdphy
+qpnp_smb5_main        237568  0 
+fx3_bq28z610_bms       24576  0 
+device_info            36864  2 oplus_bsp_tp_comon,ufs_qcom,[permanent]
+qcom_pdc               24576  0 [permanent]
+qcom_scm              135168  15 msm_tsens_driver,qcom_q6v5_pas,msm_kgsl,msm_drm,mdt_loader,llcc_qcom,qseecom,eud,phy_msm_snps_hs,pinctrl_msm,ufs_qcom,crypto_qti_tz,qcom_pdc,arm_smmu,secure_buffer
+smem                   24576  10 oplus_project,qcom_q6v5_pas,qcom_q6v5,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem,qcom_smd,smp2p,socinfo,minidump
+qcom_ipc_logging       40960  13 msm_tsens_driver,qrtr,glink_probe,qcom_glink_smem,qcom_glink,qcom_aoss,smp2p,dwc3_msm,usbpd,ufs_qcom,qcom_pdc,rpmh_regulator,qcom_rpmh
+=== OPLUS_CHG / PROC ===
+=== CHARGER SERVICES ===
+root           165     2 0 02:53:58 ?     00:00:00 [irq/411-chgr-error]
+root           269     2 0 02:54:00 ?     00:00:00 [haptic_chg_trig]
+system         948     1 0 02:54:09 ?     00:00:00 android.hardware.power-service
+system        1002     1 0 02:54:10 ?     00:00:00 android.hardware.power.stats-impl.oplus
+system        1012     1 0 02:54:10 ?     00:00:00 vendor-oplus-hardware-power-powermonitor-V1-service
+system        1017     1 0 02:54:10 ?     00:00:00 vendor.oplus.hardware.charger-V6-service
+system        1076     1 0 02:54:10 ?     00:00:00 vendor.qti.esepowermanager@1.1-service
+root          1323     2 0 02:54:12 ?     00:00:00 [charger_pump0]
+system       23732   801 1 03:00:53 ?     00:00:00 com.oplus.powermonitor
+=== DMESG CHG/VOOC/USBPD ===

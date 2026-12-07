@@ -1,0 +1,34 @@
+--- a/drivers/pinctrl/qcom/pinctrl-spmi-gpio.c
++++ b/drivers/pinctrl/qcom/pinctrl-spmi-gpio.c
+@@ -1165,6 +1165,31 @@
+ 	if (!parent_domain)
+ 		return -ENXIO;
+ 
++	{
++		unsigned int disposed = 0;
++
++		for (i = 0; i < pdev->num_resources; i++) {
++			struct resource *r = &pdev->resource[i];
++			struct irq_data *irqd;
++
++			if (resource_type(r) != IORESOURCE_IRQ ||
++			    (r->flags & IORESOURCE_DISABLED) || !r->start)
++				continue;
++
++			irqd = irq_get_irq_data(r->start);
++			if (irqd && irqd->domain == parent_domain) {
++				irq_dispose_mapping(r->start);
++				r->start = 0;
++				r->end = 0;
++				r->flags |= IORESOURCE_DISABLED;
++				disposed++;
++			}
++		}
++		if (disposed)
++			dev_info(dev, "disposed %u legacy pre-mapped parent IRQ(s)\n",
++				 disposed);
++	}
++
+ 	state->irq.name = "spmi-gpio",
+ 	state->irq.irq_ack = irq_chip_ack_parent,
+ 	state->irq.irq_mask = irq_chip_mask_parent,

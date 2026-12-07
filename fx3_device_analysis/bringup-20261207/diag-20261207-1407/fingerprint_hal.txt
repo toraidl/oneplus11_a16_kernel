@@ -1,0 +1,154 @@
+=== FP_DEV_LS ===
+crw------- 1 root   root   u:object_r:dmabuf_heap_device:s0         248,   9 1970-01-01 12:55 /dev/dma_heap/qcom,secure-cdsp
+crw------- 1 root   root   u:object_r:dmabuf_heap_device:s0         248,   8 1970-01-01 12:55 /dev/dma_heap/qcom,secure-non-pixel
+crw------- 1 root   root   u:object_r:dmabuf_heap_device:s0         248,   7 1970-01-01 12:55 /dev/dma_heap/qcom,secure-pixel
+crw------- 1 root   root   u:object_r:dmabuf_heap_device:s0         248,   5 1970-01-01 12:55 /dev/dma_heap/qcom,system
+crw------- 1 root   root   u:object_r:dmabuf_heap_device:s0         248,   6 1970-01-01 12:55 /dev/dma_heap/qcom,system-uncached
+crw------- 1 root   root   u:object_r:dmabuf_heap_device:s0         248,   4 1970-01-01 12:55 /dev/dma_heap/qseecom_region
+crw------- 1 root   root   u:object_r:dmabuf_heap_device:s0         248,   2 1970-01-01 12:55 /dev/dma_heap/qseecom_ta_region
+cr--r--r-- 1 system system u:object_r:dmabuf_system_heap_device:s0  248,   0 1970-01-01 12:55 /dev/dma_heap/system
+cr--r--r-- 1 system system u:object_r:dmabuf_system_heap_device:s0  248,   1 1970-01-01 12:55 /dev/dma_heap/system-uncached
+crw------- 1 root   root   u:object_r:dmabuf_heap_device:s0         248,   3 1970-01-01 12:55 /dev/dma_heap/user_contig_region
+crw------- 1 system system u:object_r:fingerprintd_device:s0        499,   0 1970-01-01 12:55 /dev/goodix_fp
+crw-rw---- 1 system drmrpc u:object_r:tee_device:s0                 506,   0 1970-01-01 12:55 /dev/qseecom
+=== FP_PROCS ===
+u:r:vendor_hal_keymaster_qti:s0 system        474     1    2248680   7508 binder_wait_for_work 0 S android.hardware.keymaster@4.1-service-qti
+u:r:tee:s0                     system         475     1    2455240   8400 __do_sys_rt_sigsuspend 0 S qseecomd
+u:r:vendor_hal_qseecom_default:s0 system      476     1    2259356   6392 binder_wait_for_work 0 S vendor.qti.hardware.qseecom@1.0-service
+u:r:vendor_hal_gatekeeper_qti:s0 system       536     1    2218808   7072 binder_wait_for_work 0 S android.hardware.gatekeeper@1.0-service-qti
+u:r:vendor_keymasterd:s0       system         562     1    2216944   6076 futex_wait_queue_me 0 S keymasterd
+u:r:gatekeeperd:s0             system        1572     1    2253352   8164 binder_wait_for_work 0 S gatekeeperd
+u:r:hal_face_oplus:s0          system        1630     1    2932252  32892 binder_wait_for_work 0 S vendor.oplus.hardware.biometrics.face@1.0-service
+u:r:hal_fingerprintpay_oplus:s0 system       1638     1    2165992   7880 binder_wait_for_work 0 S vendor.oplus.hardware.biometrics.fingerprintpay@1.0-service
+=== FP_AVC ===
+[  438.276053] qsee_ion_allocate: mask=0x80000 flags=0x1 size=13082624 heap=qsecom_ta
+[  438.352894] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=8192 heap=qsecom
+[  438.353168] qsee_ion_allocate: mask=0x8000000 flags=0x0 size=2097152 heap=qsecom
+[  438.353286] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=8192 heap=qsecom
+[  438.356462] qsee_ion_allocate: mask=0x4000 flags=0xa0000000 size=4194304 heap=qcom,secure-cdsp
+[  438.356869] goodix_optical_fp: gf_ioctl GF_IOC_RESET. 
+[  438.460331] goodix_optical_fp: [info] gf_cleanup
+[  438.460342] goodix_optical_fp: remove irq_gpio success
+[  438.460344] goodix_optical_fp: remove reset_gpio success
+[  438.460345] goodix_optical_fp: gf_cleanup_pwr_list cleanup
+[  438.460346] goodix_optical_fp: ---- free pwr ok  with mode = 1, index = 0  ----
+[  441.514848] qsee_ion_ioctl: cmd=0xc0044901 -> ENOTTY
+[  441.667690] init: Unable to set property 'oplus.optical.goodix.fp' from uid:1000 gid:1000 pid:22306: SELinux permission check failed (source_context=u:r:hal_fingerprint_oplus:s0, target_context=u:object_r:exported_system_prop:s0)
+[  441.670455] qsee_ion_ioctl: cmd=0xc0044901 -> ENOTTY
+[  442.914651] goodix_optical_fp: Found
+[  442.914658] goodix_optical_fp: Succeed to open device. irq = 529
+[  442.914712] goodix_optical_fp: gf_cleanup_pwr_list cleanup
+[  442.914714] goodix_optical_fp: ---- free pwr ok  with mode = 0, index = 0  ----
+[  442.914723] goodix_optical_fp: read power type of index 0, type : 1
+[  442.914727] goodix_optical_fp: ldo-config size = 3, ua=150000, vmax=3300000, vmin=3300000
+[  442.914730] goodix_optical_fp: end gf_parse_dts !
+[  442.914733] goodix_optical_fp: gf_cleanup_notify_tpinfo_flag cleanup
+[  442.914735] goodix_optical_fp: gf_dev->notify_tpinfo_flag = 1
+[  442.914740] goodix_optical_fp: end gf_parse_dts !
+[  442.914974] goodix_optical_fp: power cmd
+[  442.914978] goodix_optical_fp: Regulator ldo vreg_setup,enable=1 
+[  442.915060] goodix_optical_fp: ---- power on ldo ----
+[  442.915063] goodix_optical_fp: ---- power on ok with mode = 1, index = 0  ----
+[  442.962982] goodix_optical_fp: gf_ioctl GF_IOC_RESET. 
+[  442.979060] goodix_optical_fp: gf_ioctl GF_IOC_RESET. 
+[  443.099485] goodix_optical_fp: gf_ioctl GF_IOC_RESET. 
+[  443.204315] qsee_ion_allocate: 35 callbacks suppressed
+[  443.204332] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=8192 heap=qsecom
+[  443.204635] qsee_ion_allocate: mask=0x8000000 flags=0x0 size=2097152 heap=qsecom
+[  443.204766] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=8192 heap=qsecom
+[  443.209874] qsee_ion_allocate: mask=0x4000 flags=0xa0000000 size=4194304 heap=qcom,secure-cdsp
+[  443.210388] goodix_optical_fp: gf_ioctl GF_IOC_RESET. 
+[  443.233040] qsee_ion_allocate: mask=0x80000 flags=0x1 size=13082624 heap=qsecom_ta
+[  443.320864] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=8192 heap=qsecom
+[  443.321145] qsee_ion_allocate: mask=0x8000000 flags=0x0 size=2097152 heap=qsecom
+[  443.321273] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=8192 heap=qsecom
+[  443.326315] qsee_ion_allocate: mask=0x4000 flags=0xa0000000 size=4194304 heap=qcom,secure-cdsp
+[  443.326728] goodix_optical_fp: gf_ioctl GF_IOC_RESET. 
+[  443.346575] qsee_ion_allocate: mask=0x80000 flags=0x1 size=13082624 heap=qsecom_ta
+[  443.432536] goodix_optical_fp: gf_ioctl GF_IOC_RESET. 
+[  443.538062] goodix_optical_fp: [info] gf_cleanup
+[  443.538072] goodix_optical_fp: remove irq_gpio success
+[  443.538074] goodix_optical_fp: remove reset_gpio success
+[  443.538075] goodix_optical_fp: gf_cleanup_pwr_list cleanup
+[  443.538076] goodix_optical_fp: ---- free pwr ok  with mode = 1, index = 0  ----
+=== FP_LOGCAT ===
+12-07 14:07:20.711 22306 22306 E QSEECOMAPI: Error::send modified command ioctl failed wtih ret = -1, errno = 1
+12-07 14:07:20.711 22306 22306 E [CaEntry]: [sendCommand] QSEECom_send_modified_cmd failed, ret=-1
+12-07 14:07:20.711 22306 22306 E [GF_HAL][HalContext]: [invokeCommand] TA DEAD
+12-07 14:07:20.712 22347 22347 I QTI_SDM_INFO: [qti_main.c:508] main():QTI:Fusion target detected
+12-07 14:07:20.723  1772  2648 I Nl80211Proxy: Sending Nl80211 message: GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{40}, nlmsg_type{34()}, nlmsg_flags{1(NLM_F_REQUEST)}, nlmsg_seq{161}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{17}, version{1}, reserved{0} }}, attributes{[StructNlAttr{ nla_len{8}, nla_type{3}, nla_value{0F000000}, }, StructNlAttr{ nla_len{10}, nla_type{6}, nla_value{603A7CF7E52C}, }]} }
+12-07 14:07:20.726 22306 22306 D QSEECOMAPI: QSEECom_dealloc_memory 
+12-07 14:07:20.726 22306 22306 D QSEECOMAPI: QSEECom_shutdown_app, app_id = 629
+12-07 14:07:20.731 22306 22306 D QSEECOMAPI: QSEECom_get_handle sb_length = 0x1000
+12-07 14:07:20.731 22306 22306 D QSEECOMAPI: App is not loaded in QSEE
+12-07 14:07:20.731 22306 22306 D QSEECOMAPI: app_arch = 2, total_files = 9
+12-07 14:07:20.757   873   919 E PerformanceService: Failed to open /proc/oplus_scheduler/sched_assist/sched_assist_scene (2): No such file or directory, Linux version 5.15.197
+12-07 14:07:20.821 22306 22306 D QSEECOMAPI: Loaded image: APP id = 630
+12-07 14:07:20.822 22306 22306 D QSEECOMAPI: QSEECom_get_handle sb_length = 0x1000
+12-07 14:07:20.822 22306 22306 D QSEECOMAPI: App is already loaded QSEE and app id = 1
+12-07 14:07:20.824 22306 22306 D QSEECOMAPI: QSEECom_dealloc_memory 
+12-07 14:07:20.824 22306 22306 D QSEECOMAPI: QSEECom_shutdown_app, app_id = 1
+12-07 14:07:20.827 22306 22306 E QSEECOMAPI: Error::send modified command ioctl failed wtih ret = -1, errno = 1
+12-07 14:07:20.827 22306 22306 E [CaEntry]: [sendCommand] QSEECom_send_modified_cmd failed, ret=-1
+12-07 14:07:20.827 22306 22306 E [GF_HAL][HalContext]: [invokeCommand] TA DEAD
+12-07 14:07:20.843 22306 22306 D QSEECOMAPI: QSEECom_dealloc_memory 
+12-07 14:07:20.843 22306 22306 D QSEECOMAPI: QSEECom_shutdown_app, app_id = 630
+12-07 14:07:20.846 22306 22306 D QSEECOMAPI: QSEECom_get_handle sb_length = 0x1000
+12-07 14:07:20.846 22306 22306 D QSEECOMAPI: App is not loaded in QSEE
+12-07 14:07:20.846 22306 22306 D QSEECOMAPI: app_arch = 2, total_files = 9
+12-07 14:07:20.857   873   919 E PerformanceService: Failed to open /proc/oplus_scheduler/sched_assist/sched_assist_scene (2): No such file or directory, Linux version 5.15.197
+12-07 14:07:20.881   891   891 D vendor.oplus.hardware.charger-V6-service: oplus_chg_get_state_retention 0
+12-07 14:07:20.881   891   891 D vendor.oplus.hardware.charger-V6-service: oplus_chg_get_state_retention 0
+12-07 14:07:20.881   891   891 D vendor.oplus.hardware.charger-V6-service: oplus_chg_get_state_retention 0
+12-07 14:07:20.882   891   891 D vendor.oplus.hardware.charger-V6-service: oplus_chg_get_state_retention 0
+12-07 14:07:20.888  2954  2954 I SystemUi--Statusbar: BatteryControllerExt-->updateIntent():broadcast = android.intent.action.ADDITIONAL_BATTERY_CHANGED,OplusAddBatteryStatus(plugged = 2, status = 2, batteryCharging = true, chargerTechnology = 0, chargerWattage = 0, chargerWattageOrigin = 0, isWirelessCharging = false, isWirelessChargingReverse = false, isHeatStateActive = false, notifyCode = -2147483648, realCharging = true, keyguardCharging = true, level = 88, lowLevelChange = false, supportSingleSmartCharge = false)
+12-07 14:07:20.889  2954  2954 I SystemUi--Keyguard: ChargingAnimationImpl-->onAdditionalBatteryStateChanged mLastTipKey=正在充电 %s,tipKey=正在充电 %s
+12-07 14:07:20.889  2954  2954 W SystemUi--Keyguard: ChargingAnimationImpl-->oplusAddBatteryStatus is same as last time , return
+12-07 14:07:20.892  1772  2911 D OplusCustomizeRestrictionManagerService: isSuperPowerSavingModeDisabled Pid: 2954, Uid: 10267
+12-07 14:07:20.924 22306 22306 D QSEECOMAPI: Loaded image: APP id = 631
+12-07 14:07:20.927 22306 22306 D QSEECOMAPI: QSEECom_get_handle sb_length = 0x1000
+12-07 14:07:20.927 22306 22306 D QSEECOMAPI: App is already loaded QSEE and app id = 1
+12-07 14:07:20.930 22306 22306 D QSEECOMAPI: QSEECom_dealloc_memory 
+12-07 14:07:20.930 22306 22306 D QSEECOMAPI: QSEECom_shutdown_app, app_id = 1
+12-07 14:07:20.932 22306 22306 E [CaEntry]: [sendCommand] QSEE TEE execute command failed.
+12-07 14:07:20.933 22306 22306 E QSEECOMAPI: Error::send modified command ioctl failed wtih ret = -1, errno = 1
+12-07 14:07:20.933 22306 22306 E [CaEntry]: [sendCommand] QSEECom_send_modified_cmd failed, ret=-1
+12-07 14:07:20.933 22306 22306 E [GF_HAL][HalContext]: [invokeCommand] TA DEAD
+12-07 14:07:20.948 22306 22306 D QSEECOMAPI: QSEECom_dealloc_memory 
+12-07 14:07:20.948 22306 22306 D QSEECOMAPI: QSEECom_shutdown_app, app_id = 631
+12-07 14:07:20.951 22306 22306 D QSEECOMAPI: QSEECom_get_handle sb_length = 0x1000
+12-07 14:07:20.952 22306 22306 D QSEECOMAPI: App is not loaded in QSEE
+12-07 14:07:20.952 22306 22306 D QSEECOMAPI: app_arch = 2, total_files = 9
+12-07 14:07:20.986   873   919 D PerformanceService: open /proc/task_cpustats failed! err:No such file or directory, Linux version 5.15.197
+12-07 14:07:21.013   870   870 W android.hardware.power.stats-impl.oplus: PruneException: Unknown binder exception (2) pruned into EX_TRANSACTION_FAILED
+12-07 14:07:21.032 22306 22306 D QSEECOMAPI: Loaded image: APP id = 632
+12-07 14:07:21.033 22306 22306 D QSEECOMAPI: QSEECom_get_handle sb_length = 0x1000
+12-07 14:07:21.033 22306 22306 D QSEECOMAPI: App is already loaded QSEE and app id = 1
+12-07 14:07:21.035 22306 22306 D QSEECOMAPI: QSEECom_dealloc_memory 
+12-07 14:07:21.035 22306 22306 D QSEECOMAPI: QSEECom_shutdown_app, app_id = 1
+12-07 14:07:21.037 22306 22306 E QSEECOMAPI: Error::send modified command ioctl failed wtih ret = -1, errno = 1
+12-07 14:07:21.037 22306 22306 E [CaEntry]: [sendCommand] QSEECom_send_modified_cmd failed, ret=-1
+12-07 14:07:21.037 22306 22306 E [GF_HAL][HalContext]: [invokeCommand] TA DEAD
+12-07 14:07:21.037 22306 22306 E [GF_HAL][HalContext]: [invokeCommand] reinit times large thant: 5, do not reinit again, exit!
+12-07 14:07:21.375  1772  1772 I GroupHelper: Skipping autogrouping for NotificationRecord(0x05894266: pkg=com.heytap.yoli user=UserHandle{0} id=-551 tag=null importance=4 key=0|com.heytap.yoli|-551|null|10361: Notification(channel=opposhipin2_notify shortcut=null contentView=null vibrate=null sound=null tick defaults=0 flags=AUTO_CANCEL color=0x00000000 groupKey=mcs.com.heytap.yoli-551 vis=PUBLIC)) no valid section found.
+12-07 14:07:21.419   870   870 W android.hardware.power.stats-impl.oplus: PruneException: Unknown binder exception (2) pruned into EX_TRANSACTION_FAILED
+12-07 14:07:21.420   870   870 W android.hardware.power.stats-impl.oplus: PruneException: Unknown binder exception (2) pruned into EX_TRANSACTION_FAILED
+12-07 14:07:21.421   870   870 W android.hardware.power.stats-impl.oplus: PruneException: Unknown binder exception (2) pruned into EX_TRANSACTION_FAILED
+12-07 14:07:21.421   870   870 W android.hardware.power.stats-impl.oplus: PruneException: Unknown binder exception (2) pruned into EX_TRANSACTION_FAILED
+12-07 14:07:21.421   870   870 W android.hardware.power.stats-impl.oplus: PruneException: Unknown binder exception (2) pruned into EX_TRANSACTION_FAILED
+12-07 14:07:21.528  5534  6277 E FileLogger: Write failed after 3 retries, dropping 726 bytes: /storage/emulated/0/Android/data/com.heytap.accessory/files/logs/accessory.log: open failed: EACCES (Permission denied)
+12-07 14:07:21.609  2898 21772 I DRS_LOG_PrepareStep[120]: buildDcsEventInfo: appId=20082, eventGroup=20082, source=dcs_apk_ipc, parsedKeys=[notification_type, nearest_panel_collapse_epoch, is_unfold, push_id, post_time_epoch, nearest_panel_collapse_to_post_time, importance, nearest_panel_broadcast_to_post_time, pkg, nearest_screen_off_epoch, nearest_screen_off_to_post_time, post_screen_orientation, nearest_panel_broadcast_epoch_after_post_seen, channel_name, display_location, nearest_clear_all_epoch_after_post_seen, grouped, resident_notification, notification_id, nearest_screen_off_epoch_after_post_seen, system_state, post_time, is_top, nearest_panel_collapse_epoch_after_post_seen, push_notification_type, receiveTime, app_name, user_id, nearest_panel_broadcast_epoch, nearest_clear_all_click_to_post_time, update_times, channel_id, notification_source, nearest_clear_all_epoch, group_key]
+12-07 14:07:21.896   891   891 D vendor.oplus.hardware.charger-V6-service: oplus_chg_get_state_retention 0
+12-07 14:07:21.896   891   891 D vendor.oplus.hardware.charger-V6-service: oplus_chg_get_state_retention 0
+12-07 14:07:21.897   891   891 D vendor.oplus.hardware.charger-V6-service: oplus_chg_get_state_retention 0
+12-07 14:07:21.897   891   891 D vendor.oplus.hardware.charger-V6-service: oplus_chg_get_state_retention 0
+12-07 14:07:22.311 22383 22383 E PerMgrProxy: Failed to get device configuration
+12-07 14:07:22.320 22382 22382 E PerMgrSrv: Failed to get system information
+12-07 14:07:22.925   891   891 D vendor.oplus.hardware.charger-V6-service: oplus_chg_get_state_retention 0
+12-07 14:07:22.925   891   891 D vendor.oplus.hardware.charger-V6-service: oplus_chg_get_state_retention 0
+12-07 14:07:22.925   891   891 D vendor.oplus.hardware.charger-V6-service: oplus_chg_get_state_retention 0
+12-07 14:07:22.925   891   891 D vendor.oplus.hardware.charger-V6-service: oplus_chg_get_state_retention 0
+12-07 14:07:23.006  5206  5206 I adbd    : ls -laZ /dev/goodix_fp /dev/dma_heap/* /dev/qseecom 2>/dev/null || true
+12-07 14:07:23.006  5206  5206 I adbd    : ps -AZ | grep -iE "finger|biometric|goodix|qsee|keymaster|gatekeeper" || true
+12-07 14:07:23.006  5206  5206 I adbd    : dmesg | grep -iE "avc.*finger|avc.*goodix|avc.*biometric|goodix|qsee_ion" | tail -50 || true
+12-07 14:07:23.006  5206  5206 I adbd    : logcat -d -t 400 | grep -iE "fingerprint|goodix|biometric|gf_hal|qsee|ion" | tail -80 || true

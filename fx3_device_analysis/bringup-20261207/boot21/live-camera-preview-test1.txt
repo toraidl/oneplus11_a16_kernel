@@ -1,0 +1,25 @@
+Starting: Intent { cmp=com.oplus.camera/.Camera }
+=== TOP ACTIVITY ===
+  ACTIVITY me.weishu.kernelsu/.ui.MainActivity 168de4f pid=14655 userId=0 uid=10067 displayId=0(type=INTERNAL)
+  ACTIVITY com.android.launcher/.Launcher d6b0ccb pid=5061 userId=0 uid=10260 displayId=0(type=INTERNAL)
+      mResumed=true mStopped=false mFinished=false
+=== DMESG CAM ===
+=== CRASH ===
+--------- beginning of crash
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: FATAL EXCEPTION: CameraUnitControl
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: Process: com.oplus.camera, PID: 19514
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'int com.oplus.ocs.camera.producer.info.CameraIdType.getCameraId()' on a null object reference
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at com.oplus.ocs.camera.producer.info.CameraIdType.split(CameraIdType.java:28)
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at com.oplus.ocs.camera.CameraUnitImpl.openCamera(CameraUnitImpl.java:133)
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at com.oplus.ocs.camera.CameraUnitClientAdapter.openCamera(CameraUnitClientAdapter.java:10)
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at com.oplus.ocs.camera.CameraUnitClient.openCamera(CameraUnitClient.java:5)
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at d7.t0.r(OneCameraImpl.java:148)
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at com.oplus.camera.CameraManager$q.r(CameraManager.java:37)
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at lf.c$c.run(DeviceProcessor.java:24)
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:2)
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at android.os.Handler.dispatchMessageImpl(Handler.java:4)
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:0)
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:400)
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:53)
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:28)
+12-07 10:35:55.704 19514 19610 E AndroidRuntime: 	at j6.a.run(CameraHandlerThread.java:53)

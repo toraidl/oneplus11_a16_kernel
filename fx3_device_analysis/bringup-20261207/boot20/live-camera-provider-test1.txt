@@ -1,0 +1,111 @@
+=== PS ===
+system        1067     1    2248720   6140 binder_wait_for_work 0 S vendor.oplus.hardware.engcamera@1.0-service
+cameraserver  1604     1    3293632  44532 binder_wait_for_work 0 S cameraserver
+cameraserver 24796     1    3297884  59660 futex_wait_queue_me 0 S android.hardware.camera.provider@2.4-service_64
+=== DUMPSYS CAMERA ===
+
+== Service global info: ==
+
+Number of camera devices: 0
+Number of normal camera devices: 0
+Number of public camera devices visible to API1: 0
+Active Camera Clients:
+[]
+Allowed user IDs: 0
+Active Client listener PIDs: 2302, 4899, 4610, 2302, 7986, 5703
+
+== Camera service events log (most recent at top): ==
+  12-07 09:34:22 : USER_SWITCH previous allowed user IDs: <None>, current allowed user IDs: 0
+
+
+== Vendor tags: ==
+
+
+== Camera error traces (0): ==
+  No camera traces collected.
+
+**********Dumpsys from previous open session**********
+
+**********End of Dumpsys from previous open session**********
+=== DMESG ===
+[  436.877369] init: Sending SIGKILL to service 'vendor.camera-provider-2-4' (pid 24420) process group...
+[  436.885003] CAM_WARN: CAM-CRM: cam_req_mgr_close: 209: release invoked associated userspace process has died, open_cnt: 1 
+[  436.895582] CAM_ERR: CAM-ICP: cam_icp_v1_power_collapse: 378: WFI poll timed out: status=0x00000200 
+[  436.896086] CAM_WARN: CAM-SMMU: cam_smmu_get_region_info: 1916: FW uncached region not supported 
+[  436.897992] init: Control message: Processed ctl.restart for 'vendor.camera-provider-2-4' from pid: 24794 (setprop ctl.restart vendor.camera-provider-2-4)
+[  436.898437] init: Service 'vendor.camera-provider-2-4' (pid 24420) received SIGKILL
+[  436.898474] init: Sending SIGKILL to service 'vendor.camera-provider-2-4' (pid 24420) process group...
+[  436.899472] init: starting service 'vendor.camera-provider-2-4'...
+[  436.901940] init: ... started service 'vendor.camera-provider-2-4' has pid 24796
+[  436.902021] KernelSU: hook_manager: unmark 24796 exec /vendor/bin/hw/android.hardware.camera.provider@2.4-service_64
+[  436.952399] CAM_INFO: CAM-SMMU: cam_smmu_need_force_alloc_cached: 453: force_cache_allocs=0 
+[  436.952411] CAM_WARN: CAM-MEM: cam_mem_mgr_get_dma_heaps: 632: qcom,display unavailable, rc=0 
+[  436.952416] CAM_INFO: CAM-MEM: cam_mem_mgr_get_dma_heaps: 656: Heaps : system=0000000000000000, system_uncached=0000000000000000, camera=0000000000000000, camera-uncached=0000000000000000, secure_display=0000000000000000, ubwc_p_heap=0000000000000000 
+[  436.959051] CAM_WARN: CAM-SMMU: cam_smmu_get_region_info: 1916: FW uncached region not supported 
+[  436.960407] CAM_INFO: CAM-ICP: cam_icp_v1_download_fw: 80: Downloading firmware CAMERA_ICP.elf 
+[  436.965937] CAM_INFO: CAM-ICP: cam_icp_mgr_hw_open: 4586: FW download done successfully 
+[  436.965936] CAM_INFO: CAM-ICP: cam_icp_mgr_process_dbg_buf: 2917: FW_DBG:CICP_FW_E : HFI  :QC_IMAGE_VERSION_STRING=CICP.FW.1.0-09-OPPOSHDR,OEM_IMAGE_VERSION_STRING=HARV-PSOMANCH,BUILD_TIME: Sep 21 2020 12:00:53,CACHE_ENABLED at icphostinterface.c:636 
+[  436.965942] CAM_INFO: CAM-ICP: cam_icp_mgr_process_dbg_buf: 2917: FW_DBG:CICP_FW_E : HFI  :ELF variant: CACHE-ENABLED:T480:API_V2:USE_CDM_1_1: , API version: 0x2000058 at icphostinterface.c:637 QC_IMAGE_VERSION_STRING=CICP.FW.1.0-09-OPPOSHDR OEM_IMAGE_VERSION_STRING=HARV-PSOMANCH 
+[  437.700496] init: Unable to set property 'ro.vendor.oplus.camera.backCamSize' from uid:1047 gid:1005 pid:24796: Read-only property was already set
+[  437.700892] init: Unable to set property 'ro.vendor.oplus.camera.frontCamSize' from uid:1047 gid:1005 pid:24796: Read-only property was already set
+=== LOGCAT ===
+12-07 09:40:58.125 24796 24796 I CamX    : [CONFIG][HAL    ] camxhal3module.cpp:434 HAL3Module() ***************************************************
+12-07 09:40:58.125 24796 24796 I CamX    : [CONFIG][HAL    ] camxhal3module.cpp:435 HAL3Module() SHA1:     5bd18df5b164d044e4f6bc0995e11f126e2189f2
+12-07 09:40:58.125 24796 24796 I CamX    : [CONFIG][HAL    ] camxhal3module.cpp:436 HAL3Module() COMMITID: Id3bb62ebf02647f55249aa37264b236e573be293
+12-07 09:40:58.125 24796 24796 I CamX    : [CONFIG][HAL    ] camxhal3module.cpp:437 HAL3Module() BUILD TS: 7/10/2026 14:40:41
+12-07 09:40:58.125 24796 24796 I CamX    : [CONFIG][HAL    ] camxhal3module.cpp:438 HAL3Module() ***************************************************
+12-07 09:40:58.135 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][CORE   ] camxoverridesettingsfile.cpp:385 Initialize() Could not find override settings text file at: /vendor/etc/camera/camxoverridesettings.txt
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][CORE   ] camxoverridesettingsfile.cpp:385 Initialize() Could not find override settings text file at: ./camxoverridesettings.txt
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found
+12-07 09:40:58.136 24796 24796 V CamX    : [ VERB][UTILS  ] camxhashmap.cpp:210 GetInPlace() Key not found

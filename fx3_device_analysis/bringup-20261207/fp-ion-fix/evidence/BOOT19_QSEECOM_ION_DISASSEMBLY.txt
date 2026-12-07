@@ -1,0 +1,41 @@
+Archived boot-19 QSEECom module evidence (read-only extraction)
+
+Source artifact:
+  fx3_device_analysis/bringup-20261207/boot19/boot-integrated-19-bringup.img
+  SHA-256: 35115e58ca8ca2db98196da2702b7738d759c462d0946ad9e4f10dc566e733d6
+  The image's cpio contains lib/modules/5.15/qseecom.ko.
+
+Extracted module:
+  Size: 861352 bytes
+  SHA-256: 23ac06d1d359bb0ae8606ec59d2d9561de26cf406fab52d0a8da9fdc9fc7efc8
+  modinfo: name=qseecom; vermagic=5.15.197-o-g5f6c469e916c-dirty SMP preempt
+           mod_unload modversions aarch64; depends=qcom-scm
+
+The module strings include all of:
+  qsee_ion_allocate: unsupported flags %#x mask %#x
+  qsee_ion_allocate: mask=%#x flags=%#x size=%lu heap=%s
+  qsee_ion_ioctl: cmd=%#x -> ENOTTY
+  qseecom_ion_register
+
+Disassembly of qsee_ion_ioctl in this module (symbol at 0x57e8):
+
+  0x5814-0x5824 compares ioctl cmd against 0xc0184908 (ION_IOC_HEAP_QUERY).
+  0x582c-0x5838 compares ioctl cmd against 0xc0184900 (ION_IOC_ALLOC).
+  0x586c: ldr w8, [sp, #40]   ; allocation heap_id_mask
+  0x5874: ldr w10, [sp, #44]  ; allocation flags
+  0x5878: cmp w10, #2
+  0x587c: b.hs 0x59b8          ; reject flags >= 2 (only 0 or CACHED=1 accepted)
+  0x59b8-0x59cc calls the unsupported-flags logging path
+  0x59d0: mov x20, #-95       ; -EOPNOTSUPP
+
+This is binary evidence that the archived boot-19 QSEECom ION handler returns
+-EOPNOTSUPP for the HAL's flags 0xa0000000 before it selects an ION heap. The
+matching reviewed source guard is at
+fx3_device_analysis/review-e5ax-qcom-heap-20261202/src/qseecom_mem.c:636-640.
+That source's configured legacy region table has IDs 19, 27, and 26, with
+system heap ID 25 handled separately; it has no SPSS heap ID 14 route.
+
+The live boot-20 trace was supplied as using the same kernel and modules as
+boot-19d. This offline task did not read a module hash from boot-20 itself, so
+the extracted hash above is identified specifically as the archived boot-19
+image's module and is not presented as a boot-20 hash.

@@ -1,0 +1,34 @@
+=== DMESG 340..344s CAM ===
+[  343.123726] servicemanager: Caller(pid=22856,uid=1047,sid=u:r:hal_camera_default:s0) Found vendor.oplus.hardware.cameraextension.ICameraExtensionService/default in device VINTF manifest.
+[  343.814931] CAM_WARN: CAM-CRM: cam_req_mgr_close: 209: release invoked associated userspace process has died, open_cnt: 1 
+[  343.825660] CAM_ERR: CAM-ICP: cam_icp_v1_power_collapse: 378: WFI poll timed out: status=0x00000200 
+[  343.826542] CAM_WARN: CAM-SMMU: cam_smmu_get_region_info: 1916: FW uncached region not supported 
+[  343.827853] init: Service 'vendor.camera-provider-2-4' (pid 22856) received SIGPIPE
+[  343.827878] init: Sending SIGKILL to service 'vendor.camera-provider-2-4' (pid 22856) process group...
+[  343.828892] init: starting service 'vendor.camera-provider-2-4'...
+[  343.831115] init: ... started service 'vendor.camera-provider-2-4' has pid 25008
+[  343.831673] KernelSU: hook_manager: unmark 25008 exec /vendor/bin/hw/android.hardware.camera.provider@2.4-service_64
+[  343.909337] CAM_INFO: CAM-SMMU: cam_smmu_need_force_alloc_cached: 453: force_cache_allocs=0 
+[  343.909353] CAM_WARN: CAM-MEM: cam_mem_mgr_get_dma_heaps: 632: qcom,display unavailable, rc=0 
+[  343.909359] CAM_INFO: CAM-MEM: cam_mem_mgr_get_dma_heaps: 656: Heaps : system=0000000000000000, system_uncached=0000000000000000, camera=0000000000000000, camera-uncached=0000000000000000, secure_display=0000000000000000, ubwc_p_heap=0000000000000000 
+[  343.919771] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1486: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  343.921535] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1486: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  343.921614] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1486: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  343.921661] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1486: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  343.921700] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1486: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  343.922204] CAM_WARN: CAM-SMMU: cam_smmu_get_region_info: 1916: FW uncached region not supported 
+[  343.925540] CAM_INFO: CAM-ICP: cam_icp_v1_download_fw: 80: Downloading firmware CAMERA_ICP.elf 
+[  343.937304] CAM_INFO: CAM-ICP: cam_icp_mgr_process_dbg_buf: 2917: FW_DBG:CICP_FW_E : HFI  :QC_IMAGE_VERSION_STRING=CICP.FW.1.0-09-OPPOSHDR,OEM_IMAGE_VERSION_STRING=HARV-PSOMANCH,BUILD_TIME: Sep 21 2020 12:00:53,CACHE_ENABLED at icphostinterface.c:636 
+[  343.937313] CAM_INFO: CAM-ICP: cam_icp_mgr_process_dbg_buf: 2917: FW_DBG:CICP_FW_E : HFI  :ELF variant: CACHE-ENABLED:T480:API_V2:USE_CDM_1_1: , API version: 0x2000058 at icphostinterface.c:637 QC_IMAGE_VERSION_STRING=CICP.FW.1.0-09-OPPOSHDR OEM_IMAGE_VERSION_STRING=HARV-PSOMANCH 
+[  343.937369] CAM_INFO: CAM-ICP: cam_icp_mgr_hw_open: 4586: FW download done successfully 
+=== LOGCAT 12:30:32-33 CRASH ===
+12-07 12:30:33.859  1871  4293 I [UAH_CLIENT]: UahEventAcquire, cmdid:2, pkg:none, identity:com.android.server.wm
+12-07 12:30:33.865  1871  4450 E FlexibleWindowManagerService: setProcessFrameRate error wpc null 
+12-07 12:30:33.884  1871  4293 I [UAH_CLIENT]: UahEventAcquire, cmdid:1, pkg:com.oplus.camera, identity:com.android.server.wm
+12-07 12:30:33.888  1871  4293 I [UAH_CLIENT]: UahEventAcquire, cmdid:1, pkg:com.oplus.camera, identity:com.android.server.wm
+12-07 12:30:33.892  1871  4293 I [UAH_CLIENT]: UahEventAcquire, cmdid:1, pkg:com.oplus.camera, identity:com.android.server.wm
+12-07 12:30:33.959  1871  4293 I [UAH_CLIENT]: UahEventAcquire, cmdid:1, pkg:com.oplus.camera, identity:com.android.server.wm
+12-07 12:30:33.964  7220 12951 W ClipSDK : TextEmbeddingEngine:OCR_Text: error:-1004, msg:onAllDestroy
+12-07 12:30:33.966 23163 23200 D BufferQueueConsumer: [VRI[camera]#9(BLAST Consumer)9](id:5a7b0000000a,api:0,p:-1,c:23163) setMaxAcquiredBufferCount: 2
+12-07 12:30:33.968  1871  4543 W ActivityManager: pid 7220 com.coloros.gallery3d sent binder code 6 with flags 0 and got error -32
+12-07 12:30:33.979 23163 23241 D BLASTBufferQueue: [VRI[camera]#9](f:0,a:1) acquireNextBufferLocked size=1080x2412 mFrameNumber=1 applyTransaction=true mTimestamp=343929218305(auto) mPendingTransactions.size=0 graphicBufferId=99484327477286 transform=0

@@ -1,0 +1,40 @@
+=== DMESG t=127..131s CAM ===
+[  127.291657] logd: UpdateProgInfo progname:com.oplus.camera pid:6206
+[  128.542522] servicemanager: Caller(pid=9217,uid=1047,sid=u:r:hal_camera_default:s0) Found vendor.oplus.hardware.cameraextension.ICameraExtensionService/default in device VINTF manifest.
+[  130.322736] CAM_WARN: CAM-CRM: cam_req_mgr_close: 209: release invoked associated userspace process has died, open_cnt: 1 
+[  130.340880] CAM_ERR: CAM-ICP: cam_icp_v1_power_collapse: 378: WFI poll timed out: status=0x00000200 
+[  130.341443] CAM_WARN: CAM-SMMU: cam_smmu_get_region_info: 1916: FW uncached region not supported 
+[  130.342872] init: Service 'vendor.camera-provider-2-4' (pid 9217) received SIGPIPE
+[  130.342892] init: Sending SIGKILL to service 'vendor.camera-provider-2-4' (pid 9217) process group...
+[  130.343102] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[  130.347358] init: starting service 'vendor.camera-provider-2-4'...
+[  130.350467] init: ... started service 'vendor.camera-provider-2-4' has pid 11288
+[  130.350627] KernelSU: hook_manager: unmark 11288 exec /vendor/bin/hw/android.hardware.camera.provider@2.4-service_64
+[  130.435119] CAM_INFO: CAM-SMMU: cam_smmu_need_force_alloc_cached: 453: force_cache_allocs=0 
+[  130.435163] CAM_WARN: CAM-MEM: cam_mem_mgr_get_dma_heaps: 632: qcom,display unavailable, rc=0 
+[  130.435170] CAM_INFO: CAM-MEM: cam_mem_mgr_get_dma_heaps: 656: Heaps : system=0000000000000000, system_uncached=0000000000000000, camera=0000000000000000, camera-uncached=0000000000000000, secure_display=0000000000000000, ubwc_p_heap=0000000000000000 
+[  130.443522] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1486: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  130.443734] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1486: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  130.443786] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1486: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  130.443809] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1486: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  130.443834] CAM_INFO: CAM-SENSOR: post_cam_sensor_driver_cmd: 1486: sony_dfct_tbl: fd_dfct_num=0, sg_dfct_num=0 
+[  130.444248] CAM_WARN: CAM-SMMU: cam_smmu_get_region_info: 1916: FW uncached region not supported 
+[  130.449246] CAM_INFO: CAM-ICP: cam_icp_v1_download_fw: 80: Downloading firmware CAMERA_ICP.elf 
+[  130.455441] CAM_INFO: CAM-ICP: cam_icp_mgr_process_dbg_buf: 2917: FW_DBG:CICP_FW_E : HFI  :QC_IMAGE_VERSION_STRING=CICP.FW.1.0-09-OPPOSHDR,OEM_IMAGE_VERSION_STRING=HARV-PSOMANCH,BUILD_TIME: Sep 21 2020 12:00:53,CACHE_ENABLED at icphostinterface.c:636 
+[  130.455449] CAM_INFO: CAM-ICP: cam_icp_mgr_process_dbg_buf: 2917: FW_DBG:CICP_FW_E : HFI  :ELF variant: CACHE-ENABLED:T480:API_V2:USE_CDM_1_1: , API version: 0x2000058 at icphostinterface.c:637 QC_IMAGE_VERSION_STRING=CICP.FW.1.0-09-OPPOSHDR OEM_IMAGE_VERSION_STRING=HARV-PSOMANCH 
+[  130.455459] CAM_INFO: CAM-ICP: cam_icp_mgr_hw_open: 4586: FW download done successfully 
+=== LATEST TOMBSTONE ===
+TOMBSTONE=/data/tombstones/tombstone_31
+Cmdline: /vendor/bin/hw/android.hardware.camera.provider@2.4-service_64
+signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+      #00 pc 00000000000b84f0  /apex/com.android.runtime/lib64/bionic/libc.so (raise+136) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+      #01 pc 0000000000758428  /vendor/lib64/hw/camera.qcom.so (CamX::HwEnvironment::GetInstance() (.cfi)+7520) (BuildId: f25d56734838c2ff7094721f2792690b)
+      #02 pc 0000000000300b30  /vendor/lib64/hw/camera.qcom.so (CamX::HAL3Module::GetInstance()+664) (BuildId: f25d56734838c2ff7094721f2792690b)
+      #03 pc 00000000002f6d9c  /vendor/lib64/hw/camera.qcom.so (CamX::get_number_of_cameras() (.cfi)+84) (BuildId: f25d56734838c2ff7094721f2792690b)
+      #04 pc 00000000000348a8  /vendor/lib64/android.hardware.camera.provider@2.4-legacy.so (android::hardware::camera::common::V1_0::helper::CameraModule::init()+200) (BuildId: 340acfd324c03fe87425f34fef7fede4)
+      #05 pc 00000000000265c4  /vendor/lib64/android.hardware.camera.provider@2.4-legacy.so (android::hardware::camera::provider::V2_4::implementation::LegacyCameraProviderImpl_2_4::initialize()+140) (BuildId: 340acfd324c03fe87425f34fef7fede4)
+      #06 pc 0000000000025d04  /vendor/lib64/android.hardware.camera.provider@2.4-legacy.so (android::hardware::camera::provider::V2_4::implementation::LegacyCameraProviderImpl_2_4::LegacyCameraProviderImpl_2_4()+160) (BuildId: 340acfd324c03fe87425f34fef7fede4)
+      #07 pc 000000000000415c  /vendor/lib64/hw/android.hardware.camera.provider@2.4-impl.so (android::hardware::camera::provider::V2_4::implementation::CameraProvider<android::hardware::camera::provider::V2_4::implementation::LegacyCameraProviderImpl_2_4>* android::hardware::camera::provider::V2_4::implementation::getProviderImpl<android::hardware::camera::provider::V2_4::implementation::LegacyCameraProviderImpl_2_4>() (.cfi)+64) (BuildId: 5e2f33df9f94aadf6b2d7d01985be38c)
+      #08 pc 00000000000517ec  /apex/com.android.vndk.v30/lib64/libhidlbase.so (android::hardware::PassthroughServiceManager::get(android::hardware::hidl_string const&, android::hardware::hidl_string const&)::'lambda'(void*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::operator()(void*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&) const+96) (BuildId: bdc764630cb78156de4d84000d90ce5f)
+      #09 pc 000000000004cdbc  /apex/com.android.vndk.v30/lib64/libhidlbase.so (android::hardware::PassthroughServiceManager::openLibs(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::function<bool (void*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)> const&)+944) (BuildId: bdc764630cb78156de4d84000d90ce5f)
+    00000078'd82fc000-00000078'd8303fff rw-         0      8000  [anon:thread signal stack]

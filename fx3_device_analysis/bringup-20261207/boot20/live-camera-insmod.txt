@@ -1,0 +1,145 @@
+=== PRE-INSMOD ===
+oplus_sensor           61440  0 [permanent]
+qca_cld3_wlan       10952704  0 
+cnss2                 557056  1 qca_cld3_wlan
+wlan_firmware_service    57344  1 cnss2,[permanent]
+cfg80211             1347584  1 qca_cld3_wlan
+sensors_ssc            24576  0 
+qmi_helpers            28672  5 cnss2,wlan_firmware_service,cnss_plat_ipc_qmi_svc,pdr_interface,qcom_sysmon
+gdsc_regulator         32768  16 clk_qcom
+smem                   24576  11 oplus_sensor,oplus_project,qcom_q6v5_pas,qcom_q6v5,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem,qcom_smd,smp2p,socinfo,minidump
+=== INSMOD CAMCC ===
+camcc_rc=0
+=== INSMOD CAMERA ===
+camera_rc=0
+=== LSMOD CAM ===
+camera              10330112  0 
+camcc_sm8250           94208  0 
+mem_buf_dev            61440  5 camera,frpc_adsprpc,msm_kgsl,msm_drm,qcom_dma_heaps
+qcom_iommu_util        94208  4 camera,msm_kgsl,msm_drm,arm_smmu,[permanent]
+qcom_scm              135168  16 camera,qcom_q6v5_pas,msm_kgsl,msm_drm,mdt_loader,llcc_qcom,qseecom,eud,phy_msm_snps_hs,pinctrl_msm,msm_tsens_driver,ufs_qcom,crypto_qti_tz,qcom_pdc,arm_smmu,secure_buffer
+clk_qcom              266240  9 camera,camcc_sm8250,msm_kgsl,mdss_pll,gpucc_sm8250,dispcc_sm8250,dwc3_msm,ufs_qcom,gcc_sm8250
+=== PARAM ===
+auto
+=== DEV NODES ===
+=== DMESG ===
+[   84.458448] driver_probe_device+0x4c/0x198
+[   84.458454] __driver_attach+0x114/0x1fc
+[   84.458461] bus_for_each_dev+0xac/0x124
+[   84.458469] driver_attach+0x28/0x38
+[   84.458475] bus_add_driver+0x114/0x204
+[   84.458480] driver_register+0x7c/0x11c
+[   84.458485] __platform_driver_register+0x28/0x38
+[   84.458491] cam_fd_dev_init_module+0x24/0x34 [camera]
+[   84.460032] init_module+0x1a8/0x2b0 [camera]
+[   84.461497] do_one_initcall+0xe0/0x358
+[   84.461508] do_init_module+0x50/0x3b8
+[   84.461516] load_module+0x1f84/0x21cc
+[   84.461522] __arm64_sys_finit_module+0xbc/0xfc
+[   84.461529] invoke_syscall+0x60/0x150
+[   84.461535] el0_svc_common.llvm.15956816315403584118+0x8c/0xf8
+[   84.461540] do_el0_svc+0x28/0x98
+[   84.461545] el0_svc+0x24/0x84
+[   84.461554] el0t_64_sync_handler+0x88/0xec
+[   84.461559] el0t_64_sync+0x1b8/0x1bc
+[   84.461566] ---[ end trace 679e3266f3fbac30 ]---
+[   84.482517] CAM_ERR: CAM-CCI: cam_cci_parse_dt_info: 404: requesting platform resources failed:-22 
+[   84.482536] CAM_ERR: CAM-CCI: cam_cci_component_bind: 490: Resource get Failed rc:-22 
+[   84.482602] cam_req_mgr soc:qcom,cam-req-mgr: failed to bind ac4f000.qcom,cci (ops cam_cci_component_ops [camera]): -22
+[   84.500802] CAM_ERR: CAM-CRM: cam_req_mgr_component_master_bind: 1099: Error in binding all components rc: -22, Camera initialization failed! 
+[   84.501208] cam_req_mgr soc:qcom,cam-req-mgr: master bind failed: -22
+[   84.501226] CAM_ERR: CAM-FD: cam_fd_dev_probe: 216: failed to add component rc: -22 
+[   84.501233] cam_fd: probe of soc:qcom,cam-fd failed with error -22
+[   84.566219] logd: UpdateProgInfo progname:com.android.systemui pid:4610
+[   84.589442] FX3SEL hb n=164 c=5 dt=83835 ph=c:exit sb=erofs it=0 pr=418 st=156 t1=S/0/0 sw=11554 thr=4872 irq=1391,551,455,533,930,705,612,412i nD=0 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   84.909309] servicemanager: Caller(pid=2302,uid=1000,sid=u:r:system_server:s0) Since 'vendor.qti.qspmhal.IQspmhal/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   84.917991] init: Control message: Could not find 'aidl/vendor.qti.qspmhal.IQspmhal/default' for ctl.interface_start from pid: 440 (/system/bin/servicemanager)
+[   84.919361] servicemanager: Caller(pid=2302,uid=1000,sid=u:r:system_server:s0) Tried to start aidl service vendor.qti.qspmhal.IQspmhal/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   84.928192] FX3SEL hb n=165 c=1 dt=84155 ph=c:exit sb=erofs it=0 pr=418 st=156 t1=S/0/0 sw=11554 thr=4901 irq=1894,897,500,593,1029,788,580,291i D0=227:crtc_commit:126:sde_encoder_helper_wait_for_irq [msm_drm] nD=1 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync dstk=227:__switch_to<sde_encoder_helper_wait_for_irq [msm_drm]<_sde_encoder_phys_cmd_wait_for_wr_ptr [msm_drm]<sde_encoder_phys_cmd_wait_for_commit_done [msm_drm]<sde_encoder_wait_for_event [msm_drm]<sde_kms_wait_for_commit_done [msm_drm]
+[   85.102157] FX3SEL hb n=165 c=5 dt=84347 ph=c:exit sb=erofs it=0 pr=418 st=157 t1=S/0/0 sw=11555 thr=4920 irq=2225,846,584,571,967,703,578,35i D0=4323:HwBinder:2302_5:geni_i2c_xfer nD=1 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync dstk=4323:__switch_to<geni_i2c_xfer<__i2c_transfer<i2c_transfer<fx3_bms_read_channel [fx3_bq28z610_bms]<fx3_bms_psy_get_property [fx3_bq28z610_bms]
+[   85.174240] logd: UpdateProgInfo progname:com.oplus.subsys pid:5341
+[   85.288794] KernelSU: handle_setresuid from 0 to 10310
+[   85.291488] qsee_ion_allocate: 44 callbacks suppressed
+[   85.291493] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=24576 heap=qsecom
+[   85.293810] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=24576 heap=qsecom
+[   85.379916] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=24576 heap=qsecom
+[   85.383475] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=24576 heap=qsecom
+[   85.387231] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=24576 heap=qsecom
+[   85.392091] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=24576 heap=qsecom
+[   85.397053] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=24576 heap=qsecom
+[   85.398282] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=24576 heap=qsecom
+[   85.404085] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=24576 heap=qsecom
+[   85.408887] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=24576 heap=qsecom
+[   85.432845] init: Control message: Could not find 'android.hardware.nfc@1.2::INfc/default' for ctl.interface_start from pid: 441 (/system/system_ext/bin/hwservicemanager)
+[   85.454431] FX3SEL hb n=166 c=1 dt=84699 ph=c:exit sb=erofs it=0 pr=418 st=157 t1=S/0/0 sw=11558 thr=4973 irq=1796,666,732,674,862,812,788,83i D0=227:crtc_commit:126:rpmh_write_batch [qcom_rpmh] nD=1 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync dstk=227:__switch_to<kthread_worker_fn<kthread<ret_from_fork
+[   85.553125] FX3_KGSL: stage 7 ENTER mmu_oob_hfi_msg
+[   85.553210] FX3_KGSL: stage 7 EXIT mmu_oob_hfi_msg ret=0
+[   85.553215] FX3_KGSL: stage 8 ENTER gpu_start_rb_cp_init
+[   85.553320] FX3_KGSL: stage 8 EXIT gpu_start_rb_cp_init ret=0
+[   85.553324] FX3_KGSL: stage 11 ENTER cp_set_secure_mode
+[   85.553330] FX3_KGSL: stage 11 EXIT cp_set_secure_mode ret=0
+[   85.613374] FX3SEL hb n=166 c=5 dt=84859 ph=c:exit sb=erofs it=0 pr=418 st=158 t1=S/0/0 sw=11558 thr=4980 irq=1296,570,730,638,901,758,787,105i nD=0 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   85.690313] servicemanager: Notifying artd they don't (previously: do) have clients when we now have no record of a client
+[   85.691066] servicemanager: Caller(pid=7052,uid=1082,sid=u:r:artd:s0) Unregistering artd
+[   85.691109] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for binder (0xb40000704fca5f80) with descriptor: '(not cached)'
+[   85.703414] init: Service 'artd' (pid 7052) exited with status 0 oneshot service took 30.784000 seconds in background
+[   85.703456] init: Sending SIGKILL to service 'artd' (pid 7052) process group...
+[   85.704019] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1082/pid_7052
+[   85.739100] KernelSU: handle_setresuid from 0 to 10178
+[   85.866159] KernelSU: handle_setresuid from 0 to 10322
+[   85.896655] logd: Total Log Count New: 113622, Total Log Count Old: 95719
+[   85.896688] logd: Log Load New: 17903
+[   85.897444] logd: Log Count: 1, Total Log Count: 17903, Exceeding Count: 0, Threshold: 200000
+[   85.911111] servicemanager: Caller(pid=2302,uid=1000,sid=u:r:system_server:s0) Since 'vendor.qti.qspmhal.IQspmhal/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   85.917419] init: Control message: Could not find 'aidl/vendor.qti.qspmhal.IQspmhal/default' for ctl.interface_start from pid: 440 (/system/bin/servicemanager)
+[   85.917678] servicemanager: Caller(pid=2302,uid=1000,sid=u:r:system_server:s0) Tried to start aidl service vendor.qti.qspmhal.IQspmhal/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   85.972182] FX3_KGSL: stage 7 ENTER mmu_oob_hfi_msg
+[   85.972276] FX3_KGSL: stage 7 EXIT mmu_oob_hfi_msg ret=0
+[   85.972283] FX3_KGSL: stage 8 ENTER gpu_start_rb_cp_init
+[   85.972386] FX3_KGSL: stage 8 EXIT gpu_start_rb_cp_init ret=0
+[   85.972390] FX3_KGSL: stage 11 ENTER cp_set_secure_mode
+[   85.972396] FX3_KGSL: stage 11 EXIT cp_set_secure_mode ret=0
+[   85.973663] FX3SEL hb n=167 c=1 dt=85211 ph=c:exit sb=erofs it=0 pr=418 st=158 t1=S/6/0 sw=11571 thr=5025 irq=2195,565,630,576,971,742,871,60i nD=0 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   86.125900] FX3SEL hb n=167 c=5 dt=85371 ph=c:exit sb=erofs it=0 pr=418 st=159 t1=S/6/0 sw=11571 thr=5040 irq=2807,684,645,588,932,920,1025,42i D0=227:crtc_commit:126:sde_encoder_helper_wait_for_irq [msm_drm] nD=1 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync dstk=227:__switch_to<sde_encoder_helper_wait_for_irq [msm_drm]<_sde_encoder_phys_cmd_wait_for_wr_ptr [msm_drm]<sde_encoder_phys_cmd_wait_for_commit_done [msm_drm]<sde_encoder_wait_for_event [msm_drm]<sde_kms_wait_for_commit_done [msm_drm]
+[   86.266387] KernelSU: handle_setresuid from 0 to 10121
+[   86.422499] init: Control message: Could not find 'android.hardware.nfc@1.2::INfc/default' for ctl.interface_start from pid: 441 (/system/system_ext/bin/hwservicemanager)
+[   86.442292] SELinux: avc:  denied  { find } for pid=11800 uid=10322 name=osensemanager scontext=u:r:vendor_wlc_app:s0:c66,c257,c512,c768 tcontext=u:object_r:osense_service:s0 tclass=service_manager permissive=1
+[   86.510590] FX3SEL hb n=168 c=1 dt=85755 ph=c:exit sb=erofs it=0 pr=418 st=159 t1=S/2/0 sw=11576 thr=5063 irq=2338,762,775,634,917,1057,960,39i nD=0 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   86.530547] KernelSU: handle_setresuid from 0 to 10364
+[   86.637438] FX3SEL hb n=168 c=5 dt=85883 ph=c:exit sb=erofs it=0 pr=418 st=160 t1=S/2/0 sw=11576 thr=5081 irq=1646,681,629,592,771,959,695,28i nD=0 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync
+[   86.646102] SELinux: avc:  denied  { find } for pid=11800 uid=10322 name=vendor.qti.hardware.perf2.IPerf/default scontext=u:r:vendor_wlc_app:s0:c66,c257,c512,c768 tcontext=u:object_r:default_android_service:s0 tclass=service_manager permissive=1
+[   86.646374] servicemanager: Caller(pid=11800,uid=10322,sid=u:r:vendor_wlc_app:s0:c66,c257,c512,c768) Could not find vendor.qti.hardware.perf2.IPerf/default in the VINTF manifest. No alternative instances declared in VINTF.
+[   86.717767] KernelSU: handle_setresuid from 0 to 1000
+[   86.912176] servicemanager: Caller(pid=2302,uid=1000,sid=u:r:system_server:s0) Since 'vendor.qti.qspmhal.IQspmhal/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[   86.914078] init: Control message: Could not find 'aidl/vendor.qti.qspmhal.IQspmhal/default' for ctl.interface_start from pid: 440 (/system/bin/servicemanager)
+[   86.917747] servicemanager: Caller(pid=2302,uid=1000,sid=u:r:system_server:s0) Tried to start aidl service vendor.qti.qspmhal.IQspmhal/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[   86.945800] init: starting service 'vendor.ss_ramdump'...
+[   86.946972] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1000/pid_11993
+[   86.948097] init: ... started service 'vendor.ss_ramdump' has pid 11993
+[   86.950291] KernelSU: hook_manager: unmark 11993 exec /system/vendor/bin/subsystem_ramdump
+[   86.996012] init: Service 'vendor.ss_ramdump' (pid 11993) exited with status 255
+[   86.996072] init: Sending SIGKILL to service 'vendor.ss_ramdump' (pid 11993) process group...
+[   86.996651] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_11993
+[   86.996730] init: process with updatable components 'vendor.ss_ramdump' exited 4 times in 4 minutes
+[   86.997645] init: processing action (sys.init.updatable_crashing=1) from (/system/etc/init/flags_health_check.rc:10)
+[   86.997811] init: starting service 'exec 144 (/system/bin/flags_health_check UPDATABLE_CRASHING)'...
+[   86.998895] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1000/pid_12001
+[   86.999495] init: ... started service 'exec 144 (/system/bin/flags_health_check UPDATABLE_CRASHING)' has pid 12001
+[   86.999529] init: SVC_EXEC service 'exec 144 (/system/bin/flags_health_check UPDATABLE_CRASHING)' pid 12001 (uid 1000 gid 1000+0 context default) started; waiting...
+[   87.017157] KernelSU: hook_manager: unmark 12001 exec /system/bin/flags_health_check
+[   87.024881] FX3SEL hb n=169 c=1 dt=86267 ph=c:exit sb=erofs it=0 pr=418 st=160 t1=S/6/0 sw=11590 thr=5121 irq=2169,677,460,485,799,919,689,27i D0=205:kworker/6:2:dsi_ctrl_dma_cmd_wait_for_done [msm_drm] D1=227:crtc_commit:126:sde_encoder_helper_wait_for_irq [msm_drm] nD=3 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync dstk=205:__switch_to<dsi_ctrl_dma_cmd_wait_for_done [msm_drm]<dsi_ctrl_cmd_transfer [msm_drm]<dsi_display_validate_status [msm_drm]<dsi_display_status_reg_read [msm_drm]<dsi_display_check_status [msm_drm]
+[   87.039826] init: Service 'exec 144 (/system/bin/flags_health_check UPDATABLE_CRASHING)' (pid 12001) exited with status 0 waiting took 0.041000 seconds
+[   87.039848] init: Sending SIGKILL to service 'exec 144 (/system/bin/flags_health_check UPDATABLE_CRASHING)' (pid 12001) process group...
+[   87.040083] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_12001
+[   87.110265] KernelSU: handle_setresuid from 0 to 10334
+[   87.155663] FX3SEL hb n=169 c=5 dt=86399 ph=c:exit sb=erofs it=0 pr=418 st=161 t1=S/6/0 sw=11591 thr=5144 irq=2432,576,532,426,887,851,771,25i D0=227:crtc_commit:126:sde_encoder_helper_wait_for_irq [msm_drm] nD=1 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync dstk=227:__switch_to<sde_encoder_helper_wait_for_irq [msm_drm]<_sde_encoder_phys_cmd_wait_for_idle [msm_drm]<sde_encoder_phys_cmd_prepare_for_kickoff [msm_drm]<sde_encoder_prepare_for_kickoff [msm_drm]<sde_crtc_commit_kickoff [msm_drm]
+[   87.175271] binder: release 12002:12012 transaction 171572 out, still active
+[   87.257732] binder: 2302:5054 transaction reply to 0:0 failed 172036/29189/0, code 0 size 4-0 line 3152
+[   87.257790] binder: send failed reply for transaction 171572, target dead
+[   87.328892] SELinux: avc:  denied  { find } for pid=12067 uid=0 name=activity scontext=u:r:kernel:s0 tcontext=u:object_r:activity_service:s0 tclass=service_manager permissive=1
+[   87.438891] init: Control message: Could not find 'android.hardware.nfc@1.2::INfc/default' for ctl.interface_start from pid: 441 (/system/system_ext/bin/hwservicemanager)
+[   87.510756] binder: release 12067:12073 transaction 172269 out, still active
+[   87.536905] FX3SEL hb n=170 c=1 dt=86780 ph=c:exit sb=erofs it=0 pr=418 st=161 t1=S/6/0 sw=11594 thr=5155 irq=3960,448,592,354,3694,716,1073,21i D0=23:kworker/0:1:geni_i2c_xfer D1=227:crtc_commit:126:sde_encoder_helper_wait_for_irq [msm_drm] nD=2 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync dstk=23:__switch_to<geni_i2c_xfer<__i2c_transfer<i2c_transfer<fx3_bms_read_channel [fx3_bq28z610_bms]<fx3_bms_psy_get_property [fx3_bq28z610_bms]
+[   87.540087] binder: 2302:4359 transaction reply to 0:0 failed 172647/29189/0, code 0 size 4-0 line 3152
+[   87.540104] binder: send failed reply for transaction 172269, target dead
+[   87.661718] FX3SEL hb n=170 c=5 dt=86907 ph=c:exit sb=erofs it=0 pr=418 st=162 t1=S/6/0 sw=11594 thr=5167 irq=4061,485,521,329,3838,702,1020,24i D0=227:crtc_commit:126:sde_encoder_helper_wait_for_irq [msm_drm] D1=11992:Dmp-Back-1:lock_page_maybe_drop_mmap nD=2 t1stk=__switch_to<do_epoll_wait<do_epoll_pwait<__arm64_sys_epoll_pwait<invoke_syscall<el0_svc_common.llvm.15956816315403584118<do_el0_svc<el0_svc<el0t_64_sync_handler<el0t_64_sync dstk=227:__switch_to<kthread_worker_fn<kthread<ret_from_fork

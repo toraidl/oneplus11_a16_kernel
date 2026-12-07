@@ -1,0 +1,119 @@
+--- a/drivers/misc/qseecom_mem.c
++++ b/drivers/misc/qseecom_mem.c
+@@ -30,7 +30,11 @@
+ #include "qseecom_mem.h"
+ 
+ #define ION_FLAG_CACHED 1U
++#define ION_FLAG_CP_CDSP (1U << 29)
++#define ION_FLAG_SECURE (1U << 31)
+ #define ION_HEAP_TYPE_DMA 4U
++#define ION_SPSS_HEAP_ID 14
++#define ION_HEAP_TYPE_SECURE_CARVEOUT 20U
+ 
+ 
+ struct cma_heap {
+@@ -586,6 +590,31 @@
+ #define ION_SYSTEM_HEAP_ID	25
+ #define ION_HEAP_TYPE_SYSTEM	0U
+ 
++static struct dma_buf *qsee_ion_cdsp_allocate(unsigned long size)
++{
++	struct dma_heap *heap;
++	struct dma_buf *buf;
++
++	heap = dma_heap_find("qcom,secure-cdsp");
++	if (!heap)
++		return ERR_PTR(-ENODEV);
++
++	buf = dma_heap_buffer_alloc(heap, size, O_RDWR, 0);
++	dma_heap_put(heap);
++	return buf;
++}
++
++static bool qsee_ion_cdsp_heap_present(void)
++{
++	struct dma_heap *heap;
++
++	heap = dma_heap_find("qcom,secure-cdsp");
++	if (!heap)
++		return false;
++	dma_heap_put(heap);
++	return true;
++}
++
+ static struct dma_buf *qsee_ion_system_allocate(unsigned long size,
+ 						unsigned int flags)
+ {
+@@ -626,6 +655,7 @@
+ 	struct dma_buf *buf = ERR_PTR(-ENODEV);
+ 	const char *chosen = NULL;
+ 	unsigned long size;
++	bool secure_cdsp;
+ 	int fd, i;
+ 
+ 	if (copy_from_user(&data, argp, sizeof(data)))
+@@ -633,7 +663,9 @@
+ 	if (!data.len || data.len > ULONG_MAX - (PAGE_SIZE - 1) ||
+ 	    !data.heap_id_mask)
+ 		return -EINVAL;
+-	if (data.flags & ~ION_FLAG_CACHED) {
++	secure_cdsp = data.heap_id_mask == BIT(ION_SPSS_HEAP_ID) &&
++		      data.flags == (ION_FLAG_SECURE | ION_FLAG_CP_CDSP);
++	if ((data.flags & ~ION_FLAG_CACHED) && !secure_cdsp) {
+ 		pr_info_ratelimited("qsee_ion_allocate: unsupported flags %#x mask %#x\n",
+ 				    data.flags, data.heap_id_mask);
+ 		return -EOPNOTSUPP;
+@@ -641,6 +673,16 @@
+ 
+ 	/* The fd-returning ABI has no alignment field. */
+ 	size = PAGE_ALIGN(data.len);
++	if (secure_cdsp) {
++		chosen = "qcom,secure-cdsp";
++		buf = qsee_ion_cdsp_allocate(size);
++		if (IS_ERR(buf)) {
++			pr_info_ratelimited("qsee_ion_allocate: %s size=%lu err=%ld\n",
++					    chosen, size, PTR_ERR(buf));
++			return PTR_ERR(buf);
++		}
++		goto got_buf;
++	}
+ 	if (data.heap_id_mask & BIT(ION_SYSTEM_HEAP_ID)) {
+ 		chosen = (data.flags & ION_FLAG_CACHED) ?
+ 			 "qcom,system" : "qcom,system-uncached";
+@@ -697,7 +739,7 @@
+ 	struct ion_heap_data __user *out;
+ 	unsigned int count = 0;
+ 	unsigned int total = QSEECOM_MEM_NR;
+-	bool have_system;
++	bool have_system, have_cdsp;
+ 	int i;
+ 
+ 	if (copy_from_user(&query, argp, sizeof(query)))
+@@ -708,6 +750,9 @@
+ 	have_system = qsee_ion_system_heap_present();
+ 	if (have_system)
+ 		total++;
++	have_cdsp = qsee_ion_cdsp_heap_present();
++	if (have_cdsp)
++		total++;
+ 
+ 	out = u64_to_user_ptr(query.heaps);
+ 	if (!out) {
+@@ -725,6 +770,17 @@
+ 			if (copy_to_user(&out[count], &heap, sizeof(heap)))
+ 				return -EFAULT;
+ 			count++;
++		}
++		if (have_cdsp && count < query.cnt) {
++			struct ion_heap_data heap = {
++				.type = ION_HEAP_TYPE_SECURE_CARVEOUT,
++				.heap_id = ION_SPSS_HEAP_ID,
++			};
++
++			strscpy(heap.name, "spss", sizeof(heap.name));
++			if (copy_to_user(&out[count], &heap, sizeof(heap)))
++				return -EFAULT;
++			count++;
+ 		}
+ 		for (i = QSEECOM_MEM_NR - 1; i >= 0 && count < query.cnt; i--) {
+ 			const struct qseecom_mem_region *region = &qseecom_regions[i];

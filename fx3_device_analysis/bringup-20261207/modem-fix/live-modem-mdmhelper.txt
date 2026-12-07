@@ -1,0 +1,45 @@
+=== ESOC_IPC_LOG ===
+=== START_MDM_HELPER ===
+u:r:kernel:s0                  root            11     2          0      0 rcu_tasks_kthread   0 S [rcu_tasks_kthread]
+u:r:kernel:s0                  root            12     2          0      0 rcu_tasks_kthread   0 S [rcu_tasks_trace_kthread]
+u:r:kernel:s0                  root            13     2          0      0 smpboot_thread_fn   0 S [ksoftirqd/0]
+u:r:kernel:s0                  root            29     2          0      0 smpboot_thread_fn   0 S [ksoftirqd/1]
+u:r:kernel:s0                  root            37     2          0      0 smpboot_thread_fn   0 S [ksoftirqd/2]
+u:r:kernel:s0                  root            45     2          0      0 smpboot_thread_fn   0 S [ksoftirqd/3]
+u:r:kernel:s0                  root            53     2          0      0 smpboot_thread_fn   0 S [ksoftirqd/4]
+u:r:kernel:s0                  root            62     2          0      0 smpboot_thread_fn   0 S [ksoftirqd/5]
+u:r:kernel:s0                  root            70     2          0      0 smpboot_thread_fn   0 S [ksoftirqd/6]
+u:r:kernel:s0                  root            78     2          0      0 smpboot_thread_fn   0 S [ksoftirqd/7]
+u:r:kernel:s0                  root           101     2          0      0 kswapd_try_to_sleep 0 S [kswapd0]
+u:r:kernel:s0                  root           102     2          0      0 worker_thread       0 I [kworker/u17:0-qmi_msg_handler]
+u:r:vendor_hal_neuralnetworks_default:s0 system 835   1    2340952  11420 binder_wait_for_work 0 S android.hardware.neuralnetworks@1.3-service-qti
+u:r:hal_graphics_composer_default:s0 system   898     1    2187748   5588 binder_wait_for_work 0 S vendor.pixelworks.hardware.feature.irisfeature-service
+u:r:vendor_mdm_helper:s0       root           999     1    2219256   5164 __arm64_sys_nanosleep 0 S mdm_helper
+u:r:vendor_qmipriod:s0         radio         1374     1    2237924   5376 futex_wait_queue_me 0 S qmipriod
+u:r:vendor_ims:s0              radio         1482     1    2220928   3536 do_select           0 S imsqmidaemon
+u:r:vendor_ssgqmigd:s0         radio         1586     1      10520   1536 __skb_wait_for_more_packets 0 S ssgqmigd
+u:r:ksu:s0                     root          8828  8826    2141000   3952 __do_sys_rt_sigsuspend 0 S sh
+u:r:ksu:s0                     root          8876  8828    2250460   4112 0                   0 R ps
+u:r:ksu:s0                     root          8877  8828    2158032   4100 pipe_read           0 S grep
+u:r:network_stack:s0           network_stack 13381 12059   8734528 146544 do_epoll_wait       0 S com.android.networkstack.process
+u:r:priv_app_36:s0:c512,c768   u0_a143      15557 12059    9861732 158612 do_epoll_wait       0 S com.heytap.quicksearchbox
+u:r:kernel:s0                  root         29575     2          0      0 irq_wait_for_interrupt 0 S [irq/507-mdm status]
+u:r:ksu:s0                     root         29629     1    2128716    168 mdm_rproc_powerup   0 D sh
+u:r:ksu:s0                     root         31139     1    2128712   3940 __do_sys_rt_sigsuspend 0 S sh
+u:r:ksu:s0                     root         31147 31139    2135504   4044 debug_read_helper   0 S cat
+u:r:ksu:s0                     root         31148 31139    2131408   4192 pipe_read           0 S tail
+u:r:kernel:s0                  root         31989     2          0      0 worker_thread       0 I [kworker/u17:2-qmi_msg_handler]
+=== PCI_DEVICES ===
+/sys/bus/pci/devices/0000:00:00.0: vendor=0x17cb device=0x010b driver=pcieport
+/sys/bus/pci/devices/0000:01:00.0: vendor=0x17cb device=0x1101 driver=cnss_pci
+=== MHI_NODES ===
+crw------- 1 root   root   493,   0 2026-12-07 14:43 /dev/mhi_1101_00.01.00_pipe_0
+crw-rw---- 1 system system 493,   1 2026-12-07 14:43 /dev/mhi_1101_00.01.00_pipe_4
+=== RPROC3_STATE ===
+offline
+=== BASEBAND ===
+
+
+=== DMESG_ESOC ===
+[  796.325008] init: service 'vendor.mdm_helper' requested start, but it is already running (flags: 132, pid: 999, started 786826ms ago)
+[  796.325019] init: Control message: Processed ctl.start for 'vendor.mdm_helper' from pid: 8832 (setprop ctl.start vendor.mdm_helper)

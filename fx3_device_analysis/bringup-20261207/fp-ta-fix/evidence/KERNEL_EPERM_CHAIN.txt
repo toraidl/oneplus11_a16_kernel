@@ -1,0 +1,97 @@
+Kernel-side -EPERM chain (verbatim source excerpts)
+============================================================
+
+
+[/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/dma-buf/heaps/qcom_sg_ops.c:471-489]
+
+471: static int qcom_sg_vmap(struct dma_buf *dmabuf, struct dma_buf_map *map)
+472: {
+473: 	struct qcom_sg_buffer *buffer = dmabuf->priv;
+474: 	void *vaddr;
+475: 	int ret = 0;
+476: 
+477: 	mem_buf_vmperm_pin(buffer->vmperm);
+478: 	if (!mem_buf_vmperm_can_vmap(buffer->vmperm)) {
+479: 		mem_buf_vmperm_unpin(buffer->vmperm);
+480: 		return -EPERM;
+481: 	}
+482: 
+483: 	mutex_lock(&buffer->lock);
+484: 	if (buffer->vmap_cnt) {
+485: 		buffer->vmap_cnt++;
+486: 		dma_buf_map_set_vaddr(map, buffer->vaddr);
+487: 		goto out;
+488: 	}
+489: 
+
+
+[/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/soc/qcom/mem_buf/mem_buf_dma_buf.c:76-92]
+
+76: 			 int *perms, u32 nr_acl_entries)
+77: {
+78: 	int i;
+79: 	size_t size = sizeof(*vmids) * nr_acl_entries;
+80: 
+81: 	WARN_ON(vmperm->max_acl_entries < nr_acl_entries);
+82: 
+83: 	memcpy(vmperm->vmids, vmids, size);
+84: 	memcpy(vmperm->perms, perms, size);
+85: 	vmperm->nr_acl_entries = nr_acl_entries;
+86: 
+87: 	vmperm->current_vm_perms = 0;
+88: 	for (i = 0; i < nr_acl_entries; i++) {
+89: 		if (vmids[i] == current_vmid)
+90: 			vmperm->current_vm_perms = perms[i];
+91: 	}
+92: }
+
+
+[/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/drivers/soc/qcom/mem_buf/mem_buf_dma_buf.c:379-390]
+
+379: bool mem_buf_vmperm_can_vmap(struct mem_buf_vmperm *vmperm)
+380: {
+381: 	u32 perms = PERM_READ | PERM_WRITE;
+382: 	bool ret = false;
+383: 
+384: 	mutex_lock(&vmperm->lock);
+385: 	if (((vmperm->current_vm_perms & perms) == perms) && vmperm->mapcount)
+386: 		ret = true;
+387: 	mutex_unlock(&vmperm->lock);
+388: 	return ret;
+389: }
+390: EXPORT_SYMBOL(mem_buf_vmperm_can_vmap);
+
+
+[/home/bruce/kernel_build/oneplus11_a16/kernel_platform/msm-kernel/include/linux/mem-buf-exporter.h:105-118]
+
+105:  * The exporter should call mem_buf_vmperm_pin() from mmap.
+106:  * The exporter should implement the open() and close() operations of
+107:  * vma->vm_ops, and call mem_buf_vmperm_pin()/unpin() respectively.
+108:  */
+109: bool mem_buf_vmperm_can_mmap(struct mem_buf_vmperm *vmperm, struct vm_area_struct *vma);
+110: 
+111: /*
+112:  * Check whether the current permissions of the dmabuf allow vmap.
+113:  * Requires RW.
+114:  *
+115:  * The exporter should call this during dma_buf_vmap,
+116:  */
+117: bool mem_buf_vmperm_can_vmap(struct mem_buf_vmperm *vmperm);
+118: 
+
+
+Producer side: the qcom,secure-cdsp heap grants only VMID_CP_CDSP
+------------------------------------------------------------
+
+
+[src/qcom_dma_heap_probe/qcom_dma_heap_probe.c:192-193, 227-232]
+
+192: 	int vmid = VMID_CP_CDSP;
+193: 	int perms = msm_secure_get_vmid_perms(VMID_CP_CDSP);
+...
+227: 	buffer->vmperm = mem_buf_vmperm_alloc_staticvm(&buffer->sg_table,
+228: 						      &vmid, &perms, 1);
+229: 	if (IS_ERR_OR_NULL(buffer->vmperm)) {
+230: 		ret = buffer->vmperm ? PTR_ERR(buffer->vmperm) : -ENOMEM;
+231: 		goto err_free_pool;
+232: 	}

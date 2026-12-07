@@ -1,0 +1,369 @@
+{
+  "pass": true,
+  "gates": {
+    "raw_dt": true,
+    "effective_dt": true,
+    "cpio": true,
+    "bootconfig_footer": true,
+    "sh_n": true,
+    "kernel_sha": true,
+    "module_crc_cfi": true,
+    "size": true
+  },
+  "image": "boot-integrated-19-bringup.img",
+  "size_bytes": 99954688,
+  "headroom_bytes": 708608,
+  "sha256": "35115e58ca8ca2db98196da2702b7738d759c462d0946ad9e4f10dc566e733d6",
+  "kernel_sha256": "6f1c834c48037d43175b3632437ddc2bf80ec042d2c0438ba2fa2c5cad2247f5",
+  "baseline_sha256": "f065ba8ce5add5e5b21f6c672cb9d3e43da331bf9fab94bd8f9ccc420eb3b688",
+  "donor_sha256": "80fe1dad687dee60e030b07797414eaf8f76e8fa5d22f1e3405c3342e2050a8e",
+  "cpio_records_before": 164,
+  "cpio_records_after": 173,
+  "cpio_added": [
+    "lib/modules/5.15/fx3_override/15-fingerprint_spi.ko",
+    "lib/modules/5.15/fx3_override/94-msm_geni_serial.ko",
+    "lib/modules/5.15/fx3_override/95-btpower.ko",
+    "lib/modules/5.15/fx3_override/goodix_optical_fp.ko",
+    "lib/modules/5.15/msm-tsens-driver.ko",
+    "lib/modules/5.15/oplus_kmsg_wb.ko",
+    "lib/modules/5.15/sensors_ssc.ko",
+    "lib/modules/5.15/zram.ko",
+    "lib/modules/5.15/zsmalloc.ko"
+  ],
+  "cpio_replaced": [
+    "fx3-persist.sh",
+    "lib/modules/5.15/audio_extend_dlkm.ko",
+    "lib/modules/5.15/machine_dlkm.ko",
+    "lib/modules/5.15/modules.dep",
+    "lib/modules/5.15/modules.load",
+    "lib/modules/5.15/q6_dlkm.ko"
+  ],
+  "dt_raw": {
+    "pass": true,
+    "property_changes": 45,
+    "allowlisted": 29,
+    "unexpected_changes": [
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "interrupt-parent",
+        null,
+        "<0x89>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "interrupts",
+        null,
+        "<0x04 0x00 0x01>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "label",
+        null,
+        "\"slpi\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "mbox-names",
+        null,
+        "\"dsps_smem\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "mboxes",
+        null,
+        "<0x89 0x04 0x00>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "qcom,glink-label",
+        null,
+        "\"dsps\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "qcom,remote-pid",
+        null,
+        "<0x03>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "transport",
+        null,
+        "\"smem\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,msm_fastrpc_rpmsg",
+        "compatible",
+        null,
+        "\"qcom,msm-fastrpc-rpmsg\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,msm_fastrpc_rpmsg",
+        "qcom,glink-channels",
+        null,
+        "\"fastrpcglink-apps-dsp\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,msm_fastrpc_rpmsg",
+        "qcom,intents",
+        null,
+        "<0x64 0x40>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,slpi_glink_ssr",
+        "qcom,glink-channels",
+        null,
+        "\"glink_ssr\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,slpi_qrtr",
+        "qcom,glink-channels",
+        null,
+        "\"IPCRTR\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,slpi_qrtr",
+        "qcom,intents",
+        null,
+        "<0x800 0x05 0x2000 0x03 0x4400 0x02>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,slpi_qrtr",
+        "qcom,low-latency",
+        null,
+        "<boolean>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,slpi_qrtr",
+        "qcom,net-id",
+        null,
+        "<0x02>"
+      ]
+    ],
+    "missing_changes": [],
+    "nodes_match": true,
+    "phandles_match": true,
+    "baseline_max_phandle": "0x704",
+    "output_max_phandle": "0x704",
+    "diff": "DT-RAW.diff"
+  },
+  "dt_effective": {
+    "pass": true,
+    "property_changes": 45,
+    "allowlisted": 29,
+    "unexpected_changes": [
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "interrupt-parent",
+        null,
+        "<0x89>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "interrupts",
+        null,
+        "<0x04 0x00 0x01>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "label",
+        null,
+        "\"slpi\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "mbox-names",
+        null,
+        "\"dsps_smem\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "mboxes",
+        null,
+        "<0x89 0x04 0x00>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "qcom,glink-label",
+        null,
+        "\"dsps\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "qcom,remote-pid",
+        null,
+        "<0x03>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge",
+        "transport",
+        null,
+        "\"smem\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,msm_fastrpc_rpmsg",
+        "compatible",
+        null,
+        "\"qcom,msm-fastrpc-rpmsg\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,msm_fastrpc_rpmsg",
+        "qcom,glink-channels",
+        null,
+        "\"fastrpcglink-apps-dsp\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,msm_fastrpc_rpmsg",
+        "qcom,intents",
+        null,
+        "<0x64 0x40>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,slpi_glink_ssr",
+        "qcom,glink-channels",
+        null,
+        "\"glink_ssr\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,slpi_qrtr",
+        "qcom,glink-channels",
+        null,
+        "\"IPCRTR\""
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,slpi_qrtr",
+        "qcom,intents",
+        null,
+        "<0x800 0x05 0x2000 0x03 0x4400 0x02>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,slpi_qrtr",
+        "qcom,low-latency",
+        null,
+        "<boolean>"
+      ],
+      [
+        "/soc/qcom,ssc@5c00000/glink-edge/qcom,slpi_qrtr",
+        "qcom,net-id",
+        null,
+        "<0x02>"
+      ]
+    ],
+    "missing_changes": [],
+    "nodes_match": true,
+    "phandles_match": true,
+    "baseline_max_phandle": "0x853",
+    "output_max_phandle": "0x853",
+    "diff": "DT-EFFECTIVE.diff"
+  },
+  "modules": {
+    "lib/modules/5.15/audio_extend_dlkm.ko": {
+      "sha256": "ab5c0ec530e0e79c86008986cff9737de1de8e3776643fa202a790d9e4ae70b8",
+      "ok": 18,
+      "mism": 0,
+      "miss": 0,
+      "cfi_check": true,
+      "errors": [],
+      "pass": true
+    },
+    "lib/modules/5.15/machine_dlkm.ko": {
+      "sha256": "f1892ae4b369071276e15391e2463840555034883c4765be0612249ca2b25fdf",
+      "ok": 102,
+      "mism": 0,
+      "miss": 0,
+      "cfi_check": true,
+      "errors": [],
+      "pass": true
+    },
+    "lib/modules/5.15/q6_dlkm.ko": {
+      "sha256": "fe1e991af2e31b0e7f329ce28a0f2cf229e7f453ed13bdddb96059c739ac054c",
+      "ok": 151,
+      "mism": 0,
+      "miss": 0,
+      "cfi_check": true,
+      "errors": [],
+      "pass": true
+    },
+    "lib/modules/5.15/oplus_kmsg_wb.ko": {
+      "sha256": "554896bcb23696bcfc10cb3c7ba426837b608d772ff9822fafbce8ea1c028c55",
+      "ok": 39,
+      "mism": 0,
+      "miss": 0,
+      "cfi_check": true,
+      "errors": [],
+      "pass": true
+    },
+    "lib/modules/5.15/zsmalloc.ko": {
+      "sha256": "437a5e4f4fcd76a88e8393f9c85a623bd928a413d60bc2092440a0d7a4b98453",
+      "ok": 57,
+      "mism": 0,
+      "miss": 0,
+      "cfi_check": true,
+      "errors": [],
+      "pass": true
+    },
+    "lib/modules/5.15/zram.ko": {
+      "sha256": "9dbedae542ffd6a6e12be04256381244c6678a0495a539e3c5e1ae3de3e18019",
+      "ok": 94,
+      "mism": 0,
+      "miss": 0,
+      "cfi_check": true,
+      "errors": [],
+      "pass": true
+    },
+    "lib/modules/5.15/msm-tsens-driver.ko": {
+      "sha256": "502a35eae2ee5edc0792a48d04b3e08a505006775c2df2019992ed6b1cae851f",
+      "ok": 44,
+      "mism": 0,
+      "miss": 0,
+      "cfi_check": true,
+      "errors": [],
+      "pass": true
+    },
+    "lib/modules/5.15/sensors_ssc.ko": {
+      "sha256": "bcc4e6d268cc866923d10dabf22d15e6c9d5094dd50fe3d7864aa95b1617f9d7",
+      "ok": 48,
+      "mism": 0,
+      "miss": 0,
+      "cfi_check": true,
+      "errors": [],
+      "pass": true
+    },
+    "lib/modules/5.15/fx3_override/15-fingerprint_spi.ko": {
+      "sha256": "31ce582ed84ec3ab4ac130aed555f652fe6a0fe27461e0c7045c9ce7ef5b8618",
+      "ok": 44,
+      "mism": 0,
+      "miss": 0,
+      "cfi_check": true,
+      "errors": [],
+      "pass": true
+    },
+    "lib/modules/5.15/fx3_override/goodix_optical_fp.ko": {
+      "sha256": "ae3cfcbd846b1c4c3aee3bbca88b329dbfdc794da65f83270d703ab81348722f",
+      "ok": 78,
+      "mism": 0,
+      "miss": 0,
+      "cfi_check": true,
+      "errors": [],
+      "pass": true
+    },
+    "lib/modules/5.15/fx3_override/94-msm_geni_serial.ko": {
+      "sha256": "b92c094e228f9628123f978b257b766896e61ff3ea28c956b18707bc7a3872b5",
+      "ok": 150,
+      "mism": 0,
+      "miss": 0,
+      "cfi_check": true,
+      "errors": [],
+      "pass": true
+    },
+    "lib/modules/5.15/fx3_override/95-btpower.ko": {
+      "sha256": "0af8119600e2e37e393616376f4ba018ff37890d9e6b4b3af75780d062845dad",
+      "ok": 70,
+      "mism": 0,
+      "miss": 0,
+      "cfi_check": true,
+      "errors": [],
+      "pass": true
+    }
+  }
+}

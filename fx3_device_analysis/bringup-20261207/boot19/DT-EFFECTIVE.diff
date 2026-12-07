@@ -1,0 +1,163 @@
+--- boot18/effective.dts
++++ boot19/effective.dts
+@@ -8257,8 +8257,6 @@
+ 			clock-names = "se-clk\0m-ahb\0s-ahb";
+ 			clocks = <0x16 0x59 0x16 0x83 0x16 0x84>;
+ 			compatible = "qcom,i2c-geni";
+-			dma-names = "tx\0rx";
+-			dmas = <0x27f 0x00 0x01 0x03 0x40 0x00 0x27f 0x01 0x01 0x03 0x40 0x00>;
+ 			interrupts = <0x00 0x25a 0x04>;
+ 			phandle = <0x5b2>;
+ 			pinctrl-0 = <0x282>;
+@@ -8290,8 +8288,6 @@
+ 			clock-names = "se-clk\0m-ahb\0s-ahb";
+ 			clocks = <0x16 0x5b 0x16 0x83 0x16 0x84>;
+ 			compatible = "qcom,i2c-geni";
+-			dma-names = "tx\0rx";
+-			dmas = <0x27f 0x00 0x02 0x03 0x40 0x00 0x27f 0x01 0x02 0x03 0x40 0x00>;
+ 			interrupts = <0x00 0x25b 0x04>;
+ 			phandle = <0x5b3>;
+ 			pinctrl-0 = <0x284>;
+@@ -8490,8 +8486,6 @@
+ 			clock-names = "se-clk\0m-ahb\0s-ahb";
+ 			clocks = <0x16 0x61 0x16 0x83 0x16 0x84>;
+ 			compatible = "qcom,i2c-geni";
+-			dma-names = "tx\0rx";
+-			dmas = <0x27f 0x00 0x05 0x03 0x40 0x00 0x27f 0x01 0x05 0x03 0x40 0x00>;
+ 			interrupts = <0x00 0x25e 0x04>;
+ 			phandle = <0x5c2>;
+ 			pinctrl-0 = <0x28f>;
+@@ -17114,8 +17108,8 @@
+ 		qcom,cpufreq-hw {
+ 			#freq-domain-cells = <0x02>;
+ 			clock-names = "xo\0alternate";
+-			clocks = <0x15 0x00 0x16 0xd1>;
+-			compatible = "qcom,cpufreq-hw-epss";
++			clocks = <0x15 0x00 0x16 0x00>;
++			compatible = "qcom,cpufreq-epss";
+ 			interrupt-names = "dcvsh0_int\0dcvsh1_int\0dcvsh2_int";
+ 			interrupts = <0x00 0x1e 0x04 0x00 0x1f 0x04 0x00 0x13 0x04>;
+ 			phandle = <0x04>;
+@@ -32385,6 +32379,7 @@
+ 			compatible = "qcom,msm-ssc-sensors";
+ 			phandle = <0x3a8>;
+ 			qcom,firmware-name = "slpi";
++			qcom,rproc-handle = <0x642>;
+ 			status = "ok";
+ 			vdd-supply = <0xa4>;
+ 			vddio-supply = <0xa5>;
+@@ -33876,7 +33871,7 @@
+ 
+ 		qcom,qup_uart@998000 {
+ 			clock-names = "se-clk\0m-ahb\0s-ahb";
+-			clocks = <0x16 0x64 0x16 0x84 0x16 0x85>;
++			clocks = <0x16 0x63 0x16 0x83 0x16 0x84>;
+ 			compatible = "qcom,msm-geni-serial-hs";
+ 			interrupts-extended = <0x01 0x00 0x25f 0x04 0x65 0x13 0x00>;
+ 			phandle = <0x5b0>;
+@@ -33893,7 +33888,7 @@
+ 
+ 		qcom,qup_uart@a90000 {
+ 			clock-names = "se-clk\0m-ahb\0s-ahb";
+-			clocks = <0x16 0x72 0x16 0x86 0x16 0x87>;
++			clocks = <0x16 0x71 0x16 0x85 0x16 0x86>;
+ 			compatible = "qcom,msm-geni-console";
+ 			interrupts = <0x00 0x165 0x04>;
+ 			phandle = <0x5cd>;
+@@ -36210,40 +36205,67 @@
+ 		qcom,ssc@5c00000 {
+ 			clock-names = "xo";
+ 			clocks = <0x15 0x00>;
+-			compatible = "qcom,pil-tz-generic";
+-			interrupt-names = "qcom,wdog\0qcom,err-fatal\0qcom,proxy-unvote\0qcom,err-ready\0qcom,stop-ack";
++			compatible = "qcom,kona-slpi-pas";
++			interrupt-names = "wdog\0fatal\0handover\0ready\0stop-ack";
+ 			interrupts-extended = <0x75 0x09 0x04 0xa2 0x00 0x00 0xa2 0x02 0x00 0xa2 0x01 0x00 0xa2 0x03 0x00>;
+-			mbox-names = "slpi-pil";
+-			mboxes = <0x02 0x00>;
+ 			memory-region = <0xa1>;
++			phandle = <0x642>;
+ 			qcom,complete-ramdump;
+ 			qcom,firmware-name = "slpi";
+ 			qcom,pas-id = <0x0c>;
+ 			qcom,proxy-clock-names = "xo";
+ 			qcom,proxy-reg-names = "vdd_cx\0vdd_mx";
+ 			qcom,proxy-timeout-ms = <0x2710>;
+-			qcom,signal-aop;
+ 			qcom,smem-id = <0x1a8>;
+-			qcom,smem-state-names = "qcom,force-stop";
++			qcom,smem-state-names = "stop";
+ 			qcom,smem-states = <0xa3 0x00>;
+ 			qcom,ssctl-instance-id = <0x16>;
+ 			qcom,sysmon-id = <0x03>;
+ 			qcom,vdd_cx-uV-uA = <0x180 0x00>;
+ 			qcom,vdd_mx-uV-uA = <0x180 0x00>;
+ 			reg = <0x5c00000 0x4000>;
++			reg-names = "vdd_cx\0vdd_mx";
+ 			status = "ok";
+ 			vdd_cx-supply = <0x90>;
++			vdd_cx-uV-uA = <0x180 0x00>;
+ 			vdd_mx-supply = <0x91>;
++			vdd_mx-uV-uA = <0x180 0x00>;
++
++			glink-edge {
++				interrupt-parent = <0x89>;
++				interrupts = <0x04 0x00 0x01>;
++				label = "slpi";
++				mbox-names = "dsps_smem";
++				mboxes = <0x89 0x04 0x00>;
++				qcom,glink-label = "dsps";
++				qcom,remote-pid = <0x03>;
++				transport = "smem";
++
++				qcom,msm_fastrpc_rpmsg {
++					compatible = "qcom,msm-fastrpc-rpmsg";
++					qcom,glink-channels = "fastrpcglink-apps-dsp";
++					qcom,intents = <0x64 0x40>;
++				};
++
++				qcom,slpi_glink_ssr {
++					qcom,glink-channels = "glink_ssr";
++				};
++
++				qcom,slpi_qrtr {
++					qcom,glink-channels = "IPCRTR";
++					qcom,intents = <0x800 0x05 0x2000 0x03 0x4400 0x02>;
++					qcom,low-latency;
++					qcom,net-id = <0x02>;
++				};
++			};
+ 		};
+ 
+ 		qcom,turing@8300000 {
+ 			clock-names = "xo";
+ 			clocks = <0x15 0x00>;
+-			compatible = "qcom,pil-tz-generic";
+-			interrupt-names = "qcom,wdog\0qcom,err-fatal\0qcom,proxy-unvote\0qcom,err-ready\0qcom,stop-ack";
++			compatible = "qcom,kona-cdsp-pas";
++			interrupt-names = "wdog\0fatal\0handover\0ready\0stop-ack";
+ 			interrupts-extended = <0x01 0x00 0x242 0x04 0x96 0x00 0x00 0x96 0x02 0x00 0x96 0x01 0x00 0x96 0x03 0x00>;
+-			mbox-names = "cdsp-pil";
+-			mboxes = <0x02 0x00>;
+ 			memory-region = <0x95>;
+ 			qcom,complete-ramdump;
+ 			qcom,firmware-name = "cdsp";
+@@ -36255,15 +36277,16 @@
+ 			qcom,proxy-clock-names = "xo";
+ 			qcom,proxy-reg-names = "vdd_cx";
+ 			qcom,proxy-timeout-ms = <0x2710>;
+-			qcom,signal-aop;
+ 			qcom,smem-id = <0x259>;
+-			qcom,smem-state-names = "qcom,force-stop";
++			qcom,smem-state-names = "stop";
+ 			qcom,smem-states = <0x97 0x00>;
+ 			qcom,ssctl-instance-id = <0x17>;
+ 			qcom,sysmon-id = <0x07>;
+ 			qcom,vdd_cx-uV-uA = <0x180 0x186a0>;
+ 			reg = <0x8300000 0x100000>;
++			reg-names = "vdd_cx";
+ 			vdd_cx-supply = <0x66>;
++			vdd_cx-uV-uA = <0x180 0x186a0>;
+ 		};
+ 
+ 		qcom,venus@aab0000 {

@@ -1,0 +1,179 @@
+=== INSMOD PM8008 ===
+pmic_rc=0
+reg_rc=0
+=== INSMOD CAMERA ===
+cam_rc=0
+=== DEV NODES ===
+=== DEFERRED ===
+5-0009	i2c: supplier 988000.i2c:qcom,pm8008@8:pinctrl@c000 not ready
+ac4f000.qcom,cci:qcom,cam-sensor0	platform: wait for supplier qcom,pm8008-regulator
+ac4f000.qcom,cci:qcom,cam-sensor1	platform: wait for supplier qcom,pm8008-regulator
+ac50000.qcom,cci:qcom,cam-sensor2	platform: wait for supplier qcom,pm8008-regulator
+ac50000.qcom,cci:qcom,cam-sensor3	platform: wait for supplier qcom,pm8008-regulator
+ac50000.qcom,cci:qcom,cam-sensor4	platform: wait for supplier qcom,pm8008-regulator
+ac4f000.qcom,cci:qcom,eeprom0	platform: wait for supplier qcom,pm8008-regulator
+ac4f000.qcom,cci:qcom,eeprom1	platform: wait for supplier qcom,pm8008-regulator
+ac50000.qcom,cci:qcom,eeprom2	platform: wait for supplier qcom,pm8008-regulator
+ac50000.qcom,cci:qcom,eeprom3	platform: wait for supplier qcom,pm8008-regulator
+ac50000.qcom,cci:qcom,eeprom4	platform: wait for supplier qcom,pm8008-regulator
+=== DMESG ===
+[  312.418855] CAM_INFO: CAM-UTIL: camera_exit: 345: Spectra camera driver exited! 
+[  312.439269] I2C PMIC: i2c_pmic_probe: I2C PMIC probe successful
+[  312.441258] irq: IRQ528: trimming hierarchy from :soc:interrupt-controller@b220000-9
+[  312.445588] FX3E5D8 kprobe_of_device_alloc_enter node=pinctrl
+[  312.445666] FX3E5D8 kprobe_of_device_alloc_exit node=pinctrl dev=988000.i2c:qcom,pm8008@8:pinctrl@c000
+[  312.445671] FX3E5D8 kprobe_device_add_enter name=988000.i2c:qcom,pm8008@8:pinctrl@c000
+[  312.446984] FX3E5D8 kprobe_device_add_enter name=platform:988000.i2c:qcom,pm8008@8:pinctrl@c000--i2c:5-0009
+[  312.447844] FX3E5D8 kprobe_device_add_exit name=platform:988000.i2c:qcom,pm8008@8:pinctrl@c000--i2c:5-0009 rc=0
+[  312.447855] FX3E5D8 kprobe_device_add_enter name=i2c:5-0008--platform:988000.i2c:qcom,pm8008@8:pinctrl@c000
+[  312.448555] FX3E5D8 kprobe_device_add_exit name=i2c:5-0008--platform:988000.i2c:qcom,pm8008@8:pinctrl@c000 rc=0
+[  312.448692] FX3E5D8 kprobe_really_probe_enter name=988000.i2c:qcom,pm8008@8:pinctrl@c000
+[  312.448704] FX3E5D8 kprobe_really_probe_exit name=988000.i2c:qcom,pm8008@8:pinctrl@c000 rc=4294966779
+[  312.448714] FX3E5D8 kprobe_device_add_exit name=988000.i2c:qcom,pm8008@8:pinctrl@c000 rc=0
+[  312.453305] I2C PMIC: i2c_pmic_probe: I2C PMIC probe successful
+[  312.453559] FX3E5D8 kprobe_really_probe_enter name=988000.i2c:qcom,pm8008@8:pinctrl@c000
+[  312.453567] FX3E5D8 kprobe_pinctrl_bind_pins_enter name=988000.i2c:qcom,pm8008@8:pinctrl@c000
+[  312.453587] FX3E5D8 kprobe_pinctrl_bind_pins_exit name=988000.i2c:qcom,pm8008@8:pinctrl@c000 rc=0
+[  312.453617] qcom-spmi-gpio 988000.i2c:qcom,pm8008@8:pinctrl@c000: generic GPIO node has non-SPMI parent
+[  312.453633] FX3E5D8 kprobe_really_probe_exit name=988000.i2c:qcom,pm8008@8:pinctrl@c000 rc=19
+[  312.458150] servicemanager: Caller(pid=2302,uid=1000,sid=u:r:system_server:s0) Since 'vendor.qti.qspmhal.IQspmhal/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  312.458853] init: Control message: Could not find 'aidl/vendor.qti.qspmhal.IQspmhal/default' for ctl.interface_start from pid: 440 (/system/bin/servicemanager)
+[  312.459041] servicemanager: Caller(pid=2302,uid=1000,sid=u:r:system_server:s0) Tried to start aidl service vendor.qti.qspmhal.IQspmhal/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  312.533650] init: Control message: Could not find 'android.hardware.nfc@1.2::INfc/default' for ctl.interface_start from pid: 441 (/system/system_ext/bin/hwservicemanager)
+[  313.167110] logd: UpdateProgInfo progname:com.android.systemui pid:4610
+[  313.185701] FX3_KGSL: stage 7 ENTER mmu_oob_hfi_msg
+[  313.185784] FX3_KGSL: stage 7 EXIT mmu_oob_hfi_msg ret=0
+[  313.185790] FX3_KGSL: stage 8 ENTER gpu_start_rb_cp_init
+[  313.185894] FX3_KGSL: stage 8 EXIT gpu_start_rb_cp_init ret=0
+[  313.185897] FX3_KGSL: stage 11 ENTER cp_set_secure_mode
+[  313.185903] FX3_KGSL: stage 11 EXIT cp_set_secure_mode ret=0
+[  313.228464] init: starting service 'vl53l1_daemon_main'...
+[  313.228973] init: Created socket '/dev/socket/vl53l1_daemon', mode 660, user 0, group 1000
+[  313.230067] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_0/pid_21322
+[  313.231107] KernelSU: hook_manager: unmark 21322 exec /odm/bin/vl53l1_daemon_main
+[  313.231376] init: ... started service 'vl53l1_daemon_main' has pid 21322
+[  313.231535] init: starting service 'feature_enabler_client'...
+[  313.232540] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1000/pid_21323
+[  313.233418] init: ... started service 'feature_enabler_client' has pid 21323
+[  313.233937] KernelSU: hook_manager: unmark 21323 exec /vendor/bin/feature_enabler_client
+[  313.238286] init: Service 'vl53l1_daemon_main' (pid 21322) exited with status 255
+[  313.238302] init: Sending SIGKILL to service 'vl53l1_daemon_main' (pid 21322) process group...
+[  313.238463] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_21322
+[  313.238508] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[  313.239282] init: processing action (sys.init.updatable_crashing=1) from (/system/etc/init/flags_health_check.rc:10)
+[  313.239418] init: starting service 'exec 452 (/system/bin/flags_health_check UPDATABLE_CRASHING)'...
+[  313.240393] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1000/pid_21324
+[  313.241014] init: ... started service 'exec 452 (/system/bin/flags_health_check UPDATABLE_CRASHING)' has pid 21324
+[  313.241034] init: SVC_EXEC service 'exec 452 (/system/bin/flags_health_check UPDATABLE_CRASHING)' pid 21324 (uid 1000 gid 1000+0 context default) started; waiting...
+[  313.241475] KernelSU: hook_manager: unmark 21324 exec /system/bin/flags_health_check
+[  313.243774] qsee_ion_ioctl: cmd=0xc0044901 -> ENOTTY
+[  313.244340] qsee_ion_allocate: mask=0x80000 flags=0x1 size=94208 heap=qsecom_ta
+[  313.257318] init: Service 'exec 452 (/system/bin/flags_health_check UPDATABLE_CRASHING)' (pid 21324) exited with status 0 waiting took 0.016000 seconds
+[  313.257364] init: Sending SIGKILL to service 'exec 452 (/system/bin/flags_health_check UPDATABLE_CRASHING)' (pid 21324) process group...
+[  313.257794] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_21324
+[  313.262657] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=8192 heap=qsecom
+[  313.264684] init: Service 'feature_enabler_client' (pid 21323) exited with status 255
+[  313.264697] init: Sending SIGKILL to service 'feature_enabler_client' (pid 21323) process group...
+[  313.264857] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_21323
+[  313.264882] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[  313.266029] init: processing action (sys.init.updatable_crashing=1) from (/system/etc/init/flags_health_check.rc:10)
+[  313.266308] init: starting service 'exec 453 (/system/bin/flags_health_check UPDATABLE_CRASHING)'...
+[  313.267506] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1000/pid_21327
+[  313.268161] init: ... started service 'exec 453 (/system/bin/flags_health_check UPDATABLE_CRASHING)' has pid 21327
+[  313.268184] init: SVC_EXEC service 'exec 453 (/system/bin/flags_health_check UPDATABLE_CRASHING)' pid 21327 (uid 1000 gid 1000+0 context default) started; waiting...
+[  313.268360] KernelSU: hook_manager: unmark 21327 exec /system/bin/flags_health_check
+[  313.281538] init: Service 'exec 453 (/system/bin/flags_health_check UPDATABLE_CRASHING)' (pid 21327) exited with status 0 waiting took 0.014000 seconds
+[  313.281553] init: Sending SIGKILL to service 'exec 453 (/system/bin/flags_health_check UPDATABLE_CRASHING)' (pid 21327) process group...
+[  313.281738] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_21327
+[  313.301384] init: starting service 'vendor.camera-provider-2-4'...
+[  313.302919] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1047/pid_21328
+[  313.303900] init: ... started service 'vendor.camera-provider-2-4' has pid 21328
+[  313.304038] KernelSU: hook_manager: unmark 21328 exec /vendor/bin/hw/android.hardware.camera.provider@2.4-service_64
+[  313.417250] init: Untracked process (pid: 21331 name: (crash_dump64) ppid: 1 pgrp: 21330 state: Z) exited with status 0
+[  313.417263] init: Untracked process (pid: 21331 name: (crash_dump64) ppid: 1 pgrp: 21330 state: Z) did not have an associated service entry and will not be reaped
+[  313.418263] init: Service 'vendor.camera-provider-2-4' (pid 21328) received SIGABRT
+[  313.418276] init: Sending SIGKILL to service 'vendor.camera-provider-2-4' (pid 21328) process group...
+[  313.418995] logd: UpdateProgInfo progname:system_server pid:2302
+[  313.419471] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1047/pid_21328
+[  313.419599] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[  313.421165] init: Untracked process (pid: 21333 name: (android.hardwar) ppid: 1 pgrp: 21333 state: Z) exited with status 0
+[  313.421171] init: Untracked process (pid: 21333 name: (android.hardwar) ppid: 1 pgrp: 21333 state: Z) did not have an associated service entry and will not be reaped
+[  313.421347] init: processing action (sys.init.updatable_crashing=1) from (/system/etc/init/flags_health_check.rc:10)
+[  313.421516] init: starting service 'exec 454 (/system/bin/flags_health_check UPDATABLE_CRASHING)'...
+[  313.423078] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1000/pid_21334
+[  313.424319] init: ... started service 'exec 454 (/system/bin/flags_health_check UPDATABLE_CRASHING)' has pid 21334
+[  313.424344] init: SVC_EXEC service 'exec 454 (/system/bin/flags_health_check UPDATABLE_CRASHING)' pid 21334 (uid 1000 gid 1000+0 context default) started; waiting...
+[  313.424567] KernelSU: hook_manager: unmark 21334 exec /system/bin/flags_health_check
+[  313.439356] init: Service 'exec 454 (/system/bin/flags_health_check UPDATABLE_CRASHING)' (pid 21334) exited with status 0 waiting took 0.016000 seconds
+[  313.439374] init: Sending SIGKILL to service 'exec 454 (/system/bin/flags_health_check UPDATABLE_CRASHING)' (pid 21334) process group...
+[  313.439599] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_21334
+[  313.459004] servicemanager: Caller(pid=2302,uid=1000,sid=u:r:system_server:s0) Since 'vendor.qti.qspmhal.IQspmhal/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+[  313.459723] init: Untracked process (pid: 21336 name: (pbtombstone) ppid: 1 pgrp: 932 state: Z) exited with status 1
+[  313.459732] init: Untracked process (pid: 21336 name: (pbtombstone) ppid: 1 pgrp: 932 state: Z) did not have an associated service entry and will not be reaped
+[  313.459875] init: Control message: Could not find 'aidl/vendor.qti.qspmhal.IQspmhal/default' for ctl.interface_start from pid: 440 (/system/bin/servicemanager)
+[  313.460121] servicemanager: Caller(pid=2302,uid=1000,sid=u:r:system_server:s0) Tried to start aidl service vendor.qti.qspmhal.IQspmhal/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+[  313.510678] camera: selected UAPI profile 1
+[  313.510686] CAM_INFO: CAM-UTIL: camera_init: 308: Camera-Banner: (bruce@bruce-GEM12) (Mon Dec  7 09:38:24 AM CST 2026) 
+[  313.535402] init: Control message: Could not find 'android.hardware.nfc@1.2::INfc/default' for ctl.interface_start from pid: 441 (/system/system_ext/bin/hwservicemanager)
+[  313.540283] init: starting service 'vendor.msm_irqbalance'...
+[  313.541650] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_0/pid_21340
+[  313.542787] init: ... started service 'vendor.msm_irqbalance' has pid 21340
+[  313.542850] KernelSU: hook_manager: unmark 21340 exec /vendor/bin/msm_irqbalance
+[  313.554832] init: Service 'vendor.msm_irqbalance' (pid 21340) exited with status 0
+[  313.554846] init: Sending SIGKILL to service 'vendor.msm_irqbalance' (pid 21340) process group...
+[  313.555018] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_21340
+[  313.563363] SPI driver qcom_eeprom has no spi_device_id for qcom,eeprom
+[  313.574721] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam-sync (ops cam_sync_component_ops [camera])
+[  313.575023] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam_smmu (ops cam_smmu_component_ops [camera])
+[  313.575241] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam_smmu:msm_cam_icp_fw (ops cam_smmu_fw_dev_component_ops [camera])
+[  313.575471] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam_smmu:msm_cam_smmu_cpas_cdm (ops cam_smmu_cb_component_ops [camera])
+[  313.575681] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam_smmu:msm_cam_smmu_fd (ops cam_smmu_cb_component_ops [camera])
+[  313.575885] CAM_INFO: CAM-SMMU: cam_smmu_get_memory_regions_info: 4198: [icp] : Discard region specified [0xdff00000 0xe0200000] in [0x10c00000 0xfef00000] 
+[  313.575903] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam_smmu:msm_cam_smmu_icp (ops cam_smmu_cb_component_ops [camera])
+[  313.576105] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam_smmu:msm_cam_smmu_ife (ops cam_smmu_cb_component_ops [camera])
+[  313.576304] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam_smmu:msm_cam_smmu_jpeg (ops cam_smmu_cb_component_ops [camera])
+[  313.576517] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam_smmu:msm_cam_smmu_secure (ops cam_smmu_cb_component_ops [camera])
+[  313.579184] cam_req_mgr soc:qcom,cam-req-mgr: bound ac40000.qcom,cam-cpas (ops cam_cpas_dev_component_ops [camera])
+[  313.579632] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam-cdm-intf (ops cam_cdm_intf_component_ops [camera])
+[  313.587984] cam_req_mgr soc:qcom,cam-req-mgr: bound ac4d000.qcom,cpas-cdm0 (ops cam_hw_cdm_component_ops [camera])
+[  313.588967] cam_req_mgr soc:qcom,cam-req-mgr: bound acb5200.qcom,csid0 (ops cam_ife_csid_component_ops [camera])
+[  313.589494] cam_req_mgr soc:qcom,cam-req-mgr: bound acc4200.qcom,csid1 (ops cam_ife_csid_component_ops [camera])
+[  313.589889] cam_req_mgr soc:qcom,cam-req-mgr: bound acd9200.qcom,csid-lite0 (ops cam_ife_csid_component_ops [camera])
+[  313.590263] cam_req_mgr soc:qcom,cam-req-mgr: bound acdb400.qcom,csid-lite1 (ops cam_ife_csid_component_ops [camera])
+[  313.590663] cam_req_mgr soc:qcom,cam-req-mgr: bound acd9000.qcom,ife-lite0 (ops cam_vfe_component_ops [camera])
+[  313.591098] cam_req_mgr soc:qcom,cam-req-mgr: bound acdb200.qcom,ife-lite1 (ops cam_vfe_component_ops [camera])
+[  313.591587] cam_req_mgr soc:qcom,cam-req-mgr: bound acb4000.qcom,ife0 (ops cam_vfe_component_ops [camera])
+[  313.592685] cam_req_mgr soc:qcom,cam-req-mgr: bound acc3000.qcom,ife1 (ops cam_vfe_component_ops [camera])
+[  313.593272] CAM_ERR: CAM-ISP: cam_vfe_top_ver3_process_cmd: 720: Error, Invalid cmd:42 
+[  313.593278] CAM_ERR: CAM-ISP: cam_vfe_hw_init: 262: inval param 
+[  313.593279] CAM_ERR: CAM-ISP: cam_vfe_hw_init: 262: inval param 
+[  313.593280] CAM_ERR: CAM-ISP: cam_vfe_hw_init: 262: inval param 
+[  313.593281] CAM_ERR: CAM-ISP: cam_vfe_hw_init: 262: inval param 
+[  313.593284] CAM_ERR: CAM-ISP: cam_ife_hw_mgr_init: 14938: no valid SFE HW devices 
+[  313.593447] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam-isp (ops cam_isp_dev_component_ops [camera])
+[  313.593673] cam_req_mgr soc:qcom,cam-req-mgr: bound soc:qcom,cam-res-mgr (ops cam_res_mgr_component_ops [camera])
+[  313.594376] CAM_INFO: CAM-UTIL: cam_soc_util_request_pinctrl: 2707: Using legacy 4.19 cam_default/cam_suspend pinctrl for ac4f000.qcom,cci 
+[  313.594613] cam_req_mgr soc:qcom,cam-req-mgr: bound ac4f000.qcom,cci (ops cam_cci_component_ops [camera])
+[  313.595295] CAM_INFO: CAM-UTIL: cam_soc_util_request_pinctrl: 2707: Using legacy 4.19 cam_default/cam_suspend pinctrl for ac50000.qcom,cci 
+[  313.595516] cam_req_mgr soc:qcom,cam-req-mgr: bound ac50000.qcom,cci (ops cam_cci_component_ops [camera])
+[  313.595747] CAM_ERR: CAM-CSIPHY: cam_csiphy_parse_dt_info: 363: invalid hw version : 0x0 
+[  313.595750] CAM_ERR: CAM-CSIPHY: cam_csiphy_component_bind: 375: DT parsing failed: -22 
+[  313.595753] cam_req_mgr soc:qcom,cam-req-mgr: failed to bind ac6a000.qcom,csiphy (ops cam_csiphy_component_ops [camera]): -22
+[  313.598905] CAM_ERR: CAM-CRM: cam_req_mgr_component_master_bind: 1099: Error in binding all components rc: -22, Camera initialization failed! 
+[  313.598978] cam_req_mgr soc:qcom,cam-req-mgr: master bind failed: -22
+[  313.598982] CAM_ERR: CAM-FD: cam_fd_dev_probe: 216: failed to add component rc: -22 
+[  313.598985] cam_fd: probe of soc:qcom,cam-fd failed with error -22
+[  313.798661] init: starting service 'vendor.dataadpl'...
+[  313.799370] init: Created socket '/dev/socket/adpl_cmd_uds_file', mode 660, user 1001, group 1001
+[  313.801142] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1001/pid_21365
+[  313.802156] KernelSU: hook_manager: unmark 21365 exec /system/vendor/bin/adpl
+[  313.802266] init: ... started service 'vendor.dataadpl' has pid 21365
+[  313.814010] init: Service 'vendor.dataadpl' (pid 21365) exited with status 255
+[  313.814028] init: Sending SIGKILL to service 'vendor.dataadpl' (pid 21365) process group...
+[  313.814198] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1001/pid_21365
+[  313.814238] init: process with updatable components 'vendor.dataadpl' exited 4 times in 4 minutes
+[  313.814973] init: processing action (sys.init.updatable_crashing=1) from (/system/etc/init/flags_health_check.rc:10)
+[  313.815112] init: starting service 'exec 455 (/system/bin/flags_health_check UPDATABLE_CRASHING)'...
+[  313.816163] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1000/pid_21366
+[  313.816786] init: ... started service 'exec 455 (/system/bin/flags_health_check UPDATABLE_CRASHING)' has pid 21366
+[  313.816811] init: SVC_EXEC service 'exec 455 (/system/bin/flags_health_check UPDATABLE_CRASHING)' pid 21366 (uid 1000 gid 1000+0 context default) started; waiting...

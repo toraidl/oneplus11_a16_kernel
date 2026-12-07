@@ -1,0 +1,78 @@
+Offline boot-21 / boot-22 DMA heap evidence
+Captured: 2026-12-07
+Scope: archived artifacts and logs only; no device access in this task.
+
+boot-21 image
+-------------
+Path: fx3_device_analysis/bringup-20261207/boot21/boot-integrated-21-cam-disp.img
+SHA-256: 8a4671b745043a15f157374015c13e7f7f5918f0ce6432674f07e7a6379dfb0d
+
+Archived modules extracted from that image for read-only inspection:
+
+* qcom_dma_heaps.ko: 1,989,176 bytes; SHA-256
+  907681326e55e0d7065830e2f5736a47c827155e456d18c94f827469323c0d4e
+* qcom_dma_heap_probe.ko: 250,224 bytes; SHA-256
+  9e4df034c838983b34fa3a2a8147505a4ad26fd33897931526d475ce1d7eabcc
+
+The archived probe module is 250,224 bytes, rather than 16 KB. Its source
+registers a device named qcom-dma-heap with no DT node. The provider source
+creates the generic heaps and then calls parse_heap_dt(pdev); with no OF node
+and no children, no legacy ION heap is parsed. See the source paths and line
+numbers recorded in FP_ION_FIX_REPORT.md.
+
+The exact boot-21 provider exports qcom_sg_buf_ops with CRC 0x6238fa85. Its
+modinfo dependencies are mem_buf_dev, secure_buffer, and
+msm_dma_iommu_mapping. The qcom_sg_buffer layout read from boot-21 module DWARF
+is size 0xa8 (168 bytes), with fields at offsets: heap 0x00, attachments 0x08,
+lock 0x18, len 0x48, sg_table 0x50, vmap_cnt 0x60, vaddr 0x68, uncached 0x70,
+vmperm 0x78, deferred_free 0x80, free callback 0xa0. `pahole -C
+qcom_sg_buffer` against both the archived boot-21 provider and the newly built
+probe module reports the same 168-byte layout and offsets.
+
+The archived boot-21 qcom_dma_heaps.ko reports vermagic
+5.15.197-g8b939bbf6d30-dirty SMP preempt mod_unload modversions aarch64, while
+the pinned build target reports
+5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64.
+The live boot-21 handoff says this provider was loaded and working. This work
+preserves that exact provider binary; the new probe module imports its
+qcom_sg_buf_ops symbol and records the required provider dependency.
+
+boot-22 allocator evidence
+--------------------------
+Source: fx3_device_analysis/bringup-20261207/boot22/live-boot22-fp-and-dmabuf-err.txt
+
+Lines 22-27 show the ION FREE probe returning ENOTTY, followed by the 4 MiB
+ALLOC returning ENODEV and the HAL failing at carveoutIonInit. Dmesg lines
+42-47 show the QSEE allocations succeeding and the final CDSP request reaching
+the selected heap name qcom,secure-cdsp before returning -19. The boot-22
+handoff reports that sendHmacKey no longer failed. The saved excerpt contains
+no sendHmacKey failure.
+
+The same handoff reports a display regression with
+msm_gem_prime_import / dma_buf_map_attachment returning -EINVAL after the
+replacement qcom_dma_heaps.ko was used. That DRM error is not present in the
+archived fingerprint excerpt; the archived provider and replacement-provider
+metadata below substantiate the missing lazy-mapping mechanism.
+
+Why the replacement provider regressed DMA-BUF imports
+------------------------------------------------------
+The discarded replacement qcom_dma_heaps.ko had SHA-256
+192b57572958e504db791612b5b25b4eaada69fb29433b02dd8a6fa143fa97b8 and
+modinfo dependencies only on mem_buf_dev. Its Kbuild did not define
+CONFIG_QCOM_LAZY_MAPPING, and the pinned kernel .config does not enable that
+option. Under that preprocessor branch,
+include/linux/msm_dma_iommu_mapping.h:123-128 makes
+msm_dma_map_sgtable() return -EINVAL. The unchanged qcom_sg_ops path calls
+msm_dma_map_sgtable() for DMA_ATTR_DELAYED_UNMAP at
+drivers/dma-buf/heaps/qcom_sg_ops.c:131-133. The boot-21 provider instead
+depends on msm_dma_iommu_mapping. This is why the replacement provider is
+removed from the deliverables and the new probe imports qcom_sg_buf_ops from
+the boot-21 provider.
+
+Target DT contract
+------------------
+The archived boot-19 DT records qcom,ion-heap@14 as SECURE_CARVEOUT,
+containing cdsp with token 0x20000000 and memory-region phandle 0x163. That
+phandle resolves to reserved-memory/cdsp_secure_heap@94100000 with no-map and
+reg <0x00 0x94100000 0x00 0x4600000> (70 MiB). The new probe validates all of
+those relationships before zeroing or assigning the region.

@@ -1,0 +1,44 @@
+Compiled control flow of the fixed qseecom.ko (phys-only branch)
+===============================================================
+Module : out/qseecom.ko
+SHA-256: 8e2c5d733d1cdd02b392e2678cfe7bdd4d0b529d40bded39ca9cde3a2c9766ce
+Tool   : llvm-objdump from clang-r450784e
+
+Command:
+  llvm-objdump -d --no-show-raw-insn --start-address=0x2ef0 \
+                --stop-address=0x2f90 out/qseecom.ko
+
+Excerpt (qseecom_dmabuf_map starts at 0x2d18):
+
+    2f10:  mov   x25, xzr
+    2f14:  str   x25, [x19, #64]      ; out->cpu_owned = false
+    2f18:  tbz   w20, #0, 0x2f88      ; need_vaddr == false -> 0x2f88
+    2f1c:  ldr   x0, [x19, #8]
+    2f20:  mov   x1, sp
+    2f24:  bl    dma_buf_get_flags
+    2f2c:  ldrb  w8, [sp, #3]
+    2f30:  tbnz  w8, #7, 0x2f80       ; ION_FLAG_SECURE -> 0x2f80
+    2f34:  ldr   x0, [x19, #8]
+    2f38:  mov   w1, wzr
+    2f3c:  bl    dma_buf_begin_cpu_access
+    2f40:  mov   w21, w0
+    2f44:  cbnz  w0, 0x2ea0
+    2f4c:  ldr   x0, [x19, #8]
+    2f50:  add   x1, x19, #32
+    2f54:  strb  w8, [x19]            ; out->cpu_owned = true
+    2f58:  bl    dma_buf_vmap          ; the only vmap call in the module
+    2f80:  mov   w21, #-95            ; -EOPNOTSUPP (secure flag, CPU paths)
+    2f88:  mov   w8, #1
+    2f8c:  mov   w21, wzr             ; out->phys_only = true; return 0
+
+Reading:
+* 0x2f18 is the `if (!need_vaddr)` test. When cleared, control jumps straight
+  to 0x2f88, which stores phys_only = true and returns 0 without ever calling
+  dma_buf_get_flags(), dma_buf_begin_cpu_access() or dma_buf_vmap().
+* `readelf -rW out/qseecom.ko | grep dma_buf_vmap` shows exactly one
+  R_AARCH64_CALL26 for dma_buf_vmap (at 0x2f58), i.e. the modified-command
+  path provably cannot reach it.
+* The -EOPNOTSUPP secure-flag rejection (0x2f80) remains on the CPU-mapped
+  paths and is untouched by this fix.
+
+This is the post-LTO, shipped artifact — not a source-level claim.

@@ -1,0 +1,37 @@
+Target: /home/bruce/coloros_port/logs/framework-3a1c-xml-fix/workspace-before-build/build/portrom/images/odm/lib64/libgf_hal_G3.so
+SHA-256: f366329c545f9bad61a364af118c1ddac72ab913f316467a4aa4df8a9cd060f3
+Analyzer: REA / Ghidra 12.2; ARM64 ELF.
+
+goodix::IonMemory::carveoutIonInit @ 0x144dc0
+  Decompiled call: carveoutIonMemalloc(this, 0x400000).
+  Any nonzero allocator return is mapped to GF_ERROR_GENERIC (0x3f3 / 1011).
+  REA evidence: ev_45758d4950f126ab99d0164524103233e8d31e0acaa740eeeab9c12861831749
+
+goodix::IonMemory::carveoutIonMemalloc(unsigned int) @ 0x144e80
+  Size rounding:
+    0x144ec0 add w8, w20, #0xfff
+    0x144ec4 and w22, w8, #0xfffff000
+  ion_alloc_fd arguments (AArch64 call at 0x144ee4):
+    w0 = ION fd
+    w1 = rounded length (for this call, 0x00400000)
+    w2 = alignment 0x00001000
+    w3 = heap_id_mask 0x00004000
+    w4 = flags 0xa0000000
+    x5 = output fd address
+  Success requires return 0 and a nonzero output fd.
+  REA decompiler evidence: ev_2503f2695e2ce19c8c2f417de7856c219c42335687e03b56cec645e685f95695
+  REA instruction evidence: ev_b3362563d6dc39c3836184b9f865ad1929478c07b51540a7050cd3dbc5ef843a
+
+goodix::CaEntry::sendCommand(void*, unsigned int) @ 0x144354
+  Decompiled path calls IonMemory::allocate, then QSEECom_send_modified_cmd.
+  If the ioctl succeeds, it reads the returned TA status at response offset 0x1c.
+  A nonzero TA status emits "QSEE TEE execute command failed" and is returned.
+  This matches the sendCommand/sendHmacKey failure in the live trace, while leaving
+  the raw TA status and its firmware/protocol cause unknown.
+  REA evidence: ev_22229c703127c4774ee951b4faaa00bc0a600dfa735054a36b262c4d2957938d
+
+Search for a procedure named sendHmacKey returned no procedure entry; this does
+not establish that the code is absent. The live log label and sendCommand
+response handling are the available evidence for that separate failure.
+
+Evidence bundle: evidence/rea-evidence.json

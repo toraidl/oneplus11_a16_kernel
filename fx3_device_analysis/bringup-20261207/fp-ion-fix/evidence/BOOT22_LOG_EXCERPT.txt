@@ -1,0 +1,24 @@
+Source: /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot22/live-boot22-fp-and-dmabuf-err.txt
+This excerpt is copied from the saved boot-22 capture; no device access occurred
+for this update.
+
+12-07 10:54:34.996 15422 15422 E [GF_HAL][HalContext]: [init], init with G3 HAL.
+12-07 10:54:34.997 15422 15422 E ion     : ioctl c0044901 failed with code -1: Inappropriate ioctl for device
+12-07 10:54:35.081 15422 15422 E ion     : ioctl c0184900 failed with code -1: No such device
+12-07 10:54:35.081 15422 15422 E [IonMemory]: [carveoutIonMemalloc] Error::ion_alloc_fd for size 4194304 len 4194304 failed ret = -19
+12-07 10:54:35.081 15422 15422 E [IonMemory]: [carveoutIonInit] exit. err=GF_ERROR_GENERIC, errno=1011
+12-07 10:54:35.081 15422 15422 E [CaEntry]: [startTap] exit. err=GF_ERROR_GENERIC, errno=1011
+12-07 10:54:35.081 15422 15422 E [GF_HAL][Device]: [remove], no device=/dev/goodix_fp
+
+=== DMESG ===
+[  125.564947] qsee_ion_ioctl: cmd=0xc0044901 -> ENOTTY
+[  125.567345] qsee_ion_allocate: mask=0x80000 flags=0x1 size=13082624 heap=qsecom_ta
+[  125.644741] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=8192 heap=qsecom
+[  125.645200] qsee_ion_allocate: mask=0x8000000 flags=0x0 size=2097152 heap=qsecom
+[  125.645336] qsee_ion_allocate: mask=0x8000000 flags=0x1 size=8192 heap=qsecom
+[  125.648781] qsee_ion_allocate: qcom,secure-cdsp size=4194304 err=-19
+
+Separate boot-22 handoff reports that sendHmacKey did not fail. The saved
+capture above contains no sendHmacKey failure. The same handoff reports a DRM
+DMA-BUF attachment failure with -EINVAL after replacing qcom_dma_heaps.ko;
+that DRM line is not present in this fingerprint-focused archived excerpt.

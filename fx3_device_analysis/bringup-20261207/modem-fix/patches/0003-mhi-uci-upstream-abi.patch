@@ -1,0 +1,95 @@
+--- a/drivers/bus/mhi/devices/mhi_uci.c
++++ b/drivers/bus/mhi/devices/mhi_uci.c
+@@ -7,6 +7,9 @@
+ #include <linux/errno.h>
+ #include <linux/fs.h>
+ #include <linux/ipc_logging.h>
++#ifndef MHI_MAX_MTU
++#define MHI_MAX_MTU 0xffff
++#endif
+ #include <linux/kernel.h>
+ #include <linux/module.h>
+ #include <linux/of_device.h>
+@@ -17,6 +20,7 @@
+ #include <linux/wait.h>
+ #include <linux/uaccess.h>
+ #include <linux/mhi.h>
++#include <linux/pci.h>
+ #include <linux/mhi_misc.h>
+ 
+ #define MHI_UCI_DRIVER_NAME "mhi_uci"
+@@ -142,7 +146,6 @@
+ 			  unsigned long arg)
+ {
+ 	struct uci_dev *uci_dev = file->private_data;
+-	struct mhi_device *mhi_dev = uci_dev->mhi_dev;
+ 	struct uci_chan *uci_chan = &uci_dev->dl_chan;
+ 	long ret = -ENOIOCTLCMD;
+ 
+@@ -152,13 +155,6 @@
+ 		spin_lock_bh(&uci_chan->lock);
+ 		ret = uci_dev->tiocm;
+ 		spin_unlock_bh(&uci_chan->lock);
+-	} else if (uci_dev->enabled) {
+-		ret = mhi_device_ioctl(mhi_dev, cmd, arg);
+-		if (!ret) {
+-			spin_lock_bh(&uci_chan->lock);
+-			uci_dev->tiocm = mhi_dev->tiocm;
+-			spin_unlock_bh(&uci_chan->lock);
+-		}
+ 	}
+ 
+ 	mutex_unlock(&uci_dev->mutex);
+@@ -492,7 +488,7 @@
+ 
+ 	if (uci_dev->ref_count == 1) {
+ 		MSG_LOG("Starting channel\n");
+-		ret = mhi_prepare_for_transfer(uci_dev->mhi_dev, 0);
++		ret = mhi_prepare_for_transfer(uci_dev->mhi_dev);
+ 		if (ret) {
+ 			MSG_ERR("Error starting transfer channels\n");
+ 			uci_dev->ref_count--;
+@@ -647,8 +643,22 @@
+ 		return -ENOSPC;
+ 	}
+ 
+-	snprintf(node_name, sizeof(node_name), "%s_pipe_%d",
+-		 dev_name(mhi_dev->dev.parent), mhi_dev->ul_chan_id);
++	{
++		struct pci_dev *pdev = NULL;
++
++		if (mhi_dev->mhi_cntrl && mhi_dev->mhi_cntrl->cntrl_dev)
++			pdev = to_pci_dev(mhi_dev->mhi_cntrl->cntrl_dev);
++		if (pdev)
++			snprintf(node_name, sizeof(node_name),
++				 "mhi_%04x_%02u.%02u.%02u_pipe_%d",
++				 pdev->device, pci_domain_nr(pdev->bus),
++				 pdev->bus->number, PCI_SLOT(pdev->devfn),
++				 mhi_dev->ul_chan_id);
++		else
++			snprintf(node_name, sizeof(node_name), "%s_pipe_%d",
++				 dev_name(mhi_dev->dev.parent),
++				 mhi_dev->ul_chan_id);
++	}
+ 
+ 	mutex_lock(&uci_dev->mutex);
+ 	mutex_lock(&mhi_uci_drv.lock);
+@@ -747,12 +757,12 @@
+ 	struct uci_chan *uci_chan = &uci_dev->dl_chan;
+ 	unsigned long flags;
+ 
+-	if (reason == MHI_CB_DTR_SIGNAL) {
+-		spin_lock_irqsave(&uci_chan->lock, flags);
+-		uci_dev->tiocm = mhi_dev->tiocm;
+-		spin_unlock_irqrestore(&uci_chan->lock, flags);
+-		wake_up(&uci_chan->wq);
+-	}
++	/* MHI_CB_DTR_SIGNAL and mhi_dev->tiocm are msm MISC-only; the
++	 * upstream core never reports DTR, so there is nothing to cache.
++	 */
++	(void)uci_dev;
++	(void)uci_chan;
++	(void)flags;
+ }
+ 
+ /* .driver_data stores max mtu */

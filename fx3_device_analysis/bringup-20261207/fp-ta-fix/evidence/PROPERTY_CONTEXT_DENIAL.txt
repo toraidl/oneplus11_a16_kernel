@@ -1,0 +1,85 @@
+oplus.optical.goodix.fp property denial — analysis and fix
+==========================================================
+
+Live denial (diag-20261207-1407/fingerprint_hal.txt:36):
+  init: Unable to set property 'oplus.optical.goodix.fp' from uid:1000
+        gid:1000 pid:22306: SELinux permission check failed
+        (source_context=u:r:hal_fingerprint_oplus:s0,
+         target_context=u:object_r:exported_system_prop:s0)
+
+1. Where the target label comes from
+------------------------------------
+$ grep -n 'oplus.optical.goodix.fp' \
+      /home/bruce/coloros_port/build/portrom/images/system_ext/etc/selinux/system_ext_property_contexts
+1179:oplus.optical.goodix.fp    u:object_r:exported_system_prop:s0
+
+The same label is present in the archived stock (baserom) system_ext:
+  logs/framework-3a1c-xml-fix/workspace-before-build/build/baserom/images/system_ext/etc/selinux/system_ext_property_contexts:787
+so this is inherited platform packaging, not a port customisation.
+
+2. Why hal_fingerprint_oplus may not set it
+-------------------------------------------
+The loaded vendor policy grants exactly one set target for that domain:
+
+  vendor/etc/selinux/vendor_sepolicy.cil:6077,9666
+    (allow hal_fingerprint_oplus oppo_fingerprint_prop_30_0 (property_service (set)))
+
+A search of the merged policy input files for a set grant on
+exported_system_prop for hal_fingerprint_oplus returns nothing:
+  grep -rn 'allow hal_fingerprint_oplus .*prop' \
+      vendor/system/etc/selinux/plat_sepolicy.cil \
+      system_ext/etc/selinux/system_ext_sepolicy.cil \
+      vendor/etc/selinux/vendor_sepolicy.cil
+  -> only oppo_fingerprint_prop (set), plus read-only grants on
+     vendor_adsprpc_prop / hwservicemanager_prop.
+
+So the property is labelled with a type the HAL is not allowed to write.
+`oppo_fingerprint_prop` is the intended type and is already used for the
+other fingerprint properties in the very same file
+(system_ext_property_contexts:1489-1520).
+
+3. Why the fix must edit system_ext, not vendor_property_contexts
+-----------------------------------------------------------------
+init loads property contexts in this order (Android 11 / API 30,
+system/core/init/property_service.cpp CreateSerializedPropertyInfo()):
+
+  /system/etc/selinux/plat_property_contexts
+  /system_ext/etc/selinux/system_ext_property_contexts
+  /vendor/etc/selinux/vendor_property_contexts
+  /product/etc/selinux/product_property_contexts
+  /odm/etc/selinux/odm_property_contexts
+
+Duplicate *exact* names are rejected by the trie builder
+(property_service/libpropertyinfoserializer/trie_builder.cpp):
+
+  "Duplicate exact match detected for '<name>'"
+
+so adding a second exact line for oplus.optical.goodix.fp in
+vendor_property_contexts does not override anything; it makes BuildTrie
+fail. A prefix line cannot help either: an exact match always beats a
+prefix match. The only correct edit is to change the existing entry in
+system_ext_property_contexts.
+
+Patch: patches/0002-system-ext-fp-prop-context.patch
+  -oplus.optical.goodix.fp    u:object_r:exported_system_prop:s0
+  +oplus.optical.goodix.fp    u:object_r:oppo_fingerprint_prop:s0
+
+Apply to
+  /home/bruce/coloros_port/build/portrom/images/system_ext/etc/selinux/system_ext_property_contexts
+then rebuild system_ext (mk_erofs.sh system_ext) and flash that partition.
+No policy recompile is needed: the type already exists in the loaded policy
+and property_contexts is read at runtime.
+
+4. Impact on the fingerprint crash loop
+---------------------------------------
+None. The write happens once per HAL process start (two denials total in
+the capture), while the TA reinit loop runs five to six times in the same
+952 ms window; the HAL continues after the failed PropertySet. The loop is
+driven by QSEECom_send_modified_cmd returning EPERM. Fixing the label
+restores the "fingerprint ready" property for consumers such as
+FingerprintService/SystemUI, which is a correctness fix worth taking, but
+it is independent of TA DEAD.
+
+The sibling entry oplus.goodix.fp (line 1177) carries the same wrong label.
+It is not attempted by this HAL in the capture, so it is left unchanged;
+apply the same one-line edit if a later trace shows a denial for it.

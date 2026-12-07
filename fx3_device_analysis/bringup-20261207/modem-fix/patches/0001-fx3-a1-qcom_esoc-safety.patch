@@ -1,0 +1,735 @@
+diff -u --label a/drivers/remoteproc --label b/drivers/remoteproc -r -x '*.o' -x '*.ko' -x '*.mod*' -x '*.cmd' -x Module.symvers -x modules.order -x '*.usyms' -x '*.symversions' -x '*.lto.o' -x include -x Kbuild -x qcom_common.h -x SOURCES.sha256 a/drivers/remoteproc b/drivers/remoteproc
+--- a/drivers/remoteproc
++++ b/drivers/remoteproc
+@@ -10,6 +10,15 @@
+ 
+ static DEFINE_IDA(esoc_ida);
+ 
++/*
++ * FX3 bring-up safety: the msm ESOC panics the AP on MDM err-fatal and on
++ * modem boot failure.  Default to never panic; only an explicit insmod
++ * parameter (read-only afterwards) restores the stock behaviour.
++ */
++bool esoc_allow_panic;
++module_param_named(allow_panic, esoc_allow_panic, bool, 0444);
++MODULE_PARM_DESC(allow_panic, "Allow AP panic on SDX err-fatal/boot failure (default N)");
++
+ /* SYSFS */
+ static ssize_t esoc_name_show(struct device *dev, struct device_attribute *attr, char *buf)
+ {
+@@ -107,8 +116,13 @@
+ 	.dev_groups = esoc_clink_attr_groups,
+ };
+ 
++static void esoc_bus_dev_release(struct device *dev)
++{
++}
++
+ struct device esoc_bus = {
+-	.init_name = "esoc-bus"
++	.init_name = "esoc-bus",
++	.release = esoc_bus_dev_release,
+ };
+ 
+ /* bus accessor */
+@@ -116,8 +130,12 @@
+ {
+ 	struct esoc_clink *esoc_clink = to_esoc_clink(dev);
+ 
++	/*
++	 * FX3: every esoc_clink is devm_kzalloc()ed by the ext-mdm platform
++	 * driver, so it must not be kfree()d here (that double-freed on rmmod).
++	 * The id is released exactly once, here.
++	 */
+ 	ida_simple_remove(&esoc_ida, esoc_clink->id);
+-	kfree(esoc_clink);
+ }
+ 
+ static int esoc_clink_match_id(struct device *dev, const void *id)
+@@ -198,19 +216,24 @@
+ 
+ 	len = strlen("esoc") + sizeof(esoc_clink->id);
+ 	rproc_name = kzalloc(len, GFP_KERNEL);
+-	if (IS_ERR_OR_NULL(rproc_name))
+-		return PTR_ERR(rproc_name);
++	if (!rproc_name)
++		return -ENOMEM;
+ 
+ 	snprintf(rproc_name, len, "esoc%d", esoc_clink->id);
+ 	esoc_clink->dev.of_node = esoc_clink->np;
+ 	esoc_clink->rproc = rproc_alloc(&esoc_clink->dev, rproc_name,
+ 					&esoc_clink->ops, esoc_clink->fw, 0);
++	/* rproc_alloc() keeps its own kstrdup_const() copy of the name */
++	kfree(rproc_name);
+ 	if (!esoc_clink->rproc) {
+ 		dev_err(&esoc_clink->dev, "unable to allocate remoteproc\n");
+-		ret = -ENOMEM;
+-		goto rproc_err;
++		return -ENOMEM;
+ 	}
+ 
++	/*
++	 * Keep remoteproc auto-recovery off: a crashed SDX stays in
++	 * RPROC_CRASHED until userspace shuts it down (no reboot loop).
++	 */
+ 	esoc_clink->rproc->recovery_disabled = true;
+ 	esoc_clink->rproc->auto_boot = false;
+ 	esoc_clink->rproc_sysmon = qcom_add_sysmon_subdev(esoc_clink->rproc,
+@@ -219,7 +242,7 @@
+ 	if (IS_ERR(esoc_clink->rproc_sysmon)) {
+ 		dev_err(&esoc_clink->dev, "Failed to register sysmon\n");
+ 		ret = PTR_ERR(esoc_clink->rproc_sysmon);
+-		goto rproc_err;
++		goto free_rproc;
+ 	}
+ 
+ 	ret = rproc_add(esoc_clink->rproc);
+@@ -232,8 +255,9 @@
+ 
+ remove_subdev:
+ 	qcom_remove_sysmon_subdev(esoc_clink->rproc_sysmon);
+-rproc_err:
+-	kfree(rproc_name);
++free_rproc:
++	rproc_free(esoc_clink->rproc);
++	esoc_clink->rproc = NULL;
+ 	return ret;
+ }
+ 
+@@ -246,8 +270,12 @@
+ 
+ int esoc_clink_request_ssr(struct esoc_clink *esoc_clink)
+ {
+-	if (esoc_clink->rproc->recovery_disabled)
++	if (esoc_clink->rproc->recovery_disabled && esoc_allow_panic)
+ 		panic("Panicking, remoterpoc %s crashed\n", esoc_clink->rproc->name);
++	esoc_mdm_log("%s crashed; AP panic suppressed, reporting crash only\n",
++		     esoc_clink->rproc->name);
++	dev_err(&esoc_clink->dev, "%s crashed; AP panic suppressed (allow_panic=0)\n",
++		esoc_clink->rproc->name);
+ 	rproc_report_crash(esoc_clink->rproc, RPROC_FATAL_ERROR);
+ 	return 0;
+ }
+@@ -305,8 +333,8 @@
+ 	if (get_device(&esoc_clink->dev) != NULL) {
+ 		esoc_clink_del_device(&esoc_clink->dev, NULL);
+ 		device_unregister(&esoc_clink->dev);
++		/* final put runs esoc_clink_release(), which frees the id */
+ 		put_device(&esoc_clink->dev);
+-		ida_simple_remove(&esoc_ida, esoc_clink->id);
+ 	}
+ }
+ 
+@@ -322,7 +350,7 @@
+ 	id = ida_simple_get(&esoc_ida, 0, ESOC_DEV_MAX, GFP_KERNEL);
+ 	if (id < 0) {
+ 		err = id;
+-		goto exit_ida;
++		goto exit_err;
+ 	}
+ 	esoc_clink->id = id;
+ 	dev = &esoc_clink->dev;
+@@ -337,19 +365,20 @@
+ 	err = device_register(dev);
+ 	if (err) {
+ 		dev_err(esoc_clink->parent, "esoc device register failed\n");
++		/* release callback frees the id */
+ 		put_device(dev);
+-		goto exit_ida;
++		goto exit_err;
+ 	}
+ 
+ 	err = esoc_clink_add_device(&esoc_clink->dev, NULL);
+-	if (err)
+-		goto exit_dev_add;
++	if (err) {
++		/* release callback frees the id */
++		device_unregister(dev);
++		goto exit_err;
++	}
+ 
+ 	return 0;
+-exit_dev_add:
+-	device_unregister(dev);
+-exit_ida:
+-	ida_simple_remove(&esoc_ida, id);
++exit_err:
+ 	pr_err("unable to register %s, err = %d\n", esoc_clink->name, err);
+ 	return err;
+ }
+@@ -397,6 +426,8 @@
+ 	int ret;
+ 
+ 	driver->driver.bus = &esoc_bus_type;
++	/* lets rproc_get_by_phandle() users pin this module */
++	driver->driver.owner = driver->owner;
+ 	driver->driver.probe = esoc_bus_probe;
+ 	driver->driver.remove = esoc_bus_remove;
+ 	ret = driver_register(&driver->driver);
+@@ -417,29 +448,37 @@
+ 	ret = device_register(&esoc_bus);
+ 	if (ret) {
+ 		pr_err("esoc bus device register fail\n");
++		put_device(&esoc_bus);
+ 		return ret;
+ 	}
+ 	ret = bus_register(&esoc_bus_type);
+ 	if (ret) {
+ 		pr_err("esoc bus register fail\n");
+-		return ret;
++		goto err_bus;
+ 	}
+ 	pr_debug("esoc bus registration done\n");
+-	//TODO: add cleanup path
++	/* FX3: unwind on failure so a failed insmod leaves nothing behind */
+ 	ret = esoc_dev_init();
+ 	if (ret) {
+ 		pr_err("esoc userspace driver initialization failed\n");
+-		return ret;
++		goto err_dev;
+ 	}
+ 	ret = mdm_drv_init();
+ 	if (ret) {
+ 		pr_err("esoc failed to initialize ssr driver\n");
+-		return ret;
++		goto err_drv;
+ 	}
+ 	return 0;
++err_drv:
++	esoc_dev_exit();
++err_dev:
++	bus_unregister(&esoc_bus_type);
++err_bus:
++	device_unregister(&esoc_bus);
++	return ret;
+ }
+ 
+-void __exit esoc_bus_exit(void)
++void esoc_bus_exit(void)
+ {
+ 	mdm_drv_exit();
+ 	esoc_dev_exit();
+Only in qcom_esoc: .esoc_client.o.d
+diff -u --label a/drivers/remoteproc --label b/drivers/remoteproc -r -x '*.o' -x '*.ko' -x '*.mod*' -x '*.cmd' -x Module.symvers -x modules.order -x '*.usyms' -x '*.symversions' -x '*.lto.o' -x include -x Kbuild -x qcom_common.h -x SOURCES.sha256 a/drivers/remoteproc b/drivers/remoteproc
+--- a/drivers/remoteproc
++++ b/drivers/remoteproc
+@@ -240,7 +240,8 @@
+ 			esoc_mdm_log("ESOC_CMD_EXE failed to access\n");
+ 			return -EACCES;
+ 		}
+-		get_user(esoc_cmd, (u32 __user *)arg);
++		if (get_user(esoc_cmd, (u32 __user *)arg))
++			return -EFAULT;
+ 		esoc_mdm_log("ESOC_CMD_EXE: Executing esoc command: %u\n", esoc_cmd);
+ 		return clink_ops->cmd_exe(esoc_cmd, esoc_clink);
+ 	case ESOC_WAIT_FOR_REQ:
+@@ -259,26 +260,30 @@
+ 				pr_err("read from clink %s req q failed\n", esoc_clink->name);
+ 				return -EIO;
+ 			}
+-			put_user(req, (unsigned int __user *)uarg);
++			if (put_user(req, (unsigned int __user *)uarg))
++				return -EFAULT;
+ 			esoc_mdm_log("ESOC_WAIT_FOR_REQ: Event arrived: %u\n", req);
+ 
+ 		}
+ 		return err;
+ 	case ESOC_NOTIFY:
+-		get_user(esoc_cmd, (u32 __user *)arg);
++		if (get_user(esoc_cmd, (u32 __user *)arg))
++			return -EFAULT;
+ 		esoc_mdm_log("ESOC_NOTIFY: Notifying esoc about cmd: %u\n", esoc_cmd);
+ 		clink_ops->notify(esoc_cmd, esoc_clink);
+ 		break;
+ 	case ESOC_GET_STATUS:
+ 		clink_ops->get_status(&status, esoc_clink);
+ 		esoc_mdm_log("ESOC_GET_STATUS: Sending the status from esoc: %u\n", status);
+-		put_user(status, (unsigned int __user *)uarg);
++		if (put_user(status, (unsigned int __user *)uarg))
++			return -EFAULT;
+ 		break;
+ 	case ESOC_GET_ERR_FATAL:
+ 		clink_ops->get_err_fatal(&status, esoc_clink);
+ 		esoc_mdm_log("ESOC_GET_ERR_FATAL: Sending err_fatal status from esoc: %u\n",
+ 			     status);
+-		put_user(status, (unsigned int __user *)uarg);
++		if (put_user(status, (unsigned int __user *)uarg))
++			return -EFAULT;
+ 		break;
+ 	case ESOC_WAIT_FOR_CRASH:
+ 		esoc_mdm_log("ESOC_WAIT_FOR_CRASH: Waiting for evt to arrive..\n");
+@@ -292,17 +297,20 @@
+ 				pr_err("read from clink %s evt q failed\n", esoc_clink->name);
+ 				return -EIO;
+ 			}
+-			put_user(evt, (unsigned int __user *)uarg);
++			if (put_user(evt, (unsigned int __user *)uarg))
++				return -EFAULT;
+ 			esoc_mdm_log("ESOC_WAIT_FOR_CRASH: Event arrived: %u\n", evt);
+ 		}
+ 		return err;
+ 	case ESOC_GET_LINK_ID:
+ 		return esoc_get_link_id(esoc_clink, arg);
+ 	case ESOC_SET_BOOT_FAIL_ACT:
+-		get_user(esoc_cmd, (u32 __user *) arg);
++		if (get_user(esoc_cmd, (u32 __user *) arg))
++			return -EFAULT;
+ 		return esoc_set_boot_fail_action(esoc_clink, esoc_cmd);
+ 	case ESOC_SET_N_PON_TRIES:
+-		get_user(esoc_cmd, (u32 __user *) arg);
++		if (get_user(esoc_cmd, (u32 __user *) arg))
++			return -EFAULT;
+ 		return esoc_set_n_pon_tries(esoc_clink, esoc_cmd);
+ 	default:
+ 		return -EINVAL;
+@@ -432,7 +440,7 @@
+ 	return ret;
+ class_unreg:
+ 	class_destroy(esoc_class);
+-	return 0;
++	return ret;
+ }
+ EXPORT_SYMBOL(esoc_dev_init);
+ 
+Only in qcom_esoc: .esoc_dev.o.d
+diff -u --label a/drivers/remoteproc --label b/drivers/remoteproc -r -x '*.o' -x '*.ko' -x '*.mod*' -x '*.cmd' -x Module.symvers -x modules.order -x '*.usyms' -x '*.symversions' -x '*.lto.o' -x include -x Kbuild -x qcom_common.h -x SOURCES.sha256 a/drivers/remoteproc b/drivers/remoteproc
+--- a/drivers/remoteproc
++++ b/drivers/remoteproc
+@@ -150,6 +150,7 @@
+ typedef int (*esoc_func_t)(struct device *dev, void *data);
+ 
+ extern struct bus_type esoc_bus_type;
++extern bool esoc_allow_panic;
+ 
+ 
+ /* Exported apis */
+diff -u --label a/drivers/remoteproc --label b/drivers/remoteproc -r -x '*.o' -x '*.ko' -x '*.mod*' -x '*.cmd' -x Module.symvers -x modules.order -x '*.usyms' -x '*.symversions' -x '*.lto.o' -x include -x Kbuild -x qcom_common.h -x SOURCES.sha256 a/drivers/remoteproc b/drivers/remoteproc
+--- a/drivers/remoteproc
++++ b/drivers/remoteproc
+@@ -83,16 +83,20 @@
+ 	if (!mdm)
+ 		return;
+ 	esoc_mdm_log("Enabling the interrupts\n");
++	/* FX3: IRQ 0 means "not requested" (e.g. no PBLRDY on SDX55) */
+ 	if (mdm->irq_mask & IRQ_ERRFATAL) {
+-		enable_irq(mdm->errfatal_irq);
++		if (mdm->errfatal_irq > 0)
++			enable_irq(mdm->errfatal_irq);
+ 		mdm->irq_mask &= ~IRQ_ERRFATAL;
+ 	}
+ 	if (mdm->irq_mask & IRQ_STATUS) {
+-		enable_irq(mdm->status_irq);
++		if (mdm->status_irq > 0)
++			enable_irq(mdm->status_irq);
+ 		mdm->irq_mask &= ~IRQ_STATUS;
+ 	}
+ 	if (mdm->irq_mask & IRQ_PBLRDY) {
+-		enable_irq(mdm->pblrdy_irq);
++		if (mdm->pblrdy_irq > 0)
++			enable_irq(mdm->pblrdy_irq);
+ 		mdm->irq_mask &= ~IRQ_PBLRDY;
+ 	}
+ }
+@@ -103,15 +107,18 @@
+ 		return;
+ 	esoc_mdm_log("Disabling the interrupts\n");
+ 	if (!(mdm->irq_mask & IRQ_ERRFATAL)) {
+-		disable_irq_nosync(mdm->errfatal_irq);
++		if (mdm->errfatal_irq > 0)
++			disable_irq_nosync(mdm->errfatal_irq);
+ 		mdm->irq_mask |= IRQ_ERRFATAL;
+ 	}
+ 	if (!(mdm->irq_mask & IRQ_STATUS)) {
+-		disable_irq_nosync(mdm->status_irq);
++		if (mdm->status_irq > 0)
++			disable_irq_nosync(mdm->status_irq);
+ 		mdm->irq_mask |= IRQ_STATUS;
+ 	}
+ 	if (!(mdm->irq_mask & IRQ_PBLRDY)) {
+-		disable_irq_nosync(mdm->pblrdy_irq);
++		if (mdm->pblrdy_irq > 0)
++			disable_irq_nosync(mdm->pblrdy_irq);
+ 		mdm->irq_mask |= IRQ_PBLRDY;
+ 	}
+ }
+@@ -124,10 +131,10 @@
+ 		if (gpio_is_valid(MDM_GPIO(mdm, i)))
+ 			gpio_free(MDM_GPIO(mdm, i));
+ 	}
+-	if (mdm->mdm_queue) {
+-		destroy_workqueue(mdm->mdm_queue);
+-		mdm->mdm_queue = NULL;
+-	}
++	/*
++	 * FX3: the workqueue is destroyed by the *_setup_hw() error path;
++	 * destroying it here too dereferenced a NULL mdm_queue there.
++	 */
+ }
+ 
+ static void mdm_update_gpio_configs(struct mdm_ctrl *mdm, enum gpio_update_config gpio_config)
+@@ -317,12 +324,12 @@
+ 
+ 	int ret = 0;
+ 	int ntries = 0;
+-	char sfr_buf[RD_BUF_SIZE];
++	char sfr_buf[RD_BUF_SIZE] = "";
+ 	struct mdm_ctrl *mdm = container_of(work, struct mdm_ctrl, restart_reason_work);
+ 	struct device *dev = mdm->dev;
+ 
+ 	do {
+-		qcom_sysmon_get_reason(mdm->esoc->rproc_sysmon, sfr_buf, sizeof(sfr_buf));
++		ret = qcom_sysmon_get_reason(mdm->esoc->rproc_sysmon, sfr_buf, sizeof(sfr_buf));
+ 		if (!ret) {
+ 			esoc_mdm_log("restart reason is %s\n", sfr_buf);
+ 			dev_err(dev, "mdm restart reason is %s\n", sfr_buf);
+@@ -688,7 +695,8 @@
+ 	return 0;
+ fatal_err:
+ 	mdm_deconfigure_ipc(mdm);
+-	return ret;
++	/* FX3: ret may still hold 0 from of_property_read_u32() */
++	return -EIO;
+ 
+ }
+ 
+@@ -751,8 +759,20 @@
+ 	if (!mdm)
+ 		return;
+ 
+-	free_irq(mdm->errfatal_irq, mdm);
+-	free_irq(mdm->status_irq, mdm);
++	if (mdm->errfatal_irq > 0) {
++		irq_set_irq_wake(mdm->errfatal_irq, 0);
++		free_irq(mdm->errfatal_irq, mdm);
++		mdm->errfatal_irq = 0;
++	}
++	if (mdm->status_irq > 0) {
++		irq_set_irq_wake(mdm->status_irq, 0);
++		free_irq(mdm->status_irq, mdm);
++		mdm->status_irq = 0;
++	}
++	if (mdm->pblrdy_irq > 0) {
++		free_irq(mdm->pblrdy_irq, mdm);
++		mdm->pblrdy_irq = 0;
++	}
+ }
+ 
+ static int mdm9x55_setup_hw(struct mdm_ctrl *mdm,
+@@ -1313,10 +1333,17 @@
+ {
+ 	struct mdm_ctrl *mdm = platform_get_drvdata(pdev);
+ 
++	/*
++	 * FX3: the stock remove left both GPIO IRQs requested and the GPIOs
++	 * claimed, so an SDX status/err-fatal edge after rmmod jumped into
++	 * freed module text.  Tear down in reverse order of setup.
++	 */
++	esoc_clink_unregister(mdm->esoc);
++	mdm_free_irq(mdm);
++	cancel_delayed_work_sync(&mdm->mdm2ap_status_check_work);
+ 	if (mdm->mdm_queue)
+ 		destroy_workqueue(mdm->mdm_queue);
+-
+-	esoc_clink_unregister(mdm->esoc);
++	mdm_release_ipc_gpio(mdm);
+ 
+ 	return 0;
+ }
+@@ -1341,10 +1368,18 @@
+ 	ret = esoc_bus_init();
+ 	if (ret) {
+ 		pr_err("Failed to initialize esoc bus\n");
+-		return ret;
++		goto err_log;
+ 	}
+ 
+-	return platform_driver_register(&mdm_driver);
++	ret = platform_driver_register(&mdm_driver);
++	if (ret) {
++		esoc_bus_exit();
++		goto err_log;
++	}
++	return 0;
++err_log:
++	ipc_log_context_destroy(ipc_log);
++	return ret;
+ }
+ module_init(mdm_register);
+ 
+@@ -1352,6 +1387,7 @@
+ {
+ 	platform_driver_unregister(&mdm_driver);
+ 	esoc_bus_exit();
++	mdm_pon_release();
+ 	ipc_log_context_destroy(ipc_log);
+ }
+ module_exit(mdm_unregister);
+diff -u --label a/drivers/remoteproc --label b/drivers/remoteproc -r -x '*.o' -x '*.ko' -x '*.mod*' -x '*.cmd' -x Module.symvers -x modules.order -x '*.usyms' -x '*.symversions' -x '*.lto.o' -x include -x Kbuild -x qcom_common.h -x SOURCES.sha256 a/drivers/remoteproc b/drivers/remoteproc
+--- a/drivers/remoteproc
++++ b/drivers/remoteproc
+@@ -15,7 +15,8 @@
+ /* Default number of powerup trial requests per session */
+ #define ESOC_DEF_PON_REQ	3
+ #define ESOC_MAX_PON_TRIES	5
+-#define BOOT_FAIL_ACTION_DEF	BOOT_FAIL_ACTION_PANIC
++/* FX3 bring-up: never panic by default on SDX boot failure */
++#define BOOT_FAIL_ACTION_DEF	BOOT_FAIL_ACTION_NOP
+ #define S3_RESET_DELAY_MS	1000
+ 
+ enum esoc_pon_state {
+@@ -75,6 +76,11 @@
+ 		return -EAGAIN;
+ 	}
+ 
++	if (action == BOOT_FAIL_ACTION_PANIC && !esoc_allow_panic) {
++		esoc_mdm_log("Boot fail action PANIC requested; will act as NOP\n");
++		dev_warn(&esoc_clink->dev,
++			 "boot fail action PANIC requested; suppressed (allow_panic=0)\n");
++	}
+ 	atomic_set(&mdm_drv->boot_fail_action, action);
+ 	esoc_mdm_log("Boot fail action configured to %u\n", action);
+ 
+@@ -362,7 +368,8 @@
+ 
+ 	if (*pon_trial == atomic_read(&mdm_drv->n_pon_tries)) {
+ 		esoc_mdm_log("Reached max. number of boot trials\n");
+-		atomic_set(&mdm_drv->boot_fail_action, BOOT_FAIL_ACTION_PANIC);
++		atomic_set(&mdm_drv->boot_fail_action, esoc_allow_panic ?
++			   BOOT_FAIL_ACTION_PANIC : BOOT_FAIL_ACTION_NOP);
+ 	}
+ 
+ 	switch (atomic_read(&mdm_drv->boot_fail_action)) {
+@@ -390,12 +397,20 @@
+ 		msleep(S3_RESET_DELAY_MS);
+ 		break;
+ 	case BOOT_FAIL_ACTION_PANIC:
+-		esoc_mdm_log("Calling panic!!\n");
+-		panic("Panic requested on external modem boot failure\n");
+-		break;
++		if (esoc_allow_panic) {
++			esoc_mdm_log("Calling panic!!\n");
++			panic("Panic requested on external modem boot failure\n");
++		}
++		esoc_mdm_log("Panic suppressed (allow_panic=0); acting as NOP\n");
++		dev_err(&esoc_clink->dev, "boot failed; AP panic suppressed\n");
++		fallthrough;
+ 	case BOOT_FAIL_ACTION_NOP:
+ 		esoc_mdm_log("Leaving the modem in its curent state\n");
+-		mdm_drv->mode = PWR_OFF;
++		/*
++		 * Reset IRQ masks and completions (no power-off hooks, no reset)
++		 * so that a later powerup does not consume a stale pon_done.
++		 */
++		mdm_subsys_retry_powerup_cleanup(esoc_clink, 0);
+ 		return -EIO;
+ 	case BOOT_FAIL_ACTION_SHUTDOWN:
+ 	default:
+@@ -425,7 +440,11 @@
+ 			!esoc_req_eng_enabled(esoc_clink)) {
+ 			esoc_mdm_log("Wait for req eng registration\n");
+ 			dev_dbg(&esoc_clink->dev, "Wait for req eng registration\n");
+-			wait_for_completion(&mdm_drv->req_eng_wait);
++			/* killable: an opener of /dev/subsys_esoc0 can be killed */
++			if (wait_for_completion_killable(&mdm_drv->req_eng_wait)) {
++				esoc_mdm_log("Req eng wait killed\n");
++				return -EINTR;
++			}
+ 		}
+ 		esoc_mdm_log("Req eng available\n");
+ 		if (mdm_drv->mode == PWR_OFF) {
+@@ -470,8 +489,15 @@
+ 		if (esoc_clink->auto_boot)
+ 			timeout = 10 * HZ;
+ 		esoc_mdm_log("Modem turned-on. Waiting for pon_done notification..\n");
+-		ret = wait_for_completion_timeout(&mdm_drv->pon_done, msecs_to_jiffies(timeout));
+-		if (mdm_drv->pon_state == PON_FAIL || ret <= 0) {
++		ret = wait_for_completion_killable_timeout(&mdm_drv->pon_done,
++							   msecs_to_jiffies(timeout));
++		if (ret < 0) {
++			esoc_mdm_log("pon_done wait killed; cleaning up\n");
++			dev_err(&esoc_clink->dev, "powerup aborted by signal\n");
++			mdm_subsys_retry_powerup_cleanup(esoc_clink, 0);
++			return -EINTR;
++		}
++		if (mdm_drv->pon_state == PON_FAIL || ret == 0) {
+ 			dev_err(&esoc_clink->dev, "booting failed\n");
+ 			esoc_mdm_log("booting failed\n");
+ 			ret = mdm_handle_boot_fail(esoc_clink, &pon_trial);
+@@ -519,25 +545,13 @@
+ 	esoc_clink->fw = data->fw;
+ 
+ 	mdm_drv = devm_kzalloc(&esoc_clink->dev, sizeof(*mdm_drv), GFP_KERNEL);
+-	if (IS_ERR_OR_NULL(mdm_drv))
+-		return PTR_ERR(mdm_drv);
+-	esoc_eng = &mdm_drv->cmd_eng;
+-	esoc_eng->handle_clink_evt = mdm_handle_clink_evt;
+-	ret = esoc_clink_register_cmd_eng(esoc_clink, esoc_eng);
+-	if (ret) {
+-		dev_err(&esoc_clink->dev, "failed to register cmd engine\n");
+-		return ret;
+-	}
++	if (!mdm_drv)
++		return -ENOMEM;
++	/*
++	 * FX3: initialise all state before the cmd engine (event callbacks)
++	 * and the rproc (start/stop callbacks) become reachable.
++	 */
+ 	mutex_init(&mdm_drv->poff_lock);
+-	ret = mdm_register_ssr(esoc_clink);
+-	if (ret)
+-		goto ssr_err;
+-	mdm_drv->mdm_queue = alloc_workqueue("mdm_drv_queue", 0, 0);
+-	if (!mdm_drv->mdm_queue) {
+-		dev_err(&esoc_clink->dev, "could not create mdm_queue\n");
+-		goto queue_err;
+-	}
+-	esoc_set_drv_data(esoc_clink, mdm_drv);
+ 	init_completion(&mdm_drv->pon_done);
+ 	init_completion(&mdm_drv->ssr_ready);
+ 	init_completion(&mdm_drv->req_eng_wait);
+@@ -547,6 +561,22 @@
+ 	mdm_drv->pon_state = PON_INIT;
+ 	atomic_set(&mdm_drv->boot_fail_action, BOOT_FAIL_ACTION_DEF);
+ 	atomic_set(&mdm_drv->n_pon_tries, ESOC_DEF_PON_REQ);
++	mdm_drv->mdm_queue = alloc_workqueue("mdm_drv_queue", 0, 0);
++	if (!mdm_drv->mdm_queue) {
++		dev_err(&esoc_clink->dev, "could not create mdm_queue\n");
++		return -ENOMEM;
++	}
++	esoc_set_drv_data(esoc_clink, mdm_drv);
++	esoc_eng = &mdm_drv->cmd_eng;
++	esoc_eng->handle_clink_evt = mdm_handle_clink_evt;
++	ret = esoc_clink_register_cmd_eng(esoc_clink, esoc_eng);
++	if (ret) {
++		dev_err(&esoc_clink->dev, "failed to register cmd engine\n");
++		goto queue_err;
++	}
++	ret = mdm_register_ssr(esoc_clink);
++	if (ret)
++		goto ssr_err;
+ 	mdm_drv->esoc_restart.notifier_call = esoc_msm_restart_handler;
+ 	ret = register_reboot_notifier(&mdm_drv->esoc_restart);
+ 	if (ret)
+@@ -556,10 +586,11 @@
+ 	if (ret)
+ 		dev_err(&esoc_clink->dev, "Failed to register esoc dbg req eng\n");
+ 	return 0;
+-queue_err:
+-	esoc_clink_unregister_rproc(esoc_clink);
+ ssr_err:
+ 	esoc_clink_unregister_cmd_eng(esoc_clink, esoc_eng);
++queue_err:
++	esoc_set_drv_data(esoc_clink, NULL);
++	destroy_workqueue(mdm_drv->mdm_queue);
+ 	return ret;
+ }
+ 
+@@ -569,9 +600,10 @@
+ 	struct mdm_drv *mdm_drv;
+ 
+ 	mdm_drv = esoc_get_drv_data(esoc_clink);
+-	esoc_set_drv_data(esoc_clink, NULL);
+-	esoc_clink_unregister_cmd_eng(esoc_clink, &mdm_drv->cmd_eng);
++	/* rproc_del() may call ->stop(), which still needs drvdata */
+ 	esoc_clink_unregister_rproc(esoc_clink);
++	esoc_clink_unregister_cmd_eng(esoc_clink, &mdm_drv->cmd_eng);
++	esoc_set_drv_data(esoc_clink, NULL);
+ 	if (mdm_drv->mdm_queue)
+ 		destroy_workqueue(mdm_drv->mdm_queue);
+ 	ret = unregister_reboot_notifier(&mdm_drv->esoc_restart);
+@@ -659,13 +691,15 @@
+ 	}
+ 
+ 	ret = esoc_driver_register(&esoc_ssr_drv);
+-	if (ret)
++	if (ret) {
+ 		pr_err("esoc ssr driver registration failed\n");
++		mdm_dbg_eng_exit();
++	}
+ 
+ 	return ret;
+ }
+ 
+-void __exit mdm_drv_exit(void)
++void mdm_drv_exit(void)
+ {
+ 	esoc_driver_unregister(&esoc_ssr_drv);
+ 	mdm_dbg_eng_exit();
+diff -u --label a/drivers/remoteproc --label b/drivers/remoteproc -r -x '*.o' -x '*.ko' -x '*.mod*' -x '*.cmd' -x Module.symvers -x modules.order -x '*.usyms' -x '*.symversions' -x '*.lto.o' -x include -x Kbuild -x qcom_common.h -x SOURCES.sha256 a/drivers/remoteproc b/drivers/remoteproc
+--- a/drivers/remoteproc
++++ b/drivers/remoteproc
+@@ -129,6 +129,7 @@
+ 
+ void mdm_disable_irqs(struct mdm_ctrl *mdm);
+ void mdm_wait_for_status_low(struct mdm_ctrl *mdm, bool atomic);
++void mdm_pon_release(void);
+ 
+ static inline int mdm_toggle_soft_reset(struct mdm_ctrl *mdm, bool atomic)
+ {
+diff -u --label a/drivers/remoteproc --label b/drivers/remoteproc -r -x '*.o' -x '*.ko' -x '*.mod*' -x '*.cmd' -x Module.symvers -x modules.order -x '*.usyms' -x '*.symversions' -x '*.lto.o' -x include -x Kbuild -x qcom_common.h -x SOURCES.sha256 a/drivers/remoteproc b/drivers/remoteproc
+--- a/drivers/remoteproc
++++ b/drivers/remoteproc
+@@ -65,13 +65,62 @@
+ 	return 0;
+ }
+ 
++/*
++ * FX3: qpnp_pon_modem_pwr_off() is provided by the late-loaded
++ * /data/local/tmp/fx3mods/20-qpnp-power-on.ko, whose export table is not part
++ * of the verified symvers set.  Resolve it at run time instead of linking
++ * against it, so qcom_esoc.ko always loads and a missing provider is only
++ * logged.  The resolved pointer (and the module reference taken by
++ * __symbol_get()) is cached until module exit, so atomic callers (panic and
++ * reboot notifiers) never perform a lookup.
++ */
++typedef int (*mdm_pon_pwr_off_fn)(enum pon_power_off_type type);
++static mdm_pon_pwr_off_fn mdm_pon_pwr_off;
++
++static mdm_pon_pwr_off_fn mdm_pon_resolve(bool atomic)
++{
++	mdm_pon_pwr_off_fn fn = READ_ONCE(mdm_pon_pwr_off);
++
++	if (fn || atomic)
++		return fn;
++	fn = (mdm_pon_pwr_off_fn)__symbol_get("qpnp_pon_modem_pwr_off");
++	if (!fn)
++		return NULL;
++	if (cmpxchg(&mdm_pon_pwr_off, NULL, fn) != NULL)
++		__symbol_put("qpnp_pon_modem_pwr_off");
++	return READ_ONCE(mdm_pon_pwr_off);
++}
++
++/*
++ * The target comes from the kernel's own export table and has exactly the
++ * prototype above (CRC cross-checked offline), but it lives in a module whose
++ * CFI type-id table is outside this build; skip the cross-DSO CFI slow-path
++ * check for this single call so a type-id mismatch can never panic the AP.
++ */
++static int __nocfi mdm_pon_call(mdm_pon_pwr_off_fn fn, enum pon_power_off_type type)
++{
++	return fn(type);
++}
++
++void mdm_pon_release(void)
++{
++	if (xchg(&mdm_pon_pwr_off, NULL))
++		__symbol_put("qpnp_pon_modem_pwr_off");
++}
++
+ /* This function can be called from atomic context. */
+ static int sdx55m_toggle_soft_reset(struct mdm_ctrl *mdm, bool atomic)
+ {
+ 	int rc;
++	mdm_pon_pwr_off_fn fn = mdm_pon_resolve(atomic);
+ 
++	if (!fn) {
++		dev_err(mdm->dev, "qpnp_pon_modem_pwr_off unavailable; SPMI warm reset skipped\n");
++		esoc_mdm_log("qpnp_pon_modem_pwr_off unavailable; warm reset skipped\n");
++		return -ENODEV;
++	}
+ 	esoc_mdm_log("Doing a Warm reset using SPMI\n");
+-	rc = qpnp_pon_modem_pwr_off(PON_POWER_OFF_WARM_RESET);
++	rc = mdm_pon_call(fn, PON_POWER_OFF_WARM_RESET);
+ 	if (rc) {
+ 		dev_err(mdm->dev, "SPMI warm reset failed\n");
+ 		esoc_mdm_log("SPMI warm reset failed\n");
