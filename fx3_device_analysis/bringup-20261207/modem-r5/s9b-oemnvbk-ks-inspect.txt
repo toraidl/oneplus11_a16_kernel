@@ -1,0 +1,111 @@
+=== 4. oemnvbkdaemon read-only analysis ===
+ls: /vendor/bin/oemnvbkdaemon: No such file or directory
+-rwxr-xr-x 1 root shell 42024 2022-03-30 18:21 /vendor/bin/ks
+-rwxr-xr-x 1 root shell 29232 2022-03-30 18:21 /vendor/bin/mdm_helper
+--- init rc references to oemnvbk / ks / mdm_helper ---
+/vendor/etc/init/hw/init.target.rc:252:service vendor.mdm_helper /vendor/bin/mdm_helper
+/vendor/etc/init/hw/init.wlan.target.rc:180:service vendor.mdm_helper /vendor/bin/mdm_helper
+/odm/etc/init/hw/init.at.target.rc:165:service vendor.mdm_helper /vendor/bin/mdm_helper
+--- by-name partitions matching mdm/nv/efs/fsg/fsc/modem ---
+lrwxrwxrwx 1 root root   15 1970-01-01 18:15 fsc -> /dev/block/sdf7
+lrwxrwxrwx 1 root root   15 1970-01-01 18:15 fsg -> /dev/block/sdf6
+lrwxrwxrwx 1 root root   15 1970-01-01 18:15 mdm1m9kefs1 -> /dev/block/sdf9
+lrwxrwxrwx 1 root root   16 1970-01-01 18:15 mdm1m9kefs2 -> /dev/block/sdf10
+lrwxrwxrwx 1 root root   15 1970-01-01 18:15 mdm1m9kefs3 -> /dev/block/sdf8
+lrwxrwxrwx 1 root root   16 1970-01-01 18:15 mdm1m9kefsc -> /dev/block/sdf11
+lrwxrwxrwx 1 root root   16 1970-01-01 18:15 mdm1oemnvbktmp -> /dev/block/sdf12
+lrwxrwxrwx 1 root root   15 1970-01-01 18:15 mdmddr -> /dev/block/sdd4
+lrwxrwxrwx 1 root root   15 1970-01-01 18:15 modem -> /dev/block/sde4
+lrwxrwxrwx 1 root root   16 1970-01-01 18:15 modemdump -> /dev/block/sde39
+lrwxrwxrwx 1 root root   15 1970-01-01 18:15 modemst1 -> /dev/block/sdf4
+lrwxrwxrwx 1 root root   15 1970-01-01 18:15 modemst2 -> /dev/block/sdf5
+lrwxrwxrwx 1 root root   15 1970-01-01 18:15 oppodycnvbk -> /dev/block/sdf2
+lrwxrwxrwx 1 root root   15 1970-01-01 18:15 oppostanvbk -> /dev/block/sdf3
+lrwxrwxrwx 1 root root   16 1970-01-01 18:15 spunvm -> /dev/block/sde33
+--- oemnvbkdaemon strings (key paths/QMI/NV/EFS/socket) ---
+--- mdm_helper strings around oemnvbkdaemon & ks ---
+esoc_framework_supported
+change_ramdump_dir
+write_ramdump_reason
+setup_oemnvbk_daemon
+liboemnvbk_img_helper.so
+%s: Sahara operations paused. Clear persist.vendor.mdm_helper.pause to continue.
+mdm9k_sahara
+/dev/mhi_pipe_10
+try to start oemnvbk daemon
+%s :prep_for_ramdump failed
+mdm9k_ramdump_collect
+%s: Proxy thread failed to open esoc node: %s
+%s: Failed to create efs sync process
+%s: Failed to exec KS process for efs sync
+%s: Beginning sahara image transfer.
+%s: No efs_sync_device specified for target
+No supported ESOC's found
+%s: Failed to send ESOC_BOOT_DONE notification
+_pipe_10
+%s: ESOC_GET_STATUS ioctl failed
+ESOC Details:
+%s : SAHARA op returned exception. Check whether we retry or fail.
+%s : SAHARA returned failure. Moving to FAIL state.
+/vendor/bin/ks
+%s :ramdump collect failed
+mdm1
+%s :No collect_ramdump function defined
+ESOC framework not detected
+%s : Switching state to RAMDUMP
+%s: Could not detect EFS sync port
+%s: Recieved request for ramdump collection
+%s : SAHARA requesting RETRY. Setting state back to MONITOR.
+%s: Killing earlier EFS Sync instance pid:%d
+%s: ESOC_WAIT_FOR_REQ ioctl failed
+%s : switching state to SAHARA:
+%s :post ramdump collect failed
+=== 5. ks live process inspection ===
+ks pid=12298 cmdline=/vendor/bin/ks -m -p /dev/mhi_0306_02.01.00_pipe_10 -w /dev/block/bootdevice/by-name/ -t -1 -l -g mdm1 
+ks wchan=do_select
+total 0
+dr-x------ 2 root system  0 2026-12-07 19:22 .
+dr-xr-xr-x 9 root system  0 2026-12-07 19:22 ..
+lrwx------ 1 root system 64 2026-12-07 19:25 0 -> /dev/null
+lrwx------ 1 root system 64 2026-12-07 19:25 1 -> /dev/null
+lrwx------ 1 root system 64 2026-12-07 19:25 2 -> /dev/null
+lr-x------ 1 root system 64 2026-12-07 19:25 3 -> /dev/esoc-0
+lrwx------ 1 root system 64 2026-12-07 19:22 4 -> socket:[166082]
+lrwx------ 1 root system 64 2026-12-07 19:22 5 -> /dev/mhi_0306_02.01.00_pipe_10
+[<0>] __switch_to+0x164/0x304
+[<0>] do_select+0x61c/0x6c4
+[<0>] core_sys_select+0x248/0x330
+[<0>] __arm64_sys_pselect6+0x12c/0x158
+[<0>] invoke_syscall+0x60/0x150
+[<0>] el0_svc_common.llvm.15956816315403584118+0xb8/0xf8
+[<0>] do_el0_svc+0x28/0x98
+[<0>] el0_svc+0x24/0x84
+[<0>] el0t_64_sync_handler+0x88/0xec
+[<0>] el0t_64_sync+0x1b8/0x1bc
+--- ks / mdm_helper / oemnvbk / tftp / pdc / mbn in logcat (all buffers) ---
+12-07 19:21:28.197  1724  1996 I am_cpu  : [1017,2903,tftp_server,54189,0,10]
+12-07 19:22:01.443  1724  1996 I am_cpu  : [1017,2903,tftp_server,33208,0,20]
+12-07 19:22:01.444  1724  1996 I am_cpu  : [9789,0,mdm_helper,0,0,0]
+12-07 19:22:45.263  1724 12798 I am_cpu  : [1017,2903,tftp_server,43860,10,30]
+12-07 19:22:45.263  1724 12798 I am_cpu  : [9789,0,mdm_helper,43826,10,10]
+12-07 19:22:45.263  1724 12798 I am_cpu  : [12299,0,oemnvbkdaemon,0,0,0]
+12-07 19:23:48.233  1724  1996 I am_cpu  : [1017,2903,tftp_server,62979,10,30]
+12-07 19:25:01.347  1724  1996 I am_cpu  : [1017,2903,tftp_server,73110,0,40]
+12-07 19:25:58.329  5270  5270 I adbd    : echo "=== 1. tftp_server & RFS roots ==="
+12-07 19:25:58.329  5270  5270 I adbd    : for p in $(pidof tftp_server); do
+12-07 19:25:58.329  5270  5270 I adbd    :   echo "tftp_server pid=$p cmdline=$(tr "\0" " " < /proc/$p/cmdline)"
+12-07 19:25:58.329  5270  5270 I adbd    : echo "--- non-mcfg files under /mnt/vendor/persist/rfs/mdm/mpss ---"
+12-07 19:25:58.329  5270  5270 I adbd    : find /mnt/vendor/persist/rfs/mdm/mpss -type f ! -path "*mcfg_sw*" -ls 2>&1 | head -40
+12-07 19:25:58.329  5270  5270 I adbd    : echo "=== 2. MCFG / PDC / MBN props & daemons ==="
+12-07 19:25:58.329  5270  5270 I adbd    : getprop | grep -iE "mcfg|pdc|mbn|modem_config|carrier|baseband|radio\.multisim|persist\.vendor\.radio|oplus\.radio" | sort | head -60
+12-07 19:25:58.329  5270  5270 I adbd    : ps -ef | grep -iE "mbn|pdc|qmi|rfs|tftp|time_daemon|pd-mapper|pm-service|per_mgr|qseecom|cnss|diag" | grep -v grep || true
+12-07 19:25:58.796  5270  5270 I adbd    : echo "=== 4. oemnvbkdaemon read-only analysis ==="
+12-07 19:25:58.796  5270  5270 I adbd    : ls -la /vendor/bin/oemnvbkdaemon /vendor/bin/ks /vendor/bin/mdm_helper 2>&1 || true
+12-07 19:25:58.796  5270  5270 I adbd    : echo "--- init rc references to oemnvbk / ks / mdm_helper ---"
+12-07 19:25:58.796  5270  5270 I adbd    : grep -rnE "oemnvbk|mdm_helper|/vendor/bin/ks" /vendor/etc/init /odm/etc/init /system/etc/init 2>/dev/null || true
+12-07 19:25:58.796  5270  5270 I adbd    : echo "--- oemnvbkdaemon strings (key paths/QMI/NV/EFS/socket) ---"
+12-07 19:25:58.796  5270  5270 I adbd    : strings /vendor/bin/oemnvbkdaemon 2>/dev/null | grep -iE "/dev/|/mnt/|/vendor/|/data/|qmi|qrtr|mhi|nv|efs|dycnvbk|mdm|esoc|error|fail|open|write|read|sync|backup|restore|socket|pipe" | head -80 || true
+12-07 19:25:58.796  5270  5270 I adbd    : echo "--- mdm_helper strings around oemnvbkdaemon & ks ---"
+12-07 19:25:58.796  5270  5270 I adbd    : strings /vendor/bin/mdm_helper 2>/dev/null | grep -iE "oemnvbk|pipe_10|/vendor/bin/ks|sahara|kickstart|esoc|mdm1|ramdump|efs" | head -60 || true
+12-07 19:25:58.796  5270  5270 I adbd    : echo "--- ks / mdm_helper / oemnvbk / tftp / pdc / mbn in logcat (all buffers) ---"
+12-07 19:25:58.796  5270  5270 I adbd    : logcat -b all -d 2>/dev/null | grep -iE "kickstart|mdm_helper|oemnvbk|tftp_server|pdc|sw_mbn|mcfg|pipe_10|sahara|qmi_efs" | tail -80 || true

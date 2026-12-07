@@ -14461,3 +14461,21 @@ review-charging-20261205/runtime-20261205-neon2/.
   exists). `QMI_IPA`, `RMNET_CTL` and `IP_HW0` are now excluded as the blocker.
 - Next (read-only): compare AP (node 1) service lists against stock, inspect `qrtr_ns` log for MPSS's own lookups,
   RFS/mcfg state and `ks`/`oemnvbk` behaviour to find what MPSS waits on before publishing DMS/NAS/UIM.
+
+## 2026-12-07 (13th) -- modem r5 s9: every peripheral hypothesis excluded; MPSS boot-window capture approved
+- Read-only s9 sweep (`modem-r5/s9*`), reviewed:
+  - RFS: `tftp_server` healthy (12 QRTR sockets), `readwrite -> /mnt/vendor/persist/rfs/mdm/mpss`, `ramdumps` empty,
+    `olog` empty; the only recent non-mcfg file is `server_check.txt` = `hello` (proves MPSS<->tftp works); no crash.
+  - MCFG/PDC: `ro.vendor.ril.mbn_copy_completed=1`, mcfg trees complete; AP-side PDC selection happens only after
+    `qcrild` connects to DMS, so it cannot be the blocker.
+  - AP services (node 1) complete and their daemons alive; repo has no stock `qrtr-lookup` baseline, only stock dmesg.
+  - `qrtr_ns` ring only holds ~20-30 s and qcrild's 1 Hz DMS lookups overwrite the modem boot window.
+  - `oemnvbkdaemon` judged **irrelevant**: pre-boot OEM NV injection is done by `mdm_helper` +
+    `liboemnvbk_img_helper.so` into `mdm1oemnvbktmp` (Sahara Image 20 header verified on disk); the daemon only
+    back-writes after boot.
+  - `ks` is two-stage: SBL/SAHARA transfer (done) and the AMSS EFS-sync instance
+    `ks -m -p pipe_10 -w ... -t -1 -l -g mdm1` (pid 12298, blocked in do_select) — parameters and link normal.
+- Approved plan A (zero-reboot read-only SERVREG `GET_DOMAIN_LIST` + PDC `LIST_CONFIGS` on node 3) and pre-approved
+  plan B (one planned reboot with qcrild stopped, dumping `qrtr_ns` within 5 s of `rproc` running, then restarting
+  qcrild). Added two watches: SSCTL/sysmon instance handshake (`reject_v2_instance inst=20/22/23 expect=16` seen in
+  r4) and whether the `ks` EFS/RFS session is actually established in the boot window.

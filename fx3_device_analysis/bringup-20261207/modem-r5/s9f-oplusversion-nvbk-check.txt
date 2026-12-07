@@ -1,0 +1,73 @@
+=== S9f: /proc/oplusVersion + mdm1oemnvbktmp header + liboemnvbk fallback check ===
+--- /proc/oplusVersion ---
+total 0
+dr-xr-xr-x  15 root root  0 2026-12-07 19:21 .
+dr-xr-xr-x 650 root root  0 1970-01-01 08:00 ..
+-r--r--r--   1 root root  0 2026-12-07 19:27 RFType
+-r--r--r--   1 root root  0 2026-12-07 19:27 cdt
+-r--r--r--   1 root root  0 2026-12-07 19:22 engVersion
+-r--r--r--   1 root root  0 2026-12-07 19:27 feature
+-r--r--r--   1 root root  0 2026-12-07 19:27 isConfidential
+lrwxrwxrwx   1 root root 32 2026-12-07 19:27 manifest -> /odm/etc/vintf/manifest_dsds.xml
+-r--r--r--   1 root root  0 2026-12-07 19:27 ocp
+-r--r--r--   1 root root  0 2026-12-07 19:27 operatorName
+-r--r--r--   1 root root  0 2026-12-07 19:27 oplusBootmode
+-r--r--r--   1 root root  0 2026-12-07 19:21 pcbVersion
+-r--r--r--   1 root root  0 2026-12-07 19:21 prjName
+-r--r--r--   1 root root  0 2026-12-07 19:27 serialID
+lrwxrwxrwx   1 root root 42 2026-12-07 19:27 telephony_manifest -> /odm/etc/vintf/telephony_manifest_dsds.xml
+  prjName = 20061
+  RFType = 3
+  pcbVersion = 40
+  engVersion = 0
+  feature = 0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
+  oplusBootmode = 62
+--- liboemnvbk_img_helper.so partition strings (oppo vs oplus) ---
+/dev/block/bootdevice/by-name/mdm1oemnvbktmp
+/dev/block/bootdevice/by-name/mdm_oem_dycnvbk
+/dev/block/bootdevice/by-name/mdm_oem_stanvbk
+/dev/block/bootdevice/by-name/oplusdycnvbk
+/dev/block/bootdevice/by-name/oplusstanvbk
+20:/dev/block/bootdevice/by-name/mdm1oemnvbktmp
+--- mdm1oemnvbktmp first 64 bytes (read-only) ---
+0000000  14  00  00  00  03  00  00  00  d8  01  00  00  00  02  40  80
+        024  \0  \0  \0 003  \0  \0  \0 330 001  \0  \0  \0 002   @ 200
+0000020  00  fe  1f  00  00  fe  1f  00  00  00  60  80  00  00  00  00
+         \0 376 037  \0  \0 376 037  \0  \0  \0   ` 200  \0  \0  \0  \0
+0000040  00  00  60  80  00  00  00  00  00  00  00  00  00  00  00  00
+         \0  \0   ` 200  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0
+0000060  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00
+         \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0
+0000100
+--- oppodycnvbk first 64 bytes (read-only) ---
+0000000  00  00  00  00  01  00  00  00  00  00  00  00  00  00  00  00
+         \0  \0  \0  \0 001  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0
+0000020  00  02  00  00  00  a0  00  00  05  00  00  00  01  00  00  00
+         \0 002  \0  \0  \0 240  \0  \0 005  \0  \0  \0 001  \0  \0  \0
+0000040  16  00  00  00  00  ca  0b  00  00  00  00  00  e6  05  00  00
+        026  \0  \0  \0  \0 312  \v  \0  \0  \0  \0  \0 346 005  \0  \0
+0000060  17  00  00  00  00  ca  0b  00  00  00  00  00  cb  0b  00  00
+        027  \0  \0  \0  \0 312  \v  \0  \0  \0  \0  \0 313  \v  \0  \0
+0000100
+--- oppostanvbk first 64 bytes (read-only) ---
+0000000  00  00  00  00  01  00  00  00  00  00  00  00  00  00  00  00
+         \0  \0  \0  \0 001  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0
+0000020  00  02  00  00  00  a0  00  00  09  00  00  00  01  00  00  00
+         \0 002  \0  \0  \0 240  \0  \0  \t  \0  \0  \0 001  \0  \0  \0
+0000040  16  00  00  00  00  fe  06  00  00  00  00  00  80  03  00  00
+        026  \0  \0  \0  \0 376 006  \0  \0  \0  \0  \0 200 003  \0  \0
+0000060  17  00  00  00  00  fe  06  00  00  00  00  00  ff  06  00  00
+        027  \0  \0  \0  \0 376 006  \0  \0  \0  \0  \0 377 006  \0  \0
+0000100
+--- check /vendor/etc/init/*qmi* /vendor/etc/init/*rfs* /vendor/etc/init/*pdc* /vendor/etc/init/*mbn* ---
+dpmQmiMgr.rc
+ims_rtp_daemon.rc
+imsdatadaemon.rc
+imsqmidaemon.rc
+imsrcsd.rc
+init-qcril-data.rc
+init.time_daemon.rc
+netmgrd.rc
+qcrild.rc
+qmipriod.debug.rc
+qmipriod.rc

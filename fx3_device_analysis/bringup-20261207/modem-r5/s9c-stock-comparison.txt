@@ -1,0 +1,49 @@
+=== Stock 4.19 baseline files available ===
+103066934      4 drwxrwxr-x   2 bruce    bruce        4096 Dec  3 18:36 /home/bruce/kernel_build/fx3_device_analysis/stock-noise-baseline-20261203
+103066948    976 -rw-rw-r--   1 bruce    bruce      995520 Dec  3 18:35 /home/bruce/kernel_build/fx3_device_analysis/stock-noise-baseline-20261203/dmesg-stock-150s.txt
+103066949      4 -rw-rw-r--   1 bruce    bruce        2170 Dec  3 18:36 /home/bruce/kernel_build/fx3_device_analysis/stock-noise-baseline-20261203/EXCLUSION.md
+103066935      4 -rw-rw-r--   1 bruce    bruce         112 Dec  3 18:33 /home/bruce/kernel_build/fx3_device_analysis/stock-noise-baseline-20261203/identity-stock.txt
+103066944      4 -rw-rw-r--   1 bruce    bruce          16 Dec  3 18:33 /home/bruce/kernel_build/fx3_device_analysis/stock-noise-baseline-20261203/counts-stock.txt
+103066946    824 -rw-rw-r--   1 bruce    bruce      843772 Dec  3 18:33 /home/bruce/kernel_build/fx3_device_analysis/stock-noise-baseline-20261203/dmesg-stock.txt
+103066947      4 -rw-rw-r--   1 bruce    bruce          27 Dec  3 18:35 /home/bruce/kernel_build/fx3_device_analysis/stock-noise-baseline-20261203/counts-stock-150s.txt
+=== Stock 4.19 dmesg: qrtr / qmi / mhi / esoc / mdm / tftp / oemnvbk / ks / mcfg / pdc / uim / dms / ims ===
+763:[32m[    0.611787] [0m(7)[1:swapper/0][line:892][module:oem_qmi][oem_qmi_init] enter
+764:[32m[    0.611943] [0m(7)[1:swapper/0][line:851][module:oem_qmi][oem_qmi_probe] enter
+765:[32m[    0.611980] [0m(7)[1:swapper/0][line:860][module:oem_qmi][oem_qmi_probe] leave
+766:[32m[    0.611983] [0m(7)[1:swapper/0][line:937][module:oem_qmi][oem_qmi_init] leave
+1640:[32m[    1.544831] [33m(1)[1:swapper/0]uaudio-qmi soc:usb_audio_qmi_dev[0m: Linked as a consumer to 15000000.apps-smmu
+1641:[32m[    1.544890] [33m(1)[1:swapper/0]iommu[0m: Adding device soc:usb_audio_qmi_dev to group 22
+4387:[32m[   22.388578] [0m(0)[569:kworker/0:3]qcom_smd_qrtr_probe:Entered
+4388:[32m[   22.388873] [0m(0)[569:kworker/0:3]qcom_smd_qrtr_probe:SMD QRTR driver probed
+4422:[32m[   22.523889] [0m(0)[547:kworker/0:2]qcom_smd_qrtr_probe:Entered
+4424:[32m[   22.525065] [0m(0)[547:kworker/0:2]qcom_smd_qrtr_probe:SMD QRTR driver probed
+4439:[32m[   22.552948] [0m(0)[547:kworker/0:2]qcom_smd_qrtr_probe:Entered
+4440:[32m[   22.553049] [0m(0)[547:kworker/0:2]qcom_smd_qrtr_probe:SMD QRTR driver probed
+4477:[32m[   22.975525] [0m(0)[547:kworker/0:2]qcom_smd_qrtr_probe:Entered
+4478:[32m[   22.976930] [0m(0)[547:kworker/0:2]qcom_smd_qrtr_probe:SMD QRTR driver probed
+4544:[32m[   23.370654] [33m(6)[333:kworker/u24:8]sysmon-qmi[0m: ssctl_new_server: Connection established between QMI handle and slpi's SSCTL service
+4547:[32m[   23.373663] [33m(3)[333:kworker/u24:8]sysmon-qmi[0m: ssctl_new_server: Connection established between QMI handle and cdsp's SSCTL service
+4550:[32m[   23.373821] [33m(3)[321:kworker/u24:7]sysmon-qmi[0m: ssctl_new_server: Connection established between QMI handle and adsp's SSCTL service
+4560:[32m[   23.374357] [33m(6)[315:kworker/u24:4]sysmon-qmi[0m: ssctl_new_server: Connection established between QMI handle and slpi's SSCTL service
+4624:[32m[   23.549305] [33m(1)[478:kworker/1:8]platform soc:qcom,msm-audio-apr:qcom,voice-mhi-audio[0m: assigned reserved memory node mailbox_region
+5376:[32m[   27.068308] [33m(6)[1885:Binder:1864_1]subsys-restart[0m: __subsystem_get(): Changing subsys fw_name to esoc0
+5427:[32m[   27.233689] [33m(0)[5:kworker/0:0]mhi 0002:01:00.0[0m: Linked as a consumer to 15000000.apps-smmu
+5429:[32m[   27.241126] [33m(0)[5:kworker/0:0]mhi 0002:01:00.0[0m: BAR 0: assigned [mem 0x64300000-0x64300fff 64bit]
+5431:[32m[   27.241209] [33m(0)[5:kworker/0:0]mhi 0002:01:00.0[0m: enabling device (0000 -> 0002)
+5432:[32m[   27.242386] [33m(6)[1458:kworker/u25:6]mhi 0002:01:00.0[0m: Falling back to syfs fallback for: sdx55m/sbl1.mbn
+5568:[32m[   29.576216] [33m(5)[1458:kworker/u25:6]mhi 0002:01:00.0[0m: enabling device (0000 -> 0002)
+5570:[32m[   29.618858] [31m(4)[1458:kworker/u25:6]netif_napi_add() called with weight 128 on device rmnet_mhi%d
+5571:[32m[   29.619168] [33m(4)[1458:kworker/u25:6][E][mhi_netdev_probe] mhi bg pool size is[31m: 2048 
+5574:[32m[   29.670058] [0m(5)[1458:kworker/u25:6]rmnet_ctl driver probed
+5575:[32m[   29.720204] [33m(5)[382:kworker/u24:12]cnss[0m: COEX server arrive: node 3 port 22
+5577:[32m[   29.720976] [33m(5)[382:kworker/u24:12]sysmon-qmi[0m: ssctl_new_server: Connection established between QMI handle and esoc0's SSCTL service
+5617:[32m[   31.057196] [33m(5)[319:kworker/u24:6]qmi_decode[31m: Inval element info
+5641:[32m[   31.179232] [0m(4)[313:kworker/u24:3][line:745][module:oem_qmi][oem_qmi_new_server] enter
+5642:[32m[   31.179287] [0m(4)[313:kworker/u24:3][line:775][module:oem_qmi][oem_qmi_new_server] leave
+5643:[32m[   31.223148] [0m(6)[333:kworker/u24:8][line:691][module:oem_qmi][uim_qmi_new_server] enter
+5644:[32m[   31.223191] [0m(6)[333:kworker/u24:8][line:721][module:oem_qmi][uim_qmi_new_server] leave
+5645:[32m[   31.234275] [33m(4)[313:kworker/u24:3]cnss[0m: IMS server arrive: node 3 port 67
+5646:[32m[   31.234279] [33m(4)[313:kworker/u24:3]cnss[0m: IMS Server Connected: 0x6000
+5664:[32m[   31.340049] [33m(7)[315:kworker/u24:4]cnss[0m: Received IMS subscribe indication response
+5741:[32m[   32.608316] [33m(4)[1:init]init[0m: processing action (persist.vendor.data.qmipriod_load=1) from (/vendor/etc/init/qmipriod.rc:11)
+5742:[32m[   32.608486] [33m(4)[1:init]init[0m: service 'vendor.qmipriod' requested start, but it is already running (flags: 132, pid: 2368, started 7330ms ago)
