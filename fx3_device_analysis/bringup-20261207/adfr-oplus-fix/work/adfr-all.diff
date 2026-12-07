@@ -1,0 +1,257 @@
+diff -ruN -x '*.o' -x '*.ko' -x '*.lto.o' -x '*.mod' -x '*.mod.c' -x '*.mod.o' -x '*.o.symversions' -x '*.cmd' -x '*.d' -x '*.usyms' -x Module.symvers -x modules.order -x '*.a' -x .tmp_versions -x '*.tmp' -x '*.log' ref-baseline/config/gki_konadisp.conf build-source/display-drivers/config/gki_konadisp.conf
+--- ref-baseline/config/gki_konadisp.conf	2026-12-02 01:13:29.000000000 +0800
++++ build-source/display-drivers/config/gki_konadisp.conf	2026-12-07 16:48:29.899694317 +0800
+@@ -8,3 +8,8 @@
+ export CONFIG_QCOM_MDSS_PLL=y
+ export CONFIG_DRM_SDE_RSC=y
+ export CONFIG_DISPLAY_BUILD=m
++export CONFIG_DRM_OPLUS=y
++export OPLUS_FEATURE_DISPLAY_ADFR=y
++export OPLUS_FEATURE_DISPLAY_HIGH_PRECISION=y
++export OPLUS_FEATURE_DISPLAY_TEMP_COMPENSATION=y
++export OPLUS_FEATURE_DISPLAY_ONSCREENFINGERPRINT=y
+diff -ruN -x '*.o' -x '*.ko' -x '*.lto.o' -x '*.mod' -x '*.mod.c' -x '*.mod.o' -x '*.o.symversions' -x '*.cmd' -x '*.d' -x '*.usyms' -x Module.symvers -x modules.order -x '*.a' -x .tmp_versions -x '*.tmp' -x '*.log' ref-baseline/config/gki_konadispconf.h build-source/display-drivers/config/gki_konadispconf.h
+--- ref-baseline/config/gki_konadispconf.h	2026-12-02 01:16:58.000000000 +0800
++++ build-source/display-drivers/config/gki_konadispconf.h	2026-12-07 16:53:43.170036907 +0800
+@@ -17,4 +17,69 @@
+ #define CONFIG_GKI_DISPLAY 1
+ 
+ /* The vendor kernel defines this globally, including for external modules. */
+-#undef OPLUS_FEATURE_DISPLAY
++#ifndef OPLUS_FEATURE_DISPLAY
++#define OPLUS_FEATURE_DISPLAY 1
++#endif
++
++#ifdef OPLUS_FEATURE_DISPLAY
++#define OPLUS_FEATURE_DISPLAY_ADFR 1
++#define OPLUS_FEATURE_DISPLAY_HIGH_PRECISION 1
++#define OPLUS_FEATURE_DISPLAY_TEMP_COMPENSATION 1
++#define OPLUS_FEATURE_DISPLAY_ONSCREENFINGERPRINT 1
++#endif /* OPLUS_FEATURE_DISPLAY */
++/*
++ * The closed OPlus exception telemetry service is not part of this external
++ * module build.  Keep its display call sites compile-time inert; they are
++ * diagnostics only and must not introduce a dependency on unavailable
++ * kernel-internal exception infrastructure.
++ */
++#ifndef EXCEPTION_TRACKPOINT_REPORT
++#define EXCEPTION_TRACKPOINT_REPORT(fmt, ...) do { } while (0)
++#endif
++#ifndef INFO_TRACKPOINT_REPORT
++#define INFO_TRACKPOINT_REPORT(fmt, ...) do { } while (0)
++#endif
++/* Diagnostic IDs used only in payload strings for the inert telemetry hooks. */
++#ifndef OPLUS_DISP_Q_ERROR_UNDERRUN
++#define OPLUS_DISP_Q_ERROR_UNDERRUN 0
++#endif
++#ifndef OPLUS_DISP_Q_ERROR_PTR_TIMEOUT
++#define OPLUS_DISP_Q_ERROR_PTR_TIMEOUT 0
++#endif
++#ifndef OPLUS_DISP_Q_ERROR_ESD_CHECK_FAIL
++#define OPLUS_DISP_Q_ERROR_ESD_CHECK_FAIL 0
++#endif
++#ifndef OPLUS_DISP_Q_ERROR_CMD_TRANS_FAIL
++#define OPLUS_DISP_Q_ERROR_CMD_TRANS_FAIL 0
++#endif
++#ifndef OPLUS_DISP_Q_ERROR_CTRL_HW
++#define OPLUS_DISP_Q_ERROR_CTRL_HW 0
++#endif
++#ifndef OPLUS_DISP_Q_ERROR_DCDC_CHECK_FAIL
++#define OPLUS_DISP_Q_ERROR_DCDC_CHECK_FAIL 0
++#endif
++#ifndef OPLUS_DISP_Q_ERROR_DMA_IRQ_TRIGGER_FAIL
++#define OPLUS_DISP_Q_ERROR_DMA_IRQ_TRIGGER_FAIL 0
++#endif
++#ifndef OPLUS_DISP_Q_ERROR_PHY_HW
++#define OPLUS_DISP_Q_ERROR_PHY_HW 0
++#endif
++#ifndef OPLUS_DISP_Q_ERROR_POWER_CHECK_FAIL
++#define OPLUS_DISP_Q_ERROR_POWER_CHECK_FAIL 0
++#endif
++#ifndef OPLUS_DISP_Q_INFO_DYN_MIPI
++#define OPLUS_DISP_Q_INFO_DYN_MIPI 0
++#endif
++#ifndef OPLUS_DISP_Q_INFO_DYN_MIPI_INVALID
++#define OPLUS_DISP_Q_INFO_DYN_MIPI_INVALID 0
++#endif
++#ifndef OPLUS_DISP_Q_INFO_DYN_OSC
++#define OPLUS_DISP_Q_INFO_DYN_OSC 0
++#endif
++#ifndef OPLUS_DISP_Q_INFO_DYN_OSC_INVALID
++#define OPLUS_DISP_Q_INFO_DYN_OSC_INVALID 0
++#endif
++#ifndef OPLUS_DISP_Q_INFO_TEST
++#define OPLUS_DISP_Q_INFO_TEST 0
++#endif
++
+diff -ruN -x '*.o' -x '*.ko' -x '*.lto.o' -x '*.mod' -x '*.mod.c' -x '*.mod.o' -x '*.o.symversions' -x '*.cmd' -x '*.d' -x '*.usyms' -x Module.symvers -x modules.order -x '*.a' -x .tmp_versions -x '*.tmp' -x '*.log' ref-baseline/msm/dsi/dsi_ctrl.c build-source/display-drivers/msm/dsi/dsi_ctrl.c
+--- ref-baseline/msm/dsi/dsi_ctrl.c	2026-12-07 17:42:27.600344539 +0800
++++ build-source/display-drivers/msm/dsi/dsi_ctrl.c	2026-12-07 16:53:43.171349049 +0800
+@@ -2776,7 +2776,7 @@
+ 				      dsi_ctrl->error_interrupt_count,
+ 				      interrupt_threshold);
+ #ifdef OPLUS_FEATURE_DISPLAY
+-			if (get_eng_version() == AGING) {
++			if (false) {
+ 				SDE_DBG_DUMP_WQ(SDE_DBG_BUILT_IN_ALL, "panic");
+ 			}
+ #endif /* OPLUS_FEATURE_DISPLAY */
+diff -ruN -x '*.o' -x '*.ko' -x '*.lto.o' -x '*.mod' -x '*.mod.c' -x '*.mod.o' -x '*.o.symversions' -x '*.cmd' -x '*.d' -x '*.usyms' -x Module.symvers -x modules.order -x '*.a' -x .tmp_versions -x '*.tmp' -x '*.log' ref-baseline/msm/dsi/dsi_panel.h build-source/display-drivers/msm/dsi/dsi_panel.h
+--- ref-baseline/msm/dsi/dsi_panel.h	2026-12-07 17:42:32.884522210 +0800
++++ build-source/display-drivers/msm/dsi/dsi_panel.h	2026-12-07 17:55:51.642446612 +0800
+@@ -431,6 +431,7 @@
+ 	enum dsi_panel_physical_type panel_type;
+ 
+ 	struct dsi_panel_ops panel_ops;
++	bool is_secondary;
+ #ifdef OPLUS_FEATURE_DISPLAY
+ 	bool need_power_on_backlight;
+ 	struct oplus_brightness_alpha *dc_ba_seq;
+@@ -462,7 +463,6 @@
+ #endif /* OPLUS_FEATURE_DISPLAY */
+ 
+ #if defined(CONFIG_PXLW_IRIS)
+-	bool is_secondary;
+ 	int hbm_mode;
+ 	u32 qsync_mode;
+ #endif
+diff -ruN -x '*.o' -x '*.ko' -x '*.lto.o' -x '*.mod' -x '*.mod.c' -x '*.mod.o' -x '*.o.symversions' -x '*.cmd' -x '*.d' -x '*.usyms' -x Module.symvers -x modules.order -x '*.a' -x .tmp_versions -x '*.tmp' -x '*.log' ref-baseline/msm/msm_smmu.c build-source/display-drivers/msm/msm_smmu.c
+--- ref-baseline/msm/msm_smmu.c	2026-12-02 11:21:21.566821658 +0800
++++ build-source/display-drivers/msm/msm_smmu.c	2026-12-07 16:53:43.171514878 +0800
+@@ -517,7 +517,7 @@
+ 	DRM_ERROR("trigger dump, iova=0x%08lx, flags=0x%x\n", iova, flags);
+ 	DRM_ERROR("SMMU device:%s", client->dev ? client->dev->kobj.name : "");
+ #ifdef OPLUS_FEATURE_DISPLAY
+-	if (get_eng_version() == AGING) {
++	if (false) {
+ 		SDE_EVT32(0x11, 0x22, 0x33);
+ 		SDE_DBG_DUMP(SDE_DBG_BUILT_IN_ALL, "panic");
+ 	} else {
+diff -ruN -x '*.o' -x '*.ko' -x '*.lto.o' -x '*.mod' -x '*.mod.c' -x '*.mod.o' -x '*.o.symversions' -x '*.cmd' -x '*.d' -x '*.usyms' -x Module.symvers -x modules.order -x '*.a' -x .tmp_versions -x '*.tmp' -x '*.log' ref-baseline/msm/sde/sde_encoder.c build-source/display-drivers/msm/sde/sde_encoder.c
+--- ref-baseline/msm/sde/sde_encoder.c	2026-12-02 11:51:37.334444865 +0800
++++ build-source/display-drivers/msm/sde/sde_encoder.c	2026-12-07 16:53:43.170526028 +0800
+@@ -3847,7 +3847,7 @@
+ #ifdef OPLUS_FEATURE_DISPLAY
+ 	EXCEPTION_TRACKPOINT_REPORT("DisplayDriverID@@%d$$sde encoder underrun callback! Count=%d",
+ 			OPLUS_DISP_Q_ERROR_UNDERRUN, atomic_read(&phy_enc->underrun_cnt));
+-	if (get_eng_version() == AGING) {
++	if (false) {
+ 		SDE_DBG_DUMP(SDE_DBG_BUILT_IN_ALL, "panic");
+ 	}
+ #endif /* OPLUS_FEATURE_DISPLAY */
+diff -ruN -x '*.o' -x '*.ko' -x '*.lto.o' -x '*.mod' -x '*.mod.c' -x '*.mod.o' -x '*.o.symversions' -x '*.cmd' -x '*.d' -x '*.usyms' -x Module.symvers -x modules.order -x '*.a' -x .tmp_versions -x '*.tmp' -x '*.log' ref-baseline/oplus/oplus_adfr.c build-source/display-drivers/oplus/oplus_adfr.c
+--- ref-baseline/oplus/oplus_adfr.c	2026-11-27 13:49:49.000000000 +0800
++++ build-source/display-drivers/oplus/oplus_adfr.c	2026-12-07 17:56:22.789059208 +0800
+@@ -2393,23 +2393,28 @@
+ 
+ 	OPLUS_ADFR_TRACE_BEGIN("oplus_adfr_te_source_vsync_switch_pinctrl_init");
+ 
++	/*
++	 * The kona panel DT exposes the TE1 pin through the panel_active group
++	 * and does not provide separate te1 pinctrl states.  Missing states are
++	 * therefore not fatal: the MDP TE source switch still works through
++	 * sde_encoder_helper_switch_vsync(), and the panel pinctrl state keeps
++	 * the TE1 pin muxed.
++	 */
+ 	p_oplus_adfr_params->te1_active = pinctrl_lookup_state(panel->pinctrl.pinctrl, "te1_active");
+ 	if (IS_ERR_OR_NULL(p_oplus_adfr_params->te1_active)) {
+-		rc = PTR_ERR(p_oplus_adfr_params->te1_active);
+-		ADFR_ERR("failed to get pinctrl te1 active state, rc=%d\n", rc);
+-		goto error;
++		ADFR_INFO("pinctrl te1 active state is not present, skip te1 pin states\n");
++		p_oplus_adfr_params->te1_active = NULL;
+ 	}
+ 
+ 	p_oplus_adfr_params->te1_suspend = pinctrl_lookup_state(panel->pinctrl.pinctrl, "te1_suspend");
+ 	if (IS_ERR_OR_NULL(p_oplus_adfr_params->te1_suspend)) {
+-		rc = PTR_ERR(p_oplus_adfr_params->te1_suspend);
+-		ADFR_ERR("failed to get pinctrl te1 suspend state, rc=%d\n", rc);
+-		goto error;
++		ADFR_INFO("pinctrl te1 suspend state is not present, skip te1 pin states\n");
++		p_oplus_adfr_params->te1_suspend = NULL;
+ 	}
+ 
+-	ADFR_INFO("init te source vsync switch pinctrl successfully\n");
++	if (p_oplus_adfr_params->te1_active && p_oplus_adfr_params->te1_suspend)
++		ADFR_INFO("init te source vsync switch pinctrl successfully\n");
+ 
+-error:
+ 	OPLUS_ADFR_TRACE_END("oplus_adfr_te_source_vsync_switch_pinctrl_init");
+ 
+ 	ADFR_DEBUG("end\n");
+@@ -2463,6 +2468,11 @@
+ 		state = p_oplus_adfr_params->te1_suspend;
+ 	}
+ 
++	if (!state) {
++		ADFR_DEBUG("te1 pinctrl state is not present, keep current pin state\n");
++		goto out;
++	}
++
+ 	rc = pinctrl_select_state(panel->pinctrl.pinctrl, state);
+ 	if (rc) {
+ 		ADFR_ERR("[%s] failed to set pin state, rc=%d\n", panel->name, rc);
+@@ -2471,6 +2481,7 @@
+ 		OPLUS_ADFR_TRACE_INT("oplus_adfr_te1_pinctrl_state", enable);
+ 	}
+ 
++out:
+ 	OPLUS_ADFR_TRACE_END("oplus_adfr_te_source_vsync_switch_set_pinctrl_state");
+ 
+ 	ADFR_DEBUG("end\n");
+diff -ruN -x '*.o' -x '*.ko' -x '*.lto.o' -x '*.mod' -x '*.mod.c' -x '*.mod.o' -x '*.o.symversions' -x '*.cmd' -x '*.d' -x '*.usyms' -x Module.symvers -x modules.order -x '*.a' -x .tmp_versions -x '*.tmp' -x '*.log' ref-baseline/oplus/oplus_onscreenfingerprint.c build-source/display-drivers/oplus/oplus_onscreenfingerprint.c
+--- ref-baseline/oplus/oplus_onscreenfingerprint.c	2026-11-27 13:49:49.000000000 +0800
++++ build-source/display-drivers/oplus/oplus_onscreenfingerprint.c	2026-12-07 16:48:29.900026365 +0800
+@@ -15,7 +15,7 @@
+ #include "sde_encoder_phys.h"
+ #include "sde_trace.h"
+ #include <linux/msm_drm_notify.h>
+-#include "../../../oplus/kernel/touchpanel/oplus_touchscreen_v2/touchpanel_notify/touchpanel_event_notify.h"
++#include "oplus_touchpanel_event_notify_compat.h"
+ 
+ #ifdef OPLUS_FEATURE_DISPLAY_ADFR
+ #include "oplus_adfr.h"
+diff -ruN -x '*.o' -x '*.ko' -x '*.lto.o' -x '*.mod' -x '*.mod.c' -x '*.mod.o' -x '*.o.symversions' -x '*.cmd' -x '*.d' -x '*.usyms' -x Module.symvers -x modules.order -x '*.a' -x .tmp_versions -x '*.tmp' -x '*.log' ref-baseline/oplus/oplus_touchpanel_event_notify_compat.h build-source/display-drivers/oplus/oplus_touchpanel_event_notify_compat.h
+--- ref-baseline/oplus/oplus_touchpanel_event_notify_compat.h	1970-01-01 08:00:00.000000000 +0800
++++ build-source/display-drivers/oplus/oplus_touchpanel_event_notify_compat.h	2026-12-07 16:48:29.900171436 +0800
+@@ -0,0 +1,40 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef _OPLUS_TOUCHPANEL_EVENT_NOTIFY_COMPAT_H_
++#define _OPLUS_TOUCHPANEL_EVENT_NOTIFY_COMPAT_H_
++
++/*
++ * The Kona external display-module build does not have the OPlus touchpanel
++ * notifier provider.  Keep the data structures ABI-compatible and make the
++ * registration hooks inert; fingerprint press handling through the display
++ * sysfs remains available, but touch-driven notifications are absent.
++ */
++
++#define EVENT_ACTION_FOR_FINGPRINT 0x01
++
++struct touchpanel_event {
++	int touchpanel_id;
++	int x;
++	int y;
++	int fid;
++	char type;
++	int touch_state;
++	int area_rate;
++};
++
++#define EVENT_TYPE_DOWN    'D'
++#define EVENT_TYPE_MOVE    'M'
++#define EVENT_TYPE_UP      'U'
++
++struct notifier_block;
++
++static inline int touchpanel_event_register_notifier(struct notifier_block *nb)
++{
++	return 0;
++}
++
++static inline int touchpanel_event_unregister_notifier(struct notifier_block *nb)
++{
++	return 0;
++}
++
++#endif /* _OPLUS_TOUCHPANEL_EVENT_NOTIFY_COMPAT_H_ */

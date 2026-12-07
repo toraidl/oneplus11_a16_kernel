@@ -1,0 +1,77 @@
+--- a/msm/dsi/dsi_display.c
++++ b/msm/dsi/dsi_display.c
+@@ -9422,6 +9422,7 @@
+ 		}
+ 
+ 		display->panel->panel_initialized = true;
++		pr_info("FX3_SPLASH: seamless handoff adopted\n");
+ 		DSI_DEBUG("cont splash enabled, display enable not required\n");
+ 		dsi_display_panel_id_notification(display);
+ #ifdef OPLUS_FEATURE_DISPLAY
+--- a/msm/sde/sde_kms.c
++++ b/msm/sde/sde_kms.c
+@@ -1649,6 +1649,7 @@
+ 		sde_encoder_update_caps_for_cont_splash(splash_display->encoder,
+ 				splash_display, false);
+ 		_sde_kms_free_splash_display_data(sde_kms, splash_display);
++		pr_info("FX3_SPLASH: splash resource released\n");
+ 	}
+ 
+ 	/* remove the votes if all displays are done with splash */
+@@ -3975,10 +3976,26 @@
+ 	}
+ 
+ 	if (fx3_cold_takeover && !state && !sde_in_trusted_vm(sde_kms)) {
+-		rc = sde_kms_fx3_cold_takeover(sde_kms);
+-		if (rc)
+-			SDE_ERROR("FX3SEL E5AO cold_takeover_abort rc=%d\n", rc);
+-		return rc;
++		splash_display = &sde_kms->splash_data.splash_display[0];
++		if (sde_kms->dsi_display_count == 1 &&
++		    sde_kms->splash_data.num_splash_displays == 1 &&
++		    splash_display->cont_splash_enabled && splash_display->splash) {
++			pr_info("FX3_SPLASH: adopt active splash ctl=%u lm=%u dsc=%u base=0x%lx size=0x%x\n",
++				splash_display->ctl_cnt ? splash_display->ctl_ids[0] : 0,
++				splash_display->lm_cnt, splash_display->dsc_cnt,
++				(unsigned long)splash_display->splash->splash_buf_base,
++				(unsigned int)splash_display->splash->splash_buf_size);
++		} else {
++			for (i = 0; i < sde_kms->dsi_display_count; i++) {
++				dsi_display = (struct dsi_display *)sde_kms->dsi_displays[i];
++				if (dsi_display)
++					dsi_display->fx3_cold_takeover = true;
++			}
++			pr_info("FX3_SPLASH: fallback cold enable displays=%d regions=%d active=%d\n",
++				sde_kms->splash_data.num_splash_displays,
++				sde_kms->splash_data.num_splash_regions,
++				splash_display->cont_splash_enabled ? 1 : 0);
++		}
+ 	}
+ 
+ 	rc = sde_kms_vm_trusted_cont_splash_res_init(sde_kms);
+@@ -4114,8 +4131,24 @@
+ 		sde_conn = to_sde_connector(connector);
+ 		if (sde_conn && sde_conn->ops.cont_splash_config) {
+ 			rc = sde_conn->ops.cont_splash_config(sde_conn->display);
+-			if (rc)
++			if (rc) {
++				if (fx3_cold_takeover && !state && !sde_in_trusted_vm(sde_kms)) {
++					pr_info("FX3_SPLASH: cont_splash_config failed rc=%d, fallback cold enable\n",
++						rc);
++					sde_encoder_update_caps_for_cont_splash(encoder,
++						splash_display, false);
++					cstate->cont_splash_populated = false;
++					crtc->state->active = false;
++					crtc->state->enable = false;
++					crtc->state->connector_mask = 0;
++					crtc->state->encoder_mask = 0;
++					connector->state->crtc = NULL;
++					rc = sde_kms_fx3_cold_takeover(sde_kms);
++					if (rc)
++						SDE_ERROR("FX3SEL E5AO cold_takeover_abort rc=%d\n", rc);
++				}
+ 				return rc;
++			}
+ 		}
+ 
+ 		conn_state = to_sde_connector_state(connector->state);

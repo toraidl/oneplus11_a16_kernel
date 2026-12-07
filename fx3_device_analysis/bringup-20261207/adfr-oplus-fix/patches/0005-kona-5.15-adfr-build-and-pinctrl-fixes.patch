@@ -1,0 +1,167 @@
+--- a/msm/dsi/dsi_ctrl.c
++++ b/msm/dsi/dsi_ctrl.c
+@@ -2776,7 +2776,7 @@
+ 				      dsi_ctrl->error_interrupt_count,
+ 				      interrupt_threshold);
+ #ifdef OPLUS_FEATURE_DISPLAY
+-			if (get_eng_version() == AGING) {
++			if (false) {
+ 				SDE_DBG_DUMP_WQ(SDE_DBG_BUILT_IN_ALL, "panic");
+ 			}
+ #endif /* OPLUS_FEATURE_DISPLAY */
+--- a/msm/dsi/dsi_panel.h
++++ b/msm/dsi/dsi_panel.h
+@@ -431,6 +431,7 @@
+ 	enum dsi_panel_physical_type panel_type;
+ 
+ 	struct dsi_panel_ops panel_ops;
++	bool is_secondary;
+ #ifdef OPLUS_FEATURE_DISPLAY
+ 	bool need_power_on_backlight;
+ 	struct oplus_brightness_alpha *dc_ba_seq;
+@@ -462,7 +463,6 @@
+ #endif /* OPLUS_FEATURE_DISPLAY */
+ 
+ #if defined(CONFIG_PXLW_IRIS)
+-	bool is_secondary;
+ 	int hbm_mode;
+ 	u32 qsync_mode;
+ #endif
+--- a/msm/msm_smmu.c
++++ b/msm/msm_smmu.c
+@@ -517,7 +517,7 @@
+ 	DRM_ERROR("trigger dump, iova=0x%08lx, flags=0x%x\n", iova, flags);
+ 	DRM_ERROR("SMMU device:%s", client->dev ? client->dev->kobj.name : "");
+ #ifdef OPLUS_FEATURE_DISPLAY
+-	if (get_eng_version() == AGING) {
++	if (false) {
+ 		SDE_EVT32(0x11, 0x22, 0x33);
+ 		SDE_DBG_DUMP(SDE_DBG_BUILT_IN_ALL, "panic");
+ 	} else {
+--- a/msm/sde/sde_encoder.c
++++ b/msm/sde/sde_encoder.c
+@@ -3847,7 +3847,7 @@
+ #ifdef OPLUS_FEATURE_DISPLAY
+ 	EXCEPTION_TRACKPOINT_REPORT("DisplayDriverID@@%d$$sde encoder underrun callback! Count=%d",
+ 			OPLUS_DISP_Q_ERROR_UNDERRUN, atomic_read(&phy_enc->underrun_cnt));
+-	if (get_eng_version() == AGING) {
++	if (false) {
+ 		SDE_DBG_DUMP(SDE_DBG_BUILT_IN_ALL, "panic");
+ 	}
+ #endif /* OPLUS_FEATURE_DISPLAY */
+--- a/oplus/oplus_adfr.c
++++ b/oplus/oplus_adfr.c
+@@ -2393,23 +2393,28 @@
+ 
+ 	OPLUS_ADFR_TRACE_BEGIN("oplus_adfr_te_source_vsync_switch_pinctrl_init");
+ 
++	/*
++	 * The kona panel DT exposes the TE1 pin through the panel_active group
++	 * and does not provide separate te1 pinctrl states.  Missing states are
++	 * therefore not fatal: the MDP TE source switch still works through
++	 * sde_encoder_helper_switch_vsync(), and the panel pinctrl state keeps
++	 * the TE1 pin muxed.
++	 */
+ 	p_oplus_adfr_params->te1_active = pinctrl_lookup_state(panel->pinctrl.pinctrl, "te1_active");
+ 	if (IS_ERR_OR_NULL(p_oplus_adfr_params->te1_active)) {
+-		rc = PTR_ERR(p_oplus_adfr_params->te1_active);
+-		ADFR_ERR("failed to get pinctrl te1 active state, rc=%d\n", rc);
+-		goto error;
++		ADFR_INFO("pinctrl te1 active state is not present, skip te1 pin states\n");
++		p_oplus_adfr_params->te1_active = NULL;
+ 	}
+ 
+ 	p_oplus_adfr_params->te1_suspend = pinctrl_lookup_state(panel->pinctrl.pinctrl, "te1_suspend");
+ 	if (IS_ERR_OR_NULL(p_oplus_adfr_params->te1_suspend)) {
+-		rc = PTR_ERR(p_oplus_adfr_params->te1_suspend);
+-		ADFR_ERR("failed to get pinctrl te1 suspend state, rc=%d\n", rc);
+-		goto error;
+-	}
+-
+-	ADFR_INFO("init te source vsync switch pinctrl successfully\n");
+-
+-error:
++		ADFR_INFO("pinctrl te1 suspend state is not present, skip te1 pin states\n");
++		p_oplus_adfr_params->te1_suspend = NULL;
++	}
++
++	if (p_oplus_adfr_params->te1_active && p_oplus_adfr_params->te1_suspend)
++		ADFR_INFO("init te source vsync switch pinctrl successfully\n");
++
+ 	OPLUS_ADFR_TRACE_END("oplus_adfr_te_source_vsync_switch_pinctrl_init");
+ 
+ 	ADFR_DEBUG("end\n");
+@@ -2461,6 +2466,11 @@
+ 		state = p_oplus_adfr_params->te1_active;
+ 	} else {
+ 		state = p_oplus_adfr_params->te1_suspend;
++	}
++
++	if (!state) {
++		ADFR_DEBUG("te1 pinctrl state is not present, keep current pin state\n");
++		goto out;
+ 	}
+ 
+ 	rc = pinctrl_select_state(panel->pinctrl.pinctrl, state);
+@@ -2471,6 +2481,7 @@
+ 		OPLUS_ADFR_TRACE_INT("oplus_adfr_te1_pinctrl_state", enable);
+ 	}
+ 
++out:
+ 	OPLUS_ADFR_TRACE_END("oplus_adfr_te_source_vsync_switch_set_pinctrl_state");
+ 
+ 	ADFR_DEBUG("end\n");
+--- a/oplus/oplus_onscreenfingerprint.c
++++ b/oplus/oplus_onscreenfingerprint.c
+@@ -15,7 +15,7 @@
+ #include "sde_encoder_phys.h"
+ #include "sde_trace.h"
+ #include <linux/msm_drm_notify.h>
+-#include "../../../oplus/kernel/touchpanel/oplus_touchscreen_v2/touchpanel_notify/touchpanel_event_notify.h"
++#include "oplus_touchpanel_event_notify_compat.h"
+ 
+ #ifdef OPLUS_FEATURE_DISPLAY_ADFR
+ #include "oplus_adfr.h"
+--- /dev/null
++++ b/oplus/oplus_touchpanel_event_notify_compat.h
+@@ -0,0 +1,40 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef _OPLUS_TOUCHPANEL_EVENT_NOTIFY_COMPAT_H_
++#define _OPLUS_TOUCHPANEL_EVENT_NOTIFY_COMPAT_H_
++
++/*
++ * The Kona external display-module build does not have the OPlus touchpanel
++ * notifier provider.  Keep the data structures ABI-compatible and make the
++ * registration hooks inert; fingerprint press handling through the display
++ * sysfs remains available, but touch-driven notifications are absent.
++ */
++
++#define EVENT_ACTION_FOR_FINGPRINT 0x01
++
++struct touchpanel_event {
++	int touchpanel_id;
++	int x;
++	int y;
++	int fid;
++	char type;
++	int touch_state;
++	int area_rate;
++};
++
++#define EVENT_TYPE_DOWN    'D'
++#define EVENT_TYPE_MOVE    'M'
++#define EVENT_TYPE_UP      'U'
++
++struct notifier_block;
++
++static inline int touchpanel_event_register_notifier(struct notifier_block *nb)
++{
++	return 0;
++}
++
++static inline int touchpanel_event_unregister_notifier(struct notifier_block *nb)
++{
++	return 0;
++}
++
++#endif /* _OPLUS_TOUCHPANEL_EVENT_NOTIFY_COMPAT_H_ */

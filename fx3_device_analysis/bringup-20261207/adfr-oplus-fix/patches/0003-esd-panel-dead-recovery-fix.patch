@@ -1,0 +1,40 @@
+--- a/msm/dsi/dsi_display.c
++++ b/msm/dsi/dsi_display.c
+@@ -9530,9 +9530,11 @@
+ 	/*
+ 	 * This FX3 panel keeps DISPLAY_ON in the OPLUS-only post-on-backlight
+ 	 * set. Send it after PPS during full command-mode enable.
+ 	 */
+-	if (display->fx3_cold_takeover && !display->poms_pending &&
++	if ((display->fx3_cold_takeover ||
++	     (display->panel->name && strstr(display->panel->name, "S6E3HC3"))) &&
++	    !display->poms_pending &&
+ 	    display->config.panel_mode == DSI_OP_CMD_MODE) {
+ 		struct dsi_panel *panel = display->panel;
+ 		struct mipi_dsi_device *dsi = &panel->mipi_device;
+ 		unsigned long mode_flags;
+@@ -9555,7 +9557,8 @@
+ 			(void)dsi_display_cmd_engine_disable(display);
+ 			goto error;
+ 		}
+-		pr_info_once("FX3SEL E5AO cold_post_on rc=0 dcs=0x29 lp=1\n");
++		pr_info("FX3_SPLASH: post_on dcs=0x29 lp=1 cold=%d\n",
++			display->fx3_cold_takeover ? 1 : 0);
+ 	}
+ 
+ 	goto error;
+--- a/msm/dsi/dsi_drm.c
++++ b/msm/dsi/dsi_drm.c
+@@ -240,6 +240,12 @@
+ 		return;
+ 	}
+ 
++	/*
++	 * Ensure ESD recovery never leaves esd_recovery_pending stuck set
++	 * across a non-seamless full enable even if active_changed is false.
++	 */
++	atomic_set(&c_bridge->display->panel->esd_recovery_pending, 0);
++
+ 	SDE_ATRACE_BEGIN("dsi_display_prepare");
+ 	rc = dsi_display_prepare(c_bridge->display);
+ 	if (rc) {

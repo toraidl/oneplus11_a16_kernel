@@ -14386,3 +14386,26 @@ review-charging-20261205/runtime-20261205-neon2/.
   first to attribute the offline event, then keep the device awake (`svc power stayon true` or a long
   screen timeout) and redo S1-S3 (runtime modules) before running the IPA probe.
 - Note: the AMSS session was runtime-only, so a reboot resets the modem stack; S1-S3 must be repeated.
+
+## 2026-12-07 (9th) -- Plan B (OPlus ADFR in 5.15 msm_drm) built and statically validated, but NOT proven to fix 120<->60 garbling
+- Owner (`SWE-2.1`, thought_level=max, shared checkout) delivered `adfr-oplus-fix/`:
+  [Plan B: enable OPlus ADFR in 5.15 msm_drm.ko](t3-thread://v2/5345ece3-e892-4acd-ba14-3da70988e589/thread:delegated-task:command%3Amcp%3Aec5552d6-d81b-40aa-8f95-804703d85111%3Adelegate-task%3A54db57e1-8d48-4f21-88b6-bfa1e6d9dad5)
+  - `out/msm_drm.ko` sha256 `0b0c6de8ce6ee7d888ad263c866ab8190fff995f7007b7ee6656e86bab8833c8`, stripped 5,899,008 B,
+    vermagic exact, 0 unresolved / 0 CRC mismatch, the 38 shipping exports keep their CRCs, +67 new OPLUS exports,
+    build.sh rc=0 with 0 warnings/errors, baseline checked to reproduce the shipping feature set (0 `oplus_adfr` strings).
+- **Blocker 1 (verified by coordinator): load order.** The new module depends on `device_info` and `boot_mode`
+  (`modinfo depends: ... device_info, boot_mode`). In the boot-33/36 ramdisk `modules.load`, `msm_drm.ko` is line 76
+  and `boot_mode.ko` line 100 (`device_info.ko` line 26 is fine), and `modules.dep` does not list it, so the module
+  would fail with unresolved `get_boot_mode` (exported GPL-only by `boot_mode.ko`). Any image using it must move
+  `boot_mode.ko` before `msm_drm.ko` and regenerate `modules.dep`.
+- **Blocker 2 (partly verified): the fix is not demonstrated.** The effective DT has the `sde_te1_active` /
+  `sde_te1_suspend` pinctrl nodes and aliases (base31.dts:10300/10315/1283-1284), but the panel's ADFR config comes
+  only from the stock dtbo overlay (`oplus,adfr-config = <0x07>`); the 5.15 panel node has no `h-sync-skew`
+  (0 hits), no min-fps/high-precision tables and no `oplus,ddic-scaler-need-wait-te`, and this driver generation
+  does not reference `qcom,vsync-switch-gpio` at all (0 hits in `msm/`). So the enabled ADFR path resolves the TE
+  switch as TP and masks the pre-switch commands: the module loads safely, but 120<->60 Hz garbling cannot be
+  claimed fixed.
+- **Not flashed / not tested:** the device is still offline since the S7 event (`61fb23ac6`). Everything here is
+  offline. Recommendation: keep this module as a base, but for the garble treat Plan A (DTBO single-TE convergence)
+  as the low-risk path; if Plan B is kept, it needs a DT patch (panel te1 states, h-sync-skew, min-fps tables) plus a
+  display-safe image with the reordered `modules.load`, tested with `dmesg | grep -i adfr` and sysfs readback.

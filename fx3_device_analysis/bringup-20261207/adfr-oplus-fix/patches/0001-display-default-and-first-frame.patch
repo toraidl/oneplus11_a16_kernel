@@ -1,0 +1,66 @@
+--- a/msm/dsi/dsi_panel.c
++++ b/msm/dsi/dsi_panel.c
+@@ -3304,6 +3304,14 @@
+ 						panel->name, data);
+ 		panel->bl_config.bl_update = BL_UPDATE_NONE;
+ 	}
++	/*
++	 * S6E3HC3 must not illuminate GRAM while cold takeover is replacing the
++	 * inherited scanout. Reuse the driver's bounded first-frame backlight
++	 * gate; bridge enable proceeds after its normal TX-complete timeout even
++	 * when userspace has not submitted a frame.
++	 */
++	if (panel->name && strstr(panel->name, "S6E3HC3"))
++		panel->bl_config.bl_update = BL_UPDATE_DELAY_UNTIL_FIRST_FRAME;
+ 
+ 	panel->bl_config.bl_scale = MAX_BL_SCALE_LEVEL;
+ 	panel->bl_config.bl_scale_sv = MAX_SV_BL_SCALE_LEVEL;
+@@ -3339,6 +3347,18 @@
+ 	} else {
+ 		panel->bl_config.brightness_max_level = val;
+ 	}
++
++#ifndef OPLUS_FEATURE_DISPLAY
++	rc = utils->read_u32(utils->data,
++		"qcom,mdss-brightness-default-level", &val);
++	if (rc)
++		val = panel->bl_config.brightness_max_level;
++	if (!val)
++		val = 1;
++	if (val > panel->bl_config.brightness_max_level)
++		val = panel->bl_config.brightness_max_level;
++	panel->bl_config.brightness_default_level = val;
++#endif /* OPLUS_FEATURE_DISPLAY */
+ 
+ 	panel->bl_config.bl_inverted_dbv = utils->read_bool(utils->data,
+ 		"qcom,mdss-dsi-bl-inverted-dbv");
+--- a/msm/dsi/dsi_panel.h
++++ b/msm/dsi/dsi_panel.h
+@@ -245,10 +245,10 @@
+ 	u32 bl_min_level;
+ 	u32 bl_max_level;
+ 	u32 brightness_max_level;
++	u32 brightness_default_level;
+ #ifdef OPLUS_FEATURE_DISPLAY
+ 	u32 bl_normal_max_level;
+ 	u32 brightness_normal_max_level;
+-	u32 brightness_default_level;
+ 	u32 dc_backlight_threshold;
+ 	bool oplus_dc_mode;
+ 	u32 global_hbm_case_id;
+--- a/msm/sde/sde_connector.c
++++ b/msm/sde/sde_connector.c
+@@ -390,7 +390,12 @@
+ 	props.power = FB_BLANK_UNBLANK;
+ 	props.max_brightness = bl_config->brightness_max_level;
+ #ifndef OPLUS_FEATURE_DISPLAY
+-	props.brightness = bl_config->brightness_max_level;
++	if (bl_config->brightness_default_level > 0 &&
++	    bl_config->brightness_default_level <=
++					bl_config->brightness_max_level)
++		props.brightness = bl_config->brightness_default_level;
++	else
++		props.brightness = bl_config->brightness_max_level;
+ #else /* OPLUS_FEATURE_DISPLAY */
+ 	props.brightness = bl_config->brightness_default_level;
+ #endif /* OPLUS_FEATURE_DISPLAY */
