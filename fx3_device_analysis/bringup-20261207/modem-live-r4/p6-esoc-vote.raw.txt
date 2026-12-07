@@ -1,0 +1,71 @@
+=== pre: esoc/subsys state
+offline
+OFFLINE
+=== pre: pm-service
+17561 pm-service
+pm_service_pid=17561
+no-esoc-fd
+=== pre: wake irq
+454:          1          0          0          0          0          0          0          0   msmgpio  81 Edge      msm_pcie_wake
+455:          0          0          0          0          0          0          0          0   msmgpio  87 Edge      msm_pcie_wake
+507:          0          0          0          0          0          0          0          0   msmgpio   3 Edge      mdm status
+=== restart vendor.per_mgr
+setprop_rc=0
+=== alive t+4
+alive4
+=== post: pm-service
+pm_service_pid=9303
+no-esoc-fd
+=== post: esoc/subsys state
+offline
+OFFLINE
+=== post: msleep 12
+=== alive t+16
+alive16
+=== post: esoc/subsys state again
+offline
+OFFLINE
+=== wake irq after
+454:          1          0          0          0          0          0          0          0   msmgpio  81 Edge      msm_pcie_wake
+455:          0          0          0          0          0          0          0          0   msmgpio  87 Edge      msm_pcie_wake
+507:          0          0          0          0          0          0          0          0   msmgpio   3 Edge      mdm status
+=== pci devices
+0000:00:00.0
+0000:01:00.0
+0002:00:00.0
+0002:01:00.0
+=== mhi devices
+mhi0
+mhi0_DIAG
+mhi0_IPCR
+mhi0_LOOPBACK
+mhi1
+mhi1_BL
+mhi1_SAHARA
+/dev/mhi_0306_02.01.00_pipe_2
+=== dmesg (usb/modem)
+[ 1221.850908] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[ 1221.861084] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[ 1221.936830] msm-pcm-routing soc:qcom,msm-pcm-routing: ASoC: error at soc_component_read_no_lock on soc:qcom,msm-pcm-routing: -5
+[ 1221.936842] msm-pcm-routing soc:qcom,msm-pcm-routing: ASoC: error at soc_component_write_no_lock on soc:qcom,msm-pcm-routing: -5
+[ 1221.936847] msm-pcm-routing soc:qcom,msm-pcm-routing: ASoC: error at snd_soc_component_update_bits_legacy on soc:qcom,msm-pcm-routing: -5
+[ 1221.936852] msm-pcm-routing soc:qcom,msm-pcm-routing: ASoC: error at snd_soc_component_update_bits on soc:qcom,msm-pcm-routing: -5
+[ 1221.992229] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[ 1226.094131] init: process with updatable components 'vendor.ss_ramdump' exited 4 times in 4 minutes
+[ 1226.834559] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[ 1226.880524] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[ 1226.969545] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[ 1231.080557] init: process with updatable components 'vendor.ss_ramdump' exited 4 times in 4 minutes
+[ 1231.837660] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[ 1231.864286] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[ 1231.936707] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[ 1236.085129] init: process with updatable components 'vendor.ss_ramdump' exited 4 times in 4 minutes
+[ 1236.847665] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[ 1236.863931] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[ 1236.948132] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[ 1241.089893] init: process with updatable components 'vendor.ss_ramdump' exited 4 times in 4 minutes
+[ 1241.851743] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[ 1241.868745] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[ 1241.979016] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+=== mdm_helper log
+POST_VOTE_DONE

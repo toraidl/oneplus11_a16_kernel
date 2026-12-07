@@ -14341,3 +14341,14 @@ review-charging-20261205/runtime-20261205-neon2/.
   - MHI stages 1-4 all PASS with no freeze: stage 1 audit (`cmd=0x0406`, `sta=0x0010`, `br_cmd=0x0007`, zero BAR0 MMIO), stage 2 `mhi1 soc=0:2056 rev=1.64`, stage 3 `bhi_off=0x100`, stage 4 async power-up produced `mhi1_BL`, `mhi1_SAHARA` and `/dev/mhi_0306_02.01.00_pipe_2`.
   - Remaining gap: `subsys0` stays `OFFLINE` (pm-service holds no esoc fd), so `ESOC_PWR_ON`/warm reset never runs, the PBL never asserts WAKE#, and `mdm_helper` is never asked to transfer the image over `pipe_2`. No kernel defect observed; this is the user-space vote/sequence step.
   - Evidence: `bringup-20261207/modem-live-r4/` (REPORT.md + p0..p5 captures). `sdx55m/edl.mbn` is absent from this vendor image (not used by the BHI/SBL path).
+
+## 2026-12-07 (5th) -- modem ESOC power-on attempt hung; reserve5 root-cause and r5 delegation
+- Followed the approved Option-1 route (user-space vote/ESOC power-on) after the staged r4 run:
+  - Restarting `vendor.per_mgr` alone does nothing: it still exits 255 in `qti_rmnet_peripheral` (missing USB peripheral device file) and never opens an esoc/subsys fd; `subsys0` stays OFFLINE.
+  - Attempted the rproc/ESOC path: `rmmod mhi_pci_generic` (rc=0) then `rmmod mhi_dev_uci` -> the adb shell died there, the phone hard-froze, and `echo start > /sys/class/remoteproc/remoteproc3/state` was never executed.
+- Reserve5 analysis (`bringup-20261207/modem-live-r4/RESERVE5_ANALYSIS.md`, dump `1c7bcc82…` from `/dev/block/sdf17`): kernel log stops at `1415.284 init: starting service 'vendor.per_mgr'`, next record 2445.776 (suspend/resume), then the user's clean shutdown; **no** `ESOC_PWR_ON`/`qpnp_pon`/`PON_POWER_OFF_WARM_RESET`/`sbl1`/SAHARA message anywhere, no oops/BUG/hung-task. Only two unrelated `goodix_optical_fp` IRQ warnings (1043 s, 1217 s).
+  - Conclusion: the hang is in the MHI/UCI **teardown** (unloading `mhi_dev_uci` while `mhi1` is live in SBL with `pipe_2` open), not in the staged bring-up, BAR0 MMIO, or the warm-reset path.
+- Device recovered by the user; boot-36 intact (`udc a600000.dwc3` present, no modem modules loaded).
+- Delegated the root-cause + safe power-on sequence to `antigravity / gemini-4-neon` (`thought_level=medium`, shared checkout):
+  [Modem r5: root-cause teardown hang + finish ESOC power-on](t3-thread://v2/5345ece3-e892-4acd-ba14-3da70988e589/thread:delegated-task:command%3Amcp%3Ae512126b-c5a1-4d19-a6ef-1d46aae37e92%3Adelegate-task%3Aee8f92f3-e182-4cba-bd09-d5703b2aef72)
+  Brief: `bringup-20261207/modem-r5/BRIEF.md`; required order is warm reset with no MHI PCI driver bound, then enumeration, then load the driver, then SAHARA.
