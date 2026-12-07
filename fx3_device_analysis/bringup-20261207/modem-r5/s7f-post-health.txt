@@ -1,0 +1,55 @@
+=== S7f: Post-S7e health check (QMI_TEST + IRQ delta + dmesg) ===
+458:      34708          0          0          0          0          0          0          0  gic_msm_pci_msi 524289 Edge      mhi
+459:         78          0          0          0          0          0          0          0  gic_msm_pci_msi 524290 Edge      mhi
+506:          0          0          0          0          0          0          0          0   msmgpio   1 Edge      mdm errfatal
+507:          1          0          0          0          0          0          0          0   msmgpio   3 Edge      mdm status
+509:      17369          0          0          0          0          0          0          0  gic_msm_pci_msi 268959745 Edge      mhi
+510:        535          0          0          0          0          0          0          0  gic_msm_pci_msi 268959746 Edge      mhi
+511:        223          0          0          0          0          0          0          0  gic_msm_pci_msi 268959747 Edge      mhi
+512:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959748 Edge      mhi
+513:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959749 Edge      mhi
+514:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959750 Edge      mhi
+515:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959751 Edge      mhi
+516:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959752 Edge      mhi
+517:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959753 Edge      mhi
+--- after 2s ---
+458:      34708          0          0          0          0          0          0          0  gic_msm_pci_msi 524289 Edge      mhi
+459:         78          0          0          0          0          0          0          0  gic_msm_pci_msi 524290 Edge      mhi
+506:          0          0          0          0          0          0          0          0   msmgpio   1 Edge      mdm errfatal
+507:          1          0          0          0          0          0          0          0   msmgpio   3 Edge      mdm status
+509:      17369          0          0          0          0          0          0          0  gic_msm_pci_msi 268959745 Edge      mhi
+510:        535          0          0          0          0          0          0          0  gic_msm_pci_msi 268959746 Edge      mhi
+511:        223          0          0          0          0          0          0          0  gic_msm_pci_msi 268959747 Edge      mhi
+512:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959748 Edge      mhi
+513:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959749 Edge      mhi
+514:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959750 Edge      mhi
+515:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959751 Edge      mhi
+516:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959752 Edge      mhi
+517:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959753 Edge      mhi
+=== QMI_TEST ===
+To show usage: /vendor/bin/qmi-framework-tests/qmi_test_mt_client_init_instance -hWaiting for TID 491134106688, Index 0 to complete
+test_thread: TID 491134106688, INDEX 0, iteration 0 Start
+test_thread: TID 491134106688, INDEX 0, iteration 0 success
+test_thread: TID 491134106688, INDEX 0 Exit
+PASS
+=== dmesg tail 20 ===
+[ 6022.681198] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1047/pid_11201
+[ 6022.681243] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[ 6022.682589] init: Untracked process (pid: 11204 name: (crash_dump64) ppid: 1 pgrp: 11203 state: Z) exited with status 0
+[ 6022.682604] init: Untracked process (pid: 11204 name: (crash_dump64) ppid: 1 pgrp: 11203 state: Z) did not have an associated service entry and will not be reaped
+[ 6022.682824] init: Untracked process (pid: 11206 name: (android.hardwar) ppid: 1 pgrp: 11206 state: Z) exited with status 0
+[ 6022.682834] init: Untracked process (pid: 11206 name: (android.hardwar) ppid: 1 pgrp: 11206 state: Z) did not have an associated service entry and will not be reaped
+[ 6022.683131] init: processing action (sys.init.updatable_crashing=1) from (/system/etc/init/flags_health_check.rc:10)
+[ 6022.683406] init: starting service 'exec 5239 (/system/bin/flags_health_check UPDATABLE_CRASHING)'...
+[ 6022.685253] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1000/pid_11207
+[ 6022.686171] init: ... started service 'exec 5239 (/system/bin/flags_health_check UPDATABLE_CRASHING)' has pid 11207
+[ 6022.686190] init: SVC_EXEC service 'exec 5239 (/system/bin/flags_health_check UPDATABLE_CRASHING)' pid 11207 (uid 1000 gid 1000+0 context default) started; waiting...
+[ 6022.686372] KernelSU: hook_manager: unmark 11207 exec /system/bin/flags_health_check
+[ 6022.698021] init: Service 'exec 5239 (/system/bin/flags_health_check UPDATABLE_CRASHING)' (pid 11207) exited with status 0 waiting took 0.012000 seconds
+[ 6022.698050] init: Sending SIGKILL to service 'exec 5239 (/system/bin/flags_health_check UPDATABLE_CRASHING)' (pid 11207) process group...
+[ 6022.698345] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1000/pid_11207
+[ 6022.730363] init: Untracked process (pid: 11209 name: (pbtombstone) ppid: 1 pgrp: 27272 state: Z) exited with status 1
+[ 6022.730372] init: Untracked process (pid: 11209 name: (pbtombstone) ppid: 1 pgrp: 27272 state: Z) did not have an associated service entry and will not be reaped
+[ 6023.341949] init: Control message: Could not find 'android.hardware.nfc@1.2::INfc/default' for ctl.interface_start from pid: 430 (/system/system_ext/bin/hwservicemanager)
+[ 6024.343348] init: Control message: Could not find 'android.hardware.nfc@1.2::INfc/default' for ctl.interface_start from pid: 430 (/system/system_ext/bin/hwservicemanager)
+[ 6024.869095] logd: UpdateProgInfo progname:com.oplus.camera pid:30253

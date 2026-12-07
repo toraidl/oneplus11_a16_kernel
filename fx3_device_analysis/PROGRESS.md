@@ -14425,3 +14425,22 @@ review-charging-20261205/runtime-20261205-neon2/.
   (`include/uapi/linux/ipa_qmi.h`, `ipa_fmwk`, `drivers/net/ipa`), the stock 4.19 IPA sequence and the
   correct LE_MHI platform enum/order; if 0x21 still times out, move to building `mhi_netdev` + `rmnet_ctl`
   (no unloads while `mhi1` channels are live).
+
+## 2026-12-07 (11th) -- IPA probe ruled out by source; rmnet_ctl binds, mhi_net blocked by client-managed ring
+- Owner evidence (reviewed):
+  - `dataipa/.../ipa_qmi_service.c:1776` proves that on APQ (SM8250 + external SDX55M) the AP-side IPA driver **never**
+    sends `QMI_IPA_INIT_MODEM_DRIVER_REQ` (`ipa3_is_apq()` early-returns); so no user-space probe can unlock DMS.
+  - Matrix probe (`s7c`): node 3 port 17 `0x0021` times out for platform_type 1/2/3/6; `0x0020` -> RESULT=1 ERR=0x30;
+    node 2 port 20 `0x0020`/`0x0021` -> RESULT=1 ERR=0x5.
+  - Offline modules (`s7d`): `fx3_mhi_net.ko` and `fx3_rmnet_ctl.ko` built, 0 warning, exact vermagic, 0 unresolved, 0 CRC.
+  - Live zero-unload load (`s7e`): `fx3_rmnet_ctl` binds `mhi1_RMNET_CTL`; `fx3_mhi_net` fails `-EINVAL` because
+    `fx3_sdx55m_mhi_events[8]` (ch 101) is marked `.client_managed = true`, unsupported by upstream `mhi_net.c`.
+    `qrtr-lookup` unchanged: still no DMS/NAS/WDS/UIM; no `rmnet_mhi0`; `gsm.*` empty.
+  - Health after (`s7f`): `qmi_test` PASS, IRQ506=0/IRQ507=1, no oops/SMMU/AER/AVC.
+- Coordinator checks: APQ early-return confirmed in source; `fx3_rmnet_ctl` bound and `fx3_mhi_net` loaded but IP_HW0
+  unbound on the device; `/vendor/bin/ks` exists (SAHARA kickstart strings) but no init rc references it and stock
+  4.19 dmesg has no ks lines, so it is deprioritised as a lead.
+- Authorised one planned `adb reboot` (boot image unchanged, modules runtime-only) to load the **fixed**
+  `mhi_dev_uci.ko` (`acd5863c…`, not the old `e1f9b3bf…`) and a `mhi_pci_generic` with `client_managed=false` on
+  ch101/events[8], then redo S1-S3 and load `mhi_net` + `rmnet_ctl` to test whether `IP_HW0 -> rmnet_mhi0` unlocks
+  DMS. Evidence to `modem-r5/s8*`.

@@ -1,0 +1,66 @@
+=== S7c BEFORE qrtr-lookup (Node 2/3) ===
+  Service Version Instance Node  Port
+       64       1        1    1 16408 Service registry locator service
+     4096       2        0    1 16413 <unknown>
+     4096       3        0    1 16414 <unknown>
+       15       1        0    2    15 Test service
+     6001       1        0    2    17 <unknown>
+       49       1        1    2    20 IPA control service
+       43       2       16    2    54 Subsystem control service
+       20       1        0    2    55 Core sound driver service
+       66       1      165    3     2 Service registry notification service
+       15       1        0    3     7 Test service
+       21       1        0    3     9 Modem embedded file system service
+       24       1      100    3    12 Thermal mitigation device service
+       23       1      100    3    14 Thermal sensors service
+       22       1       32    3    15 Time service
+       36       1        0    3    16 Persistent device configuration service
+       49       1        2    3    17 IPA control service
+       17       1        0    3    21 Specific absorption rate service
+       34       1        0    3    22 Coexistence service
+       43       2       20    5     2 Subsystem control service
+       66       1       74    5     3 Service registry notification service
+     4101       2        0    5     9 <unknown>
+       57       1        0    7     2 <unknown>
+       43       2       22    9     2 Subsystem control service
+       66       1       90    9     3 Service registry notification service
+       43       2       23   10     2 Subsystem control service
+       66       1       76   10     3 Service registry notification service
+=== RUN S7c QMI_IPA matrix ===
+[N3:17 0x0021 plat=3] RX timeout/err=11 (Try again)
+[N3:17 0x0021 plat=6] RX timeout/err=11 (Try again)
+[N3:17 0x0021 plat=2] RX timeout/err=11 (Try again)
+[N3:17 0x0021 plat=1] RX timeout/err=11 (Try again)
+[N3:17 0x0020 empty] RX from 3:17 len=14 type=0x02 txn=5 msg=0x0020 | RESULT=1 ERR=0x0030(48)
+[N2:20 0x0020 tlv10=1] RX from 2:20 len=14 type=0x02 txn=6 msg=0x0020 | RESULT=1 ERR=0x0005(5)
+[N2:20 0x0021 plat=6] RX from 2:20 len=14 type=0x02 txn=7 msg=0x0021 | RESULT=1 ERR=0x0005(5)
+=== S7c AFTER qrtr-lookup (Node 2/3) ===
+  Service Version Instance Node  Port
+       64       1        1    1 16408 Service registry locator service
+     4096       2        0    1 16413 <unknown>
+     4096       3        0    1 16414 <unknown>
+       15       1        0    2    15 Test service
+     6001       1        0    2    17 <unknown>
+       49       1        1    2    20 IPA control service
+       43       2       16    2    54 Subsystem control service
+       20       1        0    2    55 Core sound driver service
+       66       1      165    3     2 Service registry notification service
+       15       1        0    3     7 Test service
+       21       1        0    3     9 Modem embedded file system service
+       24       1      100    3    12 Thermal mitigation device service
+       23       1      100    3    14 Thermal sensors service
+       22       1       32    3    15 Time service
+       36       1        0    3    16 Persistent device configuration service
+       49       1        2    3    17 IPA control service
+       17       1        0    3    21 Specific absorption rate service
+       34       1        0    3    22 Coexistence service
+       43       2       20    5     2 Subsystem control service
+       66       1       74    5     3 Service registry notification service
+     4101       2        0    5     9 <unknown>
+       57       1        0    7     2 <unknown>
+       43       2       22    9     2 Subsystem control service
+       66       1       90    9     3 Service registry notification service
+       43       2       23   10     2 Subsystem control service
+       66       1       76   10     3 Service registry notification service
+=== gsm/ril props ===
+[vendor.radio.qcril_pre_init_lock_held]: [1]
