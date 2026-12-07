@@ -1,0 +1,61 @@
+boot-38 brightness/pre-switch offline validation
+base: /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot37-adfr/boot-integrated-37-adfr.img
+base sha256: 9d3af4058b11989fce04664888db4b1cafce5076432cc9587afc8c81dfb73c9a
+candidate: /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot38-brightness/out/msm_drm.ko
+candidate sha256: a70f2246b14d52e1c479f0e706bb997b6ec5e93aa875cfc48da6b7d9938e5de9
+image: /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot38-brightness/boot-integrated-38-brightness.img
+image sha256: b64e0cb0cd57cf11365d00ba548867a20bc55597780644ac86f0791464ebfb38
+image size: 91029504 (cap 100663296, headroom 9633792)
+
+PASS baseline_sha
+PASS candidate_sha
+PASS kernel_identical
+PASS dtb_identical
+PASS second_identical
+PASS recovery_dtbo_identical
+PASS cmdline_identical
+PASS bootconfig_identical
+PASS header_only_ramdisk_size_changed
+PASS only_one_cpio_entry_changed
+PASS module_packaged_from_candidate
+PASS module_vermagic
+PASS module_depends
+PASS module_imports_get_boot_mode
+PASS module_imports_register_device_proc
+PASS boot_mode_exports_get_boot_mode
+PASS device_info_exports_register_device_proc
+PASS get_boot_mode_crc_matches
+PASS register_device_proc_crc_matches
+PASS modules_load_boot_mode_before_msm_drm
+PASS modules_load_other_order_unchanged
+PASS modules_load_line_count
+PASS modules_dep_msm_drm_has_both
+PASS modules_dep_preserves_existing
+PASS modules_dep_boot_mode_line_unchanged
+PASS modules_dep_unchanged_from_boot37
+PASS all_msm_drm_dep_modules_before_msm_drm
+PASS ramdisk_gzip_roundtrip
+PASS image_under_cap
+PASS image_reparses
+PASS depmod_detects_both_new_deps
+
+module name: msm_drm
+module vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+module depends: qcom_iommu_util,mem_buf_dev,pinctrl-msm,qcom-scm,device_info,boot_mode
+module imports get_boot_mode: True
+module imports register_device_proc: True
+get_boot_mode CRC: 0xd827893f (provider 0xd827893f)
+register_device_proc CRC: 0x7ff55a91 (provider 0x7ff55a91)
+modules.load boot_mode line: 76
+modules.load msm_drm line: 77
+msm_drm dep modules missing from modules.load: []
+msm_drm dep modules after msm_drm: []
+modules.dep before: msm_drm.ko: qcom_iommu_util.ko msm_dma_iommu_mapping.ko mem_buf_dev.ko qcom_rpmh.ko llcc-qcom.ko spmi-pmic-arb.ko pinctrl-msm.ko qcom_va_minidump.ko qcom-scm.ko device_info.ko boot_mode.ko
+modules.dep after:  msm_drm.ko: qcom_iommu_util.ko msm_dma_iommu_mapping.ko mem_buf_dev.ko qcom_rpmh.ko llcc-qcom.ko spmi-pmic-arb.ko pinctrl-msm.ko qcom_va_minidump.ko qcom-scm.ko device_info.ko boot_mode.ko
+depmod msm_drm: msm_drm.ko: device_info.ko pinctrl-msm.ko qcom_iommu_util.ko mem_buf_dev.ko secure_buffer.ko boot_mode.ko qcom-scm.ko
+depmod changed modules: 45 (44 unrelated + msm_drm)
+brightness strings: {'qcom_default': 1, 'qcom_normal_max': 1, 'fallback_log': 1}
+pre-switch strings: {'dms_preswitch_log': 1, 'send_preswitch_log': 1, 'sync_te_log': 1}
+rollback: /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot37-adfr/boot-integrated-37-adfr.img 9d3af4058b11989fce04664888db4b1cafce5076432cc9587afc8c81dfb73c9a
+
+RESULT: PASS

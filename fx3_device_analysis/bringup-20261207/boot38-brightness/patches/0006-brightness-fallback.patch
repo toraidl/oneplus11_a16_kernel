@@ -1,0 +1,71 @@
+--- a/oplus/oplus_bl.c
++++ b/oplus/oplus_bl.c
+@@ -19,6 +19,14 @@
+ #include "dsi_iris_api.h"
+ #endif
+ 
++/*
++ * boot-38: when the OPlus brightness properties are absent, fall back to the
++ * upstream qcom names and finally to this bounded default.  Never use the
++ * panel maximum as the boot-animation default: that made the first boot
++ * animation run at full brightness.
++ */
++#define OPLUS_BL_FALLBACK_BRIGHTNESS 400 /* 0x190 */
++
+ char oplus_global_hbm_flags = 0x0;
+ static int enable_hbm_enter_dly_on_flags = 0;
+ static int enable_hbm_exit_dly_on_flags = 0;
+@@ -58,24 +66,43 @@
+ 	rc = utils->read_u32(utils->data, "oplus,dsi-brightness-normal-max-level",
+ 		&val);
+ 	if (rc) {
+-		LCD_INFO("[%s] oplus,dsi-brightness-normal-max-level undefined, default to brightness max\n",
+-				panel->oplus_priv.vendor_name);
+-		panel->bl_config.brightness_normal_max_level = panel->bl_config.brightness_max_level;
+-	} else {
+-		panel->bl_config.brightness_normal_max_level = val;
++		rc = utils->read_u32(utils->data, "qcom,mdss-brightness-normal-max-level",
++			&val);
++		if (rc) {
++			val = OPLUS_BL_FALLBACK_BRIGHTNESS;
++			LCD_INFO("[%s] oplus/qcom brightness-normal-max-level undefined, default to %u\n",
++					panel->oplus_priv.vendor_name, val);
++		} else {
++			LCD_INFO("[%s] oplus brightness-normal-max-level undefined, using qcom value %u\n",
++					panel->oplus_priv.vendor_name, val);
++		}
+ 	}
++	if (!val)
++		val = OPLUS_BL_FALLBACK_BRIGHTNESS;
++	if (val > panel->bl_config.brightness_max_level)
++		val = panel->bl_config.brightness_max_level;
++	panel->bl_config.brightness_normal_max_level = val;
+ 	LCD_INFO("[%s] brightness_normal_max_level=%d\n",
+ 			panel->oplus_priv.vendor_name,
+ 			panel->bl_config.brightness_normal_max_level);
+ 
+ 	rc = utils->read_u32(utils->data, "oplus,dsi-brightness-default-level", &val);
+ 	if (rc) {
+-		LCD_INFO("[%s] oplus,dsi-brightness-default-level undefined, default to brightness normal max\n",
+-				panel->oplus_priv.vendor_name);
+-		panel->bl_config.brightness_default_level = panel->bl_config.brightness_normal_max_level;
+-	} else {
+-		panel->bl_config.brightness_default_level = val;
++		rc = utils->read_u32(utils->data, "qcom,mdss-brightness-default-level", &val);
++		if (rc) {
++			val = OPLUS_BL_FALLBACK_BRIGHTNESS;
++			LCD_INFO("[%s] oplus/qcom brightness-default-level undefined, default to %u\n",
++					panel->oplus_priv.vendor_name, val);
++		} else {
++			LCD_INFO("[%s] oplus brightness-default-level undefined, using qcom value %u\n",
++					panel->oplus_priv.vendor_name, val);
++		}
+ 	}
++	if (!val)
++		val = 1;
++	if (val > panel->bl_config.brightness_max_level)
++		val = panel->bl_config.brightness_max_level;
++	panel->bl_config.brightness_default_level = val;
+ 	LCD_INFO("[%s] brightness_default_level=%d\n",
+ 			panel->oplus_priv.vendor_name,
+ 			panel->bl_config.brightness_default_level);

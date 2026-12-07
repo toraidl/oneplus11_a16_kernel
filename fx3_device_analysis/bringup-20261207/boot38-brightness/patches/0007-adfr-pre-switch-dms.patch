@@ -1,0 +1,94 @@
+--- a/msm/dsi/dsi_display.c
++++ b/msm/dsi/dsi_display.c
+@@ -9391,6 +9391,9 @@
+ {
+ 	int rc = 0;
+ 	struct dsi_display_mode *mode;
++#ifdef OPLUS_FEATURE_DISPLAY_ADFR
++	bool adfr_pre_switch_sent = false;
++#endif /* OPLUS_FEATURE_DISPLAY_ADFR */
+ 
+ 	if (!display || !display->panel) {
+ 		DSI_ERR("Invalid params\n");
+@@ -9468,11 +9471,17 @@
+ 		!(mode->dsi_mode_flags & DSI_MODE_FLAG_DMS_FPS)) {
+ #ifdef OPLUS_FEATURE_DISPLAY
+ 		/* PPS & timming swicth wait te send */
+-		if (display->panel->oplus_priv.ddic_scaler_need_wait_te) {
++		if (display->panel->oplus_priv.ddic_scaler_need_wait_te
++#ifdef OPLUS_FEATURE_DISPLAY_ADFR
++			|| ((mode->dsi_mode_flags & DSI_MODE_FLAG_DMS) &&
++				oplus_adfr_panel_is_supported(display->panel))
++#endif /* OPLUS_FEATURE_DISPLAY_ADFR */
++		) {
+ #ifdef OPLUS_FEATURE_DISPLAY_ADFR
+ 			DSI_INFO("dsi_mode_flags = %d\n", mode->dsi_mode_flags);
+ 			/* adfr-pre-switch wait te send */
+ 			oplus_adfr_pre_switch_send(display->panel);
++			adfr_pre_switch_sent = true;
+ #endif /* OPLUS_FEATURE_DISPLAY_ADFR */
+ 			oplus_wait_for_vsync(display->panel);
+ 			usleep_range(1000, 1000+100);
+@@ -9488,6 +9497,19 @@
+ 
+ 	if (mode->dsi_mode_flags & DSI_MODE_FLAG_DMS) {
+ #ifdef OPLUS_FEATURE_DISPLAY_ADFR
++		/*
++		 * FPS-only DMS skips the PPS block above, so the pre-switch
++		 * command must be sent here, before dsi_panel_switch() emits the
++		 * timing-switch command.
++		 */
++		if (!adfr_pre_switch_sent &&
++				oplus_adfr_panel_is_supported(display->panel)) {
++			DSI_INFO("ADFR DMS pre-switch, dsi_mode_flags = %d\n",
++					mode->dsi_mode_flags);
++			oplus_adfr_pre_switch_send(display->panel);
++			oplus_wait_for_vsync(display->panel);
++			adfr_pre_switch_sent = true;
++		}
+ 		oplus_adfr_fakeframe_status_update(display->panel, true);
+ 		oplus_adfr_timing_mux_vsync_switch(display);
+ #endif /* OPLUS_FEATURE_DISPLAY_ADFR */
+--- a/oplus/oplus_adfr.c
++++ b/oplus/oplus_adfr.c
+@@ -274,6 +274,13 @@
+ 	return (bool)(OPLUS_ADFR_GET_GLOBAL_CONFIG(p_oplus_adfr_params->config));
+ }
+ 
++bool oplus_adfr_panel_is_supported(void *dsi_panel)
++{
++	struct oplus_adfr_params *p_oplus_adfr_params = oplus_adfr_get_params(dsi_panel);
++
++	return p_oplus_adfr_params && oplus_adfr_is_supported(p_oplus_adfr_params);
++}
++
+ static bool oplus_adfr_fakeframe_is_enabled(void *oplus_adfr_params)
+ {
+ 	struct oplus_adfr_params *p_oplus_adfr_params = oplus_adfr_params;
+@@ -2228,10 +2235,15 @@
+ 	OPLUS_ADFR_TRACE_BEGIN("oplus_adfr_pre_switch_send");
+ 
+ 	if (panel->cur_mode->timing.refresh_rate == 60 || panel->cur_mode->timing.refresh_rate == 90) {
+-		ADFR_DEBUG("start to delay to second half frame in 60hz timing\n");
++		ADFR_INFO("refresh_rate:%u, sync te before pre-switch\n",
++				panel->cur_mode->timing.refresh_rate);
+ 		oplus_need_to_sync_te(panel);
+ 	}
+ 
++	ADFR_INFO("send pre-switch command, refresh_rate:%u, h_skew:%u\n",
++			panel->cur_mode->timing.refresh_rate,
++			panel->cur_mode->timing.h_skew);
++
+ 	/*
+ 	 some panel should send pre switch cmd to set max min fps before timing switch,
+ 	 otherwise some flicker issue would occur
+--- a/oplus/oplus_adfr.h
++++ b/oplus/oplus_adfr.h
+@@ -243,6 +243,7 @@
+ int oplus_adfr_update_display_id(void);
+ int oplus_adfr_init(void *dsi_panel);
+ bool oplus_adfr_is_supported(void *oplus_adfr_params);
++bool oplus_adfr_panel_is_supported(void *dsi_panel);
+ bool oplus_adfr_vsync_switch_is_enabled(void *oplus_adfr_params);
+ enum oplus_adfr_vsync_switch_mode oplus_adfr_get_vsync_switch_mode(void *oplus_adfr_params);
+ bool oplus_adfr_oa_bl_mutual_exclusion_is_enabled(void *oplus_adfr_params);

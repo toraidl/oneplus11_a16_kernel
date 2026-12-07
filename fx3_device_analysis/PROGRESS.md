@@ -14572,3 +14572,22 @@ review-charging-20261205/runtime-20261205-neon2/.
   `qcom,mdss-brightness-default-level` / `qcom,mdss-brightness-normal-max-level` names and finally 0x190, never max.
 - Note: the runtime modem stack is lost after this reboot (modules were never persisted); vendor-modem.img is
   still unflashed because the OTG path froze earlier.
+
+## 2026-12-07 (19th) -- boot-38 flashed: brightness fix + pre-switch confirmed; 60Hz switch still garbles ~10 s
+- `boot-integrated-38-brightness.img` (`b64e0cb0…`, 91,029,504 B) built offline with two fixes
+  (`patches/0006-brightness-fallback.patch`, `0007-adfr-pre-switch-dms.patch`), 31/31 gates,
+  module `a70f2246…` with identical vermagic/imports/versions/export CRCs vs boot-37.
+- Flashed with root `dd` to the physical boot partition (22,224 pages), readback SHA PASS; boot-37 backup
+  (`9d3af405…`) created on device first. Device booted, `msm_drm` loaded, 120 Hz fine.
+- Brightness: OPLUS path now falls back to the qcom names and then 400; `max_brightness` reads 2047
+  (`qcom 0x7ff`), default 400 (operator to confirm boot animation looks right).
+- Pre-switch confirmed live: `ADFR DMS pre-switch` -> `sync te before pre-switch` ->
+  `qcom,mdss-dsi-adfr-pre-switch-command` -> `timing-switch-command` -> `post-panel-on-command` (~13 ms).
+- **Still broken:** switching 120<->60 shows a garbled panel for **10+ seconds** in both directions, then
+  self-heals; unchanged from boot-37 (no pre-switch). `activeMode` stays at 60 Hz throughout; no ESD/panic log.
+  DSC params are identical between `sdc_fhd_120` and `sdc_fhd_60` (slice 36/28, bpp 8, per-pkt 2), so the
+  skipped PPS update is not the cause; the two timings differ in porches (v_back 8->12, v_front 2->8,
+  vsync 2->8, hsync 2->8) with the same 825.6 MHz clock and TE1.
+- Handed the problem to `antigravity / gemini-4-neon` (medium) with live adb + boot-dd authority:
+  [60Hz switch garble: root cause + fix (live device)](t3-thread://v2/5345ece3-e892-4acd-ba14-3da70988e589/thread:delegated-task:command%3Amcp%3Ac7e6dd82-fd7a-4717-a067-a9b098d6d4d7%3Adelegate-task%3A80d0c949-cc80-441a-9cf8-eec1cc4f9ce1)
+  Brief: `bringup-20261207/display-60hz-garble/BRIEF.md`.
