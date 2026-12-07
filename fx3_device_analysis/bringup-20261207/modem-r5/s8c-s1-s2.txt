@@ -1,0 +1,35 @@
+=== S8c: Verify hashes + S1 (ESOC+shim+mdm_helper) + S2 (rproc3 start) ===
+c7be789f1c0919686eb42f97205b88b93b8531df10568484f438ef46a7a3cc83  /data/local/tmp/mdm/fx3_esoc_subsys_shim.ko
+34b9be98ac04793c3813c5972b697f58c49baf00afd5a6ff6d505d60105353d6  /data/local/tmp/mdm/fx3_mhi_net.ko
+b2c355914c1c34973ec46afbc384e75a5f47836598b6c038f81a581a8c6fd669  /data/local/tmp/mdm/fx3_rmnet_ctl.ko
+acd5863c886eacb09b84f6e685ea61ebaaded09aa459b49221004f8016021aed  /data/local/tmp/mdm/mhi_dev_uci.ko
+06ef2cf1b5b87cdd86fbc09707bfec604f34f3dc4b7b502ed1ef3a2eb590f82f  /data/local/tmp/mdm/mhi_pci_generic.ko
+82a5bc1ef8f9b0fb86c7631be9484116f4fb4a7fa434f591f460b1809f1bd018  /data/local/tmp/mdm/qcom_esoc.ko
+qcom_esoc_rc=0
+shim_rc=0
+mdm_helper_rc=0
+=== Trigger remoteproc3 start (background, no MHI PCI bound) ===
+=== PCI devices & WAKE# IRQ ===
+0000:00:00.0
+0000:01:00.0
+0002:00:00.0
+0002:01:00.0
+454:          1          0          0          0          0          0          0          0   msmgpio  81 Edge      msm_pcie_wake
+455:          1          0          0          0          0          0          0          0   msmgpio  87 Edge      msm_pcie_wake
+506:          0          0          0          0          0          0          0          0   msmgpio   1 Edge      mdm errfatal
+507:          0          0          0          0          0          0          0          0   msmgpio   3 Edge      mdm status
+[    91.385133142/        0x6e7e85a7] [mdm_rproc_powerup]: Powerup request from SSR
+[    91.385137100/        0x6e7e85f2] [mdm_rproc_powerup]: Boot trial: 0
+[    91.385139027/        0x6e7e8617] [mdm_rproc_powerup]: Req eng available
+[    91.385140955/        0x6e7e863c] [mdm_rproc_powerup]: In normal power-on mode
+[    91.385142830/        0x6e7e8660] [mdm_rproc_powerup]: Executing the ESOC_PWR_ON command
+[    91.385145382/        0x6e7e8690] [mdm_cmd_exe]: ESOC_PWR_ON: Setting AP2MDM_ERRFATAL = 0
+[    91.385157309/        0x6e7e8776] [mdm4x_do_first_power_on]: Powering on modem for the first time
+[    91.385160017/        0x6e7e87aa] [sdx55m_toggle_soft_reset]: Doing a Warm reset using SPMI
+[    91.387650746/        0x6e7f4278] [sdx55m_toggle_soft_reset]: Warm reset done using SPMI
+[    91.546241632/        0x6eadb8ca] [mdm4x_do_first_power_on]: Setting AP2MDM_STATUS = 1
+[    91.546249861/        0x6eadb967] [mdm4x_do_first_power_on]: Queueing the request: ESOC_REQ_IMG
+[    91.546260851/        0x6eadba3a] [mdm_enable_irqs]: Enabling the interrupts
+[    91.546267674/        0x6eadbabd] [esoc_client_link_power_on]: Calling power_on hooks with flags: 0x0
+[    91.546268820/        0x6eadbad2] [mdm_rproc_powerup]: Modem turned-on. Waiting for pon_done notification..
+[    91.547050330/        0x6eadf573] [esoc_dev_ioctl]: ESOC_WAIT_FOR_REQ: Event arrived: 1

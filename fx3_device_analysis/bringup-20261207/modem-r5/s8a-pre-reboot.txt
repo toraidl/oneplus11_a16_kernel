@@ -1,0 +1,68 @@
+=== S8a: pre-reboot snapshot ===
+Mon Dec  7 19:19:32 CST 2026
+ 19:19:32 up  1:44,  0 users,  load average: 0.15, 1.06, 2.29
+kickstart.verbose=1
+=== remoteproc & subsys ===
+remoteproc3=running subsys0=ONLINE
+=== lsmod (modem/mhi/esoc/qrtr) ===
+fx3_rmnet_ctl          16384  0 
+fx3_mhi_net            24576  0 
+mhi_pci_generic        49152  0 
+mhi_dev_uci            28672  0 
+fx3_esoc_subsys_shim    20480  2 
+qcom_esoc             106496  4 
+qrtr_mhi               20480  0 
+pci_msm_drv           188416  1 cnss2,[permanent]
+qpnp_power_on          49152  1 qcom_esoc
+mhi                    90112  7 fx3_rmnet_ctl,fx3_mhi_net,mhi_pci_generic,mhi_dev_uci,cnss2,qrtr_mhi,q6_dlkm
+qcom_sysmon            32768  3 qcom_esoc,qcom_q6v5_pas,qcom_q6v5
+qmi_helpers            28672  5 cnss2,wlan_firmware_service,cnss_plat_ipc_qmi_svc,pdr_interface,qcom_sysmon
+qrtr_smd               16384  0 
+qrtr                   86016  142 qrtr_mhi,qrtr_smd
+rproc_qcom_common      45056  5 frpc_adsprpc,qcom_q6v5_pas,qcom_q6v5,qcom_sysmon,glink_probe
+qcom_glink             73728  6 pdr_interface,qrtr_smd,glink_probe,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem
+qcom_ipc_logging       40960  14 qcom_esoc,qrtr,glink_probe,qcom_glink_smem,qcom_glink,qcom_aoss,smp2p,dwc3_msm,usbpd,msm_tsens_driver,ufs_qcom,qcom_pdc,rpmh_regulator,qcom_rpmh
+=== interrupts ===
+454:          1          0          0          0          0          0          0          0   msmgpio  81 Edge      msm_pcie_wake
+455:          1          0          0          0          0          0          0          0   msmgpio  87 Edge      msm_pcie_wake
+458:      34708          0          0          0          0          0          0          0  gic_msm_pci_msi 524289 Edge      mhi
+459:         78          0          0          0          0          0          0          0  gic_msm_pci_msi 524290 Edge      mhi
+506:          0          0          0          0          0          0          0          0   msmgpio   1 Edge      mdm errfatal
+507:          1          0          0          0          0          0          0          0   msmgpio   3 Edge      mdm status
+509:      17369          0          0          0          0          0          0          0  gic_msm_pci_msi 268959745 Edge      mhi
+510:        535          0          0          0          0          0          0          0  gic_msm_pci_msi 268959746 Edge      mhi
+511:        223          0          0          0          0          0          0          0  gic_msm_pci_msi 268959747 Edge      mhi
+512:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959748 Edge      mhi
+513:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959749 Edge      mhi
+514:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959750 Edge      mhi
+515:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959751 Edge      mhi
+516:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959752 Edge      mhi
+517:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959753 Edge      mhi
+=== qrtr-lookup (Node 2/3) ===
+  Service Version Instance Node  Port
+       64       1        1    1 16408 Service registry locator service
+     4096       2        0    1 16413 <unknown>
+     4096       3        0    1 16414 <unknown>
+       15       1        0    2    15 Test service
+     6001       1        0    2    17 <unknown>
+       49       1        1    2    20 IPA control service
+       43       2       16    2    54 Subsystem control service
+       20       1        0    2    55 Core sound driver service
+       66       1      165    3     2 Service registry notification service
+       15       1        0    3     7 Test service
+       21       1        0    3     9 Modem embedded file system service
+       24       1      100    3    12 Thermal mitigation device service
+       23       1      100    3    14 Thermal sensors service
+       22       1       32    3    15 Time service
+       36       1        0    3    16 Persistent device configuration service
+       49       1        2    3    17 IPA control service
+       17       1        0    3    21 Specific absorption rate service
+       34       1        0    3    22 Coexistence service
+       43       2       20    5     2 Subsystem control service
+       66       1       74    5     3 Service registry notification service
+     4101       2        0    5     9 <unknown>
+       57       1        0    7     2 <unknown>
+       43       2       22    9     2 Subsystem control service
+       66       1       90    9     3 Service registry notification service
+       43       2       23   10     2 Subsystem control service
+       66       1       76   10     3 Service registry notification service

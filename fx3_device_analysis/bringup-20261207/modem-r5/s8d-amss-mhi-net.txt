@@ -1,0 +1,81 @@
+=== S8d: insmod fixed mhi_dev_uci + mhi_pci_generic(r5) max_stage=4 ===
+uci_rc=0
+pci_rc=0
+t+2s remoteproc3=offline
+t+4s remoteproc3=running
+=== insmod fx3_rmnet_ctl + fx3_mhi_net ===
+rmnet_ctl_rc=0
+mhi_net_rc=0
+=== drivers for IP_HW0 & RMNET_CTL ===
+IP_HW0 -> ../../../../../../../../../bus/mhi/drivers/mhi_net
+RMNET_CTL -> ../../../../../../../../../bus/mhi/drivers/fx3_rmnet_ctl
+=== ip -br link ===
+wlan0            UP             26:28:03:09:8b:c8 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+rmnet_mhi0       DOWN           <POINTOPOINT,NOARP> 
+=== qrtr-lookup (Node 2/3) ===
+  Service Version Instance Node  Port
+       64       1        1    1 16404 Service registry locator service
+     4096       2        0    1 16409 <unknown>
+     4096       3        0    1 16410 <unknown>
+       15       1        0    2    15 Test service
+     6001       1        0    2    17 <unknown>
+       49       1        1    2    20 IPA control service
+       43       2       16    2    54 Subsystem control service
+       20       1        0    2    55 Core sound driver service
+       66       1      165    3     2 Service registry notification service
+       15       1        0    3     7 Test service
+       21       1        0    3     9 Modem embedded file system service
+       24       1      100    3    12 Thermal mitigation device service
+       23       1      100    3    14 Thermal sensors service
+       22       1       32    3    15 Time service
+       36       1        0    3    16 Persistent device configuration service
+       49       1        2    3    17 IPA control service
+       17       1        0    3    21 Specific absorption rate service
+       34       1        0    3    22 Coexistence service
+       43       2       20    5     2 Subsystem control service
+       66       1       74    5     3 Service registry notification service
+     4101       2        0    5     9 <unknown>
+       57       1        0    7     2 <unknown>
+       43       2       22    9     2 Subsystem control service
+       66       1       90    9     3 Service registry notification service
+       43       2       23   10     2 Subsystem control service
+       66       1       76   10     3 Service registry notification service
+=== gsm/ril props ===
+[vendor.radio.qcril_pre_init_lock_held]: [1]
+=== interrupts ===
+454:          1          0          0          0          0          0          0          0   msmgpio  81 Edge      msm_pcie_wake
+455:          1          0          0          0          0          0          0          0   msmgpio  87 Edge      msm_pcie_wake
+458:         42          0          0          0          0          0          0          0  gic_msm_pci_msi 524289 Edge      mhi
+459:         78          0          0          0          0          0          0          0  gic_msm_pci_msi 524290 Edge      mhi
+506:          0          0          0          0          0          0          0          0   msmgpio   1 Edge      mdm errfatal
+507:          1          0          0          0          0          0          0          0   msmgpio   3 Edge      mdm status
+509:         15          0          0          0          0          0          0          0  gic_msm_pci_msi 268959745 Edge      mhi
+510:        395          0          0          0          0          0          0          0  gic_msm_pci_msi 268959746 Edge      mhi
+511:        156          0          0          0          0          0          0          0  gic_msm_pci_msi 268959747 Edge      mhi
+512:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959748 Edge      mhi
+513:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959749 Edge      mhi
+514:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959750 Edge      mhi
+515:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959751 Edge      mhi
+516:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959752 Edge      mhi
+517:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959753 Edge      mhi
+=== dmesg (fx3-sdx55m-r5 / mhi_net / rmnet_ctl / mhi1 / err) ===
+[  120.016249] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: probe start (fx3-sdx55m)
+[  120.016335] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: BAR0 mapped, len=4096
+[  120.016337] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: requesting up to 18 MSI vectors (1 BHI + 17 event rings)
+[  120.016537] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: pci_alloc_irq_vectors(1..18) = 18
+[  120.016540] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: 18 MSI vector(s), irq[0]=508
+[  120.016630] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: cfg 45 channels, 17 events, max_channels 111, validated
+[  120.016631] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: chan:elems 0:64 1:64 2:128 3:128 4:64 5:64 8:64 9:128 10:64 11:64 14:64 15:64 16:64 17:64 18:64 19:64 20:64 21:64 22:64 23:64 25:32 26:64 27:64 32:64 33:64 50:64 51:64 52:64 53:64 70:64 71:64 72:64 73:64 80:32 100:512 101:512 102:1 103:128 104:512 105:1 106:1 107:1 108:1 109:128 110:128 
+[  120.016633] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: probe handoff ok, scheduling bringup_work in 200 ms (max_stage=4)
+[  120.222159] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: deferred bringup start (max_stage=4 defer_ms=200 rpm=0)
+[  120.222180] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: audit ep=17cb:0306 cmd=0x0406 sta=0x0010 bar0=0x0000000064300000+0x0000000000001000 br_cmd=0x0007 win=0x64300000..0x644fffff
+[  120.222189] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: stage 2: calling mhi_register_controller
+[  120.222385] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: stage 2 ok: mhi1 soc=0:2048 rev=1.64
+[  120.222391] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: stage 3: calling mhi_prepare_for_power_up
+[  120.222539] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: stage 3 ok: bhi_off=0x100
+[  120.222542] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: stage 4: calling mhi_async_power_up
+[  120.222544] mhi mhi1: Requested to power ON
+[  120.224542] mhi mhi1: Power on setup success
+[  120.224750] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r5: stage 4 ok: async power-up queued (BHI -> SBL -> SAHARA)
+[  120.722234] mhi mhi1: Wait for device to enter SBL or Mission mode
+[  124.076623] fx3_rmnet_ctl mhi1_RMNET_CTL: fx3_rmnet_ctl probed

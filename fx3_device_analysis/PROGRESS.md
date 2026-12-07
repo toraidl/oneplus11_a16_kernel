@@ -14444,3 +14444,20 @@ review-charging-20261205/runtime-20261205-neon2/.
   `mhi_dev_uci.ko` (`acd5863c…`, not the old `e1f9b3bf…`) and a `mhi_pci_generic` with `client_managed=false` on
   ch101/events[8], then redo S1-S3 and load `mhi_net` + `rmnet_ctl` to test whether `IP_HW0 -> rmnet_mhi0` unlocks
   DMS. Evidence to `modem-r5/s8*`.
+
+## 2026-12-07 (12th) -- modem r5 s8: data plane unlocked (rmnet_mhi0) but MPSS still withholds cellular QMI
+- Owner rebuilt `mhi_pci_generic` as `fx3-sdx55m-r5` (`06ef2cf1…`, patch
+  `modem-r5/patches/0002-mhi-pci-generic-ev8-host-managed.patch`: `events[8].client_managed = false`) and used the
+  fixed `mhi_dev_uci` (`acd5863c…`). Offline ABI PASS (74 imports matched, 0 unresolved, 0 CRC).
+- One planned `adb reboot`; Wi-Fi adb returned in ~60 s. S1-S3 redone with the new modules: warm reset, WAKE#,
+  RC2 enumeration, `remoteproc3=running` / `subsys0=ONLINE` within ~4 s, no hangs.
+- `fx3_rmnet_ctl` + `fx3_mhi_net` loaded: **`mhi1_IP_HW0 -> mhi_net`**, **`mhi1_RMNET_CTL -> fx3_rmnet_ctl`**,
+  `rmnet_mhi0` created and `ip link set up` (rc=0, `<POINTOPOINT,NOARP,UP,LOWER_UP>`, MTU 16384).
+- Gate status: data plane **unlocked**; MPSS service plane **still locked** — node 3 `qrtr-lookup` remains the 10
+  early services, no DMS(2)/NAS(3)/WDS(1)/VOICE(9)/UIM(11)/IMS(67); `gsm.version.baseband`/`gsm.sim.state` empty;
+  `vendor.radio.qcril_pre_init_lock_held=1`; qcrild deliberately not restarted.
+- Health: `qmi_test` PASS, IRQ506=0, IRQ507=1, no oops/SMMU/AER/AVC. `ks` is running as an mdm_helper child on
+  `pipe_10`; `oemnvbkdaemon` still exits to a zombie (missing `mdm_oem_dycnvbk` by-name link, `mdm1oemnvbktmp`
+  exists). `QMI_IPA`, `RMNET_CTL` and `IP_HW0` are now excluded as the blocker.
+- Next (read-only): compare AP (node 1) service lists against stock, inspect `qrtr_ns` log for MPSS's own lookups,
+  RFS/mcfg state and `ks`/`oemnvbk` behaviour to find what MPSS waits on before publishing DMS/NAS/UIM.

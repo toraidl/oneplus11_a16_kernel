@@ -1,0 +1,70 @@
+=== S8f: Live modem/userspace/MHI1 state after rmnet_mhi0 UP ===
+remoteproc3=running subsys0=ONLINE
+=== QMI_TEST ===
+To show usage: /vendor/bin/qmi-framework-tests/qmi_test_mt_client_init_instance -hWaiting for TID 504913620032, Index 0 to complete
+test_thread: TID 504913620032, INDEX 0, iteration 0 Start
+test_thread: TID 504913620032, INDEX 0, iteration 0 success
+test_thread: TID 504913620032, INDEX 0 Exit
+PASS
+=== modem daemons ===
+root            11     2 0 19:20:20 ?     00:00:00 [rcu_tasks_kthread]
+root            12     2 0 19:20:20 ?     00:00:00 [rcu_tasks_trace_kthread]
+root            13     2 0 19:20:20 ?     00:00:00 [ksoftirqd/0]
+root            29     2 0 19:20:20 ?     00:00:00 [ksoftirqd/1]
+root            37     2 0 19:20:20 ?     00:00:00 [ksoftirqd/2]
+root            45     2 0 19:20:20 ?     00:00:00 [ksoftirqd/3]
+root            53     2 0 19:20:20 ?     00:00:00 [ksoftirqd/4]
+root            62     2 0 19:20:20 ?     00:00:00 [ksoftirqd/5]
+root            70     2 0 19:20:20 ?     00:00:00 [ksoftirqd/6]
+root            78     2 0 19:20:20 ?     00:00:00 [ksoftirqd/7]
+root           101     2 2 19:20:20 ?     00:00:04 [kswapd0]
+radio          722     1 0 19:20:27 ?     00:00:00 ipacm
+system         843     1 0 19:20:28 ?     00:00:00 android.hardware.neuralnetworks@1.3-service-qti
+system         923     1 0 19:20:29 ?     00:00:00 vendor.pixelworks.hardware.feature.irisfeature-service
+vendor_rfs    1017     1 0 19:20:29 ?     00:00:00 tftp_server
+radio         1454     1 0 19:20:30 ?     00:00:00 ipacm-diag
+radio         1459     1 0 19:20:30 ?     00:00:00 netmgrd
+radio         1460     1 0 19:20:30 ?     00:00:00 port-bridge
+radio         1621     1 1 19:20:31 ?     00:00:00 qcrild
+radio         1731     1 0 19:20:31 ?     00:00:00 qcrild -c 2
+network_stack 3436   761 1 19:21:08 ?     00:00:00 com.android.networkstack.process
+u0_a143       5983   761 1 19:21:20 ?     00:00:00 com.heytap.quicksearchbox
+root          9789     1 0 19:21:49 ?     00:00:00 mdm_helper
+root         12298  9789 0 19:22:23 ?     00:00:00 ks -m -p /dev/mhi_0306_02.01.00_pipe_10 -w /dev/block/bootdevice/by-name/ -t -1 -l -g mdm1
+root         12299  9789 0 19:22:23 ?     00:00:00 [oemnvbkdaemon]
+=== mhi1 devices & drivers ===
+  mhi1_ADSP_0 -> .
+  mhi1_ADSP_1 -> .
+  mhi1_ADSP_2 -> .
+  mhi1_ADSP_3 -> .
+  mhi1_AUDIO_VOICE_0 -> voice_mhi_audio
+  mhi1_DCI -> mhi_uci
+  mhi1_DIAG -> mhi_uci
+  mhi1_DUN -> mhi_uci
+  mhi1_EFS -> mhi_uci
+  mhi1_IPCR -> qcom_mhi_qrtr
+  mhi1_IP_CTRL -> .
+  mhi1_IP_HW0 -> mhi_net
+  mhi1_IP_HW0_RSC -> .
+  mhi1_IP_HW_ADPL -> .
+  mhi1_IP_HW_MHIP_0 -> .
+  mhi1_IP_HW_MHIP_1 -> .
+  mhi1_IP_HW_QDSS -> .
+  mhi1_LOOPBACK -> mhi_uci
+  mhi1_QDSS -> .
+  mhi1_QMI0 -> mhi_uci
+  mhi1_QMI1 -> mhi_uci
+  mhi1_RMNET_CTL -> fx3_rmnet_ctl
+  mhi1_SLPI_0 -> .
+  mhi1_SLPI_1 -> .
+  mhi1_SLPI_2 -> .
+  mhi1_SLPI_3 -> .
+  mhi1_TF -> mhi_uci
+=== netdev stats for rmnet_mhi0 ===
+20: rmnet_mhi0: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 16384 qdisc pfifo_fast state UNKNOWN mode DEFAULT group default qlen 1000
+    link/[519] 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    0          0        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    0          0        0       0       0       0       
+=== mhi1 / esoc / qrtr dmesg errors ===
