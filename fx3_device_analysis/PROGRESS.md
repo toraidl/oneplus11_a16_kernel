@@ -14600,3 +14600,20 @@ review-charging-20261205/runtime-20261205-neon2/.
   evtlog_60.txt,evtlog_120.txt}` and its own `display-60hz-garble/logs/` tree, consistent with it rebooting the
   phone for its own test. Not a suspend/hardware hang.
 - Evidence: `bringup-20261207/reboot-check-20261207/REPORT.md`.
+
+## 2026-12-08 -- 60Hz garble: boot-41 candidate flashed; resolution-switch 8 ms gap identified
+- Devin-Neon's live work (4 reviewed flash cycles, all rolled back to boot-38) isolated two causes:
+  live DSI PHY timing/DMA updates during active commits (`commit_phy_timing`,
+  `dsi_ctrl_host_timing_update`) causing `0xf08000` FIFO underflow and 55 command timeouts
+  (11.22 s) held under `display_lock`, then ESD `PANEL_DEAD` re-init; and the TE source
+  mismatch (`qcom,mdss-dsi-panel-vsync-source = <1>` ignored by the 5.15 driver -> TE0/GPIO66
+  jitter at 60 Hz).
+- Best candidate `boot-integrated-41-dmsfix.img` (`9811758f…`, patch `0010-dms-fps-idle-and-te1-fix.patch`):
+  TE1 60 Hz clean (16 ms), 60->120 3/3 clean, normal 120->60 clean, rapid back-to-back
+  120->60 reduced from 11.4 s to ~1.4 s. Flashed by the coordinator via dd (readback PASS);
+  visual acceptance pending from the operator.
+- New offline finding verified against the 4.19 tree: stock waits `udelay(8000)` before the first
+  switch command when `h_active` changes ("resolution switch garbage issue",
+  `android_kernel_oneplus_sm8250/techpack/display/msm/dsi/dsi_display.c:8509`); the 5.15 port has
+  no such guard. FHD+<->QHD+ changes link rate (825.6/1372 MHz) and DSC slice geometry, so it is a
+  separate transition from the same-resolution 60/120 switch and still needs its own fix + run.
