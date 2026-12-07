@@ -14556,3 +14556,19 @@ review-charging-20261205/runtime-20261205-neon2/.
   attach OTG), avoid `fastbootd` for `vendor` for now, and persist the modem stack via a KernelSU module
   instead of flashing vendor. A PC host enumerated fine earlier, so that remains the fallback.
 - Evidence: `bringup-20261207/otg-freeze-20261207/REPORT.md`.
+
+## 2026-12-07 (18th) -- boot-37 (ADFR) flashed via root dd and booted; bright bootanimation regression root-caused
+- `boot-integrated-37-adfr.img` (`9d3af405…`) written directly to `/dev/block/by-name/boot` with root `dd`
+  (physical `sde11`, single slot) — no OTG/fastboot needed. Readback SHA PASS. Rollback image
+  (`boot36-backup.img`, 91,033,600 B with the old tail) staged in `/data/local/tmp/fx3`.
+- Live result: `msm_drm` loaded (3,100,672 B), `boot_mode` before it, `device_info` before it;
+  `/sys/kernel/oplus_display` exists, `adfr_config=0x7`; `dmesg` shows `[ADFR]` fakeframe/status lines and
+  `qcom,mdss-dsi-adfr-fakeframe-command`; 120 Hz active; no unknown-symbol errors.
+- Regression: boot animation is at maximum brightness. Root cause: with `OPLUS_FEATURE_DISPLAY` now enabled,
+  `sde_connector.c` uses `brightness_default_level` directly, and `oplus_bl.c` reads the `oplus,dsi-*` property
+  names (absent in this panel DT) falling back to `brightness_max_level` (4095); the qcom-named
+  `qcom,mdss-brightness-default-level` (0x190) read in `dsi_panel.c` is compiled out under the OPLUS branch.
+- Delegated boot-38 (only `msm_drm.ko` replaced in boot-37) to the ADFR owner: fall back to the qcom
+  `qcom,mdss-brightness-default-level` / `qcom,mdss-brightness-normal-max-level` names and finally 0x190, never max.
+- Note: the runtime modem stack is lost after this reboot (modules were never persisted); vendor-modem.img is
+  still unflashed because the OTG path froze earlier.
