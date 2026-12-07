@@ -1,0 +1,87 @@
+=== S6o: rc files & qcrild/imsqmidaemon/netmgrd checks ===
+--- /vendor/etc/init/vendor.qti.rmt_storage.rc ---
+#
+# Copyright (c) 2019 Qualcomm Technologies, Inc.
+# All Rights Reserved.
+# Confidential and Proprietary - Qualcomm Technologies, Inc.
+#
+
+service vendor.rmt_storage /vendor/bin/rmt_storage
+    class core
+    user root
+    shutdown critical
+    ioprio rt 0--- /vendor/etc/init/ipa_fws.rc ---
+# Copyright (c) 2019-2020 Qualcomm Technologies, Inc.
+# All Rights Reserved.
+# Confidential and Proprietary - Qualcomm Technologies, Inc.
+#
+
+on early-boot
+write /dev/ipa 1
+
+--- /vendor/etc/init/init-qcril-data.rc ---
+on property:ro.board.platform=msmnile && property:ro.baseband=msm && property:ro.vendor.qti.va_aosp.support=1
+  setprop ro.telephony.iwlan_operation_mode "legacy"
+--- /vendor/etc/init/imsqmidaemon.rc ---
+# Copyright (c) 2019 Qualcomm Technologies, Inc.
+# All Rights Reserved.
+# Confidential and Proprietary - Qualcomm Technologies, Inc.
+#
+
+service vendor.imsqmidaemon /vendor/bin/imsqmidaemon
+    class main
+    user radio
+    socket ims_qmid stream 0660 system radio
+    group radio vendor_qti_diag log
+=== check /sys/class/net ===
+total 0
+drwxr-xr-x  2 root root 0 2026-12-07 17:47 .
+drwxr-xr-x 91 root root 0 1970-01-01 16:31 ..
+lrwxrwxrwx  1 root root 0 2026-12-07 17:47 dummy0 -> ../../devices/virtual/net/dummy0
+lrwxrwxrwx  1 root root 0 2026-12-07 18:00 erspan0 -> ../../devices/virtual/net/erspan0
+lrwxrwxrwx  1 root root 0 2026-12-07 18:00 gre0 -> ../../devices/virtual/net/gre0
+lrwxrwxrwx  1 root root 0 2026-12-07 18:00 gretap0 -> ../../devices/virtual/net/gretap0
+lrwxrwxrwx  1 root root 0 2026-12-07 17:47 ifb0 -> ../../devices/virtual/net/ifb0
+lrwxrwxrwx  1 root root 0 2026-12-07 17:47 ifb1 -> ../../devices/virtual/net/ifb1
+lrwxrwxrwx  1 root root 0 2026-12-07 17:47 ifb2 -> ../../devices/virtual/net/ifb2
+lrwxrwxrwx  1 root root 0 2026-12-07 18:00 ip6_vti0 -> ../../devices/virtual/net/ip6_vti0
+lrwxrwxrwx  1 root root 0 2026-12-07 18:00 ip6gre0 -> ../../devices/virtual/net/ip6gre0
+lrwxrwxrwx  1 root root 0 2026-12-07 18:00 ip6tnl0 -> ../../devices/virtual/net/ip6tnl0
+lrwxrwxrwx  1 root root 0 2026-12-07 18:00 ip_vti0 -> ../../devices/virtual/net/ip_vti0
+lrwxrwxrwx  1 root root 0 2026-12-07 17:47 lo -> ../../devices/virtual/net/lo
+lrwxrwxrwx  1 root root 0 2026-12-07 18:00 p2p0 -> ../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/net/p2p0
+lrwxrwxrwx  1 root root 0 2026-12-07 18:00 sit0 -> ../../devices/virtual/net/sit0
+lrwxrwxrwx  1 root root 0 2026-12-07 18:00 tunl0 -> ../../devices/virtual/net/tunl0
+lrwxrwxrwx  1 root root 0 2026-12-07 17:47 vgate0 -> ../../devices/virtual/net/vgate0
+lrwxrwxrwx  1 root root 0 2026-12-07 18:00 wifi-aware0 -> ../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/net/wifi-aware0
+lrwxrwxrwx  1 root root 0 2026-12-07 17:47 wlan0 -> ../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/net/wlan0
+=== check if /dev/mhi_0306_02.01.00_pipe_14 has any opener ===
+COMMAND     PID       USER   FD      TYPE             DEVICE  SIZE/OFF       NODE NAME
+ks        24714       root    5u      CHR              493,4       0t0       1626 /dev/mhi_0306_02.01.00_pipe_10
+=== check qrtr-lookup again (did any new services appear?) ===
+  Service Version Instance Node  Port
+     4096       2        0    1 16413 <unknown>
+     4096       3        0    1 16414 <unknown>
+       15       1        0    2    15 Test service
+     6001       1        0    2    17 <unknown>
+       49       1        1    2    20 IPA control service
+       43       2       16    2    54 Subsystem control service
+       20       1        0    2    55 Core sound driver service
+       66       1      165    3     2 Service registry notification service
+       15       1        0    3     7 Test service
+       21       1        0    3     9 Modem embedded file system service
+       24       1      100    3    12 Thermal mitigation device service
+       23       1      100    3    14 Thermal sensors service
+       22       1       32    3    15 Time service
+       36       1        0    3    16 Persistent device configuration service
+       49       1        2    3    17 IPA control service
+       17       1        0    3    21 Specific absorption rate service
+       34       1        0    3    22 Coexistence service
+       43       2       20    5     2 Subsystem control service
+       66       1       74    5     3 Service registry notification service
+     4101       2        0    5     9 <unknown>
+       57       1        0    7     2 <unknown>
+       43       2       22    9     2 Subsystem control service
+       66       1       90    9     3 Service registry notification service
+       43       2       23   10     2 Subsystem control service
+       66       1       76   10     3 Service registry notification service

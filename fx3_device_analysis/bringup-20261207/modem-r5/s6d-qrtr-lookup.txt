@@ -1,0 +1,169 @@
+=== S6d: /vendor/bin/qrtr-lookup ===
+  Service Version Instance Node  Port
+     1070       1        0    1 16391 <unknown>
+       64       1        1    1 16408 Service registry locator service
+     4096       1        0    1 16412 <unknown>
+     4096       2        0    1 16413 <unknown>
+     4096       3        0    1 16414 <unknown>
+     4096       4        0    1 16415 <unknown>
+     4096       5        0    1 16416 <unknown>
+     4096       6        0    1 16417 <unknown>
+     4096       7        0    1 16418 <unknown>
+     4096       8        0    1 16419 <unknown>
+     4096       9        0    1 16420 <unknown>
+     4096      10        0    1 16421 <unknown>
+     4096      11        0    1 16422 <unknown>
+     4096      12        0    1 16423 <unknown>
+      231       1        0    1 16429 <unknown>
+      770       1        0    1 16485 <unknown>
+      232       1        0    1 16553 <unknown>
+       53       1       16    1 19975 <unknown>
+       40       1        0    1 20314 IMS RTP service
+       15       1        0    2    15 Test service
+     6001       1        0    2    17 <unknown>
+       49       1        1    2    20 IPA control service
+       43       2       16    2    54 Subsystem control service
+       20       1        0    2    55 Core sound driver service
+       66       1      165    3     2 Service registry notification service
+       15       1        0    3     7 Test service
+       21       1        0    3     9 Modem embedded file system service
+       24       1      100    3    12 Thermal mitigation device service
+       23       1      100    3    14 Thermal sensors service
+       22       1       32    3    15 Time service
+       36       1        0    3    16 Persistent device configuration service
+       49       1        2    3    17 IPA control service
+       17       1        0    3    21 Specific absorption rate service
+       34       1        0    3    22 Coexistence service
+       15       1       32    5     1 Test service
+       43       2       20    5     2 Subsystem control service
+       66       1       74    5     3 Service registry notification service
+       51       1        5    5     6 CoreSight remote tracing service
+       24       1        1    5     7 Thermal mitigation device service
+     4101       2        0    5     9 <unknown>
+       15       1       33    5    10 Test service
+      769       1        0    5    12 SLIMbus control service
+       69       1        1    7     1 ATH10k WLAN firmware service
+       57       1        0    7     2 <unknown>
+       15       1       48    9     1 Test service
+       43       2       22    9     2 Subsystem control service
+       66       1       90    9     3 Service registry notification service
+       51       1        8    9     6 CoreSight remote tracing service
+       24       1       83    9     7 Thermal mitigation device service
+       15       1       49    9     9 Test service
+       51       1       12    9    11 CoreSight remote tracing service
+      400       1        0    9    12 <unknown>
+       15       1       64   10     1 Test service
+       43       2       23   10     2 Subsystem control service
+       66       1       76   10     3 Service registry notification service
+       51       1       13   10     6 CoreSight remote tracing service
+       24       1       67   10     7 Thermal mitigation device service
+=== /vendor/bin/init.mdm.sh ===
+#! /vendor/bin/sh
+
+# Copyright (c) 2013, The Linux Foundation. All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are met:
+#     * Redistributions of source code must retain the above copyright
+#       notice, this list of conditions and the following disclaimer.
+#     * Redistributions in binary form must reproduce the above copyright
+#       notice, this list of conditions and the following disclaimer in the
+#       documentation and/or other materials provided with the distribution.
+#     * Neither the name of Linux Foundation nor
+#       the names of its contributors may be used to endorse or promote
+#       products derived from this software without specific prior written
+#       permission.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+# IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+# NON-INFRINGEMENT ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+# CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+# EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+# PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+# OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+# WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+# OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+# ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+
+baseband=`getprop ro.baseband`
+wifionly=`getprop ro.carrier`
+if [ "$wifionly" = "wifi-only" ]; then
+     echo "wifi-only no modem"
+else
+     if [ "$baseband" = "mdm" ] || [ "$baseband" = "mdm2" ]; then
+          start vendor.mdm_helper
+     fi
+fi
+
+=== qmi/qrtr/ril configs in /vendor/etc ===
+ls: /vendor/etc/*qmi*: No such file or directory
+ls: /vendor/etc/*qrtr*: No such file or directory
+ls: /vendor/etc/*ril*: No such file or directory
+ls: /vendor/etc/*mdm*: No such file or directory
+-rw-r--r-- 1 root root  56533 2022-03-30 18:21 /vendor/etc/data/dsi_config.xml
+-rw-r--r-- 1 root root 168336 2022-03-30 18:21 /vendor/etc/data/netmgr_config.xml
+=== /vendor/etc/qmi_fw.conf (if any) ===
+cat: /vendor/etc/qmi_fw.conf: No such file or directory
+=== /vendor/etc/data/netmgr_config.xml (if any, first 60 lines) ===
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+     Netmgr Module configuration XML file
+     Copyright (c) 2013, 2016-2021 Qualcomm Technologies, Inc.
+     All Rights Reserved.
+     Confidential and Proprietary - Qualcomm Technologies, Inc.
+-->
+
+
+<!-- QMI configuration -->
+<list name="netmgr_config">
+  <!-- Logging overrides for ds_exec() family of commands -->
+  <!-- Remove the 'disabled_' from the properties to enable them -->
+  <listitem name = "cmd_logging_config">
+    <data name="disabled_log_options" type="int"> 255 </data>
+    <data name="disabled_cmd_debug" type="int"> 1 </data>
+    <data name="disabled_outfile" type="string"> /data/netmgr_cmd_log.txt </data>
+  </listitem>
+
+   <!-- Legacy MSM targets -->
+   <listitem name = "msm">
+
+      <data name="qmi_dpm_enabled" type="int"> 0 </data>
+      <data name="wda_data_format_enabled" type="int"> 0 </data>
+
+      <data name="single_qmux_ch_enabled" type="int"> 0 </data>
+      <data name="single_qmux_ch_conn_id_str" type="string"> rmnet0 </data>
+      <data name="single_qmux_ch_name" type="string"> SMDCTL0 </data>
+
+      <data name="rmnet_data_enabled" type="int"> 0 </data>
+      <data name="dataformat_agg_dl_pkt" type="int"> 0 </data>
+      <data name="dataformat_agg_dl_size" type="int"> 0 </data>
+      <data name="dataformat_dl_data_aggregation_protocol" type="int"> 0 </data>
+      <data name="dataformat_ul_data_aggregation_protocol" type="int"> 0 </data>
+      <data name="dataformat_dl_gro_enabled" type="int"> 0 </data>
+      <data name="dataformat_ul_gso_enabled" type="int"> 0 </data>
+      <data name="phys_net_dev" type="string"> rmnet0 </data>
+      <data name="tc_ul_baserate" type="int"> 0 </data>
+      <data name="pnd_rps_mask" type="int"> 0 </data>
+      <data name="netdev_budget" type="int"> 0 </data>
+
+      <data name="num_modems" type="int"> 2 </data>
+      <list name="modems_enabled">
+         <data type="int"> 1 </data> <!-- MODEM_MSM -->
+         <data type="int"> 0 </data> <!-- MODEM_MDM -->
+      </list>
+
+      <data name="control_ports_len" type="int"> 8 </data>
+      <list name="control_ports">
+         <data type="string"> rmnet0 </data>
+         <data type="string"> rmnet1 </data>
+         <data type="string"> rmnet2 </data>
+         <data type="string"> rmnet3 </data>
+         <data type="string"> rmnet4 </data>
+         <data type="string"> rmnet5 </data>
+         <data type="string"> rmnet6 </data>
+         <data type="string"> rmnet7 </data>
+      </list>
+
+      <data name="data_ports_len" type="int"> 8 </data>

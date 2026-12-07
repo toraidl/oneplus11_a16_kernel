@@ -1,0 +1,26 @@
+=== S6i: QMI_TEST ping + qcrild QMI log + stock/vendor clues ===
+=== QMI_TEST (service=15, instance=0) ===
+To show usage: /vendor/bin/qmi-framework-tests/qmi_test_mt_client_init_instance -hWaiting for TID 527052028992, Index 0 to complete
+test_thread: TID 527052028992, INDEX 0, iteration 0 Start
+test_thread: TID 527052028992, INDEX 0, iteration 0 success
+test_thread: TID 527052028992, INDEX 0 Exit
+PASS
+=== check /vendor/etc/qmi_cci / qmi_fw / rmnet / ueventd ===
+/vendor/ueventd.rc:44:/dev/mhi_*_pipe_4         0660   system     system
+/vendor/ueventd.rc:62:/dev/ipa                  0660   radio      radio
+/vendor/ueventd.rc:64:/dev/ipaNatTable          0660   radio      radio
+/vendor/ueventd.rc:65:/dev/rmnet_ctrl           0660   usb        usb
+/vendor/ueventd.rc:67:/dev/ipa_odl_ctl          0660   radio      radio
+/vendor/ueventd.rc:68:/dev/ipa_adpl             0660   system     oem_2905
+/vendor/ueventd.rc:119:/dev/rmnet_mux_ctrl       0640   radio      radio
+/vendor/ueventd.rc:137:/dev/mhi_*_pipe_14        0640   radio      radio
+/vendor/ueventd.rc:138:/dev/mhi_*_pipe_16        0640   radio      radio
+/vendor/ueventd.rc:139:/dev/mhi_*_pipe_32        0640   radio      radio
+/vendor/ueventd.rc:176:/dev/mhi_qdss             0660   system    oem_2902
+/vendor/ueventd.rc:177:/sys/class/qdss_bridge/mhi_qdss  mode      0660     system   oem_2902
+/vendor/ueventd.rc:335:/dev/subsys_*         0640   system     system
+=== check who opened /dev/subsys_esoc0 (fx3_esoc_subsys_shim refcount=2) ===
+lr-x------ 1 root         system       64 2026-12-07 17:55 /proc/23662/fd/3 -> /dev/esoc-0
+lr-x------ 1 root         root         64 2026-12-07 17:55 /proc/23664/fd/8 -> /dev/subsys_esoc0
+lr-x------ 1 root         system       64 2026-12-07 17:53 /proc/24714/fd/3 -> /dev/esoc-0
+lrwx------ 1 root         system       64 2026-12-07 17:53 /proc/24714/fd/5 -> /dev/mhi_0306_02.01.00_pipe_10

@@ -1,0 +1,209 @@
+=== S6b: qrtr_ns log, core_init backtrace, qcrild.rc ===
+=== /vendor/etc/init/qcrild.rc ===
+service vendor.qcrild /vendor/bin/hw/qcrild
+    class main
+    user radio
+    disabled
+    #ifdef OPLUS_FEATURE_OEM_QMI
+    #TanZhengpeng@NETWORK.REG.919197, 2016/06/04, modify for Oem qmi service
+    #group radio cache inet misc audio log readproc wakelock oem_2901
+    #else /* OPLUS_FEATURE_OEM_QMI */
+    group radio cache inet misc audio log readproc wakelock oem_2901 net_raw system root
+    #endif /* OPLUS_FEATURE_OEM_QMI */
+    capabilities BLOCK_SUSPEND NET_ADMIN NET_RAW
+
+service vendor.qcrild2 /vendor/bin/hw/qcrild -c 2
+    class main
+    user radio
+    disabled
+    #ifdef OPLUS_FEATURE_OEM_QMI
+    #TanZhengpeng@NETWORK.REG.919197, 2016/06/04, modify for Oem qmi service
+    #group radio cache inet misc audio log readproc wakelock oem_2901
+    #else /* OPLUS_FEATURE_OEM_QMI */
+    group radio cache inet misc audio log readproc wakelock oem_2901 net_raw system root
+    #endif /* OPLUS_FEATURE_OEM_QMI */
+    capabilities BLOCK_SUSPEND NET_ADMIN NET_RAW
+
+service vendor.qcrild3 /vendor/bin/hw/qcrild -c 3
+    class main
+    user radio
+    disabled
+    #ifdef OPLUS_FEATURE_OEM_QMI
+    #TanZhengpeng@NETWORK.REG.919197, 2016/06/04, modify for Oem qmi service
+    #group radio cache inet misc audio log readproc wakelock oem_2901
+    #else /* OPLUS_FEATURE_OEM_QMI */
+    group radio cache inet misc audio log readproc wakelock oem_2901 net_raw system root
+    #endif /* OPLUS_FEATURE_OEM_QMI */
+
+    capabilities BLOCK_SUSPEND NET_ADMIN NET_RAW
+=== /sys/kernel/debug/ipc_logging/qrtr_ns/log (last 80 lines) ===
+[   995.115376004/       0x478ab3a05] cmd:0xa SVC[0x2:0x0]
+[   995.115635900/       0x478ab4d85] cmd:0x6 addr[0x1:0x596a]
+[   995.180751578/       0x478be6130] cmd:0xa SVC[0x2:0x0]
+[   995.181677880/       0x478bea6ab] cmd:0x6 addr[0x1:0x596b]
+[   995.182185432/       0x478beccbc] cmd:0xa SVC[0x2:0x0]
+[   995.182359338/       0x478bed9c5] cmd:0x6 addr[0x1:0x596c]
+[   995.182562515/       0x478bee902] cmd:0xa SVC[0x2:0x0]
+[   995.182728140/       0x478bef56f] cmd:0x6 addr[0x1:0x596d]
+[   996.122089862/       0x479d2298f] cmd:0xa SVC[0x2:0x0]
+[   996.122654185/       0x479d253e4] cmd:0x6 addr[0x1:0x596e]
+[   996.123164810/       0x479d27a33] cmd:0xa SVC[0x2:0x0]
+[   996.123335070/       0x479d286f3] cmd:0x6 addr[0x1:0x596f]
+[   996.123592414/       0x479d29a41] cmd:0xa SVC[0x2:0x0]
+[   996.123770330/       0x479d2a798] cmd:0x6 addr[0x1:0x5970]
+[   996.189469029/       0x479e5e700] cmd:0xa SVC[0x2:0x0]
+[   996.190062935/       0x479e6138a] cmd:0x6 addr[0x1:0x5971]
+[   996.190808768/       0x479e64b7a] cmd:0xa SVC[0x2:0x0]
+[   996.190959185/       0x479e656c2] cmd:0x6 addr[0x1:0x5972]
+[   996.191136841/       0x479e66415] cmd:0xa SVC[0x2:0x0]
+[   996.191334393/       0x479e672e9] cmd:0x6 addr[0x1:0x5973]
+[   997.130573094/       0x47af99dcf] cmd:0xa SVC[0x2:0x0]
+[   997.131166427/       0x47af9ca4d] cmd:0x6 addr[0x1:0x5974]
+[   997.131479813/       0x47af9e1ce] cmd:0xa SVC[0x2:0x0]
+[   997.132027834/       0x47afa0ae8] cmd:0x6 addr[0x1:0x5975]
+[   997.132321219/       0x47afa20ea] cmd:0xa SVC[0x2:0x0]
+[   997.132465802/       0x47afa2bc1] cmd:0x6 addr[0x1:0x5976]
+[   997.197755959/       0x47b0d4c87] cmd:0xa SVC[0x2:0x0]
+[   997.198181271/       0x47b0d6c6a] cmd:0x6 addr[0x1:0x5977]
+[   997.199820438/       0x47b0de75b] cmd:0xa SVC[0x2:0x0]
+[   997.199962105/       0x47b0df1fa] cmd:0x6 addr[0x1:0x5978]
+[   997.200211219/       0x47b0e04a9] cmd:0xa SVC[0x2:0x0]
+[   997.201520334/       0x47b0e66d8] cmd:0x6 addr[0x1:0x5979]
+[   998.139131378/       0x47c2117af] cmd:0xa SVC[0x2:0x0]
+[   998.139754659/       0x47c21466b] cmd:0x6 addr[0x1:0x597a]
+[   998.140042889/       0x47c215c09] cmd:0xa SVC[0x2:0x0]
+[   998.140230076/       0x47c216a14] cmd:0x6 addr[0x1:0x597b]
+[   998.140627784/       0x47c2187e9] cmd:0xa SVC[0x2:0x0]
+[   998.140816899/       0x47c219618] cmd:0x6 addr[0x1:0x597c]
+[   998.208008618/       0x47c354577] cmd:0xa SVC[0x2:0x0]
+[   998.208466691/       0x47c3567d2] cmd:0x6 addr[0x1:0x597d]
+[   998.208706222/       0x47c3579ca] cmd:0xa SVC[0x2:0x0]
+[   998.209247108/       0x47c35a25a] cmd:0x6 addr[0x1:0x597e]
+[   998.209410285/       0x47c35ae97] cmd:0xa SVC[0x2:0x0]
+[   998.209605233/       0x47c35bd38] cmd:0x6 addr[0x1:0x597f]
+[   999.147593465/       0x47d488a57] cmd:0xa SVC[0x2:0x0]
+[   999.148194610/       0x47d48b76a] cmd:0x6 addr[0x1:0x5980]
+[   999.148482631/       0x47d48cd04] cmd:0xa SVC[0x2:0x0]
+[   999.148635600/       0x47d48d87d] cmd:0x6 addr[0x1:0x5981]
+[   999.148867058/       0x47d48e9d9] cmd:0xa SVC[0x2:0x0]
+[   999.149101485/       0x47d48fb70] cmd:0x6 addr[0x1:0x5982]
+[   999.216047371/       0x47d5c9862] cmd:0xa SVC[0x2:0x0]
+[   999.216757059/       0x47d5ccd99] cmd:0x6 addr[0x1:0x5983]
+[   999.217040288/       0x47d5ce2d7] cmd:0xa SVC[0x2:0x0]
+[   999.217187111/       0x47d5ceddb] cmd:0x6 addr[0x1:0x5984]
+[   999.217612423/       0x47d5d0dc2] cmd:0xa SVC[0x2:0x0]
+[   999.217979142/       0x47d5d2942] cmd:0x6 addr[0x1:0x5985]
+[  1000.155658832/       0x47e6fdf3d] cmd:0xa SVC[0x2:0x0]
+[  1000.156299509/       0x47e700f49] cmd:0x6 addr[0x1:0x5986]
+[  1000.156790134/       0x47e703416] cmd:0xa SVC[0x2:0x0]
+[  1000.156960916/       0x47e7040e4] cmd:0x6 addr[0x1:0x5987]
+[  1000.157191853/       0x47e705236] cmd:0xa SVC[0x2:0x0]
+[  1000.157410395/       0x47e706299] cmd:0x6 addr[0x1:0x5988]
+[  1000.224319666/       0x47e83fccb] cmd:0xa SVC[0x2:0x0]
+[  1000.224876905/       0x47e842696] cmd:0x6 addr[0x1:0x5989]
+[  1000.225121489/       0x47e8438ee] cmd:0xa SVC[0x2:0x0]
+[  1000.225486645/       0x47e845451] cmd:0x6 addr[0x1:0x598a]
+[  1000.225698520/       0x47e846435] cmd:0xa SVC[0x2:0x0]
+[  1000.225833937/       0x47e846e5e] cmd:0x6 addr[0x1:0x598b]
+[  1001.163937221/       0x47f97441e] cmd:0xa SVC[0x2:0x0]
+[  1001.164578887/       0x47f97743c] cmd:0x6 addr[0x1:0x598c]
+[  1001.164858679/       0x47f978939] cmd:0xa SVC[0x2:0x0]
+[  1001.164988419/       0x47f9792f3] cmd:0x6 addr[0x1:0x598d]
+[  1001.165188523/       0x47f97a1f5] cmd:0xa SVC[0x2:0x0]
+[  1001.165330085/       0x47f97ac93] cmd:0x6 addr[0x1:0x598e]
+[  1001.231956388/       0x47fab318e] cmd:0xa SVC[0x2:0x0]
+[  1001.232859981/       0x47fab7551] cmd:0x6 addr[0x1:0x598f]
+[  1001.233108367/       0x47fab87f2] cmd:0xa SVC[0x2:0x0]
+[  1001.233407377/       0x47fab9e61] cmd:0x6 addr[0x1:0x5990]
+[  1001.233835242/       0x47fabbe77] cmd:0xa SVC[0x2:0x0]
+[  1001.234024877/       0x47fabccb1] cmd:0x6 addr[0x1:0x5991]
+=== dmesg qrtr_ns new_server (ALL) ===
+=== debuggerd -b 7196 (core_init thread) ===
+"core_init" sysTid=12575
+    #00 pc 00000000001082c8  /apex/com.android.runtime/lib64/bionic/libc.so (nanosleep+8) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000ba5dc  /apex/com.android.runtime/lib64/bionic/libc.so (sleep+48) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000004d1e0c  /vendor/lib64/libril-qc-hal-qmi.so (qmi_ril_core_init_kicker_thread_proc(void*) (.cfi)+128) (BuildId: 396f3f7ce7b289b4a975ee8c18bfe3f5)
+    #03 pc 00000000000b4450  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*) (.__uniq.67847048707805468364044055584648682506)+184) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #04 pc 00000000000a5988  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+
+=== debuggerd -b 7196 (all thread names + top 3 frames) ===
+"main" sysTid=7196
+    #00 pc 000000000010738c  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000af140  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000000862e0  /apex/com.android.vndk.v30/lib64/libhidlbase.so (android::hardware::IPCThreadState::getAndExecuteCommand()+172) (BuildId: bdc764630cb78156de4d84000d90ce5f)
+"DispatcherModul" sysTid=7201
+    #00 pc 00000000000cb7e0  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000a4514  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000000b36d0  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+76) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+"qcrild" sysTid=7202
+    #00 pc 00000000000cb7e0  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000a4514  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000000b36d0  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+76) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+"HwBinder:7196_1" sysTid=7203
+    #00 pc 000000000010738c  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000af140  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000000862e0  /apex/com.android.vndk.v30/lib64/libhidlbase.so (android::hardware::IPCThreadState::getAndExecuteCommand()+172) (BuildId: bdc764630cb78156de4d84000d90ce5f)
+"qcrild" sysTid=7204
+    #00 pc 00000000001095c8  /apex/com.android.runtime/lib64/bionic/libc.so (__pselect6+8) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 0000000000c76324  /vendor/lib64/libril-qc-hal-qmi.so (ril_event_loop() (.cfi)+172) (BuildId: 396f3f7ce7b289b4a975ee8c18bfe3f5)
+    #02 pc 0000000000c74744  /vendor/lib64/libril-qc-hal-qmi.so (android::eventLoop(void*) (.cfi)+268) (BuildId: 396f3f7ce7b289b4a975ee8c18bfe3f5)
+"Binder:7196_1" sysTid=7205
+    #00 pc 000000000010738c  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000af140  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 0000000000045ad4  /apex/com.android.vndk.v30/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+296) (BuildId: 7703b5b080cfabac26e5ae3585f2c76c)
+"Binder:7196_2" sysTid=7206
+    #00 pc 000000000010738c  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000af140  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 0000000000045ad4  /apex/com.android.vndk.v30/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+296) (BuildId: 7703b5b080cfabac26e5ae3585f2c76c)
+"QtiBus-SRV" sysTid=7207
+    #00 pc 00000000001093cc  /apex/com.android.runtime/lib64/bionic/libc.so (__epoll_pwait+12) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 000000000003c7d8  /vendor/lib64/qtibus.so (QtiBusSocketTransportServer::serverLoop(std::__1::function<void (bool)>)+2380) (BuildId: d1fbddebf334213f20b25f57a54cb04c)
+    #02 pc 000000000003d734  /vendor/lib64/qtibus.so (decltype(*std::__1::forward<QtiBusSocketTransportServer*>(fp0).*fp(std::__1::forward<QtiBusSocketTransportServer::start()::$_0>(fp1))) std::__1::__invoke<void (QtiBusSocketTransportServer::*)(std::__1::function<void (bool)>), QtiBusSocketTransportServer*, QtiBusSocketTransportServer::start()::$_0, void>(void (QtiBusSocketTransportServer::*&&)(std::__1::function<void (bool)>), QtiBusSocketTransportServer*&&, QtiBusSocketTransportServer::start()::$_0&&)+128) (BuildId: d1fbddebf334213f20b25f57a54cb04c)
+"QtiBus-MON" sysTid=7208
+    #00 pc 0000000000108a88  /apex/com.android.runtime/lib64/bionic/libc.so (recvfrom+8) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 000000000002b1b4  /vendor/lib64/qtibus.so (QtiBusSocketTransport::receiveMessage(char*, unsigned long)+200) (BuildId: d1fbddebf334213f20b25f57a54cb04c)
+    #02 pc 000000000002e8d0  /vendor/lib64/qtibus.so (QtiBusSocketTransport::clientLoop()+1004) (BuildId: d1fbddebf334213f20b25f57a54cb04c)
+"QtiBus-PROC" sysTid=7209
+    #00 pc 00000000000cb7e0  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000a4514  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000000b36d0  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+76) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+"file_observer" sysTid=7210
+    #00 pc 0000000000106d58  /apex/com.android.runtime/lib64/bionic/libc.so (read+24) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 000000000055eff4  /vendor/lib64/libril-qc-hal-qmi.so (QmiRilFileObserver::thread_func()+252) (BuildId: 396f3f7ce7b289b4a975ee8c18bfe3f5)
+    #02 pc 000000000055fb8c  /vendor/lib64/libril-qc-hal-qmi.so (qcril_qmi_singleton_agent<QmiRilFileObserver>::thread_func_wrapper(void*) (.cfi)+164) (BuildId: 396f3f7ce7b289b4a975ee8c18bfe3f5)
+"OemModemEndPoin" sysTid=7211
+    #00 pc 00000000000cb7e0  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000a4514  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000000b36d0  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+76) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+"VoiceModemEndPo" sysTid=7212
+    #00 pc 00000000000cb7e0  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000a4514  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000000b36d0  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+76) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+"NasModemEndPoin" sysTid=7213
+    #00 pc 00000000000cb7e0  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000a4514  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000000b36d0  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+76) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+"ImsaModemEndPoi" sysTid=7214
+    #00 pc 00000000000cb7e0  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000a4514  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000000b36d0  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+76) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+"ImssModemEndPoi" sysTid=7215
+    #00 pc 00000000000cb7e0  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000a4514  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000000b36d0  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+76) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+"PbmModemEndPoin" sysTid=7216
+    #00 pc 00000000000cb7e0  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000a4514  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000000b36d0  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+76) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+"WDSModemEndPoin" sysTid=7217
+    #00 pc 00000000000cb7e0  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000a4514  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000000b36d0  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+76) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+"Binder:7196_3" sysTid=7218
+    #00 pc 000000000010738c  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000af140  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 0000000000045ad4  /apex/com.android.vndk.v30/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+296) (BuildId: 7703b5b080cfabac26e5ae3585f2c76c)
+"DSDModemEndPoin" sysTid=7219
+    #00 pc 00000000000cb7e0  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #01 pc 00000000000a4514  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)
+    #02 pc 00000000000b36d0  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+76) (BuildId: 5971f98bd97f93c0837a34b40c65c96c)

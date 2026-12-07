@@ -1,0 +1,25 @@
+=== S6l: Check if SDX55M MPSS is blocked on anything (tftp/pd-mapper/oemnvbk/ipa/servreg) ===
+=== check /vendor/bin/qti-modem-daemon or subsys_daemon ===
+-rwxr-xr-x 1 root shell 16152 2022-03-30 18:21 /odm/bin/oemnvbkdaemon
+-rwxr-xr-x 1 root shell 29232 2022-03-30 18:21 /vendor/bin/mdm_helper
+=== check oemnvbkdaemon strings / rc ===
+__errno
+perror
+oemnvbk_sync_partition_v2
+oemnvbk_sync_partition
+__stack_chk_fail
+liboemnvbk_img_helper.so
+oemnvbkimgdaemon
+/dev/block/bootdevice/by-name/mdm_oem_dycnvbk
+/dev/block/bootdevice/by-name/mdm1oemnvbktmp
+/dev/block/bootdevice/by-name/mdm1oemnvbktmp
+=== check /dev/mhi_0306_02.01.00_pipe_14 (QMI0) SELinux label ===
+crw------- 1 root   root   u:object_r:vendor_mhi_device:s0       493,   2 2026-12-07 17:45 /dev/mhi_0306_02.01.00_pipe_0
+crw------- 1 root   root   u:object_r:vendor_mhi_device:s0       493,   4 2026-12-07 17:45 /dev/mhi_0306_02.01.00_pipe_10
+crw-r----- 1 radio  radio  u:object_r:vendor_mhi_device:s0       493,   5 2026-12-07 17:45 /dev/mhi_0306_02.01.00_pipe_14
+crw-r----- 1 radio  radio  u:object_r:vendor_mhi_device:s0       493,   6 2026-12-07 17:45 /dev/mhi_0306_02.01.00_pipe_16
+crw------- 1 root   root   u:object_r:vendor_mhi_device:s0       493,   7 2026-12-07 17:45 /dev/mhi_0306_02.01.00_pipe_22
+crw------- 1 root   root   u:object_r:vendor_mhi_device:s0       493,   8 2026-12-07 17:45 /dev/mhi_0306_02.01.00_pipe_26
+crw-r----- 1 radio  radio  u:object_r:vendor_mhi_device:s0       493,   9 2026-12-07 17:45 /dev/mhi_0306_02.01.00_pipe_32
+crw-rw---- 1 system system u:object_r:vendor_mhi_diag_device:s0  493,   3 2026-12-07 17:45 /dev/mhi_0306_02.01.00_pipe_4
+=== check dmesg for ANY qrtr drop / filter / reject ===

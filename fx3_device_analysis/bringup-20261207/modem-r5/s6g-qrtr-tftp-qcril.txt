@@ -1,0 +1,76 @@
+=== S6g: tftp_server / pd-mapper / qrtr_mhi / mhi1 / qmi_cci check ===
+=== dmesg qrtr errors/drops/invalid ===
+=== logcat tftp_server / pd-mapper / rfs / qmi_fw ===
+12-07 17:53:28.018  5359  5359 I adbd    : echo "=== S6e: mhi1 drivers, mhi debugfs, ks/tftp/netmgrd state ==="
+12-07 17:53:28.018  5359  5359 I adbd    : echo "=== ks (24714) & tftp_server (985) & netmgrd (1485) status ==="
+12-07 17:53:28.018  5359  5359 I adbd    : echo "=== logcat ks / tftp / oemnvbk / netmgrd / QMI_FW ==="
+12-07 17:53:28.018  5359  5359 I adbd    : logcat -b main -b radio -d | grep -iE "oemnvbk|tftp|kickstart|qmi_cci|netmgr|rmnet|mhi_0306|pipe_10" | tail -50 || true
+12-07 17:53:57.110  5359  5359 I adbd    : ps -A -o PID,USER,NAME,ARGS | grep -iE "ipa|rmnet|netmgr|qti|qmi|qrtr|ims|cnd|dpm|loc|pd-mapper|servreg|rfs|tftp|diag|cnss" | grep -v grep || true
+12-07 17:54:28.271  5359  5359 I adbd    : echo "=== S6g: tftp_server / pd-mapper / qrtr_mhi / mhi1 / qmi_cci check ==="
+12-07 17:54:28.271  5359  5359 I adbd    : echo "=== logcat tftp_server / pd-mapper / rfs / qmi_fw ==="
+12-07 17:54:28.271  5359  5359 I adbd    : logcat -b main -b radio -d | grep -iE "tftp_server|pd-mapper|rfs_access|QMI_FW|qmi_cci|imsqmidaemon|imsdatadaemon|netmgrd|qcril_qmi" | tail -60 || true
+12-07 17:54:28.271  5359  5359 I adbd    : echo "=== check /vendor/etc/init/* for qcril / rild / netmgrd / ipa / rmnet ==="
+12-07 17:54:28.271  5359  5359 I adbd    : grep -rnE "qcril|netmgrd|imsqmidaemon|rmnet|ipa" /vendor/etc/init /odm/etc/init 2>/dev/null | head -50 || true
+=== check /vendor/etc/init/* for qcril / rild / netmgrd / ipa / rmnet ===
+/vendor/etc/init/hw/init.qcom.rc:427:    # copy prebuilt qcril.db files always
+/vendor/etc/init/hw/init.qcom.rc:428:    copy /vendor/radio/qcril_database/qcril.db /data/vendor/radio/qcril_prebuilt.db
+/vendor/etc/init/hw/init.qcom.rc:429:    chown radio radio /data/vendor/radio/qcril_prebuilt.db
+/vendor/etc/init/hw/init.qcom.rc:430:    chmod 0660 /data/vendor/radio/qcril_prebuilt.db
+/vendor/etc/init/hw/init.qcom.rc:431:    copy /vendor/radio/qcril_database/qcrilNr.db /data/vendor/radio/qcrilNr_prebuilt.db
+/vendor/etc/init/hw/init.qcom.rc:432:    copy /vendor/etc/qcril_database/qcrilNr.db /data/vendor/radio/qcrilNr_prebuilt.db
+/vendor/etc/init/hw/init.qcom.rc:433:    chown radio radio /data/vendor/radio/qcrilNr_prebuilt.db
+/vendor/etc/init/hw/init.qcom.rc:434:    chmod 0660 /data/vendor/radio/qcrilNr_prebuilt.db
+/vendor/etc/init/hw/init.qcom.usb.rc:87:    mkdir /config/usb_gadget/g1/functions/gsi.rmnet
+/vendor/etc/init/hw/init.qcom.usb.rc:94:    mkdir /config/usb_gadget/g1/functions/rmnet_bam.rmnet
+/vendor/etc/init/hw/init.qcom.usb.rc:95:    mkdir /config/usb_gadget/g1/functions/rmnet_bam.dpl
+/vendor/etc/init/hw/init.qcom.usb.rc:96:    mkdir /config/usb_gadget/g1/functions/rmnet_bam.rmnet_bam_dmux
+/vendor/etc/init/hw/init.qcom.usb.rc:97:    mkdir /config/usb_gadget/g1/functions/rmnet_bam.dpl_bam_dmux
+/vendor/etc/init/hw/init.qcom.usb.rc:318:on property:sys.usb.config=diag,serial_cdev,rmnet,adb && property:sys.usb.configfs=1
+/vendor/etc/init/hw/init.qcom.usb.rc:321:on property:sys.usb.ffs.ready=1 && property:sys.usb.config=diag,serial_cdev,rmnet,adb && property:sys.usb.configfs=1
+/vendor/etc/init/hw/init.qcom.usb.rc:337:    symlink /config/usb_gadget/g1/functions/${vendor.usb.rmnet.func.name}.${vendor.usb.rmnet.inst.name} /config/usb_gadget/g1/configs/b.1/f3
+/vendor/etc/init/hw/init.qcom.usb.rc:342:on property:sys.usb.config=diag,serial_cdev,rmnet && property:sys.usb.configfs=1
+/vendor/etc/init/hw/init.qcom.usb.rc:358:    symlink /config/usb_gadget/g1/functions/${vendor.usb.rmnet.func.name}.${vendor.usb.rmnet.inst.name} /config/usb_gadget/g1/configs/b.1/f3
+/vendor/etc/init/hw/init.qcom.usb.rc:725:on property:sys.usb.config=diag,qdss,rmnet && property:sys.usb.configfs=1
+/vendor/etc/init/hw/init.qcom.usb.rc:726:    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "diag_qdss_rmnet"
+/vendor/etc/init/hw/init.qcom.usb.rc:742:    symlink /config/usb_gadget/g1/functions/${vendor.usb.rmnet.func.name}.${vendor.usb.rmnet.inst.name} /config/usb_gadget/g1/configs/b.1/f3
+/vendor/etc/init/hw/init.qcom.usb.rc:746:on property:sys.usb.config=diag,qdss,rmnet,adb && property:sys.usb.configfs=1
+/vendor/etc/init/hw/init.qcom.usb.rc:749:on property:sys.usb.ffs.ready=1 && property:sys.usb.config=diag,qdss,rmnet,adb && property:sys.usb.configfs=1
+/vendor/etc/init/hw/init.qcom.usb.rc:750:    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "diag_qdss_rmnet_adb"
+/vendor/etc/init/hw/init.qcom.usb.rc:767:    symlink /config/usb_gadget/g1/functions/${vendor.usb.rmnet.func.name}.${vendor.usb.rmnet.inst.name} /config/usb_gadget/g1/configs/b.1/f4
+/vendor/etc/init/hw/init.qcom.usb.rc:895:on property:sys.usb.config=diag,serial_cdev,rmnet,dpl && property:sys.usb.configfs=1
+/vendor/etc/init/hw/init.qcom.usb.rc:896:    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "diag_dun_rmnet_dpl"
+/vendor/etc/init/hw/init.qcom.usb.rc:911:    symlink /config/usb_gadget/g1/functions/${vendor.usb.rmnet.func.name}.${vendor.usb.rmnet.inst.name} /config/usb_gadget/g1/configs/b.1/f3
+/vendor/etc/init/hw/init.qcom.usb.rc:912:    symlink /config/usb_gadget/g1/functions/${vendor.usb.rmnet.func.name}.${vendor.usb.dpl.inst.name} /config/usb_gadget/g1/configs/b.1/f4
+/vendor/etc/init/hw/init.qcom.usb.rc:916:on property:sys.usb.config=diag,serial_cdev,rmnet,dpl,adb && property:sys.usb.configfs=1
+/vendor/etc/init/hw/init.qcom.usb.rc:919:on property:sys.usb.ffs.ready=1 && property:sys.usb.config=diag,serial_cdev,rmnet,dpl,adb && property:sys.usb.configfs=1
+/vendor/etc/init/hw/init.qcom.usb.rc:920:    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "diag_dun_rmnet_dpl_adb"
+/vendor/etc/init/hw/init.qcom.usb.rc:935:    symlink /config/usb_gadget/g1/functions/${vendor.usb.rmnet.func.name}.${vendor.usb.rmnet.inst.name} /config/usb_gadget/g1/configs/b.1/f3
+/vendor/etc/init/hw/init.qcom.usb.rc:936:    symlink /config/usb_gadget/g1/functions/${vendor.usb.rmnet.func.name}.${vendor.usb.dpl.inst.name} /config/usb_gadget/g1/configs/b.1/f4
+/vendor/etc/init/hw/init.qcom.usb.rc:956:    symlink /config/usb_gadget/g1/functions/${vendor.usb.rmnet.func.name}.${vendor.usb.dpl.inst.name} /config/usb_gadget/g1/configs/b.1/f3
+/vendor/etc/init/hw/init.qcom.usb.rc:978:    symlink /config/usb_gadget/g1/functions/${vendor.usb.rmnet.func.name}.${vendor.usb.dpl.inst.name} /config/usb_gadget/g1/configs/b.1/f3
+/vendor/etc/init/hw/init.qcom.usb.rc:1061:on property:sys.usb.config=diag,serial_cdev,rmnet,ccid && property:sys.usb.configfs=1
+/vendor/etc/init/hw/init.qcom.usb.rc:1062:    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "diag_dun_rmnet_ccid"
+/vendor/etc/init/hw/init.qcom.usb.rc:1077:    symlink /config/usb_gadget/g1/functions/${vendor.usb.rmnet.func.name}.${vendor.usb.rmnet.inst.name} /config/usb_gadget/g1/configs/b.1/f3
+/vendor/etc/init/hw/init.qcom.usb.rc:1082:on property:sys.usb.config=diag,serial_cdev,rmnet,ccid,adb && property:sys.usb.configfs=1
+/vendor/etc/init/hw/init.qcom.usb.rc:1085:on property:sys.usb.ffs.ready=1 && property:sys.usb.config=diag,serial_cdev,rmnet,ccid,adb && property:sys.usb.configfs=1
+/vendor/etc/init/hw/init.qcom.usb.rc:1086:    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "diag_dun_rmnet_ccid_adb"
+/vendor/etc/init/hw/init.qcom.usb.rc:1101:    symlink /config/usb_gadget/g1/functions/${vendor.usb.rmnet.func.name}.${vendor.usb.rmnet.inst.name} /config/usb_gadget/g1/configs/b.1/f3
+/vendor/etc/init/hw/init.qcom.usb.rc:1131:#*#801# config: serial_smd/serial_tty/rmnet_bam/rmnet_ipa are not support in sdm845
+/vendor/etc/init/hw/init.qcom.usb.rc:1132:#diag,serial_smd,serial_tty,rmnet_bam,mass_storage,adb
+/vendor/etc/init/hw/init.qcom.usb.rc:1133:#diag,serial_smd,rmnet_bam,adb
+/vendor/etc/init/hw/init.qcom.usb.rc:1134:#diag,serial_smd,rmnet_ipa,adb
+/vendor/etc/init/hw/init.qcom.usb.rc:1137:on property:sys.usb.config=diag,diag_mdm,qdss,qdss_mdm,serial_cdev,serial_cdev_mdm,rmnet && property:sys.usb.configfs=1
+/vendor/etc/init/hw/init.qcom.usb.rc:1138:    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "diag_diag_mdm,qdss_qdss_mdm_dun_dun_mdm_rmnet"
+/vendor/etc/init/hw/init.qcom.usb.rc:1157:    symlink /config/usb_gadget/g1/functions/${vendor.usb.rmnet.func.name}.${vendor.usb.rmnet.inst.name} /config/usb_gadget/g1/configs/b.1/f7
+=== check strings around qcril_pre_init_lock_held in libril-qc-hal-qmi.so ===
+RIL[%d][(%ld,%ld)] %s: CDMA Cell found
+RIL[%d][%s(%ld,%ld)] %s: Not enough RIL_CellInfo slots for LTE - GSM Neighbors, freq %d. Slots: %d. Want %d more
+[%s: %d] [%s(%ld,%ld)] %s: Client connecting to QMI FW
+[%s: %d] [%s(%ld,%ld)] %s: Post QMI client initialization failure
+[%s: %d] [%s(%ld,%ld)] %s: entry
+vendor.radio.qcril_pre_init_lock_held
+[%s: %d] [%s(%ld,%ld)] %s: using port %d
+[%s: %d] [%s(%ld,%ld)] %s:  ..proposed state %d
+[%s: %d] [%s(%ld,%ld)] %s: Invalid saved QCRIL_PRE_CLIENT_INIT_WAKE_LOCK_HELD_PROP %ld, use default
+/sys/bus/msm_subsys/devices/%s/state
+RIL[%d][(%ld,%ld)] %s:     %s (%d), token id %d (%p) followed %p following %p

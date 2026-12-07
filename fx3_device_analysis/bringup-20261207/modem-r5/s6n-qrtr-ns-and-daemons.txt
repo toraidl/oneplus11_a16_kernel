@@ -1,0 +1,88 @@
+=== S6n: Check qrtr-ns (933), qti-modem-daemon, imsqmidaemon, and QMI_DMS lookup ===
+=== ps qrtr-ns (933) fds & stack ===
+total 0
+dr-x------ 2 vendor_qrtr vendor_qrtr  0 2026-12-07 17:59 .
+dr-xr-xr-x 9 vendor_qrtr vendor_qrtr  0 2026-12-07 17:57 ..
+lrwx------ 1 vendor_qrtr vendor_qrtr 64 2026-12-07 17:59 0 -> /dev/null
+lrwx------ 1 vendor_qrtr vendor_qrtr 64 2026-12-07 17:59 1 -> /dev/null
+lrwx------ 1 vendor_qrtr vendor_qrtr 64 2026-12-07 17:59 2 -> /dev/null
+lrwx------ 1 vendor_qrtr vendor_qrtr 64 2026-12-07 17:59 3 -> socket:[38351]
+__do_sys_rt_sigsuspend=== check /vendor/etc/init/qrtr* or init.qcom.rc qrtr ===
+/vendor/etc/init/hw/init.fx3-5.15.rc:6:service fx3_cnss_modules /vendor/bin/vendor_modprobe.sh -a -d /vendor/lib/modules/5.15 pci_msm_drv cfg80211 qrtr_mhi cnss_prealloc cnss_utils cnss_plat_ipc_qmi_svc wlan_firmware_service cnss_nl cnss2 btpower
+/vendor/etc/init/hw/init.qcom.rc:625:service vendor.qrtr-ns /vendor/bin/qrtr-ns -f
+/vendor/etc/init/hw/init.qcom.rc:627:    user vendor_qrtr
+/vendor/etc/init/hw/init.qcom.rc:628:    group vendor_qrtr
+/vendor/etc/init/hw/init.wlan.qcom.rc:695:service vendor.qrtr-ns /vendor/bin/qrtr-ns -f
+/vendor/etc/init/hw/init.wlan.qcom.rc:697:    user vendor_qrtr
+/vendor/etc/init/hw/init.wlan.qcom.rc:698:    group vendor_qrtr
+/odm/etc/init/hw/init.at.qcom.rc:535:service vendor.qrtr-ns /vendor/bin/qrtr-ns -f
+/odm/etc/init/hw/init.at.qcom.rc:537:    user vendor_qrtr
+/odm/etc/init/hw/init.at.qcom.rc:538:    group vendor_qrtr
+=== check /vendor/bin/qti-modem-daemon / subsys_daemon / libqti-radio-service.so ===
+/odm/etc/init/subsys_daemon.rc:5:    stop qti-modem-daemon-0
+/odm/etc/init/subsys_daemon.rc:6:    start qti-modem-daemon-0
+/odm/etc/init/subsys_daemon.rc:9:    stop qti-modem-daemon-1
+/odm/etc/init/subsys_daemon.rc:10:    start qti-modem-daemon-1
+/odm/etc/init/subsys_daemon.rc:17:    stop qti-modem-daemon-1
+/odm/etc/init/subsys_daemon.rc:18:    start qti-modem-daemon-1
+/odm/etc/init/subsys_daemon.rc:21:    stop qti-modem-daemon-1
+/odm/etc/init/subsys_daemon.rc:22:    start qti-modem-daemon-1
+/odm/etc/init/subsys_daemon.rc:25:    stop qti-modem-daemon-1
+/odm/etc/init/subsys_daemon.rc:26:    start qti-modem-daemon-1
+/odm/etc/init/subsys_daemon.rc:29:    stop qti-modem-daemon-1
+/odm/etc/init/subsys_daemon.rc:32:    start qti-modem-daemon-0
+/odm/etc/init/subsys_daemon.rc:59:service qti-modem-daemon-0 /odm/bin/hw/subsys_daemon -l /odm/lib64/libqti-radio-service.so -i 0
+/odm/etc/init/subsys_daemon.rc:65:service qti-modem-daemon-1 /odm/bin/hw/subsys_daemon -l /odm/lib64/libqti-radio-service.so -i 1
+=== check /vendor/etc/init/*netmgr* /vendor/etc/init/*ipa* /vendor/etc/init/*ims* ===
+-rw-r--r-- 1 root root  417 2022-03-30 18:21 /vendor/etc/init/android.hardware.bluetooth@1.0-service-qti.rc
+-rw-r--r-- 1 root root  135 2022-03-30 18:21 /vendor/etc/init/android.hardware.gatekeeper@1.0-service-qti.rc
+-rw-r--r-- 1 root root  144 2022-03-30 18:21 /vendor/etc/init/android.hardware.gnss@2.1-service-qti.rc
+-rw-r--r-- 1 root root  187 2022-03-30 18:21 /vendor/etc/init/android.hardware.keymaster@4.1-service-qti.rc
+-rw-r--r-- 1 root root  145 2022-03-30 18:21 /vendor/etc/init/android.hardware.lights-qti.rc
+-rw-r--r-- 1 root root  454 2022-03-30 18:21 /vendor/etc/init/android.hardware.neuralnetworks@1.3-service-qti.rc
+-rw-r--r-- 1 root root 1761 2022-03-30 18:21 /vendor/etc/init/android.hardware.thermal@2.0-service.qti.rc
+-rw-r--r-- 1 root root 1692 2022-03-30 18:21 /vendor/etc/init/android.hardware.usb@1.2-service-qti.rc
+-rw-r--r-- 1 root root  288 2022-03-30 18:21 /vendor/etc/init/com.qualcomm.qti.wifidisplayhal@1.0-service.rc
+-rw-r--r-- 1 root root  571 2022-03-30 18:21 /vendor/etc/init/dataqti.rc
+-rw-r--r-- 1 root root  412 2022-03-30 18:21 /vendor/etc/init/ims_rtp_daemon.rc
+-rw-r--r-- 1 root root  471 2022-03-30 18:21 /vendor/etc/init/imsdatadaemon.rc
+-rw-r--r-- 1 root root  300 2022-03-30 18:21 /vendor/etc/init/imsqmidaemon.rc
+-rw-r--r-- 1 root root  264 2022-03-30 18:21 /vendor/etc/init/imsrcsd.rc
+-rw-r--r-- 1 root root  163 2022-03-30 18:21 /vendor/etc/init/init-qcril-data.rc
+-rw-r--r-- 1 root root 1736 2022-03-30 18:21 /vendor/etc/init/init.qti.display_boot.rc
+-rw-r--r-- 1 root root  120 2022-03-30 18:21 /vendor/etc/init/init.qti.fm.rc
+-rw-r--r-- 1 root root 2124 2022-03-30 18:21 /vendor/etc/init/init.qti.media.rc
+-rw-r--r-- 1 root root  560 2022-03-30 18:21 /vendor/etc/init/init.qti.qcv.rc
+-rw-r--r-- 1 root root  173 2022-03-30 18:21 /vendor/etc/init/ipa_fws.rc
+-rw-r--r-- 1 root root  469 2022-03-30 18:21 /vendor/etc/init/ipacm-diag.rc
+-rw-r--r-- 1 root root 1680 2022-03-30 18:21 /vendor/etc/init/ipacm.rc
+-rw-r--r-- 1 root root 3717 2022-03-30 18:21 /vendor/etc/init/netmgrd.rc
+-rw-r--r-- 1 root root 1461 2022-03-30 18:21 /vendor/etc/init/qcrild.rc
+-rw-r--r-- 1 root root 2171 2022-03-30 18:21 /vendor/etc/init/vendor.qti.adsprpc-service.rc
+-rw-r--r-- 1 root root 1864 2022-03-30 18:21 /vendor/etc/init/vendor.qti.cdsprpc-service.rc
+-rw-r--r-- 1 root root  341 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.alarm@1.0-service.rc
+-rw-r--r-- 1 root root  288 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.capabilityconfigstore@1.0-service.rc
+-rw-r--r-- 1 root root 1415 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.charger_monitor@1.0-service.rc
+-rw-r--r-- 1 root root  236 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.display.allocator-service.rc
+-rw-r--r-- 1 root root  407 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.display.composer-service.rc
+-rw-r--r-- 1 root root  345 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.display.errflag.write.rc
+-rw-r--r-- 1 root root  388 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.dsp@1.0-service.rc
+-rw-r--r-- 1 root root  421 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.factory@1.0-service.rc
+-rw-r--r-- 1 root root 2151 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.fstman@1.0-service.rc
+-rw-r--r-- 1 root root  536 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.iop@2.0-service.rc
+-rw-r--r-- 1 root root  553 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.perf@2.2-service.rc
+-rw-r--r-- 1 root root  420 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.qccvndhal@1.0-service.rc
+-rw-r--r-- 1 root root  308 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.qseecom@1.0-service.rc
+-rw-r--r-- 1 root root  138 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.qteeconnector@1.0-service.rc
+-rw-r--r-- 1 root root  274 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.sensorscalibrate@1.0-service.rc
+-rw-r--r-- 1 root root  143 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.servicetracker@1.2-service.rc
+-rw-r--r-- 1 root root  261 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.soter@1.0-service.rc
+-rw-r--r-- 1 root root  136 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.tui_comm@1.0-service-qti.rc
+-rw-r--r-- 1 root root  421 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.wifi.wifilearner@1.0-service.rc
+-rw-r--r-- 1 root root 3021 2022-03-30 18:21 /vendor/etc/init/vendor.qti.hardware.wigig.supptunnel@1.0-service.rc
+-rw-r--r-- 1 root root  215 2022-03-30 18:21 /vendor/etc/init/vendor.qti.media.c2@1.0-service.rc
+-rw-r--r-- 1 root root  124 2022-03-30 18:21 /vendor/etc/init/vendor.qti.power.pasrmanager@1.0-service.rc
+-rw-r--r-- 1 root root  552 2022-03-30 18:21 /vendor/etc/init/vendor.qti.qspmhal@1.0-service.rc
+-rw-r--r-- 1 root root  255 2022-03-30 18:21 /vendor/etc/init/vendor.qti.rmt_storage.rc
+-rw-r--r-- 1 root root  308 2022-03-30 18:21 /vendor/etc/init/vendor.qti.tftp.rc
+-rw-r--r-- 1 root root 1959 2022-03-30 18:21 /vendor/etc/init/vendor.sensors.qti.rc

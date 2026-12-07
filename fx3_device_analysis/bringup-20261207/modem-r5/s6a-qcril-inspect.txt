@@ -1,0 +1,240 @@
+=== S6a: qcrild init, logs, fds, pre_init_lock ===
+=== qcrild pids & cmdlines ===
+  476     1 system       u:r:vendor_hal_keymaster_qti:s0 android.hardware.keymaster@4.1-service-qti android.hardware.keymaster@4.1-service-qti
+  478     1 system       u:r:vendor_hal_qseecom_default:s0 vendor.qti.hardware.qseecom@1.0-service vendor.qti.hardware.qseecom@1.0-service
+  539     1 system       u:r:vendor_hal_gatekeeper_qti:s0 android.hardware.gatekeeper@1.0-service-qti android.hardware.gatekeeper@1.0-service-qti
+  720     1 radio        u:r:hal_tetheroffload_default:s0 ipacm                     ipacm
+  828     1 system       u:r:vendor_qccsyshal_qti:s0    qccsyshal@1.2-service       qccsyshal@1.2-service
+  831     1 bluetooth    u:r:hal_bluetooth_default:s0   android.hardware.bluetooth@1.0-service-qti android.hardware.bluetooth@1.0-service-qti
+  836     1 gps          u:r:vendor_hal_gnss_qti:s0     android.hardware.gnss@2.1-service-qti android.hardware.gnss@2.1-service-qti
+  838     1 system       u:r:hal_light_default:s0       android.hardware.lights-service.qti android.hardware.lights-service.qti
+  840     1 system       u:r:vendor_hal_neuralnetworks_default:s0 android.hardware.neuralnetworks@1.3-service-qti android.hardware.neuralnetworks@1.3-service-qti
+  846     1 root         u:r:hal_thermal_default:s0     android.hardware.thermal@2.0-service.qti android.hardware.thermal@2.0-service.qti
+  847     1 root         u:r:vendor_hal_usb_qti:s0      android.hardware.usb@1.2-service-qti android.hardware.usb@1.2-service-qti
+  852     1 system       u:r:vendor_hal_capabilityconfigstore_qti_default:s0 vendor.qti.hardware.capabilityconfigstore@1.0-service vendor.qti.hardware.capabilityconfigstore@1.0-service
+  853     1 system       u:r:hal_graphics_allocator_default:s0 vendor.qti.hardware.display.allocator-service vendor.qti.hardware.display.allocator-service
+  854     1 system       u:r:hal_graphics_composer_default:s0 vendor.qti.hardware.display.composer-service vendor.qti.hardware.display.composer-service
+  856     1 root         u:r:vendor_hal_perf_default:s0 vendor.qti.hardware.perf@2.2-service vendor.qti.hardware.perf@2.2-service
+  859     1 system       u:r:vendor_hal_qccvndhal_qti:s0 vendor.qti.hardware.qccvndhal@1.0-service vendor.qti.hardware.qccvndhal@1.0-service
+  860     1 system       u:r:vendor_hal_qteeconnector_qti:s0 vendor.qti.hardware.qteeconnector@1.0-service vendor.qti.hardware.qteeconnector@1.0-service
+  861     1 system       u:r:vendor_hal_sensorscalibrate_qti_default:s0 vendor.qti.hardware.sensorscalibrate@1.0-service vendor.qti.hardware.sensorscalibrate@1.0-service
+  864     1 system       u:r:vendor_hal_srvctracker_default:s0 vendor.qti.hardware.servicetracker@1.2-service vendor.qti.hardware.servicetracker@1.2-service
+  866     1 system       u:r:vendor_hal_soter_qti:s0    vendor.qti.hardware.soter@1.0-service vendor.qti.hardware.soter@1.0-service
+  869     1 system       u:r:vendor_hal_qspmhal_default:s0 vendor.qti.qspmhal@1.0-service vendor.qti.qspmhal@1.0-service
+  922     1 system       u:r:vendor_hal_esepowermanager_qti:s0 vendor.qti.esepowermanager@1.1-service vendor.qti.esepowermanager@1.1-service
+  927     1 system       u:r:hal_secure_element_default:s0 vendor.qti.secure_element@1.2-service vendor.qti.secure_element@1.2-service
+  985     1 vendor_rfs   u:r:vendor_rfs_access:s0       tftp_server                 tftp_server
+  988     1 system       u:r:vendor_sensors_qti:s0      sensors.qti                 sensors.qti
+ 1376     1 root         u:r:subsystem_daemon:s0        subsys_daemon               subsys_daemon -l /odm/lib64/libqti-radio-service.so -i 0
+ 1421     1 system       u:r:vendor_wfdhdcphalservice_qti:s0 wfdhdcphalservice      wfdhdcphalservice
+ 1432     1 system       u:r:vendor_wifidisplayhalservice_qti:s0 wifidisplayhalservice wifidisplayhalservice
+ 1441     1 radio        u:r:hal_tetheroffload_default:s0 ipacm-diag                ipacm-diag
+ 1485     1 radio        u:r:vendor_netmgrd:s0          netmgrd                     netmgrd
+ 1487     1 radio        u:r:vendor_port-bridge:s0      port-bridge                 port-bridge
+ 1836     1 root         u:r:subsystem_daemon:s0        subsys_daemon               subsys_daemon -l /odm/lib64/libqti-radio-service.so -i 1
+ 7196     1 radio        u:r:rild:s0                    qcrild                      qcrild
+ 7276     1 radio        u:r:rild:s0                    qcrild                      qcrild -c 2
+11959     1 radio        u:r:vendor_qti:s0              qti                         qti
+23662     1 root         u:r:vendor_mdm_helper:s0       mdm_helper                  mdm_helper
+24714 23662 root         u:r:vendor_mdm_helper:s0       ks                          ks -m -p /dev/mhi_0306_02.01.00_pipe_10 -w /dev/block/bootdevice/by-name/ -t -1 -l -g mdm1
+24715 23662 root         u:r:vendor_mdm_helper:s0       [oemnvbkdaemon]             [oemnvbkdaemon]
+27281     1 mediacodec   u:r:mediacodec:s0              media.hwcodec               media.hwcodec /vendor.qti.media.c2@1.0-service
+28633 27272 u0_a110      u:r:vendor_qtidataservices_app:s0:c110,c256,c512,c768 .qtidataservices .qtidataservices
+28634 27272 u0_a276      u:r:vendor_qtelephony:s0:c20,c257,c512,c768 com.qti.phone  com.qti.phone
+=== qcrild rc files ===
+/vendor/etc/init/qcrild.rc:1:service vendor.qcrild /vendor/bin/hw/qcrild
+/vendor/etc/init/qcrild.rc:13:service vendor.qcrild2 /vendor/bin/hw/qcrild -c 2
+/vendor/etc/init/qcrild.rc:25:service vendor.qcrild3 /vendor/bin/hw/qcrild -c 3
+=== grep qcril_pre_init_lock_held in /vendor /odm ===
+/vendor/lib64/libril-qc-hal-qmi.so
+=== qcrild fds & sockets ===
+--- pid 7196 fds ---
+total 0
+dr-x------ 2 radio radio  0 2026-12-07 17:49 .
+dr-xr-xr-x 9 radio radio  0 2026-12-07 17:49 ..
+lrwx------ 1 radio radio 64 2026-12-07 17:49 0 -> /dev/null
+lrwx------ 1 radio radio 64 2026-12-07 17:49 1 -> /dev/null
+lrwx------ 1 radio radio 64 2026-12-07 17:49 10 -> anon_inode:[eventpoll]
+lrwx------ 1 radio radio 64 2026-12-07 17:49 11 -> socket:[564481]
+lrwx------ 1 radio radio 64 2026-12-07 17:49 12 -> socket:[564482]
+lrwx------ 1 radio radio 64 2026-12-07 17:49 13 -> /data/vendor/radio/qcril.db
+lr-x------ 1 radio radio 64 2026-12-07 17:49 14 -> anon_inode:inotify
+lrwx------ 1 radio radio 64 2026-12-07 17:49 15 -> /data/vendor/radio/dummy_file
+lrwx------ 1 radio radio 64 2026-12-07 17:49 16 -> socket:[564486]
+lr-x------ 1 radio radio 64 2026-12-07 17:49 17 -> pipe:[564487]
+l-wx------ 1 radio radio 64 2026-12-07 17:49 18 -> pipe:[564487]
+lrwx------ 1 radio radio 64 2026-12-07 17:49 19 -> socket:[564490]
+lrwx------ 1 radio radio 64 2026-12-07 17:49 2 -> /dev/null
+l-wx------ 1 radio radio 64 2026-12-07 17:49 20 -> /sys/kernel/tracing/trace_marker
+lr-x------ 1 radio radio 64 2026-12-07 17:49 21 -> pipe:[564491]
+l-wx------ 1 radio radio 64 2026-12-07 17:49 22 -> pipe:[564491]
+lrwx------ 1 radio radio 64 2026-12-07 17:49 23 -> socket:[563019]
+lrwx------ 1 radio radio 64 2026-12-07 17:49 24 -> /dev/binderfs/binder
+lr-x------ 1 radio radio 64 2026-12-07 17:49 25 -> pipe:[563020]
+l-wx------ 1 radio radio 64 2026-12-07 17:49 26 -> pipe:[563020]
+lrwx------ 1 radio radio 64 2026-12-07 17:49 27 -> socket:[563179]
+lrwx------ 1 radio radio 64 2026-12-07 17:51 3 -> socket:[562985]
+lrwx------ 1 radio radio 64 2026-12-07 17:49 4 -> /dev/binderfs/hwbinder
+l-wx------ 1 radio radio 64 2026-12-07 17:49 5 -> /sys/kernel/debug/tracing/trace_marker
+lr-x------ 1 radio radio 64 2026-12-07 17:49 6 -> pipe:[564479]
+l-wx------ 1 radio radio 64 2026-12-07 17:49 7 -> pipe:[564479]
+lrwx------ 1 radio radio 64 2026-12-07 17:51 8 -> /dev/binderfs/vndbinder
+lrwx------ 1 radio radio 64 2026-12-07 17:49 9 -> socket:[564480]
+--- pid 7196 stack (first 15 threads) ---
+tid=11983 comm=DedicatedThread wchan=futex_wait_queue_me
+tid=12180 comm=core_init wchan=__arm64_sys_nanosleep
+tid=7196 comm=main wchan=binder_wait_for_work
+tid=7201 comm=DispatcherModul wchan=futex_wait_queue_me
+tid=7202 comm=qcrild wchan=futex_wait_queue_me
+tid=7203 comm=HwBinder:7196_1 wchan=binder_wait_for_work
+tid=7204 comm=qcrild wchan=do_select
+tid=7205 comm=Binder:7196_1 wchan=binder_wait_for_work
+tid=7206 comm=Binder:7196_2 wchan=binder_wait_for_work
+tid=7207 comm=QtiBus-SRV wchan=do_epoll_wait
+tid=7208 comm=QtiBus-MON wchan=unix_stream_data_wait
+tid=7209 comm=QtiBus-PROC wchan=futex_wait_queue_me
+tid=7210 comm=file_observer wchan=inotify_read
+tid=7211 comm=OemModemEndPoin wchan=futex_wait_queue_me
+tid=7212 comm=VoiceModemEndPo wchan=futex_wait_queue_me
+--- pid 7276 fds ---
+total 0
+dr-x------ 2 radio radio  0 2026-12-07 17:49 .
+dr-xr-xr-x 9 radio radio  0 2026-12-07 17:49 ..
+lrwx------ 1 radio radio 64 2026-12-07 17:49 0 -> /dev/null
+lrwx------ 1 radio radio 64 2026-12-07 17:49 1 -> /dev/null
+lrwx------ 1 radio radio 64 2026-12-07 17:49 10 -> /data/vendor/radio/qcril.db
+lr-x------ 1 radio radio 64 2026-12-07 17:49 11 -> anon_inode:inotify
+lrwx------ 1 radio radio 64 2026-12-07 17:49 12 -> /data/vendor/radio/dummy_file
+lrwx------ 1 radio radio 64 2026-12-07 17:49 13 -> socket:[564797]
+lr-x------ 1 radio radio 64 2026-12-07 17:49 14 -> pipe:[564798]
+l-wx------ 1 radio radio 64 2026-12-07 17:49 15 -> pipe:[564798]
+l-wx------ 1 radio radio 64 2026-12-07 17:49 16 -> /sys/kernel/tracing/trace_marker
+lrwx------ 1 radio radio 64 2026-12-07 17:49 17 -> /dev/binderfs/binder
+lrwx------ 1 radio radio 64 2026-12-07 17:49 18 -> socket:[564814]
+lr-x------ 1 radio radio 64 2026-12-07 17:49 19 -> pipe:[564815]
+lrwx------ 1 radio radio 64 2026-12-07 17:49 2 -> /dev/null
+l-wx------ 1 radio radio 64 2026-12-07 17:49 21 -> pipe:[564815]
+lrwx------ 1 radio radio 64 2026-12-07 17:51 3 -> socket:[564787]
+lrwx------ 1 radio radio 64 2026-12-07 17:49 4 -> /dev/binderfs/hwbinder
+l-wx------ 1 radio radio 64 2026-12-07 17:49 5 -> /sys/kernel/debug/tracing/trace_marker
+lr-x------ 1 radio radio 64 2026-12-07 17:49 6 -> pipe:[564789]
+l-wx------ 1 radio radio 64 2026-12-07 17:49 7 -> pipe:[564789]
+lrwx------ 1 radio radio 64 2026-12-07 17:51 8 -> /dev/binderfs/vndbinder
+lrwx------ 1 radio radio 64 2026-12-07 17:49 9 -> socket:[563178]
+--- pid 7276 stack (first 15 threads) ---
+tid=12177 comm=core_init wchan=__arm64_sys_nanosleep
+tid=7276 comm=main wchan=binder_wait_for_work
+tid=7279 comm=DispatcherModul wchan=futex_wait_queue_me
+tid=7280 comm=qcrild wchan=futex_wait_queue_me
+tid=7281 comm=HwBinder:7276_1 wchan=binder_wait_for_work
+tid=7282 comm=qcrild wchan=do_select
+tid=7283 comm=Binder:7276_1 wchan=binder_wait_for_work
+tid=7284 comm=Binder:7276_2 wchan=binder_wait_for_work
+tid=7285 comm=QtiBus-MON wchan=unix_stream_data_wait
+tid=7286 comm=QtiBus-PROC wchan=futex_wait_queue_me
+tid=7287 comm=file_observer wchan=inotify_read
+tid=7288 comm=OemModemEndPoin wchan=futex_wait_queue_me
+tid=7289 comm=VoiceModemEndPo wchan=futex_wait_queue_me
+tid=7290 comm=NasModemEndPoin wchan=futex_wait_queue_me
+tid=7291 comm=ImsaModemEndPoi wchan=futex_wait_queue_me
+=== logcat radio for qcrild pids ===
+12-07 17:49:17.297  7196  7196 D RILD    : RIL_Init RIL_register completed
+12-07 17:49:17.297  7196  7196 D RILD    : RIL_register_socket completed
+12-07 17:49:17.300  7196  7201 D VirtualRILService: handleQcrilInitMessage 0
+12-07 17:49:17.301  7196  7201 D VirtualIMSService: handleQcrilInitMessage 0
+12-07 17:49:18.093  7196  7203 D RILC    : setResponseFunctions_1_5
+12-07 17:49:18.093  7196  7203 D RILC    : RadioImpl_1_5::setResponseFunctions_nolock
+12-07 17:49:18.093  7196  7203 D RILC    : RadioImpl_1_4::setResponseFunctions_nolock
+12-07 17:49:18.094  7196  7203 D RILC    : RadioImpl_1_3::setResponseFunctions_nolock
+12-07 17:49:18.095  7196  7203 D RILC    : RadioImpl_1_2::setResponseFunctions_nolock
+12-07 17:49:18.097  7196  7203 D RILC    : rilConnectedInd
+12-07 17:49:18.098  7196  7203 D RILC    : radioStateChangedInd: radioState 1
+12-07 17:49:18.098  7196  7203 I RILC    : RIL Daemon version: Qualcomm RIL 1.0
+12-07 17:49:18.127  7196  7196 D RILC    : setResponseFunctions_1_5
+12-07 17:49:18.127  7196  7196 D RILC    : RadioImpl_1_5::setResponseFunctions_nolock
+12-07 17:49:18.128  7196  7196 D RILC    : RadioImpl_1_4::setResponseFunctions_nolock
+12-07 17:49:18.128  7196  7196 D RILC    : RadioImpl_1_3::setResponseFunctions_nolock
+12-07 17:49:18.128  7196  7196 D RILC    : RadioImpl_1_2::setResponseFunctions_nolock
+12-07 17:49:18.129  7196  7196 D RILC    : rilConnectedInd
+12-07 17:49:18.129  7196  7196 D RILC    : radioStateChangedInd: radioState 1
+12-07 17:49:18.129  7196  7196 I RILC    : RIL Daemon version: Qualcomm RIL 1.0
+12-07 17:49:18.157  7196  7203 D RILC    : setRadioPower: serial 702166678 on 1
+12-07 17:49:18.161  7196  7203 D RILC    : setRadioPower: serial 702166681 on 0
+12-07 17:49:18.175  7196  7196 D RILC    : setRadioPower: serial 702166683 on 1
+12-07 17:49:19.170  7276  7276 D OplusRaidoAidlModule: OplusRadioAidlModule Created
+12-07 17:49:19.170  7276  7276 D OplusRaidoAidlModule: OplusRadioAidlModule : Module init
+12-07 17:49:19.181  7276  7276 D OplusUimModule: OplusUimModule - Constructor
+12-07 17:49:19.214  7276  7276 D VirtualRILService: create VitualRILService
+12-07 17:49:19.214  7276  7276 D VirtualRILService: handleQcrilInitMessage isVirtualCommPropEnabled 1
+12-07 17:49:19.216  7276  7276 D VirtualIMSService: create VirtualIMSService
+12-07 17:49:19.216  7276  7276 D VirtualIMSService: handleQcrilInitMessage isVirtualCommPropEnabled 1
+12-07 17:49:19.217  7276  7276 D RILD    : **RIL Daemon Started**
+12-07 17:49:19.217  7276  7276 D RILD    : **RILd param count=3**
+12-07 17:49:19.217  7276  7276 D RILD    : RIL_Init argc = 3 clientId = 2
+12-07 17:49:19.218  7276  7276 D RILD    : deviceInfoServiceModule found and loaded
+12-07 17:49:19.218  7276  7276 E RILQ    : log to /data/vendor/radio/ril_log for QCRIL logging is not enabled
+12-07 17:49:19.218  7276  7276 E RILQ    : Fail to initialize Diag for QCRIL logging
+12-07 17:49:19.223  7276  7276 W RILC    : RIL_onUnsolicitedResponse called before RIL_register
+12-07 17:49:19.224  7276  7276 D VirtualRILService: handleRadioStateChangeMessage slot0
+12-07 17:49:19.224  7276  7276 D VirtualRILService: handleRadioStateChangeMessage sendRequestToPeer radio state = 1
+12-07 17:49:19.224  7276  7276 D VirtualRILService: handleRadioStateChangeMessage CommService unavalible on slot0
+12-07 17:49:19.228  7276  7282 W RILC    : RIL_onUnsolicitedResponse called before RIL_register
+12-07 17:49:19.232  7276  7282 W RILC    : RIL_onUnsolicitedResponse called before RIL_register
+12-07 17:49:19.236  7276  7276 D RILD    : RIL_Init rilInit completed
+12-07 17:49:19.236  7276  7276 I RILC    : SIM_COUNT: 1
+12-07 17:49:19.236  7276  7276 E RILC    : RIL_register: RIL version 15
+12-07 17:49:19.236  7276  7276 I RILC    : s_registerCalled flag set, 1
+12-07 17:49:19.236  7276  7279 D OplusRaidoAidlModule: OplusRadioAidlModule : handleQcrilInit.
+12-07 17:49:19.236  7276  7279 D OplusRaidoAidlModule: OplusRadioAidlModule : initOplusImsRadio.
+12-07 17:49:19.236  7276  7279 D OplusRaidoAidlModule: initOplusRadio : Create OplusRadioImpl...
+12-07 17:49:19.237  7276  7279 D OplusRaidoAidlService: OplusRadioAidlImpl[1] OplusRadioAidlImpl Created
+12-07 17:49:19.237  7276  7279 D OplusRaidoAidlService: OplusRadioAidlImpl[1] registerService serviceName = vendor.oplus.hardware.radio.IRadioStable/OplusRadio1
+12-07 17:49:19.239  7276  7279 D OplusRaidoAidlModule: Oplus RADIO AIDL Service status = 0
+12-07 17:49:19.245  7276  7276 I RILC    : RILHIDL called registerService
+12-07 17:49:19.245  7276  7276 D RILD    : RIL_Init RIL_register completed
+12-07 17:49:19.245  7276  7276 D RILD    : RIL_register_socket completed
+12-07 17:49:19.246  7276  7312 D OplusCarrierIdentifierAIDL: [1] setCallback success for client 0
+12-07 17:49:19.246  7276  7312 D OplusCarrierIdentifierAIDL: [1] setCarrierIdentifierIndEnable : serial = 0x10000004, enable = 1
+12-07 17:49:19.246  7276  7312 E OplusUimModule: [1] try enable 1
+12-07 17:49:19.246  7276  7312 D OplusCarrierIdentifierAIDL: [1] setCarrierIdentifierIndEnableResponse to client 0, serial = 0x10000004
+12-07 17:49:19.246  7276  7308 D RIL_SAP : sap_register_service status=0
+12-07 17:49:19.247  7276  7315 D OplusRaidoAidlService: OplusRadioAidlImpl[1] setCallback
+12-07 17:49:19.247  7276  7315 D OplusRaidoAidlService: OplusRadioAidlImpl[1] setCallback_nolock
+12-07 17:49:19.247  7276  7315 D OplusRaidoAidlService: OplusRadioAidlImpl[1] setCallback Sucessedd
+12-07 17:49:19.247  7276  7312 D OplusCarrierIdentifierAIDL: [1] setCallback success for client 1
+12-07 17:49:19.247  7276  7312 D OplusCarrierIdentifierAIDL: [1] setCarrierIdentifierIndEnable : serial = 0x20000004, enable = 1
+12-07 17:49:19.247  7276  7312 E OplusUimModule: [1] try enable 1
+12-07 17:49:19.247  7276  7312 D OplusCarrierIdentifierAIDL: [1] setCarrierIdentifierIndEnableResponse to client 1, serial = 0x20000004
+12-07 17:49:19.253  7276  7279 D VirtualRILService: handleQcrilInitMessage 1
+12-07 17:49:19.254  7276  7279 D VirtualIMSService: handleQcrilInitMessage 1
+12-07 17:49:20.124  7276  7281 D RILC    : setResponseFunctions_1_5
+12-07 17:49:20.125  7276  7281 D RILC    : RadioImpl_1_5::setResponseFunctions_nolock
+12-07 17:49:20.126  7276  7281 D RILC    : RadioImpl_1_4::setResponseFunctions_nolock
+12-07 17:49:20.127  7276  7281 D RILC    : RadioImpl_1_3::setResponseFunctions_nolock
+12-07 17:49:20.127  7276  7281 D RILC    : RadioImpl_1_2::setResponseFunctions_nolock
+12-07 17:49:20.129  7276  7281 D RILC    : rilConnectedInd
+12-07 17:49:20.129  7276  7281 D RILC    : radioStateChangedInd: radioState 1
+12-07 17:49:20.129  7276  7281 I RILC    : RIL Daemon version: Qualcomm RIL 1.0
+12-07 17:49:20.145  7276  7276 D RILC    : setResponseFunctions_1_5
+12-07 17:49:20.145  7276  7276 D RILC    : RadioImpl_1_5::setResponseFunctions_nolock
+12-07 17:49:20.145  7276  7276 D RILC    : RadioImpl_1_4::setResponseFunctions_nolock
+12-07 17:49:20.146  7276  7276 D RILC    : RadioImpl_1_3::setResponseFunctions_nolock
+12-07 17:49:20.146  7276  7276 D RILC    : RadioImpl_1_2::setResponseFunctions_nolock
+12-07 17:49:20.146  7276  7276 D RILC    : rilConnectedInd
+12-07 17:49:20.146  7276  7276 D RILC    : radioStateChangedInd: radioState 1
+12-07 17:49:20.146  7276  7276 I RILC    : RIL Daemon version: Qualcomm RIL 1.0
+12-07 17:49:20.174  7276  7276 D RILC    : setRadioPower: serial 901715353 on 1
+12-07 17:49:20.176  7276  7276 D RILC    : setRadioPower: serial 901715356 on 0
+12-07 17:49:20.179  7276  7276 D RILC    : setRadioPower: serial 901715358 on 1
+12-07 17:51:51.022  5359  5359 I adbd    : echo "=== S6a: qcrild init, logs, fds, pre_init_lock ==="
+12-07 17:51:51.022  5359  5359 I adbd    : echo "=== qcrild pids & cmdlines ==="
+12-07 17:51:51.022  5359  5359 I adbd    : ps -A -o PID,PPID,USER,LABEL,NAME,ARGS | grep -iE "qcril|rild|mdm_helper|netmgrd|port-bridge|ipacm|qti|rmt_storage|tftp" | grep -v grep
+12-07 17:51:51.022  5359  5359 I adbd    : echo "=== qcrild rc files ==="
+12-07 17:51:51.022  5359  5359 I adbd    : grep -rn "qcrild" /vendor/etc/init /odm/etc/init /system/etc/init 2>/dev/null || true
+12-07 17:51:51.022  5359  5359 I adbd    : echo "=== grep qcril_pre_init_lock_held in /vendor /odm ==="
+12-07 17:51:51.022  5359  5359 I adbd    : grep -rla "qcril_pre_init_lock_held" /vendor/bin /vendor/lib64 /odm/bin /odm/lib64 2>/dev/null | head -20 || true
+12-07 17:51:51.022  5359  5359 I adbd    : echo "=== qcrild fds & sockets ==="
+12-07 17:51:51.022  5359  5359 I adbd    : for p in $(pidof qcrild); do
+12-07 17:51:51.022  5359  5359 I adbd    : echo "=== logcat radio for qcrild pids ==="
+12-07 17:51:51.022  5359  5359 I adbd    : PIDS=$(pidof qcrild | tr " " "|")
+12-07 17:51:51.022  5359  5359 I adbd    : logcat -b radio -b main -d | grep -E "(${PIDS:-qcrild})|RILQ|qcril|QMI_FW|qmi_cci|qmi_client|mdmdetect" | tail -100 || true

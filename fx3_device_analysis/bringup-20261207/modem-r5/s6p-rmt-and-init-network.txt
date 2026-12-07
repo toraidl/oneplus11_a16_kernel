@@ -1,0 +1,33 @@
+=== S6p: Check rmt_storage, oemnvbkdaemon, tftp_server, servreg ===
+-rwxr-xr-x 1 root shell 1952296 2022-03-30 18:21 /vendor/bin/rmt_storage
+[init.svc.vendor.rmt_storage]: [stopped]
+[init.svc_debug_pid.vendor.rmt_storage]: []
+[ro.boottime.vendor.rmt_storage]: [9309627860]
+[vendor.modem_dump_action]: [1]
+=== dmesg rmt_storage / oemnvbk / tftp / chmod_sdx55m ===
+=== /odm/etc/init/init.network.rc (lines 80-130) ===
+    user root
+    group root
+    oneshot
+
+service remove_sdx55m /vendor/bin/sh /odm/bin/init.network.removedump.sh
+    class modemdump
+    user root
+    group root
+    oneshot
+
+on property:vendor.modem_dump_action=1
+    start chmod_sdx55m
+
+#Weidong.Chen@PSW.NW.RF, 2020.2.20
+#Add for remove useless modem dump
+on property:vendor.modem_dump_action=2
+    start remove_sdx55m
+#endif
+
+#WangWeiwei@NETWORK.STABILITY.XXX,2020/08/05,Add for debug modem crash.
+#Add for remove useless modem dump
+on property:persist.sys.agingtest=1
+   setprop persist.vendor.kickstart.verbose 1
+#endif
+=== check who owns QRTR port 16485 (svc 770) and 16414 (svc 4096) ===

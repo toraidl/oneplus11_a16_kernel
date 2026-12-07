@@ -1,0 +1,121 @@
+=== S6m: Check qrtr_ns/log earlier entries, servreg, pd-mapper, and netmgrd/qcrild ===
+=== check /vendor/etc/data/netmgr_config.xml for sdx55 / mdm / mhi ===
+42-      <data name="num_modems" type="int"> 2 </data>
+43-      <list name="modems_enabled">
+44-         <data type="int"> 1 </data> <!-- MODEM_MSM -->
+45:         <data type="int"> 0 </data> <!-- MODEM_MDM -->
+46-      </list>
+47-
+48-      <data name="control_ports_len" type="int"> 8 </data>
+--
+98-   </listitem>
+99-
+100-   <!-- Fusion4 parameters -->
+101:   <listitem name = "mdm">
+102-
+103-      <data name="qmi_dpm_enabled" type="int"> 0 </data>
+104-      <data name="wda_data_format_enabled" type="int"> 1 </data>
+--
+126-      <data name="num_modems" type="int"> 2 </data>
+127-      <list name="modems_enabled">
+128-         <data type="int"> 1 </data> <!-- MODEM_MSM -->
+129:         <data type="int"> 0 </data> <!-- MODEM_MDM -->
+130-      </list>
+131-
+132-      <data name="control_ports_len" type="int"> 8 </data>
+--
+189-      <data name="ep_type" type="int"> 3 </data> <!-- PCIE -->
+190-
+191-      <data name="single_qmux_ch_enabled" type="int"> 1 </data>
+192:      <data name="single_qmux_ch_conn_id_str" type="string"> rmnet_mhi0 </data>
+193:      <data name="single_qmux_ch_name" type="string"> MHICTL0 </data>
+194-
+195-      <data name="rmnet_data_enabled" type="int"> 1 </data>
+196-      <data name="dataformat_agg_dl_pkt" type="int"> 1 </data>
+--
+201-      <data name="dataformat_ul_data_aggregation_protocol" type="int"> 5 </data>
+202-      <data name="dataformat_dl_gro_enabled" type="int"> 0 </data>
+203-      <data name="dataformat_ul_gso_enabled" type="int"> 0 </data>
+204:      <data name="phys_net_dev" type="string"> rmnet_mhi0 </data>
+205-      <data name="pnd_rps_mask" type="int"> 1 </data>
+206-      <data name="qos_via_idl" type="int"> 0 </data>
+207-      <data name="netdev_budget" type="int"> 9 </data>
+--
+211-      <data name="num_modems" type="int"> 2 </data>
+212-      <list name="modems_enabled">
+213-         <data type="int"> 1 </data> <!-- MODEM_MSM -->
+214:         <data type="int"> 0 </data> <!-- MODEM_MDM -->
+215-      </list>
+216-
+217-      <data name="control_ports_len" type="int"> 8 </data>
+--
+274-      <data name="ep_type" type="int"> 3 </data> <!-- PCIE -->
+275-
+276-      <data name="single_qmux_ch_enabled" type="int"> 1 </data>
+277:      <data name="single_qmux_ch_conn_id_str" type="string"> rmnet_mhi0 </data>
+278:      <data name="single_qmux_ch_name" type="string"> MHICTL0 </data>
+279-
+280-      <data name="rmnet_data_enabled" type="int"> 1 </data>
+281-      <data name="rtm_rmnet_data_enabled" type="int"> 1 </data>
+--
+287-      <data name="dataformat_ul_data_aggregation_protocol" type="int"> 5 </data>
+288-      <data name="dataformat_dl_gro_enabled" type="int"> 0 </data>
+=== check /sys/bus/mhi/devices/mhi1_IPCR ===
+total 0
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 .
+drwxr-xr-x 31 root root    0 2026-12-07 17:45 ..
+lrwxrwxrwx  1 root root    0 2026-12-07 17:53 driver -> ../../../../../../../../../bus/mhi/drivers/qcom_mhi_qrtr
+-r--r--r--  1 root root 4096 2026-12-07 17:59 oem_pk_hash
+drwxr-xr-x  2 root root    0 2026-12-07 17:59 power
+-r--r--r--  1 root root 4096 2026-12-07 17:59 serial_number
+lrwxrwxrwx  1 root root    0 2026-12-07 17:59 subsystem -> ../../../../../../../../../bus/mhi
+-rw-r--r--  1 root root 4096 2026-12-07 17:59 uevent
+=== check /proc/net/unix for qmux / qcril / rild / netmgr / ipa ===
+0000000000000000: 00000002 00000000 00000000 0002 01 842659 /dev/socket/qti_dpm_uds_file
+0000000000000000: 00000002 00000000 00000000 0002 01 467435 /data/system/unsolzygotesocket
+0000000000000000: 00000002 00000000 00010000 0001 01 564480 /dev/socket/qmux_radio/ril_ipc
+0000000000000000: 00000002 00000000 00010000 0001 01 48115 /dev/socket/netmgr/netmgr_priority_notify_socket
+0000000000000000: 00000002 00000000 00000000 0002 01 65765 /dev/socket/ipacm_log_file
+0000000000000000: 00000003 00000000 00000000 0001 03 564482 /dev/socket/qmux_radio/ril_ipc
+0000000000000000: 00000003 00000000 00000000 0001 03 563179 /dev/socket/qmux_radio/ril_ipc
+=== check /sys/kernel/debug/ipc_logging/qrtr_ns/log (first 40 lines) ===
+[  1378.595647748/       0x62f86f650] cmd:0xa SVC[0x2:0x0]
+[  1378.597434466/       0x62f877c51] cmd:0xa SVC[0x2:0x0]
+[  1378.598376602/       0x62f87c2fa] cmd:0x6 addr[0x1:0x6261]
+[  1378.598816810/       0x62f87e3fe] cmd:0xa SVC[0x2:0x0]
+[  1378.598872018/       0x62f87e822] cmd:0x6 addr[0x1:0x6260]
+[  1378.599173529/       0x62f87febe] cmd:0x6 addr[0x1:0x6262]
+[  1378.599475716/       0x62f881569] cmd:0xa SVC[0x2:0x0]
+[  1378.599536289/       0x62f8819f3] cmd:0xa SVC[0x2:0x0]
+[  1378.599596550/       0x62f881e79] cmd:0x6 addr[0x1:0x6264]
+[  1378.599843164/       0x62f8830f8] cmd:0x6 addr[0x1:0x6263]
+[  1378.600125977/       0x62f88462e] cmd:0xa SVC[0x2:0x0]
+[  1378.600160508/       0x62f8848c5] cmd:0x6 addr[0x1:0x6265]
+[  1379.606447594/       0x630af184d] cmd:0xa SVC[0x2:0x0]
+[  1379.606509626/       0x630af1cf3] cmd:0x6 addr[0x1:0x6266]
+[  1379.606960407/       0x630af3ec3] cmd:0xa SVC[0x2:0x0]
+[  1379.607001344/       0x630af41d4] cmd:0x6 addr[0x1:0x6267]
+[  1379.607116605/       0x630af4a79] cmd:0xa SVC[0x2:0x0]
+[  1379.607382178/       0x630af5e65] cmd:0xa SVC[0x2:0x0]
+[  1379.607419001/       0x630af6127] cmd:0x6 addr[0x1:0x6269]
+[  1379.607525407/       0x630af6923] cmd:0x6 addr[0x1:0x6268]
+[  1379.607644782/       0x630af7217] cmd:0xa SVC[0x2:0x0]
+[  1379.607858376/       0x630af821c] cmd:0x6 addr[0x1:0x626a]
+[  1379.608116084/       0x630af956f] cmd:0xa SVC[0x2:0x0]
+[  1379.608147334/       0x630af97c8] cmd:0x6 addr[0x1:0x626b]
+[  1380.614157493/       0x631d6528b] cmd:0xa SVC[0x2:0x0]
+[  1380.615178743/       0x631d69f23] cmd:0xa SVC[0x2:0x0]
+[  1380.615901348/       0x631d6d555] cmd:0x6 addr[0x1:0x626c]
+[  1380.616310670/       0x631d6f408] cmd:0xa SVC[0x2:0x0]
+[  1380.616360202/       0x631d6f7be] cmd:0x6 addr[0x1:0x626d]
+[  1380.616692598/       0x631d710ac] cmd:0xa SVC[0x2:0x0]
+[  1380.616737285/       0x631d71407] cmd:0x6 addr[0x1:0x626e]
+[  1380.617034056/       0x631d72a48] cmd:0xa SVC[0x2:0x0]
+[  1380.617076556/       0x631d72d78] cmd:0x6 addr[0x1:0x626f]
+[  1380.617361712/       0x631d742dc] cmd:0xa SVC[0x2:0x0]
+[  1380.617403275/       0x631d745fa] cmd:0x6 addr[0x1:0x6270]
+[  1380.617684785/       0x631d75b17] cmd:0x6 addr[0x1:0x6271]
+[  1381.624084528/       0x632fe3312] cmd:0xa SVC[0x2:0x0]
+[  1381.624152080/       0x632fe3823] cmd:0x6 addr[0x1:0x6272]
+[  1381.624554424/       0x632fe5650] cmd:0xa SVC[0x2:0x0]
+[  1381.624594840/       0x632fe5957] cmd:0x6 addr[0x1:0x6273]

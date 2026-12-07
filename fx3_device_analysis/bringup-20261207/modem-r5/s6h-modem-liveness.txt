@@ -1,0 +1,68 @@
+=== S6h: SDX55M liveness (GPIOs, IRQs, MHI MSI, QMI_TEST) ===
+454:          1          0          0          0          0          0          0          0   msmgpio  81 Edge      msm_pcie_wake
+455:          1          0          0          0          0          0          0          0   msmgpio  87 Edge      msm_pcie_wake
+458:         38          0          0          0          0          0          0          0  gic_msm_pci_msi 524289 Edge      mhi
+459:         78          0          0          0          0          0          0          0  gic_msm_pci_msi 524290 Edge      mhi
+506:          0          0          0          0          0          0          0          0   msmgpio   1 Edge      mdm errfatal
+507:          1          0          0          0          0          0          0          0   msmgpio   3 Edge      mdm status
+509:         11          0          0          0          0          0          0          0  gic_msm_pci_msi 268959745 Edge      mhi
+510:        535          0          0          0          0          0          0          0  gic_msm_pci_msi 268959746 Edge      mhi
+511:        203          0          0          0          0          0          0          0  gic_msm_pci_msi 268959747 Edge      mhi
+512:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959748 Edge      mhi
+513:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959749 Edge      mhi
+514:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959750 Edge      mhi
+515:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959751 Edge      mhi
+516:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959752 Edge      mhi
+517:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959753 Edge      mhi
+=== GPIOs 298(errfatal), 300(status), 353(ap2mdm_status), 354(ap2mdm_errfatal) ===
+=== esoc-mdm ipc_log ===
+=== check /vendor/bin/qmi-framework-tests/qmi_test_mt_client_init_instance --help ===
+To show usage: /vendor/bin/qmi-framework-tests/qmi_test_mt_client_init_instance -h
+*************************************************************
+Usage: /vendor/bin/qmi-framework-tests/qmi_test_mt_client_init_instance PARAMS can be:
+  -q,          Use this option to enable QMUX
+  -h,          Help Option to print Usage
+  -t <value>,  number of threads to be launched
+  -i <value>,  Instance ID of the Test QMI service
+  -n <value>,  Number to iterations of client init
+  -d <value>,  Time in ms to wait for the service 
+
+*************************************************************
+=== check /sys/bus/mhi/devices/mhi1/state or uevent ===
+total 0
+drwxr-xr-x 31 root root    0 2026-12-07 17:45 .
+drwxr-xr-x  6 root root    0 2026-12-07 17:44 ..
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_ADSP_0
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_ADSP_1
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_ADSP_2
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_ADSP_3
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_AUDIO_VOICE_0
+drwxr-xr-x  4 root root    0 2026-12-07 17:45 mhi1_DCI
+drwxr-xr-x  4 root root    0 2026-12-07 17:45 mhi1_DIAG
+drwxr-xr-x  4 root root    0 2026-12-07 17:45 mhi1_DUN
+drwxr-xr-x  5 root root    0 2026-12-07 17:45 mhi1_EFS
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_IPCR
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_IP_CTRL
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_IP_HW0
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_IP_HW0_RSC
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_IP_HW_ADPL
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_IP_HW_MHIP_0
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_IP_HW_MHIP_1
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_IP_HW_QDSS
+drwxr-xr-x  4 root root    0 2026-12-07 17:45 mhi1_LOOPBACK
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_QDSS
+drwxr-xr-x  4 root root    0 2026-12-07 17:45 mhi1_QMI0
+drwxr-xr-x  4 root root    0 2026-12-07 17:45 mhi1_QMI1
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_RMNET_CTL
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_SLPI_0
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_SLPI_1
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_SLPI_2
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 mhi1_SLPI_3
+drwxr-xr-x  4 root root    0 2026-12-07 17:45 mhi1_TF
+-r--r--r--  1 root root 4096 2026-12-07 17:54 oem_pk_hash
+drwxr-xr-x  2 root root    0 2026-12-07 17:54 power
+-r--r--r--  1 root root 4096 2026-12-07 17:54 serial_number
+lrwxrwxrwx  1 root root    0 2026-12-07 17:54 subsystem -> ../../../../../../../../bus/mhi
+-rw-r--r--  1 root root 4096 2026-12-07 17:54 uevent
+drwxr-xr-x  3 root root    0 2026-12-07 17:45 wakeup
+MODALIAS=mhi:mhi1

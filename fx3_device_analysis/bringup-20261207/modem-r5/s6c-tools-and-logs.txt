@@ -1,0 +1,101 @@
+=== check qrtr/qmi tools on device ===
+/vendor/bin/qrtr-lookup
+/vendor/bin/qrtr-ns
+ls: /vendor/bin/*ril*: No such file or directory
+/vendor/bin/imsqmidaemon
+/vendor/bin/init.mdm.sh
+/vendor/bin/mdm_helper
+/vendor/bin/mdm_helper_proxy
+/vendor/bin/netmgrd
+/vendor/bin/qmipriod
+/vendor/bin/qrtr-cfg
+/vendor/bin/qrtr-lookup
+/vendor/bin/qrtr-ns
+/vendor/bin/ssgqmigd
+
+/vendor/bin/qmi-framework-tests:
+qmi_test_mt_client_init_instance
+=== check /proc/net/qrtr or sockstat ===
+anycast6
+arp
+arp_tables_matches
+arp_tables_names
+arp_tables_targets
+can
+can-bcm
+dev
+dev_mcast
+dev_snmp6
+fib_trie
+fib_triestat
+hci
+hidp
+icmp
+icmp6
+if_inet6
+igmp
+igmp6
+ip6_flowlabel
+ip6_tables_matches
+ip6_tables_names
+ip6_tables_targets
+ip6t_hashlimit
+ip_tables_matches
+ip_tables_names
+ip_tables_targets
+ipt_hashlimit
+ipv6_route
+l2cap
+mcfilter
+mcfilter6
+netfilter
+netlink
+netstat
+nf_conntrack
+nf_conntrack_expect
+packet
+pfkey
+pppol2tp
+protocols
+psched
+ptype
+raw
+raw6
+rfcomm
+route
+rt6_stats
+rt_cache
+sco
+snmp
+snmp6
+sockstat
+sockstat6
+softnet_stat
+stat
+tcp
+tcp6
+udp
+udp6
+udplite
+udplite6
+unix
+vlan
+wireless
+xfrm_stat
+xt_quota
+=== check netmgrd & qti & tftp_server logs ===
+12-07 17:51:51.022  5359  5359 I adbd    : ps -A -o PID,PPID,USER,LABEL,NAME,ARGS | grep -iE "qcril|rild|mdm_helper|netmgrd|port-bridge|ipacm|qti|rmt_storage|tftp" | grep -v grep
+12-07 17:51:51.022  5359  5359 I adbd    : echo "=== grep qcril_pre_init_lock_held in /vendor /odm ==="
+12-07 17:51:51.022  5359  5359 I adbd    : grep -rla "qcril_pre_init_lock_held" /vendor/bin /vendor/lib64 /odm/bin /odm/lib64 2>/dev/null | head -20 || true
+12-07 17:51:51.022  5359  5359 I adbd    : logcat -b radio -b main -d | grep -E "(${PIDS:-qcrild})|RILQ|qcril|QMI_FW|qmi_cci|qmi_client|mdmdetect" | tail -100 || true
+12-07 17:52:14.288  5359  5359 I adbd    : echo "=== S6b: qrtr_ns log, core_init backtrace, qcrild.rc ==="
+12-07 17:52:14.288  5359  5359 I adbd    : echo "=== /sys/kernel/debug/ipc_logging/qrtr_ns/log (last 80 lines) ==="
+12-07 17:52:14.288  5359  5359 I adbd    : cat /sys/kernel/debug/ipc_logging/qrtr_ns/log 2>&1 | tail -80 || true
+12-07 17:52:14.288  5359  5359 I adbd    : echo "=== dmesg qrtr_ns new_server (ALL) ==="
+12-07 17:52:14.288  5359  5359 I adbd    : dmesg | grep "qrtr_ns new_server" | tail -80 || true
+12-07 17:52:51.304  5359  5359 I adbd    : echo "=== check qrtr/qmi tools on device ==="
+12-07 17:52:51.304  5359  5359 I adbd    : which qrtr-lookup qrtr-ns qmi_simple_ril_test qmicli 2>&1 || true
+12-07 17:52:51.304  5359  5359 I adbd    : ls /vendor/bin/*qrtr* /vendor/bin/*qmi* /vendor/bin/*ril* /vendor/bin/*mdm* /vendor/bin/*netmgr* 2>&1 || true
+12-07 17:52:51.304  5359  5359 I adbd    : echo "=== check /proc/net/qrtr or sockstat ==="
+12-07 17:52:51.304  5359  5359 I adbd    : echo "=== check netmgrd & qti & tftp_server logs ==="
+12-07 17:52:51.304  5359  5359 I adbd    : logcat -b main -b radio -d | grep -iE "netmgr|qmi_cci|qrtr|QMI_FW|qcril_pre_init|mdm_detect|esoc0" | tail -60 || true
