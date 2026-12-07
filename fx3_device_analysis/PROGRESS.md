@@ -14409,3 +14409,19 @@ review-charging-20261205/runtime-20261205-neon2/.
   offline. Recommendation: keep this module as a base, but for the garble treat Plan A (DTBO single-TE convergence)
   as the low-risk path; if Plan B is kept, it needs a DT patch (panel te1 states, h-sync-skew, min-fps tables) plus a
   display-safe image with the reordered `modules.load`, tested with `dmesg | grep -i adfr` and sysfs readback.
+
+## 2026-12-07 (10th) -- device back at 192.168.144.247; AMSS survived; IPA probe attempt failed
+- Reconnected over Wi-Fi adb at `192.168.144.247:5555` (PEDM00, su ok). The earlier "offline" was **not** a hang:
+  uptime 1:36 with no reboot since the S7 window, and the runtime modem session is still alive
+  (`remoteproc3=running`, `subsys0=ONLINE`, full `mhi1` channel set). Set `svc power stayon true` and a 30 min
+  screen timeout for the session.
+- Ran the prepared minimal QRTR IPA probe (`s7a-qmi-ipa-probe`, node 3 port 17, platform_type 6):
+  - `0x0020 QMI_IPA_INDICATION_REGISTER_REQ_V01` -> reply with `QMI_RESULT=1` (failure), `error=0x0030 (48)`;
+  - `0x0021 QMI_IPA_INIT_MODEM_DRIVER_REQ_V01` -> **timeout**, no reply.
+- `qrtr-lookup` before/after is unchanged: node 3 still only 66/15/21/24/23/22/36/49/17/34; DMS(2)/NAS(3)/
+  WDS(1)/UIM(11) never appear; `gsm.version.baseband` and `gsm.sim.state` remain empty.
+- Evidence: `bringup-20261207/modem-r5/s7b-qmi-ipa-probe-run.txt`, `s7b-qrtr-before.txt`, `s7b-qrtr-after.txt`.
+- Follow-up sent to the same owner: validate the probe against the in-tree IPA QMI headers
+  (`include/uapi/linux/ipa_qmi.h`, `ipa_fmwk`, `drivers/net/ipa`), the stock 4.19 IPA sequence and the
+  correct LE_MHI platform enum/order; if 0x21 still times out, move to building `mhi_netdev` + `rmnet_ctl`
+  (no unloads while `mhi1` channels are live).
