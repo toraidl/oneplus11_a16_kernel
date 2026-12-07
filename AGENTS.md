@@ -219,3 +219,11 @@ free/cheap models for mechanical file-scoped artifact-verifiable
 tasks; judgment stays premium (Sol reviews + hard problems, Luna
 MAX heavy implementation); coordinator verifies cheaply before
 commit; model/provider switches need operator approval.
+
+## Find X3 5.15 Enforcing Module Split (boot vs vendor)
+
+Single source of truth: `fx3_device_analysis/MODULE_LAYOUT.md`.
+- **SELinux Enforcing is active** (`fx3sel.permissive=0`, KSU-free boot/vendor startup). Legacy `/data/local/tmp/fx3mods` + `u:r:kernel:s0` ramdisk loaders are retired (blocked with `EACCES` under Enforcing).
+- **Boot ramdisk (`/lib/modules/5.15/`)** holds ONLY early first-stage modules (core SoC/storage/SPMI/pinctrl, `msm_drm.ko`, `msm_kgsl.ko`, native audio/CDSP DLKMs, `qcom_dma_heaps*`/`qseecom.ko`, `fx3_reboot_mode.ko`). Adding any ramdisk module to `modules.load` MUST also update `modules.dep`.
+- **Vendor partition (`/vendor/lib/modules/5.15/` in `vendor.img`)** holds all 25+ late-stage 5.15 modules (Touch, OPLUS platform, Goodix FP, Sensors, PON, UART/BT, PCIe/CNSS/WiFi, `qrtr_mhi.ko`), loaded natively at cold boot by `vendor_modprobe` (`u:r:vendor_modprobe:s0`) gated on `/proc/version`.
+- Always check `fx3_device_analysis/MODULE_LAYOUT.md` before updating or adding `.ko` modules so late-stage modules go into `/home/bruce/coloros_port/build/portrom/images/vendor/lib/modules/5.15/` (`mk_erofs.sh vendor` -> `fastbootd` flash `vendor`), not boot ramdisk or `/data/local/tmp/fx3mods`.

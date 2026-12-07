@@ -14277,3 +14277,16 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Corrections applied: kernel point versions 6.18.66/6.12.120/6.6.163 -> .67/.121/.164.
 - Caveat: 8 matrix rows stay marked 需验证; Qualcomm 6.18 kona BSP absence is a negative finding
   not independently re-searched. Equipment untouched: no adb, no flash, no build.
+
+
+## 2026-12-07 (2nd) -- SELinux Enforcing + Vendor 5.15 Module Split + boot-28 Volume Keys PASS LIVE
+- **Single source of truth for boot vs vendor `.ko` layout**: `fx3_device_analysis/MODULE_LAYOUT.md` (and pointer added to `AGENTS.md`).
+- **boot-27-enforcing** (`bringup-20261207/enforcing-fix/boot-integrated-27-enforcing.img`, SHA `5068085c...`, Devin 4 Neon Medium):
+  - Switched `fx3sel.permissive=0` (Enforcing, KSU-free), replaced gated audio DLKMs with native `adsp_loader_dlkm.ko`/`q6_dlkm.ko`/`bolero_cdc_dlkm.ko`, added `fx3_cdsp_boot.ko`, retired legacy `fx3-drm-test` watchdog.
+  - Verified live: `Enforcing`, `RUNNING_UNLOCKED`, ADSP/SLPI/CDSP all `running`, `kona-mtp-snd-card` OK, zero SoundTrigger `-19` Watchdog.
+- **vendor-5.15-enforcing** (`bringup-20261207/enforcing-full/vendor-5.15-enforcing.img`, SHA `b0fd5a8b...`, `codex/gpt-6.2-sol` Medium):
+  - Moved all 25 late-stage 5.15 `.ko` modules (Touch/OPLUS/Goodix FP/Sensors/PON/BT/PCIe/CNSS/WiFi/`qrtr_mhi`) into `/vendor/lib/modules/5.15/` (`root:root 0644 u:object_r:vendor_file:s0`) loaded natively by `vendor_modprobe` gated on `/proc/version`, rebuilt `oplus_project.ko` (`qcom_smem_get` CRC `0x5899664c`), added narrow power-supply `file_contexts` (`spmi-0/0-02` + `888000.i2c/i2c-3/3-0055`), staged QCA6390 `regdb.bin` + `WCNSS_qcom_cfg.ini`, and added bounded init `/dev/wlan -> /dev/null` HAL compat link.
+  - Verified live: cold-boot Enforcing, Touch + Power key + Battery UI (86% Charging) + WiFi (`wlan0 UP/LOWER_UP`, auto-connected & validated) + BT (`/dev/ttyHS0`) + `/dev/goodix_fp` all live.
+- **boot-28-enforcing** (`bringup-20261207/boot28/boot-integrated-28-enforcing.img`, SHA `802db247...`, `volkey-irq-fix/` by Devin 4 Neon Medium):
+  - Replaced ONLY `lib/modules/5.15/pinctrl-spmi-gpio.ko` (`23b18b4c...`) to dispose legacy 4.19 pre-mapped parent IRQs in `pmic_arb->domain->revmap_tree` before `gpiochip_add_data()`.
+  - Verified live with SHA-256 readback: volume IRQs restored as `347`/`348` (`volume_up` / `volume_down`), user confirmed physical volume keys work normally under Enforcing.
