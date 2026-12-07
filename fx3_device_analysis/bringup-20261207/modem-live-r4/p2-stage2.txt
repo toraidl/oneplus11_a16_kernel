@@ -1,0 +1,63 @@
+=== stage 2: unload any previous controller
+rmmod_rc=0
+mhi_dev_uci            28672  0 
+mhi                    90112  4 mhi_dev_uci,cnss2,qrtr_mhi,q6_dlkm
+=== insmod mhi_pci_generic max_stage=2
+rc=0
+=== insmod mhi_dev_uci
+rc=1
+=== lsmod
+mhi_pci_generic        49152  0 
+mhi_dev_uci            28672  0 
+mhi                    90112  5 mhi_pci_generic,mhi_dev_uci,cnss2,qrtr_mhi,q6_dlkm
+=== FX3/MHI/PCI dmesg
+[  361.375396] pci-msm 1c10000.qcom,pcie:      MEM 0x0064300000..0x0067ffffff -> 0x0064300000
+[  361.375795] pci-msm 1c10000.qcom,pcie: MSI: qgic controller is present
+[  361.376201] pci-msm 1c10000.qcom,pcie: PCI host bridge to bus 0002:00
+[  361.376236] pci 0002:00:00.0: [17cb:010b] type 01 class 0x060400
+[  361.395083] pci 0002:01:00.0: [17cb:0306] type 00 class 0xff0000
+[  361.395347] pci 0002:01:00.0: 15.752 Gb/s available PCIe bandwidth, limited by 8.0 GT/s PCIe x2 link at 0002:00:00.0 (capable of 31.506 Gb/s with 16.0 GT/s PCIe x2 link)
+[  361.426647] pcieport 0002:00:00.0: Adding to iommu group 26
+[  361.426937] pcieport 0002:00:00.0: enabling device (0000 -> 0003)
+[  361.426958] pci-msm 1c10000.qcom,pcie: MSI: prepare dev=0002:00:00.0 devfn=0x00 pcie_type=4 nvec=32
+[  361.426961] pci-msm 1c10000.qcom,pcie: MSI: blocking root port 0002:00:00.0 (devfn=0x00) from msm_msi pool
+[  361.427853] mhi-pci-generic 0002:01:00.0: Adding to iommu group 27
+[  361.436137] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: probe start (fx3-sdx55m)
+[  361.436147] mhi-pci-generic 0002:01:00.0: BAR 0: assigned [mem 0x64300000-0x64300fff 64bit]
+[  361.436173] mhi-pci-generic 0002:01:00.0: enabling device (0000 -> 0002)
+[  361.436229] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: BAR0 mapped, len=4096
+[  361.436232] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: requesting up to 18 MSI vectors (1 BHI + 17 event rings)
+[  361.436248] pci-msm 1c10000.qcom,pcie: MSI: prepare dev=0002:01:00.0 devfn=0x00 pcie_type=0 nvec=18
+[  361.436440] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: pci_alloc_irq_vectors(1..18) = 18
+[  361.436444] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: 18 MSI vector(s), irq[0]=508
+[  361.436532] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: cfg 45 channels, 17 events, max_channels 111, validated
+[  361.436534] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: chan:elems 0:64 1:64 2:128 3:128 4:64 5:64 8:64 9:128 10:64 11:64 14:64 15:64 16:64 17:64 18:64 19:64 20:64 21:64 22:64 23:64 25:32 26:64 27:64 32:64 33:64 50:64 51:64 52:64 53:64 70:64 71:64 72:64 73:64 80:32 100:512 101:512 102:1 103:128 104:512 105:1 106:1 107:1 108:1 109:128 110:128 
+[  361.436536] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: probe handoff ok, scheduling bringup_work in 200 ms (max_stage=1)
+[  361.638467] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: deferred bringup start (max_stage=1 defer_ms=200 rpm=0)
+[  361.638484] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: audit ep=17cb:0306 cmd=0x0406 sta=0x0010 bar0=0x0000000064300000+0x0000000000001000 br_cmd=0x0007 win=0x64300000..0x644fffff
+[  361.638490] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stopping after stage 1 (no BAR0 MMIO)
+[  401.498064] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: probe start (fx3-sdx55m)
+[  401.498073] mhi-pci-generic 0002:01:00.0: BAR 0: assigned [mem 0x64300000-0x64300fff 64bit]
+[  401.498143] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: BAR0 mapped, len=4096
+[  401.498145] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: requesting up to 18 MSI vectors (1 BHI + 17 event rings)
+[  401.498161] pci-msm 1c10000.qcom,pcie: MSI: prepare dev=0002:01:00.0 devfn=0x00 pcie_type=0 nvec=18
+[  401.498320] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: pci_alloc_irq_vectors(1..18) = 18
+[  401.498323] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: 18 MSI vector(s), irq[0]=508
+[  401.498442] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: cfg 45 channels, 17 events, max_channels 111, validated
+[  401.498444] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: chan:elems 0:64 1:64 2:128 3:128 4:64 5:64 8:64 9:128 10:64 11:64 14:64 15:64 16:64 17:64 18:64 19:64 20:64 21:64 22:64 23:64 25:32 26:64 27:64 32:64 33:64 50:64 51:64 52:64 53:64 70:64 71:64 72:64 73:64 80:32 100:512 101:512 102:1 103:128 104:512 105:1 106:1 107:1 108:1 109:128 110:128 
+[  401.498446] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: probe handoff ok, scheduling bringup_work in 200 ms (max_stage=2)
+[  401.702492] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: deferred bringup start (max_stage=2 defer_ms=200 rpm=0)
+[  401.702523] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: audit ep=17cb:0306 cmd=0x0406 sta=0x0010 bar0=0x0000000064300000+0x0000000000001000 br_cmd=0x0007 win=0x64300000..0x644fffff
+[  401.702544] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 2: calling mhi_register_controller
+[  401.702929] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 2 ok: mhi1 soc=0:2056 rev=1.64
+[  401.702940] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stopping after stage 2
+=== pci devices
+0000:00:00.0
+0000:01:00.0
+0002:00:00.0
+0002:01:00.0
+=== mhi controllers
+total 0
+lrwxrwxrwx 1 root root 0 2026-12-07 17:17 mhi_1101_00.01.00_pipe_0 -> ../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/mhi0_LOOPBACK/mhi_uci/mhi_1101_00.01.00_pipe_0
+lrwxrwxrwx 1 root root 0 2026-12-07 17:17 mhi_1101_00.01.00_pipe_4 -> ../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/mhi0_DIAG/mhi_uci/mhi_1101_00.01.00_pipe_4
+=== stage done

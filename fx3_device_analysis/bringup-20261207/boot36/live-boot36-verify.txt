@@ -1,0 +1,28 @@
+== wait for wifi adb
+adb up after 6s
+== boot sha readback
+e6036ad54c70cde784e83e9815535e0690bd650c171fcda9cfdff98e90052c00  -
+== udc
+total 0
+lrwxrwxrwx 1 root root 0 1970-01-01 16:08 a600000.dwc3 -> ../../devices/platform/soc/a600000.ssusb/a600000.dwc3/udc/a600000.dwc3
+configured
+== binding
+88e8000.ssphy -> ../../../../bus/platform/drivers/msm-usb-ssphy-qmp
+a600000.ssusb -> ../../../../bus/platform/drivers/msm-dwc3
+a600000.dwc3 -> ../../../../../bus/platform/drivers/dwc3
+c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 -> ../../../../../../../bus/platform/drivers/qpnp-pdphy
+== deferred
+soc:regulator-dbb1	platform: supplier c440000.qcom,spmi:qcom,pm8009@a:pinctrl@c000 not ready
+soc:qcom,smp2p-npu	platform: supplier 9900000.qcom,msm_npu not ready
+== pdphy/usb dmesg
+[   58.326094] dwc3 a600000.dwc3: request 0000000000000000 was not queued to ep0out
+[   58.456760] init: Command 'symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f1' action=sys.usb.config=adb && sys.usb.configfs=1 && sys.usb.ffs.ready=1 (/system/etc/init/hw/init.usb.configfs.rc:50) took 0ms and failed: symlink() failed: File exists
+[   58.532698] dwc3 a600000.dwc3: Set IRQ thread:irq/431-dwc3 pid:5302 to SCHED_NORMAL prio
+[   58.534760] init: Command 'write /config/usb_gadget/g1/UDC ${sys.usb.controller}' action=sys.usb.config=adb && sys.usb.configfs=1 && sys.usb.ffs.ready=1 (/system/etc/init/hw/init.usb.configfs.rc:51) took 77ms and succeeded
+== host usb view
+no adb/qualcomm usb device on host
+List of devices attached
+7f95dee9               device usb:5-1 product:PEDM00 model:PEDM00 device:OP4E5D transport_id:82
+192.168.2.169:5555     device product:PEDM00 model:PEDM00 device:OP4E5D transport_id:70
+
+VERIFY35_DONE

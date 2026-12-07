@@ -1,0 +1,22 @@
+=== enumerate node
+--w------- 1 root root 4096 2026-12-07 17:18 /sys/bus/platform/devices/1c10000.qcom,pcie/debug/enumerate
+value before: cat: /sys/bus/platform/devices/1c10000.qcom,pcie/debug/enumerate: Permission denied
+=== dmesg mark
+dmesg_lines_before=1259
+=== trigger enumerate (max_stage=1)
+write_rc=0
+=== alive check
+alive_ok
+=== new dmesg lines
+=== pci devices
+0000:00:00.0
+0000:01:00.0
+0002:00:00.0
+0002:01:00.0
+=== module refs
+mhi_dev_uci            28672  0 
+mhi_pci_generic        49152  0 
+mhi                    90112  5 mhi_dev_uci,mhi_pci_generic,cnss2,qrtr_mhi,q6_dlkm
+=== controllers
+mhi_1101_00.01.00_pipe_0
+mhi_1101_00.01.00_pipe_4

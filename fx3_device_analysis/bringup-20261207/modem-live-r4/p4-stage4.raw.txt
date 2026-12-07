@@ -1,0 +1,30 @@
+=== restart mdm_helper before stage 4
+21603 mdm_helper                  S
+=== dmesg mark
+dmesg_lines_before=1275
+=== unload controller
+rmmod_rc=0
+=== insmod max_stage=4
+rc=0
+=== alive t+3
+alive3
+=== alive t+10
+alive10
+=== new dmesg
+=== mhi nodes
+/dev/mhi_0306_02.01.00_pipe_2
+/dev/mhi_1101_00.01.00_pipe_0
+/dev/mhi_1101_00.01.00_pipe_4
+=== mhi1 state
+no-mhi1-class
+mhi0
+mhi0_DIAG
+mhi0_IPCR
+mhi0_LOOPBACK
+mhi1
+mhi1_BL
+mhi1_SAHARA
+=== mdm_helper now
+21603 mdm_helper                  S
+=== esoc/remoteproc
+offline

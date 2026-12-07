@@ -14327,3 +14327,17 @@ review-charging-20261205/runtime-20261205-neon2/.
 - **In flight (not committed):** Plan B, OPlus ADFR in the external 5.15 `msm_drm.ko`
   ([Plan B: enable OPlus ADFR in 5.15 msm_drm.ko](t3-thread://v2/5345ece3-e892-4acd-ba14-3da70988e589/thread:delegated-task:command%3Amcp%3Aec5552d6-d81b-40aa-8f95-804703d85111%3Adelegate-task%3A54db57e1-8d48-4f21-88b6-bfa1e6d9dad5)),
   targeting the 120->60 Hz cross-TE garbling. Nothing flashed for it yet.
+
+## 2026-12-07 (4th) -- USB adb restored (`boot-36`) + modem `fx3-sdx55m-r4` first live verification
+- **USB debugging (root cause chain, confirmed live):** `qpnp-pdphy` failed `usbpd_create()` with `-ENODEV` because the ported 4.19-era DTB pointed the PD PHY's 14 `io-channels` at stale phandle `0x7ad`, which in the merged 5.15 DT resolves to a pinctrl child without `#io-channel-cells`. With the PD PHY unbound, `88e8000.ssphy` and `a600000.ssusb` stayed fw_devlink-deferred, so DWC3 never probed, no UDC existed and init's configfs write failed `-19`.
+  - boot-35 (base-DTB charger phandle `0x6e4`) failed: runtime `could not find phandle 1764`. The bootloader's dtbo merge renumbers base phandles by `+0xdf` (smb5 `0x6e4`->`0x7c3`, vadc `0x63e`->`0x71d`, pdphy `0x643`->`0x722`) but copies base-only properties verbatim without fixup.
+  - boot-36 writes the runtime phandle `0x7c3` + `#io-channel-cells` on the PD PHY (DT-only change, `0x6e4`-style channels unchanged; values already equal `PSY_IIO_*`).
+  - Live: `/sys/class/udc/a600000.dwc3` exists state `configured`, all four devices bound, deferred list clean, init UDC write succeeded, host sees `7f95dee9 device usb:5-1`; `adb -s 7f95dee9 shell` works over USB (high-speed). boot-34 kgsl fix intact (`min_freq=305000000`, `cur_freq=330000000`).
+  - Images: boot-35 `9c50a039…` (failed, kept as evidence), boot-36 `e6036ad54c70cde784e83e9815535e0690bd650c171fcda9cfdff98e90052c00` (PASS). Evidence: `bringup-20261207/boot35/FAILED_ATTEMPT.md`, `bringup-20261207/boot36/REPORT.md`.
+- **Modem `fx3-sdx55m-r4` live verification (Option B, `/data/local/tmp/mdm` + staged `max_stage`):**
+  - `modem-fix/out` hashes verified on device; `mhi_pci_generic` version `fx3-sdx55m-r4`.
+  - ESOC: `esoc0` = `SDX55M` / `0306_02.01.00`, `/dev/esoc-0` + `/dev/subsys_esoc0` created with expected labels, `remoteproc3` `offline`, no AVC.
+  - RC2 enumerate: `0002:01:00.0 [17cb:0306]` at 8.0 GT/s x2 (15.75 Gb/s), BAR0 `0x64300000+0x1000`, bridge window covers it.
+  - MHI stages 1-4 all PASS with no freeze: stage 1 audit (`cmd=0x0406`, `sta=0x0010`, `br_cmd=0x0007`, zero BAR0 MMIO), stage 2 `mhi1 soc=0:2056 rev=1.64`, stage 3 `bhi_off=0x100`, stage 4 async power-up produced `mhi1_BL`, `mhi1_SAHARA` and `/dev/mhi_0306_02.01.00_pipe_2`.
+  - Remaining gap: `subsys0` stays `OFFLINE` (pm-service holds no esoc fd), so `ESOC_PWR_ON`/warm reset never runs, the PBL never asserts WAKE#, and `mdm_helper` is never asked to transfer the image over `pipe_2`. No kernel defect observed; this is the user-space vote/sequence step.
+  - Evidence: `bringup-20261207/modem-live-r4/` (REPORT.md + p0..p5 captures). `sdx55m/edl.mbn` is absent from this vendor image (not used by the BHI/SBL path).

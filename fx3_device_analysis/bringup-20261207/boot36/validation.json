@@ -1,0 +1,63 @@
+{
+  "pass": true,
+  "gates": {
+    "baseline_sha": true,
+    "kernel_identical": true,
+    "ramdisk_identical": true,
+    "dtb_changed": true,
+    "pdphy_uses_charger": true,
+    "pdphy_io_cells": true,
+    "diff_is_node_scoped_only": true,
+    "cmdline_enforcing": true,
+    "size_under_cap": true
+  },
+  "image": "boot-integrated-36-usb-pdphy-runtime-phandle.img",
+  "size_bytes": 90669056,
+  "headroom_bytes": 9994240,
+  "sha256": "e6036ad54c70cde784e83e9815535e0690bd650c171fcda9cfdff98e90052c00",
+  "cmdline": "fx3.mod_strict_abi=1 fx3.ufs_no_pm=1 fx3sel.permissive=0 fx3sel.lazy_label=1 fx3sel.hb_ms=250 printk.devkmsg=on androidboot.hardware=qcom androidboot.memcg=1 lpm_levels.sleep_disabled=1 service_locator.enable=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 cgroup.memory=nokmem,nosocket reboot=panic_warm kpti=off buildvariant=user androidboot.vbmeta.device_state=unlocked androidboot.verifiedbootstate=orange androidboot.boot_devices=soc/1d84000.ufshc fx3.odm_manifest_dsds=1 bootconfig   ",
+  "patch": {
+    "channels": [
+      "0x04",
+      "0x03",
+      "0x0d",
+      "0x02",
+      "0x1f",
+      "0x1d",
+      "0x1e",
+      "0x00",
+      "0x20",
+      "0x0c",
+      "0x0b",
+      "0x0a",
+      "0x01",
+      "0x07"
+    ],
+    "names": [
+      "pd_active",
+      "typec_cc_orientation",
+      "connector_type",
+      "typec_power_role",
+      "pd_usb_suspend_supported",
+      "typec_src_rp",
+      "pd_in_hard_reset",
+      "pr_current_max",
+      "pr_swap",
+      "pd_voltage_min",
+      "pd_voltage_max",
+      "real_type",
+      "typec_mode",
+      "pe_start"
+    ],
+    "old_provider_phandles": [
+      "0x6e4"
+    ],
+    "new_provider_phandle": "0x7c3"
+  },
+  "changed_dts_lines": [
+    "\t\t\t\t\tio-channels = <0x7c3 0x04 0x7c3 0x03 0x7c3 0x0d 0x7c3 0x02 0x7c3 0x1f 0x7c3 0x1d 0x7c3 0x1e 0x7c3 0x00 0x7c3 0x20 0x7c3 0x0c 0x7c3 0x0b 0x7c3 0x0a 0x7c3 0x01 0x7c3 0x07>;",
+    "\t\t\t\t\tio-channels = <0x6e4 0x04 0x6e4 0x03 0x6e4 0x0d 0x6e4 0x02 0x6e4 0x1f 0x6e4 0x1d 0x6e4 0x1e 0x6e4 0x00 0x6e4 0x20 0x6e4 0x0c 0x6e4 0x0b 0x6e4 0x0a 0x6e4 0x01 0x6e4 0x07>;"
+  ],
+  "base_dtb_sha256": "54c6633b5c5890f85c4b4930f1ccf4ac642f915c770c7e6a5aa320f7ae473950",
+  "candidate_dtb_sha256": "f8a9b18df87dd7f092c837c5e473b7549262814b020f9765fefb7ca2511d4201"
+}

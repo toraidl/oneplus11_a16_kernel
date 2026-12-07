@@ -1,0 +1,64 @@
+=== stage 3: unload any previous controller
+rmmod_rc=0
+mhi_dev_uci            28672  0 
+mhi                    90112  4 mhi_dev_uci,cnss2,qrtr_mhi,q6_dlkm
+=== insmod mhi_pci_generic max_stage=3
+rc=0
+=== insmod mhi_dev_uci
+insmod: failed to load /data/local/tmp/mdm/mhi_dev_uci.ko: File exists
+rc=1
+=== lsmod
+mhi_pci_generic        49152  0 
+mhi_dev_uci            28672  0 
+mhi                    90112  5 mhi_pci_generic,mhi_dev_uci,cnss2,qrtr_mhi,q6_dlkm
+=== FX3/MHI/PCI dmesg
+[  361.436440] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: pci_alloc_irq_vectors(1..18) = 18
+[  361.436444] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: 18 MSI vector(s), irq[0]=508
+[  361.436532] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: cfg 45 channels, 17 events, max_channels 111, validated
+[  361.436534] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: chan:elems 0:64 1:64 2:128 3:128 4:64 5:64 8:64 9:128 10:64 11:64 14:64 15:64 16:64 17:64 18:64 19:64 20:64 21:64 22:64 23:64 25:32 26:64 27:64 32:64 33:64 50:64 51:64 52:64 53:64 70:64 71:64 72:64 73:64 80:32 100:512 101:512 102:1 103:128 104:512 105:1 106:1 107:1 108:1 109:128 110:128 
+[  361.436536] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: probe handoff ok, scheduling bringup_work in 200 ms (max_stage=1)
+[  361.638467] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: deferred bringup start (max_stage=1 defer_ms=200 rpm=0)
+[  361.638484] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: audit ep=17cb:0306 cmd=0x0406 sta=0x0010 bar0=0x0000000064300000+0x0000000000001000 br_cmd=0x0007 win=0x64300000..0x644fffff
+[  361.638490] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stopping after stage 1 (no BAR0 MMIO)
+[  401.498064] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: probe start (fx3-sdx55m)
+[  401.498073] mhi-pci-generic 0002:01:00.0: BAR 0: assigned [mem 0x64300000-0x64300fff 64bit]
+[  401.498143] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: BAR0 mapped, len=4096
+[  401.498145] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: requesting up to 18 MSI vectors (1 BHI + 17 event rings)
+[  401.498161] pci-msm 1c10000.qcom,pcie: MSI: prepare dev=0002:01:00.0 devfn=0x00 pcie_type=0 nvec=18
+[  401.498320] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: pci_alloc_irq_vectors(1..18) = 18
+[  401.498323] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: 18 MSI vector(s), irq[0]=508
+[  401.498442] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: cfg 45 channels, 17 events, max_channels 111, validated
+[  401.498444] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: chan:elems 0:64 1:64 2:128 3:128 4:64 5:64 8:64 9:128 10:64 11:64 14:64 15:64 16:64 17:64 18:64 19:64 20:64 21:64 22:64 23:64 25:32 26:64 27:64 32:64 33:64 50:64 51:64 52:64 53:64 70:64 71:64 72:64 73:64 80:32 100:512 101:512 102:1 103:128 104:512 105:1 106:1 107:1 108:1 109:128 110:128 
+[  401.498446] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: probe handoff ok, scheduling bringup_work in 200 ms (max_stage=2)
+[  401.702492] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: deferred bringup start (max_stage=2 defer_ms=200 rpm=0)
+[  401.702523] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: audit ep=17cb:0306 cmd=0x0406 sta=0x0010 bar0=0x0000000064300000+0x0000000000001000 br_cmd=0x0007 win=0x64300000..0x644fffff
+[  401.702544] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 2: calling mhi_register_controller
+[  401.702929] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 2 ok: mhi1 soc=0:2056 rev=1.64
+[  401.702940] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stopping after stage 2
+[  417.361519] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: probe start (fx3-sdx55m)
+[  417.361529] mhi-pci-generic 0002:01:00.0: BAR 0: assigned [mem 0x64300000-0x64300fff 64bit]
+[  417.361598] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: BAR0 mapped, len=4096
+[  417.361601] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: requesting up to 18 MSI vectors (1 BHI + 17 event rings)
+[  417.361618] pci-msm 1c10000.qcom,pcie: MSI: prepare dev=0002:01:00.0 devfn=0x00 pcie_type=0 nvec=18
+[  417.361794] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: pci_alloc_irq_vectors(1..18) = 18
+[  417.361798] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: 18 MSI vector(s), irq[0]=508
+[  417.361888] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: cfg 45 channels, 17 events, max_channels 111, validated
+[  417.361890] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: chan:elems 0:64 1:64 2:128 3:128 4:64 5:64 8:64 9:128 10:64 11:64 14:64 15:64 16:64 17:64 18:64 19:64 20:64 21:64 22:64 23:64 25:32 26:64 27:64 32:64 33:64 50:64 51:64 52:64 53:64 70:64 71:64 72:64 73:64 80:32 100:512 101:512 102:1 103:128 104:512 105:1 106:1 107:1 108:1 109:128 110:128 
+[  417.361892] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: probe handoff ok, scheduling bringup_work in 200 ms (max_stage=3)
+[  417.562497] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: deferred bringup start (max_stage=3 defer_ms=200 rpm=0)
+[  417.562524] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: audit ep=17cb:0306 cmd=0x0406 sta=0x0010 bar0=0x0000000064300000+0x0000000000001000 br_cmd=0x0007 win=0x64300000..0x644fffff
+[  417.562538] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 2: calling mhi_register_controller
+[  417.562914] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 2 ok: mhi1 soc=0:2056 rev=1.64
+[  417.562923] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 3: calling mhi_prepare_for_power_up
+[  417.563159] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 3 ok: bhi_off=0x100
+[  417.563165] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stopping after stage 3
+=== pci devices
+0000:00:00.0
+0000:01:00.0
+0002:00:00.0
+0002:01:00.0
+=== mhi controllers
+total 0
+lrwxrwxrwx 1 root root 0 2026-12-07 17:17 mhi_1101_00.01.00_pipe_0 -> ../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/mhi0_LOOPBACK/mhi_uci/mhi_1101_00.01.00_pipe_0
+lrwxrwxrwx 1 root root 0 2026-12-07 17:17 mhi_1101_00.01.00_pipe_4 -> ../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/mhi0_DIAG/mhi_uci/mhi_1101_00.01.00_pipe_4
+=== stage done

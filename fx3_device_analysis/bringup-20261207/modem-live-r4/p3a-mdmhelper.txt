@@ -1,0 +1,37 @@
+=== mdm_helper before
+[init.svc.vendor.mdm_helper]: [running]
+[init.svc_debug_pid.vendor.mdm_helper]: [1045]
+[ro.boottime.vendor.mdm_helper]: [9063852755]
+ 1045 mdm_helper                  S
+=== esoc present
+crw------- 1 root   root   495,   0 2026-12-07 17:17 /dev/esoc-0
+crw-r----- 1 system system 494,   0 2026-12-07 17:17 /dev/subsys_esoc0
+=== restart vendor.mdm_helper
+setprop_rc=0
+18828 mdm_helper                  S
+=== dmesg tail (mdm/esoc)
+[  325.547209] init: process with updatable components 'vendor.ss_ramdump' exited 4 times in 4 minutes
+[  326.200583] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[  326.228100] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[  326.330389] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[  330.549742] init: process with updatable components 'vendor.ss_ramdump' exited 4 times in 4 minutes
+[  331.203209] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[  331.235331] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[  331.323610] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[  332.493866] init: process with updatable components 'vendor.dataqti' exited 4 times in 4 minutes
+[  335.552702] init: process with updatable components 'vendor.ss_ramdump' exited 4 times in 4 minutes
+[  336.204262] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[  336.237526] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[  336.318861] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[  340.420685] init: Sending SIGKILL to service 'vendor.mdm_helper' (pid 1045) process group...
+[  340.421754] init: Control message: Processed ctl.restart for 'vendor.mdm_helper' from pid: 18825 (setprop ctl.restart vendor.mdm_helper)
+[  340.421902] init: Service 'vendor.mdm_helper' (pid 1045) received SIGKILL
+[  340.421914] init: Sending SIGKILL to service 'vendor.mdm_helper' (pid 1045) process group...
+[  340.422396] init: starting service 'vendor.mdm_helper'...
+[  340.424353] init: ... started service 'vendor.mdm_helper' has pid 18828
+[  340.429857] KernelSU: hook_manager: unmark 18828 exec /vendor/bin/mdm_helper
+[  340.554178] init: process with updatable components 'vendor.ss_ramdump' exited 4 times in 4 minutes
+[  341.210450] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[  341.245305] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[  341.336041] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[  342.513992] init: process with updatable components 'vendor.dataqti' exited 4 times in 4 minutes

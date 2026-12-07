@@ -1,0 +1,33 @@
+=== stage 1: unload any previous controller
+rmmod_rc=1
+clean
+=== insmod mhi_pci_generic max_stage=1
+rc=0
+=== insmod mhi_dev_uci
+rc=0
+=== lsmod
+mhi_dev_uci            28672  0 
+mhi_pci_generic        49152  0 
+mhi                    90112  5 mhi_dev_uci,mhi_pci_generic,cnss2,qrtr_mhi,q6_dlkm
+=== FX3/MHI/PCI dmesg
+[  280.107818] FX3E5C9 sysmon_lookup_add self=SDX55M ssctl_instance=16 svc=43 ver=0 inst=0
+[  280.107920] FX3E5C9 ssctl_new_server self=SDX55M svc=43 ver=2 inst=20 node=5 port=2 expect_inst=16
+[  280.107923] FX3E5C9 ssctl_match self=SDX55M decision=reject_v2_instance inst=20 expect=16
+[  280.107925] FX3E5C9 ssctl_new_server self=SDX55M svc=43 ver=2 inst=22 node=9 port=2 expect_inst=16
+[  280.107927] FX3E5C9 ssctl_match self=SDX55M decision=reject_v2_instance inst=22 expect=16
+[  280.107978] FX3E5C9 ssctl_new_server self=SDX55M svc=43 ver=2 inst=23 node=10 port=2 expect_inst=16
+[  280.107981] FX3E5C9 ssctl_match self=SDX55M decision=reject_v2_instance inst=23 expect=16
+[  284.140889] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=53 instance=4097 node=1 port=18372 from_node=1
+[  284.140988] FX3E5BV glink_tx_data lcid=3 rcid=4 riid=5 len=52 fifo_rc=0 head=010000000400000001000000feffffff00000000
+[  284.140996] FX3E5C9 glink_tx_corr ch=IPCRTR lcid=3 rcid=4 iid=5 len=52 fifo_rc=0
+[  284.142052] FX3E5BV glink_irq edge=lpass irq=489 fifo_avail=8
+[  284.142063] FX3E5BV glink_rx_done lcid=3 rcid=4 riid=5 reuse=1 known=1
+[  284.142067] FX3E5C9 glink_rx_done_corr ch=IPCRTR lcid=3 rcid=4 iid=5 reuse=1 known=1
+=== pci devices
+0000:00:00.0
+0000:01:00.0
+=== mhi controllers
+total 0
+lrwxrwxrwx 1 root root 0 2026-12-07 17:17 mhi_1101_00.01.00_pipe_0 -> ../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/mhi0_LOOPBACK/mhi_uci/mhi_1101_00.01.00_pipe_0
+lrwxrwxrwx 1 root root 0 2026-12-07 17:17 mhi_1101_00.01.00_pipe_4 -> ../../devices/platform/soc/1c00000.qcom,pcie/pci0000:00/0000:00:00.0/0000:01:00.0/mhi0/mhi0_DIAG/mhi_uci/mhi_1101_00.01.00_pipe_4
+=== stage done
