@@ -14479,3 +14479,26 @@ review-charging-20261205/runtime-20261205-neon2/.
   plan B (one planned reboot with qcrild stopped, dumping `qrtr_ns` within 5 s of `rproc` running, then restarting
   qcrild). Added two watches: SSCTL/sysmon instance handshake (`reject_v2_instance inst=20/22/23 expect=16` seen in
   r4) and whether the `ks` EFS/RFS session is actually established in the boot window.
+
+## 2026-12-07 (14th) -- BASeBAND UNLOCKED: gsm.version.baseband = Q_V1_P14; root cause is qcrild start order
+- Root cause (A->B, verified): plan A (read-only) showed SERVREG `mdm/modem/root_pd = DOWN` and PDC `ERR=0x11`.
+  Plan B captured the full 639-line `qrtr_ns` boot window with `qcrild/qcrild2/ims_rtp_daemon` stopped: at
+  t=98.34 s Node 2/3 register the early services (SSCTL 43 ver=2 inst=16 matches esoc0), at 98.364 s Node 2 adds
+  **RFS(14)** and 5003, and at 99.66-100.16 s Node 3 registers the full cellular set (VOICE/NAS/CAT/UIM/WDS/QOS/
+  AT/WMS/DSD/DMS/AUTH/IMSA/IMSS/LOC ...). Starting qcrild afterwards completed RIL immediately.
+  - Difference vs S5-S8 (stuck at 10 early services) is exactly: qcrild/ims_rtp_daemon were already running and
+    flooding `qrtr_ns` with NEW_LOOKUP/DEL_CLIENT every second while `mhi1_IPCR` was doing its initial HELLO and
+    service sync. Stock does the same ordering: `qcrild.rc` marks both qcrild services `disabled`, modules load
+    first, modem starts, then qcrild is started.
+- Live result (coordinator re-verified): `gsm.version.baseband=Q_V1_P14,Q_V1_P14`, `gsm.sim.state=ABSENT,ABSENT`
+  (no SIM inserted), `vendor.radio.qcril_pre_init_lock_held` cleared, `gsm.current.phone-type=1,1`,
+  `remoteproc3=running`, `subsys0=ONLINE`, `rmnet_mhi0` exists (currently DOWN), **node 3 = 44 services**,
+  IRQ506 errfatal=0, IRQ507 status=1, zero oops/SMMU/AER/AVC.
+- ssctl/sysmon verified in the window (`[0x2b:0x1002]@[0x2:0x36]`, inst 16); `ks` on pipe_10 is idle
+  (read/write 0) while `tftp_server` carries the RFS traffic (read 442368, write 4096).
+- Minimal fix for persistence (not executed): ship the six verified modules (`qcom_esoc`, `fx3_esoc_subsys_shim`,
+  fixed `mhi_dev_uci` `acd5863c…`, `mhi_pci_generic` r5 `06ef2cf1…`, `fx3_rmnet_ctl`, `fx3_mhi_net`) in
+  `/vendor/lib/modules/5.15/` loaded by `vendor_modprobe` before qcrild (qcrild.rc already `disabled`), or for a
+  manual run keep the stop-qcrild -> S1-S3 -> start-qcrild order. Rollback: remove the six `.ko` and reflash vendor.
+- Current state is runtime-only: a reboot drops it until the vendor/init packaging (or an equivalent boot script)
+  is in place. SIM is absent, so network registration is untested.

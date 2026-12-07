@@ -1,0 +1,35 @@
+=== S10f: Post-unlock full verification ===
+remoteproc3=running subsys0=ONLINE
+=== gsm / ril / radio props ===
+[gsm.current.phone-type]: [1,1]
+[gsm.network.type]: [Unknown,Unknown]
+[gsm.operator.alpha]: [,]
+[gsm.operator.iso-country]: [cn,]
+[gsm.operator.isroaming]: [false,false]
+[gsm.operator.numeric]: [,]
+[gsm.sim.state]: [ABSENT,ABSENT]
+[gsm.version.baseband]: [Q_V1_P14,Q_V1_P14]
+[persist.sys.oplus.radio.simready]: [0]
+[vendor.radio.qcril_pre_init_lock_held]: [0]
+=== ip -br link ===
+wlan0            UP             26:28:03:09:8b:c8 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+rmnet_mhi0       DOWN           <POINTOPOINT,NOARP> 
+=== interrupts ===
+455:          1          0          0          0          0          0          0          0   msmgpio  81 Edge      msm_pcie_wake
+456:          1          0          0          0          0          0          0          0   msmgpio  87 Edge      msm_pcie_wake
+458:        469          0          0          0          0          0          0          0  gic_msm_pci_msi 524289 Edge      mhi
+459:         79          0          0          0          0          0          0          0  gic_msm_pci_msi 524290 Edge      mhi
+506:          0          0          0          0          0          0          0          0   msmgpio   1 Edge      mdm errfatal
+507:          1          0          0          0          0          0          0          0   msmgpio   3 Edge      mdm status
+509:        229          0          0          0          0          0          0          0  gic_msm_pci_msi 268959745 Edge      mhi
+510:        319          0          0          0          0          0          0          0  gic_msm_pci_msi 268959746 Edge      mhi
+511:       2403          0          0          0          0          0          0          0  gic_msm_pci_msi 268959747 Edge      mhi
+512:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959748 Edge      mhi
+513:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959749 Edge      mhi
+514:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959750 Edge      mhi
+515:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959751 Edge      mhi
+516:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959752 Edge      mhi
+517:          4          0          0          0          0          0          0          0  gic_msm_pci_msi 268959753 Edge      mhi
+=== errors check (oops/SMMU/AER/AVC) ===
+=== qrtr-lookup count on Node 2 & Node 3 ===
+Node2=21 Node3=48

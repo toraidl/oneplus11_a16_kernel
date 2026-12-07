@@ -1,0 +1,27 @@
+=== 1. SERVREG_LOC (Node 1 Port 16404) GET_DOMAIN_LIST ===
+[SERVREG_LOC 1:16404 svc='tms/servreg'] len=188 RESULT=0 ERR=0x0000
+  total_domains=6
+  domain[0]: name='mdm/modem/root_pd' inst=165 sdv=0 sd=0x0
+  domain[1]: name='msm/slpi/sensor_pd' inst=90 sdv=0 sd=0x0
+  domain[2]: name='msm/slpi/root_pd' inst=90 sdv=0 sd=0x0
+  domain[3]: name='msm/cdsp/root_pd' inst=76 sdv=0 sd=0x0
+  domain[4]: name='msm/adsp/audio_pd' inst=74 sdv=0 sd=0x0
+  domain[5]: name='msm/adsp/root_pd' inst=74 sdv=0 sd=0x0
+[SERVREG_LOC 1:16404 svc='modem/modem_rfs'] len=28 RESULT=0 ERR=0x0000
+  total_domains=0
+[SERVREG_LOC 1:16404 svc='kernel/elf_loader'] len=28 RESULT=0 ERR=0x0000
+  total_domains=0
+
+=== 2. SERVREG_NOTIF (Node 3 Port 2, inst=165) QUERY PD STATES ===
+  [SERVREG_NOTIF 3:2 path='mdm/modem/root_pd'] RESULT=0 ERR=0x0000 state=DOWN(0x1fffffff) (0x1fffffff)
+  [SERVREG_NOTIF 3:2 path='mdm/modem/root_pd'] RESULT=0 ERR=0x0000 state=DOWN(0x1fffffff) (0x1fffffff)
+  [SERVREG_NOTIF 3:2 path='msm/modem/root_pd'] RESULT=1 ERR=0x0009 state=OTHER (0xcb8158f0)
+  [SERVREG_NOTIF 3:2 path='mdm/modem/wlan_pd'] RESULT=0 ERR=0x0000 state=UNINIT(0x7fffffff) (0x7fffffff)
+  [SERVREG_NOTIF 3:2 path='mdm/modem/audio_pd'] RESULT=0 ERR=0x0000 state=UNINIT(0x7fffffff) (0x7fffffff)
+  [SERVREG_NOTIF 3:2 path='mdm/modem/oem_pd'] RESULT=0 ERR=0x0000 state=UNINIT(0x7fffffff) (0x7fffffff)
+
+=== 3. PDC (Node 3 Port 16) LIST_CONFIGS (read-only) ===
+[PDC 3:16 LIST_CONFIGS SW] resp len=14 RESULT=1 ERR=0x0011
+  [PDC IND] none/timeout (errno=4)
+[PDC 3:16 LIST_CONFIGS HW] resp len=14 RESULT=1 ERR=0x0011
+  [PDC IND] none/timeout (errno=11)

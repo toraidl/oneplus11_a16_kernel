@@ -1,0 +1,43 @@
+=== S10d: ks EFS pipe_10 I/O + tftp_server I/O + SERVREG probe ===
+ks pid=11170 cmdline=/vendor/bin/ks -m -p /dev/mhi_0306_02.01.00_pipe_10 -w /dev/block/bootdevice/by-name/ -t -1 -l -g mdm1 
+rchar: 273072
+wchar: 224
+syscr: 26
+syscw: 2
+read_bytes: 0
+write_bytes: 0
+cancelled_write_bytes: 0
+total 0
+dr-x------ 2 root system  0 2026-12-07 19:32 .
+dr-xr-xr-x 9 root system  0 2026-12-07 19:32 ..
+lrwx------ 1 root system 64 2026-12-07 19:33 0 -> /dev/null
+lrwx------ 1 root system 64 2026-12-07 19:33 1 -> /dev/null
+lrwx------ 1 root system 64 2026-12-07 19:33 2 -> /dev/null
+lr-x------ 1 root system 64 2026-12-07 19:33 3 -> /dev/esoc-0
+lrwx------ 1 root system 64 2026-12-07 19:32 4 -> socket:[150989]
+lrwx------ 1 root system 64 2026-12-07 19:32 5 -> /dev/mhi_0306_02.01.00_pipe_10
+tftp_server pid=964
+rchar: 905689
+wchar: 14111
+syscr: 61
+syscw: 102
+read_bytes: 442368
+write_bytes: 4096
+cancelled_write_bytes: 0
+=== 1. SERVREG_LOC (Node 1 Port 16404) GET_DOMAIN_LIST ===
+[SERVREG_LOC 1:16404 svc='tms/servreg'] err=-19
+[SERVREG_LOC 1:16404 svc='modem/modem_rfs'] err=-19
+[SERVREG_LOC 1:16404 svc='kernel/elf_loader'] err=-19
+
+=== 2. SERVREG_NOTIF (Node 3 Port 2, inst=165) QUERY PD STATES ===
+  [SERVREG_NOTIF 3:2 path='mdm/modem/root_pd'] RESULT=0 ERR=0x0000 state=DOWN(0x1fffffff) (0x1fffffff)
+  [SERVREG_NOTIF 3:2 path='msm/modem/root_pd'] RESULT=1 ERR=0x0009 state=OTHER (0xcb8158f0)
+  [SERVREG_NOTIF 3:2 path='mdm/modem/wlan_pd'] RESULT=0 ERR=0x0000 state=UNINIT(0x7fffffff) (0x7fffffff)
+  [SERVREG_NOTIF 3:2 path='mdm/modem/audio_pd'] RESULT=0 ERR=0x0000 state=UNINIT(0x7fffffff) (0x7fffffff)
+  [SERVREG_NOTIF 3:2 path='mdm/modem/oem_pd'] RESULT=0 ERR=0x0000 state=UNINIT(0x7fffffff) (0x7fffffff)
+
+=== 3. PDC (Node 3 Port 16) LIST_CONFIGS (read-only) ===
+[PDC 3:16 LIST_CONFIGS SW] resp len=14 RESULT=1 ERR=0x0011
+  [PDC IND] none/timeout (errno=11)
+[PDC 3:16 LIST_CONFIGS HW] resp len=14 RESULT=1 ERR=0x0011
+  [PDC IND] none/timeout (errno=11)
