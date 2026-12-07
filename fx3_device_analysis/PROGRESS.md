@@ -14371,3 +14371,18 @@ review-charging-20261205/runtime-20261205-neon2/.
   - On our 5.15: `mhi1_IP_HW0`, `mhi1_IP_HW0_RSC`, `mhi1_RMNET_CTL`, `mhi1_IP_CTRL` have **no driver bound**, and there is no `ipa`/`/dev/ipa`. `drivers/bus/mhi/devices/mhi_netdev.c` and `drivers/net/ipa` do exist in the tree.
   - Minor: `oemnvbkdaemon` zombie referencing missing `mdm_oem_dycnvbk` partition link (stock uses `mdm1oemnvbktmp`); recorded, no partition writes.
 - Follow-up sent to the same owner: first try a minimal `QMI_IPA_INIT_MODEM_DRIVER_REQ_V01` probe to `service=49` and re-run `qrtr-lookup` (no module load, fastest yes/no); if insufficient, build upstream-ABI `mhi_netdev` + `rmnet_ctl` (exact vermagic, 0 unresolved, 0 CRC) and observe `IP_HW0`/`RMNET_CTL` binding plus `DMS` appearance. Constraints unchanged: keep the live AMSS session, no reboot/flash/DT/git, stop at first anomaly.
+
+## 2026-12-07 (8th) -- modem r5 S7 blocked: device went offline before the IPA probe; suspend suspect
+- Owner prepared a minimal user-space QRTR probe (`modem-r5/s7a-qmi-ipa-probe.c`, NDK aarch64, sends
+  `QMI_IPA_INDICATION_REGISTER_REQ_V01` 0x20 and `QMI_IPA_INIT_MODEM_DRIVER_REQ_V01` 0x21 with
+  platform_type=6 LE_MHI to Node 3 port 17 / service 49).
+- Before the probe could be pushed, the device disappeared: `adb` lost `7f95dee9`, Wi-Fi
+  `192.168.2.169:5555` offline, `ping` 100% loss, `lsusb` shows no ADB/fastboot/EDL device,
+  `fastboot devices` empty. Coordinator re-checked later: still offline, still no USB device.
+- Owner stopped per the hard rule and recorded `modem-r5/s7a-offline-stop.md`. Most likely causes:
+  screen-off deep suspend hitting `mhi_pci_suspend()`/`mhi_pm_suspend()` (M3) with the runtime-only
+  modem stack, or a physical disconnect/power-off. No probe was ever executed; no kernel evidence yet.
+- Recovery plan: wake or long-press the phone; once reachable, pull `opporeserve5` (`/dev/block/sdf17`)
+  first to attribute the offline event, then keep the device awake (`svc power stayon true` or a long
+  screen timeout) and redo S1-S3 (runtime modules) before running the IPA probe.
+- Note: the AMSS session was runtime-only, so a reboot resets the modem stack; S1-S3 must be repeated.
