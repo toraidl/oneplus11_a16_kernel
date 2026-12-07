@@ -14502,3 +14502,22 @@ review-charging-20261205/runtime-20261205-neon2/.
   manual run keep the stop-qcrild -> S1-S3 -> start-qcrild order. Rollback: remove the six `.ko` and reflash vendor.
 - Current state is runtime-only: a reboot drops it until the vendor/init packaging (or an equivalent boot script)
   is in place. SIM is absent, so network registration is untested.
+
+## 2026-12-07 (15th) -- vendor-modem.img built offline (modem persistence) -- awaiting OTG flash
+- Owner delivered `bringup-20261207/vendor-modem-pack/`:
+  - `vendor-modem.img` 384,393,216 B, sha256 `c9ea28a74c04f76ace2578b76080e7d71a4329f764df951a6f1f08eb647f5468`;
+    live baseline `vendor.img` 382,607,360 B `b0fd5a8b…` untouched; rollback `vendor-boot27.img` 374,333,440 B `86c38b44…`.
+  - Six modules placed in `/vendor/lib/modules/5.15` (root:root 0644 vendor_file), depmod regenerated
+    (`qcom_esoc.ko: qpnp_power_on.ko`); `mhi_pci_generic` params written both to `modules.options` (what the
+    Android toolbox modprobe actually reads) and `etc/modprobe.d/fx3-modem.conf` (`max_stage=4 defer_ms=200`).
+  - rc: `fx3_modem_esoc` at `on post-fs` (before class core mdm_helper), `vendor.fx3_modem_bringup` script on
+    `init.svc.vendor.mdm_helper=running` (background rproc start, wait `0002:01:00.0`, set stage property), init
+    stops qcrild/qcrild2/ims_rtp_daemon then starts `fx3_modem_mhi`, and only after `remoteproc running`+3 s sets
+    `vendor.radio.fx3_modem_ready=1` to start qcrild. `init.class_main.sh` defers qcrild only on 5.15.197 + mdm.
+  - EROFS re-extract verification PASS for all 15 changed paths: uid/gid, mode, `security.selinux` xattr, 6 module
+    sha256 and vermagic.
+- Not flashed. Device path is adb-only relay (8T OTG host runs `/data/adb/modules/adb-ndk/system/bin/fastboot`
+  29.0.6); vendor is a super logical partition so it needs fastbootd. First on-device checks after flash:
+  `vendor.radio.fx3_modem_stage=amss_ready`, `vendor.radio.fx3_modem_ready=1`, `dmesg | grep -i avc` (especially
+  `vendor_qti_init_shell` writing `/sys/class/remoteproc/remoteproc3/state`), then baseband/rmnet/DMS. Manual
+  fallback: `setprop ctl.start vendor.fx3_modem_bringup` or `setprop vendor.radio.fx3_modem_ready 1`.

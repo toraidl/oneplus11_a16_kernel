@@ -1,0 +1,89 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/vendor-modem-pack/work/init.fx3-5.15.rc.orig	2026-12-07 13:58:37.048467655 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/vendor-modem-pack/work/images/vendor/etc/init/hw/init.fx3-5.15.rc	2026-12-07 20:01:46.606818777 +0800
+@@ -8,6 +8,16 @@
+     oneshot
+     seclabel u:r:vendor_modprobe:s0
+ 
++service fx3_modem_esoc /vendor/bin/vendor_modprobe.sh -a -d /vendor/lib/modules/5.15 qcom_esoc fx3_esoc_subsys_shim
++    disabled
++    oneshot
++    seclabel u:r:vendor_modprobe:s0
++
++service fx3_modem_mhi /vendor/bin/vendor_modprobe.sh -a -d /vendor/lib/modules/5.15 mhi_dev_uci mhi_pci_generic fx3_rmnet_ctl fx3_mhi_net
++    disabled
++    oneshot
++    seclabel u:r:vendor_modprobe:s0
++
+ service fx3_wlan_module /vendor/bin/vendor_modprobe.sh -d /vendor/lib/modules/5.15 qca_cld3_wlan
+     disabled
+     oneshot
+@@ -16,6 +26,7 @@
+ on post-fs
+     exec_start fx3_input_modules
+     exec_start fx3_cnss_modules
++    exec_start fx3_modem_esoc
+ 
+ on post-fs-data
+     wait /sys/devices/platform/soc/b0000000.qcom,cnss-qca6390/fs_ready 5
+@@ -28,5 +39,24 @@
+     oneshot
+     seclabel u:r:vendor_qti_init_shell:s0
+ 
++service vendor.fx3_modem_bringup /vendor/bin/sh /vendor/bin/fx3-modem-bringup.sh
++    disabled
++    oneshot
++    seclabel u:r:vendor_qti_init_shell:s0
++
+ on property:vendor.wlan.fx3_compat_ready=1
+     symlink /dev/null /dev/wlan
++
++on property:init.svc.vendor.mdm_helper=running
++    start vendor.fx3_modem_bringup
++
++on property:vendor.radio.fx3_modem_stage=pci_ready
++    stop vendor.qcrild
++    stop vendor.qcrild2
++    stop vendor.ims_rtp_daemon
++    start fx3_modem_mhi
++
++on property:vendor.radio.fx3_modem_ready=1
++    start vendor.qcrild
++    start vendor.qcrild2
++    start vendor.ims_rtp_daemon
+--- /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/vendor-modem-pack/work/init.class_main.sh.orig	2026-07-10 14:34:30.000000000 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/vendor-modem-pack/work/images/vendor/bin/init.class_main.sh	2026-12-07 20:01:46.627848665 +0800
+@@ -83,8 +83,22 @@
+         fi
+     fi
+ 
++    # On Find X3 5.15.197 external SDX55M, defer qcrild/qcrild2 start until
++    # vendor.fx3_modem_bringup completes AMSS + MPSS QRTR registration (S10).
++    fx3_defer_qcrild=false
++    read -r _fx3_l _fx3_v _fx3_r _fx3_rest < /proc/version 2>/dev/null
++    if [ "$_fx3_l $_fx3_v $_fx3_r" = "Linux version 5.15.197-o-g5f6c469e916c-dirty" ]; then
++        if [ "$baseband" = "mdm" ] || [ "$baseband" = "mdm2" ]; then
++            if [ "$(getprop vendor.radio.fx3_modem_ready)" != "1" ]; then
++                fx3_defer_qcrild=true
++            fi
++        fi
++    fi
++
+     wifionly=`getprop ro.carrier`
+-    if [ "$qcrild_status" = "true" ]; then
++    if [ "$fx3_defer_qcrild" = "true" ]; then
++        stop vendor.ril-daemon
++    elif [ "$qcrild_status" = "true" ]; then
+         # Make sure both rild, qcrild are not running at same time.
+         # This is possible with vanilla aosp system image.
+         stop vendor.ril-daemon
+@@ -111,7 +125,9 @@
+     multisim=`getprop persist.radio.multisim.config`
+ 
+     if [ "$multisim" = "dsds" ] || [ "$multisim" = "dsda" ]; then
+-        if [ "$qcrild_status" = "true" ]; then
++        if [ "$fx3_defer_qcrild" = "true" ]; then
++          :
++        elif [ "$qcrild_status" = "true" ]; then
+           start vendor.qcrild2
+         else
+           start vendor.ril-daemon2
