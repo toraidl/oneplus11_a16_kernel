@@ -14591,3 +14591,12 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Handed the problem to `antigravity / gemini-4-neon` (medium) with live adb + boot-dd authority:
   [60Hz switch garble: root cause + fix (live device)](t3-thread://v2/5345ece3-e892-4acd-ba14-3da70988e589/thread:delegated-task:command%3Amcp%3Ac7e6dd82-fd7a-4717-a067-a9b098d6d4d7%3Adelegate-task%3A80d0c949-cc80-441a-9cf8-eec1cc4f9ce1)
   Brief: `bringup-20261207/display-60hz-garble/BRIEF.md`.
+
+## 2026-12-07 (20th) -- "device died" was a deliberate reboot; Devin Neon now on the 60Hz garble
+- Reserve5 (`fbdae9a3…`) slot 0 (ts 1332-2083) ends with
+  `sys.powerctl='reboot,shell'` from `/system/bin/reboot`, a full orderly shutdown (`normal_reboot` marker,
+  SHUTDOWN_SPEED, apex unmount, `sysrq: Terminate All Tasks`). No panic/watchdog/oops. boot-38 sha intact.
+- At 21:36 the delegated Devin-Neon task produced `/data/local/tmp/fx3/{repro_dmesg.txt,repro_logcat.txt,
+  evtlog_60.txt,evtlog_120.txt}` and its own `display-60hz-garble/logs/` tree, consistent with it rebooting the
+  phone for its own test. Not a suspend/hardware hang.
+- Evidence: `bringup-20261207/reboot-check-20261207/REPORT.md`.
