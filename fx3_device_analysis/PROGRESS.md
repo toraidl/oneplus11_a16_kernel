@@ -14540,3 +14540,19 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Flash path: 8T OTG host runs `/data/adb/modules/adb-ndk/system/bin/fastboot` (29.0.6); boot is physical
   (`sde11`), vendor is a super logical partition (needs fastbootd). Planned order: vendor first (independent of
   display), verify cold-boot baseband; then boot-37 alone, verify msm_drm load before any display testing.
+
+## 2026-12-07 (17th) -- OTG attach froze the X3; reserve5 shows a UDC/role problem, not a panic
+- User attached the X3 to the 8T OTG host and the phone froze; force restart at 20:11:47.
+- Reserve5 (slot 1 of the boot that ended then, dump `108cfd29…`) shows:
+  `2446.826 UDC core: couldn't find an available UDC or it's busy: -19` repeated by init every ~2 s
+  until `2555.6` SIGTERM to usb-hal/charger HAL, then `2557.880 sysrq: Terminate All Tasks` (power-key
+  emergency path). No dwc3/PHY/PD/role message, no oops/panic.
+- 8T side: **no xhci/usb attach line at all**; 8T typec currently `data_role=[host]`, `power_role=[source]`,
+  preferred sink; X3 typec now `host [device]` / `source [sink]` (normal device/sink when unplugged).
+- Interpretation: phone-to-phone DRP attach role/PD failure. The X3 lost its UDC (host switch or PD hard-reset
+  loop) so init could not bind the gadget and the UI wedged; the host never enumerated. Boot-36 is the first
+  build where qpnp-pdphy actually probes, so this path now executes where it previously did not.
+- Recommendation recorded: flash `boot` from the **bootloader** (reboot to bootloader over Wi-Fi first, then
+  attach OTG), avoid `fastbootd` for `vendor` for now, and persist the modem stack via a KernelSU module
+  instead of flashing vendor. A PC host enumerated fine earlier, so that remains the fallback.
+- Evidence: `bringup-20261207/otg-freeze-20261207/REPORT.md`.
