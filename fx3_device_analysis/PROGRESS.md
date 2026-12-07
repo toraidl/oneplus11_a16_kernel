@@ -14290,3 +14290,40 @@ review-charging-20261205/runtime-20261205-neon2/.
 - **boot-28-enforcing** (`bringup-20261207/boot28/boot-integrated-28-enforcing.img`, SHA `802db247...`, `volkey-irq-fix/` by Devin 4 Neon Medium):
   - Replaced ONLY `lib/modules/5.15/pinctrl-spmi-gpio.ko` (`23b18b4c...`) to dispose legacy 4.19 pre-mapped parent IRQs in `pmic_arb->domain->revmap_tree` before `gpiochip_add_data()`.
   - Verified live with SHA-256 readback: volume IRQs restored as `347`/`348` (`volume_up` / `volume_down`), user confirmed physical volume keys work normally under Enforcing.
+
+## 2026-12-07 (3rd) -- 120Hz stutter root cause + `boot-34-enforcing` (kgsl devfreq ceil-match) PASS LIVE
+- **Root cause (delegated diagnosis, `acpRegistry_devin / swe-2-1-medium`, thought_level=max, shared checkout):**
+  [Live diagnose 60Hz vs 120Hz refresh rate on Find X3](t3-thread://v2/5345ece3-e892-4acd-ba14-3da70988e589/thread:delegated-task:command%3Amcp%3Af1e3cea5-537f-44a0-ade3-9562a04bc159%3Adelegate-task%3A60fa5b39-0b19-4967-9206-4054f819d882).
+  ColorOS writes `kgsl-3d0/devfreq/min_freq=305000000`; `devfreq_set_target()` clamps the
+  governor's 205 MHz step to 305 MHz; `kgsl_devfreq_target()` (`kgsl_pwrscale.c:268`) used strict
+  equality against the OPP table (587/510/400/330/205/150 MHz), so 305 matched nothing,
+  `kgsl_pwrctrl_pwrlevel_change()` was never called and the GPU stayed at 150 MHz
+  (`trans_stat` 2,495,992 ms at 150 MHz vs 0 ms at 205 MHz even at 99.96% busy).
+- **Fix:** `kgsl-devfreq-fix/patches/0013-kgsl-devfreq-target-ceil-match.patch` — choose the lowest
+  power level with `gpu_freq >= rec_freq` (305 -> 330 MHz), exact matches preserved, both ends clamped.
+- **Two defects caught by coordinator review before shipping** (both were in the delegated deliveries):
+  1. first rebuild silently omitted 35 imports (`iommu_map`, `qcom_mdt_load`, `mem_buf_dma_buf_*`,
+     `socinfo_*`, ...) because it used the GKI-style `e5d9-v8-kernel-out/.config` where 7 out-of-tree
+     providers are `# is not set`; the shipping build used `vendor-out/.config` where they are `=m`.
+     Rebuilt with `CONFIG_ARM_SMMU=m` + the 7 `*_MODULE=1` compat macros -> `depends` 8/8 and
+     `nm -u` set identical to the shipping module.
+  2. `git -C <copy> apply` under `/home/bruce/kernel_build` silently skipped `kgsl_pwrscale.c`
+     (`Skipped patch ...`, exit 0), so the 0013 fix was absent from the first "fixed" module
+     (disassembly of `kgsl_devfreq_target` was byte-identical to stock). Rebuilt with
+     `patch -p1 --fuzz=0` + hard `grep -q 'gpu_freq >= rec_freq'` assertion; disassembly hash moved
+     `e6ace16f…` -> `01b33c31…`.
+- **Image** `bringup-20261207/boot34/boot-integrated-34-kgsl-enforcing.img`, SHA `3aa16c3cf1b546e1de79e1b73a833f35ec4e1abdb17a5e295c9e38a61b9db965`,
+  90,669,056 B (headroom 9,994,240 B). Delta vs boot-33: exactly one CPIO entry,
+  `lib/modules/5.15/msm_kgsl.ko` `a688a055…` -> `9a76ee408701edc9147c17e84a2928dadcb598c30de592449470eff264d33603`;
+  kernel/DTB/bootconfig/cmdline byte-identical. Module: exact vermagic, `__cfi_check`, 0 unresolved,
+  0 CRC failures, `depends` 8/8, `nm -u` 0/0 vs shipping.
+- **Live verification (boot partition SHA readback `3aa16c3c…` PASS):** with userspace still writing
+  `min_freq=305000000`, `cur_freq` is now `330000000` and `trans_stat` shows real 330/400/510/587 MHz
+  movement (587 MHz 8.2 s, 510 MHz 2.7 s, 400 MHz 2.8 s); during 20 launcher swipes
+  `GPU missed frame count` grew by **0** (total/HWC +259), and `dmesg` has no kgsl/SMMU/IOMMU errors.
+- Residuals: `dumpsys gfxinfo … reset` leaves HWUI counters at 0 for the rest of the process on this
+  ColorOS build, and per-layer `SurfaceFlinger --latency` returns only the header; evidence therefore
+  rests on `trans_stat` + cumulative SF missed-frame deltas (documented in `boot34/REPORT.md`).
+- **In flight (not committed):** Plan B, OPlus ADFR in the external 5.15 `msm_drm.ko`
+  ([Plan B: enable OPlus ADFR in 5.15 msm_drm.ko](t3-thread://v2/5345ece3-e892-4acd-ba14-3da70988e589/thread:delegated-task:command%3Amcp%3Aec5552d6-d81b-40aa-8f95-804703d85111%3Adelegate-task%3A54db57e1-8d48-4f21-88b6-bfa1e6d9dad5)),
+  targeting the 120->60 Hz cross-TE garbling. Nothing flashed for it yet.
