@@ -14521,3 +14521,22 @@ review-charging-20261205/runtime-20261205-neon2/.
   `vendor.radio.fx3_modem_stage=amss_ready`, `vendor.radio.fx3_modem_ready=1`, `dmesg | grep -i avc` (especially
   `vendor_qti_init_shell` writing `/sys/class/remoteproc/remoteproc3/state`), then baseband/rmnet/DMS. Manual
   fallback: `setprop ctl.start vendor.fx3_modem_bringup` or `setprop vendor.radio.fx3_modem_ready 1`.
+
+## 2026-12-07 (16th) -- boot-37 ADFR image built offline (31/31 gates) -- both flash images ready
+- Owner delivered `bringup-20261207/boot37-adfr/boot-integrated-37-adfr.img`:
+  91,033,600 B, sha256 `9d3af4058b11989fce04664888db4b1cafce5076432cc9587afc8c81dfb73c9a`, headroom 9,629,696 B;
+  boot-36 baseline `e6036ad5…` re-checked unchanged.
+- Only three changes: `msm_drm.ko` replaced with the ADFR build (`0b0c6de8…`, verified read back from the ramdisk),
+  `boot_mode.ko` moved from line 100 to line 76 (msm_drm now 77; other 134 entries keep relative order),
+  `modules.dep` `msm_drm.ko:` line gains `device_info.ko boot_mode.ko` (all 11 deps load earlier).
+  Everything else (kernel/DTB/cmdline/bootconfig/172 other CPIO records) byte-identical; header changes only ramdisk size.
+- Coordinator re-verified from the image itself: ramdisk `msm_drm.ko` hash `0b0c6de8…`, `boot_mode.ko` line 76 with
+  no deps, `device_info.ko` line 26, `msm_drm.ko` line 77, `modules.dep` line correct.
+- Risk stated: if `msm_drm.ko` fails to load there is no display; first-boot checks are
+  `lsmod | grep -E "^(msm_drm|boot_mode|device_info) "`, `dmesg | grep -iE "msm_drm|unknown symbol"`,
+  `ls /sys/kernel/oplus_display`, `dmesg | grep -i adfr`; rollback is boot-36 `e6036ad5…`.
+  ADFR is **not** claimed to fix the 120<->60 garble yet (DT props still missing); this image only enables the
+  code path and makes the ADFR logs observable.
+- Flash path: 8T OTG host runs `/data/adb/modules/adb-ndk/system/bin/fastboot` (29.0.6); boot is physical
+  (`sde11`), vendor is a super logical partition (needs fastbootd). Planned order: vendor first (independent of
+  display), verify cold-boot baseband; then boot-37 alone, verify msm_drm load before any display testing.

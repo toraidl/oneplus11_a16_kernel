@@ -1,0 +1,141 @@
+{
+  "pass": true,
+  "gates": {
+    "baseline_sha": true,
+    "candidate_sha": true,
+    "kernel_identical": true,
+    "dtb_identical": true,
+    "second_identical": true,
+    "recovery_dtbo_identical": true,
+    "cmdline_identical": true,
+    "bootconfig_identical": true,
+    "header_only_ramdisk_size_changed": true,
+    "only_three_cpio_entries_changed": true,
+    "module_packaged_from_candidate": true,
+    "module_vermagic": true,
+    "module_depends": true,
+    "module_imports_get_boot_mode": true,
+    "module_imports_register_device_proc": true,
+    "boot_mode_exports_get_boot_mode": true,
+    "device_info_exports_register_device_proc": true,
+    "get_boot_mode_crc_matches": true,
+    "register_device_proc_crc_matches": true,
+    "modules_load_boot_mode_before_msm_drm": true,
+    "modules_load_other_order_unchanged": true,
+    "modules_load_line_count": true,
+    "modules_dep_msm_drm_has_both": true,
+    "modules_dep_preserves_existing": true,
+    "modules_dep_boot_mode_line_unchanged": true,
+    "modules_dep_only_one_line_changed": true,
+    "all_msm_drm_dep_modules_before_msm_drm": true,
+    "ramdisk_gzip_roundtrip": true,
+    "image_under_cap": true,
+    "image_reparses": true,
+    "depmod_detects_both_new_deps": true
+  },
+  "image": {
+    "name": "boot-integrated-37-adfr.img",
+    "sha256": "9d3af4058b11989fce04664888db4b1cafce5076432cc9587afc8c81dfb73c9a",
+    "size_bytes": 91033600,
+    "cap_bytes": 100663296,
+    "headroom_bytes": 9629696
+  },
+  "base": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot36/boot-integrated-36-usb-pdphy-runtime-phandle.img",
+    "sha256": "e6036ad54c70cde784e83e9815535e0690bd650c171fcda9cfdff98e90052c00",
+    "size_bytes": 90669056,
+    "kernel_sha256": "6f1c834c48037d43175b3632437ddc2bf80ec042d2c0438ba2fa2c5cad2247f5",
+    "dtb_sha256": "f8a9b18df87dd7f092c837c5e473b7549262814b020f9765fefb7ca2511d4201",
+    "cmdline": "fx3.mod_strict_abi=1 fx3.ufs_no_pm=1 fx3sel.permissive=0 fx3sel.lazy_label=1 fx3sel.hb_ms=250 printk.devkmsg=on androidboot.hardware=qcom androidboot.memcg=1 lpm_levels.sleep_disabled=1 service_locator.enable=1 androidboot.usbcontroller=a600000.dwc3 swiotlb=2048 loop.max_part=7 cgroup.memory=nokmem,nosocket reboot=panic_warm kpti=off buildvariant=user androidboot.vbmeta.device_state=unlocked androidboot.verifiedbootstate=orange androidboot.boot_devices=soc/1d84000.ufshc fx3.odm_manifest_dsds=1 bootconfig   "
+  },
+  "candidate": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/adfr-oplus-fix/out/msm_drm.ko",
+    "sha256": "0b0c6de8ce6ee7d888ad263c866ab8190fff995f7007b7ee6656e86bab8833c8",
+    "size_bytes": 5899008,
+    "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+    "depends": "qcom_iommu_util,mem_buf_dev,pinctrl-msm,qcom-scm,device_info,boot_mode"
+  },
+  "module": {
+    "packaged_sha256": "0b0c6de8ce6ee7d888ad263c866ab8190fff995f7007b7ee6656e86bab8833c8",
+    "name": "msm_drm",
+    "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+    "depends": "qcom_iommu_util,mem_buf_dev,pinctrl-msm,qcom-scm,device_info,boot_mode",
+    "imports_get_boot_mode": true,
+    "imports_register_device_proc": true,
+    "get_boot_mode_crc": "0xd827893f",
+    "register_device_proc_crc": "0x7ff55a91",
+    "boot_mode_export_crc": "0xd827893f",
+    "device_info_export_crc": "0x7ff55a91"
+  },
+  "load_order": {
+    "modules_load_lines": 136,
+    "boot_mode_index_1based": 76,
+    "msm_drm_index_1based": 77,
+    "other_entries_unchanged": true,
+    "msm_drm_dep_missing_from_load": [],
+    "msm_drm_deps_after_msm_drm": [],
+    "all_msm_drm_deps_before_msm_drm": true,
+    "from_boot36": {
+      "msm_drm_index_1based": 76,
+      "boot_mode_index_1based": 100
+    }
+  },
+  "modules_dep": {
+    "before": "msm_drm.ko: qcom_iommu_util.ko msm_dma_iommu_mapping.ko mem_buf_dev.ko qcom_rpmh.ko llcc-qcom.ko spmi-pmic-arb.ko pinctrl-msm.ko qcom_va_minidump.ko qcom-scm.ko",
+    "after": "msm_drm.ko: qcom_iommu_util.ko msm_dma_iommu_mapping.ko mem_buf_dev.ko qcom_rpmh.ko llcc-qcom.ko spmi-pmic-arb.ko pinctrl-msm.ko qcom_va_minidump.ko qcom-scm.ko device_info.ko boot_mode.ko",
+    "boot_mode_before": "boot_mode.ko:",
+    "boot_mode_after": "boot_mode.ko:",
+    "added": [
+      "device_info.ko",
+      "boot_mode.ko"
+    ],
+    "changed_line_count": 1
+  },
+  "depmod": {
+    "command": "depmod -b /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot37-adfr/work/depmod-root-candidate -a 5.15",
+    "returncode": 0,
+    "stderr": "depmod: WARNING: could not open modules.order at /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot37-adfr/work/depmod-root-candidate/lib/modules/5.15: No such file or directory\ndepmod: WARNING: could not open modules.builtin at /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot37-adfr/work/depmod-root-candidate/lib/modules/5.15: No such file or directory\ndepmod: WARNING: could not open modules.builtin.modinfo at /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot37-adfr/work/depmod-root-candidate/lib/modules/5.15: No such file or directory\n",
+    "msm_drm_line": "msm_drm.ko: device_info.ko pinctrl-msm.ko qcom_iommu_util.ko mem_buf_dev.ko secure_buffer.ko boot_mode.ko qcom-scm.ko",
+    "detects_both_new_deps": true,
+    "changed_module_count": 45,
+    "unrelated_changed_module_count": 44,
+    "unrelated_changed_modules_sample": [
+      "adsp_loader_dlkm.ko",
+      "bolero_cdc_dlkm.ko",
+      "dispcc-sm8250.ko",
+      "dwc3-msm.ko",
+      "frpc-adsprpc.ko",
+      "glink_probe.ko",
+      "gpucc-sm8250.ko",
+      "machine_dlkm.ko",
+      "mdss-pll.ko",
+      "mem_buf_dev.ko",
+      "msm-tsens-driver.ko",
+      "msm_kgsl.ko",
+      "msm_performance.ko",
+      "native_dlkm.ko",
+      "pdr_interface.ko",
+      "pinctrl_lpi_dlkm.ko",
+      "platform_dlkm.ko",
+      "q6_dlkm.ko",
+      "q6_notifier_dlkm.ko",
+      "q6_pdr_dlkm.ko"
+    ],
+    "note": "Full depmod output was not used because the boot-36 modules.dep is a stale snapshot: depmod changed 44 unrelated module lines plus the intended msm_drm line. The final modules.dep is a one-line hand edit that preserves every existing msm_drm dependency and appends the two new providers; the depmod line above independently shows both new providers are detected."
+  },
+  "rollback": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot36/boot-integrated-36-usb-pdphy-runtime-phandle.img",
+    "sha256": "e6036ad54c70cde784e83e9815535e0690bd650c171fcda9cfdff98e90052c00",
+    "size_bytes": 90669056,
+    "note": "boot-36 image is the documented rollback; do not overwrite it."
+  },
+  "changes": {
+    "replaced_cpio_entries": [
+      "lib/modules/5.15/modules.dep",
+      "lib/modules/5.15/modules.load",
+      "lib/modules/5.15/msm_drm.ko"
+    ],
+    "modules_load_move": "boot_mode.ko line 100 -> immediately before msm_drm.ko",
+    "kernel_dtb_cmdline_bootconfig": "byte-identical to boot-36"
+  }
+}
