@@ -1,0 +1,98 @@
+=== S2: trigger remoteproc3 start (background) ===
+bg_pid=23988
+=== alive check ===
+Mon Dec  7 17:45:01 CST 2026
+  PID STAT  WCHAN  ARGS                       
+23988 D     mdm_rproc_powerup sh -c ?echo "=== S2: trigger remoteproc3 start (background) ==="?rm -f /data/local/tmp/mdm/r5_rproc_start.log?(echo start > /sys/class/remoteproc/remoteproc3/state; echo "rproc_start_rc=$?") >/data/local/tmp/mdm/r5_rproc_start.log 2>&1 </dev/null &?BG_PID=$!?echo "bg_pid=$BG_PID"?sleep 4?echo "=== alive check ==="?date?ps -p $BG_PID -o PID,STAT,WCHAN,ARGS 2>&1 || true?cat /data/local/tmp/mdm/r5_rproc_start.log 2>&1 || true?echo "=== remoteproc3 & subsys0 state ==="?echo "remoteproc3=$(cat /sys/class/remoteproc/remoteproc3/state 2>&1)"?echo "subsys0=$(cat /sys/bus/msm_subsys/devices/subsys0/state 2>&1)"?echo "=== interrupts ==="?grep -iE "pcie_wake|mdm|esoc" /proc/interrupts || true?echo "=== pci devices ==="?ls /sys/bus/pci/devices 2>&1?echo "=== esoc-mdm ipc_log ==="?cat /sys/kernel/debug/ipc_logging/esoc-mdm/log 2>&1 || true?echo "=== mdm_helper logcat ==="?logcat -d -s mdm_helper:* 2>&1 || true?echo "=== dmesg (recent esoc/pon/pcie/remoteproc/err) ==="?dmesg | grep -iE "esoc|mdm|pon|pcie|remoteproc3|smmu|aer|oops|bug" | tail -40 || true
+=== remoteproc3 & subsys0 state ===
+remoteproc3=offline
+subsys0=OFFLINE
+=== interrupts ===
+454:          1          0          0          0          0          0          0          0   msmgpio  81 Edge      msm_pcie_wake
+455:          1          0          0          0          0          0          0          0   msmgpio  87 Edge      msm_pcie_wake
+506:          0          0          0          0          0          0          0          0   msmgpio   1 Edge      mdm errfatal
+507:          0          0          0          0          0          0          0          0   msmgpio   3 Edge      mdm status
+=== pci devices ===
+0000:00:00.0
+0000:01:00.0
+0002:00:00.0
+0002:01:00.0
+=== esoc-mdm ipc_log ===
+[   565.066016307/       0x28c843424] [mdm_rproc_powerup]: Powerup request from SSR
+[   565.066017765/       0x28c843440] [mdm_rproc_powerup]: Boot trial: 0
+[   565.066018390/       0x28c84344c] [mdm_rproc_powerup]: Req eng available
+[   565.066019015/       0x28c843458] [mdm_rproc_powerup]: In normal power-on mode
+[   565.066019588/       0x28c843463] [mdm_rproc_powerup]: Executing the ESOC_PWR_ON command
+[   565.066020630/       0x28c843477] [mdm_cmd_exe]: ESOC_PWR_ON: Setting AP2MDM_ERRFATAL = 0
+[   565.066027088/       0x28c8434f2] [mdm4x_do_first_power_on]: Powering on modem for the first time
+[   565.066027973/       0x28c843504] [sdx55m_toggle_soft_reset]: Doing a Warm reset using SPMI
+[   565.067083442/       0x28c84842d] [sdx55m_toggle_soft_reset]: Warm reset done using SPMI
+[   565.223478859/       0x28cb255d8] [mdm4x_do_first_power_on]: Setting AP2MDM_STATUS = 1
+[   565.223498338/       0x28cb2574e] [mdm4x_do_first_power_on]: Queueing the request: ESOC_REQ_IMG
+[   565.223557609/       0x28cb25bc0] [mdm_enable_irqs]: Enabling the interrupts
+[   565.223574015/       0x28cb25cfb] [esoc_client_link_power_on]: Calling power_on hooks with flags: 0x0
+[   565.223579640/       0x28cb25d67] [mdm_rproc_powerup]: Modem turned-on. Waiting for pon_done notification..
+[   565.223591568/       0x28cb25e4c] [esoc_dev_ioctl]: ESOC_WAIT_FOR_REQ: Event arrived: 1
+=== mdm_helper logcat ===
+--------- beginning of main
+12-07 17:44:42.003 23662 23662 I mdm_helper: 1 supported modem(s) found
+12-07 17:44:42.003 23662 23662 I mdm_helper: Setting up mdm helper device structure
+12-07 17:44:42.003 23662 23662 I mdm_helper: Found private data for SDX55M
+12-07 17:44:42.003 23662 23662 I mdm_helper: ESOC Details:
+12-07 17:44:42.003 23662 23662 I mdm_helper: 	Name:SDX55M
+12-07 17:44:42.003 23662 23662 I mdm_helper: 	Port:/dev/esoc-0
+12-07 17:44:42.003 23662 23662 I mdm_helper: 	Link:PCIe
+12-07 17:44:42.003 23662 23662 I mdm_helper: Device configuration loaded
+12-07 17:44:42.003 23662 23662 I mdm_helper: Starting MDM helper
+12-07 17:44:42.003 23662 23662 I mdm_helper: Creating thread for SDX55M
+12-07 17:44:42.003 23662 23663 I mdm_helper: Starting SDX55M
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M : switching state to POWERUP
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M: Initializing environment
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M : finished powerup init, moving to monitor state
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M : switching state to POST POWERUP/monitor
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M: Monitoring mdm
+12-07 17:44:57.764 23662 23663 I mdm_helper: SDX55M: Recieved request to transfer images
+12-07 17:44:57.764 23662 23663 I mdm_helper: SDX55M : switching state to SAHARA:
+12-07 17:44:57.764 23662 23663 I mdm_helper: SDX55M: Beginning sahara image transfer.
+12-07 17:44:57.764 23662 23663 I mdm_helper: Wrote to /sys/power/wake_lock
+=== dmesg (recent esoc/pon/pcie/remoteproc/err) ===
+[  549.451136] init: ... started service 'vendor.mdm_helper' has pid 23662
+[  549.451627] KernelSU: hook_manager: unmark 23662 exec /vendor/bin/mdm_helper
+[  550.946783] init: process with updatable components 'vendor.ss_ramdump' exited 4 times in 4 minutes
+[  551.513015] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[  551.579757] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[  551.740586] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[  552.963959] init: process with updatable components 'vendor.dataqti' exited 4 times in 4 minutes
+[  555.949751] init: process with updatable components 'vendor.ss_ramdump' exited 4 times in 4 minutes
+[  556.516100] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[  556.574898] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[  556.739464] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[  560.952427] init: process with updatable components 'vendor.ss_ramdump' exited 4 times in 4 minutes
+[  561.517864] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[  561.575544] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[  561.743199] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+[  562.987278] init: process with updatable components 'vendor.dataqti' exited 4 times in 4 minutes
+[  565.059934] remoteproc remoteproc3: powering up esoc0
+[  565.062001] remoteproc remoteproc3: Booting fw image sdx55m/sbl1.mbn, size 547904
+[  565.062900] qcom_q6v5_pas 17300000.qcom,lpass: failed to receive SDX55M ssr before_powerup event. response result: 1
+[  565.064480] qcom_q6v5_pas 5c00000.qcom,ssc: failed to receive SDX55M ssr before_powerup event. response result: 1
+[  565.065303] qcom_q6v5_pas 8300000.qcom,turing: failed to receive SDX55M ssr before_powerup event. response result: 1
+[  565.105423] msm_pcie_enable: PCIe: Assert the reset of endpoint of RC2.
+[  565.108907] msm_pcie_enable: PCIe: RC2: PCIE20_PARF_INT_ALL_MASK: 0x7f80d202
+[  565.111176] pcie_phy_init: PCIe RC2 PHY is ready!
+[  565.121318] msm_pcie_enable: PCIe: Release the reset of endpoint of RC2.
+[  565.137849] msm_pcie_link_train: PCIe RC2 link initialized
+[  565.137987] pci-msm 1c10000.qcom,pcie: host bridge /soc/qcom,pcie@1c10000 ranges:
+[  565.138070] pci-msm 1c10000.qcom,pcie:       IO 0x0064200000..0x00642fffff -> 0x0064200000
+[  565.138107] pci-msm 1c10000.qcom,pcie:      MEM 0x0064300000..0x0067ffffff -> 0x0064300000
+[  565.138876] pci-msm 1c10000.qcom,pcie: MSI: qgic controller is present
+[  565.140407] pci-msm 1c10000.qcom,pcie: PCI host bridge to bus 0002:00
+[  565.190541] pci 0002:01:00.0: 15.752 Gb/s available PCIe bandwidth, limited by 8.0 GT/s PCIe x2 link at 0002:00:00.0 (capable of 31.506 Gb/s with 16.0 GT/s PCIe x2 link)
+[  565.235140] pcieport 0002:00:00.0: Adding to iommu group 26
+[  565.235652] pcieport 0002:00:00.0: enabling device (0000 -> 0003)
+[  565.235687] pci-msm 1c10000.qcom,pcie: MSI: prepare dev=0002:00:00.0 devfn=0x00 pcie_type=4 nvec=32
+[  565.235693] pci-msm 1c10000.qcom,pcie: MSI: blocking root port 0002:00:00.0 (devfn=0x00) from msm_msi pool
+[  565.955083] init: process with updatable components 'vendor.ss_ramdump' exited 4 times in 4 minutes
+[  566.520931] init: process with updatable components 'vl53l1_daemon_main' exited 4 times in 4 minutes
+[  566.579601] init: process with updatable components 'feature_enabler_client' exited 4 times in 4 minutes
+[  566.745771] init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes

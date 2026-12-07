@@ -1,0 +1,70 @@
+=== S4c: Stability & QCRIL/Modem service check ===
+Mon Dec  7 17:46:15 CST 2026
+ 17:46:15 up 10 min,  0 users,  load average: 0.57, 1.37, 1.30
+remoteproc3=running subsys0=ONLINE
+=== dmesg qrtr_ns new_server from_node=2 (all) ===
+[  598.977251] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=66 instance=42241 node=3 port=2 from_node=2
+[  598.980438] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=34 instance=1 node=3 port=22 from_node=2
+[  598.980902] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=36 instance=1 node=3 port=16 from_node=2
+[  598.986862] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=43 instance=4098 node=2 port=54 from_node=2
+[  598.987349] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=15 instance=1 node=2 port=15 from_node=2
+[  598.987658] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=15 instance=1 node=3 port=7 from_node=2
+[  598.987991] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=6001 instance=1 node=2 port=17 from_node=2
+[  598.988296] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=49 instance=257 node=2 port=20 from_node=2
+[  598.988640] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=49 instance=513 node=3 port=17 from_node=2
+[  598.988997] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=17 instance=1 node=3 port=21 from_node=2
+[  598.989318] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=20 instance=1 node=2 port=55 from_node=2
+[  598.989602] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=21 instance=1 node=3 port=9 from_node=2
+[  598.989859] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=22 instance=8193 node=3 port=15 from_node=2
+[  598.992814] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=23 instance=25601 node=3 port=14 from_node=2
+[  598.993201] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=24 instance=25601 node=3 port=12 from_node=2
+=== qcril logcat (last 40 lines) ===
+12-07 17:36:31.172  3504  3504 D OplusModemActivityInfoManager: nowTimeMs=58616,sPreviousUpdateTime=58588,interval(ms)=28
+12-07 17:36:31.172  3504  3504 D OplusModemActivityInfoManager: interval test not pass
+12-07 17:36:31.172  3504  3504 D OplusModemActivityInfoManager: NOTIFY_PHONE_UPDATE_ACTIVITYINFO
+12-07 17:36:31.172  3504  3504 D OplusModemActivityInfoManager: oemGetModemActivityInfo type=2 phid=1
+12-07 17:36:31.172  3504  3504 D OplusModemActivityInfoManager: not defaultPhone, return
+12-07 17:36:31.741  3504  3504 D OplusEccUpdater: updateEccListToModemDelayed = 5000 , retry count = 2
+12-07 17:36:36.831  3504  3504 D OplusEccUpdater: updateEccListToModemDelayed = 5000 , retry count = 3
+12-07 17:36:44.657  3504  3504 D OplusModemActivityInfoManager: success to register telephony command consumers
+12-07 17:37:31.597  3504  3504 D OplusDataNetworkControllerImpl/0: mPlatformName=qcom,isMTKPlatform=false,mModemKeyLogState=false,mFirstcommingModemKeyLog=true
+12-07 17:37:31.597  3504  3504 D OplusDataNetworkControllerImpl/1: mPlatformName=qcom,isMTKPlatform=false,mModemKeyLogState=false,mFirstcommingModemKeyLog=true
+12-07 17:37:39.272  3504  3504 D OplusDataNetworkControllerImpl/0: mPlatformName=qcom,isMTKPlatform=false,mModemKeyLogState=false,mFirstcommingModemKeyLog=true
+12-07 17:37:39.272  3504  3504 D OplusDataNetworkControllerImpl/1: mPlatformName=qcom,isMTKPlatform=false,mModemKeyLogState=false,mFirstcommingModemKeyLog=true
+12-07 17:38:03.310  3504  3504 D OplusDataNetworkControllerImpl/0: mPlatformName=qcom,isMTKPlatform=false,mModemKeyLogState=false,mFirstcommingModemKeyLog=true
+12-07 17:38:03.310  3504  3504 D OplusDataNetworkControllerImpl/1: mPlatformName=qcom,isMTKPlatform=false,mModemKeyLogState=false,mFirstcommingModemKeyLog=true
+12-07 17:38:56.842  3504  3504 D OplusDataNetworkControllerImpl/0: mPlatformName=qcom,isMTKPlatform=false,mModemKeyLogState=false,mFirstcommingModemKeyLog=true
+12-07 17:38:56.842  3504  3504 D OplusDataNetworkControllerImpl/1: mPlatformName=qcom,isMTKPlatform=false,mModemKeyLogState=false,mFirstcommingModemKeyLog=true
+12-07 17:40:00.829  3504  3504 D OplusDataNetworkControllerImpl/0: mPlatformName=qcom,isMTKPlatform=false,mModemKeyLogState=false,mFirstcommingModemKeyLog=true
+12-07 17:40:00.829  3504  3504 D OplusDataNetworkControllerImpl/1: mPlatformName=qcom,isMTKPlatform=false,mModemKeyLogState=false,mFirstcommingModemKeyLog=true
+12-07 17:40:32.766  3504  3504 D OplusModemActivityInfoManager: NOTIFY_PHONE_UPDATE_ACTIVITYINFO
+12-07 17:40:32.766  3504  3504 D OplusModemActivityInfoManager: oemGetModemActivityInfo type=2 phid=1
+12-07 17:40:32.767  3504  3504 D OplusModemActivityInfoManager: not defaultPhone, return
+12-07 17:40:32.767  3504  3504 D OplusModemActivityInfoManager: NOTIFY_PHONE_UPDATE_ACTIVITYINFO
+12-07 17:40:32.767  3504  3504 D OplusModemActivityInfoManager: oemGetModemActivityInfo type=2 phid=0
+12-07 17:40:32.767  3504  3504 D OplusModemActivityInfoManager: nowTimeMs=300212,sPreviousUpdateTime=58588,interval(ms)=241624
+12-07 17:40:32.767  3504  3504 D OplusModemActivityInfoManager: getModemActivityInfo ok
+12-07 17:40:32.795  3504  3788 D RILJ    : [0042]< GET_ACTIVITY_INFO ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[0, 0, 0, 0, 0],mRxTimeMs=0}]} [PHONE0]
+12-07 17:40:32.795  3504  3504 D OplusModemActivityInfoManager: OEM_EVENT_GET_MODEM_ACTIVITY_INFO_DONE
+12-07 17:40:32.796  3504  3504 D OplusModemActivityInfoManager: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[0, 0, 0, 0, 0],mRxTimeMs=0}]}
+12-07 17:40:32.813  3504  3504 E OplusModemActivityInfoManager: fail to setSyncWithAp
+12-07 17:45:32.607  3504  3504 D OplusModemActivityInfoManager: NOTIFY_PHONE_UPDATE_ACTIVITYINFO
+12-07 17:45:32.607  3504  3504 D OplusModemActivityInfoManager: oemGetModemActivityInfo type=2 phid=0
+12-07 17:45:32.609  3504  3504 D OplusModemActivityInfoManager: nowTimeMs=600053,sPreviousUpdateTime=300238,interval(ms)=299815
+12-07 17:45:32.609  3504  3504 D OplusModemActivityInfoManager: getModemActivityInfo ok
+12-07 17:45:32.615  3504  3504 D OplusModemActivityInfoManager: NOTIFY_PHONE_UPDATE_ACTIVITYINFO
+12-07 17:45:32.615  3504  3504 D OplusModemActivityInfoManager: oemGetModemActivityInfo type=2 phid=1
+12-07 17:45:32.615  3504  3788 D RILJ    : [0043]< GET_ACTIVITY_INFO ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[0, 0, 0, 0, 0],mRxTimeMs=0}]} [PHONE0]
+12-07 17:45:32.615  3504  3504 D OplusModemActivityInfoManager: not defaultPhone, return
+12-07 17:45:32.615  3504  3504 D OplusModemActivityInfoManager: OEM_EVENT_GET_MODEM_ACTIVITY_INFO_DONE
+12-07 17:45:32.616  3504  3504 D OplusModemActivityInfoManager: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[0, 0, 0, 0, 0],mRxTimeMs=0}]}
+12-07 17:45:32.618  3504  3504 E OplusModemActivityInfoManager: fail to setSyncWithAp
+=== baseband / sim / imei props ===
+[gsm.sim.sume]: []
+[gsm.sim2.sume]: []
+[gsm.version.ril-impl]: [Qualcomm RIL 1.0]
+[ril.ecclist1]: []
+[ril.ecclist]: []
+[ro.baseband]: [mdm]
+[ro.boot.baseband]: [mdm]
+[vendor.radio.qcril_pre_init_lock_held]: [1]

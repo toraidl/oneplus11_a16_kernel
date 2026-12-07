@@ -1,0 +1,89 @@
+=== S1: insmod qcom_esoc + fx3_esoc_subsys_shim ===
+qcom_esoc_rc=0
+shim_rc=0
+=== esoc sysfs & dev nodes ===
+crw------- 1 root   root   u:object_r:vendor_esoc_device:s0  495,   0 2026-12-07 17:44 /dev/esoc-0
+crw-r----- 1 system system u:object_r:vendor_ssr_device:s0   494,   0 2026-12-07 17:44 /dev/subsys_esoc0
+SDX55M0306_02.01.00remoteproc3=esoc0 state=offline
+subsys0=esoc0 state=OFFLINE
+=== restart vendor.mdm_helper ===
+restart_rc=0
+=== mdm_helper pid & fds ===
+mdm_helper_pid=23662
+total 0
+dr-x------ 2 root system  0 2026-12-07 17:44 .
+dr-xr-xr-x 9 root system  0 2026-12-07 17:44 ..
+lrwx------ 1 root system 64 2026-12-07 17:44 0 -> /dev/null
+lrwx------ 1 root system 64 2026-12-07 17:44 1 -> /dev/null
+lrwx------ 1 root system 64 2026-12-07 17:44 2 -> /dev/null
+lr-x------ 1 root system 64 2026-12-07 17:44 3 -> /dev/esoc-0
+lrwx------ 1 root system 64 2026-12-07 17:44 4 -> socket:[364907]
+=== mdm_helper logcat ===
+--------- beginning of main
+12-07 17:44:42.003 23662 23662 I mdm_helper: 1 supported modem(s) found
+12-07 17:44:42.003 23662 23662 I mdm_helper: Setting up mdm helper device structure
+12-07 17:44:42.003 23662 23662 I mdm_helper: Found private data for SDX55M
+12-07 17:44:42.003 23662 23662 I mdm_helper: ESOC Details:
+12-07 17:44:42.003 23662 23662 I mdm_helper: 	Name:SDX55M
+12-07 17:44:42.003 23662 23662 I mdm_helper: 	Port:/dev/esoc-0
+12-07 17:44:42.003 23662 23662 I mdm_helper: 	Link:PCIe
+12-07 17:44:42.003 23662 23662 I mdm_helper: Device configuration loaded
+12-07 17:44:42.003 23662 23662 I mdm_helper: Starting MDM helper
+12-07 17:44:42.003 23662 23662 I mdm_helper: Creating thread for SDX55M
+12-07 17:44:42.003 23662 23663 I mdm_helper: Starting SDX55M
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M : switching state to POWERUP
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M: Initializing environment
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M : finished powerup init, moving to monitor state
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M : switching state to POST POWERUP/monitor
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M: Monitoring mdm
+=== ipc_logging esoc ===
+esoc-mdm
+--- /sys/kernel/debug/ipc_logging/esoc-mdm/log ---
+[   548.234989068/       0x279413d1a] [mdm_disable_irqs]: Disabling the interrupts
+[   548.236599693/       0x27941b5e5] [sdx55m_setup_hw]: Done configuring the GPIOs and esoc registration
+[   548.236601932/       0x27941b611] [mdm_debug_gpio_ipc_log]: MDM2AP_ERRFATAL gpio = 298
+[   548.236603130/       0x27941b627] [mdm_debug_gpio_ipc_log]: AP2MDM_ERRFATAL gpio = 354
+[   548.236604120/       0x27941b63b] [mdm_debug_gpio_ipc_log]: MDM2AP_STATUS gpio = 300
+[   548.236605214/       0x27941b650] [mdm_debug_gpio_ipc_log]: AP2MDM_STATUS gpio = 353
+[   548.236606307/       0x27941b664] [mdm_debug_gpio_ipc_log]: AP2MDM_SOFT_RESET gpio = -1
+[   549.463241103/       0x27aa91400] [esoc_dev_open]: mdm_helper successfully attached to esoc driver
+[   549.463245165/       0x27aa9144f] [esoc_dev_ioctl]: ESOC_REG_REQ_ENG
+[   549.463247769/       0x27aa91481] [mdm_handle_clink_evt]: evt_state: ESOC_REQ_ENG_ON; Registered a req engine
+[   549.463263186/       0x27aa915a9] [esoc_dev_ioctl]: ESOC_WAIT_FOR_REQ: Waiting for req event to arrive.
+--- /sys/kernel/debug/ipc_logging/esoc-mdm/log ---
+=== interrupts ===
+454:          1          0          0          0          0          0          0          0   msmgpio  81 Edge      msm_pcie_wake
+455:          0          0          0          0          0          0          0          0   msmgpio  87 Edge      msm_pcie_wake
+506:          0          0          0          0          0          0          0          0   msmgpio   1 Edge      mdm errfatal
+507:          0          0          0          0          0          0          0          0   msmgpio   3 Edge      mdm status
+=== dmesg (esoc/shim) ===
+[  518.924223] FX3E5C9 qrtr_data_ingress ver=1 type=1 src=9:12 dst=1:19775 len=77 qmi_type=4 txn=63 msg=0x22
+[  518.924267] FX3E5C9 qrtr_data_route result=local src=9:12 dst=1:19775 len=77
+[  518.963567] FX3E5C9 qrtr_data_ingress ver=1 type=1 src=9:12 dst=1:19775 len=77 qmi_type=4 txn=64 msg=0x22
+[  518.963657] FX3E5C9 qrtr_data_route result=local src=9:12 dst=1:19775 len=77
+[  519.003105] FX3E5C9 qrtr_data_ingress ver=1 type=1 src=9:12 dst=1:19775 len=77 qmi_type=4 txn=65 msg=0x22
+[  519.003230] FX3E5C9 qrtr_data_route result=local src=9:12 dst=1:19775 len=77
+[  519.042707] FX3E5C9 qrtr_data_ingress ver=1 type=1 src=9:12 dst=1:19775 len=77 qmi_type=4 txn=66 msg=0x22
+[  519.042758] FX3E5C9 qrtr_data_route result=local src=9:12 dst=1:19775 len=77
+[  548.235525] FX3E5C9 sysmon_lookup_add self=SDX55M ssctl_instance=16 svc=43 ver=0 inst=0
+[  548.235588] FX3E5C9 ssctl_new_server self=SDX55M svc=43 ver=2 inst=20 node=5 port=2 expect_inst=16
+[  548.235592] FX3E5C9 ssctl_match self=SDX55M decision=reject_v2_instance inst=20 expect=16
+[  548.235594] FX3E5C9 ssctl_new_server self=SDX55M svc=43 ver=2 inst=22 node=9 port=2 expect_inst=16
+[  548.235595] FX3E5C9 ssctl_match self=SDX55M decision=reject_v2_instance inst=22 expect=16
+[  548.235597] FX3E5C9 ssctl_new_server self=SDX55M svc=43 ver=2 inst=23 node=10 port=2 expect_inst=16
+[  548.235598] FX3E5C9 ssctl_match self=SDX55M decision=reject_v2_instance inst=23 expect=16
+[  548.235901] remoteproc remoteproc3: esoc0 is available
+[  548.249866] msm_subsys subsys0: SSR shim ready: name=esoc0 /dev/subsys_esoc0 (parent soc:qcom,mdm0)
+[  549.446901] init: Sending SIGKILL to service 'vendor.mdm_helper' (pid 1025) process group...
+[  549.448033] init: Control message: Processed ctl.restart for 'vendor.mdm_helper' from pid: 23660 (setprop ctl.restart vendor.mdm_helper)
+[  549.448240] init: Service 'vendor.mdm_helper' (pid 1025) received SIGKILL
+[  549.448252] init: Sending SIGKILL to service 'vendor.mdm_helper' (pid 1025) process group...
+[  549.448830] init: starting service 'vendor.mdm_helper'...
+[  549.451136] init: ... started service 'vendor.mdm_helper' has pid 23662
+[  549.451627] KernelSU: hook_manager: unmark 23662 exec /vendor/bin/mdm_helper
+[  549.579677] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=53 instance=4097 node=1 port=19975 from_node=1
+[  549.579716] FX3E5BV glink_tx_data lcid=2 rcid=3 riid=5 len=52 fifo_rc=0 head=010000000400000001000000feffffff00000000
+[  549.579719] FX3E5C9 glink_tx_corr ch=IPCRTR lcid=2 rcid=3 iid=5 len=52 fifo_rc=0
+[  549.580096] FX3E5BV glink_irq edge=lpass irq=489 fifo_avail=8
+[  549.580121] FX3E5BV glink_rx_done lcid=2 rcid=3 riid=5 reuse=1 known=1
+[  549.580133] FX3E5C9 glink_rx_done_corr ch=IPCRTR lcid=2 rcid=3 iid=5 reuse=1 known=1

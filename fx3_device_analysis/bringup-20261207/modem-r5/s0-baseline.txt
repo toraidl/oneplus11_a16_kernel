@@ -1,0 +1,39 @@
+=== S0 baseline ===
+Mon Dec  7 17:44:29 CST 2026
+ 17:44:29 up 8 min,  0 users,  load average: 0.09, 1.61, 1.35
+Linux localhost 5.15.197-o-g5f6c469e916c-dirty #18 SMP PREEMPT Sat Dec 5 11:53:06 CST 2026 aarch64 Toybox
+mdm
+=== lsmod (modem/mhi/pcie/esoc/pon) ===
+btpower                36864  0 
+cnss_utils             28672  2 btpower,cnss2
+qrtr_mhi               20480  0 
+pci_msm_drv           188416  1 cnss2,[permanent]
+qpnp_power_on          49152  0 
+mhi                    90112  3 cnss2,qrtr_mhi,q6_dlkm
+qcom_sysmon            32768  2 qcom_q6v5_pas,qcom_q6v5
+qmi_helpers            28672  5 cnss2,wlan_firmware_service,cnss_plat_ipc_qmi_svc,pdr_interface,qcom_sysmon
+qrtr_smd               16384  0 
+qrtr                   86016  124 qrtr_mhi,qrtr_smd
+rproc_qcom_common      45056  5 frpc_adsprpc,qcom_q6v5_pas,qcom_q6v5,qcom_sysmon,glink_probe
+qcom_glink             73728  6 pdr_interface,qrtr_smd,glink_probe,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem
+qcom_ipc_logging       40960  13 qrtr,glink_probe,qcom_glink_smem,qcom_glink,qcom_aoss,smp2p,dwc3_msm,usbpd,msm_tsens_driver,ufs_qcom,qcom_pdc,rpmh_regulator,qcom_rpmh
+=== sha256sum /data/local/tmp/mdm/*.ko ===
+c7be789f1c0919686eb42f97205b88b93b8531df10568484f438ef46a7a3cc83  /data/local/tmp/mdm/fx3_esoc_subsys_shim.ko
+e1f9b3bf6cd6da4cf16bf7a386939e2b1caba7167053ad84c2488365513718e4  /data/local/tmp/mdm/mhi_dev_uci.ko
+81a03c35cb6838b1675c7b1dd0484c453af20f73621268d979a3be6725acce4d  /data/local/tmp/mdm/mhi_pci_generic.ko
+82a5bc1ef8f9b0fb86c7631be9484116f4fb4a7fa434f591f460b1809f1bd018  /data/local/tmp/mdm/qcom_esoc.ko
+=== pci devices ===
+0000:00:00.0
+0000:01:00.0
+=== mhi devices ===
+mhi0
+mhi0_DIAG
+mhi0_IPCR
+mhi0_LOOPBACK
+=== remoteproc ===
+/sys/class/remoteproc/remoteproc0: 17300000.qcom,lpass state=running
+/sys/class/remoteproc/remoteproc1: 5c00000.qcom,ssc state=running
+/sys/class/remoteproc/remoteproc2: 8300000.qcom,turing state=running
+=== interrupts ===
+454:          1          0          0          0          0          0          0          0   msmgpio  81 Edge      msm_pcie_wake
+455:          0          0          0          0          0          0          0          0   msmgpio  87 Edge      msm_pcie_wake

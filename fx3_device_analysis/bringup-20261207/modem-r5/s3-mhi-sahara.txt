@@ -1,0 +1,155 @@
+=== S3: insmod mhi_dev_uci + mhi_pci_generic max_stage=4 ===
+uci_rc=0
+pci_rc=0
+--- t+2s ---
+remoteproc3=offline subsys0=OFFLINE
+mhi0 mhi0_DIAG mhi0_IPCR mhi0_LOOPBACK mhi1 mhi1_ADSP_0 mhi1_ADSP_1 mhi1_ADSP_2 mhi1_ADSP_3 mhi1_AUDIO_VOICE_0 mhi1_DCI mhi1_DIAG mhi1_DUN mhi1_EFS mhi1_IPCR mhi1_IP_CTRL mhi1_IP_HW0 mhi1_IP_HW0_RSC mhi1_IP_HW_ADPL mhi1_IP_HW_MHIP_0 mhi1_IP_HW_MHIP_1 mhi1_IP_HW_QDSS mhi1_LOOPBACK mhi1_QDSS mhi1_QMI0 mhi1_QMI1 mhi1_RMNET_CTL mhi1_SLPI_0 mhi1_SLPI_1 mhi1_SLPI_2 mhi1_SLPI_3 mhi1_TF 
+/dev/mhi_0306_02.01.00_pipe_0 /dev/mhi_0306_02.01.00_pipe_10 /dev/mhi_0306_02.01.00_pipe_14 /dev/mhi_0306_02.01.00_pipe_16 /dev/mhi_0306_02.01.00_pipe_22 /dev/mhi_0306_02.01.00_pipe_26 /dev/mhi_0306_02.01.00_pipe_32 /dev/mhi_0306_02.01.00_pipe_4 /dev/mhi_1101_00.01.00_pipe_0 /dev/mhi_1101_00.01.00_pipe_4 
+--- t+5s ---
+remoteproc3=running subsys0=ONLINE
+mhi0 mhi0_DIAG mhi0_IPCR mhi0_LOOPBACK mhi1 mhi1_ADSP_0 mhi1_ADSP_1 mhi1_ADSP_2 mhi1_ADSP_3 mhi1_AUDIO_VOICE_0 mhi1_DCI mhi1_DIAG mhi1_DUN mhi1_EFS mhi1_IPCR mhi1_IP_CTRL mhi1_IP_HW0 mhi1_IP_HW0_RSC mhi1_IP_HW_ADPL mhi1_IP_HW_MHIP_0 mhi1_IP_HW_MHIP_1 mhi1_IP_HW_QDSS mhi1_LOOPBACK mhi1_QDSS mhi1_QMI0 mhi1_QMI1 mhi1_RMNET_CTL mhi1_SLPI_0 mhi1_SLPI_1 mhi1_SLPI_2 mhi1_SLPI_3 mhi1_TF 
+/dev/mhi_0306_02.01.00_pipe_0 /dev/mhi_0306_02.01.00_pipe_10 /dev/mhi_0306_02.01.00_pipe_14 /dev/mhi_0306_02.01.00_pipe_16 /dev/mhi_0306_02.01.00_pipe_22 /dev/mhi_0306_02.01.00_pipe_26 /dev/mhi_0306_02.01.00_pipe_32 /dev/mhi_0306_02.01.00_pipe_4 /dev/mhi_1101_00.01.00_pipe_0 /dev/mhi_1101_00.01.00_pipe_4 
+REMOTEPROC3 RUNNING!
+=== r5_rproc_start.log ===
+rproc_start_rc=0
+=== interrupts ===
+454:          1          0          0          0          0          0          0          0   msmgpio  81 Edge      msm_pcie_wake
+455:          1          0          0          0          0          0          0          0   msmgpio  87 Edge      msm_pcie_wake
+458:         38          0          0          0          0          0          0          0  gic_msm_pci_msi 524289 Edge      mhi
+459:         78          0          0          0          0          0          0          0  gic_msm_pci_msi 524290 Edge      mhi
+506:          0          0          0          0          0          0          0          0   msmgpio   1 Edge      mdm errfatal
+507:          1          0          0          0          0          0          0          0   msmgpio   3 Edge      mdm status
+509:         11          0          0          0          0          0          0          0  gic_msm_pci_msi 268959745 Edge      mhi
+510:        508          0          0          0          0          0          0          0  gic_msm_pci_msi 268959746 Edge      mhi
+511:        155          0          0          0          0          0          0          0  gic_msm_pci_msi 268959747 Edge      mhi
+512:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959748 Edge      mhi
+513:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959749 Edge      mhi
+514:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959750 Edge      mhi
+515:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959751 Edge      mhi
+516:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959752 Edge      mhi
+517:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959753 Edge      mhi
+=== esoc-mdm ipc_log ===
+[   598.640594586/       0x2b2f08181] [esoc_dev_ioctl]: ESOC_NOTIFY: Notifying esoc about cmd: 1
+[   598.640598232/       0x2b2f081c6] [mdm_notify]: Notification: 1
+[   598.640604013/       0x2b2f08235] [mdm_notify]: ESOC_IMG_XFER_DONE: Begin timeout of 120000 ms for modem_status
+[   598.640609430/       0x2b2f0829d] [esoc_dev_ioctl]: ESOC_GET_STATUS: Sending the status from esoc: 0
+[   598.763042972/       0x2b3146126] [mdm_status_change]: MDM2AP_STATUS IRQ received!
+[   598.763056618/       0x2b3146228] [mdm_status_change]: Modem ready. Cancelling the status_check work
+[   598.763061930/       0x2b314628e] [mdm_handle_clink_evt]: ESOC_BOOT_STATE: Observed status high from modem.
+[   599.640715579/       0x2b4158296] [esoc_dev_ioctl]: ESOC_GET_STATUS: Sending the status from esoc: 1
+[   599.641853495/       0x2b415d7eb] [esoc_dev_ioctl]: ESOC_NOTIFY: Notifying esoc about cmd: 2
+[   599.641856308/       0x2b415d822] [mdm_notify]: Notification: 2
+[   599.641857402/       0x2b415d837] [mdm_notify]: ESOC_BOOT_DONE: Sending the notification: ESOC_RUN_STATE
+[   599.641860318/       0x2b415d86f] [mdm_handle_clink_evt]: ESOC_RUN_STATE: Calling complete with state: PON_SUCCESS
+[   599.642390579/       0x2b4160034] [esoc_dev_ioctl]: ESOC_WAIT_FOR_REQ: Waiting for req event to arrive.
+=== mdm_helper logcat ===
+--------- beginning of main
+12-07 17:44:42.003 23662 23662 I mdm_helper: 1 supported modem(s) found
+12-07 17:44:42.003 23662 23662 I mdm_helper: Setting up mdm helper device structure
+12-07 17:44:42.003 23662 23662 I mdm_helper: Found private data for SDX55M
+12-07 17:44:42.003 23662 23662 I mdm_helper: ESOC Details:
+12-07 17:44:42.003 23662 23662 I mdm_helper: 	Name:SDX55M
+12-07 17:44:42.003 23662 23662 I mdm_helper: 	Port:/dev/esoc-0
+12-07 17:44:42.003 23662 23662 I mdm_helper: 	Link:PCIe
+12-07 17:44:42.003 23662 23662 I mdm_helper: Device configuration loaded
+12-07 17:44:42.003 23662 23662 I mdm_helper: Starting MDM helper
+12-07 17:44:42.003 23662 23662 I mdm_helper: Creating thread for SDX55M
+12-07 17:44:42.003 23662 23663 I mdm_helper: Starting SDX55M
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M : switching state to POWERUP
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M: Initializing environment
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M : finished powerup init, moving to monitor state
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M : switching state to POST POWERUP/monitor
+12-07 17:44:42.003 23662 23663 I mdm_helper: SDX55M: Monitoring mdm
+12-07 17:44:57.764 23662 23663 I mdm_helper: SDX55M: Recieved request to transfer images
+12-07 17:44:57.764 23662 23663 I mdm_helper: SDX55M : switching state to SAHARA:
+12-07 17:44:57.764 23662 23663 I mdm_helper: SDX55M: Beginning sahara image transfer.
+12-07 17:44:57.764 23662 23663 I mdm_helper: Wrote to /sys/power/wake_lock
+12-07 17:45:31.181 23662 23663 I mdm_helper: SDX55M: Waiting for mdm boot
+12-07 17:45:32.181 23662 23663 I mdm_helper: SDX55M: MDM2AP_STATUS is now high
+12-07 17:45:32.181 23662 23663 I mdm_helper: Testing if port "/dev/mhi_0306_02.01.00_pipe_10" exists
+12-07 17:45:32.181 23662 23663 E mdm_helper: try to start oemnvbk daemon
+12-07 17:45:32.182 23662 23663 I mdm_helper: Wrote to /sys/power/wake_unlock
+12-07 17:45:32.182 23662 23663 I mdm_helper: SDX55M : no need to get elf of modem crash reason.
+12-07 17:45:32.182 23662 23663 I mdm_helper: SDX55M : switching state to POST POWERUP/monitor
+12-07 17:45:32.182 23662 23663 I mdm_helper: SDX55M: Monitoring mdm
+=== dmesg (mhi/pcie/esoc/qrtr/remoteproc3) ===
+[  599.657006] FX3E5C9 sysmon_send_event dest=SDX55M src=adsp dest_ver=2 has_ept=0 ret=0 path=ssctl
+[  599.657014] remoteproc remoteproc3: remote processor esoc0 is now up
+[  599.657911] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=2:54 dst=1:19968 len=7 qmi_type=4 txn=3 msg=0x23
+[  599.658025] FX3E5C9 qrtr_data_route result=local src=2:54 dst=1:19968 len=7
+[  599.664435] init: Service 'chmod_sdx55m' (pid 24716) exited with status 1 oneshot service took 0.020000 seconds in background
+[  599.664461] init: Sending SIGKILL to service 'chmod_sdx55m' (pid 24716) process group...
+[  599.910844] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:19 dst=1:16414 len=73 qmi_type=0 txn=12034 msg=0x6572
+[  599.910954] FX3E5C9 qrtr_data_route result=local src=3:19 dst=1:16414 len=73
+[  599.915027] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:19 dst=1:20301 len=9 qmi_type=0 txn=3 msg=0x6801
+[  599.915135] FX3E5C9 qrtr_data_route result=local src=3:19 dst=1:20301 len=9
+[  599.917934] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:35 dst=1:16414 len=102 qmi_type=0 txn=12033 msg=0x6572
+[  599.917995] FX3E5C9 qrtr_data_route result=local src=3:35 dst=1:16414 len=102
+[  599.918264] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:34 dst=1:16414 len=85 qmi_type=0 txn=12033 msg=0x6572
+[  599.918294] FX3E5C9 qrtr_data_route result=local src=3:34 dst=1:16414 len=85
+[  599.920449] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:36 dst=1:16414 len=85 qmi_type=0 txn=12033 msg=0x6572
+[  599.920536] FX3E5C9 qrtr_data_route result=local src=3:36 dst=1:16414 len=85
+[  599.920819] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:35 dst=1:20302 len=20 qmi_type=0 txn=5 msg=0x4509
+[  599.920898] FX3E5C9 qrtr_data_route result=local src=3:35 dst=1:20302 len=20
+[  599.921358] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:37 dst=1:16414 len=110 qmi_type=0 txn=12033 msg=0x6572
+[  599.921434] FX3E5C9 qrtr_data_route result=local src=3:37 dst=1:16414 len=110
+[  599.923494] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:37 dst=1:20305 len=4 qmi_type=0 txn=0 msg=0x0
+[  599.923577] FX3E5C9 qrtr_data_route result=local src=3:37 dst=1:20305 len=4
+[  599.926218] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:37 dst=1:20305 len=4 qmi_type=0 txn=0 msg=0x0
+[  599.926285] FX3E5C9 qrtr_data_route result=local src=3:37 dst=1:20305 len=4
+[  599.927289] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:38 dst=1:16414 len=112 qmi_type=0 txn=12033 msg=0x6572
+[  599.927364] FX3E5C9 qrtr_data_route result=local src=3:38 dst=1:16414 len=112
+[  599.930131] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:38 dst=1:20306 len=4 qmi_type=0 txn=0 msg=0x0
+[  599.930220] FX3E5C9 qrtr_data_route result=local src=3:38 dst=1:20306 len=4
+[  599.931758] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:38 dst=1:20306 len=4 qmi_type=0 txn=0 msg=0x0
+[  599.931826] FX3E5C9 qrtr_data_route result=local src=3:38 dst=1:20306 len=4
+[  599.932819] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:39 dst=1:16414 len=115 qmi_type=0 txn=12033 msg=0x6572
+[  599.932887] FX3E5C9 qrtr_data_route result=local src=3:39 dst=1:16414 len=115
+[  599.934359] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:39 dst=1:20307 len=4 qmi_type=0 txn=0 msg=0x0
+[  599.934391] FX3E5C9 qrtr_data_route result=local src=3:39 dst=1:20307 len=4
+[  599.936710] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:39 dst=1:20307 len=4 qmi_type=0 txn=0 msg=0x0
+[  599.936742] FX3E5C9 qrtr_data_route result=local src=3:39 dst=1:20307 len=4
+[  599.991047] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:40 dst=1:16414 len=112 qmi_type=0 txn=12033 msg=0x6572
+[  599.991082] FX3E5C9 qrtr_data_route result=local src=3:40 dst=1:16414 len=112
+[  599.993767] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:40 dst=1:20308 len=4 qmi_type=0 txn=0 msg=0x0
+[  599.993851] FX3E5C9 qrtr_data_route result=local src=3:40 dst=1:20308 len=4
+[  599.995802] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:40 dst=1:20308 len=4 qmi_type=0 txn=0 msg=0x0
+[  599.995883] FX3E5C9 qrtr_data_route result=local src=3:40 dst=1:20308 len=4
+[  599.996412] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:41 dst=1:16414 len=117 qmi_type=0 txn=12033 msg=0x6572
+[  599.996495] FX3E5C9 qrtr_data_route result=local src=3:41 dst=1:16414 len=117
+[  599.997865] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:41 dst=1:20309 len=4 qmi_type=0 txn=0 msg=0x0
+[  599.997928] FX3E5C9 qrtr_data_route result=local src=3:41 dst=1:20309 len=4
+[  600.009684] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:41 dst=1:20309 len=4 qmi_type=0 txn=0 msg=0x0
+[  600.009711] FX3E5C9 qrtr_data_route result=local src=3:41 dst=1:20309 len=4
+[  600.010932] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:42 dst=1:16414 len=118 qmi_type=0 txn=12033 msg=0x6572
+[  600.011005] FX3E5C9 qrtr_data_route result=local src=3:42 dst=1:16414 len=118
+[  600.012450] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:42 dst=1:20310 len=4 qmi_type=0 txn=0 msg=0x0
+[  600.012536] FX3E5C9 qrtr_data_route result=local src=3:42 dst=1:20310 len=4
+[  600.028424] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:42 dst=1:20310 len=4 qmi_type=0 txn=0 msg=0x0
+[  600.028530] FX3E5C9 qrtr_data_route result=local src=3:42 dst=1:20310 len=4
+[  600.043924] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:42 dst=1:20310 len=4 qmi_type=0 txn=0 msg=0x0
+[  600.044036] FX3E5C9 qrtr_data_route result=local src=3:42 dst=1:20310 len=4
+[  600.054583] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:42 dst=1:20310 len=4 qmi_type=0 txn=0 msg=0x0
+[  600.054654] FX3E5C9 qrtr_data_route result=local src=3:42 dst=1:20310 len=4
+[  600.499566] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:24 dst=1:16408 len=19 qmi_type=0 txn=2 msg=0x21
+[  600.499638] FX3E5C9 qrtr_data_route result=local src=3:24 dst=1:16408 len=19
+[  600.596580] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:69 dst=1:16485 len=41 qmi_type=0 txn=1 msg=0x23
+[  600.596627] FX3E5C9 qrtr_data_route result=local src=3:69 dst=1:16485 len=41
+[  600.625902] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:69 dst=1:16485 len=18 qmi_type=0 txn=2 msg=0x34
+[  600.625944] FX3E5C9 qrtr_data_route result=local src=3:69 dst=1:16485 len=18
+[  600.628061] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:69 dst=1:16485 len=41 qmi_type=0 txn=3 msg=0x23
+[  600.628083] FX3E5C9 qrtr_data_route result=local src=3:69 dst=1:16485 len=41
+[  600.628414] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:69 dst=1:16485 len=18 qmi_type=0 txn=4 msg=0x2e
+[  600.628456] FX3E5C9 qrtr_data_route result=local src=3:69 dst=1:16485 len=18
+[  600.628757] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:69 dst=1:16485 len=18 qmi_type=0 txn=5 msg=0x34
+[  600.628798] FX3E5C9 qrtr_data_route result=local src=3:69 dst=1:16485 len=18
+[  600.637120] qrtr: ctrl_cmd_new_server(): FX3E5C7 qrtr_ns new_server service=40 instance=1 node=1 port=20314 from_node=1
+[  600.637179] FX3E5BV glink_tx_data lcid=2 rcid=3 riid=5 len=52 fifo_rc=0 head=010000000400000001000000feffffff00000000
+[  600.637183] FX3E5C9 glink_tx_corr ch=IPCRTR lcid=2 rcid=3 iid=5 len=52 fifo_rc=0
+[  600.637614] FX3E5BV glink_irq edge=lpass irq=489 fifo_avail=8
+[  600.637649] FX3E5BV glink_rx_done lcid=2 rcid=3 riid=5 reuse=1 known=1
+[  600.637665] FX3E5C9 glink_rx_done_corr ch=IPCRTR lcid=2 rcid=3 iid=5 reuse=1 known=1
+[  600.641698] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:85 dst=1:20314 len=28 qmi_type=0 txn=1 msg=0x20
+[  600.641807] FX3E5C9 qrtr_data_route result=local src=3:85 dst=1:20314 len=28
+[  600.642047] FX3E5C9 qrtr_data_ingress ver=3 type=1 src=3:85 dst=1:20314 len=28 qmi_type=0 txn=2 msg=0x20
+[  600.642133] FX3E5C9 qrtr_data_route result=local src=3:85 dst=1:20314 len=28

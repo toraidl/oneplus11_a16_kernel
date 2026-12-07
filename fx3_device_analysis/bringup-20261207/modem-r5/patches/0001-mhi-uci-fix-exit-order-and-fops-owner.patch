@@ -1,0 +1,31 @@
+--- a/drivers/bus/mhi/devices/mhi_uci.c
++++ b/drivers/bus/mhi/devices/mhi_uci.c
+@@ -524,6 +524,7 @@
+ }
+ 
+ static const struct file_operations mhidev_fops = {
++	.owner = THIS_MODULE,
+ 	.open = mhi_uci_open,
+ 	.release = mhi_uci_release,
+ 	.read = mhi_uci_read,
+@@ -818,15 +819,14 @@
+ 
+ static void __exit mhi_uci_exit(void)
+ {
+-	if (mhi_uci_drv.major) {
+-		unregister_chrdev_region(MKDEV(mhi_uci_drv.major, 0),
+-				mhi_uci_drv.major);
+-		mhi_uci_drv.major = 0;
+-	}
++	mhi_driver_unregister(&mhi_uci_driver);
+ 
+ 	class_destroy(mhi_uci_drv.class);
+ 
+-	mhi_driver_unregister(&mhi_uci_driver);
++	if (mhi_uci_drv.major) {
++		unregister_chrdev(mhi_uci_drv.major, MHI_UCI_DRIVER_NAME);
++		mhi_uci_drv.major = 0;
++	}
+ }
+ module_exit(mhi_uci_exit);
+ 

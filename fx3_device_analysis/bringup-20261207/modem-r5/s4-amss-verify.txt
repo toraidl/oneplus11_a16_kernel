@@ -1,0 +1,141 @@
+=== S4: Post-bringup modem verification ===
+Mon Dec  7 17:45:49 CST 2026
+ 17:45:49 up 10 min,  0 users,  load average: 0.77, 1.48, 1.33
+=== remoteproc3 & subsys0 ===
+remoteproc3=running
+subsys0=ONLINE
+=== lsmod (modem/mhi/esoc/qrtr) ===
+mhi_pci_generic        49152  0 
+mhi_dev_uci            28672  0 
+fx3_esoc_subsys_shim    20480  0 
+qcom_esoc             106496  3 
+qrtr_mhi               20480  0 
+pci_msm_drv           188416  1 cnss2,[permanent]
+qpnp_power_on          49152  1 qcom_esoc
+mhi                    90112  5 mhi_pci_generic,mhi_dev_uci,cnss2,qrtr_mhi,q6_dlkm
+qcom_sysmon            32768  3 qcom_esoc,qcom_q6v5_pas,qcom_q6v5
+qmi_helpers            28672  5 cnss2,wlan_firmware_service,cnss_plat_ipc_qmi_svc,pdr_interface,qcom_sysmon
+qrtr_smd               16384  0 
+qrtr                   86016  140 qrtr_mhi,qrtr_smd
+rproc_qcom_common      45056  5 frpc_adsprpc,qcom_q6v5_pas,qcom_q6v5,qcom_sysmon,glink_probe
+qcom_glink             73728  6 pdr_interface,qrtr_smd,glink_probe,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem
+qcom_ipc_logging       40960  14 qcom_esoc,qrtr,glink_probe,qcom_glink_smem,qcom_glink,qcom_aoss,smp2p,dwc3_msm,usbpd,msm_tsens_driver,ufs_qcom,qcom_pdc,rpmh_regulator,qcom_rpmh
+=== gsm/ril/baseband/radio props ===
+[gsm.current.phone-type]: [1,1]
+[gsm.lte.ca.support]: [1]
+[gsm.network.type]: [Unknown,Unknown]
+[gsm.sim.sume]: []
+[gsm.sim2.sume]: []
+[gsm.version.ril-impl]: [Qualcomm RIL 1.0]
+[persist.vendor.radio.adb_log_on]: [0]
+[persist.vendor.radio.apm_sim_not_pwdn]: [1]
+[persist.vendor.radio.atfwd.start]: [true]
+[persist.vendor.radio.custom_ecc]: [0]
+[persist.vendor.radio.enableadvancedscan]: [true]
+[persist.vendor.radio.force_on_dc]: [true]
+[persist.vendor.radio.mcc_change]: [460]
+[persist.vendor.radio.mdccbsize]: [0]
+[persist.vendor.radio.msim.stackid_0]: [0]
+[persist.vendor.radio.msim.stackid_1]: [1]
+[persist.vendor.radio.poweron_opt]: [0]
+[persist.vendor.radio.procedure_bytes]: [SKIP]
+[persist.vendor.radio.rat_on]: [combine]
+[persist.vendor.radio.relay_oprt_change]: [0]
+[persist.vendor.radio.ril_payload_on]: [0]
+[persist.vendor.radio.sglte_target]: [0]
+[persist.vendor.radio.sib16_support]: [1]
+[persist.vendor.radio.stack_id_0]: [0]
+[persist.vendor.radio.stack_id_1]: [1]
+[persist.vendor.radio.virtualcomm]: [1]
+[ril.ecclist1]: []
+[ril.ecclist]: []
+[ril.subscription.types]: [NV,RUIM]
+[ro.baseband]: [mdm]
+[ro.boot.baseband]: [mdm]
+[ro.vendor.ril.mbn_copy_completed]: [1]
+[vendor.radio.atfwd.start]: [false]
+[vendor.radio.db_upgrade]: [1]
+[vendor.radio.qcril_pre_init_lock_held]: [1]
+=== net interfaces ===
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+dummy0           UNKNOWN        7a:07:08:1f:97:fe <BROADCAST,NOARP,UP,LOWER_UP> 
+ifb0             UNKNOWN        66:81:7c:16:64:5a <BROADCAST,NOARP,UP,LOWER_UP> 
+ifb1             UNKNOWN        de:0c:7e:94:cf:d6 <BROADCAST,NOARP,UP,LOWER_UP> 
+tunl0@NONE       DOWN           0.0.0.0 <NOARP> 
+gre0@NONE        DOWN           0.0.0.0 <NOARP> 
+gretap0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST> 
+erspan0@NONE     DOWN           00:00:00:00:00:00 <BROADCAST,MULTICAST> 
+ip_vti0@NONE     DOWN           0.0.0.0 <NOARP> 
+ip6_vti0@NONE    DOWN           :: <NOARP> 
+sit0@NONE        DOWN           0.0.0.0 <NOARP> 
+ip6tnl0@NONE     DOWN           :: <NOARP> 
+ip6gre0@NONE     DOWN           00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00 <NOARP> 
+wlan0            UP             f2:32:5a:e8:58:cc <BROADCAST,MULTICAST,UP,LOWER_UP> 
+p2p0             DOWN           02:03:7f:93:31:23 <BROADCAST,MULTICAST> 
+wifi-aware0      DOWN           02:03:7f:94:31:23 <BROADCAST,MULTICAST> 
+ifb2             UNKNOWN        96:a5:4c:c1:a7:eb <BROADCAST,NOARP,UP,LOWER_UP> 
+vgate0           UNKNOWN        <POINTOPOINT,MULTICAST,NOARP,ALLMULTI,PROMISC,DEBUG,DYNAMIC,AUTOMEDIA,PORTSEL,UP,LOWER_UP> 
+=== dmesg mhi/esoc/remoteproc3 (filtered, no qrtr_data spam) ===
+[  596.502047] mhi-pci-generic 0002:01:00.0: Adding to iommu group 27
+[  596.503957] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: probe start (fx3-sdx55m)
+[  596.503967] mhi-pci-generic 0002:01:00.0: BAR 0: assigned [mem 0x64300000-0x64300fff 64bit]
+[  596.503994] mhi-pci-generic 0002:01:00.0: enabling device (0000 -> 0002)
+[  596.504043] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: BAR0 mapped, len=4096
+[  596.504045] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: requesting up to 18 MSI vectors (1 BHI + 17 event rings)
+[  596.504062] pci-msm 1c10000.qcom,pcie: MSI: prepare dev=0002:01:00.0 devfn=0x00 pcie_type=0 nvec=18
+[  596.504256] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: pci_alloc_irq_vectors(1..18) = 18
+[  596.504259] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: 18 MSI vector(s), irq[0]=508
+[  596.504349] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: cfg 45 channels, 17 events, max_channels 111, validated
+[  596.504351] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: chan:elems 0:64 1:64 2:128 3:128 4:64 5:64 8:64 9:128 10:64 11:64 14:64 15:64 16:64 17:64 18:64 19:64 20:64 21:64 22:64 23:64 25:32 26:64 27:64 32:64 33:64 50:64 51:64 52:64 53:64 70:64 71:64 72:64 73:64 80:32 100:512 101:512 102:1 103:128 104:512 105:1 106:1 107:1 108:1 109:128 110:128 
+[  596.504353] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: probe handoff ok, scheduling bringup_work in 200 ms (max_stage=4)
+[  596.707472] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: deferred bringup start (max_stage=4 defer_ms=200 rpm=0)
+[  596.707489] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: audit ep=17cb:0306 cmd=0x0406 sta=0x0010 bar0=0x0000000064300000+0x0000000000001000 br_cmd=0x0007 win=0x64300000..0x644fffff
+[  596.707495] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 2: calling mhi_register_controller
+[  596.707667] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 2 ok: mhi1 soc=0:2048 rev=1.64
+[  596.707669] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 3: calling mhi_prepare_for_power_up
+[  596.707791] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 3 ok: bhi_off=0x100
+[  596.707793] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 4: calling mhi_async_power_up
+[  596.707794] mhi mhi1: Requested to power ON
+[  596.711087] mhi mhi1: Power on setup success
+[  596.711306] mhi-pci-generic 0002:01:00.0: FX3 fx3-sdx55m-r4: stage 4 ok: async power-up queued (BHI -> SBL -> SAHARA)
+[  597.199484] mhi mhi1: Wait for device to enter SBL or Mission mode
+[  598.974060] Modules linked in: mhi_pci_generic(OE) mhi_dev_uci(OE) fx3_esoc_subsys_shim(OE) qcom_esoc(OE) qca_cld3_wlan(OE) btpower(OE) cnss2(OE) cnss_nl(OE) wlan_firmware_service(OE) cnss_plat_ipc_qmi_svc(OE) cnss_utils(OE) cnss_prealloc(OE) qrtr_mhi(E) cfg80211(E) pci_msm_drv(OE) oplus_sensor(OE) msm_geni_serial(OE) qpnp_power_on(OE) oplus_bsp_tp_tcm_oncell(OE) oplus_bsp_tp_syna_comnon(OE) oplus_bsp_tp_comon(OE) oplus_bsp_tp_custom(OE) goodix_optical_fp(OE) oplus_fp_common(OE) panel_event_notifier(OE) oplus_bsp_fw_update(OE) oplus_project(OE) oplusboot(OE) buildvariant(OE) fx3_cdsp_boot(OE) fx3_reboot_mode(OE) sensors_ssc(OE) oplus_hans(OE) aw8697(OE) haptic_feedback(OE) machine_dlkm(OE) wsa_macro_dlkm(OE) wcd938x_dlkm(OE) va_macro_dlkm(OE) tx_macro_dlkm(OE) rx_macro_dlkm(OE) native_dlkm(OE) wcd9xxx_dlkm(OE) usf_dlkm(OE) tfa98xx_v6_dlkm(OE) swr_ctrl_dlkm(OE) platform_dlkm(OE) pinctrl_lpi_dlkm(OE) bolero_cdc_dlkm(OE) adsp_loader_dlkm(OE) q6_dlkm(OE) wsa881x_dlkm(OE)
+[  598.974131] wcd938x_slave_dlkm(OE) q6_notifier_dlkm(OE) mbhc_dlkm(OE) wcd_core_dlkm(OE) swr_dlkm(OE) stub_dlkm(OE) snd_event_dlkm(OE) q6_pdr_dlkm(OE) pinctrl_wcd_dlkm(OE) hdmi_dlkm(OE) audio_extend_dlkm(OE) ak4376_dlkm(OE) touchpanel_common_driver(OE) boot_mode(OE) mhi(E) qcom_apr(OE) frpc_adsprpc(OE) pdr_interface(OE) qcom_q6v5_pas(OE) qcom_q6v5(OE) oplus_mdmrst(E) qcom_ramdump(E) qcom_pil_info(E) qcom_sysmon(OE) qmi_helpers(E) qrtr_smd(OE) qrtr(OE) glink_probe(E) rproc_qcom_common(E) qcom_glink_spss(E) qcom_glink_smem(E) qcom_glink(OE) qcom_smd(E) qcom_aoss(E) smp2p(E) qcom_ipcc(E) msm_kgsl(OE) msm_drm(OE) qcom_va_minidump(OE) msm_performance(OE) sched_walt(E) qcom_cpufreq_hw(E) qcom_pmu_lib(E) qcom_llcc_pmu(E) refgen(E) mdt_loader(E) qcom_dcvs(E) qcom_dma_heap_probe(OE) qcom_dma_heaps(E) msm_dma_iommu_mapping(E) mem_buf_dev(E) llcc_qcom(E) mdss_pll(OE) gpucc_sm8250(OE) dispcc_sm8250(OE) sg(E) qseecom(OE) dwc3_msm(OE) eud(E) redriver(E) phy_generic(E)
+[  598.974234] Workqueue: events voice_mhi_map_pcie_and_send.20c5327aaaf3904a2f3c1a70b69e059d.cfi_jt [q6_dlkm]
+[  598.974332] lr : voice_mhi_map_pcie_and_send+0x54/0xcc [q6_dlkm]
+[  598.974449] voice_mhi_map_pcie_and_send+0x54/0xcc [q6_dlkm]
+[  598.974536] voice_mhi_map_pcie_and_send: dma_mapping_error
+[  598.987061] FX3E5C9 ssctl_new_server self=SDX55M svc=43 ver=2 inst=16 node=2 port=54 expect_inst=16
+[  598.987062] FX3E5C9 ssctl_match self=SDX55M decision=accept ver=2 node=2 port=54
+[  599.641883] FX3E5C9 sysmon_notify_attempt self=adsp src=SDX55M src_state=1 dest_ver=2
+[  599.642845] init: starting service 'chmod_sdx55m'...
+[  599.644644] qcom_q6v5_pas 17300000.qcom,lpass: failed to receive SDX55M ssr after_powerup event. response result: 1
+[  599.645492] init: ... started service 'chmod_sdx55m' has pid 24716
+[  599.645735] FX3E5C9 sysmon_send_event dest=adsp src=SDX55M dest_ver=2 has_ept=0 ret=0 path=ssctl
+[  599.645740] FX3E5C9 sysmon_notify_attempt self=slpi src=SDX55M src_state=1 dest_ver=2
+[  599.646721] qcom_q6v5_pas 5c00000.qcom,ssc: failed to receive SDX55M ssr after_powerup event. response result: 1
+[  599.646966] FX3E5C9 sysmon_send_event dest=slpi src=SDX55M dest_ver=2 has_ept=0 ret=0 path=ssctl
+[  599.646971] FX3E5C9 sysmon_notify_attempt self=cdsp src=SDX55M src_state=1 dest_ver=2
+[  599.647479] qcom_q6v5_pas 8300000.qcom,turing: failed to receive SDX55M ssr after_powerup event. response result: 1
+[  599.648107] FX3E5C9 sysmon_send_event dest=cdsp src=SDX55M dest_ver=2 has_ept=0 ret=0 path=ssctl
+[  599.648112] FX3E5C9 sysmon_notify_skip self=SDX55M src=SDX55M self_state=1 src_state=1
+[  599.649878] mdm-4x esoc0: failed to receive cdsp ssr after_powerup event. response result: 1
+[  599.649886] mdm-4x esoc0: Retrying legacy EVENT_REQ
+[  599.650716] FX3E5C9 sysmon_send_event dest=SDX55M src=cdsp dest_ver=2 has_ept=0 ret=0 path=ssctl
+[  599.652923] mdm-4x esoc0: failed to receive slpi ssr after_powerup event. response result: 1
+[  599.652932] mdm-4x esoc0: Retrying legacy EVENT_REQ
+[  599.653916] FX3E5C9 sysmon_send_event dest=SDX55M src=slpi dest_ver=2 has_ept=0 ret=0 path=ssctl
+[  599.655985] mdm-4x esoc0: failed to receive adsp ssr after_powerup event. response result: 1
+[  599.655994] mdm-4x esoc0: Retrying legacy EVENT_REQ
+[  599.657006] FX3E5C9 sysmon_send_event dest=SDX55M src=adsp dest_ver=2 has_ept=0 ret=0 path=ssctl
+[  599.657014] remoteproc remoteproc3: remote processor esoc0 is now up
+[  599.664435] init: Service 'chmod_sdx55m' (pid 24716) exited with status 1 oneshot service took 0.020000 seconds in background
+[  599.664461] init: Sending SIGKILL to service 'chmod_sdx55m' (pid 24716) process group...
+=== dmesg errors/warnings (smmu/aer/oops/bug/avc) ===
+=== qcrild / rild / mdm_helper status ===
+  985 vendor_rfs   tftp_server                 tftp_server
+ 1485 radio        netmgrd                     netmgrd
+ 1744 radio        qcrild                      qcrild
+ 1775 radio        qcrild                      qcrild -c 2
+23662 root         mdm_helper                  mdm_helper
+24715 root         [oemnvbkdaemon]             [oemnvbkdaemon]
