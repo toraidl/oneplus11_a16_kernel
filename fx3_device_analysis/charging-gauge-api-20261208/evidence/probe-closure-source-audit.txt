@@ -1,0 +1,14 @@
+Source-level hardware closure audit
+private charger includes:
+none
+driver registration/match tables:
+fx3_device_analysis/charging-gauge-api-20261208/module/gauge_ic/oplus_bq27541.c:6387:					       const struct i2c_device_id *id)
+fx3_device_analysis/charging-gauge-api-20261208/module/gauge_ic/oplus_bq27541.c:6559: * module_i2c_driver(), and bq27541_driver_init()/exit() are intentionally not
+provider lifecycle:
+10:static int fx3_gauge_check_ready(void *context)
+12:	return -EAGAIN;
+19:		.check_ready = fx3_gauge_check_ready,
+25:	ret = fx3_provider_register(&desc, &gauge_provider_token);
+29:	ret = fx3_provider_publish(gauge_provider_token);
+31:		fx3_provider_unregister(gauge_provider_token);
+40:		fx3_provider_unregister(gauge_provider_token);

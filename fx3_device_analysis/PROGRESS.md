@@ -14918,3 +14918,11 @@ review-charging-20261205/runtime-20261205-neon2/.
 - INFERRED: The correct next step is the Phase 4.2 narrow typed provider/API contract plus real boot/project/charger/VOOC/PPS/UFCS/tracking providers. The gate was not forced green with copied private structs, constant helper returns, CRC/CFI bypasses, or modpost workarounds.
 - HARDWARE CLOSED: source-level audit shows no OF/I2C match-table registration in the staged BQ source, but ELF reachability remains unproven because no module linked. No device access, adb/fastboot, flashing, module insertion/install, packaging, kernel-tree edit, or push occurred.
 - Evidence: [charging-gauge-kbuild-20261208/REPORT.md](charging-gauge-kbuild-20261208/REPORT.md).
+
+## 2026-12-08 -- Find X3 gauge typed API boundary: consumer-side offline Kbuild PASS, hardware closed
+
+- SOURCE_VERIFIED: `charging-gauge-api-20261208` replaces the gauge slice's private `oplus_charger.h` dependency with a narrow typed API for authentication/readiness, platform/engineering state, parallel/design/UI-SOC/BCC facts, VOOC/VOOCPHY/PPS/UFCS session state, tracking, and canonical telemetry units/freshness. The 2S SOC selection and explicit unauthenticated-parallel-MOS rule are preserved without copying private structs or casting incompatible enums.
+- SOURCE_VERIFIED: strict external Kbuild against the pinned boot-28 output linked `fx3_oplus_gauge.ko`; compile/link evidence carries ThinLTO and CFI. Verification passes with 48 exact-CRC imports including `module_layout`, five registry lifecycle imports, six exact exports, empty namespaces, exact vermagic, and no aliases/firmware/softdeps.
+- HARDWARE CLOSED: the module has no OF/I2C match table or registration/probe path, cannot bind live-owned `3-0055`, registers only a not-ready GAUGE lifecycle declaration, and produces no real telemetry (`-ENODATA`). No device access, insertion, packaging, flash, kernel-tree edit, or push occurred.
+- UNVERIFIED: no real typed producer was bound, so external-provider callback lifetime/CFI behavior remains untested. Next step: implement the board/charging facade provider through the Phase 4.1 registry and run offline typed lifecycle/CFI tests before any probe design.
+- Evidence: [charging-gauge-api-20261208/REPORT.md](charging-gauge-api-20261208/REPORT.md).

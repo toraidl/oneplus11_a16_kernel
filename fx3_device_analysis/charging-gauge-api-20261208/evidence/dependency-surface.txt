@@ -1,0 +1,32 @@
+Gauge dependency surface enumeration, maintained 4.19 source lines
+=================================================================
+
+(a) Gauge-owned data and callbacks actually reached
+- oplus_gauge.c:19-22 static main/sub gauge chip, platform gauge ops, external auth chip owners.
+- oplus_gauge.c:24-50 debug module parameters for temperature/voltage/current/SOC.
+- oplus_gauge.h:13-21 struct oplus_gauge_chip fields client/dev/gauge_ops/batt_psy/device_type/device_type_for_vooc/capacity_pct.
+- oplus_gauge.h:47-104 the complete gauge_ops callback table reached by wrappers: battery voltage, FC/QM/PD/RCU/RCF/FCU/FCF/SOU/DO0/DOE/TRM/PC/QS, temperature, presence, remaining capacity, SOC, average/sub current, FCC/CC/SOH, authenticate/HMAC, full/previous samples, 2-cell max/min, smooth/DOD0 updates, CB/I2C error, passed charge, float/full, dump/protect/AFI, bus-read/wireless state, BCC parameters, power select, RC/SFR and model check.
+- gauge_ic/oplus_bq27541.h:466-581 struct chip_bq27541 owned state: previous samples, device type, command map, suspend/shutdown atomics, per-cell voltages and balancing state, switch/reset/clock/data GPIO and pinctrl states, DT feature booleans, authentication data, gauge object pointer, DOD0/QMax/BCC caches, capacity percent, I2C status and tracking state.
+- gauge_ic/oplus_bq27541.c:84-99 static gauge_ic, sub_gauge_ic, external_auth_chip, auth_data, gauge_i2c_err.
+- gauge_ic/oplus_sh366002.c:264-279 SH366002 tracking state and function prototypes.
+
+(b) Charging/provider facts actually consumed
+- oplus_gauge.c:255,610,860 get_eng_version()==HIGH_TEMP_AGING and oplus_is_ptcrb_version() control only the high-temperature shutdown exception.
+- oplus_gauge.c:276,287 oplus_chg_get_chg_struct()+chip->authenticate combined with oplus_switching_support_parallel_chg()==PARALLEL_MOS_CTRL selects main-only SOC when parallel MOS is unauthenticated; otherwise weighted ceil((main*main_pct + sub*sub_pct)/100).
+- oplus_gauge.c:680 oplus_switching_support_parallel_chg() gates the sub-gauge smooth-parameter update.
+- gauge_ic/oplus_bq27541.c:156,217,262,308,352,401,3083,4597,4636,5126 and sh366002.c:290,315,338,363,386,413,1021,1051,1109,2694 use oplus_is_rf_ftm_mode() to suppress real I2C/register access in RF/FTM modes.
+- gauge_ic/oplus_bq27541.c:476-480,1297-2301 and many later telemetry paths use VOOC fastchg state, VOOC-by-normal-path and allow_reading to choose passive/cached gauge access.
+- gauge_ic/oplus_bq27541.c:2738 consumes design capacity (mAh) for ZY SOH scaling.
+- gauge_ic/oplus_bq27541.c:3434-3449,3727-3738 selects active PPS/UFCS/VOOCPHY/VOOC BCC max/min/exit current.
+- gauge_ic/oplus_bq27541.c:3475,3495,3516 consumes charging-match temperature; 3576,3664,3754 consumes bcc_curr_done status; 3562-3619,3650-3706,3741-3791 consumes started/in-progress/dummy/type/temp-range session state.
+- gauge_ic/oplus_bq27541.c:4249,4301,4417,4462,5223,5251 reports seal/unseal failure to charger tracking/debug.
+- gauge_ic/oplus_bq27541.c:6113 consumes UI SOC in shutdown reset policy.
+- gauge_ic/oplus_bq27541.c:6306-6356 and sh366002.c:2612-2660 allocate/fill/upload OPLUS tracking triggers.
+- gauge_ic/oplus_sh366002.c:1804-2612 calls oplus_vooc_set_allow_reading(false/true) around SH366002 maintenance.
+- gauge_ic/oplus_bq27541.c:5004 consumes ship-mode state for sleep-mode programming (incidental boot/provider fact retained in the typed platform state).
+
+(c) Incidental wide-header pulls never used by this gauge slice
+- The full private charger object/layout, including struct usbpd *oplus_pd, struct usbpd_svid_handler, enum power_supply_typec_power_role, Type-C legacy state, OTG/HVDCP/JEITA/voter limits, proc/miscdevice state, charger operations, SMB5/MP2650 operation tables, USBPD SVID callbacks, wireless/UFCS/PPS private objects, GPIO mux policy and charger work/items.
+- oplus_charger.h's hundreds of charger-core control entry points are not gauge inputs; the gauge only needed the facts in (b).
+- Device-info proc registration at gauge_ic/oplus_bq27541.c:6090/6092 was userspace ABI incidental to telemetry and is not emitted in this hardware-closed slice.
+- No power_supply_typec_power_role value is consumed; no enum is cast across the incompatible 4.19/5.15 type boundary.
