@@ -103,41 +103,46 @@ void fx3_gauge_api_unbind(struct fx3_gauge_api_binding *binding)
 }
 EXPORT_SYMBOL_GPL(fx3_gauge_api_unbind);
 
-typedef int (*fx3g_query_fn)(void *context, void *out);
-
-static int fx3g_query(void *out, size_t out_size,
-		      size_t ops_offset, fx3g_query_fn ignored)
-{
-	struct fx3_gauge_api_binding *binding;
-	int ret = -ENODEV;
-	int i;
-
-	memset(out, 0, out_size);
-	mutex_lock(&fx3g_api_lock);
-	for (i = 0; i < FX3_PROVIDER_ID_COUNT; i++) {
-		int (**slot)(void *, void *);
-
-		binding = fx3g_bindings[i];
-		if (!binding || !binding->active)
-			continue;
-		slot = (int (**)(void *, void *))((char *)&binding->ops + ops_offset);
-		if (!*slot)
-			continue;
-		ret = (*slot)(binding->context, out);
-		break;
-	}
-	mutex_unlock(&fx3g_api_lock);
-	return ret;
+/*
+ * Typed per-member getters. The previous implementation took the address of
+ * the ops slot and called it through an erased int (*)(void *, void *) cast,
+ * which is exactly what cross-DSO CFI rejects at runtime (a same-generation
+ * probe shows the typed call returning 0 and the erased call trapping with
+ * rc=132). Each getter below calls the member with its declared type, so the
+ * compiler emits a call with the right signature and CFI has nothing to
+ * rewrite.
+ */
+#define FX3G_GETTER(fn, member, type)					\
+static int fn(type *out)						\
+{									\
+	struct fx3_gauge_api_binding *binding;				\
+	int ret = -ENODATA;						\
+	int i;								\
+									\
+	memset(out, 0, sizeof(*out));					\
+	mutex_lock(&fx3g_api_lock);					\
+	for (i = 0; i < FX3_PROVIDER_ID_COUNT; i++) {			\
+		binding = fx3g_bindings[i];				\
+		if (!binding || !binding->active || !binding->ops.member)	\
+			continue;					\
+		ret = binding->ops.member(binding->context, out);	\
+		break;							\
+	}								\
+	mutex_unlock(&fx3g_api_lock);					\
+	return ret;							\
 }
 
-#define FX3G_QUERY(type, member, out) \
-	fx3g_query((out), sizeof(type), offsetof(struct fx3_gauge_input_ops, member), NULL)
+FX3G_GETTER(fx3g_get_auth, get_auth_readiness, struct fx3_gauge_auth_readiness)
+FX3G_GETTER(fx3g_get_platform, get_platform_state, struct fx3_gauge_platform_state)
+FX3G_GETTER(fx3g_get_charge, get_charge_state, struct fx3_gauge_charge_state)
+FX3G_GETTER(fx3g_get_fastcharge, get_fastcharge_state, struct fx3_fastchg_state)
+
 
 bool fx3g_legacy_rf_ftm_mode(void)
 {
 	struct fx3_gauge_platform_state st;
 
-	if (FX3G_QUERY(&st, get_platform_state, &st) || !st.valid)
+	if (fx3g_get_platform(&st) || !st.valid)
 		return false;
 	return st.rf_ftm_mode;
 }
@@ -146,7 +151,7 @@ int fx3g_legacy_shipmode_value(void)
 {
 	struct fx3_gauge_platform_state st;
 
-	if (FX3G_QUERY(&st, get_platform_state, &st) || !st.valid)
+	if (fx3g_get_platform(&st) || !st.valid)
 		return 0;
 	return st.ship_mode ? 1 : 0;
 }
@@ -155,7 +160,7 @@ bool fx3g_legacy_high_temp_exception(void)
 {
 	struct fx3_gauge_platform_state st;
 
-	if (FX3G_QUERY(&st, get_platform_state, &st) || !st.valid)
+	if (fx3g_get_platform(&st) || !st.valid)
 		return false;
 	return st.high_temp_aging || st.ptcrb_mode;
 }
@@ -164,7 +169,7 @@ int fx3g_legacy_parallel_control(void)
 {
 	struct fx3_gauge_charge_state st;
 
-	if (FX3G_QUERY(&st, get_charge_state, &st) || !st.valid)
+	if (fx3g_get_charge(&st) || !st.valid)
 		return FX3_PARALLEL_CONTROL_NONE;
 	return st.parallel_control;
 }
@@ -175,11 +180,11 @@ bool fx3g_legacy_parallel_mos_unauthenticated(void)
 	struct fx3_gauge_auth_readiness auth;
 	bool parallel_mos = false;
 
-	if (!FX3G_QUERY(&charge, get_charge_state, &charge) && charge.valid)
+	if (!fx3g_get_charge(&charge) && charge.valid)
 		parallel_mos = charge.parallel_control == FX3_PARALLEL_CONTROL_MOS;
 	if (!parallel_mos)
 		return false;
-	if (FX3G_QUERY(&auth, get_auth_readiness, &auth))
+	if (fx3g_get_auth(&auth))
 		return false;
 	return auth.state == FX3_GAUGE_AUTH_UNAUTHENTICATED;
 }
@@ -188,7 +193,7 @@ int fx3g_legacy_design_capacity_mah(void)
 {
 	struct fx3_gauge_charge_state st;
 
-	if (FX3G_QUERY(&st, get_charge_state, &st) || !st.valid)
+	if (fx3g_get_charge(&st) || !st.valid)
 		return 0;
 	return st.design_capacity_mah;
 }
@@ -197,7 +202,7 @@ int fx3g_legacy_ui_soc_percent(void)
 {
 	struct fx3_gauge_charge_state st;
 
-	if (FX3G_QUERY(&st, get_charge_state, &st) || !st.valid)
+	if (fx3g_get_charge(&st) || !st.valid)
 		return 0;
 	return st.ui_soc_percent;
 }
@@ -206,7 +211,7 @@ int fx3g_legacy_charging_temp_decidegc(void)
 {
 	struct fx3_gauge_charge_state st;
 
-	if (FX3G_QUERY(&st, get_charge_state, &st) || !st.valid)
+	if (fx3g_get_charge(&st) || !st.valid)
 		return 0;
 	return st.charging_temp_decidegc;
 }
@@ -215,14 +220,14 @@ int fx3g_legacy_bcc_curr_done_status(void)
 {
 	struct fx3_gauge_charge_state st;
 
-	if (FX3G_QUERY(&st, get_charge_state, &st) || !st.valid)
+	if (fx3g_get_charge(&st) || !st.valid)
 		return 0;
 	return st.bcc_curr_done_status;
 }
 
 static int fx3g_fastcharge(struct fx3_fastchg_state *st)
 {
-	return FX3G_QUERY(st, get_fastcharge_state, st);
+	return fx3g_get_fastcharge(st);
 }
 
 bool fx3g_legacy_bus_reading_allowed(void)
