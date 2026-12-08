@@ -1,0 +1,10 @@
+label=stage-a-r1-iio-enumeration
+command=for f in /sys/bus/i2c/devices/3-0055/iio:device*/name /sys/bus/i2c/devices/3-0055/iio:device*/in_*_processed; do if test -e "$f"; then echo "--- $f"; cat "$f"; fi; done
+adb_rc=0
+rc=0
+stdout_file=stage-a-r1-iio-enumeration.stdout
+stderr_file=stage-a-r1-iio-enumeration.stderr
+host_begin_ns=1796714238811423140
+host_end_ns=1796714238846241223
+freshness_bound_ns=34818083
+read_result=ok_value

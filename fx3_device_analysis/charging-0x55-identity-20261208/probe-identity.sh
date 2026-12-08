@@ -194,7 +194,7 @@ capture_file prior-client-modalias /sys/bus/i2c/devices/3-0055/modalias
 capture_file prior-client-uevent /sys/bus/i2c/devices/3-0055/uevent
 capture_cmd prior-client-driver 'readlink /sys/bus/i2c/devices/3-0055/driver'
 capture_cmd prior-client-ofnode 'readlink /sys/bus/i2c/devices/3-0055/of_node'
-capture_cmd prior-client-resolved 'readlink /sys/bus/i2c/devices/3-0055'
+capture_cmd prior-client-resolved 'readlink -f /sys/bus/i2c/devices/3-0055'
 capture_cmd prior-modules 'cat /proc/modules'
 capture_cmd prior-adapter-runtime 'cat /sys/bus/platform/devices/888000.i2c/power/runtime_status'
 capture_cmd prior-adapter-active-time 'cat /sys/bus/platform/devices/888000.i2c/power/runtime_active_time'
@@ -228,10 +228,19 @@ adapter_pm=$(stdout_of prior-adapter-runtime)
     fail_now "3-0055 owner is ${driver:-missing}, not fx3-bq28z610-bms"
 [ "$ofnode" = ../../../../../../firmware/devicetree/base/soc/i2c@888000/bq27541-battery@55 ] || \
     fail_now "unexpected of_node ${ofnode:-missing}"
-[ "$resolved" = ../../../../devices/platform/soc/888000.i2c/i2c-3/3-0055 ] || \
-    fail_now "unexpected resolved client path ${resolved:-missing}"
+# readlink -f yields an absolute path; the old relative form depended on the
+# query base and produced a false STOP on the device (../../../devices/...).
+case "$resolved" in
+    */devices/platform/soc/888000.i2c/i2c-3/3-0055) ;;
+    *) fail_now "unexpected resolved client path ${resolved:-missing}" ;;
+esac
 [ "$selector" = present ] || fail_now "DT qcom,batt_bq28z610 selector is absent"
-[ "$adapter_pm" = active ] || fail_now "888000.i2c runtime PM is ${adapter_pm:-missing}, not active"
+# An idle GENI controller legitimately reports "suspended" between transfers;
+# the read itself resumes it. Only a broken or disabled PM state is a STOP.
+case "$adapter_pm" in
+    active|suspended) ;;
+    *) fail_now "888000.i2c runtime PM is ${adapter_pm:-missing}, not a usable state" ;;
+esac
 DRIVER_BEFORE=$driver
 
 collect_stage_a_round() {
@@ -304,7 +313,10 @@ post_boot=$(stdout_of post-boot-id)
 post_pm=$(stdout_of post-adapter-runtime)
 [ "$post_boot" = "$BOOT_ID_BEFORE" ] || fail_now "boot ID changed during probe"
 [ "$post_driver" = "$DRIVER_BEFORE" ] || fail_now "3-0055 owner changed during probe"
-[ "$post_pm" = active ] || fail_now "888000.i2c runtime PM not active after probe"
+case "$post_pm" in
+    active|suspended) ;;
+    *) fail_now "888000.i2c runtime PM is ${post_pm:-missing} after probe" ;;
+esac
 
 if [ "$STAGE" = a ]; then
     finish PASS_STAGE_A "passive ownership and live telemetry captured; chip identity not proven" 0
