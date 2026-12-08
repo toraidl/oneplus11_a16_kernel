@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-root=$(git -C "$here" rev-parse --show-toplevel)
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+here=$(cd -- "${1:-$script_dir}" && pwd)
+root=$(git -C "$script_dir" rev-parse --show-toplevel)
 bringup="$root/fx3_device_analysis/bringup-20261207"
 kernel_src="$root/oneplus11_a16/kernel_platform/msm-kernel"
 kernel_out="$root/.kernel-sources/e5d9-v8-kernel-out"
 clang_bin="$root/oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin"
-work=$(mktemp -d "${TMPDIR:-/tmp}/fx3-boot43.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/fx3-display-switch.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 build_src="$work/display-drivers"
 
@@ -17,8 +18,8 @@ patches=(
     "$bringup/adfr-oplus-fix/patches/0005-kona-5.15-adfr-build-and-pinctrl-fixes.patch"
     "$bringup/boot38-brightness/patches/0006-brightness-fallback.patch"
     "$bringup/boot38-brightness/patches/0007-adfr-pre-switch-dms.patch"
-    "$here/../patches/0010-dms-fps-idle-and-te1-fix.patch"
-    "$here/0012-s6e3hc3-resolution-switch-guard.patch"
+    "$script_dir/../patches/0010-dms-fps-idle-and-te1-fix.patch"
+    "$here/${2:-0012-s6e3hc3-resolution-switch-guard.patch}"
 )
 for delta in "${patches[@]}"; do
     patch --batch --forward --fuzz=0 -d "$build_src" -p1 -i "$delta"

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Validate boot-43's DRM ABI and replace only msm_drm.ko in the boot-41 image."""
+"""Validate a DRM module and replace only msm_drm.ko in the boot-41 image."""
 
+import argparse
 import gzip
 import json
 from pathlib import Path
@@ -15,7 +16,7 @@ ANALYSIS = BRINGUP.parent
 BASE = HERE.parent / 'boot-integrated-41-dmsfix.img'
 BASE_SHA = '9811758fe33fec9169d21341397bf87bb4656f07c95f648727457ad566e8ea6d'
 BASE_MODULE_SHA = '3d3446514a5ba89e7b22d4dc4cd5535a71192554d8eb43a8b755583f6cc0afc7'
-IMAGE = HERE / 'boot-integrated-43-res-switch.img'
+IMAGE_NAME = 'boot-integrated-43-res-switch.img'
 MODULE_PATH = b'lib/modules/5.15/msm_drm.ko'
 GUARD_LOG = b'FX3 S6E3HC3 resolution switch to '
 PAGE = 4096
@@ -23,6 +24,13 @@ CAPACITY = 100_663_296
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--candidate-dir', type=Path, default=HERE)
+    parser.add_argument('--image', default=IMAGE_NAME)
+    parser.add_argument('--marker', default=GUARD_LOG.decode())
+    args = parser.parse_args()
+    image_path = args.candidate_dir / args.image
+    marker = args.marker.encode()
     layout = runpy.run_path(str(
         ANALYSIS / 'review-integrated-20261206/impl-probefix2/pack-integrated-probefix2.py'
     ))
@@ -40,7 +48,7 @@ def main():
     need(len(targets) == 1 and sha(targets[0]) == BASE_MODULE_SHA,
          'boot-41 module identity mismatch')
 
-    candidate = (HERE / 'msm_drm.ko').read_bytes()
+    candidate = (args.candidate_dir / 'msm_drm.ko').read_bytes()
     previous, current = abi['elf'](targets[0]), abi['elf'](candidate)
     available = abi['read_symvers'](abi['EXPORTS'])
     unresolved = sorted(current['undefined'] - available.keys())
@@ -60,8 +68,9 @@ def main():
         'zero_crc_mismatches': not crc_mismatches,
         'cfi': '__cfi_check' in current['defined'],
         'stripped': not current['debug_sections'],
-        'resolution_guard': GUARD_LOG in candidate and GUARD_LOG not in targets[0],
     }
+    marker_gate = 'resolution_guard' if marker == GUARD_LOG else 'candidate_marker'
+    gates[marker_gate] = marker in candidate and marker not in targets[0]
     need(all(gates.values()), f'ABI validation failed: {gates}')
 
     new_cpio = b''.join(
@@ -94,13 +103,13 @@ def main():
     need([entry[2] for entry in read_entries if entry[0] == MODULE_PATH] == [candidate],
          'packaged module differs from candidate')
 
-    IMAGE.write_bytes(packed)
+    image_path.write_bytes(packed)
     digest = sha(packed)
-    need(sha(IMAGE.read_bytes()) == digest, 'image readback digest mismatch')
+    need(sha(image_path.read_bytes()) == digest, 'image readback digest mismatch')
     report = {
         'pass': True,
         'base_sha256': BASE_SHA,
-        'image': IMAGE.name,
+        'image': image_path.name,
         'image_sha256': digest,
         'image_bytes': len(packed),
         'pages_4k': len(packed) // PAGE,
@@ -113,7 +122,7 @@ def main():
         'changed_ramdisk_entries': [name.decode() for name in changed],
     }
     result = json.dumps(report, indent=2) + '\n'
-    (HERE / 'validation.json').write_text(result)
+    (args.candidate_dir / 'validation.json').write_text(result)
     print(result, end='')
 
 

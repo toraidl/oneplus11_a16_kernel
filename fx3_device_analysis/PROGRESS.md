@@ -14630,3 +14630,16 @@ review-charging-20261205/runtime-20261205-neon2/.
   FHD+ ↔ QHD+ visual acceptance is pending.
 - Evidence and test steps in
   [boot-43 report](bringup-20261207/display-60hz-garble/boot43-res-switch/REPORT.md).
+
+## 2026-12-09 — Boot-44 repeated 60/120 Hz switch candidate built offline
+
+- The operator clarified that the garble follows repeated refresh-rate
+  changes. Boot-41's second and third 120 → 60 Hz transitions at FHD+
+  each hit seven DSI command timeouts. Boot-44 preserves both modes and
+  routes this same-resolution S6E3HC3 mode pair through full disable/enable.
+- `boot-integrated-44-refresh-switch.img` SHA-256
+  `c004099dd6655a38af1454b4b0a392918d0d2ee9afce7944b0b533bbc963eb6b`.
+  The offline build and package readback passed. Only the boot-41
+  `msm_drm.ko` ramdisk record changed. Module ABI and version CRCs matched
+  with no unresolved symbols. Device acceptance is pending.
+- [Boot-44 evidence and test steps](bringup-20261207/display-60hz-garble/boot44-refresh-switch/REPORT.md).

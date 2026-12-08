@@ -154,3 +154,7 @@ full disable/enable) and its own acceptance run.
 [Boot-43](boot43-res-switch/REPORT.md) implements the 8 ms wait on a
 S6E3HC3 DMS width change over boot-41. Offline build and package validation
 passed. Device acceptance remains pending.
+
+The operator subsequently clarified that the symptom occurs while
+repeatedly switching refresh rates at a fixed resolution. Use
+[boot-44](boot44-refresh-switch/REPORT.md) for that reproduction.
