@@ -1,0 +1,77 @@
+{
+  "base": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/display-60hz-garble/boot45-res-guard-refresh/boot-integrated-45-res-guard-refresh.img",
+    "sha256": "e706f0f91db140dfced0bef11d91786d4cacdeb9237d6d7e812a5156c5606788",
+    "ramdisk_sha256": "5b9e9aab926e5e66158ccbc07351fffe2a2ef9e6cc8f42a998e9fedc35104f88",
+    "kernel_sha256": "6f1c834c48037d43175b3632437ddc2bf80ec042d2c0438ba2fa2c5cad2247f5",
+    "unused_trailing_bytes_in_ramdisk_member": 156
+  },
+  "module": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/charging-0x55-identity-20261208/stage-b-build/fx3-bq28z610-bms.ko",
+    "sha256": "9d3ae6f0259ad32dc973f50b6693426eb1d1a4057aeeaf175aa7589980bdb3ff",
+    "vermagic": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64"
+  },
+  "output": {
+    "path": "/tmp/opencode/stage-b-pack/boot-stage-b.img",
+    "sha256": "d591bc4024c7da44bd728f7595e26b75a6f18cd3a1c695fe686da94047ba29fa",
+    "size": 91086848,
+    "cap": 100663296,
+    "headroom": 9576448,
+    "ramdisk_sha256": "d1acc6732ca99396c31af0e29e7fb225458b83decff0ec214413e0e2c2e36034",
+    "ramdisk_size": 48472679
+  },
+  "checks": [
+    {
+      "name": "kernel payload unchanged",
+      "ok": true
+    },
+    {
+      "name": "dtb tail unchanged",
+      "ok": true
+    },
+    {
+      "name": "member count unchanged",
+      "ok": true
+    },
+    {
+      "name": "member order unchanged",
+      "ok": true
+    },
+    {
+      "name": "gauge member replaced",
+      "ok": true
+    },
+    {
+      "name": "only the gauge member changed",
+      "ok": true
+    },
+    {
+      "name": "modules.load keeps the gauge row",
+      "ok": true
+    },
+    {
+      "name": "gauge row immediately before smb5",
+      "ok": true
+    },
+    {
+      "name": "no modules.dep row for the gauge (it has no deps)",
+      "ok": true
+    },
+    {
+      "name": "replacement module vermagic matches the pinned release",
+      "ok": true
+    },
+    {
+      "name": "dtb size in header matches the tail",
+      "ok": true
+    }
+  ],
+  "changed_members": [
+    "lib/modules/5.15/fx3-bq28z610-bms.ko"
+  ],
+  "modules_load_order": {
+    "gauge_index": 47,
+    "smb5_index": 48
+  },
+  "verdict": "PASS"
+}
