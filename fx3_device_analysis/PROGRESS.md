@@ -14714,3 +14714,15 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 本轮为只读核对，未改代码、未刷机；无缝候选尚未实现与验证。
 - 证据：
   [live-20261209 回读与身份](bringup-20261207/display-60hz-garble/boot44-refresh-switch/live-20261209.LsAjzw/)。
+
+## 2026-12-08 — 相册 Live Photo 黑屏：确认为同一 60/120 全 modeset 根因
+
+- boot-45 上播放 Live Photo，抓到 6 次 120↔60 全 modeset，与播放开始/结束
+  对应；每次黑屏 375–392 ms；显示错误 0，无花屏。
+- 即 Live Photo 触发的刷新率切换走了 boot-44/45 的完整关屏流程，不是相册或
+  解码问题；随 boot-46 无缝方案一并解决。
+- 附加观察：同一切换的 fixup 日志会连打两次（`880.431`/`880.434`）但只断电
+  一次，无缝实现需幂等。
+- 证据：
+  [boot-45 REPORT](bringup-20261207/display-60hz-garble/boot45-res-guard-refresh/REPORT.md)、
+  [Live Photo 日志](bringup-20261207/display-60hz-garble/logs/boot45-live-photo-display.txt)。
