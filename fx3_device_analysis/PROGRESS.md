@@ -14869,3 +14869,11 @@ review-charging-20261205/runtime-20261205-neon2/.
 - AGENTS.md 已加「Find X3 崩溃/卡死日志抓取（所有 agent 必读）」一节，
   明确不要使用 ramoops/pstore。
 - 设计文档：[CRASH_LOG_DESIGN.md](bringup-20261207/freeze-20261208/CRASH_LOG_DESIGN.md)。
+
+## 2026-12-08 -- reserve5 ring log measured as a boot-start source
+
+- DEVICE_VERIFIED: pulled opporeserve5 read-only (64 MiB, sha256 da76f66b) on the same boot as the GENI capture. Header bootcount=2110, slot 6 identified as live by a second 16 MiB read 8 s later.
+- DEVICE_VERIFIED: no slot retains boot start. Slots 1/3/6/7 span 156.9-2683.5 s, zero lines below 101 s, no "Linux version". Each 2 MiB slot holds roughly the last 1,500-2,700 s of its boot at this log volume, so the GENI gate's "boot start missing" gap cannot be closed from reserve5 either. Early-boot evidence needs a snapshot inside the first minutes, reduced early verbosity, or the targeted post-boot probe the capture already performs.
+- DEVICE_VERIFIED: slot content mixes the current boot with residue from the slot's previous owner (slot 6 shows 2683 s while the boot is at ~1700 s), so a rendered timeline must not be treated as one contiguous boot.
+- UNVERIFIED (new lead): slot 3 holds 92 occurrences of "geni_i2c 888000.i2c: error turning SE resources:-13" at uptime ~1409 s, during a suspend/ss_ramdump sequence, on the gauge bus that currently shows a bound, actively-transferring adapter. Zero occurrences in the current boot's live dmesg and slot. This is a better candidate than "driver missing" for historical capacity ENODATA/0%, but it cannot be attributed to a boot ID from slot residue and needs its own bounded capture.
+- [Findings](geni-sameboot-capture-20261208/runs/20261208T1120Z/RESERVE5-BOOTLOG.md).
