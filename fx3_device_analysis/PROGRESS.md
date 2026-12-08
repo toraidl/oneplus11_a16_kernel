@@ -14996,3 +14996,16 @@ review-charging-20261205/runtime-20261205-neon2/.
   重启优先用 `echo b > /proc/sysrq-trigger`，进 fastbootd 需人工按键。
 - 后续：数据 PDN + VoLTE 交给 Devin SWE-2.1（medium）分析解决，任务
   `node:delegated-task:…:6e8ab34e-1a9b-4c8f-83a7-8ec36b1c6c50`。
+
+## 2026-12-08 — 相机交接分析：media 报错为噪声，0 devices 疑为 provider 先于模块启动
+
+- 与基带线程合并镜像 `ed2c4d93` 后基带打通（baseband Q_V1_P14、SIM=LOADED），
+  相机仍报 0 devices。
+- 判定 `media device enumerate entities failed -2147483558` 为预期噪声：
+  `cam_req_mgr` 的 media 实体在 4.19 与 5.15 均为 0 pad
+  （`cam_req_mgr_dev.c:862` / 4.19 `:565`），CAMX 随后回退扫描
+  `/dev/v4l-subdev*` 并成功映射 camera id 0..4。
+- 0 devices 疑因测试镜像 `modules.dep` 缺 4 条（本线程疏漏，已由基带线程补齐）：
+  开机模块加载失败，手动 insmod 后 provider 已缓存空列表。给出 10 秒判定：
+  重启 provider 后 `dumpsys media.camera` 若为 8 即证实。
+- 边界：基带线程负责刷写/回归；本线程仅离线分析与改树，设备重启用 sysrq b。

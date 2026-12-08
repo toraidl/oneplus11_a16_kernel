@@ -170,3 +170,44 @@ CAM-MEM: cam_mem_mgr_get_dma_heaps: qcom,display unavailable
   截图里画面偏虚、对焦不动）。
 - 模块目前靠手动 `insmod`，provider 必须先于模块加载 → 每次都要重启 provider，
   状态不可复现；应先固化进 vendor，让开机顺序固定。
+
+## 第三次交接分析（2026-12-08 深夜，与基带线程）
+
+### `media device enumerate entities failed` 判定为预期噪声
+
+CAMX 日志：
+
+```
+camxoemhwcontroller.cpp:90  media devices found on /dev/media0 and name = cam-req-mgr-devnode
+camxoemhwcontroller.cpp:105 media device enumerate entities failed -2147483558
+camxoemhwcontroller.cpp:113 Find sensor CamSubDeV[0] /dev/v4l-subdev11 ... Map camera id 0 --> fd 68
+```
+
+源码对照：`cam_req_mgr` 的 media 实体在 4.19 与 5.15 中都以 **0 个 pad** 注册：
+
+| 版本 | 位置 |
+|---|---|
+| 5.15 | `drivers/cam_req_mgr/cam_req_mgr_dev.c:862` `media_entity_pads_init(..., 0, NULL)` |
+| 4.19 | `drivers/cam_req_mgr/cam_req_mgr_dev.c:565` 同一行 |
+
+`/dev/media0` 本来就没有可枚举 entity，CAMX 打 DEBUG 后回退扫描 `/dev/v4l-subdev*`，
+日志紧接着把 camera id 0..4 映射成功，说明回退生效。错误码 -2147483558
+（0x8000005A）是 CAMX 侧"无实体"，不是内核失败，**不是 0 devices 的阻断点**。
+
+### 0 devices 的成因（待实机 10 秒验收）
+
+模块加载与 provider 启动顺序问题：测试镜像 `ed2c4d93` 的 `modules.dep` 缺 4 条
+（`qcom-i2c-pmic` / `qcom_pm8008-regulator` / `pm8008-pinctrl-gpio` /
+`leds-qpnp-flash-v2`），开机时该组加载失败；之后手动 `insmod` 成功，但 provider
+已用空列表初始化并缓存。
+
+判定方法（只读、10 秒）：`setprop ctl.restart vendor.camera-provider-2-4` 后
+`dumpsys media.camera` 若出现 8 个设备，则证明链路正常，`acf1c905`（dep 已补）
+开机即可自然拿到 8 设备。
+
+### 归属
+
+- `modules.dep` 缺 4 条是协调方（本人）的疏漏，基带线程已补齐；vroot2 已核对完整。
+- 基带线程负责刷写与双侧回归；本线程只做离线分析与改树。
+- 设备实测窗口由基带线程协调（当前被 PDN/VoLTE 排查占用），重启用
+  `sysrq b`，禁用 `adb reboot`（会触发熄屏 LP1 死锁）。
