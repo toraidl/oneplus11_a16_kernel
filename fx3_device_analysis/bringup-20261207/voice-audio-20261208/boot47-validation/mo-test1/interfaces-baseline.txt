@@ -1,0 +1,25 @@
+20: rmnet_data0@rmnet_mhi0: <UP,LOWER_UP> mtu 16380 qdisc mq state UNKNOWN group default qlen 1000
+    link/[519] 
+    inet6 fe80::eca6:78ff:feca:2c40/64 scope link 
+       valid_lft forever preferred_lft forever
+21: rmnet_data1@rmnet_mhi0: <UP,LOWER_UP> mtu 1460 qdisc mq state UNKNOWN group default qlen 1000
+    link/[519] 
+    inet6 240e:576:c8:5ce0:786f:2aff:fe84:c88e/64 scope global dynamic mngtmpaddr 
+       valid_lft forever preferred_lft forever
+    inet6 fe80::786f:2aff:fe84:c88e/64 scope link 
+       valid_lft forever preferred_lft forever
+22: rmnet_data2@rmnet_mhi0: <> mtu 1460 qdisc mq state DOWN group default qlen 1000
+    link/[519] 
+224.0.0.0/24 dev rmnet_data0 table 1000000020 proto static scope link 
+224.0.0.0/24 dev rmnet_data1 table 1000000021 proto static scope link 
+240e:576:c8:5ce0::/64 dev rmnet_data1 table 1000000021 proto static metric 1024 pref medium
+fe80::/64 dev rmnet_data0 table 1020 proto kernel metric 256 pref medium
+240e:576:c8:5ce0::/64 dev rmnet_data1 table 1021 proto kernel metric 256 pref medium
+240e:576:c8:5ce0::/64 dev rmnet_data1 table 1021 proto static metric 1024 pref medium
+fe80::/64 dev rmnet_data1 table 1021 proto kernel metric 256 pref medium
+default via fe80::6d24:4ca1:7a76:2715 dev rmnet_data1 table 1021 proto ra metric 1024 expires 65275sec mtu 1460 hoplimit 255 pref medium
+local 240e:576:c8:5ce0:786f:2aff:fe84:c88e dev rmnet_data1 table local proto kernel metric 0 pref medium
+local fe80::786f:2aff:fe84:c88e dev rmnet_data1 table local proto kernel metric 0 pref medium
+local fe80::eca6:78ff:feca:2c40 dev rmnet_data0 table local proto kernel metric 0 pref medium
+multicast ff00::/8 dev rmnet_data0 table local proto kernel metric 256 pref medium
+multicast ff00::/8 dev rmnet_data1 table local proto kernel metric 256 pref medium

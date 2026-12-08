@@ -15168,3 +15168,11 @@ review-charging-20261205/runtime-20261205-neon2/.
 - **新增证据（用户实测）：界面正常关机也会触发同一卡死**，只能 `音量上 + 电源` 强制重启。
   这把触发面从"重启"扩大到"关机"，与"关机必然熄屏 → LP1 路径"一致，说明 Sol 的 0001/0002
   （encoder idle/ESD 互等、autorefresh 下 delayed-off 自取消）值得优先实机验证。
+
+## 2026-12-08 — boot47 拨测：hostless 补丁未被触达；断点上移到音频参数转发链
+
+- DEVICE_VERIFIED: boot47 冷启动后 NR 信号测量有效（约 `ssRsrp=-87/-81 level=2`）、IMS PDN `rmnet_data1` CONNECTED/VALIDATED、IMS radio `REGISTERED`、`isImsRegistered=true`；再次确认此前 `RSRP -32768/level 0` 是异常 hang/强断电的次生损伤。
+- DEVICE_VERIFIED: 两次受控 MO（10000）均进入 IMS/ALERTING，但约 0.5 s 后仍为 qcril cause 333、`CALL_FAIL_MEDIA_INIT_FAILED`、IMS 401 `Internal Codec Failure`。
+- DEVICE_VERIFIED: 关键差异是没有再出现 `cannot start channel: Broken pipe`，但也**没有出现** `voice_start_usecase: enter usecase:voicemmode1-call`；qcril 发出 `vsid=...;call_state=2;call_type=NR5G` 且 `AudioSystem::setParameters return status: 0`，`NetworklessManager` 也看到参数，却没有任何 `AudioController`、AudioFlinger `keyvalue call_state` 或 `audio_hw_primary adev_set_parameters call_state` 记录，VoiceMMode1 mixer 也保持 Off。
+- INTERPRETATION: 因此 hostless PCM 补丁既未被证实也未被证伪；当前断点在音频参数从 qcril/QtiTelephonyService 到 AudioFlinger/audio HAL 的用户态转发链，早于 kernel/Q6 voice APR。必须先恢复 `adev_set_parameters call_state=2` 与 `voice_start_usecase`，才能判断补丁；若之后越过 START 仍失败，再查 `voc_start_voice_call()`/Q6 voice APR/voice MHI。
+- Evidence: [BOOT47_VALIDATION.md](bringup-20261207/voice-audio-20261208/BOOT47_VALIDATION.md), `bringup-20261207/voice-audio-20261208/boot47-validation/`.
