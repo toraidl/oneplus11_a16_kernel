@@ -15176,3 +15176,12 @@ review-charging-20261205/runtime-20261205-neon2/.
 - DEVICE_VERIFIED: 关键差异是没有再出现 `cannot start channel: Broken pipe`，但也**没有出现** `voice_start_usecase: enter usecase:voicemmode1-call`；qcril 发出 `vsid=...;call_state=2;call_type=NR5G` 且 `AudioSystem::setParameters return status: 0`，`NetworklessManager` 也看到参数，却没有任何 `AudioController`、AudioFlinger `keyvalue call_state` 或 `audio_hw_primary adev_set_parameters call_state` 记录，VoiceMMode1 mixer 也保持 Off。
 - INTERPRETATION: 因此 hostless PCM 补丁既未被证实也未被证伪；当前断点在音频参数从 qcril/QtiTelephonyService 到 AudioFlinger/audio HAL 的用户态转发链，早于 kernel/Q6 voice APR。必须先恢复 `adev_set_parameters call_state=2` 与 `voice_start_usecase`，才能判断补丁；若之后越过 START 仍失败，再查 `voc_start_voice_call()`/Q6 voice APR/voice MHI。
 - Evidence: [BOOT47_VALIDATION.md](bringup-20261207/voice-audio-20261208/BOOT47_VALIDATION.md), `bringup-20261207/voice-audio-20261208/boot47-validation/`.
+
+## 2026-12-08 — boot48-v2 重建为真正单变量显示候选
+
+- SOURCE_VERIFIED: 第一版 boot48 构建误用 boot45 的 `0013` full-modeset 序列，已废弃；正确基线是 boot46 seamless 的 `0012 + 0014`。
+- SOURCE_VERIFIED: boot48-v2 使用 boot46 seamless 显示源，再按 zero-fuzz 顺序叠加 Sol 的 `0001`/`0002`；`msm_drm.ko` SHA-256 `731102291f17cb41196457bb4cc00c39e30881589e3ff55d66d8704a6264cbff`。
+- DEVICE_PACKAGE: 以 boot47 `7be6bd76…` 为 base 打包，镜像 `boot-integrated-48-display-fix.img` 90,996,736 B，SHA-256 `e8f13085dd94b32f69a37e21dde220039daa07af825b25d665f61b905c5a4ac5`；readback 显示唯一变化的 cpio entry 是 `lib/modules/5.15/msm_drm.ko`，`platform_dlkm.ko` 保持 boot47 音频补丁不变。
+- VALIDATED: module ABI gates 全部通过；patched source/module marker proof 显示 seamless 与 resolution guard 存在、full-modeset marker 缺席，且 0001/0002 的结构改动都在 patched `sde_encoder.c` 中。
+- DEVICE_VERIFIED: 重建期间 boot47 在屏幕/keyguard 交互后再次掉 adb 并自动重启；PHOENIX reserve5 快照已拉到 `display-lp1-deadlock-20261208/live-crash-20261208-1555/`，尾部持续 `dsi_display_handle_fifo_underflow`，作为故障类别旁证。网络模式/VoNR 试验改动已在设备回亮后恢复原值。
+- Details: [BOOT48_BUILD.md](bringup-20261207/display-lp1-deadlock-20261208/BOOT48_BUILD.md).
