@@ -5,7 +5,8 @@ Executed the planned one-shot capture on `7f95dee9`, boot ID
 the original 92-line burst; the earlier capture run and its slots belong to
 `3238efde`). One `freeze` cycle: PM suspend entry at 100.787525 s, exit at
 100.852259 s (65 ms). `suspend_command_rc=1` is the host timeout killing the
-blocking adb shell, not a failed suspend.
+blocking adb shell, not a failed suspend. `trace.txt` (7.5 MB) is committed
+as raw evidence.
 
 ## What the trace shows
 
