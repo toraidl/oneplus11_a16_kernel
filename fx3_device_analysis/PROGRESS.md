@@ -14963,3 +14963,11 @@ review-charging-20261205/runtime-20261205-neon2/.
   （1945/542/147/61/32/14/7/5/3，唯一差异是 vendor_file +6 即新增模块），
   13 个模块全在。旧树改名 `vroot-LABELS-BROKEN`。
 - 已通知基带线程在新树上重打 3 个补丁、按标签放行检查后再刷。
+
+## 2026-12-08 -- GENI SE-resource EACCES root-cause research: runtime-PM suspend-edge retry storm
+
+- SOURCE_VERIFIED: the 92× `geni_i2c 888000.i2c: error turning SE resources:-13` burst is exact runtime-PM core `-EACCES` from `pm_runtime_get_sync()` while `disable_depth > 0`, not a clock/ICC/pinctrl/regulator resource denial. The decisive discriminator is `rpm_callback()` rewriting callback `-EACCES` to `-EIO`; therefore a callback-chain resource failure cannot surface as `-13` at `i2c-qcom-geni.c:470-476`. The vulnerable windows are late-suspend-before-noirq and noirq-resume-before-early-runtime-PM-reenable.
+- SOURCE_VERIFIED: recursive pinned-tree enumeration found zero `EACCES` in `drivers/interconnect`, `drivers/clk`, `drivers/pinctrl`, genpd/rpmhpd/rpmpd; the only regulator hits are unrelated non-Qcom device drivers. QCOM `qcom_icc_set()` discards BCM voter commit errors by returning 0, so secure/BCM denial cannot synthesise this log through ICC.
+- INFERRED trigger mechanism: the live boot-45 FDT lacks QG IIO channel names, so the SMB5 external `bms` fallback is active. Charge-termination and JEITA workers stop on unsupported channels before gauge I2C. The surviving kworker path is `power_supply_changed_work` -> power-supply LED `STATUS` read -> SMB5 `CAPACITY` -> stopgap gauge full refresh; one logical status evaluation can fan out into ten separate gauge I2C transfers, matching the 92-line burst shape. Exact historical initiator remains UNVERIFIED because the reserve5 boot/vendor attribution is unresolved.
+- Classification: benign suspend-edge retry storm/integration hygiene issue, not persistent GENI starvation and not a hardware permission failure. No pinned-kernel patch proposed; log suppression, retries, or GENI/core ordering changes are not justified. A bounded coordinator-only capture script and exact command were prepared but not executed.
+- Evidence: [REPORT.md](geni-se-resources-eacces-20261208/REPORT.md), [capture-geni-pm-once.sh](geni-se-resources-eacces-20261208/capture-geni-pm-once.sh), [LIVE-FDT-SMB5-IOCHANNELS.txt](geni-se-resources-eacces-20261208/LIVE-FDT-SMB5-IOCHANNELS.txt).

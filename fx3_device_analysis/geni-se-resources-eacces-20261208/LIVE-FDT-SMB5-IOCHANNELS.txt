@@ -1,0 +1,31 @@
+Derived from prior read-only live FDT evidence:
+/home/bruce/kernel_build/fx3_device_analysis/geni-sameboot-capture-20261208/runs/20261208T1120Z/P/binary-fdt.out
+boot-45 capture raw FDT sha256 (per prior report): 0d70cdefe8dede87f32adba3bdeceb32f6cf6ad261885a05707b3477dee677dc
+
+SMB5 node: /soc/qcom,spmi@c440000/qcom,pm8150b@2/qcom,qpnp-smb5
+io-channel-names (7):
+  0 mid_voltage
+  1 usb_in_current
+  2 sbux_res
+  3 vph_voltage
+  4 chg_temp
+  5 usb_temp_adc
+  6 usb_supplementary_temp_adc
+
+QG names expected by smb5-lib.c but absent here:
+  debug_battery
+  capacity
+  real_capacity
+  cc_soc
+  current_now
+  voltage_now
+  voltage_max
+  charge_full
+  resistance_id
+  temp
+  charge_counter
+  cycle_count
+  charge_full_design
+  time_to_full_now
+
+Consequence: the reviewed smb5 PATH1 external bms power_supply fallback is the active shape for this image.
