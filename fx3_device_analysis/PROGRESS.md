@@ -15153,3 +15153,18 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Placement fixed by measurement: the module lives in the boot ramdisk, and modules.load must keep the gauge row immediately before qpnp-smb5-main.ko; modules.dep needs no gauge row.
 - UNVERIFIED: nothing about this build has run. Device still holds ca0df7a2. Read-back gate after a flash is cat /sys/bus/i2c/devices/3-0055/identity_snapshot with control_live=0xffa5, and the same capture resolves the current-sign contradiction from Stage A.
 - [Checklist](charging-0x55-identity-20261208/stage-b-build/CHECKLIST.md).
+
+## 2026-12-08 — boot47（VoiceMMode1 hostless）已刷；信号无效确认为 hang 次生损伤
+
+- boot47（`7be6bd76…`，唯一变化 `platform_dlkm.ko` = `65bce139…`）经 bootloader 直接刷入，
+  刷后从 fastboot 冷启动进系统，**这次没有触发黑屏卡死**。
+- 冷启动后状态：`platform_dlkm` 已加载、`/proc/asound/pcm` 出现 `00-02: VoiceMMode1 (*) playback 1 capture 1`、
+  `rproc=running`、`baseband=Q_V1_P14,Q_V1_P14`、`sim=READY`。
+- **信号无效已定性为次生现象**：异常 hang + 强断电后 `ssRsrp=-140/level=0`、qcril 报 `RSRP:-32768`；
+  真断电冷启动后立刻恢复 `ssRsrp=-78 / level=3`，NR SA、语音 `IN_SERVICE`。
+  因此不再当作独立代码缺陷，除非正常重启后也能复现。
+- 回滚基线：刷前已 dd 当前 boot → `/data/local/tmp/boot-before-47.img` 与宿主
+  `/tmp/opencode/boot-before-47.img`，sha256 `a82496364775811d2a98ee37465dc8827f3cbaeb760029d2b9faf2a36fa84fa8`。
+- **新增证据（用户实测）：界面正常关机也会触发同一卡死**，只能 `音量上 + 电源` 强制重启。
+  这把触发面从"重启"扩大到"关机"，与"关机必然熄屏 → LP1 路径"一致，说明 Sol 的 0001/0002
+  （encoder idle/ESD 互等、autorefresh 下 delayed-off 自取消）值得优先实机验证。
