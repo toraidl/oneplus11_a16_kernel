@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "serial": "7f95dee9",
+  "kernel": "5.15.197-o-g5f6c469e916c-dirty",
+  "model": "PEDM00",
+  "device": "OP4E5D",
+  "dtb_idx": "0",
+  "dtbo_idx": "0",
+  "inputs": {
+    "boot": ["fx3_device_analysis/bringup-20261207/boot28/boot-integrated-28-enforcing.img", "802db247a7b23a16d6d40e386b0aad2a139d076d7ba402e0514ef45619b3857d"],
+    "vendor": ["fx3_device_analysis/bringup-20261207/enforcing-full/vendor-5.15-enforcing.img", "b0fd5a8b5e0655ea6f489295e73bf2ca9913ca9fa594ff1fdcc80f6080f71792"],
+    "overlay": ["fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/stock-dtbo-entry0", "568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6"]
+  },
+  "kernel_sha256": "6f1c834c48037d43175b3632437ddc2bf80ec042d2c0438ba2fa2c5cad2247f5",
+  "dtb_sha256": "381a36484e2ae5d435de75f08efc0cf8aaf83c04d9b52c235139ae90efd5e17e",
+  "dtbo_sha256": "6bee2bd77ef98ac154fa26c6415605985270b804f3a8803e5b1a58ed29169f99",
+  "dtbo_partition_bytes": 25165824,
+  "controllers": {
+    "888000": {
+      "clocks": [123, 135, 136],
+      "irq_cells": [0, 584, 4],
+      "wrapper": "/soc/qcom,qupv3_2_geni_se@8c0000",
+      "pinctrl_stem": "qupv3_se16_i2c",
+      "clients": {
+        "000a": ["rk826_fastcg@0a", "oplus,rk826-fastcg", [10, 0]],
+        "0055": ["bq27541-battery@55", "oplus,bq27541-battery", [85]],
+        "0068": ["da9313-divider@68", "oplus,da9313-divider", [104, 0]]
+      }
+    },
+    "994000": {
+      "clocks": [97, 131, 132],
+      "irq_cells": [0, 606, 4],
+      "wrapper": "/soc/qcom,qupv3_0_geni_se@9c0000",
+      "pinctrl_stem": "qupv3_se5_i2c",
+      "clients": {
+        "005c": ["mp2650-charger@5c", "oplus,mp2650-charger", [92, 0]]
+      }
+    }
+  }
+}

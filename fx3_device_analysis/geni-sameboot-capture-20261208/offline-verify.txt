@@ -1,0 +1,34 @@
+PREPARE ONLY. No device or ADB call. All image bytes were existing host evidence.
+COMMAND: sh -n fx3_device_analysis/geni-sameboot-capture-20261208/device-capture.sh; sh -n fx3_device_analysis/geni-sameboot-capture-20261208/device-binary.sh
+PASS shell syntax
+COMMAND: python3 -m ast fx3_device_analysis/geni-sameboot-capture-20261208/collect.py; python3 -m ast fx3_device_analysis/geni-sameboot-capture-20261208/selftest.py
+PASS Python syntax
+COMMAND: python3 fx3_device_analysis/geni-sameboot-capture-20261208/collect.py preflight
+{
+  "status": "SOURCE_VERIFIED",
+  "inputs": {
+    "boot": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot28/boot-integrated-28-enforcing.img",
+      "sha256": "802db247a7b23a16d6d40e386b0aad2a139d076d7ba402e0514ef45619b3857d"
+    },
+    "vendor": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/enforcing-full/vendor-5.15-enforcing.img",
+      "sha256": "b0fd5a8b5e0655ea6f489295e73bf2ca9913ca9fa594ff1fdcc80f6080f71792"
+    },
+    "overlay": {
+      "path": "/home/bruce/kernel_build/fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/stock-dtbo-entry0",
+      "sha256": "568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6"
+    }
+  },
+  "boot_bytes": 90685440,
+  "dtb_sha256": "381a36484e2ae5d435de75f08efc0cf8aaf83c04d9b52c235139ae90efd5e17e",
+  "kernel_sha256": "6f1c834c48037d43175b3632437ddc2bf80ec042d2c0438ba2fa2c5cad2247f5",
+  "archived_dtbo_sha256": "6bee2bd77ef98ac154fa26c6415605985270b804f3a8803e5b1a58ed29169f99"
+}
+COMMAND: PYTHONDONTWRITEBYTECODE=1 python3 fx3_device_analysis/geni-sameboot-capture-20261208/selftest.py
+PASS USB identity, duplicate/offline/network rejection, same-boot and incomplete/fatal guards
+PASS offline reconstructed fixture traverses both FDT buses and all four clients; binary guards reject mixed boot IDs
+PASS approval binding, missing-privilege gaps, first-outcome seal and STOP gate
+PASS no adb/device calls or image construction
+COMMAND: shellcheck -s sh fx3_device_analysis/geni-sameboot-capture-20261208/device-capture.sh fx3_device_analysis/geni-sameboot-capture-20261208/device-binary.sh
+PASS ShellCheck

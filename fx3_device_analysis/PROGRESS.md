@@ -14819,3 +14819,10 @@ review-charging-20261205/runtime-20261205-neon2/.
   `mutex_trylock` 探针。
 - 证据：[REPORT.md](bringup-20261207/freeze-20261208/REPORT.md)、
   [完整转储](bringup-20261207/freeze-20261208/opporeserve3-watchdog-blocked-state.txt)。
+
+## 2026-12-08 -- Prepared same-boot GENI evidence gate for Find X3
+
+- SOURCE_VERIFIED: Prepared an existing-boot capture with shell arm S and separately approved privileged read-only arm P. Both are bound to the same boot ID, slot and serial. Host baseline hashes, script syntax, fixtures, first-outcome sealing and cross-boot rejection passed offline checks.
+- UNVERIFIED: Current boot-28 identity and live GENI bindings/resources, effective tree, IRQ/PM progress and SE transfer mode. Exact image attribution needs an independently reviewed same-boot record. No attached-client gate passed in this preparation.
+- INFERRED: Keep boot-28 unchanged. Use P for restricted data after S and only on the same boot. If a required datum remains unreadable, retain the first capture and stop that datum. No boot image was made and no device command was executed.
+- [Report, runbook and capture schema](geni-sameboot-capture-20261208/REPORT.md).
