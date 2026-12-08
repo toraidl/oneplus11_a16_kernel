@@ -1,0 +1,73 @@
+# slot 3 excerpt: geni_i2c SE-resource EACCES burst
+
+Source: read-only pull of opporeserve5 (/dev/block/sdf17, sha256 da76f66b) on 20261208, rendered with freeze-20261208/tools/fx3_slot_timeline.py.
+Slot number = bootcount % 8. Slot 3 belongs to an EARLIER boot than the capture boot;
+slot residue mixes boots, so the boot ID for these lines is NOT established.
+
+## Counts
+`error turning SE resources:-13` occurrences: 92
+first uptime: 1409.173
+last uptime:  1940.811
+
+## Non-noise context (1395-1445 s)
+
+ 1395.048 p14 T1         init: ... started service 'vendor.dataadpl' has pid 2517
+ 1395.054 p6  T15399     arm-smmu 15000000.apps-smmu: SMMU-PROBE-BREADCRUMB step=reset_entry ret=0
+ 1395.077 p6  T15399     arm-smmu 15000000.apps-smmu: SMMU-PROBE-BREADCRUMB step=reset_sgfsr_after ret=0
+ 1395.081 p6  T15399     arm-smmu 15000000.apps-smmu: SMMU-PROBE-BREADCRUMB step=reset_s2cr_loop_after ret=0
+ 1395.091 p6  T15399     arm-smmu 15000000.apps-smmu: SMMU-PROBE-BREADCRUMB step=reset_tlbi_after ret=0
+ 1395.096 p6  T15399     arm-smmu 15000000.apps-smmu: SMMU-PROBE-BREADCRUMB step=reset_scr0_read_before ret=0
+ 1395.104 p6  T15399     arm-smmu 15000000.apps-smmu: SMMU-PROBE-BREADCRUMB step=reset_scr0_read_after ret=0
+ 1395.107 p6  T15399     arm-smmu 15000000.apps-smmu: SMMU-PROBE-BREADCRUMB step=reset_tlb_sync_before ret=0
+ 1395.119 p6  T15399     arm-smmu 15000000.apps-smmu: SMMU-PROBE-BREADCRUMB step=reset_tlb_sync_after ret=0
+ 1395.123 p6  T15399     arm-smmu 15000000.apps-smmu: SMMU-PROBE-BREADCRUMB step=reset_scr0_write_before ret=0
+ 1395.131 p6  T15399     arm-smmu 15000000.apps-smmu: SMMU-PROBE-BREADCRUMB step=reset_scr0_write_after ret=0
+ 1395.135 p6  T15399     arm-smmu 15000000.apps-smmu: SMMU-PROBE-BREADCRUMB step=reset_exit ret=0
+ 1395.176 p14 T1         init: starting service 'feature_enabler_client'...
+ 1395.199 p4  C0         PM: pm_system_irq_wakeup: 453 triggered hs_uart_wakeup
+ 1395.272 p3  T15399     [TP]synaptics-s3908: syna_i2c_suspend: is called
+ 1395.306 p14 T429       logd: UpdateProgInfo progname:system_server pid:1685
+ 1395.551 p3  T15399     [TP]synaptics-s3908: syna_i2c_resume is called
+ 1396.020 p6  T15399     OOM killer disabled.
+ 1396.023 p6  T15399     Freezing remaining freezable tasks ... (elapsed 0.003 seconds) done.
+ 1396.077 p6  T15399     Filesystems sync: 0.001 seconds
+ 1396.098 p6  T15399     Freezing user space processes ... (elapsed 0.006 seconds) done.
+ 1396.577 p6  T15399     OOM killer disabled.
+ 1396.579 p6  T15399     Freezing remaining freezable tasks ... (elapsed 0.002 seconds) done.
+ 1397.121 p14 T1         init: Service 'vendor.dataadpl' (pid 2306) exited with status 255
+ 1397.140 p14 T1         init: Sending SIGKILL to service 'vendor.dataadpl' (pid 2306) process group...
+ 1397.152 p14 T1         init: ... started service 'feature_enabler_client' has pid 2518
+ 1397.209 p6  T15399     PM: suspend entry (s2idle)
+ 1397.263 p14 T1         init: Service 'vendor.per_proxy' (pid 3954) exited with status 1
+ 1397.283 p14 T1         init: Sending SIGKILL to service 'vendor.per_proxy' (pid 3954) process group...
+ 1397.337 p11 T1         init: process with updatable components 'vendor.dataadpl' exited 4 times in 4 minutes
+ 1397.480 p11 T1         init: process with updatable components 'vendor.per_proxy' exited 4 times in 4 minutes
+ 1397.580 p14 T1         init: Untracked process (pid: 2223 name: (crash_dump64) ppid: 1 pgrp: 2221 state: Z) exited with status 0
+ 1397.620 p14 T1         init: Untracked process (pid: 2223 name: (crash_dump64) ppid: 1 pgrp: 2221 state: Z) did not have an associated service entry and will not be reaped
+ 1397.670 p6  T15399     OOM killer enabled.
+ 1397.673 p6  T15399     Restarting tasks ... done.
+ 1397.712 p6  T15399     printk: Suspending console(s) (use no_console_suspend to debug)
+ 1397.723 p6  T15399     OOM killer disabled.
+ 1397.726 p6  T15399     Freezing remaining freezable tasks ... (elapsed 0.003 seconds) done.
+ 1397.779 p6  T15399     PM: suspend entry (s2idle)
+ 1397.787 p14 T1         init: starting service 'vendor.camera-provider-2-4'...
+ 1397.823 p14 T1         init: Service 'vendor.camera-provider-2-4' (pid 2214) received SIGABRT
+ 1397.860 p14 T1         init: Sending SIGKILL to service 'vendor.camera-provider-2-4' (pid 2214) process group...
+ 1397.896 p14 T1         init: starting service 'vendor.per_mgr'...
+ 1398.088 p14 T1         init: processing action (sys.init.updatable_crashing=1) from (/system/etc/init/flags_health_check.rc:10)
+ 1398.250 p14 T1         init: starting service 'exec 1496 (/system/bin/flags_health_check UPDATABLE_CRASHING)'...
+ 1398.252 p3  T15399     [TP]synaptics-s3908: syna_i2c_suspend: is called
+ 1398.265 p3  T15399     [TP]synaptics-s3908: syna_i2c_suspend: is called
+ 1398.649 p6  T15399     PM: suspend entry (s2idle)
+ 1398.685 p14 T429       logd: UpdateProgInfo progname:com.oplus.camera pid:6022
+ 1398.779 p11 T1         init: Control message: Could not find 'android.hardware.nfc@1.2::INfc/default' for ctl.interface_start from pid: 418 (/system/system_ext/bin/hwservicemanager)
+ 1398.983 p11 T1         init: process with updatable components 'vendor.camera-provider-2-4' exited 4 times in 4 minutes
+ 1399.102 p6  T15399     Filesystems sync: 0.001 seconds
+ 1399.121 p6  T15399     Freezing user space processes ... (elapsed 0.006 seconds) done.
+ 1399.169 p6  T15399     printk: Suspending console(s) (use no_console_suspend to debug)
+ 1399.224 p3  T15399     [TP]synaptics-s3908: syna_i2c_suspend: is called
+ 1399.246 p6  T15399     OOM killer enabled.
+ 1399.249 p6  T15399     Restarting tasks ... done.
+ 1399.276 p6  T15399     printk: Suspending console(s) (use no_console_suspend to debug)
+ 1399.683 p14 T1         init: ... started service 'exec 1496 (/system/bin/flags_health_check UPDATABLE_CRASHING)' has pid 2308
+ 1399.702 p14 T1         init: SVC_EXEC service 'exec 1496 (/system/bin/flags_health_check UPDATABLE_CRASHING)' pid 2308 (uid 1000 gid 1000+0 context default) started; waiting...
