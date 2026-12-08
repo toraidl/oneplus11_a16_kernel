@@ -14826,3 +14826,19 @@ review-charging-20261205/runtime-20261205-neon2/.
 - UNVERIFIED: Current boot-28 identity and live GENI bindings/resources, effective tree, IRQ/PM progress and SE transfer mode. Exact image attribution needs an independently reviewed same-boot record. No attached-client gate passed in this preparation.
 - INFERRED: Keep boot-28 unchanged. Use P for restricted data after S and only on the same boot. If a required datum remains unreadable, retain the first capture and stop that datum. No boot image was made and no device command was executed.
 - [Report, runbook and capture schema](geni-sameboot-capture-20261208/REPORT.md).
+
+## 2026-12-08 — 崩溃日志链路排查：reserve5 正常，缺的是触发开关
+
+- 实测证明 `opporeserve5`（`sdf17`，GPT `PARTNAME=opporeserve5`）写回链路正常：
+  `sysrq 'w'` 后 dmesg 与分区槽 6（offset 16 MB）同时出现 `Show Blocked State`。
+  分区内有 98 条 `[op_kernel_log]`、17 处 `FX3 S6E3HC3`、多个 5.15 boot 的
+  uptime 段；`PHOENIX2.0` 头 bootcount=2110，8 槽 × 2 MiB 轮转。
+- 上次卡死没留下现场的原因：历史配置 `hung_task_panic=0`、
+  `softlockup_panic=0`、`panic_on_oops=0`、`sysrq=0`，卡死时无人触发转储。
+- 已通过 KernelSU 启动脚本固化触发开关：
+  `/data/adb/service.d/fx3-crash-capture.sh`（hung_task 60 s → panic、
+  softlockup/RCU stall/oops panic、panic=20 让热重启后保留槽位），
+  并顺便重新挂载 4 个面板锁路径 kprobe。
+- 未覆盖：内核未配 hardlockup detector（`hardlockup_panic` 不存在）；
+  冷断电仍会丢最后 ~500 ms。设计见
+  [CRASH_LOG_DESIGN.md](bringup-20261207/freeze-20261208/CRASH_LOG_DESIGN.md)。
