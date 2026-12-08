@@ -14799,3 +14799,23 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 证据：[REPORT.md](bringup-20261207/camera-live-20261208/REPORT.md)、
   [启动日志](bringup-20261207/camera-live-20261208/cam-start-20261208.txt)、
   [预览截图](bringup-20261207/camera-live-20261208/preview-screenshot-20261208.png)。
+
+## 2026-12-08 — 卡死定位：opporeserve3 显示互锁，SurfaceFlinger watchdog 退出
+
+- 日志位置纠正：`opporeserve5` 只有 4.19 原厂旧 PHOENIX 日志；本次 5.15 卡死日志
+  在 **`opporeserve3`** 尾部（`/sys/fs/pstore` 为空、无 `/proc/last_kmsg`）。
+- 时间线：`1049.8/1049.9s` SurfaceFlinger 两次 `critical svc ... exit with 0`
+  （SF 自带 watchdog 提交超时后主动退出）→ 1055.7/1144.7/1228.7 三次
+  `sysrq: Show Blocked State` → 用户强制重启。
+- 三次转储任务集合一致：`dsi_display_check_status`（ESD 工作队列）、
+  `oplus_display_longrui_holds_panel`（commit 中的 `dsi_panel_set_lp1`）、
+  `msm_property_alloc_state`（composer）、`oplus_display_panel_longrui_aod_release`
+  四个任务**全部阻塞在显示互斥锁上，且没有一个是持锁者**——符合「持锁任务在持锁
+  期间退出，内核 mutex 不会自动释放」。
+- 无 `PANEL_DEAD` / `Command transfer failed` / `fifo_first` / `FX3 S6E3HC3` 标记，
+  说明不是 60/120 全 modeset 的 DSI 超时路径，而是面板 LP1/AOD 状态机与 ESD 检查
+  的锁争用；相关函数为 OPLUS 专有路径，未被此前显示补丁修改。
+- 待定：持锁者身份（转储无 locks-held 段）。需 lockdep/`hung_task_panic` 或
+  `mutex_trylock` 探针。
+- 证据：[REPORT.md](bringup-20261207/freeze-20261208/REPORT.md)、
+  [完整转储](bringup-20261207/freeze-20261208/opporeserve3-watchdog-blocked-state.txt)。
