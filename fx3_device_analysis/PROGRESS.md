@@ -15076,3 +15076,13 @@ review-charging-20261205/runtime-20261205-neon2/.
   设备到底有没有进入 s2idle。
 - 采集脚本由该线程提供（目录 `fx3_device_analysis/charging-s2idle-20261208/`），只读、宿主落盘、
   不写分区、不 insmod、EXIT trap 关 tracefs；本线程只在自己的副本上扩展事件集与 kmsg 标记。
+
+## 2026-12-08 — 最终 vendor 镜像就绪（含相机 + 基带，待协调刷写）
+
+- `vroot2/vendor.img` = 387,334,144 B，`ac03673bd20b906d021b4712e9b78a4b5755c32bb9665836591f20faae5729ab`；
+  标签分布与基线一致；`modules.load` 已移除相机 6 条，改由
+  `sys.boot_completed=1` 触发 `fx3_camera_modules` 并 `setprop ctl.restart
+  vendor.camera-provider-2-4`；`modules.dep` 六条齐全。
+- 待实机：刷写 + 四项回归（8 devices / 5 条 Probe success / 预览出帧 / 基带
+  Q_V1_P14 + SIM LOADED）。预览用两次间隔 2 s 的 screencap 比对证明刷新，
+  并检查 `cam_csiphy_core_cfg` 的 `lane_enable` 是否已是 0x2a。

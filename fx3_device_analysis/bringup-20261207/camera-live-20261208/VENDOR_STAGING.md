@@ -113,3 +113,18 @@ bash mk_erofs.sh vendor /home/bruce/vendor-build-20261208/vroot
 
 注意：`coloros_port/bin/Linux/x86_64` 只有 `extract.erofs` / `mkfs.erofs`，
 没有 `fsck.erofs`；结构校验可直接用 `extract.erofs -p -i <img>`。
+
+## 最终镜像（2026-12-08 14:15，待刷）
+
+| 项 | 值 |
+|---|---|
+| 路径 | `/home/bruce/vendor-build-20261208/vroot2/vendor.img` |
+| 大小 | 387,334,144 B |
+| SHA-256 | `ac03673bd20b906d021b4712e9b78a4b5755c32bb9665836591f20faae5729ab` |
+| 标签分布 | 1945 / 542 / 147 / 61 / 32 / 14 / 7（与基线一致） |
+| 相机加载 | 仅 `on property:sys.boot_completed=1` → `exec_start fx3_camera_modules` → `setprop ctl.restart vendor.camera-provider-2-4`；`modules.load` 已无相机条目 |
+| 回滚 | `c9ea28a7…`（`/data/local/tmp/fx3/vendor-current.img`） |
+
+刷写与最终回归由基带线程执行。预览出帧（C-PHY 0x95→0x2a）仍待实机确认；
+验收方法：间隔 2 s 两次 `screencap` 比对是否变化，并检查
+`cam_csiphy_core_cfg` 的 `lane_enable` 是否为 `0x2a`、有无 `sof_freeze`/`CAM_ERR`。
