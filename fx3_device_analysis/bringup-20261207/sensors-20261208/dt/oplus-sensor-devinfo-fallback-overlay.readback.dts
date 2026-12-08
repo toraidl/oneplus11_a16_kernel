@@ -1,0 +1,130 @@
+/dts-v1/;
+
+/ {
+	plugin;
+
+	fragment@0 {
+		target-path = "/soc";
+
+		__overlay__ {
+
+			sensor_fb {
+				compatible = "oplus,sensor-feedback";
+				master-id = <0x03>;
+				smem-id = <0x260>;
+			};
+
+			oplus_sensor {
+				compatible = "oplus,sensor-devinfo";
+				als-row-coe = <0x6e>;
+
+				gsensor@0 {
+					sensor-name = <0x10>;
+					sensor-direction = <0x07>;
+					sensor-index = <0x00>;
+					sensor-type = <0x00>;
+				};
+
+				gsensor@1 {
+					sensor-name = <0x20>;
+					sensor-direction = <0x07>;
+					sensor-index = <0x01>;
+					sensor-type = <0x00>;
+					use-sois = <0x01>;
+				};
+
+				msensor@0 {
+					sensor-name = <0x01>;
+					sensor-direction = <0x02>;
+					sensor-index = <0x00>;
+					sensor-type = <0x02>;
+					parameter-number = <0x12>;
+					soft-mag-parameter = <0x2710 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x2710 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x2710 0x00>;
+				};
+
+				msensor@1 {
+					sensor-name = <0x02>;
+					sensor-direction = <0x01>;
+					sensor-index = <0x01>;
+					sensor-type = <0x02>;
+					parameter-number = <0x12>;
+					soft-mag-parameter = <0x26b8 0x00 0x51a 0x00 0xae 0x00 0x392 0x00 0x2661 0x00 0x1bc 0x01 0x150 0x00 0x1e2 0x01 0x2e7b 0x00>;
+				};
+
+				lsensor@0 {
+					sensor-name = <0x00>;
+					sensor-index = <0x00>;
+					sensor-type = <0x03>;
+					als-type = <0x01>;
+					is-unit-device = <0x00>;
+					is-als-dri = <0x00>;
+					als-factor = <0x6e>;
+					is_als_initialed = <0x00>;
+					als_buffer_length = <0x0a>;
+				};
+
+				psensor@0 {
+					sensor-name = <0x01>;
+					sensor-index = <0x00>;
+					sensor-type = <0x04>;
+					bus-number = <0x05>;
+					irq-number = <0x81>;
+					ps-type = <0x01>;
+					parameter-number = <0x04>;
+					sensor-reg = <0x01 0x31 0xdb 0x00>;
+				};
+
+				cctsensor@0 {
+					decoupled-driver = <0x01>;
+					sensor-name = <0x01>;
+					sensor-index = <0x00>;
+					sensor-type = <0x06>;
+					bus-number = <0x05>;
+					publish-sensors = <0x07>;
+					is-ch-dri = <0x00>;
+					timer-size = <0x19>;
+					fac-cali-sensor = <0x02>;
+				};
+
+				cctrsensor@0 {
+					decoupled-driver = <0x01>;
+					sensor-name = <0x01>;
+					sensor-index = <0x00>;
+					sensor-type = <0x07>;
+					bus-number = <0x04>;
+					publish-sensors = <0x07>;
+					is-ch-dri = <0x00>;
+					timer-size = <0x19>;
+					fac-cali-sensor = <0x02>;
+					first-again = <0x20>;
+				};
+
+				pickup_detect {
+					sensor-type = <0x00>;
+					is-virtual-sensor;
+					is-need-prox = <0x01>;
+					prox-type = <0x00>;
+				};
+
+				lux_aod {
+					sensor-type = <0x01>;
+					is-virtual-sensor;
+					thrd-low = <0x0c>;
+					thrd-high = <0x32>;
+					als-type = <0x00>;
+				};
+
+				fp_display {
+					sensor-type = <0x03>;
+					is-virtual-sensor;
+					prox-type = <0x00>;
+				};
+
+				free_fall {
+					sensor-type = <0x04>;
+					is-virtual-sensor;
+				};
+			};
+		};
+	};
+};

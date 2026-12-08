@@ -1,0 +1,139 @@
+/dts-v1/;
+
+/*
+ * Fallback-only reconstruction of the Find X3/PEDM00 sensor metadata nodes.
+ *
+ * Do NOT apply as a blind fix: boot51's live effective DT already contains
+ * these exact nodes through the stock dtbo fragment.  This file is only for
+ * offline comparison or for a future base-DT flow that stops using stock dtbo.
+ *
+ * bus-number/irq-number are SSC/SLPI sensor-hub identifiers consumed through
+ * OPLUS SMEM sensor metadata; they are NOT Linux AP i2c bus numbers or GIC SPIs.
+ */
+/ {
+	plugin;
+
+	fragment@0 {
+		target-path = "/soc";
+
+		__overlay__ {
+			sensor_fb {
+				compatible = "oplus,sensor-feedback";
+				master-id = <3>;
+				smem-id = <608>;
+			};
+
+			oplus_sensor {
+				compatible = "oplus,sensor-devinfo";
+				als-row-coe = <110>;
+
+				gsensor@0 {
+					sensor-name = <0x10>;	/* LSM6DSO */
+					sensor-direction = <7>;
+					sensor-index = <0>;
+					sensor-type = <0>;	/* ACCEL */
+				};
+
+				gsensor@1 {
+					sensor-name = <0x20>;	/* ICM4X6XX */
+					sensor-direction = <7>;
+					sensor-index = <1>;
+					sensor-type = <0>;	/* ACCEL */
+					use-sois = <1>;
+				};
+
+				msensor@0 {
+					sensor-name = <0x1>;	/* AKM0991X */
+					sensor-direction = <2>;
+					sensor-index = <0>;
+					sensor-type = <2>;	/* MAG */
+					parameter-number = <18>;
+					soft-mag-parameter = <10000 0 0 0 0 0 0 0 10000 0 0 0 0 0 0 0 10000 0>;
+				};
+
+				msensor@1 {
+					sensor-name = <0x2>;	/* MMC5603 */
+					sensor-direction = <1>;
+					sensor-index = <1>;
+					sensor-type = <2>;	/* MAG */
+					parameter-number = <18>;
+					soft-mag-parameter = <9912 0 1306 0 174 0 914 0 9825 0 444 1 336 0 482 1 11899 0>;
+				};
+
+				lsensor@0 {
+					sensor-name = <0x0>;	/* TCS3408 metadata in stock DT */
+					sensor-index = <0>;
+					sensor-type = <3>;	/* LIGHT */
+					als-type = <1>;	/* normal ALS, not under-display */
+					is-unit-device = <0>;
+					is-als-dri = <0>;	/* polling */
+					als-factor = <110>;
+					is_als_initialed = <0>;
+					als_buffer_length = <10>;
+				};
+
+				psensor@0 {
+					sensor-name = <0x1>;	/* STK33502 */
+					sensor-index = <0>;
+					sensor-type = <4>;	/* PROXIMITY */
+					bus-number = <5>;	/* SSC bus id, not AP i2c-5 */
+					irq-number = <129>;	/* SSC interrupt id, not AP GIC SPI */
+					ps-type = <1>;
+					parameter-number = <4>;
+					sensor-reg = <0x01 0x31 0xDB 0x00>;
+				};
+
+				cctsensor@0 {
+					decoupled-driver = <1>;
+					sensor-name = <0x1>;	/* tcs3408 */
+					sensor-index = <0>;
+					sensor-type = <6>;	/* CCT */
+					bus-number = <5>;	/* SSC bus id */
+					publish-sensors = <0x7>;	/* als | rgb | flicker */
+					is-ch-dri = <0>;
+					timer-size = <25>;
+					fac-cali-sensor = <0x2>;
+				};
+
+				cctrsensor@0 {
+					decoupled-driver = <1>;
+					sensor-name = <0x1>;	/* tcs3408 */
+					sensor-index = <0>;
+					sensor-type = <7>;	/* CCT_REAR */
+					bus-number = <4>;	/* SSC bus id */
+					publish-sensors = <0x7>;
+					is-ch-dri = <0>;
+					timer-size = <25>;
+					fac-cali-sensor = <0x2>;
+					first-again = <32>;
+				};
+
+				pickup_detect {
+					sensor-type = <0>;	/* PICKUP_DETECT */
+					is-virtual-sensor;
+					is-need-prox = <1>;
+					prox-type = <0>;
+				};
+
+				lux_aod {
+					sensor-type = <1>;	/* LUX_AOD */
+					is-virtual-sensor;
+					thrd-low = <12>;
+					thrd-high = <50>;
+					als-type = <0>;
+				};
+
+				fp_display {
+					sensor-type = <3>;	/* FP_DISPLAY */
+					is-virtual-sensor;
+					prox-type = <0>;
+				};
+
+				free_fall {
+					sensor-type = <4>;	/* FREE_FALL */
+					is-virtual-sensor;
+				};
+			};
+		};
+	};
+};
