@@ -227,3 +227,22 @@ Single source of truth: `fx3_device_analysis/MODULE_LAYOUT.md`.
 - **Boot ramdisk (`/lib/modules/5.15/`)** holds ONLY early first-stage modules (core SoC/storage/SPMI/pinctrl, `msm_drm.ko`, `msm_kgsl.ko`, native audio/CDSP DLKMs, `qcom_dma_heaps*`/`qseecom.ko`, `fx3_reboot_mode.ko`). Adding any ramdisk module to `modules.load` MUST also update `modules.dep`.
 - **Vendor partition (`/vendor/lib/modules/5.15/` in `vendor.img`)** holds all 25+ late-stage 5.15 modules (Touch, OPLUS platform, Goodix FP, Sensors, PON, UART/BT, PCIe/CNSS/WiFi, `qrtr_mhi.ko`), loaded natively at cold boot by `vendor_modprobe` (`u:r:vendor_modprobe:s0`) gated on `/proc/version`.
 - Always check `fx3_device_analysis/MODULE_LAYOUT.md` before updating or adding `.ko` modules so late-stage modules go into `/home/bruce/coloros_port/build/portrom/images/vendor/lib/modules/5.15/` (`mk_erofs.sh vendor` -> `fastbootd` flash `vendor`), not boot ramdisk or `/data/local/tmp/fx3mods`.
+
+## Find X3 崩溃/卡死日志抓取（所有 agent 必读）
+
+不要用 ramoops/pstore：这条路径在本移植上从未成功产出过转储。
+
+实际生效的是 OPPO 的 **PHOENIX2.0 写回**（内核模块 `oplus_kmsg_wb`）：把每次
+启动的内核日志持续写入 `opporeserve5`（`/dev/block/sdf17`）的环形槽位。
+分区布局与触发开关、快照器、还原工具的一站式说明在
+`fx3_device_analysis/bringup-20261207/freeze-20261208/CRASH_LOG_DESIGN.md`。
+
+要点：
+- 头在 4 MiB，8 个槽 × 2 MiB，槽号 = `bootcount % 8`；写入是 O_DSYNC，
+  panic notifier 会 flush 尾段；不 panic 的 hang 会留下「戛然而止」的日志。
+- 触发开关由 `/data/adb/service.d/fx3-crash-capture.sh` 在每次开机打开
+  （hung_task 60 s → panic、softlockup/RCU stall/oops panic、panic=20）。
+- 每次开机 `/data/adb/service.d/fx3-boot-snapshot.sh` 会把上一槽快照到
+  `/data/local/tmp/fx3_crash/<ts>/slot.bin`（保留 10 份）。
+- 还原时间线：`python3 fx3_device_analysis/bringup-20261207/freeze-20261208/tools/fx3_slot_timeline.py slot.bin out.txt`
+- 备份/取证前先 pull 快照；`/data/vendor` 是 700，必须用 `/data/local/tmp`。

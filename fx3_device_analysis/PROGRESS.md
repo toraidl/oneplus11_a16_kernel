@@ -14852,3 +14852,20 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Four collector defects were found only by running it and are fixed here: A/B slot assumption (PEDM00 is aonly), a script/parser key mismatch (product vs model), /power/runtime_usage absent on 5.15, and shell helper variable shadowing that silently mis-keyed the second controller's PM blocks. First outcomes are preserved under runs/20261208T1058Z and runs/20261208T1112Z; contract tests were added for the key and shadowing classes.
 - UNVERIFIED: GENI transfer mode on both buses, kernel boot-start ordering (dmesg ring rotated), bind reasons beyond "no driver present", 994000 activity, vendor identity, load provenance.
 - [Run report](geni-sameboot-capture-20261208/runs/20261208T1120Z/REPORT-RUN.md) and [attribution](geni-sameboot-capture-20261208/runs/20261208T1120Z/ATTRIBUTION.md).
+
+## 2026-12-08 — 实装卡死抓取：触发开关 + 开机快照 + 时间线还原
+
+- 触发：`/data/adb/service.d/fx3-crash-capture.sh` 每次开机打开 sysrq、
+  `hung_task_panic=1`（60 s）、`softlockup_panic`/`panic_on_rcu_stall`/
+  `panic_on_oops`，并设 `panic=20` 保证热重启后槽位仍在。
+- 快照：`/data/adb/service.d/fx3-boot-snapshot.sh` 每次开机读 `opporeserve5`
+  头部的 bootcount，把上一槽（`(bootcount-1)%8`，2 MiB）拷到
+  `/data/local/tmp/fx3_crash/<时间戳>/slot.bin`，保留 10 份。
+  已实测：bootcount=2110 → 槽 5 快照成功。
+- 还原：`tools/fx3_slot_timeline.py` 按 `[uptime]` 重排环形槽，实测一份
+  19,020 行、556 s→6,655 s 连续时间线。
+- 注意：`/data/vendor` 权限 700，adb 无法穿越，快照必须放
+  `/data/local/tmp`。
+- AGENTS.md 已加「Find X3 崩溃/卡死日志抓取（所有 agent 必读）」一节，
+  明确不要使用 ramoops/pstore。
+- 设计文档：[CRASH_LOG_DESIGN.md](bringup-20261207/freeze-20261208/CRASH_LOG_DESIGN.md)。

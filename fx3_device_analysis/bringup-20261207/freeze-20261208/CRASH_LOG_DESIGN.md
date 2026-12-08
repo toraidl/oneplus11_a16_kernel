@@ -91,3 +91,35 @@ echo 20 > /proc/sys/kernel/panic
 2. 破坏性（一次）：`echo c > /proc/sysrq-trigger` → panic → 20 s 后重启 →
    当前槽位应包含完整 oops 上下文。
 3. 真实卡死：复现后不再需要长按电源等待，60 s 自动 panic 并保留现场。
+
+## 实装（2026-12-08）
+
+### 设备端（KernelSU 启动脚本，重启后自动执行）
+
+| 路径 | 作用 |
+|---|---|
+| `/data/adb/service.d/fx3-crash-capture.sh` | 打开全部触发开关（sysrq、hung_task_panic 60 s、softlockup/RCU stall/oops panic、panic=20），并重新挂 4 个面板锁 kprobe |
+| `/data/adb/service.d/fx3-boot-snapshot.sh` | 每次开机把**上一槽**（`(bootcount-1) % 8`）整段 2 MiB 拷到 `/data/local/tmp/fx3_crash/<ts>/slot.bin`，保留 10 份 |
+
+快照器细节：
+
+```sh
+# 头部在 4 MiB（第 1024 个 4 KiB 块），槽 i 起始块 = 1025 + i*512
+bc=$(dd if=$PART bs=4096 skip=1024 count=1 | od -An -tu8 -N8)
+prev=$(( (bc - 1) % 8 ))
+dd if=$PART bs=4096 skip=$((1025 + prev*512)) count=512 of=$out/slot.bin
+```
+
+存放位置必须用 `/data/local/tmp/fx3_crash`：`/data/vendor` 是 700，
+adb（shell 用户）无法穿越，文件权限再开也没用。
+
+### 主机端还原
+
+```sh
+adb pull /data/local/tmp/fx3_crash/<ts>/slot.bin .
+python3 tools/fx3_slot_timeline.py slot.bin slot.txt
+```
+
+槽是环形写入、写游标未知，直接按字节读是乱序的；工具按 `[uptime]`
+排序输出 `uptime / 优先级 / 任务 / 内容`，实测一次槽 19,020 行、
+556 s → 6,655 s 连续时间线。日志突然断掉的最后一屏就是卡死现场。
