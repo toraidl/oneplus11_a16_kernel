@@ -1,0 +1,94 @@
+=== REMOTEPROC ===
+/sys/class/remoteproc/remoteproc0 17300000.qcom,lpass running adsp.mdt
+/sys/class/remoteproc/remoteproc1 5c00000.qcom,ssc running slpi.mdt
+/sys/class/remoteproc/remoteproc2 8300000.qcom,turing running cdsp.mdt
+/sys/class/remoteproc/remoteproc3 esoc0 offline sdx55m/sbl1.mbn
+=== SENSOR_PROCS ===
+u:r:kernel:s0                  root             8     2          0      0 worker_thread       0 I [kworker/u16:0-wmi_rx_diag_event_work_]
+u:r:kernel:s0                  root           150     2          0      0 irq_wait_for_interrupt 0 S [irq/336-tsens-upper-lower]
+u:r:kernel:s0                  root           151     2          0      0 irq_wait_for_interrupt 0 S [irq/337-tsens-critical]
+u:r:kernel:s0                  root           152     2          0      0 irq_wait_for_interrupt 0 S [irq/338-tsens-upper-lower]
+u:r:kernel:s0                  root           153     2          0      0 irq_wait_for_interrupt 0 S [irq/339-tsens-critical]
+u:r:vendor_sensors:s0          system         548     1    2261864   5656 do_sys_poll         0 S sscrpcd
+u:r:kernel:s0                  root           739     2          0      0 worker_thread       0 I [kworker/u16:1-wmi_rx_diag_event_work_]
+u:r:kernel:s0                  root           850     2          0      0 kthread_worker_fn   0 S [glink_slpi]
+u:r:kernel:s0                  root           853     2          0      0 irq_wait_for_interrupt 0 S [irq/492-glink-native-slpi]
+u:r:hal_sensors_default:s0     system         884     1    2805840   7504 binder_wait_for_work 0 S android.hardware.sensors@2.0-service.multihal
+u:r:vendor_hal_sensorscalibrate_qti_default:s0 system 901 1 2277584  5572 binder_wait_for_work 0 S vendor.qti.hardware.sensorscalibrate@1.0-service
+u:r:vendor_sensors:s0          system         980     1    2233180   5048 do_sys_poll         0 S sscrpcd
+u:r:vendor_pd_mapper:s0        system         984     1    2153628   4572 __arm64_sys_nanosleep 0 S pd-mapper
+u:r:vendor_sensors_qti:s0      system        1058     1    2310716   4660 __arm64_sys_nanosleep 0 S sensors.qti
+u:r:vendor_hal_dpmQmiMgr:s0    system        1345     1    2445356   7096 do_epoll_wait       0 S dpmQmiMgr
+u:r:vendor_qmipriod:s0         radio         1408     1    2366264   5888 futex_wait_queue_me 0 S qmipriod
+u:r:vendor_ims:s0              radio         1479     1    2241408   3640 do_select           0 S imsqmidaemon
+u:r:hal_tetheroffload_default:s0 radio       1491     1    2188624   2876 do_select           0 S ipacm-diag
+u:r:vendor_ssgqmigd:s0         radio         1660     1      10520    628 __skb_wait_for_more_packets 0 S ssgqmigd
+u:r:hal_oplusSensor_default:s0 system       29387     1    2222480   5828 binder_wait_for_work 0 S vendor.oplus.hardware.oplusSensor@1.0-service
+u:r:oplus_sensor_fb:s0         system       29389     1    2264392   8640 futex_wait_queue_me 0 S oplus_sensor_fb
+=== LSMOD_SENSOR ===
+oplus_sensor4          61440  0 [permanent]
+oplus_sensor3          61440  0 [permanent]
+qcom_pm8008_regulator    32768  0 
+qcom_i2c_pmic          24576  0 
+qcom_esoc             106496  3 
+oplus_sensor           61440  0 [permanent]
+qpnp_power_on          49152  1 qcom_esoc
+sensors_ssc            24576  0 
+qcom_apr               24576  1 q6_dlkm
+frpc_adsprpc          507904  7 
+pdr_interface          28672  3 q6_pdr_dlkm,qcom_apr,frpc_adsprpc
+qcom_q6v5_pas          77824  3 
+qcom_q6v5              28672  1 qcom_q6v5_pas
+oplus_mdmrst           24576  1 qcom_q6v5
+qcom_ramdump           16384  2 frpc_adsprpc,qcom_q6v5_pas
+qcom_pil_info          16384  1 qcom_q6v5_pas
+qcom_sysmon            32768  3 qcom_esoc,qcom_q6v5_pas,qcom_q6v5
+qmi_helpers            28672  5 cnss2,wlan_firmware_service,cnss_plat_ipc_qmi_svc,pdr_interface,qcom_sysmon
+rproc_qcom_common      45056  5 frpc_adsprpc,qcom_q6v5_pas,qcom_q6v5,qcom_sysmon,glink_probe
+qcom_glink_spss        16384  1 glink_probe
+qcom_glink_smem        16384  2 glink_probe,rproc_qcom_common
+qcom_glink             73728  6 pdr_interface,qrtr_smd,glink_probe,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem
+qcom_smd               36864  1 rproc_qcom_common
+qcom_aoss              40960  2 qcom_q6v5_pas,rproc_qcom_common
+qcom_ipcc              20480  6 
+qcom_va_minidump       24576  0 
+qcom_cpufreq_hw        40960  1 sched_walt
+qcom_pmu_lib           40960  1 msm_performance
+qcom_llcc_pmu          20480  1 qcom_pmu_lib
+mdt_loader             16384  2 qcom_q6v5_pas,msm_kgsl
+qcom_dcvs              86016  0 
+qcom_dma_heap_probe    20480  1 
+qcom_dma_heaps         86016  232 qcom_dma_heap_probe,[permanent]
+msm_dma_iommu_mapping    28672  1 qcom_dma_heaps
+mem_buf_dev            61440  6 camera,frpc_adsprpc,msm_kgsl,msm_drm,qcom_dma_heap_probe,qcom_dma_heaps
+llcc_qcom              45056  0 
+socinfo                73728  3 frpc_adsprpc,msm_kgsl,icc_rpmh
+msm_tsens_driver       57344  0 
+ufs_qcom              188416  0 
+phy_qcom_ufs_qmp_v4_kona    20480  0 
+phy_qcom_ufs_qmp_v4    20480  1 
+phy_qcom_ufs           32768  3 ufs_qcom,phy_qcom_ufs_qmp_v4_kona,phy_qcom_ufs_qmp_v4
+ufshcd_crypto_qti      16384  1 ufs_qcom
+crypto_qti_common      20480  2 ufs_qcom,ufshcd_crypto_qti
+minidump             1155072  4 frpc_adsprpc,qcom_va_minidump,ufs_qcom,phy_qcom_ufs
+device_info            36864  3 oplus_bsp_tp_comon,msm_drm,ufs_qcom,[permanent]
+qcom_pdc               24576  0 [permanent]
+qcom_iommu_util        94208  4 camera,msm_kgsl,msm_drm,arm_smmu,[permanent]
+secure_buffer          40960  7 frpc_adsprpc,qcom_q6v5_pas,msm_kgsl,qcom_dma_heap_probe,qcom_dma_heaps,mem_buf_dev,qcom_iommu_util
+qcom_scm              135168  16 camera,qcom_q6v5_pas,msm_kgsl,msm_drm,mdt_loader,llcc_qcom,qseecom,eud,phy_msm_snps_hs,pinctrl_msm,msm_tsens_driver,ufs_qcom,crypto_qti_tz,qcom_pdc,arm_smmu,secure_buffer
+clk_qcom              266240  9 camera,camcc_sm8250,msm_kgsl,mdss_pll,gpucc_sm8250,dispcc_sm8250,dwc3_msm,ufs_qcom,gcc_sm8250
+gdsc_regulator         32768  54 clk_qcom
+qcom_rpmh              73728  3 icc_bcm_voter,rpmh_regulator,clk_rpmh,[permanent]
+cmd_db                 20480  5 msm_kgsl,icc_rpmh,rpmh_regulator,clk_rpmh,qcom_rpmh,[permanent]
+smem                   24576  13 oplus_sensor4,oplus_sensor3,oplus_sensor,oplus_project,qcom_q6v5_pas,qcom_q6v5,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem,qcom_smd,smp2p,socinfo,minidump
+qcom_hwspinlock        16384  1 
+qcom_spmi_adc5         45056  0 
+qcom_vadc_common       32768  1 qcom_spmi_adc5
+qcom_spmi_pmic         20480  0 
+qti_regmap_debugfs     28672  1 qcom_spmi_pmic
+regmap_spmi            20480  1 qcom_spmi_pmic
+qcom_ipc_logging       40960  14 qcom_esoc,qrtr,glink_probe,qcom_glink_smem,qcom_glink,qcom_aoss,smp2p,dwc3_msm,usbpd,msm_tsens_driver,ufs_qcom,qcom_pdc,rpmh_regulator,qcom_rpmh
+=== FX3_SENSOR_NUM3_LOG ===
+cat: /data/local/tmp/fx3-sensor-num3.log: No such file or directory
+=== PROC_SENSOR ===
+find: bad arg '-ls'

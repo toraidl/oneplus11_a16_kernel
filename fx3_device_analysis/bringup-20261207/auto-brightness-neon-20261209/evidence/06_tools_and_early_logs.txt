@@ -1,0 +1,110 @@
+=== VENDOR_BIN_SENS ===
+ls: /vendor/bin/*slpi*: No such file or directory
+-rwxr-xr-x 1 root   shell   35856 2022-03-30 18:21 /vendor/bin/athdiag
+-rwxr-xr-x 1 root   shell  361496 2022-03-30 18:21 /vendor/bin/cnss_diag
+-rwxr-xr-x 1 root   shell   20128 2022-03-30 18:21 /vendor/bin/diag_callback_sample
+-rwxr-xr-x 1 root   shell   33264 2022-03-30 18:21 /vendor/bin/diag_dci_sample
+-rwxr-xr-x 1 root   shell   16192 2022-03-30 18:21 /vendor/bin/diag_klog
+-rwxr-xr-x 1 root   shell   47920 2022-03-30 18:21 /vendor/bin/diag_mdlog
+-rwxr-xr-x 1 root   shell   30808 2022-03-30 18:21 /vendor/bin/diag_socket_log
+-rwxr-xr-x 1 root   shell   21304 2022-03-30 18:21 /vendor/bin/diag_uart_log
+-rwxr-xr-x 1 root   shell    1782 2022-03-30 18:21 /vendor/bin/init.qcom.sensors.sh
+-rwxr-xr-x 1 root   shell   16208 2022-03-30 18:21 /vendor/bin/ipacm-diag
+-rwxr-xr-x 1 root   shell   20680 2022-03-30 18:21 /vendor/bin/qseecomd
+-rwxr-xr-x 1 root   shell   47088 2022-03-30 18:21 /vendor/bin/sensingdaemon
+-rwxr-xr-x 1 system system  77432 2022-03-30 18:21 /vendor/bin/sensors.qti
+-rwxr-xr-x 1 root   shell   15816 2022-03-30 18:21 /vendor/bin/sscrpcd
+-rwxr-xr-x 1 root   shell   16232 2022-03-30 18:21 /vendor/bin/ssr_diag
+-rwxr-xr-x 1 root   shell   21200 2022-03-30 18:21 /vendor/bin/test_diag
+=== SENSORS_SETTINGS ===
+disable_wakeup_sensors=== SOC0 ===
+accessory_chip=1
+audio=0x0
+camera=0x0
+chip_family=0x5d
+chip_id=SM8250
+comp=0x0
+comp1=0x30000
+display=0x0
+display1=0x10020
+eva=0x10027
+family=Snapdragon
+foundry_id=1
+gpu=0x0
+hw_platform=MTP
+image_crm_version=REL
+image_variant=PEDM00-user
+image_version=10:CP2A.260605.016:C.545fbdf-2d227cf-2d27968
+images=0:
+	CRM:		00:BOOT.XF.3.2-00358-SM8250-1
+	Variant:	Soc8250LAB
+	Version:	:kvm-slave-build-s-bp-04915827
+1:
+	CRM:		01:TZ.XF.5.8-00274
+	Variant:	DARAANAAA
+	Version:	:CRM
+10:
+	CRM:		10:CP2A.260605.016:C.545fbdf-2d227cf-2d27968
+
+	Variant:	PEDM00-user
+
+	Version:	REL
+
+12:
+	CRM:		12:ADSP.HT.5.3-00614-SM8250-1
+	Variant:	8250.adsp.prodQ
+	Version:	:kvm-slave-build-s-bp-12202809
+15:
+	CRM:		15:SLPI.HY.3.0-00262-SM8250AZL-1
+	Variant:	8250.slpi.prodQ
+	Version:	:kvm-slave-build-s-bp-12202809
+16:
+	CRM:		16:CDSP.HT.2.3-00602-SM8250-1.592645.1.650842.1
+	Variant:	8250.cdsp.prodQ
+	Version:	:kvm-slave-build-s-bp-12202809
+machine=SM8250
+modem=0x0
+nav=0x1001e
+ncluster_array_offset=0xb0
+nmodem_supported=0x0
+nproduct_id=0x412
+npu=0x0
+nsp=0x20000
+nsubset_parts_array_offset=0xb4
+num_clusters=0x1
+num_subset_parts=0xc
+platform_subtype=Unknown
+platform_subtype_id=0
+platform_version=65536
+pmic_die_revision=196608
+pmic_model=65566
+raw_device_family=0x6
+raw_device_number=0x8
+raw_id=195
+raw_version=2
+revision=2.1
+select_image=10
+sensors=0x0
+serial_number=2140528361
+soc_id=356
+spss=0x0
+subset_cores=0
+subset_parts=0
+uevent=
+video=0x0
+wlan=0x0
+=== LOGCAT_SENS_EARLY ===
+12-09 00:03:07.074  1613  1975 I am_cpu  : [548,1000,sscrpcd,33893,20,100]
+12-09 00:50:33.863  1419  1458 D QcomSubSystemLpmParser: read file:/proc/oplus_subsys_sleepmon/slpi_compact
+12-09 00:50:33.864  1419  1458 I QcomSubSystemLpmParser: file not exists : /proc/oplus_subsys_sleepmon/slpi_compact
+12-09 00:52:12.473  5149  5149 I adbd    : cat /mnt/vendor/persist/sensors/registry/sns_reg_version 2>&1
+12-09 00:52:12.473  5149  5149 I adbd    : echo === SNS_REG_CONFIG ===
+12-09 00:52:12.473  5149  5149 I adbd    : cat /vendor/etc/sensors/sns_reg_config 2>&1
+12-09 00:52:12.473  5149  5149 I adbd    : ls -la /mnt/vendor/persist/sensors/registry/registry 2>&1 | grep -iE \"tcs|als|ps|cct|lsm6|devinfo|mag|ak0|mmc|ssc|sns_\"
+12-09 00:52:12.871  5149  5149 I adbd    : ps -AZ | grep -iE \"sens|ssc|slpi|diag|qmi|pd-mapper|servreg\"
+12-09 00:52:12.871  5149  5149 I adbd    : lsmod | grep -iE \"sens|ssc|slpi|fastrpc|adsprpc|i2c|qup|smem|qcom\"
+12-09 00:52:25.654  5149  5149 I adbd    :          /mnt/vendor/persist/sensors/registry/registry/sns_diag_filter*; do
+12-09 00:52:33.875  1419  1458 D QcomSubSystemLpmParser: read file:/proc/oplus_subsys_sleepmon/slpi_compact
+12-09 00:52:33.875  1419  1458 I QcomSubSystemLpmParser: file not exists : /proc/oplus_subsys_sleepmon/slpi_compact
+12-09 00:52:37.430  5149  5149 I adbd    : ls -la /vendor/bin/*sens* /vendor/bin/*ssc* /vendor/bin/*see* /vendor/bin/*diag* /vendor/bin/*slpi* 2>&1
+12-09 00:52:37.430  5149  5149 I adbd    : logcat -d -b all | grep -iE \"sensors\.qti|sscrpcd|sns_|SnsFeature|oplusSensor|sensors@2\.0|multihal|slpi\" | head -n 80

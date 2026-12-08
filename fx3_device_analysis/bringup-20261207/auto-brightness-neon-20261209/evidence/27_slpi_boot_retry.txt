@@ -1,0 +1,28 @@
+=== STATE ===
+offline
+=== DMESG_SLPI ===
+[ 3322.959487] FX3E5C9 sysmon_notify_attempt self=cdsp src=slpi src_state=0 dest_ver=2
+[ 3322.959966] qcom_q6v5_pas 8300000.qcom,turing: failed to receive slpi ssr before_powerup event. response result: 1
+[ 3322.960579] FX3E5C9 sysmon_send_event dest=cdsp src=slpi dest_ver=2 has_ept=0 ret=0 path=ssctl
+[ 3322.960582] FX3E5C9 sysmon_notify_skip self=SDX55M src=slpi self_state=3 src_state=0
+[ 3328.235803] qcom_q6v5_pas 5c00000.qcom,ssc: 5c00000.qcom,ssc READY wait failed: -110
+[ 3328.247685] remoteproc remoteproc1: can't start rproc 5c00000.qcom,ssc: -110
+[ 3328.247745] FX3E5C9 sysmon_notify_attempt self=adsp src=slpi src_state=3 dest_ver=2
+[ 3328.248652] qcom_q6v5_pas 17300000.qcom,lpass: failed to receive slpi ssr after_shutdown event. response result: 1
+[ 3328.249171] FX3E5C9 sysmon_send_event dest=adsp src=slpi dest_ver=2 has_ept=0 ret=0 path=ssctl
+[ 3328.249174] FX3E5C9 sysmon_notify_skip self=slpi src=slpi self_state=3 src_state=3
+[ 3328.249176] FX3E5C9 sysmon_notify_attempt self=cdsp src=slpi src_state=3 dest_ver=2
+[ 3328.249686] qcom_q6v5_pas 8300000.qcom,turing: failed to receive slpi ssr after_shutdown event. response result: 1
+[ 3328.250311] FX3E5C9 sysmon_send_event dest=cdsp src=slpi dest_ver=2 has_ept=0 ret=0 path=ssctl
+[ 3328.250316] FX3E5C9 sysmon_notify_skip self=SDX55M src=slpi self_state=3 src_state=3
+[ 3328.250348] sensors-ssc soc:qcom,msm-ssc-sensors: slpi_load_fw: rproc boot failed, err: -110
+[ 3328.250356] sensors-ssc soc:qcom,msm-ssc-sensors: slpi_load_fw: SLPI image loading failed
+[ 3356.224862] remoteproc remoteproc1: powering up 5c00000.qcom,ssc
+[ 3356.224943] remoteproc remoteproc1: Booting fw image slpi.mdt, size 8460
+[ 3356.224971] sysfs: cannot create duplicate filename '/devices/platform/soc/5c00000.qcom,ssc/remoteproc/remoteproc1/5c00000.qcom,ssc:glink-edge'
+[ 3356.224977] Workqueue: events slpi_load_fw.5c5aef2f0751e5ca23f06a07f89da133.cfi_jt [sensors_ssc]
+[ 3356.225045] slpi_load_fw+0x148/0x194 [sensors_ssc]
+[ 3356.225057] kobject_add_internal failed for 5c00000.qcom,ssc:glink-edge with -EEXIST, don't try to register things with the same name in the same directory.
+[ 3356.225067] remoteproc remoteproc1: failed to prepare subdevices for 5c00000.qcom,ssc: -17
+[ 3356.225079] sensors-ssc soc:qcom,msm-ssc-sensors: slpi_load_fw: rproc boot failed, err: -17
+[ 3356.225082] sensors-ssc soc:qcom,msm-ssc-sensors: slpi_load_fw: SLPI image loading failed

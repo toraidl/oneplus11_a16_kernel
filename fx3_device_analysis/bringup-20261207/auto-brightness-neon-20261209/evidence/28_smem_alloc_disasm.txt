@@ -1,0 +1,67 @@
+=== stock /vendor/lib/modules/5.15/oplus_sensor.ko (oplus_devinfo_probe) ===
+     2bc:	12800000 	mov	w0, #0xffffffff            	// #-1
+     2c0:	52801041 	mov	w1, #0x82                  	// #130
+     2c4:	52828e82 	mov	w2, #0x1474                	// #5236
+     2c8:	f81d03a8 	stur	x8, [x29, #-48]
+     2cc:	94000000 	bl	0 <qcom_smem_alloc>
+			2cc: R_AARCH64_CALL26	qcom_smem_alloc
+     2d0:	36f80140 	tbz	w0, #31, 2f8 <oplus_devinfo_probe.da7b026593023bac3671b9b8d8311ffe+0x8c>
+     2d4:	3100441f 	cmn	w0, #0x11
+     2d8:	54000100 	b.eq	2f8 <oplus_devinfo_probe.da7b026593023bac3671b9b8d8311ffe+0x8c>  // b.none
+     2dc:	90000000 	adrp	x0, 0 <__cfi_check>
+			2dc: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x111
+     2e0:	90000001 	adrp	x1, 0 <__cfi_check>
+			2e0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xf63
+     2e4:	91000000 	add	x0, x0, #0x0
+			2e4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x111
+     2e8:	91000021 	add	x1, x1, #0x0
+			2e8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xf63
+     2ec:	94000000 	bl	0 <_printk>
+			2ec: R_AARCH64_CALL26	_printk
+     2f0:	128001b3 	mov	w19, #0xfffffff2            	// #-14
+     2f4:	1400002a 	b	39c <oplus_devinfo_probe.da7b026593023bac3671b9b8d8311ffe+0x130>
+     2f8:	d100c3a2 	sub	x2, x29, #0x30
+     2fc:	12800000 	mov	w0, #0xffffffff            	// #-1
+     300:	52801041 	mov	w1, #0x82                  	// #130
+     304:	f81d03bf 	stur	xzr, [x29, #-48]
+     308:	94000000 	bl	0 <qcom_smem_get>
+			308: R_AARCH64_CALL26	qcom_smem_get
+     30c:	aa0003f4 	mov	x20, x0
+     310:	b13ffc1f 	cmn	x0, #0xfff
+     314:	540000e3 	b.cc	330 <oplus_devinfo_probe.da7b026593023bac3671b9b8d8311ffe+0xc4>  // b.lo, b.ul, b.last
+     318:	90000000 	adrp	x0, 0 <__cfi_check>
+			318: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xca1
+
+=== oplus_sensor4.ko (oplus_devinfo_probe) ===
+     2bc:	12800000 	mov	w0, #0xffffffff            	// #-1
+     2c0:	52801041 	mov	w1, #0x82                  	// #130
+     2c4:	5283a882 	mov	w2, #0x1d44                	// #7492
+     2c8:	f81d03a8 	stur	x8, [x29, #-48]
+     2cc:	94000000 	bl	0 <qcom_smem_alloc>
+			2cc: R_AARCH64_CALL26	qcom_smem_alloc
+     2d0:	36f80140 	tbz	w0, #31, 2f8 <oplus_devinfo_probe.1ef8099b7d6c4943a64f7b7f5fb47157+0x8c>
+     2d4:	3100441f 	cmn	w0, #0x11
+     2d8:	54000100 	b.eq	2f8 <oplus_devinfo_probe.1ef8099b7d6c4943a64f7b7f5fb47157+0x8c>  // b.none
+     2dc:	90000000 	adrp	x0, 0 <__cfi_check>
+			2dc: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x120
+     2e0:	90000001 	adrp	x1, 0 <__cfi_check>
+			2e0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xf85
+     2e4:	91000000 	add	x0, x0, #0x0
+			2e4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x120
+     2e8:	91000021 	add	x1, x1, #0x0
+			2e8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xf85
+     2ec:	94000000 	bl	0 <_printk>
+			2ec: R_AARCH64_CALL26	_printk
+     2f0:	128001b3 	mov	w19, #0xfffffff2            	// #-14
+     2f4:	1400002a 	b	39c <oplus_devinfo_probe.1ef8099b7d6c4943a64f7b7f5fb47157+0x130>
+     2f8:	d100c3a2 	sub	x2, x29, #0x30
+     2fc:	12800000 	mov	w0, #0xffffffff            	// #-1
+     300:	52801041 	mov	w1, #0x82                  	// #130
+     304:	f81d03bf 	stur	xzr, [x29, #-48]
+     308:	94000000 	bl	0 <qcom_smem_get>
+			308: R_AARCH64_CALL26	qcom_smem_get
+     30c:	aa0003f4 	mov	x20, x0
+     310:	b13ffc1f 	cmn	x0, #0xfff
+     314:	540000e3 	b.cc	330 <oplus_devinfo_probe.1ef8099b7d6c4943a64f7b7f5fb47157+0xc4>  // b.lo, b.ul, b.last
+     318:	90000000 	adrp	x0, 0 <__cfi_check>
+			318: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xcc3
