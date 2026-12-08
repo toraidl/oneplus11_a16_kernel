@@ -21,6 +21,8 @@
 #                    reserve5 slot can be aligned by boot id + monotonic time
 #   --display-events also enable the verified sde/drm events (no dsi group
 #                    exists on this tree)
+#   --force              proceed even if tracing or events are already active
+#                        (this CLEARS the trace buffer; only for your own session)
 #   --extra-events=LIST  additional events, e.g. arm_smmu/smmu, qrtr/qrtr_*;
 #                    every name is existence-checked and recorded MISSING if absent
 set -euo pipefail
@@ -33,6 +35,7 @@ ARM=12
 DWELL=20
 MARKER=""
 DISPLAY=0
+FORCE=0
 EXTRA=()
 for arg in "$@"; do
     case "$arg" in
@@ -40,6 +43,7 @@ for arg in "$@"; do
         --dwell=*) DWELL=${arg#*=} ;;
         --marker=*) MARKER=${arg#*=} ;;
         --display-events) DISPLAY=1 ;;
+        --force) FORCE=1 ;;
         --extra-events=*)
             # comma-separated group/event names; absent ones are recorded MISSING
             IFS=',' read -r -a EXTRA <<< "${arg#*=}"
@@ -137,6 +141,28 @@ trap cleanup EXIT
     echo -n 'device_uptime='; rootsh 'cat /proc/uptime' 2>/dev/null || true
     echo -n 'locale='; rootsh 'getprop persist.sys.locale' 2>/dev/null || true
 } > "$OUT/identity.txt"
+
+
+# Refuse to start if someone else is already tracing: this script clears the
+# trace buffer and toggles tracing_on, which would destroy their evidence.
+prior_on=$(rootsh "cat $TRACE/tracing_on" | tr -d '\r')
+prior_all=$(rootsh "cat $TRACE/events/enable" | tr -d '\r')
+prior_ev=$(rootsh 'grep -l . /sys/kernel/debug/tracing/events/*/*/enable 2>/dev/null | wc -l' | tr -d '\r')
+{
+    echo "prior_tracing_on=${prior_on:-unknown}"
+    echo "prior_events_enable=${prior_all:-unknown}"
+    echo "prior_enabled_event_files=${prior_ev:-unknown}"
+} > "$OUT/prior-trace-state.txt"
+if [ "$FORCE" != 1 ]; then
+    if [ "${prior_on:-0}" != 0 ] || [ "${prior_all:-0}" = X ] || [ "${prior_ev:-0}" != 0 ]; then
+        echo "REFUSING to start: tracing is already active on the device." >&2
+        echo "  tracing_on=${prior_on:-?} events/enable=${prior_all:-?} enabled_files=${prior_ev:-?}" >&2
+        echo "  Someone else's buffer would be cleared. Ask them to stop, or pass --force" >&2
+        echo "  only if that buffer is yours." >&2
+        rm -f "$OUT/summary.txt"
+        exit 3
+    fi
+fi
 
 capture_baseline before
 
