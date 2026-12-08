@@ -15110,3 +15110,16 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 受控 MO 拨 10000：IMS 呼叫进入 DIALING/ALERTING，但 7 s 后断开。精确失败链：audio HAL `voice_start_usecase: cannot start channel: Broken pipe` → `voice_start_usecase() failed for usecase: 41` → qcril `call failure cause 333` → 框架 `ImsReasonInfo {401 CODE_MEDIA_INIT_FAILED, Internal Codec Failure}`。
 - 当前根因定位：本地语音 audio/media usecase/channel 初始化失败，不再是 rmnet/IMS PDN/注册问题。可疑旁证：`Invalid snd_device = three-mic`、缺 `MuteDetectVoiceResult`/`AUDDET_VOICE_ENA` mixer 控件。下一步应对照 stock 4.19 检查 5.15 音频 machine glue、voice PCM/mixer/control 面。
 - 测试后设备再次发生已知熄屏/USB 掉线环境故障，需人工恢复；详细证据见 [VOICE_CALL_ROOTCAUSE](bringup-20261207/pdn-volte-20261208/VOICE_CALL_ROOTCAUSE.md)。
+
+## 2026-12-08 — 卡死无转储根因：llkd.rc 主动写回 hung_task_panic=0
+
+- 定位：`/system/etc/init/llkd.rc` 在 `khungtask.enable=false`（`ro.khungtask.enable`
+  未设置时的默认）分支里执行 `write /proc/sys/kernel/hung_task_panic 0`，
+  导致卡死时内核不 panic、reserve5 无 oops/blocked-state 记录。
+- 已修（/data 持久化）：`setprop khungtask.enable 1`（让 init 写 panic=1），
+  并用每秒守卫把 `hung_task_timeout_secs` 压回 60（init 会写 720）、
+  `hung_task_warnings` 压回 10；守卫仅在变化时记录时间戳/旧新值/dmesg 尾。
+- 长期方案：把 `ro.khungtask.timeout=60` 写进 boot cmdline（需重打 boot）。
+- 附注：本机 `llk.enable=false`，LLKD 并未 kill 任务，故 5.15 的"无持有者"
+  现象不能归因于它，仍需 panic 转储判定。
+- 证据：[CRASH_LOG_DESIGN.md](bringup-20261207/freeze-20261208/CRASH_LOG_DESIGN.md)。

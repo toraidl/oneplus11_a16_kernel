@@ -136,3 +136,46 @@ python3 tools/fx3_slot_timeline.py slot.bin slot.txt
 5. 能删单个产物就不删目录树；能在 `find -delete` 里限定路径就不裸删。
 
 `fx3-boot-snapshot.sh` 已按上述规则加固（轮转删除带前缀白名单与目录校验）。
+
+## 为什么历史上所有卡死都没有转储：llkd.rc 主动把 hung_task_panic 写回 0
+
+根因（2026-12-08 定位，基带线程发现 + 本线程离线核实）：
+
+`/system/etc/init/llkd.rc`
+
+```
+on property:ro.debuggable=*
+    setprop khungtask.enable ${ro.khungtask.enable:-0}      # 未设置 => 0
+on property:khungtask.enable=false
+    write /proc/sys/kernel/hung_task_panic 0               # ← 每次开机归零
+on property:khungtask.enable=true
+    write /proc/sys/kernel/hung_task_timeout_secs ${ro.khungtask.timeout:-720}
+    write /proc/sys/kernel/hung_task_warnings 65535
+    write /proc/sys/kernel/hung_task_check_count 65535
+    write /proc/sys/kernel/hung_task_panic 1
+```
+
+设备上 `ro.khungtask.enable` 未设置 → `khungtask.enable=false` → init 主动写
+`hung_task_panic 0`；因此即使我们开机后写成 1，属性一旦被重新求值又会被归零。
+这就是"卡死时内核不 panic、reserve5 里没有 oops/blocked-state"的原因。
+
+### 修复（/data 持久化，无需改镜像）
+
+1. `setprop khungtask.enable 1` —— 让 init 自己走 true 分支写 `panic=1`；
+2. 注意该分支会把 `hung_task_timeout_secs` 写成 **720**（不是 60）、`warnings` 写成
+   65535，所以需要守卫脚本在属性落地后压回 `timeout=60`、`warnings=10`；
+3. `/data/adb/service.d/fx3-guard.sh` + `/data/local/tmp/fx3-guard-loop.sh`：
+   每秒检查 `hung_task_panic`/`timeout`/`warnings`，仅在变化时记录
+   时间戳 + 旧值/新值 + `dmesg | tail -20` + 相关进程，然后写回并回读确认；
+   日志 `/data/local/tmp/fx3-guard.log`。
+
+### 长期方案（需重打 boot）
+
+把 `ro.khungtask.timeout=60` 放进 boot cmdline（`ro.*` 只能在启动时定），
+即可摆脱"写 720 再压回 60"的竞争。
+
+### 附注：LLKD 与"持有者消失"
+
+LLKD 会 kill 长时间 D 状态任务，因此原厂 4.19 时期"所有等待者都在、持有者不在"
+可以用它解释；但本机 `getprop llk.enable` = false，当前 5.15 上 LLKD 并未 kill，
+所以 5.15 的同类现象仍需按 panic 转储重新判定。
