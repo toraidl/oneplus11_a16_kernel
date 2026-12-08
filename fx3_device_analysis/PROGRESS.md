@@ -15203,3 +15203,12 @@ review-charging-20261205/runtime-20261205-neon2/.
   0001/0002 对熄屏/亮屏路径有效，但未覆盖 shutdown 路径。证据交 Sol 继续。
 - 另：kprobe 实验方法（`kprobe_events` + 只开 kprobes + trace_pipe 主机流）已可用，
   卡死时因 USB 断开拿不到 trace 缓冲，需要"panic 路径 dump trace"才能一次拿全。
+
+## 2026-12-08 — 干净重启后 NR5G 拨测复判：SIP 可到 ALERTING，主断点回到媒体初始化
+
+- DEVICE_VERIFIED: boot48b 干净重启后受控拨打 10000，`call_type=NR5G` 完整走到 `AudioController`/`audio_hw_primary`/`voice_start_usecase exit status(0)`，无 Broken pipe；随后 **0.55 s 内进入 `CALL_ALERTING`**，证明至少本轮 VoNR/SIP 信令能到网络侧。
+- DEVICE_VERIFIED: `CALL_ALERTING` 后约 0.04–0.5 s 即 qcril cause 333、IMS 401 `CODE_MEDIA_INIT_FAILED`；17:23 backoff 后对照仍 `call_type=NR5G`、仍 ALERTING、仍同一 401。主断点因此重新锁定在 voice 媒体初始化（`voc_start_voice_call()`/voice_mhi/DMA/APR codec），不是 SIM 未开通 VoNR 或 P-CSCF 过期。
+- DEVICE_VERIFIED: 发现 OPLUS `SipInternalErrorBackoffIssue`/`NAS-VonrBackoffIssue` 在一次媒体失败后立即计数并 `triggerDisableVonr`；这很可能解释重复拨测时行为从 401 变成 SIP 335/请求超时，SIP 335 不应作为首选根因。
+- DEVICE_VERIFIED: `tcpdump -i rmnet_data1` 在到达 ALERTING 的呼叫中仍 0 packets，说明 AP 侧 rmnet 抓包不能判断该 Qualcomm modem-side IMS/SIP 路径，ping/tcpdump 不可用作否定证据。
+- DEVICE_VERIFIED: 另抓获独立 modem SSR/boot recovery 事故：17:09 后 `esoc0` 重上电，`sdx55m/sbl1.mbn` boot 超时，`PCIe link is down for RC2`，最终 `can't start rproc esoc0: -5`；该事故晚于 17:04 呼叫，不应反向归因，但会导致后续完全无服务/rmnet 消失。
+- Evidence: [NR_CALL_1720_REPORT.md](bringup-20261207/voice-nr5g-20261208/NR_CALL_1720_REPORT.md), `bringup-20261207/voice-nr5g-20261208/nr-fresh-1720/`, `post-backoff-1726/`, `modem-crash-20261208-1714/`.
