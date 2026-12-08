@@ -1,0 +1,230 @@
+{
+  "boot_id": "3238efde-3f2f-4ad1-9b94-38e40b3e8e54",
+  "classification": {
+    "manual_checks": "INFERRED until the coordinator reviews raw evidence",
+    "reference": "SOURCE_VERIFIED (host pins only)",
+    "same_boot_identity": "DEVICE_VERIFIED within the captured scope",
+    "unresolved": "UNVERIFIED; each entry in gaps blocks its datum"
+  },
+  "gaps": [
+    "same-boot privileged raw FDT unavailable",
+    "same-boot boot/vendor/base-DTB/DTBO identity not corroborated by a reviewed external record",
+    "deferred-probe list inaccessible",
+    "kernel boot start missing from dmesg ring",
+    "888000:000a: exact reason for missing bind/instantiation unverified",
+    "888000:0068: exact reason for missing bind/instantiation unverified",
+    "888000: runtime PM status or usage count missing",
+    "888000: runtime activity or transition not observed",
+    "888000: controller driver_override could not be read",
+    "888000: clock count evidence missing",
+    "888000: live pinctrl owner/state evidence missing",
+    "888000: active GENI transfer mode remains unverified",
+    "994000:005c: exact reason for missing bind/instantiation unverified",
+    "994000: Linux IRQ progress not observed during passive sampling",
+    "994000: runtime PM status or usage count missing",
+    "994000: runtime activity or transition not observed",
+    "994000: controller driver_override could not be read",
+    "994000: clock count evidence missing",
+    "994000: live pinctrl owner/state evidence missing",
+    "994000: active GENI transfer mode remains unverified",
+    "debugfs icc was inaccessible",
+    "debugfs opp_index was inaccessible",
+    "debugfs dmaengine was inaccessible"
+  ],
+  "manual_checks": [
+    "external image attestation is an actual same-boot measurement or verified load record",
+    "supplier links and runtime clock/pinctrl/IRQ/PM state are attributable",
+    "review all unexplained unbound clients and boot-log errors",
+    "check observed transfer mode; absence of GPI DT data does not prove FIFO"
+  ],
+  "observations": {
+    "888000": {
+      "adapters": [
+        "i2c-3"
+      ],
+      "clients": {
+        "000a": {
+          "driver": null,
+          "driver_override": null,
+          "modalias": null,
+          "of_node": "../../../../../../firmware/devicetree/base/soc/i2c@888000/rk826_fastcg@0a",
+          "reason": null,
+          "resolved": "/sys/devices/platform/soc/888000.i2c/i2c-3/3-000a",
+          "state": "UNBOUND",
+          "waiting_for_supplier": null
+        },
+        "0055": {
+          "driver": "../../../../../../bus/i2c/drivers/fx3-bq28z610-bms",
+          "driver_override": null,
+          "modalias": null,
+          "of_node": "../../../../../../firmware/devicetree/base/soc/i2c@888000/bq27541-battery@55",
+          "reason": null,
+          "resolved": "/sys/devices/platform/soc/888000.i2c/i2c-3/3-0055",
+          "state": "BOUND",
+          "waiting_for_supplier": null
+        },
+        "0068": {
+          "driver": null,
+          "driver_override": null,
+          "modalias": null,
+          "of_node": "../../../../../../firmware/devicetree/base/soc/i2c@888000/da9313-divider@68",
+          "reason": null,
+          "resolved": "/sys/devices/platform/soc/888000.i2c/i2c-3/3-0068",
+          "state": "UNBOUND",
+          "waiting_for_supplier": null
+        }
+      },
+      "clock_counts": {
+        "gcc_qupv3_wrap2_s2_clk": {
+          "clk_enable_count": null,
+          "clk_prepare_count": null
+        },
+        "gcc_qupv3_wrap_2_m_ahb_clk": {
+          "clk_enable_count": null,
+          "clk_prepare_count": null
+        },
+        "gcc_qupv3_wrap_2_s_ahb_clk": {
+          "clk_enable_count": null,
+          "clk_prepare_count": null
+        }
+      },
+      "controller_deferred_reason": null,
+      "driver": "../../../../bus/platform/drivers/geni_i2c",
+      "irq_counts": {
+        "p0": {},
+        "p1": {},
+        "s0": {
+          "116": 184604
+        },
+        "s1": {
+          "116": 184634
+        }
+      },
+      "runtime_pm": {
+        "p0": {
+          "driver": null,
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        },
+        "p1": {
+          "driver": null,
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        },
+        "s0": {
+          "driver": "../../../../bus/platform/drivers/geni_i2c",
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        },
+        "s1": {
+          "driver": "../../../../bus/platform/drivers/geni_i2c",
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        }
+      },
+      "supplier_links": "supplier:platform:100000.qcom,gcc\t/sys/devices/virtual/devlink/platform:100000.qcom,gcc--platform:888000.i2c\nsupplier:platform:f000000.pinctrl\t/sys/devices/virtual/devlink/platform:f000000.pinctrl--platform:888000.i2c",
+      "transfer_mode_lines": [],
+      "waiting_for_supplier": null
+    },
+    "994000": {
+      "adapters": [
+        "i2c-6"
+      ],
+      "clients": {
+        "005c": {
+          "driver": null,
+          "driver_override": null,
+          "modalias": null,
+          "of_node": "../../../../../../firmware/devicetree/base/soc/i2c@994000/mp2650-charger@5c",
+          "reason": null,
+          "resolved": "/sys/devices/platform/soc/994000.i2c/i2c-6/6-005c",
+          "state": "UNBOUND",
+          "waiting_for_supplier": null
+        }
+      },
+      "clock_counts": {
+        "gcc_qupv3_wrap0_s5_clk": {
+          "clk_enable_count": null,
+          "clk_prepare_count": null
+        },
+        "gcc_qupv3_wrap_0_m_ahb_clk": {
+          "clk_enable_count": null,
+          "clk_prepare_count": null
+        },
+        "gcc_qupv3_wrap_0_s_ahb_clk": {
+          "clk_enable_count": null,
+          "clk_prepare_count": null
+        }
+      },
+      "controller_deferred_reason": null,
+      "driver": "../../../../bus/platform/drivers/geni_i2c",
+      "irq_counts": {
+        "p0": {},
+        "p1": {},
+        "s0": {
+          "119": 0
+        },
+        "s1": {
+          "119": 0
+        }
+      },
+      "runtime_pm": {
+        "p0": {
+          "driver": null,
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        },
+        "p1": {
+          "driver": null,
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        },
+        "s0": {
+          "driver": null,
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        },
+        "s1": {
+          "driver": null,
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        }
+      },
+      "supplier_links": "supplier:platform:100000.qcom,gcc\t/sys/devices/virtual/devlink/platform:100000.qcom,gcc--platform:994000.i2c\nsupplier:platform:f000000.pinctrl\t/sys/devices/virtual/devlink/platform:f000000.pinctrl--platform:994000.i2c",
+      "transfer_mode_lines": [],
+      "waiting_for_supplier": null
+    },
+    "dmaengine": null,
+    "dtb_indices": [
+      "0"
+    ],
+    "dtbo_indices": [
+      "0"
+    ],
+    "icc": null,
+    "opp_index": null
+  },
+  "outcome": "STOP_UNVERIFIED",
+  "run_anchor_utc": "2026-12-08T03:01:42.894588+00:00",
+  "schema": 1,
+  "slot": "aonly",
+  "time_anchors": {
+    "S": "2026-12-08T03:01:42.894588+00:00"
+  }
+}

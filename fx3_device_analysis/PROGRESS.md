@@ -14842,3 +14842,13 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 未覆盖：内核未配 hardlockup detector（`hardlockup_panic` 不存在）；
   冷断电仍会丢最后 ~500 ms。设计见
   [CRASH_LOG_DESIGN.md](bringup-20261207/freeze-20261208/CRASH_LOG_DESIGN.md)。
+
+## 2026-12-08 -- Same-boot GENI capture executed on device (boot-45)
+
+- DEVICE_VERIFIED: ran the prepared capture read-only on 7f95dee9 (PEDM00, aonly, Enforcing, boot 3238efde). Arm S (uid 2000) and arm P (root, read-only su -c) captured on the same boot ID. 888000.i2c and 994000.i2c are both bound to geni_i2c with adapters i2c-3/i2c-6, and the live OF children 3-000a, 3-0055, 3-0068, 6-005c are instantiated. 3-0055 is bound to fx3-bq28z610-bms; the other three have no driver and are absent from the root deferred list. 888000 IRQ 116 advanced 257,564 -> 263,054 across passive sampling; 994000 stayed idle with no bound client.
+- SOURCE_VERIFIED: the running image is boot-45, not boot-28. Boot partition prefix matches boot-integrated-45-res-guard-refresh.img byte-for-byte (unique among 71 candidates); its kernel payload 6f1c834c is identical to boot-28; dtbo partition hashes 6bee2bd7 equal to the pinned reconstruction. Only the ramdisk differs. The collector's pinned-boot-28 attestation stays open and vendor identity was not measured.
+- SOURCE_VERIFIED: i2c-qcom-geni is built in (163 modules, no i2c_qcom_geni), so the captured controller behaviour lives in the identical kernel bytes. Live raw FDT 0d70cdef, committed as a hash only.
+- INFERRED: the 0x55 single-owner conflict with the existing stopgap BMS module is now a named Phase 4.2 blocker; the original OPLUS gauge cannot bind that address until the shim is retired.
+- Four collector defects were found only by running it and are fixed here: A/B slot assumption (PEDM00 is aonly), a script/parser key mismatch (product vs model), /power/runtime_usage absent on 5.15, and shell helper variable shadowing that silently mis-keyed the second controller's PM blocks. First outcomes are preserved under runs/20261208T1058Z and runs/20261208T1112Z; contract tests were added for the key and shadowing classes.
+- UNVERIFIED: GENI transfer mode on both buses, kernel boot-start ordering (dmesg ring rotated), bind reasons beyond "no driver present", 994000 activity, vendor identity, load provenance.
+- [Run report](geni-sameboot-capture-20261208/runs/20261208T1120Z/REPORT-RUN.md) and [attribution](geni-sameboot-capture-20261208/runs/20261208T1120Z/ATTRIBUTION.md).

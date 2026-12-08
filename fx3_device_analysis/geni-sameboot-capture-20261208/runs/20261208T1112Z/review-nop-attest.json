@@ -1,0 +1,263 @@
+{
+  "boot_id": "3238efde-3f2f-4ad1-9b94-38e40b3e8e54",
+  "classification": {
+    "manual_checks": "INFERRED until the coordinator reviews raw evidence",
+    "reference": "SOURCE_VERIFIED (host pins only)",
+    "same_boot_identity": "DEVICE_VERIFIED within the captured scope",
+    "unresolved": "UNVERIFIED; each entry in gaps blocks its datum"
+  },
+  "gaps": [
+    "same-boot boot/vendor/base-DTB/DTBO identity not corroborated by a reviewed external record",
+    "kernel boot start missing from dmesg ring",
+    "888000:000a: exact reason for missing bind/instantiation unverified",
+    "888000:0068: exact reason for missing bind/instantiation unverified",
+    "888000: runtime PM status or usage count missing",
+    "888000: active GENI transfer mode remains unverified",
+    "994000:005c: exact reason for missing bind/instantiation unverified",
+    "994000: Linux IRQ progress not observed during passive sampling",
+    "994000: runtime PM status or usage count missing",
+    "994000: runtime activity or transition not observed",
+    "994000: active GENI transfer mode remains unverified"
+  ],
+  "manual_checks": [
+    "external image attestation is an actual same-boot measurement or verified load record",
+    "supplier links and runtime clock/pinctrl/IRQ/PM state are attributable",
+    "review all unexplained unbound clients and boot-log errors",
+    "check observed transfer mode; absence of GPI DT data does not prove FIFO"
+  ],
+  "observations": {
+    "888000": {
+      "adapters": [
+        "i2c-3"
+      ],
+      "clients": {
+        "000a": {
+          "driver": null,
+          "driver_override": null,
+          "modalias": "of:Nrk826_fastcgT(null)Coplus,rk826-fastcg",
+          "of_node": "../../../../../../firmware/devicetree/base/soc/i2c@888000/rk826_fastcg@0a",
+          "reason": null,
+          "resolved": "/sys/devices/platform/soc/888000.i2c/i2c-3/3-000a",
+          "state": "UNBOUND",
+          "waiting_for_supplier": "0"
+        },
+        "0055": {
+          "driver": "../../../../../../bus/i2c/drivers/fx3-bq28z610-bms",
+          "driver_override": null,
+          "modalias": "of:Nbq27541-batteryT(null)Coplus,bq27541-battery",
+          "of_node": "../../../../../../firmware/devicetree/base/soc/i2c@888000/bq27541-battery@55",
+          "reason": null,
+          "resolved": "/sys/devices/platform/soc/888000.i2c/i2c-3/3-0055",
+          "state": "BOUND",
+          "waiting_for_supplier": null
+        },
+        "0068": {
+          "driver": null,
+          "driver_override": null,
+          "modalias": "of:Nda9313-dividerT(null)Coplus,da9313-divider",
+          "of_node": "../../../../../../firmware/devicetree/base/soc/i2c@888000/da9313-divider@68",
+          "reason": null,
+          "resolved": "/sys/devices/platform/soc/888000.i2c/i2c-3/3-0068",
+          "state": "UNBOUND",
+          "waiting_for_supplier": "0"
+        }
+      },
+      "clock_counts": {
+        "gcc_qupv3_wrap2_s2_clk": {
+          "clk_enable_count": "1",
+          "clk_prepare_count": "1"
+        },
+        "gcc_qupv3_wrap_2_m_ahb_clk": {
+          "clk_enable_count": "3",
+          "clk_prepare_count": "3"
+        },
+        "gcc_qupv3_wrap_2_s_ahb_clk": {
+          "clk_enable_count": "3",
+          "clk_prepare_count": "3"
+        }
+      },
+      "controller_deferred_reason": null,
+      "driver": "../../../../bus/platform/drivers/geni_i2c",
+      "irq_counts": {
+        "p0": {
+          "116": 199694
+        },
+        "p1": {
+          "116": 200624
+        },
+        "s0": {
+          "116": 184604
+        },
+        "s1": {
+          "116": 184634
+        }
+      },
+      "live_dt": {
+        "checks": {
+          "address": true,
+          "clock_contract": true,
+          "compatible": true,
+          "controller_enabled": true,
+          "default_pins": true,
+          "interrupt_contract": true,
+          "no_gpi_dt_channel": true,
+          "sleep_pins": true,
+          "wrapper": true
+        },
+        "clients": {
+          "000a": true,
+          "0055": true,
+          "0068": true
+        }
+      },
+      "runtime_pm": {
+        "p0": {
+          "driver": "../../../../bus/platform/drivers/geni_i2c",
+          "runtime_active_time": "221199",
+          "runtime_status": "suspended",
+          "runtime_suspended_time": "742484",
+          "runtime_usage": null
+        },
+        "p1": {
+          "driver": "../../../../bus/platform/drivers/geni_i2c",
+          "runtime_active_time": "222052",
+          "runtime_status": "suspended",
+          "runtime_suspended_time": "744551",
+          "runtime_usage": null
+        },
+        "s0": {
+          "driver": "../../../../bus/platform/drivers/geni_i2c",
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        },
+        "s1": {
+          "driver": "../../../../bus/platform/drivers/geni_i2c",
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        }
+      },
+      "supplier_links": "supplier:platform:100000.qcom,gcc\t/sys/devices/virtual/devlink/platform:100000.qcom,gcc--platform:888000.i2c\n  status=active\n  auto_remove_on=never\n  runtime_pm=0\nsupplier:platform:f000000.pinctrl\t/sys/devices/virtual/devlink/platform:f000000.pinctrl--platform:888000.i2c\n  status=active\n  auto_remove_on=never\n  runtime_pm=0",
+      "transfer_mode_lines": [],
+      "waiting_for_supplier": null
+    },
+    "994000": {
+      "adapters": [
+        "i2c-6"
+      ],
+      "clients": {
+        "005c": {
+          "driver": null,
+          "driver_override": null,
+          "modalias": "of:Nmp2650-chargerT(null)Coplus,mp2650-charger",
+          "of_node": "../../../../../../firmware/devicetree/base/soc/i2c@994000/mp2650-charger@5c",
+          "reason": null,
+          "resolved": "/sys/devices/platform/soc/994000.i2c/i2c-6/6-005c",
+          "state": "UNBOUND",
+          "waiting_for_supplier": "0"
+        }
+      },
+      "clock_counts": {
+        "gcc_qupv3_wrap0_s5_clk": {
+          "clk_enable_count": "1",
+          "clk_prepare_count": "1"
+        },
+        "gcc_qupv3_wrap_0_m_ahb_clk": {
+          "clk_enable_count": "4",
+          "clk_prepare_count": "4"
+        },
+        "gcc_qupv3_wrap_0_s_ahb_clk": {
+          "clk_enable_count": "4",
+          "clk_prepare_count": "4"
+        }
+      },
+      "controller_deferred_reason": null,
+      "driver": "../../../../bus/platform/drivers/geni_i2c",
+      "irq_counts": {
+        "p0": {
+          "119": 0
+        },
+        "p1": {
+          "119": 0
+        },
+        "s0": {
+          "119": 0
+        },
+        "s1": {
+          "119": 0
+        }
+      },
+      "live_dt": {
+        "checks": {
+          "address": true,
+          "clock_contract": true,
+          "compatible": true,
+          "controller_enabled": true,
+          "default_pins": true,
+          "generic_0x19_pump_disabled": true,
+          "interrupt_contract": true,
+          "no_gpi_dt_channel": true,
+          "sleep_pins": true,
+          "wrapper": true
+        },
+        "clients": {
+          "005c": true
+        }
+      },
+      "runtime_pm": {
+        "p0": {
+          "driver": null,
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        },
+        "p1": {
+          "driver": null,
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        },
+        "s0": {
+          "driver": null,
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        },
+        "s1": {
+          "driver": null,
+          "runtime_active_time": null,
+          "runtime_status": null,
+          "runtime_suspended_time": null,
+          "runtime_usage": null
+        }
+      },
+      "supplier_links": "supplier:platform:100000.qcom,gcc\t/sys/devices/virtual/devlink/platform:100000.qcom,gcc--platform:994000.i2c\n  status=active\n  auto_remove_on=never\n  runtime_pm=0\nsupplier:platform:f000000.pinctrl\t/sys/devices/virtual/devlink/platform:f000000.pinctrl--platform:994000.i2c\n  status=active\n  auto_remove_on=never\n  runtime_pm=0",
+      "transfer_mode_lines": [],
+      "waiting_for_supplier": null
+    },
+    "dmaengine": "",
+    "dtb_indices": [
+      "0"
+    ],
+    "dtbo_indices": [
+      "0"
+    ],
+    "icc": " node                                  tag          avg         peak\n--------------------------------------------------------------------\nxm_qdss_dap                                           0            0\nqnm_snoc_cnoc                                    204800       409600\n  ae00000.qcom,mdss_mdp                  0            0            0\n  a600000.ssusb                          0            0        40000\n  a600000.ssusb                          0            0         2400\n  1d84000.ufshc                          0       204800       409600\n  15000000.apps-smmu                     3            0         1000\nqhs_ahb2phy0                                          0            0\nqhs_ahb2phy1                                          0            0\nqhs_aoss                                              0            0\nqhs_camera_cfg                                        0            0\nqhs_clk_ctl                                           0            0\nqhs_compute_cfg                                       0            0\nqhs_cpr_cx                                            0            0\nqhs_cpr_mmcx                                          0            0\nqhs_cpr_mx                                            0            0\nqhs_crypto0_cfg                                       0            0\nqhs_cx_rdpm                                           0            0\nqhs_dcc_cfg                                           0            0\nqhs_display_cfg                                       0            0\n  ae00000.qcom,mdss_mdp                  0            0            0\nqhs_gpuss_cfg                                         0            0\nqhs_imem_cfg                                          0         1000\n  15000000.apps-smmu                     3            0         1000\nqhs_ipa                                               0         2400\n  a600000.ssusb                          0            0         2400\nqhs_ipc_router                                        0            0\nqhs_lpass_cfg                                         0            0\nqhs_pcie0_cfg                                         0            0\nqhs_pcie1_cfg                                         0            0\nqhs_pdm                                               0            0\nqhs_pimem_cfg                                         0            0\nqhs_qdss_cfg                                          0            0\nqhs_qspi                                              0            0\nqhs_qup0                                              0            0\nqhs_qup1                                              0            0\nqhs_qup2                                              0            0\nqhs_sdc2                                              0            0\nqhs_sdc4                                              0            0\nqhs_tcsr                                              0            0\nqhs_ufs_card_cfg                                      0            0\nqhs_ufs_mem_cfg                                  204800       409600\n  1d84000.ufshc                          0       204800       409600\nqhs_usb3_0                                            0        40000\n  a600000.ssusb                          0            0        40000\nqhs_usb3_1                                            0            0\nqhs_venus_cfg                                         0            0\nqhs_vsense_ctrl_cfg                                   0            0\nqns_a1_noc_cfg                                        0            0\nqns_a2_noc_cfg                                        0            0\nqns_mnoc_cfg                                          0            0\nqns_snoc_cfg                                          0            0\nsrvc_cnoc                                             0            0\nqhs_ddrss_cfg                                         0            0\nqhs_npu_cfg                                           0            0\nqhs_pcie2_cfg                                         0            0\nqhs_prng                                              0            0\nqhs_tlmm_north                                        0            0\nqhs_tlmm_south                                        0            0\nqhs_tlmm_west                                         0            0\nqhs_tsif                                              0            0\nqns_cnoc_a2noc                                        0            0\nqnm_aggre1_noc                                  5194304      1250000\n  a600000.ssusb                          0            0         2400\n  a600000.ssusb                          0      1000000      1250000\n  1d84000.ufshc                          0      4194304            0\nqnm_aggre2_noc                                        0            0\nqnm_gemnoc_pcie                                       0            0\nqhm_snoc_cfg                                          0            0\nqxm_pimem                                             0            0\nxm_gic                                                0            0\nqnm_gemnoc                                       204800       409600\n  ae00000.qcom,mdss_mdp                  0            0            0\n  a600000.ssusb                          0            0        40000\n  a600000.ssusb                          0            0         2400\n  1d84000.ufshc                          0       204800       409600\n  15000000.apps-smmu                     3            0         1000\nqhs_apss                                              0            0\nqns_gemnoc_gc                                         0            0\nqns_gemnoc_sf                                   5194304      1250000\n  a600000.ssusb                          0            0         2400\n  a600000.ssusb                          0      1000000      1250000\n  1d84000.ufshc                          0      4194304            0\nqxs_pimem                                             0            0\nsrvc_snoc                                             0            0\nxs_pcie                                               0            0\nxs_pcie_1                                             0            0\nxs_qdss_stm                                           0            0\nxs_sys_tcu_cfg                                        0            0\nqxs_imem                                              0            0\nqns_cnoc                                         204800       409600\n  ae00000.qcom,mdss_mdp                  0            0            0\n  a600000.ssusb                          0            0        40000\n  a600000.ssusb                          0            0         2400\n  1d84000.ufshc                          0       204800       409600\n  15000000.apps-smmu                     3            0         1000\nxs_pcie_2                                             0            0\nqhm_qspi                                              0            0\nqhm_qup1                                              0            0\nqhm_qup2                                              0            0\nqnm_a1noc_cfg                                         0            0\nxm_sdc4                                               0            0\nxm_ufs_mem                                      4194304            0\n  1d84000.ufshc                          0      4194304            0\nxm_usb3_0                                       1000000      1250000\n  a600000.ssusb                          0            0         2400\n  a600000.ssusb                          0      1000000      1250000\nxm_usb3_1                                             0            0\nqhm_tsif                                              0            0\nqhm_pcie2                                             0            0\nqns_a1noc_snoc                                  5194304      1250000\n  a600000.ssusb                          0            0         2400\n  a600000.ssusb                          0      1000000      1250000\n  1d84000.ufshc                          0      4194304            0\nsrvc_aggre1_noc                                       0            0\nqns_pcie_modem_mem_noc                                0            0\nqnm_camnoc_hf                                         0            0\nqnm_camnoc_icp                                        0            0\nqnm_camnoc_sf                                         0            0\nqhm_mnoc_cfg                                          0            0\nqnm_video0                                            0            0\nqnm_video1                                            0            0\nqnm_video_cvp                                         0            0\nqxm_mdp0                                              0            0\n  ae00000.qcom,mdss_mdp                  0            0            0\nqxm_mdp1                                              0            0\n  ae00000.qcom,mdss_mdp                  0            0            0\nqxm_rot                                               0            0\nqns_mem_noc_hf                                        0            0\n  ae00000.qcom,mdss_mdp                  0            0            0\n  ae00000.qcom,mdss_mdp                  0            0            0\nqns_mem_noc_sf                                        0            0\nsrvc_mnoc                                             0            0\nqxm_mdp0_disp                                         0            0\nqxm_mdp1_disp                                         0            0\nqxm_rot_disp                                          0            0\nqns_mem_noc_hf_disp                                   0            0\nqns_mem_noc_sf_disp                                   0            0\nllcc_mc                                         5194304     10943872\n  3d00000.qcom,kgsl-3d0                  7            0            0\n  ae00000.qcom,mdss_mdp                  0            0            0\n  ae00000.qcom,mdss_mdp                  0            0            0\n  soc:qcom,dcvs:ddrqos:sp               11            0            1\n  soc:qcom,dcvs:ddr:sp                   3            0     10943872\n  a600000.ssusb                          0      1000000      1250000\n  1d84000.ufshc                          0      4194304            0\nmas_alc                                               0            0\nebi                                             5194304     10943872\n  3d00000.qcom,kgsl-3d0                  7            0            0\n  ae00000.qcom,mdss_mdp                  0            0            0\n  ae00000.qcom,mdss_mdp                  0            0            0\n  soc:qcom,dcvs:ddrqos:sp               11            0            1\n  soc:qcom,dcvs:ddr:sp                   3            0     10943872\n  a600000.ssusb                          0      1000000      1250000\n  1d84000.ufshc                          0      4194304            0\nllcc_mc_disp                                          0            0\nebi_disp                                              0            0\nalm_gpu_tcu                                           0            0\nalm_sys_tcu                                           0            0\nacm_apps                                         204800     16000000\n  ae00000.qcom,mdss_mdp                  0            0            0\n  soc:qcom,dcvs:llcc:sp                  3            0     16000000\n  a600000.ssusb                          0            0        40000\n  1d84000.ufshc                          0       204800       409600\nqnm_cmpnoc                                            0            0\nqnm_gemnoc_cfg                                        0            0\nqnm_gpu                                               0            0\n  3d00000.qcom,kgsl-3d0                  7            0            0\nqnm_mnoc_hf                                           0            0\n  ae00000.qcom,mdss_mdp                  0            0            0\n  ae00000.qcom,mdss_mdp                  0            0            0\nqnm_mnoc_sf                                           0            0\nqnm_pcie                                              0            0\nqnm_snoc_gc                                           0            0\nqnm_snoc_sf                                     5194304      1250000\n  a600000.ssusb                          0            0         2400\n  a600000.ssusb                          0      1000000      1250000\n  1d84000.ufshc                          0      4194304            0\nqns_llcc                                        5194304     16000000\n  3d00000.qcom,kgsl-3d0                  7            0            0\n  ae00000.qcom,mdss_mdp                  0            0            0\n  ae00000.qcom,mdss_mdp                  0            0            0\n  soc:qcom,dcvs:llcc:sp                  3            0     16000000\n  a600000.ssusb                          0      1000000      1250000\n  1d84000.ufshc                          0      4194304            0\nqns_pcie                                              0            0\nsrvc_even_gemnoc                                      0            0\nsrvc_odd_gemnoc                                       0            0\nsrvc_sys_gemnoc                                       0            0\nqns_gem_noc_snoc                                 204800       409600\n  ae00000.qcom,mdss_mdp                  0            0            0\n  a600000.ssusb                          0            0        40000\n  a600000.ssusb                          0            0         2400\n  1d84000.ufshc                          0       204800       409600\nqnm_mnoc_hf_disp                                      0            0\nqnm_mnoc_sf_disp                                      0            0\nqns_llcc_disp                                         0            0",
+    "live_fdt_sha256": "0d70cdefe8dede87f32adba3bdeceb32f6cf6ad261885a05707b3477dee677dc",
+    "opp_index": "total 0\ndrwxr-xr-x  7 root root 0 1970-01-01 09:47 .\ndrwxr-xr-x 74 root root 0 1970-01-01 08:00 ..\ndrwxr-xr-x  8 root root 0 1970-01-01 09:47 3d00000.qcom,kgsl-3d0-kgsl-busmon\ndrwxr-xr-x 19 root root 0 1970-01-01 09:47 cpu0\nlrwxrwxrwx  1 root root 0 1970-01-01 09:47 cpu1 -> cpu0\nlrwxrwxrwx  1 root root 0 1970-01-01 09:47 cpu2 -> cpu0\nlrwxrwxrwx  1 root root 0 1970-01-01 09:47 cpu3 -> cpu0\ndrwxr-xr-x 20 root root 0 1970-01-01 09:47 cpu4\nlrwxrwxrwx  1 root root 0 1970-01-01 09:47 cpu5 -> cpu4\nlrwxrwxrwx  1 root root 0 1970-01-01 09:47 cpu6 -> cpu4\ndrwxr-xr-x 23 root root 0 1970-01-01 09:47 cpu7\ndrwxr-xr-x  8 root root 0 1970-01-01 09:47 soc-3d00000.qcom,kgsl-3d0"
+  },
+  "outcome": "STOP_UNVERIFIED",
+  "run_anchor_utc": "2026-12-08T03:01:42.894588+00:00",
+  "schema": 1,
+  "slot": "aonly",
+  "time_anchors": {
+    "P": "2026-12-08T03:02:59.856346+00:00",
+    "S": "2026-12-08T03:01:42.894588+00:00"
+  }
+}

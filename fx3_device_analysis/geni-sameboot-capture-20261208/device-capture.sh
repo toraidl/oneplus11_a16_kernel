@@ -26,20 +26,39 @@ stop() {
     exit 20
 }
 
+# PEDM00 is not an A/B device: ro.boot.slot_suffix is empty and there are no
+# _a/_b by-name partitions. Normalise that to "aonly" only when both non-A/B
+# discriminators agree; otherwise keep the datum unreadable.
+slot_value() {
+    s=$(getprop ro.boot.slot_suffix)
+    if [ -n "$s" ]; then printf '%s' "$s"; return 0; fi
+    ab=$(getprop ro.build.ab_update)
+    parts=$(ab_parts)
+    if [ -z "$ab" ] && [ "$parts" = 0 ]; then printf 'aonly'; else printf '?'; fi
+}
+
+ab_parts() {
+    n=0
+    for p in /dev/block/by-name/*_a /dev/block/by-name/*_b; do
+        if [ -e "$p" ] || [ -L "$p" ]; then n=$((n + 1)); fi
+    done
+    printf '%s' "$n"
+}
+
 identity() {
-    tag=$1
-    record "$tag/boot_id" "$(cat /proc/sys/kernel/random/boot_id)"
-    record "$tag/slot" "$(getprop ro.boot.slot_suffix)"
-    record "$tag/kernel" "$(uname -r)"
-    record "$tag/product" "$(getprop ro.product.model)"
-    record "$tag/device" "$(getprop ro.product.device)"
-    record "$tag/serial" "$(getprop ro.serialno)"
-    record "$tag/uid" "$(id -u)"
-    record "$tag/selinux" "$(getenforce)"
-    record "$tag/boot_completed" "$(getprop sys.boot_completed)"
-    record "$tag/dtb_prop" "$(getprop ro.boot.dtb_idx)"
-    record "$tag/dtbo_prop" "$(getprop ro.boot.dtbo_idx)"
-    block "$tag/uptime" cat /proc/uptime
+    id_tag=$1
+    record "$id_tag/boot_id" "$(cat /proc/sys/kernel/random/boot_id)"
+    record "$id_tag/slot" "$(slot_value)"
+    record "$id_tag/kernel" "$(uname -r)"
+    record "$id_tag/model" "$(getprop ro.product.model)"
+    record "$id_tag/device" "$(getprop ro.product.device)"
+    record "$id_tag/serial" "$(getprop ro.serialno)"
+    record "$id_tag/uid" "$(id -u)"
+    record "$id_tag/selinux" "$(getenforce)"
+    record "$id_tag/boot_completed" "$(getprop sys.boot_completed)"
+    record "$id_tag/dtb_prop" "$(getprop ro.boot.dtb_idx)"
+    record "$id_tag/dtbo_prop" "$(getprop ro.boot.dtbo_idx)"
+    block "$id_tag/uptime" cat /proc/uptime
 }
 
 dt_property() {
@@ -49,11 +68,11 @@ dt_property() {
 }
 
 dt_node() {
-    node=$1
+    dt_node_key=$1
     shift
-    block "dt$node/directory" ls -ld "$sys_dt$node"
+    block "dt$dt_node_key/directory" ls -ld "$sys_dt$dt_node_key"
     for prop in "$@"; do
-        dt_property "dt$node/$prop" "$sys_dt$node/$prop"
+        dt_property "dt$dt_node_key/$prop" "$sys_dt$dt_node_key/$prop"
     done
 }
 
@@ -90,11 +109,14 @@ device_meta() {
 }
 
 pm() {
-    tag=$1
-    entry=$2
+    # pm_tag/pm_entry, never "tag": a bare assignment here silently rewrote the
+    # caller's snapshot prefix and mis-keyed the second controller
+    # (p0/888000/994000/... in run 20261208T1112Z).
+    pm_tag=$1
+    pm_entry=$2
     for attr in runtime_status runtime_usage runtime_active_kids runtime_enabled \
         runtime_active_time runtime_suspended_time control autosuspend_delay_ms; do
-        block "$tag/$attr" cat "$entry/power/$attr"
+        block "$pm_tag/$attr" cat "$pm_entry/power/$attr"
     done
 }
 
@@ -131,20 +153,22 @@ adapter_record() {
 }
 
 pm_snapshot() {
-    tag=$1
-    block "$tag/uptime" cat /proc/uptime
-    block "$tag/interrupts" cat /proc/interrupts
+    snap_tag=$1
+    block "$snap_tag/uptime" cat /proc/uptime
+    block "$snap_tag/interrupts" cat /proc/interrupts
     for mmio in 888000 994000; do
         dev="/sys/bus/platform/devices/$mmio.i2c"
-        block "$tag/$mmio/driver" readlink "$dev/driver"
-        pm "$tag/$mmio" "$dev"
+        block "$snap_tag/$mmio/driver" readlink "$dev/driver"
+        pm "$snap_tag/$mmio" "$dev"
     done
 }
 
 boot=$(cat /proc/sys/kernel/random/boot_id) || stop boot_id_unreadable
-slot=$(getprop ro.boot.slot_suffix)
+slot=$(slot_value)
 [ -n "$boot" ] || stop boot_id_empty
-case "$slot" in _a|_b) ;; *) stop slot_unreadable ;; esac
+record "detect/ab_update" "$(getprop ro.build.ab_update)"
+record "detect/ab_partitions" "$(ab_parts)"
+case "$slot" in _a|_b|aonly) ;; *) stop slot_unreadable ;; esac
 [ "$expected_boot" = - ] || [ "$expected_boot" = "$boot" ] || stop wrong_boot_id
 [ "$expected_slot" = - ] || [ "$expected_slot" = "$slot" ] || stop wrong_slot
 [ "$(uname -r)" = 5.15.197-o-g5f6c469e916c-dirty ] || stop wrong_kernel
@@ -233,5 +257,5 @@ fi
 block "kernel/dmesg_end" dmesg
 identity end
 [ "$(cat /proc/sys/kernel/random/boot_id)" = "$boot" ] || stop boot_id_changed
-[ "$(getprop ro.boot.slot_suffix)" = "$slot" ] || stop slot_changed
+[ "$(slot_value)" = "$slot" ] || stop slot_changed
 record "done" "$arm"

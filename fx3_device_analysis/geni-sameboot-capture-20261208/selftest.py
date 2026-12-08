@@ -131,7 +131,32 @@ def main():
         reconstruct_reference(folder)
     print("PASS approval binding, missing-privilege gaps, first-outcome seal and STOP gate")
     print("PASS no adb/device calls or image construction")
+    contract_check()
 
+
+
+# Contract test: every identity datum the parser requires must be emitted under
+# exactly that key by the shipped device scripts. The original offline fixture
+# fabricated the wire text, so a script/parser key mismatch could pass selftest
+# and only fail on the device (product vs model, run 20261208T1105Z).
+def contract_check():
+    script = (c.HERE / "device-capture.sh").read_text()
+    required = ("boot_id", "slot", "kernel", "model", "device", "serial",
+                "selinux", "boot_completed", "uid", "dtb_prop", "dtbo_prop")
+    missing = [key for key in required if f'/{key}"' not in script]
+    assert not missing, f"device-capture.sh does not emit {missing}"
+    values, blocks = c.parse_wire(fixture("S"))
+    parsed = c.identity(values, "start")
+    absent = [key for key in required if not parsed.get(key)]
+    assert not absent, f"fixture does not satisfy parser keys {absent}"
+    script = (c.HERE / "device-capture.sh").read_text()
+    for name in ("tag", "entry", "node"):
+        assert f"\n    {name}=$1" not in script, \
+            f"device-capture.sh assigns bare {name}; helper variable shadowing mis-keyed output"
+    assert 'pm_tag=$1' in script and 'dt_node_key=$1' in script
+    binary = (c.HERE / "device-binary.sh").read_text()
+    assert 'aonly' in binary and 'aonly' in script, "non-A/B slot contract missing"
+    print("PASS device-script identity keys and non-A/B slot contract match the parser")
 
 if __name__ == "__main__":
     main()

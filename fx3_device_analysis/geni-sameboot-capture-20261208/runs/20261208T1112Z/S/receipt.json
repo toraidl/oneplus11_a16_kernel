@@ -1,0 +1,75 @@
+{
+  "arm": "S",
+  "binary": {},
+  "commands": [
+    {
+      "argv": [
+        "/home/bruce/platform-tools/adb",
+        "devices",
+        "-l"
+      ],
+      "name": "adb-devices",
+      "stdin_sha256": null,
+      "timeout_s": 10
+    },
+    {
+      "argv": [
+        "/home/bruce/platform-tools/adb",
+        "-t",
+        "18",
+        "shell",
+        "-T",
+        "sh -s -- S - -"
+      ],
+      "name": "capture",
+      "stdin_sha256": "b57c8406990ff7f217b591ef2c902ea7ecdcce71b75adb6aec87fa39bfe6e2e8",
+      "timeout_s": 55
+    }
+  ],
+  "expected": {
+    "archived_dtbo_sha256": "6bee2bd77ef98ac154fa26c6415605985270b804f3a8803e5b1a58ed29169f99",
+    "boot_bytes": 90685440,
+    "dtb_sha256": "381a36484e2ae5d435de75f08efc0cf8aaf83c04d9b52c235139ae90efd5e17e",
+    "inputs": {
+      "boot": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot28/boot-integrated-28-enforcing.img",
+        "sha256": "802db247a7b23a16d6d40e386b0aad2a139d076d7ba402e0514ef45619b3857d"
+      },
+      "overlay": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/stock-dtbo-entry0",
+        "sha256": "568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6"
+      },
+      "vendor": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/enforcing-full/vendor-5.15-enforcing.img",
+        "sha256": "b0fd5a8b5e0655ea6f489295e73bf2ca9913ca9fa594ff1fdcc80f6080f71792"
+      }
+    },
+    "kernel_sha256": "6f1c834c48037d43175b3632437ddc2bf80ec042d2c0438ba2fa2c5cad2247f5",
+    "status": "SOURCE_VERIFIED"
+  },
+  "files": {
+    "adb-devices.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "adb-devices.out": "ffd59596a008f960a1b8b6a9cb774d6069e6e8cbf81637b9bec97e4709ae1897",
+    "attempt.json": "f0d6c3b1a35d5fa2889b21434573e812d2f357655b87f3e13f9a37499ae10349",
+    "capture.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "capture.out": "fbb2b6b9882ea8c62fe71e0622b0beafd7292f8757e876999424feb8993ce6c4"
+  },
+  "host_utc_anchor": "2026-12-08T03:01:42.894588+00:00",
+  "identity": {
+    "boot_completed": "1",
+    "boot_id": "3238efde-3f2f-4ad1-9b94-38e40b3e8e54",
+    "device": "OP4E5D",
+    "dtb_prop": "0",
+    "dtbo_prop": "0",
+    "kernel": "5.15.197-o-g5f6c469e916c-dirty",
+    "model": "PEDM00",
+    "selinux": "Enforcing",
+    "serial": "7f95dee9",
+    "slot": "aonly",
+    "uid": "2000"
+  },
+  "issues": [],
+  "outcome": "CAPTURED_REVIEW_PENDING",
+  "schema": 1,
+  "transport_id": 18
+}

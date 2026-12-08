@@ -143,7 +143,7 @@ def verify_identity(values, blocks, arm, expected=None):
     for key in ("serial", "kernel", "model", "device"):
         if first[key] != BASE[key]:
             raise Stop(f"{arm}: wrong {key}")
-    if not BOOT_ID.fullmatch(first["boot_id"]) or first["slot"] not in ("_a", "_b"):
+    if not BOOT_ID.fullmatch(first["boot_id"]) or first["slot"] not in ("_a", "_b", "aonly"):
         raise Stop(f"{arm}: boot ID or slot invalid")
     if first["selinux"] != "Enforcing" or first["boot_completed"] != "1":
         raise Stop(f"{arm}: wrong execution environment")
@@ -582,8 +582,12 @@ def review(args):
                                       "runtime_suspended_time", "driver")}
                  for phase in ("s0", "s1", "p0", "p1")}
         observation["runtime_pm"] = snaps
-        if not any(v["runtime_status"] and v["runtime_usage"] is not None for v in snaps.values()):
-            gaps.append(f"{addr}: runtime PM status or usage count missing")
+        # 5.15 has no /power/runtime_usage (that file appears in 6.x); the
+        # active/suspended time pair is the real counter set on this kernel.
+        if not any(v["runtime_status"] and (v["runtime_active_time"] is not None
+                                            or v["runtime_suspended_time"] is not None)
+                   for v in snaps.values()):
+            gaps.append(f"{addr}: runtime PM status or active/suspended time missing")
         if not any(a["runtime_status"] and b["runtime_status"]
                    and (a["runtime_status"] != b["runtime_status"] or
                         (a["runtime_active_time"] not in (None, b["runtime_active_time"])

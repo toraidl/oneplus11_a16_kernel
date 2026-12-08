@@ -20,3 +20,32 @@ Clock-name evidence is maintained 4.19 include/dt-bindings/clock/qcom,gcc-kona.h
 **DEVICE_VERIFIED** — The boot-28 readback capture ties the image hash to an Enforcing boot. Boot-19 uses byte-identical kernel Image and its archive shows 994000 bound to geni_i2c. Boot-18 archive shows a real BMS supply under 888000.i2c/3-0055. A later fastchg report identifies its baseline as boot-28 and the later raw log contains IC probes on both buses after I²C drivers were activated. That log carries no separate boot-image hash or boot ID and is not the clean boot-28 readiness capture. [Boot-28 identity](/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot28/live-boot28-verify.txt:1) · [Boot-19 binding](/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot19/live-verify-boot19b.txt:68) · [Boot-18 BMS](/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/chg/live-chg-recon.txt:6) · [Later probe log](/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/fastchg-fix/live-fastchg-test.txt:1)
 
 **UNVERIFIED — IC activation gate stays closed.** Require an approved read-only same-boot capture with boot/vendor/DTBO identity, both controller driver symlinks and adapter aliases, exact live child OF paths/client drivers, the active transfer mode and clock/pinctrl/IRQ verification (including IRQ progress during already-authorized telemetry), runtime PM transitions and recent provider/deferred/error logs. Compare live DT to the reconstruction. Confirm one GENI provider for each address and no conflicting late-load copy. Keep all device actions outside Phase 4.1.
+
+## Result — executed same-boot capture, run 20261208T1120Z
+
+**DEVICE_VERIFIED** — The gate was executed read-only on the live device
+(serial `7f95dee9`, PEDM00, `aonly`, Enforcing, boot ID
+`3238efde-3f2f-4ad1-9b94-38e40b3e8e54`), both arms on the same boot:
+`i2c-3` on 888000 and `i2c-6` on 994000 are registered by `geni_i2c`, the live
+OF children are instantiated (3-000a, 3-0055, 3-0068, 6-005c), `3-0055` is
+bound to `fx3-bq28z610-bms`, the other three have no driver and are absent from
+the root-visible deferred list, 888000 IRQ 116 advanced 257,564 → 263,054
+during passive sampling, and 994000 stayed idle with no bound client.
+`i2c-qcom-geni` is built in, so these live in the kernel payload.
+
+**SOURCE_VERIFIED** — The running image is boot-45: the boot partition prefix
+matches `boot-integrated-45-res-guard-refresh.img` byte-for-byte (unique match
+among 71 candidate images) and its 42,023,424-byte kernel payload is
+`6f1c834c…`, identical to boot-28. The dtbo partition hashes to
+`6bee2bd7…`, equal to the pinned reconstruction. Only the ramdisk differs.
+The collector's pinned-boot-28 attestation therefore stays open, and
+`vendor.img` identity was not measured.
+
+**UNVERIFIED — still open after this run.** GENI transfer mode on both buses;
+kernel boot-start ordering (4 MB dmesg ring already rotated); the bind reason
+for 000a/0068/005c beyond "no driver present"; 994000 runtime activity;
+vendor identity; and any load record tying the partition bytes to a flash
+command. The 0x55 single-owner conflict with `fx3-bq28z610-bms` is now a named
+Phase 4.2 blocker rather than an unknown.
+
+[Run report](../fx3_device_analysis/geni-sameboot-capture-20261208/runs/20261208T1120Z/REPORT-RUN.md) · [Attribution](../fx3_device_analysis/geni-sameboot-capture-20261208/runs/20261208T1120Z/ATTRIBUTION.md) · [Review JSON](../fx3_device_analysis/geni-sameboot-capture-20261208/runs/20261208T1120Z/review.json)

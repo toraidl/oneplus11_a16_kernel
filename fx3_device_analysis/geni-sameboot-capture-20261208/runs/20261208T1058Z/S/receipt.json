@@ -1,0 +1,65 @@
+{
+  "arm": "S",
+  "binary": {},
+  "commands": [
+    {
+      "argv": [
+        "/home/bruce/platform-tools/adb",
+        "devices",
+        "-l"
+      ],
+      "name": "adb-devices",
+      "stdin_sha256": null,
+      "timeout_s": 10
+    },
+    {
+      "argv": [
+        "/home/bruce/platform-tools/adb",
+        "-t",
+        "18",
+        "shell",
+        "-T",
+        "sh -s -- S - -"
+      ],
+      "name": "capture",
+      "stdin_sha256": "3f47d0502e2cb09d51c0d30f0b659939eaa8fea9d18fa4798cb6dd11bfcdba7b",
+      "timeout_s": 55
+    }
+  ],
+  "expected": {
+    "archived_dtbo_sha256": "6bee2bd77ef98ac154fa26c6415605985270b804f3a8803e5b1a58ed29169f99",
+    "boot_bytes": 90685440,
+    "dtb_sha256": "381a36484e2ae5d435de75f08efc0cf8aaf83c04d9b52c235139ae90efd5e17e",
+    "inputs": {
+      "boot": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot28/boot-integrated-28-enforcing.img",
+        "sha256": "802db247a7b23a16d6d40e386b0aad2a139d076d7ba402e0514ef45619b3857d"
+      },
+      "overlay": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/stock-dtbo-entry0",
+        "sha256": "568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6"
+      },
+      "vendor": {
+        "path": "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/enforcing-full/vendor-5.15-enforcing.img",
+        "sha256": "b0fd5a8b5e0655ea6f489295e73bf2ca9913ca9fa594ff1fdcc80f6080f71792"
+      }
+    },
+    "kernel_sha256": "6f1c834c48037d43175b3632437ddc2bf80ec042d2c0438ba2fa2c5cad2247f5",
+    "status": "SOURCE_VERIFIED"
+  },
+  "files": {
+    "adb-devices.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "adb-devices.out": "ffd59596a008f960a1b8b6a9cb774d6069e6e8cbf81637b9bec97e4709ae1897",
+    "attempt.json": "752b04318bbb19c3b258958b612f919422b3d56a19e2965de466814eec523f0f",
+    "capture.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "capture.out": "c16711483a8614528c58afe0bff30140db7e591760e310ef91ccb10d7e7472e7"
+  },
+  "host_utc_anchor": "2026-12-08T02:58:34.198949+00:00",
+  "identity": null,
+  "issues": [
+    "capture exit 20; first output kept"
+  ],
+  "outcome": "STOP",
+  "schema": 1,
+  "transport_id": 18
+}

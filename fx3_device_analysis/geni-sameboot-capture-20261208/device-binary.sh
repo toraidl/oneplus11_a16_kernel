@@ -8,7 +8,8 @@ check() {
     [ "$(id -u)" = 0 ] &&
     [ "$(getenforce)" = Enforcing ] &&
     [ "$(getprop ro.serialno)" = 7f95dee9 ] &&
-    [ "$(getprop ro.boot.slot_suffix)" = "$slot" ] &&
+    [ "$(getprop ro.boot.slot_suffix)" = "$slot" ] ||
+        { [ "$slot" = aonly ] && [ -z "$(getprop ro.boot.slot_suffix)" ]; } &&
     [ "$(cat /proc/sys/kernel/random/boot_id)" = "$boot" ]
 }
 check || exit 21
