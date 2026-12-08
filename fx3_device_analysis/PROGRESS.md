@@ -14758,3 +14758,24 @@ review-charging-20261205/runtime-20261205-neon2/.
 - SOURCE_VERIFIED: The unsigned scratch artifact SHA-256 is 14c7f69f52df978360c3d4a29504737e9f789be9fb69dfd72664eb58463dd8f6. No module install or insertion, kernel/runtime concurrency test, device access, packaging, charging driver activation, or push. The next phase remains gated by the reviewed contract and same-boot GENI evidence.
 - [Find X3 Phase 4.1 provider-only kernel registry](t3-thread://v2/5345ece3-e892-4acd-ba14-3da70988e589/thread:delegated-task:command%3Amcp%3A2fc23f30-f2fa-45b8-82ab-aed263ba09ad%3Adelegate-task%3Ae60e5a98-1d98-4919-841e-786a508d4756).
 - COORDINATOR RECHECK: reproduced independently on 20261208 — artifact SHA-256 14c7f69f… unchanged, vermagic 5.15.197-o-g5f6c469e916c-dirty, all 14 import CRCs equal to out-ksu Module.symvers (incl. module_layout 0x0222dd63), six EXPORT_SYMBOL_GPL registry entries, no of/platform/i2c/regmap/spmi/firmware/writel surface in module/fx3_provider_registry.c, and scripts/run-host-test.sh re-run to HOST-LIFECHECK PASS 65/65.
+
+## 2026-12-08 — vendor-modem.img 已刷入并回读校验；基带仍卡在 Sahara/MHI
+
+- 经 fastbootd 刷入 `vendor-modem.img`（`c9ea28a7…`，384,393,216 B）：
+  逻辑分区自动扩容（747,280 → 751,158 扇区），2 段 sparse 写入 OKAY，
+  刷后用 `dd /dev/block/dm-1` 回读哈希与源镜像逐字节一致。刷前已备份原
+  vendor（`b0fd5a8b…`）：`/data/local/tmp/fx3/vendor-current.img`。
+- vendor 内容确认：6 个 modem 模块 + `qrtr_mhi`、`init.fx3-5.15.rc`、
+  `fx3-modem-bringup.sh` 均在位；`qcom_esoc`/`fx3_esoc_subsys_shim` 及
+  MHI 组全部加载，`/dev/esoc-0`、`remoteproc3`、PCIe `0002:01:00.0`
+  (`17cb:0306`)、`mhi0`/`mhi1` 均出现。
+- 基带仍未就绪：modem 停在 `offline`，内核报
+  `mhi_uci mhi1_SAHARA: 2: Failed to receive START channel command completion`
+  随后 `can't start rproc esoc0: -5`；`mdm_helper` 进入 SAHARA 后 1.07 s 失败。
+- 已排除：崩溃循环进程干扰（停掉 `vendor.ss_ramdump` 等后仍失败）、模块缺失、
+  ESOC 未注册、固件缺失（`/vendor/firmware_mnt/image/sdx55m/` 完整）。
+- 新问题：rproc start 有一次卡死在 `mdm_rproc_powerup`（D 状态）直到重启，
+  期间阻塞后续所有启动。
+- 待查：与 S10 成功时纯手动、先加载 MHI 组再启 rproc 的差异（当前 rc 在
+  post-fs 即尝试启动，MHI 组要等 pci_ready）。
+- 证据：[REPORT.md](bringup-20261207/vendor-modem-flash-20261209/REPORT.md)。
