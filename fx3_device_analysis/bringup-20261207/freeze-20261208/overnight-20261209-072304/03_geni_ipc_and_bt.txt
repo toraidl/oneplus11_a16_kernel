@@ -1,0 +1,17 @@
+=== CHECK_GENI_IPC_LOG ===
+drwxr-xr-x  2 root root 0 1970-01-01 08:00 pdc
+=== CHECK_TLMM_GPIO19_STATUS ===
+/sys/kernel/debug/pinctrl/f000000.pinctrl/pinmux-pins:pin 19 (GPIO_19): 998000.qcom,qup_uart (GPIO UNCLAIMED) function qup6 group gpio19
+=== CHECK_BT_LOGCAT ===
+12-09 07:30:54.904  5192  5192 I adbd    : echo === PROC_INTERRUPTS_UART_452 ===
+12-09 07:30:54.904  5192  5192 I adbd    : grep -iE \"452:|hs_uart|geni|serial|qup_uart|bt|cnss|mhi\" /proc/interrupts
+12-09 07:30:54.904  5192  5192 I adbd    : echo === UART_DEVICES_AND_WAKEUP ===
+12-09 07:30:54.904  5192  5192 I adbd    : for d in /sys/devices/platform/soc/*uart*; do
+12-09 07:30:54.904  5192  5192 I adbd    : ps -AZ | grep -iE \"bluetooth|bt|wcnss|cnss|uart\"
+12-09 07:31:10.685  5192  5192 I adbd    : echo === UART_998000_DT ===
+12-09 07:31:10.685  5192  5192 I adbd    : ls -la /sys/firmware/devicetree/base/soc/qcom,qup_uart@998000/
+12-09 07:31:10.685  5192  5192 I adbd    : for p in /sys/firmware/devicetree/base/soc/qcom,qup_uart@998000/*; do
+12-09 07:31:41.856   862   862 D vendor.qti.bluetooth@1.0-ibs_handler: SerialClockVote: vote for UART CLK ON
+12-09 07:31:42.857   862  4351 D vendor.qti.bluetooth@1.0-ibs_handler: SerialClockVote: vote for UART CLK OFF
+12-09 07:32:07.344  5192  5192 I adbd    : ls -la /sys/kernel/debug/ipc_logging/ | grep -iE \"998000|uart|geni|bt|cnss|wlan|pdc\"
+12-09 07:32:07.344  5192  5192 I adbd    : logcat -d -b all | grep -iE \"bt_hci|uart|hs_uart|msm_geni|998000\" | tail -n 30

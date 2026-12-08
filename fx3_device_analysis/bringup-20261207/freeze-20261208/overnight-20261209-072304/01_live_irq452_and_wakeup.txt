@@ -1,0 +1,76 @@
+=== PROC_INTERRUPTS_UART_452 ===
+322:       5674          0          0          0          0          0          0          0     GICv3 639 Level     msm_serial_geni0
+452:       6699          0          0          0          0          0          0          0   msmgpio  39 Level     touch-00
+453:          0          0          0          0          0          0          0          0   msmgpio  19 Edge      hs_uart_wakeup
+458:       3160          0          0          0          0          0          0          0  gic_msm_pci_msi 524289 Edge      mhi
+459:         79          0          0          0          0          0          0          0  gic_msm_pci_msi 524290 Edge      mhi
+513:       1581          0          0          0          0          0          0          0  gic_msm_pci_msi 268959745 Edge      mhi
+514:        387          0          0          0          0          0          0          0  gic_msm_pci_msi 268959746 Edge      mhi
+515:        204          0          0          0          0          0          0          0  gic_msm_pci_msi 268959747 Edge      mhi
+516:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959748 Edge      mhi
+517:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959749 Edge      mhi
+518:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959750 Edge      mhi
+519:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959751 Edge      mhi
+520:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959752 Edge      mhi
+521:          0          0          0          0          0          0          0          0  gic_msm_pci_msi 268959753 Edge      mhi
+=== IRQ_452_SYSFS ===
+total 0
+drwxr-xr-x   2 root root    0 2026-12-09 07:30 .
+drwxr-xr-x 531 root root    0 2026-12-09 07:30 ..
+-r--r--r--   1 root root 4096 2026-12-09 07:30 actions
+-r--r--r--   1 root root 4096 2026-12-09 07:30 chip_name
+-r--r--r--   1 root root 4096 2026-12-09 07:30 hwirq
+-r--r--r--   1 root root 4096 2026-12-09 07:30 name
+-r--r--r--   1 root root 4096 2026-12-09 07:30 per_cpu_count
+-r--r--r--   1 root root 4096 2026-12-09 07:30 type
+-r--r--r--   1 root root 4096 2026-12-09 07:30 wakeup
+actions=touch-00
+chip_name=msmgpio
+hwirq=39
+name=
+per_cpu_count=6699,0,0,0,0,0,0,0
+type=level
+wakeup=disabled
+=== UART_DEVICES_AND_WAKEUP ===
+--- /sys/devices/platform/soc/998000.qcom,qup_uart ---
+driver=/sys/bus/platform/drivers/msm_geni_serial
+power/wakeup=
+power/wakeup_count=
+power/runtime_status=suspended
+--- /sys/devices/platform/soc/a90000.qcom,qup_uart ---
+driver=/sys/devices/platform/soc/a90000.qcom,qup_uart/driver
+power/wakeup=
+power/wakeup_count=
+power/runtime_status=unsupported
+=== WAKEUP_SOURCES_TOP ===
+name		active_count	event_count	wakeup_count	expire_count	active_since	total_time	max_time	last_change	prevent_suspend_time
+8-004b      	6689		6689		0		0		0		18424		31		98794		0
+sscrpcd:548 	6343		6343		0		0		0		977		55		13408		0
+qrtr_ws     	2759		2759		0		0		0		2		0		359512		0
+eventpoll   	1955		1955		0		0		0		3		0		463407		0
+eventpoll   	1837		1837		0		0		0		2		0		218075		0
+NETLINK     	1837		1839		1		0		0		1097		257		218075		0
+event2      	1815		1815		0		0		0		371		153		98596		0
+userspace-abort	533		533		3		0		0		253		37		436724		0
+mhi1_EFS    	522		522		0		0		0		0		0		161889		0
+qcom_rx_wakelock	444		4478		47		443		185		43656		951		482549		0
+qrtr_ws     	99		99		0		0		0		0		0		468293		0
+inotify     	88		88		0		0		0		2		0		66734		0
+eventpoll   	88		89		0		0		0		0		0		427649		0
+[timerfd]   	55		55		0		0		0		6284		2955		349543		0
+            	48		48		0		0		0		125		73		463407		0
+qrtr_ws     	39		39		0		0		0		0		0		11550		0
+[timerfd]   	34		34		5		0		0		555		178		427649		0
+qrtr_ws     	31		31		0		0		0		0		0		67246		0
+qrtr_ws     	27		27		0		0		0		0		0		67249		0
+adsprpc-secure	27		12694		0		27		0		3146		919		14976		0
+kickstart   	16		16		0		0		0		1386		779		161886		0
+hal_bluetooth_lock	13		13		0		0		0		17804		2646		361278		0
+alarmtimer.0.auto	13		13		13		13		0		26167		2028		349596		0
+998000.qcom,qup_uart	13		13		0		0		0		20271		3963		361288		0
+sscrpcd:951 	11		11		0		0		0		1		1		14967		0
+=== BT_STATE ===
+1
+u:r:hal_bluetooth_default:s0   bluetooth      862     1    2441944   7160 binder_wait_for_work 0 S android.hardware.bluetooth@1.0-service-qti
+u:r:vendor_wcnss_service:s0    system        1574     1    2334820   6896 do_sys_poll         0 S cnss-daemon
+u:r:bluetooth:s0               bluetooth     3713   790   10655216 155296 do_epoll_wait       0 S com.android.bluetooth
