@@ -1,0 +1,46 @@
+# Coordinator discriminator run 02 (20261208T0422Z)
+
+- Boot ID: 4a864625-1342-4e70-b053-e3bf70ccfc95
+- Host UTC: 2026-12-08T04:22:23Z
+- One s2idle cycle: PM suspend entry 100.787525 s, exit 100.852259 s (65 ms). suspend_command_rc=1 because the host timeout killed the blocking adb shell; the cycle did complete.
+- Full trace.txt (7.5 MB, sha256 59b36bd57ee6d64d...) and dmesg-follow.txt are excluded from git; dmesg-final.txt is kept.
+
+## Negative rpm_return_int by caller and device
+    450 rpm_idle:soc ret=-13
+    269 rpm_resume:soc ret=-13
+    134 rpm_idle:ae00000.qcom,mdss_mdp ret=-11
+    116 rpm_idle:soc:regulator-dbb1 ret=-13
+    116 rpm_idle:soc:qcom,smp2p-npu ret=-13
+     20 rpm_idle:888000.i2c ret=-11
+     15 rpm_idle:ad00000.qcom,camcc ret=-11
+     15 rpm_idle:ac50000.qcom,cci ret=-13
+     15 rpm_idle:ac4f000.qcom,cci ret=-13
+     14 rpm_resume:ac50000.qcom,cci ret=-13
+     14 rpm_resume:ac4f000.qcom,cci ret=-13
+     11 rpm_idle:15000000.apps-smmu ret=-13
+      8 rpm_resume:5-0008 ret=-13
+      8 rpm_idle:soc:qcom,cam_smmu ret=-13
+      7 rpm_resume:soc:qcom,cam_smmu ret=-13
+      7 rpm_idle:5-0008 ret=-13
+      7 rpm_idle:3da0000.kgsl-smmu ret=-11
+      6 rpm_idle:988000.i2c:qcom,pm8008@8:pinctrl@c000 ret=-13
+      6 rpm_idle:5-0009 ret=-13
+      4 rpm_idle:i2c-5 ret=-11
+      4 rpm_idle:988000.i2c:qcom,pm8008@9:qcom,pm8008-regulator ret=-13
+      4 rpm_idle:988000.i2c ret=-11
+      3 rpm_idle:988000.i2c:qcom,pm8008@8:qcom,pm8008-chip@900 ret=-13
+      2 rpm_resume:5-0009 ret=-13
+      2 rpm_idle:soc:qcom,cam-sync ret=-13
+      2 rpm_idle:soc:qcom,cam-req-mgr ret=-13
+      2 rpm_idle:ac50000.qcom,cci:qcom,eeprom4 ret=-13
+      2 rpm_idle:ac50000.qcom,cci:qcom,eeprom3 ret=-13
+
+totals: negative=1448 of which -13=1173 -11=193 -16=82
+
+## GENI 888000 during the window
+- 'turning SE resources' in dmesg-follow: 0
+- 888000 rpm rows: 7610, of which -11: 26
+- i2c trace events at 0x55: 0
+
+## power_supply
+- power_supply_changed_work executions: 12
