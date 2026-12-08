@@ -14744,3 +14744,9 @@ review-charging-20261205/runtime-20261205-neon2/.
   可辨）；`pre_enable` 内的回退路径未在真机跑过，失败即黑屏，回滚为 boot-45。
 - 实机验收与刷写未执行（热分析抓取进行中，避免重启打断）。
 - 证据：[boot-46 REPORT](bringup-20261207/display-60hz-garble/boot46-seamless/REPORT.md)。
+## 2026-12-08 -- Charging provider contract and boot-28 GENI gate
+
+- SOURCE_VERIFIED: Corrected the Phase 0–3 comparison on published 5b529cba. The extracted OEM kernel symlink is broken. The actual companion checkout resolves and differs from maintained 8e94f0df in 137 of 564 source/header/build/link entries. Maintained 4.19 remains the reference. The exact #155 source commit remains UNVERIFIED.
+- SOURCE_VERIFIED: Audited all 87 unique SMB5/MP2650 designators on 8e94f0df. The 2S path selects MP2650 operations directly, and the legacy Operations Manager matches the older review byte-for-byte. Recorded readiness, ownership, error, remove/drain and cable-session contracts for Route A.
+- SOURCE_VERIFIED: Exact boot-28 Image and config bind to the archived KSU output and its separate Module.symvers. GENI is built-in, and its dormant ramdisk module is absent from modules.load and modules.dep. Stock DTBO entry 0 restores both controllers and the four required client nodes in the boot-28 effective-DT reconstruction. A same-boot GENI resource and binding capture is still a gate for client activation.
+- INFERRED: The registry may proceed as an offline-only external module. Contract, GENI gate and refreshed staged plan are under [docs/charging](../docs/charging/README.md). USB stability remains a separate workstream.

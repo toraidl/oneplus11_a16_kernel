@@ -1,0 +1,922 @@
+{
+  "replay": "python3 docs/charging/evidence/capture-boot28-geni.py",
+  "boot28_path": "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot28/boot-integrated-28-enforcing.img",
+  "boot28_sha256": "802db247a7b23a16d6d40e386b0aad2a139d076d7ba402e0514ef45619b3857d",
+  "kernel_sha256": "6f1c834c48037d43175b3632437ddc2bf80ec042d2c0438ba2fa2c5cad2247f5",
+  "same_kernel_as_boot19": true,
+  "embedded_config_sha256": "b845bd3f76719b789027cbc75c4044914adc1ed0c684841c66c52982823f6d01",
+  "embedded_config": "CONFIG_I2C_QCOM_GENI=y",
+  "out_config": "# CONFIG_I2C_QCOM_GENI is not set",
+  "dist_config": "# CONFIG_I2C_QCOM_GENI is not set",
+  "module_path": "lib/modules/5.15/i2c-qcom-geni.ko",
+  "module_sha256": "572b4019195a6355a3a2ddd9f5d8e2df9778b06e157a6cdc0346f4e7de7c67e0",
+  "in_modules_load": false,
+  "in_modules_dep": false,
+  "identical_cohort_file": "/home/bruce/kernel_build/fx3_device_analysis/review-hans-20261205/build/cohort/lib__modules__5.15__i2c-qcom-geni.ko",
+  "cmp_cohort": true,
+  "modinfo": {
+    "argv": [
+      "modinfo",
+      "/home/bruce/kernel_build/fx3_device_analysis/review-hans-20261205/build/cohort/lib__modules__5.15__i2c-qcom-geni.ko"
+    ],
+    "stdout": "filename:       /home/bruce/kernel_build/fx3_device_analysis/review-hans-20261205/build/cohort/lib__modules__5.15__i2c-qcom-geni.ko\ndescription:    I2C Controller Driver for GENI based QUP cores\nlicense:        GPL v2\nvermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64\nname:           i2c_qcom_geni\ndepends:        \nalias:          of:N*T*Cqcom,geni-i2c\nalias:          of:N*T*Cqcom,geni-i2cC*\nscmversion:     gba63b6b70c31-dirty\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "compiler": {
+    "argv": [
+      "readelf",
+      "-p",
+      ".comment",
+      "/home/bruce/kernel_build/fx3_device_analysis/review-hans-20261205/build/cohort/lib__modules__5.15__i2c-qcom-geni.ko"
+    ],
+    "stdout": "\nString dump of section '.comment':\n  [     0]  Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6)\n\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "supporting_inputs": {
+    "argv": [
+      "sha256sum",
+      "/home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/arch/arm64/boot/Image",
+      "/home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/.config",
+      "/home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/Module.symvers",
+      "/home/bruce/kernel_build/.kernel-sources/e5d9-v8-kernel-out/Module.symvers",
+      "/home/bruce/kernel_build/.kernel-sources/e5d9-v8-kernel-out/.config",
+      "/home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/e5-src/drivers/i2c/busses/i2c-qcom-geni.c",
+      "/home/bruce/kernel_build/.kernel-sources/e5-src/drivers/i2c/busses/i2c-qcom-geni.c",
+      "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot19/live-verify-boot19b.txt",
+      "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot28/live-boot28-verify.txt",
+      "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/chg/live-chg-recon.txt",
+      "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/fastchg-fix/live-fastchg-test.txt"
+    ],
+    "stdout": "6f1c834c48037d43175b3632437ddc2bf80ec042d2c0438ba2fa2c5cad2247f5  /home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/arch/arm64/boot/Image\nb845bd3f76719b789027cbc75c4044914adc1ed0c684841c66c52982823f6d01  /home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/.config\n88cb4810380895c5a796989f415fb3b92b47ffbbcd042e1326de07ea73d351c3  /home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/Module.symvers\nb728e000817dc26692a2a6f2dd69fbd8104a47e83cbbcd764f29a23dd79ea90f  /home/bruce/kernel_build/.kernel-sources/e5d9-v8-kernel-out/Module.symvers\ne9e5fa7ba91b2a11b97036abf80f2b63a2411530a979386fa349b76e93eb8786  /home/bruce/kernel_build/.kernel-sources/e5d9-v8-kernel-out/.config\nad5406a2f804afb7d4d48a03216330bee05e8b6429245badec97d2356ba054dd  /home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/e5-src/drivers/i2c/busses/i2c-qcom-geni.c\nad5406a2f804afb7d4d48a03216330bee05e8b6429245badec97d2356ba054dd  /home/bruce/kernel_build/.kernel-sources/e5-src/drivers/i2c/busses/i2c-qcom-geni.c\ndc93b250813052f0dacf2b4d41ee66eb759ddb7a99e4a8c0e7ad8d2d48cabc57  /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot19/live-verify-boot19b.txt\n3515c52f4f12e1b9355c8699b4af5cb875407193eb2ec8cb583ad1370e6bc492  /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot28/live-boot28-verify.txt\nb22e9b5d95cf0972ce7fa86b5c4bec3022d312ad7eab739a22f62d8d22cf8b77  /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/chg/live-chg-recon.txt\neae0d2846598bebf42238eb37621a998df9c81e521facd5baa199730fbe3c0fd  /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/fastchg-fix/live-fastchg-test.txt\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "exact_kernel_output": "/home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu",
+  "live_boot19b_binding_excerpt": {
+    "argv": [
+      "rg",
+      "-n",
+      "5\\.15\\.197|994000\\.i2c/driver",
+      "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/boot19/live-verify-boot19b.txt"
+    ],
+    "stdout": "2:5.15.197-o-g5f6c469e916c-dirty\n71:lrwxrwxrwx 1 root root 0 2026-12-07 03:50 /sys/bus/platform/devices/994000.i2c/driver -> ../../../../bus/platform/drivers/geni_i2c\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "live_boot18_bms_link": {
+    "argv": [
+      "rg",
+      "-n",
+      "bms ->",
+      "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/chg/live-chg-recon.txt"
+    ],
+    "stdout": "6:lrwxrwxrwx  1 root root 0 2026-12-07 03:01 bms -> ../../devices/platform/soc/888000.i2c/i2c-3/3-0055/power_supply/bms\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "live_later_probe_excerpt": {
+    "argv": [
+      "rg",
+      "-n",
+      "fx3-(da9313|mp2650|rk826).*probed",
+      "/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/fastchg-fix/live-fastchg-test.txt"
+    ],
+    "stdout": "2:[  247.374088] fx3-da9313-divider 3-0068: da9313 probed cleanly (hwid=0x01, mode=AUTO)\n4:[  247.389242] fx3-mp2650-charger 6-005c: mp2650 probed cleanly (status=0x0f, ctrl=1)\n5:[  247.391447] fx3-rk826-fastcg 3-000a: rk826 probed cleanly (ver=5 bits=7 irq=506 fw_update=disabled)\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "dwarf_build_paths": {
+    "argv": [
+      "readelf",
+      "-p",
+      ".debug_str",
+      "/home/bruce/kernel_build/fx3_device_analysis/review-hans-20261205/build/cohort/lib__modules__5.15__i2c-qcom-geni.ko"
+    ],
+    "stdout": "  [  4231]  /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/work/i2c-geni/i2c-qcom-geni.c\n  [  7333]  /home/bruce/kernel_build/fx3_device_analysis/review-input-20261204/work/i2c-geni/i2c-qcom-geni.mod.c",
+    "stderr": "",
+    "exit": 0,
+    "retained_stdout_pattern": "review-input-20261204/work/i2c-geni"
+  },
+  "stock_dt": {
+    "path": "/home/bruce/kernel_build/fx3_device_analysis/live/device-tree.tar",
+    "tar_sha256": "9460aee4a88c6708c4599eb6e7a964dc8190996e7f312854d05b3e6ad0ab9c08",
+    "topology": {
+      "/soc/i2c@888000": {
+        "controller": {
+          "status": [
+            "okay"
+          ],
+          "compatible": [
+            "qcom,i2c-geni"
+          ],
+          "reg": [
+            "0x888000",
+            "0x4000"
+          ],
+          "interrupts": [
+            "0x0",
+            "0x248",
+            "0x4"
+          ],
+          "interrupt-parent": [
+            {
+              "node": "/soc/interrupt-controller@17a00000",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "interrupt-names": null,
+          "clocks": [
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x7c"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x88"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x89"
+              ]
+            }
+          ],
+          "clock-names": [
+            "se-clk",
+            "m-ahb",
+            "s-ahb"
+          ],
+          "clock-frequency": null,
+          "dmas": [
+            {
+              "node": "/soc/qcom,gpi-dma@800000",
+              "status": "ok",
+              "args": [
+                "0x0",
+                "0x2",
+                "0x3",
+                "0x40",
+                "0x0"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gpi-dma@800000",
+              "status": "ok",
+              "args": [
+                "0x1",
+                "0x2",
+                "0x3",
+                "0x40",
+                "0x0"
+              ]
+            }
+          ],
+          "dma-names": [
+            "tx",
+            "rx"
+          ],
+          "power-domains": null,
+          "interconnects": null,
+          "interconnect-names": null,
+          "pinctrl-names": [
+            "default",
+            "sleep",
+            "pulldown",
+            "pullup"
+          ],
+          "pinctrl-0": [
+            {
+              "node": "/soc/pinctrl@f000000/qupv3_se16_i2c_pins/qupv3_se16_i2c_active",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "pinctrl-1": [
+            {
+              "node": "/soc/pinctrl@f000000/qupv3_se16_i2c_pins/qupv3_se16_i2c_sleep",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "qcom,wrapper-core": [
+            {
+              "node": "/soc/qcom,qupv3_2_geni_se@8c0000",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ]
+        },
+        "clients": {
+          "rk826_fastcg@0a": {
+            "status": [
+              "okay"
+            ],
+            "compatible": [
+              "oplus,rk826-fastcg"
+            ],
+            "reg": [
+              "0xa",
+              "0x0"
+            ],
+            "qcom,batt_bq28z610": null,
+            "interrupt-parent": [
+              {
+                "node": "/soc/interrupt-controller@17a00000",
+                "status": "implicit-okay",
+                "args": []
+              }
+            ]
+          },
+          "bq27541-battery@55": {
+            "status": [
+              "okay"
+            ],
+            "compatible": [
+              "oplus,bq27541-battery"
+            ],
+            "reg": [
+              "0x55"
+            ],
+            "qcom,batt_bq28z610": true,
+            "interrupt-parent": [
+              {
+                "node": "/soc/interrupt-controller@17a00000",
+                "status": "implicit-okay",
+                "args": []
+              }
+            ]
+          },
+          "da9313-divider@68": {
+            "status": [
+              "okay"
+            ],
+            "compatible": [
+              "oplus,da9313-divider"
+            ],
+            "reg": [
+              "0x68",
+              "0x0"
+            ],
+            "qcom,batt_bq28z610": null,
+            "interrupt-parent": [
+              {
+                "node": "/soc/interrupt-controller@17a00000",
+                "status": "implicit-okay",
+                "args": []
+              }
+            ]
+          }
+        }
+      },
+      "/soc/i2c@994000": {
+        "controller": {
+          "status": [
+            "okay"
+          ],
+          "compatible": [
+            "qcom,i2c-geni"
+          ],
+          "reg": [
+            "0x994000",
+            "0x4000"
+          ],
+          "interrupts": [
+            "0x0",
+            "0x25e",
+            "0x4"
+          ],
+          "interrupt-parent": [
+            {
+              "node": "/soc/interrupt-controller@17a00000",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "interrupt-names": null,
+          "clocks": [
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x62"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x84"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x85"
+              ]
+            }
+          ],
+          "clock-names": [
+            "se-clk",
+            "m-ahb",
+            "s-ahb"
+          ],
+          "clock-frequency": null,
+          "dmas": [
+            {
+              "node": "/soc/qcom,gpi-dma@900000",
+              "status": "ok",
+              "args": [
+                "0x0",
+                "0x5",
+                "0x3",
+                "0x40",
+                "0x0"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gpi-dma@900000",
+              "status": "ok",
+              "args": [
+                "0x1",
+                "0x5",
+                "0x3",
+                "0x40",
+                "0x0"
+              ]
+            }
+          ],
+          "dma-names": [
+            "tx",
+            "rx"
+          ],
+          "power-domains": null,
+          "interconnects": null,
+          "interconnect-names": null,
+          "pinctrl-names": [
+            "default",
+            "sleep"
+          ],
+          "pinctrl-0": [
+            {
+              "node": "/soc/pinctrl@f000000/qupv3_se5_i2c_pins/qupv3_se5_i2c_active",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "pinctrl-1": [
+            {
+              "node": "/soc/pinctrl@f000000/qupv3_se5_i2c_pins/qupv3_se5_i2c_sleep",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "qcom,wrapper-core": [
+            {
+              "node": "/soc/qcom,qupv3_0_geni_se@9c0000",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ]
+        },
+        "clients": {
+          "mp2650-charger@5c": {
+            "status": [
+              "okay"
+            ],
+            "compatible": [
+              "oplus,mp2650-charger"
+            ],
+            "reg": [
+              "0x5c",
+              "0x0"
+            ],
+            "qcom,batt_bq28z610": null,
+            "interrupt-parent": [
+              {
+                "node": "/soc/interrupt-controller@17a00000",
+                "status": "implicit-okay",
+                "args": []
+              }
+            ]
+          },
+          "chgpump-charger@19": {
+            "status": [
+              "disabled"
+            ],
+            "compatible": [
+              "oppo,chgpump-charger"
+            ],
+            "reg": [
+              "0x19",
+              "0x0"
+            ],
+            "qcom,batt_bq28z610": null,
+            "interrupt-parent": [
+              {
+                "node": "/soc/interrupt-controller@17a00000",
+                "status": "implicit-okay",
+                "args": []
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "boot28_packaged_dt": {
+    "sha256": "381a36484e2ae5d435de75f08efc0cf8aaf83c04d9b52c235139ae90efd5e17e",
+    "topology": {
+      "/soc/i2c@888000": {
+        "controller": {
+          "status": [
+            "disabled"
+          ],
+          "compatible": [
+            "qcom,i2c-geni"
+          ],
+          "reg": [
+            "0x888000",
+            "0x4000"
+          ],
+          "interrupts": [
+            "0x0",
+            "0x248",
+            "0x4"
+          ],
+          "interrupt-parent": [
+            {
+              "node": "/soc/interrupt-controller@17a00000",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "interrupt-names": null,
+          "clocks": [
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x7b"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x87"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x88"
+              ]
+            }
+          ],
+          "clock-names": [
+            "se-clk",
+            "m-ahb",
+            "s-ahb"
+          ],
+          "clock-frequency": null,
+          "dmas": null,
+          "dma-names": null,
+          "power-domains": null,
+          "interconnects": null,
+          "interconnect-names": null,
+          "pinctrl-names": [
+            "default",
+            "sleep",
+            "pulldown",
+            "pullup"
+          ],
+          "pinctrl-0": [
+            {
+              "node": "/soc/pinctrl@f000000/qupv3_se16_i2c_pins/qupv3_se16_i2c_active",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "pinctrl-1": [
+            {
+              "node": "/soc/pinctrl@f000000/qupv3_se16_i2c_pins/qupv3_se16_i2c_sleep",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "qcom,wrapper-core": [
+            {
+              "node": "/soc/qcom,qupv3_2_geni_se@8c0000",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ]
+        },
+        "clients": {
+          "rk826_fastcg@0a": null,
+          "bq27541-battery@55": null,
+          "da9313-divider@68": null
+        }
+      },
+      "/soc/i2c@994000": {
+        "controller": {
+          "status": [
+            "disabled"
+          ],
+          "compatible": [
+            "qcom,i2c-geni"
+          ],
+          "reg": [
+            "0x994000",
+            "0x4000"
+          ],
+          "interrupts": [
+            "0x0",
+            "0x25e",
+            "0x4"
+          ],
+          "interrupt-parent": [
+            {
+              "node": "/soc/interrupt-controller@17a00000",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "interrupt-names": null,
+          "clocks": [
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x61"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x83"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x84"
+              ]
+            }
+          ],
+          "clock-names": [
+            "se-clk",
+            "m-ahb",
+            "s-ahb"
+          ],
+          "clock-frequency": null,
+          "dmas": null,
+          "dma-names": null,
+          "power-domains": null,
+          "interconnects": null,
+          "interconnect-names": null,
+          "pinctrl-names": [
+            "default",
+            "sleep"
+          ],
+          "pinctrl-0": [
+            {
+              "node": "/soc/pinctrl@f000000/qupv3_se5_i2c_pins/qupv3_se5_i2c_active",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "pinctrl-1": [
+            {
+              "node": "/soc/pinctrl@f000000/qupv3_se5_i2c_pins/qupv3_se5_i2c_sleep",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "qcom,wrapper-core": [
+            {
+              "node": "/soc/qcom,qupv3_0_geni_se@9c0000",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ]
+        },
+        "clients": {
+          "mp2650-charger@5c": null,
+          "chgpump-charger@19": null
+        }
+      }
+    }
+  },
+  "boot28_with_stock_entry0": {
+    "sha256": "1075c7d9934664cdb0b391bd504752a3797247ffc26a1591439d34b24a94312a",
+    "overlay": "/home/bruce/kernel_build/fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/stock-dtbo-entry0",
+    "overlay_sha256": "568bfdda1182c544dff3c6b3d5f1aeed0c75210b4c59b5435527c967792c1cf6",
+    "command": {
+      "argv": [
+        "/home/bruce/kernel_build/.kernel-sources/e5d9-v8-kernel-out/scripts/dtc/fdtoverlay",
+        "-i",
+        "/tmp/fx3-boot28-geni-44sirlg4/base.dtb",
+        "-o",
+        "/tmp/fx3-boot28-geni-44sirlg4/effective.dtb",
+        "/home/bruce/kernel_build/fx3_device_analysis/hsphy-dpdm-smb5-20261129/source/input/mask-baseline/stock-dtbo-entry0"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "exit": 0
+    },
+    "topology": {
+      "/soc/i2c@888000": {
+        "controller": {
+          "status": [
+            "okay"
+          ],
+          "compatible": [
+            "qcom,i2c-geni"
+          ],
+          "reg": [
+            "0x888000",
+            "0x4000"
+          ],
+          "interrupts": [
+            "0x0",
+            "0x248",
+            "0x4"
+          ],
+          "interrupt-parent": [
+            {
+              "node": "/soc/interrupt-controller@17a00000",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "interrupt-names": null,
+          "clocks": [
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x7b"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x87"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x88"
+              ]
+            }
+          ],
+          "clock-names": [
+            "se-clk",
+            "m-ahb",
+            "s-ahb"
+          ],
+          "clock-frequency": null,
+          "dmas": null,
+          "dma-names": null,
+          "power-domains": null,
+          "interconnects": null,
+          "interconnect-names": null,
+          "pinctrl-names": [
+            "default",
+            "sleep",
+            "pulldown",
+            "pullup"
+          ],
+          "pinctrl-0": [
+            {
+              "node": "/soc/pinctrl@f000000/qupv3_se16_i2c_pins/qupv3_se16_i2c_active",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "pinctrl-1": [
+            {
+              "node": "/soc/pinctrl@f000000/qupv3_se16_i2c_pins/qupv3_se16_i2c_sleep",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "qcom,wrapper-core": [
+            {
+              "node": "/soc/qcom,qupv3_2_geni_se@8c0000",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ]
+        },
+        "clients": {
+          "rk826_fastcg@0a": {
+            "status": [
+              "okay"
+            ],
+            "compatible": [
+              "oplus,rk826-fastcg"
+            ],
+            "reg": [
+              "0xa",
+              "0x0"
+            ],
+            "qcom,batt_bq28z610": null,
+            "interrupt-parent": [
+              {
+                "node": "/soc/interrupt-controller@17a00000",
+                "status": "implicit-okay",
+                "args": []
+              }
+            ]
+          },
+          "bq27541-battery@55": {
+            "status": [
+              "okay"
+            ],
+            "compatible": [
+              "oplus,bq27541-battery"
+            ],
+            "reg": [
+              "0x55"
+            ],
+            "qcom,batt_bq28z610": true,
+            "interrupt-parent": [
+              {
+                "node": "/soc/interrupt-controller@17a00000",
+                "status": "implicit-okay",
+                "args": []
+              }
+            ]
+          },
+          "da9313-divider@68": {
+            "status": [
+              "okay"
+            ],
+            "compatible": [
+              "oplus,da9313-divider"
+            ],
+            "reg": [
+              "0x68",
+              "0x0"
+            ],
+            "qcom,batt_bq28z610": null,
+            "interrupt-parent": [
+              {
+                "node": "/soc/interrupt-controller@17a00000",
+                "status": "implicit-okay",
+                "args": []
+              }
+            ]
+          }
+        }
+      },
+      "/soc/i2c@994000": {
+        "controller": {
+          "status": [
+            "okay"
+          ],
+          "compatible": [
+            "qcom,i2c-geni"
+          ],
+          "reg": [
+            "0x994000",
+            "0x4000"
+          ],
+          "interrupts": [
+            "0x0",
+            "0x25e",
+            "0x4"
+          ],
+          "interrupt-parent": [
+            {
+              "node": "/soc/interrupt-controller@17a00000",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "interrupt-names": null,
+          "clocks": [
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x61"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x83"
+              ]
+            },
+            {
+              "node": "/soc/qcom,gcc@100000",
+              "status": "implicit-okay",
+              "args": [
+                "0x84"
+              ]
+            }
+          ],
+          "clock-names": [
+            "se-clk",
+            "m-ahb",
+            "s-ahb"
+          ],
+          "clock-frequency": null,
+          "dmas": null,
+          "dma-names": null,
+          "power-domains": null,
+          "interconnects": null,
+          "interconnect-names": null,
+          "pinctrl-names": [
+            "default",
+            "sleep"
+          ],
+          "pinctrl-0": [
+            {
+              "node": "/soc/pinctrl@f000000/qupv3_se5_i2c_pins/qupv3_se5_i2c_active",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "pinctrl-1": [
+            {
+              "node": "/soc/pinctrl@f000000/qupv3_se5_i2c_pins/qupv3_se5_i2c_sleep",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ],
+          "qcom,wrapper-core": [
+            {
+              "node": "/soc/qcom,qupv3_0_geni_se@9c0000",
+              "status": "implicit-okay",
+              "args": []
+            }
+          ]
+        },
+        "clients": {
+          "mp2650-charger@5c": {
+            "status": [
+              "okay"
+            ],
+            "compatible": [
+              "oplus,mp2650-charger"
+            ],
+            "reg": [
+              "0x5c",
+              "0x0"
+            ],
+            "qcom,batt_bq28z610": null,
+            "interrupt-parent": [
+              {
+                "node": "/soc/interrupt-controller@17a00000",
+                "status": "implicit-okay",
+                "args": []
+              }
+            ]
+          },
+          "chgpump-charger@19": {
+            "status": [
+              "disabled"
+            ],
+            "compatible": [
+              "oppo,chgpump-charger"
+            ],
+            "reg": [
+              "0x19",
+              "0x0"
+            ],
+            "qcom,batt_bq28z610": null,
+            "interrupt-parent": [
+              {
+                "node": "/soc/interrupt-controller@17a00000",
+                "status": "implicit-okay",
+                "args": []
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

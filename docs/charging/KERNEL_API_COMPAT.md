@@ -1,6 +1,6 @@
 # Linux 5.15 API compatibility
 
-**SOURCE_VERIFIED** — The 5.15 build reference is T plus OUT, and the donor is C. The active config enables CFI_CLANG, LTO_CLANG_THIN, MODVERSIONS, POWER_SUPPLY, EXTCON, IIO and USB_ROLE_SWITCH. The release and output config and symvers hashes are captured separately from dist-kernel.config and the packed Image config. Treat a hash or CRC agreement as a property of those exact files. Evidence target_flags, active_release, source_and_archive_input_hashes, boot_ramdisk_readback. OUT/.config:726–737,796,4779,5407,5423.
+**SOURCE_VERIFIED** — The 5.15 SMB5 donor is C, the original comparison build is T plus OUT, and the exact boot-28 build uses E/review-ksu-20261205/build-v3.2.2/out-ksu. Its Image and config match boot-28, including built-in GENI. The baseline comparison config and boot-28 both enable CFI_CLANG, LTO_CLANG_THIN, MODVERSIONS, POWER_SUPPLY, EXTCON, IIO and USB_ROLE_SWITCH. The release and output config and symvers hashes are captured separately from dist-kernel.config and the packed Image config. OUT and the exact boot-28 build have different Module.symvers hashes despite a shared release. Treat CRC agreement as a property of the exact build and validate all active module imports against the matching symvers. Evidence target_flags, active_release, source_and_archive_input_hashes and boot_ramdisk_readback. OUT/.config:726–737,796,4779,5407,5423. [Boot-28 provenance](BOOT28_GENI_GATE.md)
 
 | Surface | Evidence | Fix shape and estimated cost |
 | --- | --- | --- |

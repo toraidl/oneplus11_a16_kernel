@@ -4,6 +4,8 @@
 - [Three-way SMB5 comparison](SMB5_3WAY_DIFF.md)
 - [Find X3 Charging V1 dependency graph](DEPENDENCY_GRAPH.md)
 - [5.15 API compatibility](KERNEL_API_COMPAT.md)
+- [Provider contract and exact-version lifecycle audit](PROVIDER_CONTRACT.md)
+- [Boot-28 GENI and effective device tree gate](BOOT28_GENI_GATE.md)
 - [Port decision and implementation order](PORT_DECISION.md)
 - [Safety audit](SAFETY_AUDIT.md)
 - [Charging and independent USB validation](TEST_MATRIX.md)

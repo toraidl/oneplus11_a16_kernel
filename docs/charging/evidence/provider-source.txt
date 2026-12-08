@@ -1,0 +1,511 @@
+MODE: static source reads at pinned refs. All line numbering is from the Git objects.
+COMMAND: git -C /home/bruce/android_kernel_oneplus_sm8250 rev-parse 8e94f0df
+8e94f0df0ba0f1f08748d3c5d4a02fcdf2475cf4
+COMMAND: git -C /home/bruce/android_kernel_oneplus_sm8250 rev-parse 302ad908:drivers/power/oplus/oplus_chg_ops_manager.c 8e94f0df:drivers/power/oplus/oplus_chg_ops_manager.c
+0b2a5b4ff306a332730d11fa712d04618cba672c
+0b2a5b4ff306a332730d11fa712d04618cba672c
+COMMAND: git -C /home/bruce/android_kernel_oneplus_sm8250 show 8e94f0df:drivers/power/oplus/oplus_chg_ops_manager.c | nl -ba | sed -n 1,136p | sed 's/[[:blank:]]*$//'
+     1	#include <linux/spinlock.h>
+     2	#include <linux/slab.h>
+     3	#include <linux/list.h>
+     4
+     5	#include "oplus_chg_ops_manager.h"
+     6
+     7	#define CHG_OPS_DESC_NAME_MAX_LENTH 64
+     8
+     9	struct oplus_chg_ops_desc {
+    10		struct list_head list;
+    11		struct oplus_chg_operations *chg_ops;
+    12		char name[CHG_OPS_DESC_NAME_MAX_LENTH];
+    13	};
+    14
+    15	struct oplus_chg_ops_mg_data {
+    16		struct list_head chg_ops_list_head;
+    17		spinlock_t chg_ops_list_lock;
+    18		char chg_ops_name[CHG_OPS_DESC_NAME_MAX_LENTH];
+    19	};
+    20
+    21	static struct oplus_chg_ops_mg_data g_oplus_chg_ops_mg_data;
+    22	static bool hasInited = false;
+    23
+    24	static void oplus_chg_ops_manager_init(void)
+    25	{
+    26		if (hasInited)
+    27			return;
+    28
+    29		INIT_LIST_HEAD(&g_oplus_chg_ops_mg_data.chg_ops_list_head);
+    30		spin_lock_init(&g_oplus_chg_ops_mg_data.chg_ops_list_lock);
+    31		hasInited = true;
+    32	}
+    33
+    34	static struct oplus_chg_ops_desc *oplus_chg_ops_desc_get(const char *name)
+    35	{
+    36		struct list_head *pos;
+    37		struct oplus_chg_ops_desc *loopup = NULL, *element = NULL;
+    38
+    39		if (list_empty(&g_oplus_chg_ops_mg_data.chg_ops_list_head)) {
+    40			chg_err("chg_ops_list_head list_empty\n");
+    41			return NULL;
+    42		}
+    43
+    44		spin_lock(&g_oplus_chg_ops_mg_data.chg_ops_list_lock);
+    45		list_for_each (pos, &g_oplus_chg_ops_mg_data.chg_ops_list_head) {
+    46			element = list_entry(pos, struct oplus_chg_ops_desc, list);
+    47			chg_err("members->name: %s\n", element->name);
+    48			if (!strncmp(name, element->name, CHG_OPS_DESC_NAME_MAX_LENTH)) {
+    49				loopup = element;
+    50				chg_err("name: %s\n", name);
+    51				break;
+    52			}
+    53		}
+    54		spin_unlock(&g_oplus_chg_ops_mg_data.chg_ops_list_lock);
+    55
+    56		return loopup;
+    57	}
+    58
+    59	void oplus_get_chg_ops_name_from_dt(struct device_node *node)
+    60	{
+    61		const char *chg_ops_name_dt = NULL;
+    62		char *chg_ops_name = g_oplus_chg_ops_mg_data.chg_ops_name;
+    63		int rc;
+    64
+    65		rc = of_property_read_string(node, "oplus,chg_ops", &chg_ops_name_dt);
+    66
+    67		strncpy(chg_ops_name, (rc ? "plat-pmic" : chg_ops_name_dt), CHG_OPS_DESC_NAME_MAX_LENTH);
+    68		chg_ops_name[CHG_OPS_DESC_NAME_MAX_LENTH - 1] = '\0';
+    69
+    70		chg_err("chg_ops_name: %s\n", chg_ops_name);
+    71	}
+    72
+    73	int oplus_chg_ops_register(const char *name, struct oplus_chg_operations *chg_ops)
+    74	{
+    75		struct oplus_chg_ops_desc *oplus_chg_ops_desc_new = NULL;
+    76
+    77		if (!hasInited)
+    78			oplus_chg_ops_manager_init();
+    79
+    80		oplus_chg_ops_desc_new = oplus_chg_ops_desc_get(name);
+    81
+    82		if (oplus_chg_ops_desc_new == NULL) {
+    83			oplus_chg_ops_desc_new = kmalloc(sizeof(struct oplus_chg_ops_desc), GFP_ATOMIC);
+    84			if (oplus_chg_ops_desc_new != NULL) {
+    85				strncpy(oplus_chg_ops_desc_new->name, name, CHG_OPS_DESC_NAME_MAX_LENTH);
+    86				(oplus_chg_ops_desc_new->name)[CHG_OPS_DESC_NAME_MAX_LENTH - 1] = '\0';
+    87				oplus_chg_ops_desc_new->chg_ops = chg_ops;
+    88
+    89				spin_lock(&g_oplus_chg_ops_mg_data.chg_ops_list_lock);
+    90				list_add_tail(&oplus_chg_ops_desc_new->list, &g_oplus_chg_ops_mg_data.chg_ops_list_head);
+    91				spin_unlock(&g_oplus_chg_ops_mg_data.chg_ops_list_lock);
+    92
+    93				chg_err("->name: %s\n", oplus_chg_ops_desc_new->name);
+    94				return 0;
+    95			}
+    96		}
+    97
+    98		return -1;
+    99	}
+   100
+   101	void oplus_chg_ops_deinit(void)
+   102	{
+   103		struct list_head *pos;
+   104		struct oplus_chg_ops_desc *oplus_chg_ops_desc_loopup = NULL;
+   105
+   106		spin_lock(&g_oplus_chg_ops_mg_data.chg_ops_list_lock);
+   107		list_for_each (pos, &g_oplus_chg_ops_mg_data.chg_ops_list_head) {
+   108			oplus_chg_ops_desc_loopup = list_entry(pos, struct oplus_chg_ops_desc, list);
+   109			if (oplus_chg_ops_desc_loopup != NULL) {
+   110				list_del(&oplus_chg_ops_desc_loopup->list);
+   111				kfree(oplus_chg_ops_desc_loopup);
+   112			}
+   113		}
+   114		spin_unlock(&g_oplus_chg_ops_mg_data.chg_ops_list_lock);
+   115	}
+   116
+   117	struct oplus_chg_operations *oplus_chg_ops_get(void)
+   118	{
+   119		struct oplus_chg_ops_desc *chg_ops_desc = NULL;
+   120
+   121		if (!hasInited)
+   122			oplus_chg_ops_manager_init();
+   123
+   124		chg_ops_desc = oplus_chg_ops_desc_get(g_oplus_chg_ops_mg_data.chg_ops_name);
+   125		if (chg_ops_desc != NULL) {
+   126			chg_err("name: %s\n", g_oplus_chg_ops_mg_data.chg_ops_name);
+   127			return chg_ops_desc->chg_ops;
+   128		}
+   129
+   130		return NULL;
+   131	}
+   132
+   133	char *oplus_chg_ops_name_get(void)
+   134	{
+   135		return g_oplus_chg_ops_mg_data.chg_ops_name;
+   136	}
+COMMAND: git -C /home/bruce/android_kernel_oneplus_sm8250 show 8e94f0df:drivers/power/oplus/oplus_chg_ops_manager.h | nl -ba | sed -n 1,50p | sed 's/[[:blank:]]*$//'
+     1	#ifndef _OPLUS_CHG_OPS_H_
+     2	#define _OPLUS_CHG_OPS_H_
+     3
+     4	#include "oplus_charger.h"
+     5	#include <linux/of.h>
+     6
+     7	int oplus_chg_ops_register(const char *name, struct oplus_chg_operations *chg_ops);
+     8	void oplus_chg_ops_deinit(void);
+     9	struct oplus_chg_operations *oplus_chg_ops_get(void);
+    10	void oplus_get_chg_ops_name_from_dt(struct device_node *node);
+    11	char *oplus_chg_ops_name_get(void);
+    12	#endif /* _OPLUS_CHG_OPS_H_ */
+COMMAND: git -C /home/bruce/android_kernel_oneplus_sm8250 show 8e94f0df:drivers/power/oplus/charger_ic/oplus_battery_msm8250.c | nl -ba | sed -n 16934,17017p | sed 's/[[:blank:]]*$//'
+ 16934	struct oplus_chg_operations  smb5_chg_ops = {
+ 16935		.enable_qc_detect = oplus_chg_enable_qc_detect,
+ 16936		.oplus_chg_pd_setup = oplus_chg_set_pd_config,
+ 16937		.set_qc_config = oplus_chg_set_qc_config,
+ 16938		.dump_registers = dump_regs,
+ 16939		.kick_wdt = smbchg_kick_wdt,
+ 16940		.hardware_init = oplus_chg_hw_init,
+ 16941		.charging_current_write_fast = smbchg_set_fastchg_current_raw,
+ 16942		.set_aicl_point = smbchg_set_aicl_point,
+ 16943		.input_current_write = oplus_chg_set_input_current,
+ 16944		.float_voltage_write = smbchg_float_voltage_set,
+ 16945		.term_current_set = smbchg_term_current_set,
+ 16946		.charging_enable = smbchg_charging_enble,
+ 16947		.charging_disable = smbchg_charging_disble,
+ 16948		.get_charging_enable = smbchg_get_charge_enable,
+ 16949		.charger_suspend = smbchg_usb_suspend_enable,
+ 16950		.charger_unsuspend = smbchg_usb_suspend_disable,
+ 16951		.set_rechg_vol = smbchg_set_rechg_vol,
+ 16952		.reset_charger = smbchg_reset_charger,
+ 16953		.read_full = smbchg_read_full,
+ 16954		.otg_enable = smbchg_otg_enable,
+ 16955		.otg_disable = smbchg_otg_disable,
+ 16956		.set_charging_term_disable = oplus_set_chging_term_disable,
+ 16957		.check_charger_resume = qcom_check_charger_resume,
+ 16958		.get_chargerid_volt = smbchg_get_chargerid_volt,
+ 16959		.set_chargerid_switch_val = smbchg_set_chargerid_switch_val,
+ 16960		.get_chargerid_switch_val = smbchg_get_chargerid_switch_val,
+ 16961		.need_to_check_ibatt = smbchg_need_to_check_ibatt,
+ 16962		.get_chg_current_step = smbchg_get_chg_current_step,
+ 16963		.oplus_chg_get_pd_type = oplus_sm8150_get_pd_type,
+ 16964	#ifdef CONFIG_OPLUS_CHARGER_MTK
+ 16965		.get_charger_type = mt_power_supply_type_check,
+ 16966		.get_charger_volt = battery_meter_get_charger_voltage,
+ 16967		.check_chrdet_status = pmic_chrdet_status,
+ 16968		.get_instant_vbatt = battery_meter_get_battery_voltage,
+ 16969		.get_boot_mode = get_boot_mode,
+ 16970		.get_boot_reason = get_boot_reason,
+ 16971	#ifdef CONFIG_MTK_HAFG_20
+ 16972		.get_rtc_soc = get_rtc_spare_oplus_fg_value,
+ 16973		.set_rtc_soc = set_rtc_spare_oplus_fg_value,
+ 16974	#else
+ 16975		.get_rtc_soc = get_rtc_spare_fg_value,
+ 16976		.set_rtc_soc = set_rtc_spare_fg_value,
+ 16977	#endif	/* CONFIG_MTK_HAFG_20 */
+ 16978		.set_power_off = mt_power_off,
+ 16979		.usb_connect = mt_usb_connect,
+ 16980		.usb_disconnect = mt_usb_disconnect,
+ 16981	#else
+ 16982		.get_charger_type = opchg_get_charger_type,
+ 16983		.get_charger_subtype = oplus_chg_get_charger_subtype,
+ 16984		.get_real_charger_type = opchg_get_real_charger_type,
+ 16985		.get_charger_volt = qpnp_get_prop_charger_voltage_now,
+ 16986		.check_chrdet_status = oplus_chg_is_usb_present,
+ 16987		.get_instant_vbatt = qpnp_get_battery_voltage,
+ 16988		.get_boot_mode = get_boot_mode,
+ 16989		.get_boot_reason = smbchg_get_boot_reason,
+ 16990		.get_rtc_soc = oplus_chg_get_shutdown_soc,
+ 16991		.set_rtc_soc = oplus_chg_backup_soc,
+ 16992		.get_aicl_ma = smbchg_get_aicl_level_ma,
+ 16993		.rerun_aicl = smbchg_rerun_aicl,
+ 16994		.tlim_en = smbchg_force_tlim_en,
+ 16995		.set_system_temp_level = smbchg_system_temp_level_set,
+ 16996		.otg_pulse_skip_disable = smbchg_set_prop_flash_active,
+ 16997		.set_dp_dm = smbchg_dp_dm,
+ 16998		.calc_flash_current = smbchg_calc_max_flash_current,
+ 16999	#endif	/* CONFIG_OPLUS_CHARGER_MTK */
+ 17000	#ifdef CONFIG_OPLUS_RTC_DET_SUPPORT
+ 17001		.check_rtc_reset = rtc_reset_check,
+ 17002	#endif
+ 17003	#ifdef CONFIG_OPLUS_SHORT_C_BATT_CHECK
+ 17004		.get_dyna_aicl_result = oplus_chg_get_dyna_aicl_result,
+ 17005	#endif
+ 17006		.get_shortc_hw_gpio_status = oplus_chg_get_shortc_hw_gpio_status,
+ 17007		.check_pdphy_ready = oplus_check_pdphy_ready,
+ 17008		.get_usbtemp_volt = oplus_get_usbtemp_volt,
+ 17009		.set_typec_sinkonly = oplus_set_typec_sinkonly,
+ 17010		.oplus_usbtemp_monitor_condition = oplus_usbtemp_condition,
+ 17011	#ifdef OPLUS_CUSTOM_OP_DEF
+ 17012		.get_charger_current = smbchg_get_charger_current,
+ 17013		.get_charger_subtype = oplus_chg_get_charger_subtype,
+ 17014		.oplus_chg_get_pd_type = oplus_sm8150_get_pd_type,
+ 17015		.oplus_chg_pd_setup = oplus_chg_set_pd_config,
+ 17016	#endif
+ 17017	};
+COMMAND: git -C /home/bruce/android_kernel_oneplus_sm8250 show 8e94f0df:drivers/power/oplus/charger_ic/oplus_battery_msm8250.c | nl -ba | sed -n 17181,17196p | sed 's/[[:blank:]]*$//'
+ 17181		oplus_chip->dev = &pdev->dev;
+ 17182		rc = oplus_chg_parse_svooc_dt(oplus_chip);
+ 17183		if (oplus_chip->vbatt_num == 1) {
+ 17184			if (oplus_gauge_check_chip_is_null()) {
+ 17185				chg_err("gauge chip null, will do after bettery init.\n");
+ 17186				return -EPROBE_DEFER;
+ 17187			}
+ 17188			oplus_chip->chg_ops = &smb5_chg_ops;
+ 17189		} else {
+ 17190			if (oplus_gauge_ic_chip_is_null() || oplus_vooc_check_chip_is_null()
+ 17191					|| oplus_charger_ic_chip_is_null() || oplus_adapter_check_chip_is_null()) {
+ 17192				chg_err("[oplus_chg_init] vooc || gauge || chg not ready, will do after bettery init.\n");
+ 17193				return -EPROBE_DEFER;
+ 17194			}
+ 17195			oplus_chip->chg_ops = (oplus_get_chg_ops());
+ 17196		}
+COMMAND: git -C /home/bruce/android_kernel_oneplus_sm8250 show 8e94f0df:drivers/power/oplus/charger_ic/oplus_mp2650.c | nl -ba | sed -n 2681,2796p | sed 's/[[:blank:]]*$//'
+  2681	struct oplus_chg_operations  mp2650_chg_ops = {
+  2682	    .get_charger_cycle = oplus_get_charger_cycle,
+  2683	    .dump_registers = mp2650_dump_registers,
+  2684	    .kick_wdt = mp2650_kick_wdt,
+  2685	    .hardware_init = mp2650_hardware_init,
+  2686	    .charging_current_write_fast = mp2650_charging_current_write_fast,
+  2687	    .set_aicl_point = mp2650_set_aicl_point,
+  2688	    .input_current_write = mp2650_input_current_limit_write,
+  2689	    .input_current_ctrl_by_vooc_write = mp2650_input_current_limit_ctrl_by_vooc_write,
+  2690	    .float_voltage_write = mp2650_float_voltage_write,
+  2691	    .term_current_set = mp2650_set_termchg_current,
+  2692	    .charging_enable = mp2650_enable_charging,
+  2693	    .charging_disable = mp2650_disable_charging,
+  2694	    .get_charging_enable = mp2650_check_charging_enable,
+  2695	    .charger_suspend = mp2650_suspend_charger,
+  2696	    .charger_unsuspend = mp2650_unsuspend_charger,
+  2697	    .charger_suspend_check = mp2650_check_suspend_charger,
+  2698	    .set_rechg_vol = mp2650_set_rechg_voltage,
+  2699	    .reset_charger = mp2650_reset_charger,
+  2700	    .read_full = mp2650_registers_read_full,
+  2701	    .otg_enable = mp2650_otg_enable,
+  2702	    .otg_disable = mp2650_otg_disable,
+  2703	    .set_charging_term_disable = mp2650_set_chging_term_disable,
+  2704	    .check_charger_resume = mp2650_check_charger_resume,
+  2705	    .check_cc_mode = oplus_check_cc_mode,
+  2706	#ifdef CONFIG_OPLUS_CHARGER_MTK
+  2707	    .get_charger_type = mt_power_supply_type_check,
+  2708	    .get_charger_volt = mp2650_get_charger_vol,
+  2709	    .check_chrdet_status = oplus_mt_get_vbus_status,
+  2710	    .get_instant_vbatt = oplus_battery_meter_get_battery_voltage,
+  2711	    .get_boot_mode = oplus_get_boot_mode,
+  2712	    .get_boot_reason = oplus_get_boot_reason,
+  2713	    .get_chargerid_volt = mt_get_chargerid_volt,
+  2714	    .set_chargerid_switch_val = mt_set_chargerid_switch_val ,
+  2715	    .get_chargerid_switch_val  = mt_get_chargerid_switch_val,
+  2716	    .get_rtc_soc = get_rtc_spare_oplus_fg_value,
+  2717	    .set_rtc_soc = set_rtc_spare_oplus_fg_value,
+  2718	    .set_power_off = oplus_mt_power_off,
+  2719	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 19, 0)) && defined(CONFIG_EXTCON_MTK_USB)
+  2720		.usb_connect = mt_usb_connect_v1,
+  2721		.usb_disconnect = mt_usb_disconnect_v1,
+  2722	#else
+  2723		.usb_connect = mt_usb_connect,
+  2724		.usb_disconnect = mt_usb_disconnect,
+  2725	#endif
+  2726	    .get_charger_current = mp2650_get_ibus_current,
+  2727	    .check_pdphy_ready = oplus_check_pdphy_ready,
+  2728	#else /* CONFIG_OPLUS_CHARGER_MTK */
+  2729	    .get_chargerid_volt = smbchg_get_chargerid_volt,
+  2730	    .set_chargerid_switch_val = smbchg_set_chargerid_switch_val,
+  2731	    .get_chargerid_switch_val = smbchg_get_chargerid_switch_val,
+  2732	    .need_to_check_ibatt = mp2650_need_to_check_ibatt,
+  2733	    .get_chg_current_step = mp2650_get_chg_current_step,
+  2734	    .get_charger_type = opchg_get_charger_type,
+  2735	    .get_real_charger_type = opchg_get_real_charger_type,
+  2736	    .get_charger_volt = mp2650_get_vbus_voltage,
+  2737	    .get_charger_current = mp2650_get_ibus_current,
+  2738	    .check_chrdet_status = oplus_chg_is_usb_present,
+  2739	    .get_instant_vbatt = qpnp_get_battery_voltage,
+  2740	    .get_boot_mode = get_boot_mode,
+  2741	    .get_boot_reason = smbchg_get_boot_reason,
+  2742	    .get_rtc_soc = oplus_chg_get_shutdown_soc,
+  2743	    .set_rtc_soc = oplus_chg_backup_soc,
+  2744	#endif /* CONFIG_OPLUS_CHARGER_MTK */
+  2745		.get_subboard_temp = oplus_force_get_subboard_temp,
+  2746	#ifdef CONFIG_OPLUS_SHORT_C_BATT_CHECK
+  2747	    .get_dyna_aicl_result = mp2650_chg_get_dyna_aicl_result,
+  2748	#endif
+  2749	#ifdef CONFIG_OPLUS_RTC_DET_SUPPORT
+  2750	    .check_rtc_reset = rtc_reset_check,
+  2751	#endif
+  2752	    .get_charger_subtype = oplus_chg_get_charger_subtype,
+  2753	    .oplus_chg_pd_setup = oplus_chg_set_pd_config,
+  2754	    .oplus_chg_pps_setup = oplus_chg_set_pps_config,
+  2755	    .oplus_chg_get_pps_status = oplus_chg_get_pps_status,
+  2756	    .oplus_chg_get_max_cur = oplus_chg_pps_get_max_cur,
+  2757	    .set_qc_config = oplus_chg_set_qc_config,
+  2758	#ifdef CONFIG_OPLUS_CHARGER_MTK
+  2759	    .oplus_chg_get_pd_type = oplus_chg_get_pd_type,
+  2760	#else
+  2761	    .oplus_chg_get_pd_type = oplus_sm8150_get_pd_type,
+  2762	#endif
+  2763	    .enable_qc_detect = oplus_chg_enable_qc_detect,
+  2764	    .input_current_write_without_aicl = mp2650_input_current_limit_without_aicl,
+  2765	    .set_charger_vsys_threshold = mp2650_set_charger_vsys_threshold,
+  2766	    .enable_burst_mode = mp2650_burst_mode_enable,
+  2767	    .oplus_chg_wdt_enable = mp2650_wdt_enable,
+  2768	    .get_usbtemp_volt = oplus_get_usbtemp_volt,
+  2769	    .set_typec_sinkonly = oplus_set_typec_sinkonly,
+  2770	    .set_typec_cc_open = oplus_set_typec_cc_open,
+  2771	    .oplus_usbtemp_monitor_condition = oplus_usbtemp_condition,
+  2772	    .adsp_voocphy_set_match_temp = oplus_adsp_voocphy_set_match_temp,
+  2773	    .get_props_from_adsp_by_buffer = oplus_get_props_from_adsp_by_buffer,
+  2774	    .set_enable_volatile_writes = mp2650_set_enable_volatile_writes,
+  2775	    .set_complete_charge_timeout = mp2650_set_complete_charge_timeout,
+  2776	    .set_prechg_voltage_threshold = mp2650_set_prechg_voltage_threshold,
+  2777	    .set_prechg_current = mp2650_set_prechg_current,
+  2778	    .set_vindpm_vol = mp2650_set_vindpm_vol,
+  2779	    .disable_buck_switch = mp2650_disable_buck_switch,
+  2780	    .disable_async_mode = mp2650_disable_async_mode,
+  2781	    .set_switching_frequency = mp2650_set_switching_frequency,
+  2782	    .set_mps_otg_current = mp2650_set_mps_otg_current,
+  2783	    .set_mps_otg_voltage = mp2650_set_mps_otg_voltage,
+  2784	    .set_mps_second_otg_voltage = mp2650_set_mps_second_otg_voltage,
+  2785	    .set_wdt_timer = mp2650_set_wdt_timer,
+  2786	    .set_voltage_slew_rate = mp2650_set_voltage_slew_rate,
+  2787	    .otg_wait_vbus_decline = mp2650_otg_wait_vbus_decline,
+  2788	    .set_bcc_curr_to_voocphy = oplus_set_bcc_curr_to_voocphy,
+  2789	};
+  2790
+  2791	struct oplus_chg_operations * oplus_get_chg_ops(void)
+  2792	{
+  2793		chg_err(" oplus_get_chg_ops--mp2650_chg_ops\n");
+  2794
+  2795	    return &mp2650_chg_ops;
+  2796	}
+COMMAND: git -C /home/bruce/android_kernel_oneplus_sm8250 show 8e94f0df:drivers/power/oplus/charger_ic/oplus_mp2650.c | nl -ba | sed -n 1108,1142p | sed 's/[[:blank:]]*$//'
+  1108	int mp2650_float_voltage_write(int vfloat_mv)
+  1109	{
+  1110		int rc = 0;
+  1111		int tmp = 0;
+  1112		struct chip_mp2650 *chip = charger_ic;
+  1113
+  1114		if (!chip) {
+  1115			chg_err("chip is NULL\n");
+  1116			return 0;
+  1117		}
+  1118		if(atomic_read(&chip->charger_suspended) == 1) {
+  1119			return 0;
+  1120		}
+  1121
+  1122	    chg_err("vfloat_mv = %d\n", vfloat_mv);
+  1123
+  1124	    if (vfloat_mv > 5000) {
+  1125	        if (vfloat_mv > 9000) {
+  1126	            vfloat_mv = 9000;
+  1127	        }
+  1128	        vfloat_mv = vfloat_mv / 2;
+  1129	    }
+  1130
+  1131	    if (vfloat_mv > 4500) {
+  1132			vfloat_mv = 4500;
+  1133	    }
+  1134
+  1135		tmp = vfloat_mv * 10 - REG04_MP2650_CHARGE_FULL_VOL_OFFSET;
+  1136		tmp = tmp / REG04_MP2650_CHARGE_FULL_VOL_STEP;
+  1137
+  1138		rc = mp2650_config_interface(REG04_MP2650_ADDRESS, tmp << REG04_MP2650_CHARGE_FULL_VOL_SHIFT, REG04_MP2650_CHARGE_FULL_VOL_MASK);
+  1139
+  1140		return rc;
+  1141	}
+  1142
+COMMAND: git -C /home/bruce/android_kernel_oneplus_sm8250 show 8e94f0df:drivers/power/oplus/charger_ic/oplus_battery_msm8250.c | nl -ba | sed -n 16336,16376p | sed 's/[[:blank:]]*$//'
+ 16336	int qpnp_get_prop_charger_voltage_now(void)
+ 16337	{
+ 16338		int val = 0, rc = 0;
+ 16339		union power_supply_propval pval = {0, };
+ 16340		struct smb_charger *chg = NULL;
+ 16341		struct oplus_chg_chip *chip = g_oplus_chip;
+ 16342
+ 16343		if (!chip)
+ 16344			return 0;
+ 16345
+ 16346	#ifdef OPLUS_FEATURE_CHG_BASIC
+ 16347	#ifndef OPLUS_CUSTOM_OP_DEF
+ 16348		if(!oplus_charger_ic_chip_is_null()) {
+ 16349	#else
+ 16350		if(!oplus_charger_ic_chip_is_null() && chip->vbatt_num == 2) {
+ 16351	#endif
+ 16352			val = oplus_chg_get_charger_voltage();
+ 16353			if (val < 2000 && val != -500) {
+ 16354				chip->pmic_spmi.smb5_chip->chg.pre_current_ma = -1;
+ 16355				return val;
+ 16356			} else if (val != -500) {
+ 16357				return val;
+ 16358			}
+ 16359		}
+ 16360	#endif
+ 16361	#endif
+ 16362
+ 16363		//if (!oplus_chg_is_usb_present())
+ 16364		//	return 0;
+ 16365		chg = &chip->pmic_spmi.smb5_chip->chg;
+ 16366		rc = smblib_get_prop_usb_present(chg, &pval);
+ 16367		if (rc < 0) {
+ 16368			chg_err("Couldn't get usb presence status rc=%d\n", rc);
+ 16369			return -ENODATA;
+ 16370		}
+ 16371
+ 16372		/* usb not present */
+ 16373		if (!pval.intval) {
+ 16374			val = 0;
+ 16375			return 0;
+ 16376		}
+COMMAND: git -C /home/bruce/android_kernel_oneplus_sm8250 show 8e94f0df:drivers/power/oplus/charger_ic/oplus_battery_msm8250.c | nl -ba | sed -n 16469,16474p | sed 's/[[:blank:]]*$//'
+ 16469
+ 16470
+ 16471	int qpnp_get_battery_voltage(void)
+ 16472	{
+ 16473		return 3800;//Not use anymore
+ 16474	}
+COMMAND: git -C /home/bruce/android_kernel_oneplus_sm8250 show 8e94f0df:drivers/power/oplus/charger_ic/oplus_mp2650.c | nl -ba | sed -n 1407,1456p | sed 's/[[:blank:]]*$//'
+  1407	int mp2650_get_vbus_voltage(void)
+  1408	{
+  1409	    int vol_high = 0;
+  1410	    int vol_low = 0;
+  1411	    int vbus_vol = 0;
+  1412		int rc = 0;
+  1413
+  1414		if(oplus_is_rf_ftm_mode()) {
+  1415			mp2650_enable_adc_detect(true);
+  1416			msleep(1);
+  1417		}
+  1418
+  1419		rc = mp2650_read_reg(REG1C1D_MP2650_ADDRESS, &vbus_vol);
+  1420	    if (rc) {
+  1421	        chg_err("Couldn't read REG1C1D_MP2650_ADDRESS rc = %d\n", rc);
+  1422	        return 0;
+  1423	    }
+  1424
+  1425		vol_low = vbus_vol & REG01_MP2650_VINDPM_THRESHOLD_MASK;
+  1426		vol_high = (vbus_vol >> 8) & REG01_MP2650_VINDPM_THRESHOLD_MASK;
+  1427	    vbus_vol = (vol_high * 100) + ((vol_low >> 6) * 25);
+  1428
+  1429		if(oplus_is_rf_ftm_mode())
+  1430			mp2650_enable_adc_detect(false);
+  1431
+  1432	    return vbus_vol;
+  1433	}
+  1434
+  1435	int mp2650_get_ibus_current(void)
+  1436	{
+  1437	    int cur_high = 0;
+  1438	    int cur_low = 0;
+  1439	    int ibus_curr = 0;
+  1440		int rc = 0;
+  1441
+  1442	    rc = mp2650_read_reg(REG1E1F_MP2650_ADDRESS, &cur_low);
+  1443	    if (rc) {
+  1444	        chg_err("Couldn't read REG1E1F_MP2650_ADDRESS rc = %d\n", rc);
+  1445	        return 0;
+  1446	    }
+  1447
+  1448	    rc = mp2650_read_reg((REG1E1F_MP2650_ADDRESS + 1), &cur_high);
+  1449	    if (rc) {
+  1450	        chg_err("Couldn't read REG1E1F_MP2650_ADDRESS + 1 rc = %d\n", rc);
+  1451	        return 0;
+  1452	    }
+  1453
+  1454	    ibus_curr = (cur_high * 25000) + ((cur_low >> 6) * 6250);
+  1455	    return ibus_curr;
+  1456	}
