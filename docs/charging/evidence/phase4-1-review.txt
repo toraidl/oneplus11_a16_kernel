@@ -1,0 +1,44 @@
+Coordinator review of fe8ed501cc9d90e253d63c20e4c13c40e2993870
+
+Command: sha256sum /home/bruce/.t3/worktrees/kernel_build/t3-c1ce43df-0875e94f0030971e/fx3_device_analysis/charging-provider-registry-20261208/artifacts/module-scratch/fx3_provider_registry.ko /home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/.config /home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/Module.symvers /home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/arch/arm64/boot/Image
+14c7f69f52df978360c3d4a29504737e9f789be9fb69dfd72664eb58463dd8f6  /home/bruce/.t3/worktrees/kernel_build/t3-c1ce43df-0875e94f0030971e/fx3_device_analysis/charging-provider-registry-20261208/artifacts/module-scratch/fx3_provider_registry.ko
+b845bd3f76719b789027cbc75c4044914adc1ed0c684841c66c52982823f6d01  /home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/.config
+88cb4810380895c5a796989f415fb3b92b47ffbbcd042e1326de07ea73d351c3  /home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/Module.symvers
+6f1c834c48037d43175b3632437ddc2bf80ec042d2c0438ba2fa2c5cad2247f5  /home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/arch/arm64/boot/Image
+
+Command: /usr/sbin/modinfo /home/bruce/.t3/worktrees/kernel_build/t3-c1ce43df-0875e94f0030971e/fx3_device_analysis/charging-provider-registry-20261208/artifacts/module-scratch/fx3_provider_registry.ko
+filename:       /home/bruce/.t3/worktrees/kernel_build/t3-c1ce43df-0875e94f0030971e/fx3_device_analysis/charging-provider-registry-20261208/artifacts/module-scratch/fx3_provider_registry.ko
+description:    Find X3 Phase 4.1 provider lifecycle registry
+license:        GPL
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           fx3_provider_registry
+depends:
+scmversion:     g5b529cba5ea8
+
+Command: /usr/sbin/modprobe --show-exports /home/bruce/.t3/worktrees/kernel_build/t3-c1ce43df-0875e94f0030971e/fx3_device_analysis/charging-provider-registry-20261208/artifacts/module-scratch/fx3_provider_registry.ko
+0xeb1bfeec	fx3_provider_register
+0x84f9cb52	fx3_provider_publish
+0xe060a600	fx3_provider_acquire
+0x84c65996	fx3_provider_check_ready
+0xf0f88902	fx3_provider_release
+0x6ee9c98d	fx3_provider_unregister
+
+Commands: /usr/sbin/modprobe --show-modversions /home/bruce/.t3/worktrees/kernel_build/t3-c1ce43df-0875e94f0030971e/fx3_device_analysis/charging-provider-registry-20261208/artifacts/module-scratch/fx3_provider_registry.ko ; compare every row with /home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/Module.symvers
+0x0222dd63 module_layout vmlinux namespace=(empty)
+0xea0fd5fe kmalloc_caches vmlinux namespace=(empty)
+0xdf7a4c69 __ubsan_handle_cfi_check_fail_abort vmlinux namespace=(empty)
+0x608741b5 __init_swait_queue_head vmlinux namespace=(empty)
+0x5239aaef kmem_cache_alloc_trace vmlinux namespace=(empty)
+0x25974000 wait_for_completion vmlinux namespace=(empty)
+0xa6257a2f complete vmlinux namespace=(empty)
+0xc239ea43 module_put vmlinux namespace=(empty)
+0x4411a445 __cfi_slowpath_diag vmlinux namespace=(empty)
+0x55b19677 try_module_get vmlinux namespace=(empty)
+0x037a0cba kfree vmlinux namespace=(empty)
+0xed55cabd mutex_unlock vmlinux namespace=(empty)
+0xd5977bfb mutex_lock vmlinux namespace=(empty)
+0xa571f6b0 __mutex_init vmlinux namespace=(empty)
+PASS: all 14 import CRCs and namespaces
+
+Command: bash /home/bruce/.t3/worktrees/kernel_build/t3-c1ce43df-0875e94f0030971e/fx3_device_analysis/charging-provider-registry-20261208/scripts/run-host-test.sh | tail -1
+HOST-LIFECHECK PASS 65/65 checks
