@@ -15102,3 +15102,11 @@ review-charging-20261205/runtime-20261205-neon2/.
 - Verified: clean external rebuild against the pinned inputs, strict modpost clean, every import CRC and namespace still exact, exports unchanged, vermagic exact, ThinLTO and CFI present in the real commands, no erased function-pointer cast left in the source. New scratch artifact f53e12d4 (not tracked).
 - Facade host suite re-run against the modified gauge source: HOST-FACADE-LIFECHECK PASS 124/124 (deferred readiness, stale provisioning rejection, drain, re-registration, ordered unload). The CFI probe still shows the erased form trapping, which is why the cast had to go.
 - UNVERIFIED: kernel runtime behaviour under real scheduling and memory ordering; the typed getters hold the registry mutex across the callback exactly as before, so a callback that calls back into the gauge API would still self-deadlock and that is a separate review item.
+
+## 2026-12-08 — 基带数据/IMS 已持久化；通话剩余根因转为本地语音音频通道
+
+- 合并 vendor 镜像 `e627c937…` 已由协调线程刷入。全新开机无手工 insmod：`rmnet.ko`/ioctl 版 `fx3_mhi_net.ko` 自动加载，Internet PDN 可通，IMS PDN 独立落在 `rmnet_data1`（IPv6 + P-CSCF）并 validated，`isImsRegistered=true` 后续稳定出现。
+- 明确排除：`CONNECTIVITY_SERVICE_UNWANTED` 只是 WiFi 在线时普通 Internet PDN 被去激活，不是 IMS PDN；`getImsRegistrationTechnology=3` 与早期缺少 `isImsRegistered=true` 是 IMS 启动时序/观察窗口矛盾。
+- 受控 MO 拨 10000：IMS 呼叫进入 DIALING/ALERTING，但 7 s 后断开。精确失败链：audio HAL `voice_start_usecase: cannot start channel: Broken pipe` → `voice_start_usecase() failed for usecase: 41` → qcril `call failure cause 333` → 框架 `ImsReasonInfo {401 CODE_MEDIA_INIT_FAILED, Internal Codec Failure}`。
+- 当前根因定位：本地语音 audio/media usecase/channel 初始化失败，不再是 rmnet/IMS PDN/注册问题。可疑旁证：`Invalid snd_device = three-mic`、缺 `MuteDetectVoiceResult`/`AUDDET_VOICE_ENA` mixer 控件。下一步应对照 stock 4.19 检查 5.15 音频 machine glue、voice PCM/mixer/control 面。
+- 测试后设备再次发生已知熄屏/USB 掉线环境故障，需人工恢复；详细证据见 [VOICE_CALL_ROOTCAUSE](bringup-20261207/pdn-volte-20261208/VOICE_CALL_ROOTCAUSE.md)。
