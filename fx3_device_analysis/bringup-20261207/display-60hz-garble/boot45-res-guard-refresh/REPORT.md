@@ -67,3 +67,44 @@ dd if=/data/local/tmp/fx3/boot44-backup.img of=/dev/block/by-name/boot bs=4096 c
 
 （boot-44 备份哈希 `9e3e5a224db4c4bfbc4f7d68658cb92a263ca4e7af8c44d8dc2278fbb6c8b08f`；
 更早的 boot-41 全量备份为 `7ade2a45…`。）
+
+## 实机结果（2026-12-08）
+
+刷写：boot-44 全量备份 `9e3e5a22…` → 22,225 页写入 → 回读哈希
+`e706f0f9…` 一致 → 重启，`5.15.197-o-g5f6c469e916c-dirty` 正常启动。
+
+### 60/120 Hz（0013 生效）
+
+与 boot-44 一致：走全 modeset（关屏/开屏），黑屏约 407–487 ms，
+无花屏。此路径未被 boot-45 改变。
+
+### 分辨率切换（0012 生效，但仍不完整）
+
+两次切换（1080×2412 → 1440×3216 → 1080×2412）都命中了保护：
+
+```
+[357.506860] dsi_display_enable: FX3 S6E3HC3 resolution switch to 1440x3216: wait 8 ms
+[469.952618] dsi_display_enable: FX3 S6E3HC3 resolution switch to 1080x2412: wait 8 ms
+```
+
+- DSI 错误（`PANEL_DEAD` / `Command transfer failed` / `fifo_first` /
+  `dsi timeout`）= **0**。
+- 面板**没有被关闭**：全程无 `mdss-dsi-off-command` / `dsi_panel_power_off`，
+  背光 `708 -> 708`。即换分辨率是"不关屏原地重编程"。
+- 升分辨率时 SDE 报出唯一一条实质错误：
+
+```
+[357.500611] sde_format_check_modified_format: *ERROR*
+  buffers total size too small 10592256 expected 19042304
+```
+
+FHD+ 帧缓冲 10,592,256 B，而 QHD+ 扫描需要 19,042,304 B。切换瞬间显示
+控制器仍在扫旧尺寸缓冲，第一帧前会露出越界/旧数据 —— 这就是操作者看到的
+"分辨率切换还是有点"。
+
+### 结论
+
+- `0012` 的 8 ms 等待只解决链路稳定，**不能**解决"缓冲尺寸没跟上"的瞬时脏画面。
+- 剩余可见异常不是 DSI 时序问题，所以无法用等待时间或时序参数消除。
+- 可选修法：分辨率变化也走全 modeset（把脏画面换成一次短黑屏），或由
+  SDE/合成器在模式切换前完成缓冲重新分配。前者只改内核，后者涉及显示栈上层。

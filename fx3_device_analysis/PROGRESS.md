@@ -14677,3 +14677,19 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 已备份 boot-44（`9e3e5a22…`）后写入并回读校验一致，重启完成；分辨率切换
   的分轮目视验收待操作者执行。
 - 证据：[boot-45 REPORT](bringup-20261207/display-60hz-garble/boot45-res-guard-refresh/REPORT.md)。
+
+## 2026-12-08 — boot-45 实机：8 ms 保护命中，但分辨率切换脏画面另有根因
+
+- boot-45（`e706f0f9…`）已刷入并回读校验一致（boot-44 备份 `9e3e5a22…`）。
+  60/120 仍走全 modeset（黑屏 407–487 ms，无花屏）。
+- 分辨率切换两次都命中了 `FX3 S6E3HC3 resolution switch to …: wait 8 ms`，
+  DSI 错误为 0，但面板全程未关（无 off-command / power_off，背光 708→708）。
+- 升分辨率时 SDE 报 `sde_format_check_modified_format *ERROR* buffers total
+  size too small 10592256 expected 19042304`：QHD+ 扫描需要 19.0 MB 而当时
+  仍是 FHD+ 的 10.6 MB 缓冲。这才是"切换时有点脏画面"的直接原因，和 DSI
+  时序无关，因此加长等待时间无法解决。
+- 候选修法：分辨率变化也走全 modeset（脏画面→短黑屏），或让 SDE/合成器在
+  模式切换前重新分配缓冲（涉及上层显示栈）。刷新率黑屏（零黑屏无缝切换）
+  由操作者另行交给子代理跟进。
+- 证据：[boot-45 REPORT](bringup-20261207/display-60hz-garble/boot45-res-guard-refresh/REPORT.md)、
+  [display 日志](bringup-20261207/display-60hz-garble/logs/boot45-live-display.txt)。
