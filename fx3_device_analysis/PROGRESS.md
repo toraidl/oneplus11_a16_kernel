@@ -14617,3 +14617,16 @@ review-charging-20261205/runtime-20261205-neon2/.
   `android_kernel_oneplus_sm8250/techpack/display/msm/dsi/dsi_display.c:8509`); the 5.15 port has
   no such guard. FHD+<->QHD+ changes link rate (825.6/1372 MHz) and DSC slice geometry, so it is a
   separate transition from the same-resolution 60/120 switch and still needs its own fix + run.
+
+## 2026-12-09 — Boot-43 S6E3HC3 resolution-switch candidate built offline
+
+- Based on boot-41. Added an 8 ms wait before the first panel command on a
+  S6E3HC3 DMS width change, following the SM8250 4.19 guard. The module ABI
+  matches boot-41 with zero unresolved symbols and zero CRC mismatches.
+- `boot-integrated-43-res-switch.img` SHA-256
+  `0151884f73b5b41c83b7ead28a5bb84a6a6a9e8462ba39337a953f3d5b2f66ef`.
+  Boot readback validation offline confirmed only the `msm_drm.ko` ramdisk
+  record changed. No flash or reboot in this milestone. Repeated 120 Hz
+  FHD+ ↔ QHD+ visual acceptance is pending.
+- Evidence and test steps in
+  [boot-43 report](bringup-20261207/display-60hz-garble/boot43-res-switch/REPORT.md).

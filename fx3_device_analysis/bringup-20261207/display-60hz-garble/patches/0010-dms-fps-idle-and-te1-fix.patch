@@ -1,0 +1,167 @@
+--- a/msm/dsi/dsi_panel.c
++++ b/msm/dsi/dsi_panel.c
+@@ -1182,6 +1182,15 @@
+ 		rc = 0;
+ 	}
+ 
++#ifdef OPLUS_FEATURE_DISPLAY_ADFR
++	rc = utils->read_u32(utils->data, "qcom,mdss-dsi-panel-vsync-source",
++			&display_mode->vsync_source);
++	if (rc) {
++		display_mode->vsync_source = 0;
++		rc = 0;
++	}
++#endif /* OPLUS_FEATURE_DISPLAY_ADFR */
++
+ 	DSI_DEBUG("panel vert active:%d front_portch:%d back_porch:%d pulse_width:%d\n",
+ 		mode->v_active, mode->v_front_porch, mode->v_back_porch,
+ 		mode->v_sync_width);
+@@ -5898,6 +5907,7 @@
+ 
+ #ifdef OPLUS_FEATURE_DISPLAY_ADFR
+ 	oplus_adfr_status_reset(panel);
++	oplus_adfr_timing_te_source_vsync_switch(panel);
+ #endif /* OPLUS_FEATURE_DISPLAY_ADFR */
+ 
+ #if defined(CONFIG_PXLW_IRIS)
+--- a/msm/dsi/dsi_display.c
++++ b/msm/dsi/dsi_display.c
+@@ -5658,13 +5658,16 @@
+ 			(display->panel->panel_mode == DSI_OP_CMD_MODE)) {
+ 		u64 cur_bitclk = display->panel->cur_mode->timing.clk_rate_hz;
+ 		u64 to_bitclk = mode->timing.clk_rate_hz;
+-		commit_phy_timing = true;
+ 
+ 		/* No need to set clkrate pending flag if clocks are same */
+ 		if ((!cur_bitclk && !to_bitclk) || (cur_bitclk != to_bitclk))
+ 			atomic_set(&display->clkrate_change_pending, 1);
+ 
+ 		dsi_display_validate_dms_fps(display->panel->cur_mode, mode);
++
++		/* Avoid rewriting live PHY timing registers on FPS-only DMS when bitclk is unchanged */
++		if (!(mode->dsi_mode_flags & DSI_MODE_FLAG_DMS_FPS) || (cur_bitclk != to_bitclk))
++			commit_phy_timing = true;
+ 	}
+ 
+ 	if (priv_info->phy_timing_len &&
+@@ -5675,6 +5678,8 @@
+ 		 */
+ 		display_for_each_ctrl(i, display) {
+ 			ctrl = &display->ctrl[i];
++			if (commit_phy_timing && display->panel->panel_mode == DSI_OP_CMD_MODE)
++				(void)dsi_ctrl_wait_for_cmd_mode_mdp_idle(ctrl->ctrl);
+ 			 rc = dsi_phy_set_timing_params(ctrl->phy,
+ 				priv_info->phy_timing_val,
+ 				priv_info->phy_timing_len,
+@@ -8468,6 +8473,18 @@
+ 	adj_mode = *mode;
+ 	timing = adj_mode.timing;
+ 	adjust_timing_by_ctrl_count(display, &adj_mode);
++#ifdef OPLUS_FEATURE_DISPLAY_ADFR
++	if (display->modes && adj_mode.priv_info) {
++		int m_idx;
++
++		for (m_idx = 0; m_idx < display->panel->num_display_modes; m_idx++) {
++			if (display->modes[m_idx].priv_info == adj_mode.priv_info) {
++				adj_mode.vsync_source = display->modes[m_idx].vsync_source;
++				break;
++			}
++		}
++	}
++#endif /* OPLUS_FEATURE_DISPLAY_ADFR */
+ 
+ 	if (!display->panel->cur_mode) {
+ 		display->panel->cur_mode =
+@@ -8589,6 +8606,8 @@
+ static int dsi_display_pre_switch(struct dsi_display *display)
+ {
+ 	int rc = 0;
++	int i;
++	struct dsi_display_mode *mode = display->panel->cur_mode;
+ 
+ 	rc = dsi_display_clk_ctrl(display->dsi_clk_handle,
+ 			DSI_CORE_CLK, DSI_CLK_ON);
+@@ -8598,11 +8617,19 @@
+ 		goto error;
+ 	}
+ 
+-	rc = dsi_display_ctrl_update(display);
+-	if (rc) {
+-		DSI_ERR("[%s] failed to update DSI controller, rc=%d\n",
+-			   display->name, rc);
+-		goto error_ctrl_clk_off;
++	if (display->panel->panel_mode == DSI_OP_CMD_MODE) {
++		display_for_each_ctrl(i, display)
++			(void)dsi_ctrl_wait_for_cmd_mode_mdp_idle(display->ctrl[i].ctrl);
++	}
++
++	if (!mode || !(mode->dsi_mode_flags & DSI_MODE_FLAG_DMS_FPS) ||
++			atomic_read(&display->clkrate_change_pending)) {
++		rc = dsi_display_ctrl_update(display);
++		if (rc) {
++			DSI_ERR("[%s] failed to update DSI controller, rc=%d\n",
++				   display->name, rc);
++			goto error_ctrl_clk_off;
++		}
+ 	}
+ 
+ 	rc = dsi_display_clk_ctrl(display->dsi_clk_handle,
+@@ -9433,6 +9460,9 @@
+ 		__oplus_set_power_status(OPLUS_DISPLAY_POWER_ON);
+ 		display->panel->power_mode = SDE_MODE_DPMS_ON;
+ #endif /* OPLUS_FEATURE_DISPLAY */
++#ifdef OPLUS_FEATURE_DISPLAY_ADFR
++		oplus_adfr_timing_te_source_vsync_switch(display->panel);
++#endif /* OPLUS_FEATURE_DISPLAY_ADFR */
+ 		return 0;
+ 	}
+ 
+--- a/oplus/oplus_adfr.c
++++ b/oplus/oplus_adfr.c
+@@ -2573,7 +2573,9 @@
+ 	 te is official, so switch to te vsync after timing switch cmds are sent because mipi will be reset after that
+ 	 if te vysnc is using now, do nothing
+ 	*/
+-	if (last_h_active != panel->cur_mode->timing.h_active) {
++	if (panel->cur_mode->vsync_source <= OPLUS_ADFR_TE_SOURCE_TE) {
++		te_source = panel->cur_mode->vsync_source;
++	} else if (last_h_active != panel->cur_mode->timing.h_active) {
+ 		te_source = OPLUS_ADFR_TE_SOURCE_TE;
+ 	} else if (h_skew == OPLUS_ADFR || h_skew == OPLUS_MFR) {
+ 		te_source = OPLUS_ADFR_TE_SOURCE_TE;
+@@ -2583,7 +2585,9 @@
+ 
+ 	if (sde_enc->te_source != te_source) {
+ 		sde_enc->te_source = te_source;
+-		ADFR_INFO("oplus_adfr_te_source:%u\n", sde_enc->te_source);
++		ADFR_INFO("oplus_adfr_te_source:%u (mode vsync_source:%u, fps:%u, h_skew:%u)\n",
++				sde_enc->te_source, panel->cur_mode->vsync_source,
++				panel->cur_mode->timing.refresh_rate, h_skew);
+ 		OPLUS_ADFR_TRACE_INT("oplus_adfr_te_source", sde_enc->te_source);
+ 
+ 		rc = sde_encoder_helper_switch_vsync(drm_enc, false);
+@@ -2591,7 +2595,8 @@
+ 			ADFR_ERR("failed to switch te source, rc=%d\n", rc);
+ 		}
+ 
+-		if (last_h_active != panel->cur_mode->timing.h_active) {
++		if (last_h_active != panel->cur_mode->timing.h_active &&
++				panel->cur_mode->vsync_source != te_source) {
+ 			/* after one frame commit completed, change back to current mode vsync */
+ 			p_oplus_adfr_params->need_switch_vsync = true;
+ 			ADFR_INFO("oplus_adfr_need_switch_vsync:%d\n", p_oplus_adfr_params->need_switch_vsync);
+@@ -2679,8 +2684,12 @@
+ 		/* wait for idle */
+ 		sde_encoder_wait_for_event(drm_enc, MSM_ENC_TX_COMPLETE);
+ 
+-		/* after resolution switch, change back to tp vsync */
+-		sde_enc->te_source = OPLUS_ADFR_TE_SOURCE_TP;
++		/* after resolution switch, change back to mode vsync source */
++		if (display->panel && display->panel->cur_mode &&
++				display->panel->cur_mode->vsync_source <= OPLUS_ADFR_TE_SOURCE_TE)
++			sde_enc->te_source = display->panel->cur_mode->vsync_source;
++		else
++			sde_enc->te_source = OPLUS_ADFR_TE_SOURCE_TP;
+ 		ADFR_INFO("oplus_adfr_te_source:%u\n", sde_enc->te_source);
+ 		OPLUS_ADFR_TRACE_INT("oplus_adfr_te_source", sde_enc->te_source);
+ 

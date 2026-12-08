@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Validate boot-43's DRM ABI and replace only msm_drm.ko in the boot-41 image."""
+
+import gzip
+import json
+from pathlib import Path
+import runpy
+import struct
+import subprocess
+
+
+HERE = Path(__file__).resolve().parent
+BRINGUP = HERE.parents[1]
+ANALYSIS = BRINGUP.parent
+BASE = HERE.parent / 'boot-integrated-41-dmsfix.img'
+BASE_SHA = '9811758fe33fec9169d21341397bf87bb4656f07c95f648727457ad566e8ea6d'
+BASE_MODULE_SHA = '3d3446514a5ba89e7b22d4dc4cd5535a71192554d8eb43a8b755583f6cc0afc7'
+IMAGE = HERE / 'boot-integrated-43-res-switch.img'
+MODULE_PATH = b'lib/modules/5.15/msm_drm.ko'
+GUARD_LOG = b'FX3 S6E3HC3 resolution switch to '
+PAGE = 4096
+CAPACITY = 100_663_296
+
+
+def main():
+    layout = runpy.run_path(str(
+        ANALYSIS / 'review-integrated-20261206/impl-probefix2/pack-integrated-probefix2.py'
+    ))
+    abi = runpy.run_path(str(BRINGUP / 'boot38-brightness/verify-module.py'))
+    need, sha = layout['need'], abi['sha']
+    boot_parts, split_footer = layout['boot_parts'], layout['split_footer']
+    parse_cpio, cpio_record = layout['parse_cpio'], layout['cpio_record']
+
+    baseline = BASE.read_bytes()
+    need(sha(baseline) == BASE_SHA, 'boot-41 image digest mismatch')
+    base = boot_parts(baseline)
+    old_gz, footer = split_footer(base['ramdisk'])
+    old_entries = parse_cpio(gzip.decompress(old_gz))
+    targets = [data for name, _, data, _ in old_entries if name == MODULE_PATH]
+    need(len(targets) == 1 and sha(targets[0]) == BASE_MODULE_SHA,
+         'boot-41 module identity mismatch')
+
+    candidate = (HERE / 'msm_drm.ko').read_bytes()
+    previous, current = abi['elf'](targets[0]), abi['elf'](candidate)
+    available = abi['read_symvers'](abi['EXPORTS'])
+    unresolved = sorted(current['undefined'] - available.keys())
+    crc_mismatches = sorted(
+        symbol for symbol, crc in current['versions'].items()
+        if crc not in available.get(symbol, ())
+    )
+    gates = {
+        'name': current['modinfo'].get('name') == 'msm_drm',
+        'vermagic': current['modinfo'].get('vermagic') == abi['EXPECTED_VERMAGIC'],
+        'depends': current['modinfo'].get('depends') == abi['EXPECTED_DEPENDS'],
+        'exports': current['export_names'] == previous['export_names'],
+        'export_crcs': current['export_crcs'] == previous['export_crcs'],
+        'imports': current['undefined'] == previous['undefined'],
+        'import_crcs': current['versions'] == previous['versions'],
+        'zero_unresolved': not unresolved,
+        'zero_crc_mismatches': not crc_mismatches,
+        'cfi': '__cfi_check' in current['defined'],
+        'stripped': not current['debug_sections'],
+        'resolution_guard': GUARD_LOG in candidate and GUARD_LOG not in targets[0],
+    }
+    need(all(gates.values()), f'ABI validation failed: {gates}')
+
+    new_cpio = b''.join(
+        cpio_record(fields, name, candidate) if name == MODULE_PATH else record
+        for name, fields, _, record in old_entries
+    )
+    new_gz = subprocess.run(
+        ['gzip', '-9', '-n', '-c'], input=new_cpio, check=True, stdout=subprocess.PIPE
+    ).stdout
+    header = bytearray(baseline[:PAGE])
+    ramdisk = new_gz + footer
+    struct.pack_into('<I', header, 16, len(ramdisk))
+    other_parts = ('kernel', 'second', 'recovery_dtbo', 'dtb')
+    segments = (base['kernel'], ramdisk, *(base[name] for name in other_parts[1:]))
+    packed = bytes(header) + b''.join(part + bytes(-len(part) % PAGE) for part in segments)
+
+    final = boot_parts(packed)
+    need(len(packed) <= CAPACITY, 'boot image exceeds partition capacity')
+    need(all(final[name] == base[name] for name in other_parts), 'boot section changed')
+    read_gz, read_footer = split_footer(final['ramdisk'])
+    need(read_footer == footer, 'bootconfig changed')
+    read_entries = parse_cpio(gzip.decompress(read_gz))
+    need([entry[0] for entry in read_entries] == [entry[0] for entry in old_entries],
+         'cpio entry order changed')
+    changed = [
+        before[0] for before, after in zip(old_entries, read_entries)
+        if before[3] != after[3]
+    ]
+    need(changed == [MODULE_PATH], 'cpio changed outside msm_drm.ko')
+    need([entry[2] for entry in read_entries if entry[0] == MODULE_PATH] == [candidate],
+         'packaged module differs from candidate')
+
+    IMAGE.write_bytes(packed)
+    digest = sha(packed)
+    need(sha(IMAGE.read_bytes()) == digest, 'image readback digest mismatch')
+    report = {
+        'pass': True,
+        'base_sha256': BASE_SHA,
+        'image': IMAGE.name,
+        'image_sha256': digest,
+        'image_bytes': len(packed),
+        'pages_4k': len(packed) // PAGE,
+        'partition_headroom_bytes': CAPACITY - len(packed),
+        'module_sha256': sha(candidate),
+        'vermagic': current['modinfo']['vermagic'],
+        'unresolved': unresolved,
+        'crc_mismatches': crc_mismatches,
+        'module_gates': gates,
+        'changed_ramdisk_entries': [name.decode() for name in changed],
+    }
+    result = json.dumps(report, indent=2) + '\n'
+    (HERE / 'validation.json').write_text(result)
+    print(result, end='')
+
+
+if __name__ == '__main__':
+    main()

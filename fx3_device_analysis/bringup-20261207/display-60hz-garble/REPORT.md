@@ -144,13 +144,13 @@ Verified against the in-repo OnePlus 8 / SM8250 4.19 tree:
   (see `boot38-brightness/work/build-source/display-drivers/msm/dsi/dsi_display.c:9439`
   onward).
 
-Consequence: FHD+ (1080x2412, 825.6 MHz, DSC slice 36x28) <-> QHD+
-(1440x3216, 1372 MHz, different slice) is a **different** transition from the
+Consequence: FHD+ (1080x2412, 825.6 MHz, DSC slice 540x36) <-> QHD+
+(1440x3216, 1372 MHz, DSC slice 720x24) is a **different** transition from the
 60/120 Hz switch inside the same resolution: it changes the DSI link rate and
 DSC slice geometry, so boot-41's "skip live PHY timing rewrite on DMS_FPS"
 optimisation does not cover it. That path still needs the 8 ms guard (or a
 full disable/enable) and its own acceptance run.
 
-Planned next candidate (not built): add the stock 8 ms `udelay` guarded on
-`h_active` change for this panel, then test 120 Hz FHD+ <-> QHD+ both directions
-and check `fifo_first` / `Command transfer failed` counters plus visual result.
+[Boot-43](boot43-res-switch/REPORT.md) implements the 8 ms wait on a
+S6E3HC3 DMS width change over boot-41. Offline build and package validation
+passed. Device acceptance remains pending.
