@@ -14926,3 +14926,24 @@ review-charging-20261205/runtime-20261205-neon2/.
 - HARDWARE CLOSED: the module has no OF/I2C match table or registration/probe path, cannot bind live-owned `3-0055`, registers only a not-ready GAUGE lifecycle declaration, and produces no real telemetry (`-ENODATA`). No device access, insertion, packaging, flash, kernel-tree edit, or push occurred.
 - UNVERIFIED: no real typed producer was bound, so external-provider callback lifetime/CFI behavior remains untested. Next step: implement the board/charging facade provider through the Phase 4.1 registry and run offline typed lifecycle/CFI tests before any probe design.
 - Evidence: [charging-gauge-api-20261208/REPORT.md](charging-gauge-api-20261208/REPORT.md).
+
+## 2026-12-08 — 相机+基带合并镜像首次实机：写盘正确，但未进内核，已回滚
+
+- 合并基线 `/home/bruce/vendor-build-20261208/vroot`（相机线程提供，已含 modem 6 模块组），
+  就地打 3 个 modem 补丁后 `mk_erofs.sh vendor`：387,325,952 B，
+  `1b084cae…`。离线核对 13 个模块 + 3 个补丁文件 fsConfig/seLabel 全部正确。
+- fastbootd 刷入后 `dd /dev/block/dm-1` 回读 `1b084cae…` **逐字节一致**，TWRP 里
+  `mount -t erofs` 也成功 → 写盘与镜像结构无问题。
+- 但重启后 120 s 设备停在 **bootloader fastboot**（18d1:d00d），未进内核。
+  `opporeserve5`（bootcount=2139）8 个槽全部是旧 4.19/TWRP 残留（wall-clock 12:xx–18:xx，
+  uptime 600–2500 s），**没有任何一次新的 5.15 启动**；`logfs`/`logdump`/`misc`/
+  `oplusreserve1/4` 均为空。`oplus_kmsg_wb` 在 boot ramdisk 第一段加载，故“无日志”
+  等价于“内核未运行”。
+- 已回刷 `vendor-modem.img`（`c9ea28a7…`）恢复：20 s 进 adb、`sys.boot_completed=1`、
+  dm-1 回读一致。同一链路刷旧镜像可开机 → 失败由新镜像内容引起。
+- 待二分：相机 6 个 `.ko` 进 `modules.load`（此前只做过系统起来后的手动 insmod）vs
+  本线程 3 个 modem 文本文件。优先方案：相机模块移出 `modules.load`，改 rc service 延迟加载。
+- 若要覆盖“内核未运行”这类黑盒失败，需要 ramoops/pstore（DTB reserved-memory +
+  `CONFIG_PSTORE_RAM/CONSOLE`）或 UART；本设备 pstore 与 ABL `logfs` 均不可用。
+- 证据：[REPORT.md](bringup-20261207/merge-20261208/REPORT.md)、
+  [reserve5 槽位勘验](bringup-20261207/merge-20261208/RESERVE5-SLOT-SURVEY.md)。
