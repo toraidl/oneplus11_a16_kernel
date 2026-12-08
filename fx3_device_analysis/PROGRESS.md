@@ -15240,3 +15240,31 @@ review-charging-20261205/runtime-20261205-neon2/.
   `fifo_underflow`=92（可能含环形残留，需同 boot 复核）。
 - 重启后本轮 `mhi_sat` 行数为 0、无卫星进程，说明该循环与上一轮的运行状态相关。
   已把证据同步给语音/卫星线，建议先查谁在拉起该 rpmsg 设备、失败为何不退避，并尝试禁用卫星服务做因果验证。
+
+## 2026-12-08 — 实机"黑屏"其实是亮度滑块停在 19%，不是显示故障
+
+boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完整桌面、`esd_status=1`、
+`fifo_underflow`/`wr_ptr`/`hw reset` 均为 0，说明 SF 渲染与 DSI 管线正常，只是面板不出光。
+
+**面板上限实测**：`cmd display set-brightness 100 --unit percentage` → `panel0-backlight/brightness=2047`
+（= `/sys/kernel/oplus_display/max_brightness`），用户当场目视确认“亮了，很亮”。
+所以面板、DSI、DSC 都没有问题。
+
+**亮度曲线**（`screen_brightness` 设置值 → 内核收到的 DBV）：
+| 设置 | 1561 | 4000 | 5000 | 6000 | 7000 | 7600 | 8187 |
+|---|---|---|---|---|---|---|---|
+| DBV | ~50 | 411 | 664 | 1027 | 1449 | 1737 | 2044 |
+
+滑块范围是 **0..8187**（logcat `OplusQsBrightnessSliderController … max: 8187`），曲线接近 gamma 2.3，
+属于正常的设计。现场存的是 **1561（19%）→ DBV ~50（2.4%）**，肉眼就是“黑屏”。
+不是这次显示的回归，也不是 0004 的问题。
+
+**为什么会停在 19%**：`dumpsys sensorservice` 的传感器列表里没有 `android.sensor.light`
+（TYPE_LIGHT `0x00000008` 计数为 0，也没有 proximity），光感/距感 DT 仍未 probe。
+没有 ALS 输入时自动亮度不会自己往上调，只是保留旧值（实测开 auto 20 s，DBV 仍 1737 不变）。
+
+**处理**：`screen_brightness_mode=0`、`screen_brightness=7000`（DBV 1449）已持久化；
+熄屏→`DOZE_SUSPEND`（DBV 212）→亮屏恢复 1449，一轮 0 错误。
+**结论**：“熄屏充电后像睡死”里至少有一部分是亮度停在最低、屏幕看起来是黑的；
+真正的 freeze（`mhi_sat` probe 循环 / 界面冻结）是另一条独立的线。
+光感 DT（TCS3408/STK37600 + `oplus_cct`）没做之前，自动亮度必须保持关闭。
