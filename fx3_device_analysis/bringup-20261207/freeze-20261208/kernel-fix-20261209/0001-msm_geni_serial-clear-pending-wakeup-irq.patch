@@ -1,0 +1,75 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/bt/uart/msm_geni_serial.c	2026-12-07 02:55:41.801265501 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/freeze-20261208/kernel-fix-20261209/msm_geni_serial/msm_geni_serial.c	2026-12-09 07:47:20.688872019 +0800
+@@ -21,7 +21,13 @@
+ #include <linux/msm_gpi.h>
+ #include <linux/of.h>
+ #include <linux/of_device.h>
++#include <linux/irq.h>
+ #include <linux/of_platform.h>
++
++static bool bt_wakeup_irq_enable = true;
++module_param(bt_wakeup_irq_enable, bool, 0644);
++MODULE_PARM_DESC(bt_wakeup_irq_enable,
++	"Enable HS-UART RX GPIO wakeup IRQ during s2idle suspend (default=true)");
+ #include <linux/platform_device.h>
+ #include <linux/pm_runtime.h>
+ #include <linux/qcom-geni-se.h>
+@@ -384,6 +390,7 @@
+ 	bool m_cmd;
+ 	bool s_cmd;
+ 	bool wakeup_enabled;
++	bool wakeup_irq_wake_armed;
+ 	struct completion m_cmd_timeout;
+ 	struct completion s_cmd_timeout;
+ 	spinlock_t rx_lock;
+@@ -5438,12 +5445,17 @@
+ 	if (!port->shutdown_in_progress &&
+ 	    port->wakeup_irq > 0  && port->uport.state->port.tty) {
+ 		atomic_set(&port->check_wakeup_byte, 0);
++		irq_set_irqchip_state(port->wakeup_irq, IRQCHIP_STATE_PENDING, false);
+ 		enable_irq(port->wakeup_irq);
+ 		port->wakeup_enabled = true;
+-		ret = irq_set_irq_wake(port->wakeup_irq, 1);
+-		if (unlikely(ret))
+-			dev_err(dev, "%s:Failed to set IRQ wake:%d\n",
+-				__func__, ret);
++		if (bt_wakeup_irq_enable) {
++			ret = irq_set_irq_wake(port->wakeup_irq, 1);
++			if (unlikely(ret))
++				dev_err(dev, "%s:Failed to set IRQ wake:%d\n",
++					__func__, ret);
++			else
++				port->wakeup_irq_wake_armed = true;
++		}
+ 	}
+ 	UART_LOG_DBG(port->ipc_log_pwr, dev, "%s: End %d\n", __func__, ret);
+ 	__pm_relax(port->geni_wake);
+@@ -5470,10 +5482,13 @@
+ 	 */
+ 	if (port->wakeup_irq > 0 && port->wakeup_enabled &&
+ 	    port->uport.state->port.tty) {
+-		ret = irq_set_irq_wake(port->wakeup_irq, 0);
+-		if (unlikely(ret))
+-			dev_err(dev, "%s:Failed to unset IRQ wake:%d\n",
+-				__func__, ret);
++		if (port->wakeup_irq_wake_armed) {
++			ret = irq_set_irq_wake(port->wakeup_irq, 0);
++			if (unlikely(ret))
++				dev_err(dev, "%s:Failed to unset IRQ wake:%d\n",
++					__func__, ret);
++			port->wakeup_irq_wake_armed = false;
++		}
+ 		disable_irq(port->wakeup_irq);
+ 		port->wakeup_enabled = false;
+ 	}
+@@ -5545,6 +5560,10 @@
+ 			mutex_unlock(&tty_port->mutex);
+ 			return -EBUSY;
+ 		}
++		if (port->wakeup_irq > 0 && port->wakeup_enabled) {
++			irq_set_irqchip_state(port->wakeup_irq,
++					      IRQCHIP_STATE_PENDING, false);
++		}
+ 		UART_LOG_DBG(port->ipc_log_pwr, dev, "%s end %d\n", __func__, true);
+ 		mutex_unlock(&tty_port->mutex);
+ 	}

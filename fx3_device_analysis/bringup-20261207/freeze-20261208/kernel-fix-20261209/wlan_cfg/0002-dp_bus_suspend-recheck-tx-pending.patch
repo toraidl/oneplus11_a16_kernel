@@ -1,0 +1,18 @@
+--- a/vendor/qcom/opensource/wlan/qca-wifi-host-cmn/dp/wifi3.0/dp_main.c
++++ b/vendor/qcom/opensource/wlan/qca-wifi-host-cmn/dp/wifi3.0/dp_main.c
+@@ -15402,10 +15402,13 @@ static QDF_STATUS dp_bus_suspend(struct cdp_soc_t *soc_hdl, uint8_t pdev_id)
+ 	/* Abort if there are any pending TX packets */
+ 	while ((tx_pending = dp_get_tx_pending((struct cdp_pdev *)pdev))) {
+ 		qdf_sleep(drain_wait_delay);
+ 		if (timeout <= 0) {
+-			dp_info("TX frames are pending %d, abort suspend",
+-				tx_pending);
++			tx_pending = dp_get_tx_pending((struct cdp_pdev *)pdev);
++			if (!tx_pending)
++				break;
++			dp_warn_rl("TX frames still pending after drain: pdev %u count %d",
++				   pdev_id, tx_pending);
+ 			dp_find_missing_tx_comp(soc);
+ 			return QDF_STATUS_E_TIMEOUT;
+ 		}
+ 		timeout = timeout - drain_wait_delay;

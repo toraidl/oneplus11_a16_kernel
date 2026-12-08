@@ -48,3 +48,28 @@
 1. **Wi-Fi `s2idle` 根治**：在 `WCNSS_qcom_cfg.ini` 中配置 `gSuspendMode=1`（禁用 WoW，改走 legacy PDEV suspend）与 `gEnableLpassSupport=0`，并在重编 `qca_cld3_wlan.ko` 时合入 `suspend-fp-fix/SUSPEND_AND_FP_HAL_FIX.md` 中的 `dp_bus_suspend()` TX-drain 边界修复；验证 95 s+ `s2idle` 唤醒后无 `NETDEV WATCHDOG` 及 `ll_stats` 超时。
 2. **BT `hs_uart_wakeup` 根治**：在 `bt/uart/msm_geni_serial.c`（`/vendor/lib/modules/5.15/msm_geni_serial.ko`）`msm_geni_serial_runtime_suspend()` 启用 `port->wakeup_irq` 前，清除 PDC/GIC 残留挂起位（`irq_set_irqchip_state(port->wakeup_irq, IRQCHIP_STATE_PENDING, false)`），验证蓝牙开启息屏时 `suspend_stats/success` 不再每秒 2.5 次抖动。
 3. 两项验证通过后再移除 `fx3-s2idle-guard.sh`。
+
+---
+
+## 4. 内核层面修复实现与产物清单（2026-12-09 07:48 CST）
+
+所有补丁、源码、配置与验证日志位于 `kernel-fix-20261209/`：
+
+1. **`msm_geni_serial.ko`（修复蓝牙 `hs_uart_wakeup` / GPIO 19 / PDC pin 67 每 300 ms 唤醒风暴）**：
+   - 补丁：`kernel-fix-20261209/0001-msm_geni_serial-clear-pending-wakeup-irq.patch`
+   - 改动要点：
+     - 在 `msm_geni_serial_runtime_suspend()` 启用 `port->wakeup_irq` 之前以及 `msm_geni_serial_sys_suspend()` 进入 `s2idle` 之前，调用 `irq_set_irqchip_state(port->wakeup_irq, IRQCHIP_STATE_PENDING, false)` 清除 GIC/PDC 残留挂起边沿；
+     - 增加可运行时切换的防御性模块参数 `bt_wakeup_irq_enable`（默认 `true`，`/sys/module/msm_geni_serial/parameters/bt_wakeup_irq_enable`）与 `wakeup_irq_wake_armed` 配对状态位，确保 `irq_set_irq_wake` 严格成对平衡。
+   - 产物与校验（`kernel-fix-20261209/verify_abi.txt`）：
+     - `kernel-fix-20261209/msm_geni_serial/msm_geni_serial.stripped.ko`
+     - `vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64`
+     - **ABI/CFI 校验：`ok=152 mism=0 miss=0 __cfi_check=True`**
+     - SHA-256：`537e664c2dfd84333e4d836a8de5c31551253aa4400b71418906da86e5303e5c`
+   - **刷 `vendor.img` 时替换**：`/home/bruce/coloros_port/build/portrom/images/vendor/lib/modules/5.15/msm_geni_serial.ko`（与 `oplus_sensor.stripped.ko` 一并打包 `mk_erofs.sh vendor`）。
+
+2. **QCA6390 Wi-Fi `s2idle` 挂起修复（`WCNSS_qcom_cfg.ini` + `dp_bus_suspend()` 补丁）**：
+   - `WCNSS_qcom_cfg.ini`：`gEnableLpassSupport=0` + `gSuspendMode=1`（禁用有问题的 WoW 挂起，切回 legacy PDEV suspend；保留 `gInterfaceChangeWait=0`、`gRuntimePM=0`）。
+   - **已通过 KSU 模块 `/data/adb/modules/fx3-wifi-suspend-fix` 覆盖部署**（并同步备份/更新 `/data/vendor/wifi/fw/wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini`，原件备份在 `/data/local/tmp/WCNSS_qcom_cfg.ini.orig.bak`），下次重启即生效；刷 `vendor.img` 时同步替换 `/home/bruce/coloros_port/build/portrom/images/vendor/firmware/wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini`。
+   - `qca_cld3_wlan` `dp_bus_suspend()` TX-drain 边界补丁已归档并验证 `git apply --check: PASS`：`kernel-fix-20261209/wlan_cfg/0002-dp_bus_suspend-recheck-tx-pending.patch`。
+   - **回滚**：`touch /data/adb/modules/fx3-wifi-suspend-fix/disable` 并还原 `/data/local/tmp/WCNSS_qcom_cfg.ini.orig.bak`。
+
