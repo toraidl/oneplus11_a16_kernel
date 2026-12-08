@@ -15009,3 +15009,19 @@ review-charging-20261205/runtime-20261205-neon2/.
   开机模块加载失败，手动 insmod 后 provider 已缓存空列表。给出 10 秒判定：
   重启 provider 后 `dumpsys media.camera` 若为 8 即证实。
 - 边界：基带线程负责刷写/回归；本线程仅离线分析与改树，设备重启用 sysrq b。
+
+## 2026-12-08 — 更正：熄屏卡死没有 5.15 转储，"LP1 死锁"结论不成立
+
+- 复核 `bringup-20261207/freeze-20261208/REPORT.md`：尾部那份 opporeserve3 watchdog 转储是
+  **原厂 4.19 残留**。判据：`oplus_display_longrui_holds_panel` /
+  `oplus_display_panel_longrui_aod_release` 只存在于 4.19 techpack
+  （`~/android_kernel_oneplus_sm8250/techpack/display/oplus/oplus_display_private_api.c:254`），
+  5.15 基线树与设备上所有 5.15 `.ko` 都 grep 不到；转储里也没有 5.15 版本串。
+- 因此"4 个任务等同一把显示锁"**不能**用来解释当前的 5.15 黑屏卡死，之前的描述作废。
+- 今天的 3 次黑屏卡死（`adb reboot`、`adb reboot fastboot`、`stop surfaceflinger` 后
+  `setprop sys.powerctl reboot,fastboot`）**没有留下任何内核转储**：期间
+  `hung_task_panic` 为 0（实测手动置 1 后，下一次启动又被重置回 0），PHOENIX 只捕获
+  panic/异常重启，普通 hang 不落盘。
+- 下一步：交给 Codex GPT-6.2 Sol 做 5.15 源码级路径分析 + "如何抓到下一次"的抓取方案
+  （lockdep 内核 / 周期性重写 hung_task_panic / ramoops / 针对性 kprobe），任务
+  `node:delegated-task:…:7abe0f83-8f8c-44f0-a2bf-4eeb5c0834b5`。
