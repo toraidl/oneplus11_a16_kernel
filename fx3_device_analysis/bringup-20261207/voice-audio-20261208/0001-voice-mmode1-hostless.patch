@@ -1,0 +1,14 @@
+diff --git a/asoc/msm-pcm-voice-v2.c b/asoc/msm-pcm-voice-v2.c
+--- a/asoc/msm-pcm-voice-v2.c
++++ b/asoc/msm-pcm-voice-v2.c
+@@ -126,6 +126,10 @@
+ 	struct msm_voice *prtd = runtime->private_data;
+ 
+ 	pr_debug("%s\n", __func__);
++
++	/* VoiceMMode1 is DSP-routed and has no host playback data. */
++	if (is_voicemmode1(prtd))
++		runtime->stop_threshold = runtime->boundary;
+ 
+ 	if (!prtd->playback_start)
+ 		prtd->playback_start = 1;

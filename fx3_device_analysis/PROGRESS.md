@@ -15123,3 +15123,8 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 附注：本机 `llk.enable=false`，LLKD 并未 kill 任务，故 5.15 的"无持有者"
   现象不能归因于它，仍需 panic 转储判定。
 - 证据：[CRASH_LOG_DESIGN.md](bringup-20261207/freeze-20261208/CRASH_LOG_DESIGN.md)。
+
+## 2026-12-08 — Find X3 VoLTE VoiceMMode1 hostless START 离线定位
+
+- ColorOS HAL/TinyALSA 二进制和 4.19/5.15 源码指向 PCM 2 的 hostless RX START。5.15 丢了 4.19 的空缓冲豁免，`snd_pcm_pre_start()` 的 `-EPIPE` 是首要静态解释。audio2 确认 PCM 与 FE/BE 控件存在，OPLUS audio-detect 两条报错发生在失败后的 STOP。
+- [报告](bringup-20261207/voice-audio-20261208/REPORT.md)与 [VoiceMMode1 回放补丁](bringup-20261207/voice-audio-20261208/0001-voice-mmode1-hostless.patch)已完成。补丁通过 apply check，原版和修改版单个目标文件均通过 ARM64 Clang 编译。同次 ioctl 返回点、Q6/MHI voice 会话及双向通话待验收。本次为离线分析，待确认后提交。
