@@ -15222,3 +15222,21 @@ review-charging-20261205/runtime-20261205-neon2/.
   4. **证伪项**：`qcom,mdss-dsi-adfr-fakeframe-command`（`count=0`，evtlog `57 0 0`）、`PANEL_IOCTL_SET_ULTRA_LOW_POWER_AOD`（`fp_type=BIT(0)` 缺 `BIT(7)` 直接返回 0）、双 DSI（Find X3 为单 DSI + 2-LM/2-DSC）。首次初始 underflow（`errors=0xf08000`）是否源于 MDP core_clk 下限 / `DSI_COMMAND_MODE_MDP_CTRL2` 标为**未验证**，已给出上机验证步骤。
 - VALIDATED（离线）：三份最小补丁在 `boot48b` 基线树全部 `--fuzz=0` 零偏移应用，并用 `clang-r450784e`（`CONFIG_CFI_CLANG=y CONFIG_LTO_CLANG_THIN=y`）完整通过 Kbuild + MODPOST 编译（`BUILD_RC=0`，修改文件 0 warning/0 error）；未刷机、未提交。
 - Artifacts: [REPORT.md](bringup-20261207/display-wrptr-20261208/REPORT.md), [0001-dsi-cmd-mode-no-async-soft-reset-and-throttle-underflow.patch](bringup-20261207/display-wrptr-20261208/0001-dsi-cmd-mode-no-async-soft-reset-and-throttle-underflow.patch), [0002-dsi-fix-s6e3hc3-seamless-fallback-clk-phy-balance.patch](bringup-20261207/display-wrptr-20261208/0002-dsi-fix-s6e3hc3-seamless-fallback-clk-phy-balance.patch), [0003-dsi-propagate-dma-cmd-timeout-to-abort-cmd-set.patch](bringup-20261207/display-wrptr-20261208/0003-dsi-propagate-dma-cmd-timeout-to-abort-cmd-set.patch).
+- FOLLOWUP_SOURCE_VERIFIED（基于 `boot51` 实机 kprobe `/tmp/opencode/trace-rr3.log` & `trace-rr-switch.log`）：解码 `dsi_display_clk_ctrl(%x0=handle, %x1=clk_type, %x2=clk_state)` 确认 `0001/0002/0003` 已全部按预期生效（`1170.950..1171.429` 干净关 PLL→关 PHY→重锁 PLL，0.69 s 自恢复）。同时将此前未验证的**初始 underflow 源**精确定位为 `sde_encoder_virt_modeset_rc()`（`msm/sde/sde_encoder.c:2705-2737`）：非 sim 面板的 command-mode DMS 路径未等待 `MSM_ENC_TX_COMPLETE`，直接调用 `sde_encoder_dce_disable()`（`sde_encoder_dce.c:217-226`）写入非 double-buffered 的 `disable_dsc` / `DSC_COMMON_MODE=0`，在 120 Hz 帧（6.39 ms 扫描中途）掐断 DSC 输出导致 DSI0 FIFO 立即饿空（`+3–5 ms`）并卡死 `CMD_MODE_MDP_BUSY`；而 3 次 IDLE 后的 seamless 切换（`1174.788`/`1178.805`/`1183.260`）均在 0.9 ms 内零 underflow 完成。已交付并离线 Kbuild+MODPOST 验证（`BUILD_P4_RC=0`）新补丁 [0004-sde-wait-tx-complete-before-dms-dce-disable.patch](bringup-20261207/display-wrptr-20261208/0004-sde-wait-tx-complete-before-dms-dce-disable.patch)。
+
+## 2026-12-08 — boot52（含 0004）实机：显示修复在拨号场景成立；挂断后冻结指向 mhi_sat probe 忙循环
+
+- boot52 = boot50c（语音修复）+ 显示 0001/0002/0003/**0004**，`msm_drm.ko` `6f5b0791…`，
+  boot 镜像 `d3e946c0…`，已刷入并回读一致。
+- **显示侧验证通过**：拨 `10000` 期间 kprobe 抓到 4 次 `sde_encoder_dce_disable`，
+  每次都发生在 `sde_encoder_phys_cmd_wait_for_tx_complete` 之后（~10 µs），
+  全程 **0 次 `fifo_underflow`、0 次 `wr_ptr_irq wait failed`**。
+  0004（pre-modeset 等待 TX_COMPLETE 后再关 DSC）正好补上了上次"帧中掐断 DSC"的路径。
+- **新问题（非显示）**：通话正常，**挂断后界面冻结**——屏幕保持点亮、触摸/按键无响应，需强制重启。
+  reserve5 上一槽（bootcount 2185，槽 2）物理末尾为 `mhi_sat` 卫星 MHI 的无限 probe 失败循环：
+  `FX3E5BI rx_open channel=mhi_sat rcid=N` → `tx_open rc=0` → `rpmsg_dev_probe: failed: -22` →
+  `probe of soc:adsp.mhi_sat.-1.-1 failed with error -22` → rcid+1 再来，约 1912 s 持续到 2050 s 日志结束。
+  该槽 `Kernel panic`/`Show Blocked State`/`initiating hw reset`/`Command transfer failed` 均为 0，
+  `fifo_underflow`=92（可能含环形残留，需同 boot 复核）。
+- 重启后本轮 `mhi_sat` 行数为 0、无卫星进程，说明该循环与上一轮的运行状态相关。
+  已把证据同步给语音/卫星线，建议先查谁在拉起该 rpmsg 设备、失败为何不退避，并尝试禁用卫星服务做因果验证。
