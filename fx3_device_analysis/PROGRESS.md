@@ -15025,3 +15025,26 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 下一步：交给 Codex GPT-6.2 Sol 做 5.15 源码级路径分析 + "如何抓到下一次"的抓取方案
   （lockdep 内核 / 周期性重写 hung_task_panic / ramoops / 针对性 kprobe），任务
   `node:delegated-task:…:7abe0f83-8f8c-44f0-a2bf-4eeb5c0834b5`。
+
+## 2026-12-08 — Find X3 5.15 熄屏黑屏离线审计
+
+- 从归档 boot-45 ramdisk 核对显示模块 SHA `6ecc4282…`。12 月 8 日三次黑屏仍缺同次 5.15 堆栈，旧 reserve3 watchdog 属 4.19，不能用于归因。
+- 源码确认两个有条件的死锁环：命令模式 idle 持 `rc_lock` 等 event worker，而 ESD 恢复需要同一锁；已有 delayed-off work 在 AUTOREFRESH 和帧待处理时同步取消自身。两份候选补丁在临时源码树依次通过 apply 检查、arm64 ThinLTO/CFI 编译与 MODPOST。实机触发条件待确认。
+- 交付 reserve5 同 boot 验收、限时 hung-task 复写和 boot-45 经反汇编核对的探针。无设备操作或镜像打包，按指示等待确认后提交。 [报告与取证步骤](bringup-20261207/display-lp1-deadlock-20261208/REPORT.md)
+
+## 2026-12-08 — 相机 A/B：新旧 camera.ko 都 0 device，但 VFE 绑定正常；rmmod camera 会卡死设备
+
+- **硬约束**：`rmmod camera` 会让设备卡死（实测执行后 adb 直接掉线、只能长按电源）。
+  以后相机模块实验一律"每次冷启动只 insmod 一个版本"，绝不在运行中卸载。
+- A/B（不 rmmod 法）：
+  | 版本 | insmod | cam_vfe 绑定 | inval param | no valid SFE | devices |
+  |---|---|---|---|---|---|
+  | 旧 `b1646858` | rc=0 | ife0/ife1/ife-lite0/ife-lite1 | 4 | 有 | 0 |
+  | 新 `71f7e8eb` | rc=0 | 同上 + cci/csiphy×7/actuator0 | 0 | 0 | 0 |
+- 结论：**不是新版补丁回归**，**也不是 VFE 没 bind**（两次都绑上；新版连 inval/SFE 报错都不出现），
+  也不是模块加载顺序（干净启动、依赖先加载、provider 后起）。
+- 剩余方向：provider/CHI 在 bind 之后的其它门槛（cam_req_mgr 节点、cam_sync/cam_cdm/ICP）、
+  OPPO OEM 控制器只映射 5 个 camera id 而框架期望 8、`FW uncached region` 是否致命、
+  以及 cameraserver 与 provider 的连接。已把证据与下一步采集清单交回相机线程。
+- 副作用记录：第二轮 A/B 期间设备重启导致 `/data/local/tmp/cam-new.ko` 未落盘（push 后未 sync），
+  重推并 `sync` 后正常；推送大文件后应显式 `sync`。
