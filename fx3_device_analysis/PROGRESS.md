@@ -14890,3 +14890,15 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 判断：预览起不来属 HAL 会话建立问题（内核无请求）；ICP 就绪超时是主要嫌疑；
   actuator/flash 缺属性会同时导致对焦与闪光灯不可用。
 - 模块仍是手动 insmod，加载顺序不稳定，需固化进 vendor 后再定位。
+
+## 2026-12-08 — 相机 6 模块并入 vendor 树（暂存，与基带线程合并后一次刷写）
+
+- 基线取设备当前 vendor（`vendor-modem.img`，含 modem 组），避免回退基带：
+  `dd dm-1` → `extract.erofs -x` 解包到 `/home/bruce/vendor-build-20261208/vroot`。
+- 已加入 6 个相机模块（哈希与 camera-impl/out 一致）、更新
+  `modules.load`（按依赖顺序）与 `modules.dep`、补充 fs_config/file_contexts 条目。
+- 记录关键坑：`extract.erofs` 以镜像名作根前缀（`vendor-after/`），
+  fs_config/file_contexts 必须改写前缀，否则 mkfs 赋权/标签错误。
+- 由基带线程（thread `86958756…`）打 modem 补丁后**一次打包、一次刷写**；
+  本轮未打包、未刷写。证据：
+  [VENDOR_STAGING.md](bringup-20261207/camera-live-20261208/VENDOR_STAGING.md)。
