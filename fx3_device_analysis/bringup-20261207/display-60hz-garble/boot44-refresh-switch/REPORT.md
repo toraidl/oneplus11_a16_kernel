@@ -38,8 +38,11 @@ boot-41. Image digest and exact readback length are in
 
 ## Device acceptance
 
-Boot-44 is unflashed. Preserve a hash-verified backup of the currently
-installed Find X3 boot image and use the established physical-boot
+Boot-44 was flashed and passed visual acceptance on 2026-12-08: sixteen
+60 ↔ 120 Hz round trips at FHD+ were clean (no DSI errors, no garble,
+407–487 ms blank per full modeset). See
+[DEVICE_RUN_20261208.md](DEVICE_RUN_20261208.md). Preserve a hash-verified
+backup of the currently installed Find X3 boot image and use the established physical-boot
 backup/readback procedure. Verify the candidate over the number of
 4096-byte pages in `validation.json` before rebooting. Rollback is the
 verified image installed immediately before this run.

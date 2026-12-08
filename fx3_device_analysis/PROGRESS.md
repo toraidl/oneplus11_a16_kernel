@@ -14643,3 +14643,22 @@ review-charging-20261205/runtime-20261205-neon2/.
   `msm_drm.ko` ramdisk record changed. Module ABI and version CRCs matched
   with no unresolved symbols. Device acceptance is pending.
 - [Boot-44 evidence and test steps](bringup-20261207/display-60hz-garble/boot44-refresh-switch/REPORT.md).
+
+## 2026-12-08 — Boot-44 实机验证通过：反复 60/120 Hz 切换不再花屏
+
+- 经 Wi-Fi adb（root）把 `boot-integrated-44-refresh-switch.img`
+  (`c004099d…`) 按 22,224 × 4096 B 写入 `/dev/block/by-name/boot`，
+  回读哈希逐字节一致；刷前已保留 boot-41 全量备份
+  `/data/local/tmp/fx3/boot41-backup.img`（`7ade2a45…`，96 MiB）。
+- 启动后 `drm:_dsi_bridge_mode_validate_and_fixup` 打印
+  `FX3 S6E3HC3 full modeset`，随后是完整关屏/开屏序列
+  （背光 708→0、pre-off/off/post-off、power off、power on、
+  on/cmd-on/post-panel-on、背光 0→708）。日志窗口内 16 次
+  60↔120 切换全部走该路径，`PANEL_DEAD`/`Command transfer failed`/
+  `fifo_first`/`dsi timeout` 计数为 0。
+- 每次切换的黑屏实测 407–487 ms（均值 451 ms），即全 modeset 的预期代价。
+  操作者目视确认：连续切换只有黑屏，没有花屏。
+- 回归：重启后手机侧 USB gadget 恢复枚举，先前"手机插上但主机无枚举"
+  是手机侧 USB 状态卡死而非线材问题。
+- 证据：[DEVICE_RUN_20261208.md](bringup-20261207/display-60hz-garble/boot44-refresh-switch/DEVICE_RUN_20261208.md)。
+- 未覆盖：QHD+ 分辨率切换（boot-43 范围）、长期多轮/息屏穿插稳定性。
