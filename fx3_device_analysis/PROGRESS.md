@@ -14877,3 +14877,16 @@ review-charging-20261205/runtime-20261205-neon2/.
 - DEVICE_VERIFIED: slot content mixes the current boot with residue from the slot's previous owner (slot 6 shows 2683 s while the boot is at ~1700 s), so a rendered timeline must not be treated as one contiguous boot.
 - UNVERIFIED (new lead): slot 3 holds 92 occurrences of "geni_i2c 888000.i2c: error turning SE resources:-13" at uptime ~1409 s, during a suspend/ss_ramdump sequence, on the gauge bus that currently shows a bound, actively-transferring adapter. Zero occurrences in the current boot's live dmesg and slot. This is a better candidate than "driver missing" for historical capacity ENODATA/0%, but it cannot be attributed to a boot ID from slot residue and needs its own bounded capture.
 - [Findings](geni-sameboot-capture-20261208/runs/20261208T1120Z/RESERVE5-BOOTLOG.md).
+
+## 2026-12-08 — 相机第二次实机：App 冻结、HAL 未发起会话，抓到 DT 缺属性
+
+- 现象：App 启动后 `wms_surface_not_drawn`（OPPO freeze，type=freeze），
+  预览无第一帧；provider 正常枚举 8 个设备、映射 camera id 0..4；
+  内核侧**无任何 IFE/CSIPHY/stream-on**，相机会话从未下发；两进程线程均在
+  epoll/futex 空闲，未阻塞在相机 ioctl。
+- 抓到真实错误：`actuator,name` 缺失（`cam_actuator_soc.c:70,149`）、
+  `flash-type` 缺失（`cam_flash_soc.c:83`）、`cam_icp_v1_power_collapse`
+  WFI 超时、SMMU FW uncached region 不支持。
+- 判断：预览起不来属 HAL 会话建立问题（内核无请求）；ICP 就绪超时是主要嫌疑；
+  actuator/flash 缺属性会同时导致对焦与闪光灯不可用。
+- 模块仍是手动 insmod，加载顺序不稳定，需固化进 vendor 后再定位。

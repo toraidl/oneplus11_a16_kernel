@@ -132,3 +132,41 @@ CAM_ERR: CAM-ISP: cam_ife_mgr_start_hw: 7197: VFE process cmd failed for rsrc_id
 - 真正影响画质的是 CCI 侧：`CCI0_I2C_M0_Q1 NACK`（Slave `0x18`）与
   `oplus_shift_sensor_mode: Invalid ov32c slave address`，指向 AF/执行器或
   EEPROM 的从机地址映射沿用了别的机型（`ov32c`），不是 Kona 的配置。
+
+## 第二次实机（2026-12-08 11:18）
+
+### 现象
+
+- 相机 App 能启动，但窗口 `wms_surface_not_drawn`（OPPO freeze 检测
+  `type=freeze`），即预览始终没有第一帧。
+- Provider 正常：`Camera provider legacy/0 ready with 8 camera devices`，
+  OEM 控制器枚举 `/dev/v4l-subdev11..15` 并把 camera id 0..4 映射到 fd。
+- 内核侧：只有 sensor 探测（5/5 `Probe success`），**没有任何 IFE/CSIPHY/
+  stream-on 记录**，即 HAL 从未向内核发起会话。
+- 相机进程与 provider 进程的所有线程都在 `epoll`/`futex` 空闲，
+  没有阻塞在相机 ioctl 上 → 卡在用户态等待 HAL 回调。
+
+### 同轮抓到的真实错误
+
+```
+CAM-OIS: cam_actuator_parse_dt: get actuator,name failed rc:-22   ×6
+CAM-FLASH: cam_get_source_node_info: flash-type read failed rc:-22 ×4
+CAM-ICP: cam_icp_v1_power_collapse: WFI poll timed out: status=0x00000200
+CAM-SMMU: cam_smmu_get_region_info: FW uncached region not supported
+CAM-MEM: cam_mem_mgr_get_dma_heaps: qcom,display unavailable
+```
+
+对应 5.15 驱动读取的 DT 属性（4.19 DT 中没有）：
+
+- `drivers/cam_sensor_module/cam_actuator/cam_actuator_soc.c:70,149`
+  → `actuator,name`
+- `drivers/cam_sensor_module/cam_flash/cam_flash_soc.c:83` → `flash-type`
+
+### 判断
+
+- 预览起不来的直接原因不在内核时序（没有会话请求），而在 HAL 侧的会话建立；
+  但 `ICP WFI poll timed out` 很可能让 HAL 等待 ICP 就绪时超时/挂起。
+- `actuator,name` / `flash-type` 缺失会导致 AF 与闪光灯不可用（也解释早前
+  截图里画面偏虚、对焦不动）。
+- 模块目前靠手动 `insmod`，provider 必须先于模块加载 → 每次都要重启 provider，
+  状态不可复现；应先固化进 vendor，让开机顺序固定。
