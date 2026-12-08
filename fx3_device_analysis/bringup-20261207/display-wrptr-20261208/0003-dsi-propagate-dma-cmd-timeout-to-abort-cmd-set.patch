@@ -1,0 +1,146 @@
+--- a/msm/dsi/dsi_ctrl.h
++++ b/msm/dsi/dsi_ctrl.h
+@@ -634,7 +634,7 @@
+  * scheduled on the same thread or queued.
+  *
+  */
+-void dsi_ctrl_transfer_unprepare(struct dsi_ctrl *dsi_ctrl, u32 flags);
++int dsi_ctrl_transfer_unprepare(struct dsi_ctrl *dsi_ctrl, u32 flags);
+ 
+ /**
+  * dsi_ctrl_cmd_tx_trigger() - Trigger a deferred command.
+--- a/msm/dsi/dsi_ctrl.c
++++ b/msm/dsi/dsi_ctrl.c
+@@ -372,9 +372,9 @@
+ 	return msm_gem_smmu_address_space_get(dsi_ctrl->drm_dev, domain);
+ }
+ 
+-static void dsi_ctrl_dma_cmd_wait_for_done(struct dsi_ctrl *dsi_ctrl)
++static int dsi_ctrl_dma_cmd_wait_for_done(struct dsi_ctrl *dsi_ctrl)
+ {
+-	int ret = 0;
++	int ret = 0, rc = 0;
+ 	u32 status;
+ 	u32 mask = DSI_CMD_MODE_DMA_DONE;
+ 	struct dsi_ctrl_hw_ops dsi_hw_ops;
+@@ -399,6 +399,7 @@
+ 			DSI_CTRL_WARN(dsi_ctrl,
+ 					"dma_tx done but irq not triggered\n");
+ 		} else {
++			rc = -ETIMEDOUT;
+ 			SDE_EVT32(dsi_ctrl->cell_index, SDE_EVTLOG_ERROR);
+ 			DSI_CTRL_ERR(dsi_ctrl,
+ 					"Command transfer failed\n");
+@@ -412,6 +413,7 @@
+ 	}
+ 	SDE_EVT32(dsi_ctrl->cell_index, SDE_EVTLOG_FUNC_EXIT);
+ 
++	return rc;
+ }
+ 
+ /**
+@@ -442,9 +444,10 @@
+ 	mutex_unlock(&dsi_ctrl->ctrl_lock);
+ }
+ 
+-static void dsi_ctrl_post_cmd_transfer(struct dsi_ctrl *dsi_ctrl)
++static int dsi_ctrl_post_cmd_transfer(struct dsi_ctrl *dsi_ctrl)
+ {
+ 	struct dsi_ctrl_hw_ops dsi_hw_ops = dsi_ctrl->hw.ops;
++	int rc = 0;
+ 
+ 	SDE_EVT32(SDE_EVTLOG_FUNC_ENTRY, dsi_ctrl->cell_index, dsi_ctrl->pending_cmd_flags);
+ 
+@@ -454,7 +457,7 @@
+ 		dsi_ctrl_clear_dma_status(dsi_ctrl);
+ 	} else if (!(dsi_ctrl->pending_cmd_flags & DSI_CTRL_CMD_READ)) {
+ 		/* Wait for read command transfer to complete is done in dsi_message_rx. */
+-		dsi_ctrl_dma_cmd_wait_for_done(dsi_ctrl);
++		rc = dsi_ctrl_dma_cmd_wait_for_done(dsi_ctrl);
+ 	}
+ 
+ 	mutex_lock(&dsi_ctrl->ctrl_lock);
+@@ -466,6 +469,7 @@
+ 	mutex_unlock(&dsi_ctrl->ctrl_lock);
+ 
+ 	dsi_ctrl_transfer_cleanup(dsi_ctrl);
++	return rc;
+ }
+ 
+ static void dsi_ctrl_post_cmd_transfer_work(struct work_struct *work)
+@@ -1836,7 +1840,9 @@
+ 		}
+ 
+ 		/* Wait for read command transfer success */
+-		dsi_ctrl_dma_cmd_wait_for_done(dsi_ctrl);
++		rc = dsi_ctrl_dma_cmd_wait_for_done(dsi_ctrl);
++		if (rc)
++			goto error;
+ 
+ 		/*
+ 		 * wait before reading rdbk_data register, if any delay is
+@@ -3673,24 +3679,25 @@
+  * scheduled on the same thread or queued.
+  *
+  */
+-void dsi_ctrl_transfer_unprepare(struct dsi_ctrl *dsi_ctrl, u32 flags)
++int dsi_ctrl_transfer_unprepare(struct dsi_ctrl *dsi_ctrl, u32 flags)
+ {
+ 	if (!dsi_ctrl)
+-		return;
++		return -EINVAL;
+ 
+ 	dsi_ctrl->pending_cmd_flags = flags;
+ 
+ 	if (!(flags & DSI_CTRL_CMD_LAST_COMMAND))
+-		return;
++		return 0;
+ 
+ 	SDE_EVT32(SDE_EVTLOG_FUNC_ENTRY, dsi_ctrl->cell_index, flags);
+ 
+ 	if (flags & DSI_CTRL_CMD_ASYNC_WAIT) {
+ 		dsi_ctrl->post_tx_queued = true;
+ 		queue_work(dsi_ctrl->post_cmd_tx_workq, &dsi_ctrl->post_cmd_tx_work);
++		return 0;
+ 	} else {
+ 		dsi_ctrl->post_tx_queued = false;
+-		dsi_ctrl_post_cmd_transfer(dsi_ctrl);
++		return dsi_ctrl_post_cmd_transfer(dsi_ctrl);
+ 	}
+ }
+ 
+--- a/msm/dsi/dsi_display.c
++++ b/msm/dsi/dsi_display.c
+@@ -3665,11 +3665,15 @@
+ 
+ error:
+ 	display_for_each_ctrl(i, display) {
++		int unprep_rc;
++
+ 		ctrl = &display->ctrl[i];
+ 		flags = cmd->ctrl_flags;
+ 		if (ctrl == m_ctrl)
+ 			flags |= DSI_CTRL_CMD_BROADCAST_MASTER;
+-		dsi_ctrl_transfer_unprepare(ctrl->ctrl, flags);
++		unprep_rc = dsi_ctrl_transfer_unprepare(ctrl->ctrl, flags);
++		if (!rc && unprep_rc)
++			rc = unprep_rc;
+ 	}
+ 
+ 	return rc;
+@@ -3806,7 +3810,14 @@
+ 		if (rc)
+ 			DSI_ERR("[%s] cmd transfer failed, rc=%d\n", display->name, rc);
+ 
+-		dsi_ctrl_transfer_unprepare(display->ctrl[idx].ctrl, cmd->ctrl_flags);
++		{
++			int unprep_rc = dsi_ctrl_transfer_unprepare(
++					display->ctrl[idx].ctrl,
++					cmd->ctrl_flags);
++
++			if (!rc && unprep_rc)
++				rc = unprep_rc;
++		}
+ 	}
+ 
+ error:

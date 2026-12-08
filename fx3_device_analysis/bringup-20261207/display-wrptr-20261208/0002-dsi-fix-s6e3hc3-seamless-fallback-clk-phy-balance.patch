@@ -1,0 +1,93 @@
+--- a/msm/dsi/dsi_clk.h
++++ b/msm/dsi/dsi_clk.h
+@@ -290,6 +290,7 @@
+  * return: error code in case of failure or 0 for success.
+  */
+ int dsi_display_clk_ctrl(void *handle, u32 clk_type, u32 clk_state);
++u32 dsi_clk_get_active_mask(void *handle);
+ 
+ /**
+  * dsi_clk_set_link_frequencies() - set frequencies for link clks
+--- a/msm/dsi/dsi_clk_manager.c
++++ b/msm/dsi/dsi_clk_manager.c
+@@ -1326,6 +1326,26 @@
+ 	return rc;
+ }
+ 
++u32 dsi_clk_get_active_mask(void *handle)
++{
++	struct dsi_clk_client_info *c = handle;
++	u32 mask = 0;
++
++	if (!c || !c->mngr)
++		return 0;
++
++	mutex_lock(&dsi_mngr_clk_mutex);
++	mutex_lock(&c->mngr->clk_mutex);
++	if (c->core_refcount > 0)
++		mask |= DSI_CORE_CLK;
++	if (c->link_refcount > 0)
++		mask |= DSI_LINK_CLK;
++	mutex_unlock(&c->mngr->clk_mutex);
++	mutex_unlock(&dsi_mngr_clk_mutex);
++
++	return mask;
++}
++
+ void *dsi_register_clk_handle(void *clk_mngr, char *client)
+ {
+ 	void *handle = NULL;
+--- a/msm/dsi/dsi_drm.c
++++ b/msm/dsi/dsi_drm.c
+@@ -260,18 +260,47 @@
+ 			FX3_DSI_MODE_FLAG_SEAMLESS_SWITCH |
+ 			FX3_DSI_MODE_FLAG_SEAMLESS_CHECKED |
+ 			FX3_DSI_MODE_FLAG_SEAMLESS_SENT;
++		struct dsi_display *display = c_bridge->display;
++		u32 mdp_clk_mask = 0;
+ 		int recovery_rc;
+ 
+ 		DSI_INFO("FX3 S6E3HC3 seamless switch fallback: full disable/enable\n");
+ 		c_bridge->dsi_mode.dsi_mode_flags &= ~recovery_mask;
+-		c_bridge->display->panel->cur_mode->dsi_mode_flags &= ~recovery_mask;
+-		recovery_rc = dsi_display_disable(c_bridge->display);
++		display->panel->cur_mode->dsi_mode_flags &= ~recovery_mask;
++
++		/*
++		 * DMS skips dsi_bridge_disable() and sde_encoder_virt_disable(),
++		 * so dsi_clk_handle has 0 votes while mdp_clk_handle still holds
++		 * DSI_ALL_CLKS ON. Balance dsi_clk_handle via pre_disable and
++		 * release mdp_clk_handle before unprepare so DSI0 PLL is cleanly
++		 * disabled prior to PHY power-off, then restore mdp_clk_handle
++		 * after full prepare re-locks the PLL.
++		 */
++		recovery_rc = dsi_display_pre_disable(display);
++		if (recovery_rc)
++			DSI_ERR("FX3 S6E3HC3 fallback pre_disable failed rc=%d\n", recovery_rc);
++		recovery_rc = dsi_display_disable(display);
+ 		if (recovery_rc)
+ 			DSI_ERR("FX3 S6E3HC3 fallback disable failed rc=%d\n", recovery_rc);
+-		recovery_rc = dsi_display_unprepare(c_bridge->display);
++		mdp_clk_mask = dsi_clk_get_active_mask(display->mdp_clk_handle);
++		if (mdp_clk_mask) {
++			recovery_rc = dsi_display_clk_ctrl(display->mdp_clk_handle,
++					mdp_clk_mask, DSI_CLK_OFF);
++			if (recovery_rc)
++				DSI_ERR("FX3 S6E3HC3 fallback mdp clk off failed rc=%d\n",
++					recovery_rc);
++		}
++		recovery_rc = dsi_display_unprepare(display);
+ 		if (recovery_rc)
+ 			DSI_ERR("FX3 S6E3HC3 fallback unprepare failed rc=%d\n", recovery_rc);
+-		rc = dsi_display_prepare(c_bridge->display);
++		rc = dsi_display_prepare(display);
++		if (!rc && mdp_clk_mask) {
++			recovery_rc = dsi_display_clk_ctrl(display->mdp_clk_handle,
++					mdp_clk_mask, DSI_CLK_ON);
++			if (recovery_rc)
++				DSI_ERR("FX3 S6E3HC3 fallback mdp clk on failed rc=%d\n",
++					recovery_rc);
++		}
+ 		if (!rc)
+ 			DSI_INFO("FX3 S6E3HC3 fallback full prepare succeeded\n");
+ 	}
