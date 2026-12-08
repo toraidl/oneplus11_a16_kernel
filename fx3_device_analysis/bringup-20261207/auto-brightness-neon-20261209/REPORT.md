@@ -83,4 +83,49 @@ adb -s $SERIAL shell 'dumpsys display | grep -E "mLightSensor|mRegisteredLightSe
 - `evidence/09_dt_oplus_sensor.txt`、`17_rails_gpios_ssc_dt.txt`、`18_ssc_dt_and_ksu.txt`：DT `oplus_sensor`、`pm8150a_l10/l8`、TLMM GPIO 110–135、`qcom,ssc@5c00000` 与 `qcom,qmp-aop@c300000` 对比。
 - `evidence/28_smem_alloc_disasm.txt`：旧 `oplus_sensor.ko`（`0x1474=5236`）vs `oplus_sensor4.ko`（`0x1d44=7492`）的 `qcom_smem_alloc` 反汇编实证。
 - `evidence/23_slpi_ssr_test.txt`、`25_post_ssr_dmesg_slpi.txt`、`26_post_ssr_ipc_logs.txt`、`27_slpi_boot_retry.txt`：SLPI SSR 测试记录。
-- **当前设备状态备注**：未重启、未刷机、未修改 KSU 模块或 persist registry（仅在 `/data/local/tmp/sensors_list.txt.bak-20261209` 留了一份只读备份）；因触发 `/sys/kernel/boot_slpi/ssr` 后 SLPI 启动超时（`-110`），当前 `remoteproc1` 处于 `offline`，下次正常重启恢复。
+- **当前设备状态备注**：未重启、未刷机、未修改 persist registry（仅在 `/data/local/tmp/sensors_list.txt.bak-20261209` 留了一份只读备份）；因触发 `/sys/kernel/boot_slpi/ssr` 后 SLPI 启动超时（`-110`），当前 `remoteproc1` 处于 `offline`，下次正常重启恢复。
+
+---
+
+## 5. 实现与部署记录（2026-12-09 01:05–01:08 CST）
+
+### 5.1 SMEM 越界防护补丁（同时用于今晚 KSU 测试与明天正式刷机）
+- 关键算术验证：在 `SOURCE_NUM=3`（`sizeof(struct sensor_vector)=568`）下，所有物理传感器 `s_vector[0..8]`（ACCEL/GYRO/MAG/LIGHT/PROXIMITY/SAR/CCT/CCT_REAR/BAROMETER）的末字节偏移为 `4 + 9*568 = 5116 B`，**完全落在旧 `oplus_sensor.ko` 分配的 `5236 B` SMEM 缓冲区内**；真正造成 2256 B 越界的是无边界的 `memset(chip, 0, 7492)` 和 `a_vector[0..7]` 写入。
+- 补丁修改（`build_ksu/src/oplus_sensor_devinfo.c` & `build_vendor/src/oplus_sensor_devinfo.c`）：
+  1. `memset(chip, 0, min_t(size_t, smem_size, sizeof(struct sensor_info)))`；
+  2. `oplus_sensor_parse_dts(pdev, smem_size)` 对每个 `s_vector[sensor_type]` 与 `a_vector[sensor_type]` 校验 `end_off <= smem_size`，越界则打 `pr_warn` 并跳过，彻底杜绝 SMEM 踩踏。
+- 产物与 SHA-256（`vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64`，证据：`evidence/29_build_verification.txt`）：
+  - **今晚 KSU 测试模块**：`build_ksu/oplus_sensor5.ko`（驱动名 `sensor_devinf5`，SHA-256 `0542656072099d8806ae380793bc116570ebc86460b1a2c098fe29bb50d1730f`）
+  - **明天正式刷机模块**：`build_vendor/oplus_sensor.stripped.ko`（标准模块名 `oplus_sensor`、驱动名 `sensor_devinfo`，SHA-256 `131669b5e96e235c92c109c5be0c541e5927864b9f9b1e9c5ec98b60d5e37797`）
+
+### 5.2 今晚 KSU 部署状态与回滚
+- 已将原 `/data/adb/modules/fx3-sensor-num3`（v2.0，`oplus_sensor4.ko`）完整备份至设备 `/data/local/tmp/fx3-sensor-num3-v2.0-backup/`。
+- 已升级部署 `/data/adb/modules/fx3-sensor-num3` 至 **v2.1**（`oplus_sensor5.ko` + 更新的 `post-fs-data.sh`、`module.prop`）。
+- 实机 `insmod` 验证：`oplus_sensor5.ko` 加载 `rc=0`（ABI/CFI/vermagic 完全通过）；由于本次启动早前 `oplus_sensor4.ko` 越界及 SLPI SSR 超时导致 SMEM hwspinlock 处于卡死状态（`qcom_smem_alloc` 1000 ms 超时返回 `-14`），**需要一次正常冷重启**让 `post-fs-data.sh` 在 `on early-boot`（SLPI 启动）之前以零越界方式写入 `s_vector[0..8]` 并验证自动亮度。
+- **今晚 KSU 回滚命令**（如需退回 v2.0 或禁用）：
+  ```sh
+  # 禁用模块（恢复纯原厂）
+  adb -s 192.168.144.247:5555 shell 'su -c "touch /data/adb/modules/fx3-sensor-num3/disable"'
+  # 或还原 v2.0 备份
+  adb -s 192.168.144.247:5555 shell 'su -c "rm -rf /data/adb/modules/fx3-sensor-num3 && cp -a /data/local/tmp/fx3-sensor-num3-v2.0-backup /data/adb/modules/fx3-sensor-num3"'
+  ```
+
+### 5.3 明天正式刷机步骤（完整 7492 B，含 `a_vector` 虚拟传感器）
+```sh
+# 1. 备份并替换 vendor 暂存区模块
+cp -a /home/bruce/coloros_port/build/portrom/images/vendor/lib/modules/5.15/oplus_sensor.ko \
+      /home/bruce/coloros_port/build/portrom/images/vendor/lib/modules/5.15/oplus_sensor.ko.bak
+cp /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/auto-brightness-neon-20261209/build_vendor/oplus_sensor.stripped.ko \
+   /home/bruce/coloros_port/build/portrom/images/vendor/lib/modules/5.15/oplus_sensor.ko
+chmod 644 /home/bruce/coloros_port/build/portrom/images/vendor/lib/modules/5.15/oplus_sensor.ko
+
+# 2. 打包 vendor.img（确认 staging 目录与手机当前 /vendor/lib/modules/5.15 的 43 个模块一致后再打包）
+cd /home/bruce/coloros_port && bash mk_erofs.sh vendor
+
+# 3. 禁用 KSU 临时模块并 fastbootd 刷入 vendor
+adb -s 192.168.144.247:5555 shell 'su -c "touch /data/adb/modules/fx3-sensor-num3/disable"'
+adb reboot fastboot
+fastboot -s 7f95dee9 flash vendor <new_vendor.img>
+fastboot -s 7f95dee9 reboot
+```
+
