@@ -15185,3 +15185,21 @@ review-charging-20261205/runtime-20261205-neon2/.
 - VALIDATED: module ABI gates 全部通过；patched source/module marker proof 显示 seamless 与 resolution guard 存在、full-modeset marker 缺席，且 0001/0002 的结构改动都在 patched `sde_encoder.c` 中。
 - DEVICE_VERIFIED: 重建期间 boot47 在屏幕/keyguard 交互后再次掉 adb 并自动重启；PHOENIX reserve5 快照已拉到 `display-lp1-deadlock-20261208/live-crash-20261208-1555/`，尾部持续 `dsi_display_handle_fifo_underflow`，作为故障类别旁证。网络模式/VoNR 试验改动已在设备回亮后恢复原值。
 - Details: [BOOT48_BUILD.md](bringup-20261207/display-lp1-deadlock-20261208/BOOT48_BUILD.md).
+
+## 2026-12-08 — boot48b（seamless+0001/0002）实机：AOD 熄屏正常，AOD→reboot 仍卡死，无 panic
+
+- 刷入 boot48b（`68f24756…`，seamless 基线 0012+0014 上叠 Sol 0001/0002，仅换 `msm_drm.ko` `fb35c808…`）。
+- 通过：关屏/亮屏 ×5（`Display State=ON`，`wr_ptr_irq wait failed`/`fifo_underflow` 计数 0）、
+  AOD 熄屏静置 4.5 分钟无异常、**亮屏状态下 `adb reboot` 两次成功**
+  （带 kprobe trace 的一次：1664 条 `sde_encoder_helper_wait_for_irq` 全部 `ret=0`，
+  记录到 `intr_idx=0xe`(WRPTR)/`0x1`(idle)/`0x5`(RDPTR) 及调用者）。
+- 失败：**AOD 熄屏状态下 `adb reboot` 卡死**（5 s 掉 adb，100 s 未回，USB 全无，需长按电源）。
+  规律线索：卡死与"从 AOD/DOZE 状态重启"相关，与"亮屏重启"形成对照。
+- reserve5 分析（槽 0，上一 boot）：关机序列 `init: Cannot umount /data` 循环（361-364 s）→
+  `qcom,mdss-dsi-post-off-command`（379.6）→ `dsi_panel_power_off`（379.7）→ 音频 APR/GLINK 事务
+  （380.7，最后记录）→ 此后无写入。**无 panic、无 Show Blocked State、无 wr_ptr/underflow**；
+  `hung_task_panic=1`、timeout=60 有效却未触发 panic。
+- 结论：卡死点在 panel power-off 之后的关机后半段（音频/其它子系统 shutdown 或更后），不是 WRPTR 超时；
+  0001/0002 对熄屏/亮屏路径有效，但未覆盖 shutdown 路径。证据交 Sol 继续。
+- 另：kprobe 实验方法（`kprobe_events` + 只开 kprobes + trace_pipe 主机流）已可用，
+  卡死时因 USB 断开拿不到 trace 缓冲，需要"panic 路径 dump trace"才能一次拿全。
