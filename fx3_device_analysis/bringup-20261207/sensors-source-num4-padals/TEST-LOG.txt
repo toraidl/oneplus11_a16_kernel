@@ -1,0 +1,47 @@
+Key runtime output (2026-12-09 00:38 CST)
+
+== oplus_sensor4 load / probe ==
+$ insmod /data/local/tmp/oplus_sensor4.ko
+insmod_rc=0
+[ 2174.040065] oplus_devinfo_init call
+[ 2174.040386] oplus_devinfo_probe call
+[ 2174.040747] oplus_devinfo_probe success
+[ 2174.040753] pad_als_data_init call
+
+== /sys/bus/platform/drivers ==
+sensor_devinf3
+sensor_devinf4
+sensor_devinfo
+sensor_devinf4/soc:oplus_sensor   (bound)
+
+== /proc/sensor ==
+als_cali
+pad_als
+pressure_cali
+
+/proc/sensor/pad_als:
+blue_max_lux  cali_coe  green_max_lux  red_max_lux  row_coe  white_max_lux
+row_coe = 110 110
+
+== OPLUS HAL after restart ==
+getPadLightSensorCaliData coe[110, 110]
+getVicePadLightSensorCaliData coe[110, 110]
+
+== Android framework (still missing) ==
+dumpsys display:
+  mLightSensor=null
+  mAmbientLux=-1.0
+dumpsys sensorservice Sensor List: no light/als/tcs/prox entry
+/mnt/vendor/persist/sensors/sensors_list.txt: no tcs3408/alsps/light
+
+== Registry (present, but SSC does not publish) ==
+alsps
+alsps.als
+alsps.prox
+alsps_platform.als.fac_cal
+alsps_platform.prox.fac_cal
+tcs3408_common.als
+tcs3408_common.rgb
+tcs3408_common.flicker
+devinfo.als
+cct_platform.als.fac_cal
