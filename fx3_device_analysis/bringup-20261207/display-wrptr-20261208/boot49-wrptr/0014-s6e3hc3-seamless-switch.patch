@@ -1,0 +1,174 @@
+diff --git a/msm/dsi/dsi_display.c b/msm/dsi/dsi_display.c
+index 3867855..41192a4 100755
+--- a/msm/dsi/dsi_display.c
++++ b/msm/dsi/dsi_display.c
+@@ -14,6 +14,7 @@
+ 
+ #include "msm_drv.h"
+ #include "sde_connector.h"
++#include "sde_encoder.h"
+ #include "msm_mmu.h"
+ #include "dsi_display.h"
+ #include "dsi_panel.h"
+@@ -5499,6 +5500,9 @@ static bool dsi_display_validate_mode_seamless(struct dsi_display *display,
+ 
+ /* Private to dsi_display.c. The public DSI mode flags occupy bits 0-8. */
+ #define FX3_DSI_MODE_FLAG_RES_SWITCH BIT(9)
++#define FX3_DSI_MODE_FLAG_SEAMLESS_SWITCH BIT(10)
++#define FX3_DSI_MODE_FLAG_SEAMLESS_CHECKED BIT(11)
++#define FX3_DSI_MODE_FLAG_SEAMLESS_SENT BIT(12)
+ 
+ static void dsi_display_validate_dms_fps(struct dsi_display_mode *cur_mode,
+ 		struct dsi_display_mode *to_mode)
+@@ -8543,6 +8547,30 @@ int dsi_display_set_mode(struct dsi_display *display,
+ 	    display->panel->cur_mode->timing.h_active &&
+ 	    display->panel->cur_mode->timing.h_active != adj_mode.timing.h_active)
+ 		adj_mode.dsi_mode_flags |= FX3_DSI_MODE_FLAG_RES_SWITCH;
++	/* Preserve pair state if mode_set is repeated for the same target. */
++	if ((adj_mode.dsi_mode_flags & DSI_MODE_FLAG_DMS) &&
++	    display->panel->panel_mode == DSI_OP_CMD_MODE &&
++	    display->panel->name && strstr(display->panel->name, "S6E3HC3") &&
++	    adj_mode.timing.h_active == 1080 && adj_mode.timing.v_active == 2412 &&
++	    (adj_mode.timing.refresh_rate == 60 || adj_mode.timing.refresh_rate == 120)) {
++		u32 pair_state = 0;
++		struct dsi_display_mode *old = display->panel->cur_mode;
++
++		if (old->timing.h_active == adj_mode.timing.h_active &&
++		    old->timing.v_active == adj_mode.timing.v_active &&
++		    old->timing.refresh_rate == adj_mode.timing.refresh_rate)
++			pair_state = old->dsi_mode_flags &
++				(FX3_DSI_MODE_FLAG_SEAMLESS_SWITCH |
++				 FX3_DSI_MODE_FLAG_SEAMLESS_CHECKED |
++				 FX3_DSI_MODE_FLAG_SEAMLESS_SENT);
++		else if ((old->timing.refresh_rate == 60 && adj_mode.timing.refresh_rate == 120) ||
++			 (old->timing.refresh_rate == 120 && adj_mode.timing.refresh_rate == 60))
++			pair_state = FX3_DSI_MODE_FLAG_SEAMLESS_SWITCH;
++		adj_mode.dsi_mode_flags |= pair_state;
++	} else {
++		adj_mode.dsi_mode_flags &= ~(FX3_DSI_MODE_FLAG_SEAMLESS_SWITCH |
++			FX3_DSI_MODE_FLAG_SEAMLESS_CHECKED | FX3_DSI_MODE_FLAG_SEAMLESS_SENT);
++	}
+ 
+ 	memcpy(display->panel->cur_mode, &adj_mode, sizeof(adj_mode));
+ #if defined(CONFIG_PXLW_IRIS)
+@@ -8617,7 +8645,6 @@ int dsi_display_override_dma_cmd_trig(struct dsi_display *display,
+ static int dsi_display_pre_switch(struct dsi_display *display)
+ {
+ 	int rc = 0;
+-	int i;
+ 	struct dsi_display_mode *mode = display->panel->cur_mode;
+ 
+ 	rc = dsi_display_clk_ctrl(display->dsi_clk_handle,
+@@ -8628,9 +8655,33 @@ static int dsi_display_pre_switch(struct dsi_display *display)
+ 		goto error;
+ 	}
+ 
+-	if (display->panel->panel_mode == DSI_OP_CMD_MODE) {
+-		display_for_each_ctrl(i, display)
+-			(void)dsi_ctrl_wait_for_cmd_mode_mdp_idle(display->ctrl[i].ctrl);
++	if (mode && (mode->dsi_mode_flags & FX3_DSI_MODE_FLAG_SEAMLESS_SWITCH)) {
++		int tx_rc, idle_rc = 0, idx;
++		struct drm_encoder *encoder = display->bridge ?
++			display->bridge->base.encoder : NULL;
++
++		if (!(mode->dsi_mode_flags & FX3_DSI_MODE_FLAG_SEAMLESS_CHECKED)) {
++			tx_rc = sde_encoder_wait_for_event(encoder, MSM_ENC_TX_COMPLETE);
++			if (!display->ctrl_count || !display->ctrl[0].ctrl)
++				idle_rc = -ENODEV;
++			else
++				display_for_each_ctrl(idx, display) {
++					int wait_rc = dsi_ctrl_wait_for_cmd_mode_mdp_idle(
++						display->ctrl[idx].ctrl);
++
++					if (wait_rc && !idle_rc)
++						idle_rc = wait_rc;
++				}
++			DSI_INFO("FX3 S6E3HC3 seamless switch %u->%u Hz TX_COMPLETE rc=%d DSI_IDLE rc=%d\n",
++				 mode->timing.refresh_rate == 60 ? 120 : 60,
++				 mode->timing.refresh_rate, tx_rc, idle_rc);
++			if (tx_rc || idle_rc) {
++				DSI_ERR("FX3 S6E3HC3 seamless switch precheck failed; request full disable/enable recovery\n");
++				rc = -EUCLEAN;
++				goto error_ctrl_clk_off;
++			}
++			mode->dsi_mode_flags |= FX3_DSI_MODE_FLAG_SEAMLESS_CHECKED;
++		}
+ 	}
+ 
+ 	if (!mode || !(mode->dsi_mode_flags & DSI_MODE_FLAG_DMS_FPS) ||
+@@ -9481,6 +9532,13 @@ int dsi_display_enable(struct dsi_display *display)
+ 
+ 	mode = display->panel->cur_mode;
+ 
++	if ((mode->dsi_mode_flags & FX3_DSI_MODE_FLAG_SEAMLESS_SWITCH) &&
++	    (mode->dsi_mode_flags & FX3_DSI_MODE_FLAG_SEAMLESS_SENT)) {
++		DSI_INFO("FX3 S6E3HC3 seamless switch already sent for %u Hz; skip duplicate\n",
++			 mode->timing.refresh_rate);
++		goto error;
++	}
++
+ 	if (mode->dsi_mode_flags & FX3_DSI_MODE_FLAG_RES_SWITCH) {
+ 		mode->dsi_mode_flags &= ~FX3_DSI_MODE_FLAG_RES_SWITCH;
+ 		/* Settle the link before the first panel command at the new size. */
+@@ -9489,6 +9547,7 @@ int dsi_display_enable(struct dsi_display *display)
+ 		usleep_range(8000, 8100);
+ 	}
+ 
++
+ 	if (mode->dsi_mode_flags & DSI_MODE_FLAG_DMS) {
+ 		rc = dsi_panel_post_switch(display->panel);
+ 		if (rc) {
+@@ -9566,6 +9625,8 @@ int dsi_display_enable(struct dsi_display *display)
+ #ifdef OPLUS_FEATURE_DISPLAY
+ 		display->panel->ts_timestamp = ktime_get();
+ #endif /* OPLUS_FEATURE_DISPLAY */
++		if (mode->dsi_mode_flags & FX3_DSI_MODE_FLAG_SEAMLESS_SWITCH)
++			mode->dsi_mode_flags |= FX3_DSI_MODE_FLAG_SEAMLESS_SENT;
+ 		rc = dsi_panel_switch(display->panel);
+ 		if (rc)
+ 			DSI_ERR("[%s] failed to switch DSI panel mode, rc=%d\n",
+diff --git a/msm/dsi/dsi_drm.c b/msm/dsi/dsi_drm.c
+index 3f0ad86..3a751fc 100755
+--- a/msm/dsi/dsi_drm.c
++++ b/msm/dsi/dsi_drm.c
+@@ -177,6 +177,10 @@ static void dsi_convert_to_msm_mode(const struct dsi_display_mode *dsi_mode,
+ 		msm_mode->private_flags |= MSM_MODE_FLAG_SEAMLESS_DYN_CLK;
+ }
+ 
++#define FX3_DSI_MODE_FLAG_SEAMLESS_SWITCH BIT(10)
++#define FX3_DSI_MODE_FLAG_SEAMLESS_CHECKED BIT(11)
++#define FX3_DSI_MODE_FLAG_SEAMLESS_SENT BIT(12)
++
+ static int dsi_bridge_attach(struct drm_bridge *bridge,
+ 			enum drm_bridge_attach_flags flags)
+ {
+@@ -248,6 +252,29 @@ static void dsi_bridge_pre_enable(struct drm_bridge *bridge)
+ 
+ 	SDE_ATRACE_BEGIN("dsi_display_prepare");
+ 	rc = dsi_display_prepare(c_bridge->display);
++	if (rc == -EUCLEAN &&
++	    (c_bridge->display->panel->cur_mode->dsi_mode_flags & FX3_DSI_MODE_FLAG_SEAMLESS_SWITCH)) {
++		u32 recovery_mask = DSI_MODE_FLAG_DMS | DSI_MODE_FLAG_DMS_FPS |
++			DSI_MODE_FLAG_SEAMLESS | DSI_MODE_FLAG_DFPS |
++			DSI_MODE_FLAG_VBLANK_PRE_MODESET |
++			FX3_DSI_MODE_FLAG_SEAMLESS_SWITCH |
++			FX3_DSI_MODE_FLAG_SEAMLESS_CHECKED |
++			FX3_DSI_MODE_FLAG_SEAMLESS_SENT;
++		int recovery_rc;
++
++		DSI_INFO("FX3 S6E3HC3 seamless switch fallback: full disable/enable\n");
++		c_bridge->dsi_mode.dsi_mode_flags &= ~recovery_mask;
++		c_bridge->display->panel->cur_mode->dsi_mode_flags &= ~recovery_mask;
++		recovery_rc = dsi_display_disable(c_bridge->display);
++		if (recovery_rc)
++			DSI_ERR("FX3 S6E3HC3 fallback disable failed rc=%d\n", recovery_rc);
++		recovery_rc = dsi_display_unprepare(c_bridge->display);
++		if (recovery_rc)
++			DSI_ERR("FX3 S6E3HC3 fallback unprepare failed rc=%d\n", recovery_rc);
++		rc = dsi_display_prepare(c_bridge->display);
++		if (!rc)
++			DSI_INFO("FX3 S6E3HC3 fallback full prepare succeeded\n");
++	}
+ 	if (rc) {
+ 		DSI_ERR("[%d] DSI display prepare failed, rc=%d\n",
+ 		       c_bridge->id, rc);

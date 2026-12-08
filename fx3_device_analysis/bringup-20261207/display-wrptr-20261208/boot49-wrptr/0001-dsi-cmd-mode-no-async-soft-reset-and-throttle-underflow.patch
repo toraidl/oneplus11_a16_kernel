@@ -1,0 +1,69 @@
+--- a/msm/dsi/dsi_ctrl.c
++++ b/msm/dsi/dsi_ctrl.c
+@@ -2847,7 +2847,12 @@
+ 
+ 	/* DSI FIFO UNDERFLOW error */
+ 	if (error & 0xF00000) {
+-		if (cb_info.event_cb) {
++		u32 mask = 0;
++
++		if (dsi_ctrl->hw.ops.get_error_mask)
++			mask = dsi_ctrl->hw.ops.get_error_mask(&dsi_ctrl->hw);
++		/* no need to report FIFO underflow if already masked */
++		if (cb_info.event_cb && !(mask & (0x1b << 26))) {
+ 			cb_info.event_idx = DSI_FIFO_UNDERFLOW;
+ 			(void)cb_info.event_cb(cb_info.event_usr_ptr,
+ 						cb_info.event_idx,
+@@ -2871,10 +2876,25 @@
+ 	 * case and prevent us from re enabling interrupts until a full ESD
+ 	 * recovery is completed.
+ 	 */
+-	if (dsi_ctrl_check_for_spurious_error_interrupts(dsi_ctrl) &&
+-				dsi_ctrl->esd_check_underway) {
+-		dsi_ctrl->hw.ops.soft_reset(&dsi_ctrl->hw);
+-		return;
++	if (dsi_ctrl_check_for_spurious_error_interrupts(dsi_ctrl)) {
++		if (dsi_ctrl->esd_check_underway) {
++			dsi_ctrl->hw.ops.soft_reset(&dsi_ctrl->hw);
++			return;
++		}
++		if (dsi_ctrl->host_config.panel_mode == DSI_OP_CMD_MODE &&
++		    (error & 0xF00000) && dsi_ctrl->hw.ops.mask_error_intr) {
++			unsigned long flags;
++
++			spin_lock_irqsave(&dsi_ctrl->irq_info.irq_lock, flags);
++			dsi_ctrl->hw.ops.mask_error_intr(&dsi_ctrl->hw,
++					BIT(DSI_FIFO_UNDERFLOW), true);
++			spin_unlock_irqrestore(&dsi_ctrl->irq_info.irq_lock,
++					flags);
++			pr_warn_ratelimited(
++				"msm-dsi: dsi-ctrl-%d: mask CMD-mode FIFO underflow IRQ storm (err=0x%lx, cnt=%u)\n",
++				dsi_ctrl->cell_index, error,
++				dsi_ctrl->error_interrupt_count);
++		}
+ 	}
+ 
+ 	/* enable back DSI interrupts */
+@@ -4329,8 +4349,12 @@
+ 		dsi_ctrl->hw.ops.clear_error_status(&dsi_ctrl->hw,
+ 					DSI_ERROR_INTERRUPT_COUNT);
+ 	} else {
++		unsigned long flags;
++
++		spin_lock_irqsave(&dsi_ctrl->irq_info.irq_lock, flags);
+ 		dsi_ctrl->hw.ops.mask_error_intr(&dsi_ctrl->hw, idx,
+ 								mask_enable);
++		spin_unlock_irqrestore(&dsi_ctrl->irq_info.irq_lock, flags);
+ 		dsi_ctrl->hw.ops.clear_error_status(&dsi_ctrl->hw,
+ 					DSI_ERROR_INTERRUPT_COUNT);
+ 	}
+--- a/msm/dsi/dsi_display.c
++++ b/msm/dsi/dsi_display.c
+@@ -8735,6 +8735,7 @@
+ 
+ 	display = container_of(work, struct dsi_display, fifo_underflow_work);
+ 	if (!display || !display->panel ||
++	    (display->panel->panel_mode != DSI_OP_VIDEO_MODE) ||
+ 	    atomic_read(&display->panel->esd_recovery_pending)) {
+ 		DSI_DEBUG("Invalid recovery use case\n");
+ 		return;
