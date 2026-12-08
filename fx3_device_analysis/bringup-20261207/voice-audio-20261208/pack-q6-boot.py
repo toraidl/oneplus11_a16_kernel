@@ -94,7 +94,9 @@ def main():
     base = open(a.base, "rb").read()
     module = open(a.module, "rb").read()
     img = parse_boot(base)
-    cpio_raw, _ = gunzip_member(img["ramdisk"])
+    cpio_raw, footer = gunzip_member(img["ramdisk"])
+    if b"#BOOTCONFIG" not in footer:
+        die("base ramdisk has no #BOOTCONFIG footer; refusing to drop it")
     entries = cpio_entries(cpio_raw)
     names = [n for _, n, _ in entries]
     if names.count(TARGET) != 1:
@@ -108,7 +110,7 @@ def main():
     buf = io.BytesIO()
     with gzip.GzipFile(fileobj=buf, mode="wb", compresslevel=9, mtime=0) as gz:
         gz.write(new_cpio)
-    new_ram = buf.getvalue()
+    new_ram = buf.getvalue() + footer
 
     pg = img["pg"]
     hdr = bytearray(base[:pg])
@@ -124,7 +126,7 @@ def main():
         die(f"packed image {len(out)} exceeds boot cap {BOOT_CAP}")
 
     r = parse_boot(bytes(out))
-    r_cpio, _ = gunzip_member(r["ramdisk"])
+    r_cpio, r_footer = gunzip_member(r["ramdisk"])
     r_entries = cpio_entries(r_cpio)
     r_map = {n: b for _, n, b in r_entries}
     orig_map = dict((nn, bb) for _, nn, bb in entries)
