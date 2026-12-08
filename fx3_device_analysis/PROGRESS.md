@@ -14726,3 +14726,21 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 证据：
   [boot-45 REPORT](bringup-20261207/display-60hz-garble/boot45-res-guard-refresh/REPORT.md)、
   [Live Photo 日志](bringup-20261207/display-60hz-garble/logs/boot45-live-photo-display.txt)。
+
+## 2026-12-08 — boot-46 无缝 60/120 候选（离线通过，未刷机）
+
+- 由 Codex GPT-6 Luna（reasoningEffort=max）实现：同分辨率 S6E3HC3 60/120 保留
+  DMS/seamless 路径，发送切换命令前等待上一帧 `TX_COMPLETE` + DSI 空闲，
+  两个结果都记录；任一失败返回 `-EUCLEAN` 并在 `pre_enable` 里降级为完整
+  disable/unprepare/prepare；含重复调用幂等（`SEAMLESS_SENT` 跳过）。
+  0013 的全 modeset 路线已排除，0012 分辨率保护保留。
+- 离线校验：镜像 `1a3f09ad…`，22,225 × 4096 B；ABI/CRC/CFI 全通过，未解析
+  符号与 CRC 失配均为 0；ramdisk 仅 `msm_drm.ko` 变化；门控含
+  `no_full_modeset_route`、`failed_check_full_fallback`。
+- 源码核对：`goto error` 走 `mutex_unlock`+`return rc(0)`，无半初始化；
+  `sde_encoder_wait_for_event` 对 NULL encoder 返回 `-EINVAL`；无 pending 时
+  立即返回，最坏 `kickoff_timeout_ms`（默认 84 ms）后兜底。
+- 风险：若预检时 encoder 尚未绑定，将每次退化为全 modeset（日志 `rc=-22`
+  可辨）；`pre_enable` 内的回退路径未在真机跑过，失败即黑屏，回滚为 boot-45。
+- 实机验收与刷写未执行（热分析抓取进行中，避免重启打断）。
+- 证据：[boot-46 REPORT](bringup-20261207/display-60hz-garble/boot46-seamless/REPORT.md)。

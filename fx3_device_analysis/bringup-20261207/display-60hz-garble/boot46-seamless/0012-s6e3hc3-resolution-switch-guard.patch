@@ -1,0 +1,47 @@
+Restore the SM8250 4.19 settling delay when the Find X3's S6E3HC3
+switches resolution. Remember the width change at mode set and wait
+before issuing the first panel command in display enable.
+
+diff --git a/msm/dsi/dsi_display.c b/msm/dsi/dsi_display.c
+--- a/msm/dsi/dsi_display.c
++++ b/msm/dsi/dsi_display.c
+@@ -5497,6 +5497,9 @@
+ 	return rc;
+ }
+ 
++/* Private to dsi_display.c. The public DSI mode flags occupy bits 0-8. */
++#define FX3_DSI_MODE_FLAG_RES_SWITCH BIT(9)
++
+ static void dsi_display_validate_dms_fps(struct dsi_display_mode *cur_mode,
+ 		struct dsi_display_mode *to_mode)
+ {
+@@ -8533,6 +8536,14 @@
+ 			timing.h_active, timing.v_active, timing.refresh_rate,
+ 			adj_mode.priv_info->clk_rate_hz);
+ 
++	adj_mode.dsi_mode_flags &= ~FX3_DSI_MODE_FLAG_RES_SWITCH;
++	if ((adj_mode.dsi_mode_flags & DSI_MODE_FLAG_DMS) &&
++	    display->panel->panel_mode == DSI_OP_CMD_MODE &&
++	    display->panel->name && strstr(display->panel->name, "S6E3HC3") &&
++	    display->panel->cur_mode->timing.h_active &&
++	    display->panel->cur_mode->timing.h_active != adj_mode.timing.h_active)
++		adj_mode.dsi_mode_flags |= FX3_DSI_MODE_FLAG_RES_SWITCH;
++
+ 	memcpy(display->panel->cur_mode, &adj_mode, sizeof(adj_mode));
+ #if defined(CONFIG_PXLW_IRIS)
+ 	if (iris_is_chip_supported() && (display->config.panel_mode == DSI_OP_VIDEO_MODE))
+@@ -9469,6 +9480,14 @@
+ 	mutex_lock(&display->display_lock);
+ 
+ 	mode = display->panel->cur_mode;
++
++	if (mode->dsi_mode_flags & FX3_DSI_MODE_FLAG_RES_SWITCH) {
++		mode->dsi_mode_flags &= ~FX3_DSI_MODE_FLAG_RES_SWITCH;
++		/* Settle the link before the first panel command at the new size. */
++		DSI_INFO("FX3 S6E3HC3 resolution switch to %ux%u: wait 8 ms\n",
++			 mode->timing.h_active, mode->timing.v_active);
++		usleep_range(8000, 8100);
++	}
+ 
+ 	if (mode->dsi_mode_flags & DSI_MODE_FLAG_DMS) {
+ 		rc = dsi_panel_post_switch(display->panel);
