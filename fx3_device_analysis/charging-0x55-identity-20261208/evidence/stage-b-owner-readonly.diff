@@ -1,0 +1,257 @@
+--- a/fx3-bq28z610-bms.c
++++ b/fx3-bq28z610-bms.c
+@@ -9,8 +9,13 @@
+  */
+ #include <linux/bitops.h>
+ #include <linux/delay.h>
++#include <linux/device.h>
+ #include <linux/err.h>
+ #include <linux/i2c.h>
++#include <linux/jiffies.h>
++#include <linux/ktime.h>
++#include <linux/soc/qcom/smem.h>
++#include <linux/sysfs.h>
+ #include <linux/iio/iio.h>
+ #include <linux/mfd/syscon.h>
+ #include <linux/module.h>
+@@ -144,6 +149,7 @@
+ 	bool authenticated;
+ 	bool identity_valid;
+ 	u16 device_type;
++	unsigned long probe_identity_jiffies;
+ 	int soc;
+ 	int real_soc;
+ 	int current_ua;
+@@ -220,6 +226,216 @@
+ 	return fx3_bq_read_word(chip, BQ_REG_CNTL, val);
+ }
+ 
++
++/*
++ * Zero-new-write identity snapshot.  The CONTROL value below is only a
++ * readback of the DEVICE_TYPE selection already made during probe; this show
++ * method deliberately does not write a new CONTROL or ManufacturerAccess
++ * selector.  All other reads are direct standard telemetry commands.
++ */
++enum fx3_ident_index {
++	FX3_IDENT_TEMP,
++	FX3_IDENT_VOLT,
++	FX3_IDENT_FLAGS,
++	FX3_IDENT_RM,
++	FX3_IDENT_FCC,
++	FX3_IDENT_AI,
++	FX3_IDENT_TTE,
++	FX3_IDENT_TTF,
++	FX3_IDENT_CC,
++	FX3_IDENT_SOC,
++	FX3_IDENT_NR,
++};
++
++struct fx3_ident_reg {
++	u8 reg;
++	const char *name;
++};
++
++static const struct fx3_ident_reg fx3_ident_regs[FX3_IDENT_NR] = {
++	[FX3_IDENT_TEMP] = { BQ_REG_TEMP, "reg06_temperature" },
++	[FX3_IDENT_VOLT] = { BQ_REG_VOLT, "reg08_voltage" },
++	[FX3_IDENT_FLAGS] = { BQ_REG_FLAGS, "reg0a_flags" },
++	[FX3_IDENT_RM] = { BQ_REG_RM, "reg10_remaining_capacity" },
++	[FX3_IDENT_FCC] = { BQ_REG_FCC, "reg12_full_charge_capacity" },
++	[FX3_IDENT_AI] = { BQ_REG_AI, "reg14_average_current" },
++	[FX3_IDENT_TTE] = { BQ_REG_TTE, "reg16_time_to_empty" },
++	[FX3_IDENT_TTF] = { BQ_REG_TTF, "reg18_time_to_full" },
++	[FX3_IDENT_CC] = { BQ_REG_CC, "reg2a_cycle_count" },
++	[FX3_IDENT_SOC] = { BQ_REG_SOC, "reg2c_state_of_charge" },
++};
++
++#define FX3_SMEM_BATTERY_AUTH_ITEM	418
++#define FX3_AUTH_RESULT_LEN		44
++#define FX3_AUTH_MSG_OFF		4
++#define FX3_AUTH_RCV_OFF		24
++#define FX3_AUTH_MSG_LEN		20
++#define FX3_AUTH_K0_OFF			0
++#define FX3_AUTH_K1_OFF			44
++#define FX3_AUTH_WLS_OFF		88
++#define FX3_AUTH_K2_OFF			104
++#define FX3_AUTH_BLOCK_LEN		148
++
++static bool fx3_mem_nonzero(const u8 *p, size_t len)
++{
++	while (len--)
++		if (*p++)
++			return true;
++	return false;
++}
++
++static void fx3_auth_smem_summary(char *buf, ssize_t *off)
++{
++	size_t size = 0, avail;
++	void *mem;
++	const u8 *p;
++	int rc = 0;
++	int k0_result = 0, k1_result = 0, k2_result = 0;
++	bool k0_msg = false, k0_rcv = false, k1_msg = false, k1_rcv = false;
++	bool k2_msg = false, k2_rcv = false, wls = false;
++	bool truncated = false;
++
++	mem = qcom_smem_get(QCOM_SMEM_HOST_ANY, FX3_SMEM_BATTERY_AUTH_ITEM, &size);
++	if (IS_ERR(mem)) {
++		rc = PTR_ERR(mem);
++		*off += sysfs_emit_at(buf, *off, "auth_smem_rc=%d\n", rc);
++		return;
++	}
++
++	avail = size;
++	if (avail < FX3_AUTH_BLOCK_LEN)
++		truncated = true;
++	else
++		avail = FX3_AUTH_BLOCK_LEN;
++	p = mem;
++	if (avail >= FX3_AUTH_K0_OFF + FX3_AUTH_RESULT_LEN) {
++		memcpy(&k0_result, p + FX3_AUTH_K0_OFF, sizeof(k0_result));
++		k0_msg = fx3_mem_nonzero(p + FX3_AUTH_K0_OFF + FX3_AUTH_MSG_OFF, FX3_AUTH_MSG_LEN);
++		k0_rcv = fx3_mem_nonzero(p + FX3_AUTH_K0_OFF + FX3_AUTH_RCV_OFF, FX3_AUTH_MSG_LEN);
++	}
++	if (avail >= FX3_AUTH_K1_OFF + FX3_AUTH_RESULT_LEN) {
++		memcpy(&k1_result, p + FX3_AUTH_K1_OFF, sizeof(k1_result));
++		k1_msg = fx3_mem_nonzero(p + FX3_AUTH_K1_OFF + FX3_AUTH_MSG_OFF, FX3_AUTH_MSG_LEN);
++		k1_rcv = fx3_mem_nonzero(p + FX3_AUTH_K1_OFF + FX3_AUTH_RCV_OFF, FX3_AUTH_MSG_LEN);
++	}
++	if (avail >= FX3_AUTH_K2_OFF + FX3_AUTH_RESULT_LEN) {
++		memcpy(&k2_result, p + FX3_AUTH_K2_OFF, sizeof(k2_result));
++		k2_msg = fx3_mem_nonzero(p + FX3_AUTH_K2_OFF + FX3_AUTH_MSG_OFF, FX3_AUTH_MSG_LEN);
++		k2_rcv = fx3_mem_nonzero(p + FX3_AUTH_K2_OFF + FX3_AUTH_RCV_OFF, FX3_AUTH_MSG_LEN);
++	}
++	if (avail >= FX3_AUTH_WLS_OFF + 16)
++		wls = fx3_mem_nonzero(p + FX3_AUTH_WLS_OFF, 16);
++
++	*off += sysfs_emit_at(buf, *off,
++		"auth_smem_rc=%d\n"
++		"auth_smem_size=%zu\n"
++		"auth_smem_truncated=%u\n"
++		"auth_smem_scope=boot_handoff_not_fresh_proof\n"
++		"auth_k0_result=%d\nauth_k0_msg_nonzero=%u\nauth_k0_rcv_nonzero=%u\n"
++		"auth_k1_result=%d\nauth_k1_msg_nonzero=%u\nauth_k1_rcv_nonzero=%u\n"
++		"auth_k2_result=%d\nauth_k2_msg_nonzero=%u\nauth_k2_rcv_nonzero=%u\n"
++		"auth_wls_nonzero=%u\n",
++		rc, size, truncated, k0_result, k0_msg, k0_rcv,
++		k1_result, k1_msg, k1_rcv, k2_result, k2_msg, k2_rcv, wls);
++}
++
++static ssize_t identity_snapshot_show(struct device *dev,
++		struct device_attribute *attr, char *buf)
++{
++	struct fx3_bms *chip = dev_get_drvdata(dev);
++	int vals[FX3_IDENT_NR] = { 0 };
++	int rcs[FX3_IDENT_NR] = { 0 };
++	int control = 0, control_rc, errors = 0, i;
++	u64 start_ns, end_ns;
++	ssize_t off = 0;
++
++	mutex_lock(&chip->lock);
++	start_ns = ktime_get_boottime_ns();
++	control_rc = fx3_bq_read_word(chip, BQ_REG_CNTL, &control);
++	for (i = 0; i < FX3_IDENT_NR; i++)
++		rcs[i] = fx3_bq_read_word(chip, fx3_ident_regs[i].reg, &vals[i]);
++	end_ns = ktime_get_boottime_ns();
++	mutex_unlock(&chip->lock);
++
++	if (control_rc)
++		errors++;
++	for (i = 0; i < FX3_IDENT_NR; i++)
++		if (rcs[i])
++			errors++;
++
++	off += sysfs_emit_at(buf, off,
++		"format_version=1\n"
++		"read_scope=owner_direct_standard_commands_zero_new_write\n"
++		"boottime_ns_start=%llu\n"
++		"boottime_ns_end=%llu\n"
++		"sequence_duration_ns=%llu\n"
++		"probe_device_type=0x%04x\n"
++		"probe_identity_valid=%u\n"
++		"probe_identity_age_ms=%u\n",
++		start_ns, end_ns, end_ns - start_ns, chip->device_type,
++		chip->identity_valid,
++		chip->probe_identity_jiffies ?
++			jiffies_to_msecs(jiffies - chip->probe_identity_jiffies) : 0);
++	off += sysfs_emit_at(buf, off, "control_live_rc=%d\n", control_rc);
++	if (!control_rc)
++		off += sysfs_emit_at(buf, off,
++			"control_live=0x%04x\n"
++			"control_live_semantics=sticky_last_selected_control_readback\n",
++			control);
++	else
++		off += sysfs_emit_at(buf, off, "control_live=INVALID_READ_FAILED\n");
++
++	for (i = 0; i < FX3_IDENT_NR; i++) {
++		off += sysfs_emit_at(buf, off, "%s_rc=%d\n",
++			fx3_ident_regs[i].name, rcs[i]);
++		if (!rcs[i])
++			off += sysfs_emit_at(buf, off, "%s_raw=%d\n",
++				fx3_ident_regs[i].name, vals[i]);
++		else
++			off += sysfs_emit_at(buf, off, "%s_raw=INVALID_READ_FAILED\n",
++				fx3_ident_regs[i].name);
++	}
++
++	if (!rcs[FX3_IDENT_TEMP])
++		off += sysfs_emit_at(buf, off, "temperature_deci_c=%d\n",
++			vals[FX3_IDENT_TEMP] + TENTH_K_TO_TENTH_C);
++	if (!rcs[FX3_IDENT_VOLT])
++		off += sysfs_emit_at(buf, off, "voltage_uv=%d\n",
++			vals[FX3_IDENT_VOLT] * 1000);
++	if (!rcs[FX3_IDENT_RM])
++		off += sysfs_emit_at(buf, off, "remaining_capacity_uah=%d\n",
++			vals[FX3_IDENT_RM] * 1000);
++	if (!rcs[FX3_IDENT_FCC])
++		off += sysfs_emit_at(buf, off, "full_charge_capacity_uah=%d\n",
++			vals[FX3_IDENT_FCC] * 1000);
++	if (!rcs[FX3_IDENT_AI])
++		off += sysfs_emit_at(buf, off,
++			"current_ua_positive_discharge=%d\n",
++			-(int)(s16)vals[FX3_IDENT_AI] * 1000);
++	if (!rcs[FX3_IDENT_TTE])
++		off += sysfs_emit_at(buf, off, "time_to_empty_s=%d\n",
++			vals[FX3_IDENT_TTE] * 60);
++	if (!rcs[FX3_IDENT_TTF])
++		off += sysfs_emit_at(buf, off, "time_to_full_s=%d\n",
++			vals[FX3_IDENT_TTF] * 60);
++
++	off += sysfs_emit_at(buf, off,
++		"fw_version=UNAVAILABLE_ZERO_WRITE_POLICY\n"
++		"chemistry=UNAVAILABLE_ZERO_WRITE_POLICY\n"
++		"design_capacity=UNAVAILABLE_ZERO_WRITE_POLICY\n"
++		"serial_number=UNAVAILABLE_ZERO_WRITE_POLICY\n"
++		"errors=%d\n", errors);
++	fx3_auth_smem_summary(buf, &off);
++	return off;
++}
++static DEVICE_ATTR_RO(identity_snapshot);
++
++static struct attribute *fx3_bms_attrs[] = {
++	&dev_attr_identity_snapshot.attr,
++	NULL,
++};
++ATTRIBUTE_GROUPS(fx3_bms);
++
+ static bool fx3_valid_soc(int soc)
+ {
+ 	return soc >= 0 && soc <= 100;
+@@ -497,6 +713,7 @@
+ 		return -ENODEV;
+ 	}
+ 	chip->identity_valid = true;
++	chip->probe_identity_jiffies = jiffies;
+ 	dev_info(&client->dev, "read-only external gauge online, device_type=0x%04x\n", val);
+ 
+ 	chip->indio = devm_iio_device_alloc(&client->dev, 0);
+@@ -560,6 +777,7 @@
+ 	.driver = {
+ 		.name = "fx3-bq28z610-bms",
+ 		.of_match_table = fx3_bms_of_match,
++		.groups = fx3_bms_groups,
+ 	},
+ 	.probe = fx3_bms_probe,
+ 	.remove = fx3_bms_remove,
