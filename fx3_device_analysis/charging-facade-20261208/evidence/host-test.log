@@ -1,0 +1,137 @@
+host compiler: cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
++ cc -std=c11 -D_GNU_SOURCE -Wall -Wextra -Werror -Wno-error=unused-parameter -O2 -pthread host shim + real registry + real gauge API + real facade sources
+/home/bruce/.t3/worktrees/kernel_build/t3-0ae80e44-79d0e4f2b40c7724/fx3_device_analysis/charging-gauge-api-20261208/module/fx3_gauge_api.c: In function ‘fx3g_query’:
+/home/bruce/.t3/worktrees/kernel_build/t3-0ae80e44-79d0e4f2b40c7724/fx3_device_analysis/charging-gauge-api-20261208/module/fx3_gauge_api.c:109:56: warning: unused parameter ‘ignored’ [-Wunused-parameter]
+  109 |                       size_t ops_offset, fx3g_query_fn ignored)
+      |                                          ~~~~~~~~~~~~~~^~~~~~~
+TEST absent/deferred-readiness
+PASS initial bind has no BOARD provider: got -19
+PASS failed initial bind leaves binding untouched: got true
+PASS provision before core init is unavailable: got -19
+PASS facade core init/register/publish: got 0
+PASS published inactive facade defers acquire: got -11
+PASS deferred acquire leaves lease untouched: got true
+PASS gauge-link activation and typed bind: got 0
+PASS typed binding lease pins facade owner once: got 1
+PASS active typed binding lease blocks owner unload: got false
+PASS duplicate activation rejected: got -114
+TEST unavailable-facts
+PASS unprovisioned auth is ENODATA: got -61
+PASS failed auth query leaves caller storage alone: got true
+PASS unprovisioned platform is ENODATA: got -61
+PASS unprovisioned charge state is ENODATA: got -61
+PASS unprovisioned fastcharge state is ENODATA: got -61
+PASS unprovisioned facade telemetry is ENODATA: got -61
+PASS legacy design capacity has no fabricated constant: got 0
+PASS legacy UI SOC has no fabricated constant: got 0
+PASS legacy charging temperature has no fabricated constant: got 0
+PASS legacy fastcharge-started has no fabricated session: got false
+PASS provider-absent bus gate keeps documented compatibility default: got true
+PASS gauge-owned hardware telemetry remains ENODATA: got -61
+TEST provisioned-typed-facts
+PASS NULL auth sample rejected: got -22
+PASS zero auth timestamp rejected: got -22
+PASS provision auth fixture: got 0
+PASS older auth sample rejected as stale: got -116
+PASS provision platform fixture: got 0
+PASS provision charge fixture: got 0
+PASS SOC above 100 rejected: got -22
+PASS provision fastcharge fixture: got 0
+PASS provision telemetry fixture: got 0
+PASS query provisioned auth: got 0
+PASS auth state copied without collapse: got 1
+PASS auth freshness is source timestamp: got 1000
+PASS query provisioned platform: got 0
+PASS platform RF/FTM copied: got false
+PASS query provisioned charge: got 0
+PASS design capacity copied in mAh: got 4500
+PASS UI SOC copied in percent: got 57
+PASS charging temperature copied in deci-degC: got 251
+PASS query provisioned fastcharge: got 0
+PASS VOOC fixture state copied: got true
+PASS VOOC BCC max copied in mA: got 3000
+PASS query provisioned facade telemetry: got 0
+PASS pack voltage copied in uV: got 8700000
+PASS signed positive-into-pack current copied in uA: got -125000
+PASS telemetry freshness is source timestamp: got 1004
+PASS gauge legacy path sees parallel MOS unauthenticated fixture: got true
+PASS gauge legacy path sees provisioned design capacity: got 4500
+PASS gauge legacy path sees provisioned UI SOC: got 57
+PASS gauge legacy path sees provisioned charging temperature: got 251
+PASS gauge legacy path sees provisioned BCC status: got 3
+PASS gauge legacy path sees VOOC started fixture: got true
+PASS gauge legacy path sees VOOC in-progress fixture: got true
+PASS gauge legacy path sees VOOC reported type: got true
+PASS gauge legacy path does not invent PPS: got false
+PASS gauge legacy path does not invent UFCS: got false
+PASS gauge legacy path does not invent VOOCPHY: got false
+PASS observed fastcharge bus gate overrides provider-absent default: got false
+PASS facade fixture does not become gauge-owned telemetry: got -61
+PASS clear charge fact group: got 0
+PASS cleared charge fact returns ENODATA: got -61
+PASS clearing one fact leaves auth intact: got 0
+PASS reprovision charge after invalidation: got 0
+PASS clear charge fact again: got 0
+PASS invalidation does not resurrect an older charge sample: got -116
+PASS fresh charge sample accepted after invalidation: got 0
+TEST bounded-tracking
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track event accepted: got 0
+PASS track stats readable: got 0
+PASS twenty events accepted: got 20
+PASS oldest four overwritten at capacity: got 4
+PASS track capacity fixed: got 16
+PASS track ring bounded full: got 16
+PASS oldest retained sequence: got 5
+PASS newest retained sequence: got 20
+PASS read newest track event: got 0
+PASS newest event payload retained: got true
+PASS track receive timestamp recorded: got true
+PASS overwritten event unavailable: got -61
+PASS long track event accepted bounded: got 0
+PASS read long track event: got 0
+PASS long crux_info bounded to fixed event buffer: got 1023
+PASS track stats after seal reports: got 0
+PASS seal fault counted: got 1
+PASS unseal fault counted: got 1
+TEST concurrent-callback/provision
+PASS concurrent gauge callbacks and provisioning completed
+TEST lease-drain/module-unload/re-registration
+PASS acquire direct live facade lease: got 0
+PASS direct lease readiness success: got 0
+PASS typed binding plus direct lease each pin owner once: got 2
+PASS going owner cannot be pinned by new acquire: got -11
+PASS going-owner acquire leaves lease untouched: got true
+PASS start facade exit drain thread: got 0
+PASS unregister waits for live direct lease: got 0
+PASS drain rejects new acquire with ESHUTDOWN: got -108
+PASS all owner pins dropped after unbind/release: got 0
+PASS facade owner is unloadable after drain: got true
+PASS post-drain acquire is ENODEV: got -19
+PASS same ID re-registers after drain: got 0
+PASS facade reactivates after re-registration: got 0
+PASS re-registration starts with no retained facts: got -61
+PASS track stats after re-registration: got 0
+PASS re-registration does not retain track events: got 0
+PASS gauge-link exit drops typed lease pin: got 0
+PASS facade owner unloadable after ordered link exit: got true
+PASS final shutdown removes BOARD provider: got -19
+HOST-FACADE-LIFECHECK PASS 124/124 checks

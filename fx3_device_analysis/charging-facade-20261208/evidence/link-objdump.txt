@@ -1,0 +1,121 @@
+
+/home/bruce/.t3/worktrees/kernel_build/t3-0ae80e44-79d0e4f2b40c7724/fx3_device_analysis/charging-facade-20261208/artifacts/module-scratch/fx3_charging_facade_gauge_link.ko:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000000000 <__cfi_check>:
+       0:      	hint	#25
+       4:      	mov	x8, #9285
+       8:      	movk	x8, #10532, lsl #16
+       c:      	movk	x8, #42046, lsl #32
+      10:      	movk	x8, #691, lsl #48
+      14:      	cmp	x0, x8
+      18:      	b.eq	0x40 <__cfi_check+0x40>
+      1c:      	mov	x8, #48341
+      20:      	movk	x8, #31448, lsl #16
+      24:      	movk	x8, #41211, lsl #32
+      28:      	movk	x8, #32260, lsl #48
+      2c:      	cmp	x0, x8
+      30:      	b.ne	0x58 <__cfi_check+0x58>
+      34:      	adrp	x8, 0x0 <__cfi_check+0x34>
+		0000000000000034:  R_AARCH64_ADR_PREL_PG_HI21	.text+0x78
+      38:      	add	x8, x8, #0
+		0000000000000038:  R_AARCH64_ADD_ABS_LO12_NC	.text+0x78
+      3c:      	b	0x48 <__cfi_check+0x48>
+      40:      	adrp	x8, 0x0 <__cfi_check+0x40>
+		0000000000000040:  R_AARCH64_ADR_PREL_PG_HI21	.text+0x70
+      44:      	add	x8, x8, #0
+		0000000000000044:  R_AARCH64_ADD_ABS_LO12_NC	.text+0x70
+      48:      	cmp	x1, x8
+      4c:      	b.ne	0x58 <__cfi_check+0x58>
+      50:      	hint	#29
+      54:      	ret
+      58:      	mov	x0, x2
+      5c:      	hint	#29
+      60:      	b	0x60 <__cfi_check+0x60>
+		0000000000000060:  R_AARCH64_JUMP26	__cfi_check_fail
+
+0000000000000064 <$x.5>:
+      64:      	hint	#25
+      68:      	brk	#0x1
+      6c:      	udf	#0
+
+0000000000000070 <fx3_charging_facade_gauge_link_init.cfi_jt>:
+      70:      	hint	#34
+      74:      	b	0x74 <fx3_charging_facade_gauge_link_init.cfi_jt+0x4>
+		0000000000000074:  R_AARCH64_JUMP26	fx3_charging_facade_gauge_link_init
+
+0000000000000078 <fx3_charging_facade_gauge_link_exit.cfi_jt>:
+      78:      	hint	#34
+      7c:      	b	0x7c <fx3_charging_facade_gauge_link_exit.cfi_jt+0x4>
+		000000000000007c:  R_AARCH64_JUMP26	fx3_charging_facade_gauge_link_exit
+
+0000000000000080 <__cfi_check_fail>:
+      80:      	hint	#25
+      84:      	str	x30, [x18], #8
+      88:      	stp	x29, x30, [sp, #-16]!
+      8c:      	mov	x29, sp
+      90:      	cbz	x0, 0xd4 <__cfi_check_fail+0x54>
+      94:      	ldrb	w8, [x0]
+      98:      	cmp	w8, #4
+      9c:      	b.ls	0xb0 <__cfi_check_fail+0x30>
+      a0:      	ldp	x29, x30, [sp], #16
+      a4:      	ldr	x30, [x18, #-8]!
+      a8:      	hint	#29
+      ac:      	ret
+      b0:      	adrp	x9, 0x0 <__cfi_check_fail+0x30>
+		00000000000000b0:  R_AARCH64_ADR_PREL_PG_HI21	.rodata
+      b4:      	add	x9, x9, #0
+		00000000000000b4:  R_AARCH64_ADD_ABS_LO12_NC	.rodata
+      b8:      	adr	x10, #16
+      bc:      	ldrb	w11, [x9, x8]
+      c0:      	add	x10, x10, x11, lsl #2
+      c4:      	br	x10
+      c8:      	hint	#36
+      cc:      	mov	x2, xzr
+      d0:      	bl	0xd0 <__cfi_check_fail+0x50>
+		00000000000000d0:  R_AARCH64_CALL26	__ubsan_handle_cfi_check_fail_abort
+      d4:      	brk	#0x5502
+
+Disassembly of section .plt:
+
+0000000000000000 <.plt>:
+       0:      	<unknown>
+
+Disassembly of section .init.plt:
+
+0000000000000000 <.init.plt>:
+       0:      	<unknown>
+
+Disassembly of section .text.ftrace_trampoline:
+
+0000000000000000 <.text.ftrace_trampoline>:
+       0:      	<unknown>
+
+Disassembly of section .init.text:
+
+0000000000000000 <init_module>:
+       0:      	hint	#25
+       4:      	str	x30, [x18], #8
+       8:      	stp	x29, x30, [sp, #-16]!
+       c:      	mov	x29, sp
+      10:      	bl	0x10 <init_module+0x10>
+		0000000000000010:  R_AARCH64_CALL26	fx3_charging_facade_activate
+      14:      	ldp	x29, x30, [sp], #16
+      18:      	ldr	x30, [x18, #-8]!
+      1c:      	hint	#29
+      20:      	ret
+
+Disassembly of section .exit.text:
+
+0000000000000000 <fx3_charging_facade_gauge_link_exit>:
+       0:      	hint	#25
+       4:      	str	x30, [x18], #8
+       8:      	stp	x29, x30, [sp, #-16]!
+       c:      	mov	x29, sp
+      10:      	bl	0x10 <fx3_charging_facade_gauge_link_exit+0x10>
+		0000000000000010:  R_AARCH64_CALL26	fx3_charging_facade_deactivate
+      14:      	ldp	x29, x30, [sp], #16
+      18:      	ldr	x30, [x18, #-8]!
+      1c:      	hint	#29
+      20:      	ret

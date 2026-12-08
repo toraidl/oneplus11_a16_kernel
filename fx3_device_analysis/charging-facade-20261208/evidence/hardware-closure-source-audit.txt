@@ -1,0 +1,43 @@
+Facade hardware-closure source audit
+====================================
+
+Searched module/fx3_facade_core.c, module/fx3_facade_gauge_link.c, module/fx3_charging_facade.h, and module/fx3_charging_facade_internal.h.
+
+Forbidden hardware/binding constructs (each count must be 0):
+i2c_add_driver               0
+module_i2c_driver            0
+of_device_id                 0
+MODULE_DEVICE_TABLE          0
+platform_driver_register     0
+power_supply_register        0
+regmap_                      0
+gpio_request                 0
+gpiod_                       0
+spi_register_driver          0
+usb_register                 0
+i2c_smbus                    0
+of_property                  0
+3-0055                       0
+0x55                         0
+
+Lifecycle/type-boundary anchors:
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_gauge_link.c:5: * fx3_gauge_api_bind() from becoming an unload-blocking self-pin in the
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_core.c:44:	struct fx3_gauge_api_binding *binding;
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_core.c:563:static const struct fx3_gauge_input_ops fx3facade_input_ops = {
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_core.c:661:	struct fx3_gauge_api_binding *binding = NULL;
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_core.c:680:	ret = fx3_gauge_api_bind(FX3_PROVIDER_ID_BOARD, &fx3facade_input_ops,
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_core.c:698:	struct fx3_gauge_api_binding *binding = NULL;
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_core.c:708:		fx3_gauge_api_unbind(binding);
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_core.c:717:		.id = FX3_PROVIDER_ID_BOARD,
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_core.c:737:	ret = fx3_provider_register(&desc, &token);
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_core.c:739:		ret = fx3_provider_publish(token);
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_core.c:741:		fx3_provider_unregister(token);
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_core.c:758:	struct fx3_gauge_api_binding *binding;
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_core.c:772:		fx3_gauge_api_unbind(binding);
+fx3_device_analysis/charging-facade-20261208/module/fx3_facade_core.c:774:		fx3_provider_unregister(token);
+
+Copied typed public header identities:
+6efbe227e0d83701910703be87d3984cc19ae9f65338e2859c2cb3caf79abdcd  fx3_device_analysis/charging-facade-20261208/module/fx3_gauge_api.h
+6efbe227e0d83701910703be87d3984cc19ae9f65338e2859c2cb3caf79abdcd  fx3_device_analysis/charging-gauge-api-20261208/module/fx3_gauge_api.h
+b72364690f784551b229c151ee379d888538296dda637b14d1de738bbb03814a  fx3_device_analysis/charging-facade-20261208/module/fx3_provider_registry.h
+b72364690f784551b229c151ee379d888538296dda637b14d1de738bbb03814a  fx3_device_analysis/charging-gauge-api-20261208/module/fx3_provider_registry.h

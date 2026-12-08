@@ -15086,3 +15086,11 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 待实机：刷写 + 四项回归（8 devices / 5 条 Probe success / 预览出帧 / 基带
   Q_V1_P14 + SIM LOADED）。预览用两次间隔 2 s 的 screencap 比对证明刷新，
   并检查 `cam_csiphy_core_cfg` 的 `lane_enable` 是否已是 0x2a。
+
+## 2026-12-08 — Charging facade typed producer offline; gate PASS, gauge CFI erratum blocks runtime
+
+- Implemented `fx3_device_analysis/charging-facade-20261208/`: hardware-free BOARD facade core plus a separate gauge-link lifetime module. The split avoids the registry lease becoming an unload-blocking self-pin. Host lifecycle proof passes 124/124 with deferred readiness, unavailable-fact paths, stale-freshness fencing, bounded tracking, concurrent callback/provision completion, lease drain, re-registration, and ordered unload.
+- Strict external Kbuild against pinned boot-28 inputs passes: exact Image/config/Module.symvers, CRCs including `module_layout`, peer registry/gauge CRCs, empty namespaces, exact vermagic, no hardware imports/matches, ThinLTO/CFI compile/link evidence. Facade core `8e0d3eb0…`, gauge link `094116ca…` (artifacts intentionally uncommitted).
+- Honest runtime boundary: the facade provisions nothing itself; auth/platform/charge/fastcharge/telemetry remain `-ENODATA` until real source owners provision them. It cannot bind or touch 0x55. Shim retirement must remove `lib/modules/5.15/fx3-bq28z610-bms.ko` plus its `modules.load`/`modules.dep` rows in the same manifest generation that admits the real gauge.
+- Important blocker found: the merged gauge API's `fx3g_query()` erases typed callbacks to `int (*)(void *, void *)`; same-generation Clang userspace probe shows exact typed indirect call succeeds but the erased form CFI-traps (`erased_rc=132`). Offline modules are CFI-instrumented and the gate passes, but kernel typed runtime is blocked until `fx3g_query()` is replaced with statically typed per-snapshot dispatch.
+- No device, packaging, push, or hardware access. Report: [charging facade](charging-facade-20261208/REPORT.md).

@@ -1,0 +1,40 @@
+PASS facade core modversion import count is 14 (actual 14)
+PASS gauge link modversion import count is 4 (actual 4)
+PASS facade core module_layout import present
+PASS gauge link module_layout import present
+PASS facade core: every import exists in pinned kernel/peer Module.symvers
+PASS facade core: every import CRC exactly matches authoritative peer/kernel CRC
+PASS facade core: all import namespaces are empty
+PASS gauge link: every import exists in pinned kernel/peer Module.symvers
+PASS gauge link: every import CRC exactly matches authoritative peer/kernel CRC
+PASS gauge link: all import namespaces are empty
+PASS facade core registry imports are exactly register/publish/unregister
+PASS facade core gauge imports are exactly bind/unbind
+PASS gauge link facade imports are exactly activate/deactivate
+PASS MODVERSIONS preserved
+PASS CFI_CLANG preserved
+PASS ThinLTO preserved
+PASS authoritative signing policy retains CONFIG_MODULE_SIG=y
+PASS authoritative signing policy retains CONFIG_MODULE_SIG_ALL=y
+PASS CONFIG_MODULE_SIG_FORCE remains unset
+PASS facade core vermagic exactly matches pinned release/options
+PASS gauge link vermagic exactly matches pinned release/options
+PASS facade core depends exactly on registry and gauge API
+PASS gauge link depends exactly on facade core
+PASS facade core has no aliases, firmware tags, or softdeps
+PASS gauge link has no aliases, firmware tags, or softdeps
+PASS both modules carry GPL v2 license
+PASS facade core exports exactly the typed provisioning/lifecycle API
+PASS gauge link exports no symbols
+PASS facade core undefined runtime imports are only core kernel memory/locking/time plus typed lifecycle peers
+PASS gauge link undefined runtime imports are only CFI plus facade lifecycle operations
+PASS no hardware probe, bus, power-supply, GPIO, or register-access imports
+PASS no I2C/OF/platform driver-match symbols in either ELF
+PASS facade/link CFI check and failure symbols present
+PASS rebuilt gauge peer has CFI check/slowpath symbols
+PASS rebuilt gauge peer typed indirect callbacks are preceded by CFI slowpath checks
+PASS compile commands contain ThinLTO, CFI and cross-DSO CFI flags
+PASS both module links use ThinLTO objects
+PASS strict modpost completed without unresolved-symbol errors
+PASS strict modpost consumed real registry and gauge peer Module.symvers
+PASS both ELF outputs are AArch64 relocatable modules
