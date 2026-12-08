@@ -1,0 +1,134 @@
+# 相机模块首次实机测试（2026-12-08）
+
+## 结论
+
+相机「包」（6 个内核模块）已首次在实机上加载并跑通大半条链路：
+
+- 加载前：`/dev/video*` 不存在、`lsmod` 无相机模块、vendor 里也没有；
+  相机 provider 每 ~5 s 在 `CameraModule::init()` 里 SIGABRT（同时是发热来源之一）。
+- 加载后：`/dev/video0`、`/dev/video1` 出现；**5/5 物理 sensor probe 成功**；
+  provider 稳定运行、枚举到 **8 个相机设备**、不再崩溃；相机 App 能起，
+  IFE 已 acquire、CSIPHY 已配置、sensor 已 stream on。
+- 仍有一个阻断点：IFE 启动时 VFE 拒绝命令 58，`cam_ife_mgr_start_hw` 返回
+  `-EINVAL`，因此预览无法出图。
+
+## 加载的模块（哈希与本地清单一致）
+
+| 模块 | SHA-256 |
+|---|---|
+| `camera.ko` | `b1646858dff0f0018665450e8258da3e18ce77c3b8b6be056f9a3479f56b0699` |
+| `camcc-sm8250.ko` | `761bae46793a0c69c9325beb50da5ff831de2c530bd091cbd1ac8bc1b72a3987` |
+| `qcom-i2c-pmic.ko` | `5bc60447d2d08576a3fc970afbe833804baf46a92ef7fa8a747b5b2acf1f13dc` |
+| `qcom_pm8008-regulator.ko` | `128cd4570370fbd8c9c1d8c5e26ab9dd1e33dcac9521025f7f965a6b7e9811a0` |
+| `pm8008-pinctrl-gpio.ko` | `6e11f5157290f2bd82868ffab72266d187f90307178c88470748c8e17aafd607` |
+| `leds-qpnp-flash-v2.ko` | `c67db513461e7cda5f3dd6e1c01a975f48c026eb3234991a9555de86fce92449` |
+
+按依赖顺序 `insmod` 全部 `rc=0`：
+`qcom-i2c-pmic → qcom_pm8008-regulator → pm8008-pinctrl-gpio →
+camcc-sm8250 → leds-qpnp-flash-v2 → camera`。
+
+## Sensor probe（5/5）
+
+```
+slot:0 addr:0x20 sensor_id:0x766   主摄 IMX766
+slot:1 addr:0x34 sensor_id:0x766f  超广 IMX766
+slot:2 addr:0x20 sensor_id:0x615   GC5035
+slot:3 addr:0x5a sensor_id:0x30d5  长焦/微距
+slot:4 addr:0x7e sensor_id:0x5035  前摄
+```
+
+## Provider
+
+| 阶段 | 结果 |
+|---|---|
+| 加载前 | `restarting`，每 ~5 s SIGABRT（`CameraModule::init`） |
+| 加载后重启 | `running`，`Number of camera devices: 8`，crash 计数 0 |
+
+## 打开相机时的链路进展
+
+```
+CAM-CRM: cam_req_mgr_workq_create ... 线程创建
+CAM-ISP: cam_ife_hw_mgr_print_acquire_info: Acquired Single IFE[1] with [12 pix] [0 pd] [3 rdi] ports for ctx:4
+CAM-CSIPHY: cam_csiphy_core_cfg: CAM_START_PHYDEV: 3, Type: DPHY, slot: 0, Datarate: 2457600000
+CAM-SENSOR: CAM_START_DEV Success for sensor_id:0x766
+CAM-FLASH: CAM_START_DEV for dev_hdl: 0x8e0106
+CAM-ICP: cam_icp_v1_download_fw: Downloading firmware CAMERA_ICP.elf → FW download done successfully
+```
+
+## 阻断点
+
+```
+CAM_ERR: CAM-ISP: cam_vfe_top_ver3_process_cmd: 720: Error, Invalid cmd:58
+CAM_ERR: CAM-ISP: cam_ife_mgr_start_hw: 7197: VFE process cmd failed for rsrc_id:0, rc:-22
+```
+
+- 枚举 `enum cam_isp_hw_cmd_type`（`drivers/cam_isp/isp_hw_mgr/isp_hw/include/cam_isp_hw.h:150`）
+  中索引 58 = `CAM_ISP_HW_CMD_GET_PATH_PORT_MAP`。
+- `cam_vfe_top_ver3_process_cmd` 把该命令与其他若干命令一起归入 `default`，
+  打印 `Invalid cmd` 并返回 `-EINVAL`。
+- 另有一条 `CAM-ICP: cam_icp_v1_power_collapse: WFI poll timed out: status=0x00000200`
+  警告（固件已成功下载，暂未判断影响）。
+
+## 附带收益
+
+相机 provider 不再崩溃循环，Neon 热分析里的第二大热源（50.1 次/秒进程创建、
+`vendor.camera-provider-2-4` 每 5 s SIGABRT）已消除。需注意当前模块是手动
+`insmod`，**重启后失效**；要持久化需放进 `/vendor/lib/modules/5.15/` 并在
+`modules.load`/`modules.dep` 中登记。
+
+## 下一步
+
+1. 定位 `CAM_ISP_HW_CMD_GET_PATH_PORT_MAP` 在该 VFE 版本上的正确处理路径
+   （是缺 case，还是 hw 版本/DT 映射不匹配导致 cmd 被错发）。
+2. 修复后重测：预览出图、拍照、5 路 sensor 切换。
+3. 稳定后把 6 个模块固化进 vendor 镜像。
+
+## 证据
+
+- `loaded-and-start-20261208.txt`（lsmod、video 节点、dmesg 相机段）
+- `provider-state-20261208.txt`（设备数、服务状态、崩溃计数）
+
+## 与 4.19 techpack（`~/android_kernel_oneplus_sm8250/techpack/camera-oneplus`）对照
+
+### 命令表规模不同
+
+| 版本 | `enum cam_isp_hw_cmd_type` |
+|---|---|
+| 4.19 OnePlus | 到 `CAM_ISP_HW_CMD_MAX` 约 25 项，**没有任何 `IFE_DEBUG_CFG`** |
+| 5.15 移植 | 90+ 项，`IFE_DEBUG_CFG` 为**索引 58** |
+
+即 5.15 用的是**更新一代 camera 驱动**，Kona 的 VFE top 仍是 `ver3`，新命令没有对应实现。
+
+### cmd 58 的确切身份
+
+用脚本对枚举逐项编号确认（不是靠数行）：
+
+```
+ 55  CAM_ISP_HW_NOTIFY_OVERFLOW
+ 56  CAM_ISP_HW_CMD_IS_PDAF_RDI2_MUX_EN
+ 57  CAM_ISP_HW_CMD_GET_PATH_PORT_MAP
+ 58  CAM_ISP_HW_CMD_IFE_DEBUG_CFG      ← 日志里的 Invalid cmd:58
+```
+
+- 5.15 `cam_vfe_top_ver3.c` **没有** `CAM_ISP_HW_CMD_IFE_DEBUG_CFG` 分支 → 落到
+  `default` 打印 `Invalid cmd:58` 并返回 `-EINVAL`。
+- 同一个命令在 `cam_vfe_top_ver4.c:1081` 有完整实现（把 perf counter 值写进
+  `top_priv->perf_counters[]`），`cam_vfe_bus_ver3.c:4370` 实现了总线那一半
+  （`disable_ife_mmu_prefetch`）。
+- 发送方是 `cam_ife_hw_mgr_set_hw_debug_config()`（`cam_ife_hw_mgr.c:7034`），
+  对每个已 acquire 的 VFE 资源无条件发送；该处失败只打 `CAM_DBG`，**不致命**。
+
+### SET_CAMIF_DEBUG 在两边都在
+
+- 4.19：`cam_vfe_camif_ver3.c:743` 处理。
+- 5.15：`cam_vfe_camif_ver3.c:878` 同样处理，逻辑一致（保存 `camif_debug`）。
+- 因此 `cam_ife_mgr_start_hw: VFE process cmd failed rsrc_id:0 rc:-22` 这条
+  仍需进一步定位到底打到哪个 rsrc（top 还是 camif），目前证据不足以定论。
+
+### 结论
+
+- VFE debug 命令缺失属于**日志噪声级**问题（发送点失败不致命），不是黑屏/无图的
+  直接原因，但应当补齐 `ver3` 的 `IFE_DEBUG_CFG` 分支以消除误判。
+- 真正影响画质的是 CCI 侧：`CCI0_I2C_M0_Q1 NACK`（Slave `0x18`）与
+  `oplus_shift_sensor_mode: Invalid ov32c slave address`，指向 AF/执行器或
+  EEPROM 的从机地址映射沿用了别的机型（`ov32c`），不是 Kona 的配置。

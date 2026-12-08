@@ -14779,3 +14779,23 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 待查：与 S10 成功时纯手动、先加载 MHI 组再启 rproc 的差异（当前 rc 在
   post-fs 即尝试启动，MHI 组要等 pci_ready）。
 - 证据：[REPORT.md](bringup-20261207/vendor-modem-flash-20261209/REPORT.md)。
+
+## 2026-12-08 — 相机包首次实机验证：8 个设备、5/5 sensor、预览出图
+
+- 手动加载 6 个相机模块（哈希与本地清单一致，依赖顺序 insmod 全 rc=0）后：
+  `/dev/video0/1` 出现，**5/5 sensor probe 成功**（0x766 主摄、0x766f 超广、
+  0x615、0x30d5、0x5035），provider 由每 5 s 崩溃循环变为 running 且
+  `Number of camera devices: 8`，相机 App 可启动并**实际出预览帧**（截图证据）。
+  该崩溃循环同时是热分析里的第二大热源，随之消除。
+- 加载方式为 `/data` 手动 insmod，重启即失效；持久化需固化进 vendor 镜像。
+- 与 4.19 techpack 对照：`Invalid cmd:58` = `CAM_ISP_HW_CMD_IFE_DEBUG_CFG`，
+  4.19 枚举中根本没有该命令（仅 ~25 项），5.15 为 90+ 项的新一代驱动；
+  `cam_vfe_top_ver3` 缺该分支（`ver4:1081`、`bus_ver3:4370` 有），但发送点失败
+  仅 `CAM_DBG`，属非致命噪声。`SET_CAMIF_DEBUG` 在 4.19 与 5.15 的
+  `cam_vfe_camif_ver3` 中均有实现。
+- 现存画质问题指向 CCI：`CCI0_I2C_M0_Q1 NACK`（Slave 0x18）与
+  `oplus_shift_sensor_mode: Invalid ov32c slave address`，疑为 AF/EEPROM 从机
+  地址沿用了其他机型配置。
+- 证据：[REPORT.md](bringup-20261207/camera-live-20261208/REPORT.md)、
+  [启动日志](bringup-20261207/camera-live-20261208/cam-start-20261208.txt)、
+  [预览截图](bringup-20261207/camera-live-20261208/preview-screenshot-20261208.png)。
