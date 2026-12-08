@@ -14971,3 +14971,28 @@ review-charging-20261205/runtime-20261205-neon2/.
 - INFERRED trigger mechanism: the live boot-45 FDT lacks QG IIO channel names, so the SMB5 external `bms` fallback is active. Charge-termination and JEITA workers stop on unsupported channels before gauge I2C. The surviving kworker path is `power_supply_changed_work` -> power-supply LED `STATUS` read -> SMB5 `CAPACITY` -> stopgap gauge full refresh; one logical status evaluation can fan out into ten separate gauge I2C transfers, matching the 92-line burst shape. Exact historical initiator remains UNVERIFIED because the reserve5 boot/vendor attribution is unresolved.
 - Classification: benign suspend-edge retry storm/integration hygiene issue, not persistent GENI starvation and not a hardware permission failure. No pinned-kernel patch proposed; log suppression, retries, or GENI/core ordering changes are not justified. A bounded coordinator-only capture script and exact command were prepared but not executed.
 - Evidence: [REPORT.md](geni-se-resources-eacces-20261208/REPORT.md), [capture-geni-pm-once.sh](geni-se-resources-eacces-20261208/capture-geni-pm-once.sh), [LIVE-FDT-SMB5-IOCHANNELS.txt](geni-se-resources-eacces-20261208/LIVE-FDT-SMB5-IOCHANNELS.txt).
+
+## 2026-12-08 — 基带自动化打通：qcrild 时序是 SIM/基带的关键；数据 PDN 仍失败
+
+- 合并镜像（相机 6 模块 + modem 3 处补丁）刷入后开机正常。关键修正是**把 qcrild 推迟到
+  `sys.boot_completed=1` 之后再启动**：更早启动（class_main ~11 s 或固定 22 s）时 modem 会上电
+  （`PON_SUCCESS`），但 `vendor.radio.qcril_pre_init_lock_held` 一直为 1，QMI 一个都不建、
+  `gsm.version.baseband` 为空、SIM 不出。
+- 改对后实机验证（boot 2152，vendor `ed2c4d93…`）：
+  `qcril_pre_init_lock_held=0`、`gsm.version.baseband=Q_V1_P14,Q_V1_P14`、`gsm.sim.state=LOADED`、
+  `gsm.operator.alpha=CHN-CT`、`rproc=running`、`fx3_modem_mhi` 6.26 s、qcrild 22.15 s、
+  ESOC_PWR_ON 22.39 s、PON_SUCCESS 25.76 s。
+- 也验证了两个危险点：`stop vendor.qcrild` 会让 per_mgr 把 modem 断电（再次拉起触发
+  `MDM2AP_ERRFATAL`）；`svc data disable/enable` 同样会复位 modem。实验时不要用这两个动作。
+- **仍未解决**：数据 PDN 建不起来，`SETUP_DATA_CALL` 返回 `OEM_DCFAILCAUSE_4(0x1004)`，
+  `rmnet_mhi0` 一直 DOWN，因此没有默认数据、没有 IMS PDN、VoLTE 不注册、无法通话。
+  modem 本身已发布 IMS 服务（`qrtr-lookup` node 3 service 33 "IMS application service"），
+  但 `QmiImssClient: QMI_IMS_SETTINGS_GET_POL_MGR_CONFIG_REQ_V01 ret 1`、
+  `VirtualIMSService: CommService unavalible on slot0`。
+- 相机侧：本版镜像 `modules.dep` 缺 4 个模块条目（modprobe 直接拒绝加载，`insmod` 才行），
+  已在树里补齐（下一版生效，镜像 `acf1c905…`）；手动 insmod 后 CAMX 仍报
+  `media device enumerate entities failed -2147483558`，属相机线程范围。
+- 环境约束：熄屏 LP1 显示互斥锁死锁会让 `adb reboot`/`adb reboot fastboot` 黑屏卡死（今日 3 次），
+  重启优先用 `echo b > /proc/sysrq-trigger`，进 fastbootd 需人工按键。
+- 后续：数据 PDN + VoLTE 交给 Devin SWE-2.1（medium）分析解决，任务
+  `node:delegated-task:…:6e8ab34e-1a9b-4c8f-83a7-8ec36b1c6c50`。
