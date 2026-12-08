@@ -15062,3 +15062,17 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 实机：8 devices、provider ready、ICP 固件下载成功、SMMU warning 非致命、
   节点齐全。5 个物理 id 属正常，8 为逻辑相机数。
 - 仍未验证：预览出帧（0001 C-PHY 修复未上机验证）。
+
+## 2026-12-08 — 线索（来自「快充问题」线程）：挂起边沿有非冻结 work 活动，s2idle 只有 65 ms
+
+- 该线程在 s2idle 边沿做只读 tracefs 采集时观察到：一次**仅 65 ms** 的 s2idle 周期里出现
+  约 **1,020 条 `rpm_return_int ret=-13`（-EACCES）**，来自大量无关设备（soc、dbb1、smp2p-npu、
+  两颗 CCI、apps-smmu、5-0008 等），同一窗口内 `power_supply_changed_work` 跑过 12 次。
+- 解释：这是"挂起边沿 runtime PM 已关闭"的通用返回，说明**挂起窗口里仍有非冻结 work 在活动**；
+  65 ms 就退出说明设备**没有真正睡下去**（或有东西持续拉醒）。
+- 与本线程正在查的"熄屏/重启黑屏卡死"很可能同区：一个是该睡没睡，一个是睡下去回不来。
+  在归因显示驱动之前，应先用同一套 trace（扩展 `sde_encoder`/`dsi_panel`/`drm` 事件点 +
+  freeze 前写 `/dev/kmsg` 唯一标记，便于与 reserve5 槽位按 boot ID + 单调时钟对齐）确认
+  设备到底有没有进入 s2idle。
+- 采集脚本由该线程提供（目录 `fx3_device_analysis/charging-s2idle-20261208/`），只读、宿主落盘、
+  不写分区、不 insmod、EXIT trap 关 tracefs；本线程只在自己的副本上扩展事件集与 kmsg 标记。
