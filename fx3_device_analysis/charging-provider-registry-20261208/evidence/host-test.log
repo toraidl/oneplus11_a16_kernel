@@ -1,0 +1,75 @@
+host compiler: cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
++ cc -std=c11 -D_GNU_SOURCE -Wall -Wextra -Werror -O2 -pthread -Ihost-test/include -Imodule host-test/host_kernel_shim.c host-test/fx3pr_host_test.c module/fx3_provider_registry.c -o artifacts/host-test/fx3pr_host_test
+fx3pr host lifecycle shim test: pthread/model only, not kernel runtime
+TEST absent/unready/builtin-owner
+PASS initial absent acquire: got -19
+PASS initial absent acquire: got -19
+PASS initial absent acquire: got -19
+PASS initial absent acquire: got -19
+PASS initial absent acquire: got -19
+PASS initial absent acquire: got -19
+PASS initial absent acquire: got -19
+PASS initial absent acquire: got -19
+PASS register built-in owner: got 0
+PASS unpublished acquire: got -11
+PASS publish built-in provider: got 0
+PASS acquire published built-in provider: got 0
+PASS check built-in provider: got 0
+PASS unregister built-in provider: got 0
+PASS post-unregister acquire: got -19
+TEST bad-inputs
+PASS register null descriptor: got -22
+PASS register null token output: got -22
+PASS register missing callback: got -22
+PASS register count ID: got -34
+PASS register negative ID: got -34
+PASS publish null token: got -22
+PASS acquire count ID: got -34
+PASS acquire negative ID: got -34
+PASS acquire null lease output: got -22
+PASS check null lease: got -22
+PASS unregister null token: got -22
+PASS release null lease no-op
+TEST duplicate-active
+PASS register duplicate-test provider: got 0
+PASS active duplicate register: got -17
+PASS unregister duplicate-test provider: got 0
+TEST callback-errno
+PASS register callback provider: got 0
+PASS publish callback provider: got 0
+PASS acquire propagates callback ENODATA: got -61
+PASS failed acquire leaves output untouched: got true
+PASS acquire callback provider: got 0
+PASS callback ENODATA propagated: got -61
+PASS callback EAGAIN propagated: got -11
+PASS callback success propagated: got 0
+PASS callback call count: got 5
+PASS unregister callback provider: got 0
+TEST module-pin
+PASS register module-owned provider: got 0
+PASS publish module-owned provider: got 0
+PASS acquire module-owned provider: got 0
+PASS lease module ref count: got 1
+PASS lease module pin blocks unload: got false
+PASS release drops module ref: got 0
+PASS released module can unload: got true
+PASS going owner acquire fails: got -11
+PASS failed acquire leaves no ref: got 0
+PASS unregister module-owned provider: got 0
+TEST acquire-remove-drain-reregister
+PASS register drain provider: got 0
+PASS publish drain provider: got 0
+PASS acquire lease before drain: got 0
+PASS create unregister thread: got 0
+PASS unregister waits for active lease: got 0
+PASS draining acquire rejected: got -108
+PASS draining duplicate register rejected: got -17
+PASS join unregister thread: got 0
+PASS drain unregister result: got 0
+PASS completion waiter drained: got 0
+PASS drained ID absent acquire: got -19
+PASS re-register drained ID: got 0
+PASS publish re-registered ID: got 0
+PASS acquire re-registered ID: got 0
+PASS unregister re-registered ID: got 0
+HOST-LIFECHECK PASS 65/65 checks
