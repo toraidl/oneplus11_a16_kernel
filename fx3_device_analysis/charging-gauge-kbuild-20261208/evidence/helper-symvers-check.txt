@@ -1,0 +1,37 @@
+Gauge helper export check against exact out-ksu Module.symvers
+symvers=/home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-ksu/Module.symvers
+method=parse tab-separated Module.symvers symbol field; exact string match
+
+ABSENT  get_eng_version
+ABSENT  oplus_is_ptcrb_version
+ABSENT  oplus_is_rf_ftm_mode
+ABSENT  oplus_switching_support_parallel_chg
+ABSENT  oplus_chg_get_design_capacity
+ABSENT  oplus_chg_gauge_seal_unseal_fail
+ABSENT  oplus_vooc_get_allow_reading
+ABSENT  oplus_vooc_get_fastchg_ing
+ABSENT  oplus_vooc_get_fast_chg_type
+ABSENT  oplus_vooc_get_fastchg_dummy_started
+ABSENT  oplus_vooc_bcc_get_temp_range
+ABSENT  oplus_vooc_check_bcc_max_curr
+ABSENT  oplus_vooc_check_bcc_min_curr
+ABSENT  oplus_pps_get_pps_fastchg_started
+ABSENT  oplus_pps_bcc_get_temp_range
+ABSENT  oplus_pps_get_bcc_max_curr
+ABSENT  oplus_pps_get_bcc_min_curr
+ABSENT  oplus_ufcs_get_ufcs_fastchg_started
+ABSENT  oplus_ufcs_bcc_get_temp_range
+ABSENT  oplus_ufcs_get_bcc_max_curr
+ABSENT  oplus_ufcs_get_bcc_min_curr
+ABSENT  oplus_voocphy_get_fastchg_ing
+ABSENT  oplus_voocphy_bcc_get_temp_range
+ABSENT  oplus_voocphy_get_bcc_max_curr
+ABSENT  oplus_voocphy_get_bcc_min_curr
+ABSENT  oplus_chg_get_bcc_curr_done_status
+ABSENT  oplus_chg_match_temp_for_chging
+ABSENT  oplus_chg_get_ui_soc
+ABSENT  oplus_chg_track_upload_trigger_data
+PRESENT module_layout: 0x0222dd63	module_layout	vmlinux	EXPORT_SYMBOL
+
+present_count=1 absent_count=29 checked_count=30
+interpretation=module_layout is the positive control proving the database was read; every OPLUS gauge helper checked above is absent from the pinned kernel export database. This is not a final gauge import count because no gauge object/module was produced.

@@ -1,0 +1,80 @@
+Find X3 charging gauge slice — source inventory
+Reference checkout: /home/bruce/android_kernel_oneplus_sm8250
+Reference commit: 8e94f0df0ba0f1f08748d3c5d4a02fcdf2475cf4 (per docs/charging/README.md)
+Board: Kona/SM8250, BQ28Z610 at 888000:0x55, two-cell pack.
+
+Minimal gauge C units selected from the wired V1 source route:
+  drivers/power/oplus/oplus_gauge.c
+  drivers/power/oplus/gauge_ic/oplus_bq27541.c
+  drivers/power/oplus/gauge_ic/oplus_sh366002.c
+
+Public/private headers directly required by those units:
+  drivers/power/oplus/oplus_gauge.h
+  drivers/power/oplus/gauge_ic/oplus_bq27541.h
+  drivers/power/oplus/gauge_ic/oplus_sh366002.h
+  drivers/power/oplus/oplus_charger.h
+  drivers/power/oplus/oplus_chg_symbol.h
+  drivers/power/oplus/charger_ic/oplus_switching.h
+  drivers/power/oplus/oplus_chg_track.h
+  drivers/power/oplus/oplus_vooc.h
+  drivers/power/oplus/voocphy/oplus_voocphy.h
+  drivers/power/oplus/oplus_debug_info.h
+  drivers/power/oplus/oplus_pps.h
+  drivers/power/oplus/oplus_ufcs.h
+  include/soc/oplus/system/oplus_project.h
+  include/soc/oplus/system/oplus_project_data_ocdt.h
+  include/soc/oplus/system/oplus_project_oldcdt.h
+  include/soc/oplus/system/boot_mode.h
+  include/soc/oplus/device_info.h (called from probe-only device-info registration)
+
+The gauge_ic/Makefile selects both oplus_bq27541.o and oplus_sh366002.o.  The
+V1 Makefile selects oplus_gauge.o plus the charger, VOOC, VOOC-PHY, tracking,
+PPS, UFCS, switching, and gauge directories.  The three gauge C units are the
+board-facing minimum; their exact link closure is not established because
+they call helpers owned by those broader OPLUS objects and the pinned 5.15
+Module.symvers has no exports for the relevant helpers (see blockers.txt).
+The complete BQ27541-family source is retained so its BQ28Z610 cell, auth,
+seal/unseal, battery-protection, and gauge error paths are not silently
+pruned.  Alternate IC code in that same translation unit is not claimed to
+be part of the board runtime route.
+
+Board selection:
+  - 4.19 kona-mtp.dtsi selects BQ27541-compatible at 888000:0x55; the audit
+    records the BQ28Z610 selector and 2-cell topology.
+  - bq27541_parse_dt() reads qcom,batt_bq28z610 and
+    qcom,bq28z610_need_balancing at source lines 4178-4186.
+  - No direct get_project(), is_project(), get_prj(), or
+    get_Oplus_Boot_Mode() call exists in the three gauge C units.
+  - oplus_gauge.c calls get_eng_version() and oplus_is_ptcrb_version() for
+    the high-temperature clamp (254-263, 607-617, 857-867 in the reference).
+  - BQ27541 and SH366002 call oplus_is_rf_ftm_mode() around register access;
+    this factory-mode gate must remain a real provider, not a constant.
+  - oplus_charger.h transitively includes boot_mode.h in this build, but the
+    gauge units do not directly call the boot-mode API. Project-20061 dynamic
+    lookup is not present in this gauge slice; it belongs to wider VOOC and
+    board policy paths in docs/charging/DEPENDENCY_GRAPH.md.
+
+Kconfig / Makefile conditions:
+  - drivers/power/Makefile includes OPLUS under OPLUS_FEATURE_CHG_BASIC and
+    CONFIG_OPLUS_SM8250_CHARGER.
+  - drivers/power/oplus/Kconfig: OPLUS_CHARGER depends on I2C and selects
+    REGMAP_I2C; OPLUS_CHG is a tristate and also depends on I2C/selects
+    REGMAP_I2C; V2 is separate.
+  - drivers/power/oplus/Makefile chooses V1/V2 based on CONFIG_OPLUS_CHG and
+    CONFIG_OPLUS_CHG_V2. In the non-GKI V1 route, gauge_ic/ and oplus_gauge.o
+    are selected. gauge_ic/Makefile includes oplus_bq27541.o and
+    oplus_sh366002.o.
+  - CONFIG_OPLUS_CHARGER_MTK changes the source/header route and is not set
+    for Kona. The external Makefile defines CONFIG_OPLUS_SM8250_CHARGER only
+    to select the 4.19 Kona declarations; it does not change the pinned
+    kernel .config.
+  - CONFIG_DISABLE_OPLUS_FUNCTION guards project/device-info includes.
+    CONFIG_OPLUS_FEATURE_FAULT_INJECT_CHG selects the SMBus wrappers.
+    OPLUS_SHA1_HMAC selects an alternate authentication path.
+
+Safety-relevant reachable source paths retained in the selected C units:
+  BQ28Z610 dual-cell and balance reads; gauge HMAC/authentication; battery
+  seal/unseal and full-parameter operations; gauge I2C error tracking; RF-FTM
+  register-access denial; SOC/cell voltage/current/temperature callbacks;
+  and SH366002 gauge-info/authentication helpers. The hardware probe path is
+  removed from the gate module source, so none of these paths are activated.

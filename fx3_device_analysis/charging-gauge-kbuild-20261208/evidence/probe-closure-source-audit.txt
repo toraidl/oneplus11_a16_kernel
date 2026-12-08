@@ -1,0 +1,36 @@
+Source-level probe-closure audit for staged gauge module
+scope=fx3_device_analysis/charging-gauge-kbuild-20261208/module/gauge_ic/oplus_bq27541.c and fx3_gauge_registry.c
+method=exact textual scan plus line excerpts; this does not replace the unavailable ELF proof
+
+of_match_table: 0 hits
+struct i2c_driver: 0 hits
+MODULE_DEVICE_TABLE: 0 hits
+module_i2c_driver: 0 code hits (1 explanatory comment hit)
+  comment line 6573: * module_i2c_driver(), and bq27541_driver_init()/exit() are intentionally not
+bq27541_driver_init: 0 code hits (1 explanatory comment hit)
+  comment line 6573: * module_i2c_driver(), and bq27541_driver_init()/exit() are intentionally not
+bq27541_driver_exit: 0 hits
+i2c_add_driver: 0 hits
+i2c_del_driver: 0 hits
+
+bq27541_driver_probe occurrences (body retained for review, marked unused):
+  line 6400: static int __maybe_unused bq27541_driver_probe(struct i2c_client *client,
+  line 6567: chg_debug("bq27541_driver_probe success\n");
+
+staged source tail lines 6566-6579:
+6566:
+6567: 	chg_debug("bq27541_driver_probe success\n");
+6568: 	return 0;
+6569: }
+6570:
+6571: /*
+6572:  * Phase 4.2 offline gate: the reference driver registration, OF match table,
+6573:  * module_i2c_driver(), and bq27541_driver_init()/exit() are intentionally not
+6574:  * present.  The probe implementation above remains compile-visible for API
+6575:  * review but has no address-taken reference or registration path in this
+6576:  * module.  Hardware activation is a separate, explicitly gated integration.
+6577:  */
+6578: MODULE_DESCRIPTION("Driver for bq27541 charger chip");
+6579: MODULE_LICENSE("GPL v2");
+
+conclusion=the staged source contains no OF/I2C match-table registration path. The probe body is unreferenced reviewable dead source, but no fx3_oplus_gauge.ko was linked; therefore probe reachability at ELF/symbol level is NOT PROVEN and remains an open verification item for any future compile-complete gate.

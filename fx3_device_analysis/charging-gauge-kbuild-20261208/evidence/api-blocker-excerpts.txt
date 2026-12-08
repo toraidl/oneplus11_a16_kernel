@@ -1,0 +1,113 @@
+Exact blocker excerpts for the FAILED gauge Kbuild gate
+
+1. staged oplus_gauge.c includes the full private 4.19 charger header:
+5:
+6: #include "oplus_gauge.h"
+7: #include "oplus_charger.h"
+8: #include <linux/module.h>
+9: #include <linux/kernel.h>
+
+2. staged private charger header selects the SM8250 private charger header when CONFIG_OPLUS_SM8250_CHARGER is used as the platform selector:
+123: #elif defined CONFIG_OPLUS_SM8150_CHARGER
+124: #include "charger_ic/oplus_battery_msm8150.h"
+125: #elif defined CONFIG_OPLUS_SM8250_CHARGER
+126: #include "charger_ic/oplus_battery_msm8250.h"
+127: #elif defined CONFIG_OPLUS_SM8150R_CHARGER
+
+3. reference SM8250 private charger header embeds legacy by-value types absent from the 5.15 target API:
+554: 	bool			typec_legacy;
+555: 	bool			typec_irq_en;
+556: 	struct	usbpd	*oplus_pd;
+557: 	struct	usbpd_svid_handler	oplus_svid_handler;
+558: 	/* cached status */
+559: 	bool				time_out;
+560: 	bool				chg_disabled;
+561: 	bool				chg_ovp;
+562: 	bool				is_audio_adapter;
+563: 	bool			system_suspend_supported;
+564: 	int			boost_threshold_ua;
+565: 	int			system_temp_level;
+566: 	int			thermal_levels;
+567: 	int			*thermal_mitigation;
+568: 	int			dcp_icl_ua;
+569: 	int			fake_capacity;
+570: 	int			fake_batt_status;
+571: 	bool			soc_ready_check;
+572: 	bool			step_chg_enabled;
+573: 	bool			sw_jeita_enabled;
+574: 	bool			typec_legacy_use_rp_icl;
+575: 	bool			is_hdc;
+576: 	bool			chg_done;
+577: 	int			connector_type;
+578: 	bool			otg_en;
+579: 	bool			suspend_input_on_debug_batt;
+580: 	int			default_icl_ua;
+581: 	int			otg_cl_ua;
+582: 	bool			uusb_apsd_rerun_done;
+583: 	bool			typec_present;
+584: 	int			fake_input_current_limited;
+585: 	int			typec_mode;
+586: 	int			usb_icl_change_irq_enabled;
+587: 	u32			jeita_status;
+588: 	u8			float_cfg;
+589: 	bool			jeita_arb_flag;
+590: 	bool			use_extcon;
+591: 	bool			otg_present;
+592: 	bool			hvdcp_disable;
+593: 	int			hw_max_icl_ua;
+594: 	int			auto_recharge_soc;
+595: 	enum sink_src_mode	sink_src_mode;
+596: 	enum power_supply_typec_power_role power_role;
+597: 	enum jeita_cfg_stat	jeita_configured;
+598: 	int			charger_temp_max;
+
+4. exact 5.15 target Type-C API has enum typec_role, not enum power_supply_typec_power_role:
+46: enum typec_data_role {
+47: 	TYPEC_DEVICE,
+48: 	TYPEC_HOST,
+49: };
+50:
+51: enum typec_role {
+52: 	TYPEC_SINK,
+53: 	TYPEC_SOURCE,
+54: };
+55:
+56: enum typec_pwr_opmode {
+57: 	TYPEC_PWR_MODE_USB,
+
+5. direct private charger-structure authentication coupling in the gauge SOC combiner:
+270: int oplus_gauge_get_batt_soc(void)
+271: {
+272: 	int batt_soc;
+273: 	int sub_batt_soc;
+274: 	int soc;
+275: 	int soc_remainder;
+276: 	struct oplus_chg_chip *chip = oplus_chg_get_chg_struct();
+277:
+278: 	if (!g_gauge_chip) {
+279: 		return -1;
+280: 	} else {
+281: 		if (gauge_dbg_soc != 0) {
+282: 			chg_err("debug enabled, soc[%d]\n", gauge_dbg_soc);
+283: 			return gauge_dbg_soc;
+284: 		} else if (!g_sub_gauge_chip || !g_sub_gauge_chip->gauge_ops ||
+285: 			   !g_sub_gauge_chip->gauge_ops->get_battery_soc) {
+286: 			return g_gauge_chip->gauge_ops->get_battery_soc();
+287: 		} else if (oplus_switching_support_parallel_chg() == PARALLEL_MOS_CTRL && chip && !chip->authenticate) {
+288: 			return g_gauge_chip->gauge_ops->get_battery_soc();
+
+6. representative external provider/helper uses in retained gauge source (see helper-symvers-check.txt for export absence):
+module/oplus_gauge.c:255: if (get_eng_version() == HIGH_TEMP_AGING || oplus_is_ptcrb_version()) {
+module/oplus_gauge.c:610: if (get_eng_version() == HIGH_TEMP_AGING || oplus_is_ptcrb_version()) {
+module/oplus_gauge.c:680: if (oplus_switching_support_parallel_chg()) {
+module/oplus_gauge.c:860: if (get_eng_version() == HIGH_TEMP_AGING || oplus_is_ptcrb_version()) {
+module/gauge_ic/oplus_bq27541.c:156: if(oplus_is_rf_ftm_mode()) {
+module/gauge_ic/oplus_bq27541.c:480: if (oplus_vooc_get_allow_reading() == false) {
+module/gauge_ic/oplus_bq27541.c:2738: batt_capacity_mah = oplus_chg_get_design_capacity() * capacity_pct_s / 100;
+module/gauge_ic/oplus_bq27541.c:3576: buffer[16] = oplus_chg_get_bcc_curr_done_status();
+module/gauge_ic/oplus_bq27541.c:4249: oplus_chg_gauge_seal_unseal_fail(OPLUS_GAUGE_SEAL_FAIL);
+module/gauge_ic/oplus_bq27541.c:6356: oplus_chg_track_upload_trigger_data(*(chip->track_mode.load_trigger));
+module/gauge_ic/oplus_sh366002.c:290: if (oplus_is_rf_ftm_mode())
+module/gauge_ic/oplus_sh366002.c:2660: oplus_chg_track_upload_trigger_data(*(chip->load_trigger));
+
+correct fix shape summary=create the Phase 4.2 narrow typed provider/API contract and real helper providers. Do not copy private structs, invent boot/project/authentication/capacity/fastchg values, or return constants merely to satisfy compilation.

@@ -1,0 +1,20 @@
+Authoritative out-ksu config selections:
+CONFIG_CFI_CLANG=y
+CONFIG_LTO_CLANG_THIN=y
+CONFIG_MODVERSIONS=y
+
+Observed from evidence/kbuild.log gauge compile command:
+-flto=thin
+-fsanitize=cfi
+-fsanitize-cfi-cross-dso
+--target=aarch64-linux-gnu
+-fvisibility=default
+
+Gauge link and module modpost were not reached. The provider-registry
+dependency object did link as a ThinLTO object against the same output tree.
+No `KBUILD_MODPOST_WARN`, `KBUILD_EXTRA_SYMBOLS` pointing at a non-registry
+database, CFI disable, CRC bypass, or symbol suppression was used.
+
+Kbuild's CONFIG_OPLUS_SM8250_CHARGER define selects the Kona-specific 4.19
+header path. It is a compile-time target selector only; the authoritative
+kernel .config and Module.symvers were not edited.

@@ -14910,3 +14910,11 @@ review-charging-20261205/runtime-20261205-neon2/.
 - `extract.erofs -p` 核对：6 个相机模块 + 7 个 modem 模块全部在位，
   fsConfig `0 0 0644`、seLabel `vendor_file` 正确，基带无回退。
 - 该镜像仅验证打包链；modem 补丁合并后需重新打包再刷。
+
+## 2026-12-08 -- Find X3 Phase 4.3 gauge Kbuild gate: honest offline FAILED result
+
+- SOURCE_VERIFIED: The gauge-only external Kbuild against exact boot-28 source/output stopped while compiling `oplus_gauge.o`; no `fx3_oplus_gauge.ko`, strict gauge modpost, import/CRC/export, vermagic, ELF, namespace, or linked-CFI/ThinLTO result exists. Compile commands did carry `-flto=thin` and `-fsanitize=cfi`, and the Image/config/Module.symvers hashes remained pinned.
+- SOURCE_VERIFIED: The first blocker is the legacy 4.19 private charger header path: `oplus_battery_msm8250.h` embeds `struct usbpd_svid_handler` and `enum power_supply_typec_power_role`, both absent from the 5.15 target API (`enum typec_role` exists instead). The second is direct private `oplus_chg_chip->authenticate` access in the two-gauge SOC combiner. Twenty-nine representative OPLUS helper/provider symbols are absent from exact out-ksu Module.symvers; `module_layout` was the positive control.
+- INFERRED: The correct next step is the Phase 4.2 narrow typed provider/API contract plus real boot/project/charger/VOOC/PPS/UFCS/tracking providers. The gate was not forced green with copied private structs, constant helper returns, CRC/CFI bypasses, or modpost workarounds.
+- HARDWARE CLOSED: source-level audit shows no OF/I2C match-table registration in the staged BQ source, but ELF reachability remains unproven because no module linked. No device access, adb/fastboot, flashing, module insertion/install, packaging, kernel-tree edit, or push occurred.
+- Evidence: [charging-gauge-kbuild-20261208/REPORT.md](charging-gauge-kbuild-20261208/REPORT.md).

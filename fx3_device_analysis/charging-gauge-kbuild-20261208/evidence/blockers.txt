@@ -1,0 +1,60 @@
+Gate result: FAILED before gauge object compilation completed and before
+gauge modpost. The compile command used the exact out-ksu tree with
+-flto=thin and -fsanitize=cfi; neither flag was disabled.
+
+Observed compiler blockers:
+
+1. 4.19 SM8250 charger header has two by-value types not defined by the exact
+   5.15.197 target headers. The include chain is staged module/oplus_gauge.c:7
+   -> module/oplus_charger.h:13,126 -> reference
+   drivers/power/oplus/charger_ic/oplus_battery_msm8250.h.
+
+   - reference drivers/power/oplus/charger_ic/oplus_battery_msm8250.h:557
+     embeds struct usbpd_svid_handler by value. The pinned e5-src contains no
+     definition of this legacy Qualcomm type.
+   - reference drivers/power/oplus/charger_ic/oplus_battery_msm8250.h:596
+     embeds enum power_supply_typec_power_role. The pinned target API instead
+     defines enum typec_role at
+     /home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/e5-src/include/linux/usb/typec.h:51;
+     the old enum is absent from target headers.
+
+   Correct fix shape: stop making the gauge depend on the full charger-private
+   header. Add a narrow typed gauge-facing API for only the charging facts
+   the source actually consumes. If broader charger code still needs these
+   fields, port its SVID callback to the target USB-PD/Type-C API and map the
+   old power-role enum explicitly to enum typec_role. Do not clone the old
+   private structs into this module.
+
+2. Independent private-structure coupling in reference
+   drivers/power/oplus/oplus_gauge.c:276,287 calls
+   oplus_chg_get_chg_struct() and reads chip->authenticate while combining
+   main/sub-gauge SOC. Removing the broad header alone cannot compile this
+   path without restoring the private structure. Copying that structure is
+   forbidden and would bind the module to the legacy charger layout.
+
+   Correct fix shape: replace this field access with a typed auth/readiness
+   result supplied by the charging provider contract, preserving the existing
+   two-cell SOC selection rule and propagating unavailable/error state.
+
+3. Follow-on strict-modpost dependencies are statically present in the source
+   but absent from exact out-ksu/Module.symvers: get_eng_version,
+   oplus_is_ptcrb_version, oplus_is_rf_ftm_mode,
+   oplus_switching_support_parallel_chg, oplus_chg_get_design_capacity,
+   oplus_chg_gauge_seal_unseal_fail, oplus_vooc_get_allow_reading,
+   PPS/UFCS BCC helpers, and OPLUS tracking callbacks. The exact symbol table
+   absence was checked for representative symbols in each group. Their final
+   imported-symbol count is unknown because the gauge object did not compile.
+
+   Correct fix shape: supply the minimal required helper/provider objects with
+   real implementations and exported CRCs built against the same pinned
+   kernel, or obtain those APIs from an already-built compatible provider.
+   Do not add KBUILD_MODPOST_WARN, fake exports, fallback symbols, or constant
+   helper implementations.
+
+Not reached / not claimed:
+  - BQ27541 and SH366002 object compilation, so proc/power-supply/timer/wakeup
+    and driver callback API compatibility remains unverified.
+  - Gauge-module link or strict modpost, so no gauge import/CRC/export counts,
+    module_layout CRC, namespaces, aliases, dependencies, or ELF metadata exist.
+  - ELF reachability review. Source contains no I2C/OF driver registration,
+    but no linked artifact exists to prove that property at symbol level.
