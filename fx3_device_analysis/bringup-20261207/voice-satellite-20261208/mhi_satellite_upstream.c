@@ -263,6 +263,14 @@ struct mhi_sat_driver {
 
 static struct mhi_sat_driver mhi_sat_driver;
 
+static bool fx3_sat_send_hello = true;
+module_param_named(hello, fx3_sat_send_hello, bool, 0444);
+MODULE_PARM_DESC(hello, "Send the MHI CFG HELLO to the ADSP (default 1)");
+
+static bool fx3_sat_handle_cmds = true;
+module_param_named(cmds, fx3_sat_handle_cmds, bool, 0444);
+MODULE_PARM_DESC(cmds, "Process satellite commands from the ADSP (default 1)");
+
 /*
  * Compatibility layer for the upstream/GKI MHI host.
  *
@@ -333,6 +341,9 @@ static int fx3_sat_device_configure(struct mhi_device *mhi_dev,
 
 	er_index = mhi_chan->er_index;
 	chan = mhi_chan->chan;
+
+	pr_info("mhi_sat: configure dir=%d chan=%d er=%d elements=%d name=%s len=%zu\n",
+		dir, chan, er_index, elements, cfg_tbl->name, cfg_tbl->len);
 
 	for (; elements > 0; elements--, cfg_tbl++) {
 		if (!strcmp(cfg_tbl->name, "ECA")) {
@@ -515,21 +526,16 @@ static void mhi_sat_process_cmds(struct mhi_sat_cntrl *sat_cntrl,
 			buf->len = MHI_TRE_GET_SIZE(pkt);
 			buf->is_io = MHI_TRE_IS_IO_ADDR_TYPE(pkt);
 
-			if (buf->is_io) {
-				iova = dma_map_resource(parent_dev,
-							buf->phys_addr, buf->len,
-							DMA_BIDIRECTIONAL, 0);
-			} else {
-				/*
-				 * DMA_ATTR_SKIP_CPU_SYNC used due to assumption
-				 * CPU does not read/write this memory, and addr
-				 * & size may not be aligned per CMO requirement
-				 */
-				iova = dma_map_single_attrs(parent_dev,
-							    phys_to_virt(buf->phys_addr),
-							    buf->len, DMA_BIDIRECTIONAL,
-							    DMA_ATTR_SKIP_CPU_SYNC);
-			}
+			/*
+			 * kona stock (4.19) always uses dma_map_resource() here.
+			 * The ADSP-owned buffers live in the reserved range
+			 * 0x80900000-0x8d7fffff which is not in the AP linear
+			 * map, so phys_to_virt() + dma_map_single() would map a
+			 * non-existent physical range and hang the bus when the
+			 * modem touches it.  Match the stock behaviour.
+			 */
+			iova = dma_map_resource(parent_dev, buf->phys_addr,
+						buf->len, DMA_BIDIRECTIONAL, 0);
 
 			if (dma_mapping_error(parent_dev, iova)) {
 				kfree(buf);
@@ -615,7 +621,9 @@ iommu_map_cmd_completion:
 
 			WARN_ON(sat_dev->chan_started);
 
+			pr_info("mhi_sat: START chan %d prepare begin\n", id);
 			ret = mhi_prepare_for_transfer(sat_dev->mhi_dev);
+			pr_info("mhi_sat: START chan %d prepare rc=%d\n", id, ret);
 			if (!ret) {
 				sat_dev->chan_started = true;
 				code = MHI_EV_CC_SUCCESS;
@@ -798,6 +806,11 @@ static void mhi_sat_connect_worker(struct work_struct *work)
 		spin_unlock_irq(&sat_cntrl->state_lock);
 		return;
 	}
+	if (!fx3_sat_send_hello) {
+		spin_unlock_irq(&sat_cntrl->state_lock);
+		pr_info("mhi_sat: HELLO disabled by hello=0\n");
+		return;
+	}
 	prev_state = sat_cntrl->state;
 	sat_cntrl->state = SAT_RUNNING;
 	spin_unlock_irq(&sat_cntrl->state_lock);
@@ -809,6 +822,10 @@ static void mhi_sat_connect_worker(struct work_struct *work)
 		MSG_ERR("Could not get controller base address\n");
 		goto error_connect_work;
 	}
+
+	pr_info("mhi_sat: HELLO base=0x%llx dev=0x%x er_base=%d num_er=%d\n",
+		(unsigned long long)base_addr, sat_cntrl->dev_id,
+		sat_cntrl->er_base, sat_cntrl->num_er);
 
 	msg = kmalloc(SAT_MSG_SIZE(3), GFP_ATOMIC);
 	if (!msg)
@@ -883,10 +900,25 @@ static int mhi_sat_rpmsg_cb(struct rpmsg_device *rpdev, void *data, int len,
 
 	WARN_ON(!mhi_sat_isvalid_header(hdr, len));
 
+	pr_info("mhi_sat: rx msg_id=%u seq=%u reply=%u size=%u dev=0x%x\n",
+		hdr->msg_id, hdr->seq, hdr->reply_seq, hdr->payload_size,
+		hdr->dev_id);
+
 	/* find controller packet was sent for */
 	sat_cntrl = find_sat_cntrl_by_id(subsys, hdr->dev_id);
 	if (!sat_cntrl) {
 		MSG_ERR("Message for unknown device!\n");
+		return 0;
+	}
+
+	if (!fx3_sat_handle_cmds) {
+		struct sat_tre *tre = SAT_TRE_OFFSET(data);
+
+		pr_info("mhi_sat: cmd ignored (msg_id=%u) tre_type=0x%x ptr=0x%llx size=%u id=%u is_io=%u\n",
+			hdr->msg_id, MHI_TRE_GET_TYPE(tre),
+			(unsigned long long)MHI_TRE_GET_PTR(tre),
+			MHI_TRE_GET_SIZE(tre), MHI_TRE_GET_ID(tre),
+			MHI_TRE_IS_IO_ADDR_TYPE(tre));
 		return 0;
 	}
 
@@ -963,16 +995,8 @@ static void mhi_sat_rpmsg_remove(struct rpmsg_device *rpdev)
 					 node) {
 			struct device *parent_dev =
 				sat_cntrl->mhi_cntrl->mhi_dev->dev.parent;
-			if (buf->is_io) {
-				dma_unmap_resource(parent_dev, buf->dma_addr,
-						   buf->len,
-						   DMA_BIDIRECTIONAL, 0);
-			} else {
-				dma_unmap_single_attrs(parent_dev,
-						       buf->dma_addr, buf->len,
-						       DMA_BIDIRECTIONAL,
-						       DMA_ATTR_SKIP_CPU_SYNC);
-			}
+			dma_unmap_resource(parent_dev, buf->dma_addr,
+					   buf->len, DMA_BIDIRECTIONAL, 0);
 			list_del(&buf->node);
 			kfree(buf);
 		}
@@ -1105,18 +1129,8 @@ static void mhi_sat_dev_remove(struct mhi_device *mhi_dev)
 	list_for_each_entry_safe(buf, tmp, &sat_cntrl->addr_map_list, node) {
 		struct device *parent_dev =
 				sat_cntrl->mhi_cntrl->mhi_dev->dev.parent;
-		if (buf->is_io) {
-			dma_unmap_resource(parent_dev, buf->dma_addr, buf->len,
-					   DMA_BIDIRECTIONAL, 0);
-		} else {
-			dma_unmap_single_attrs(parent_dev, buf->dma_addr,
-					       buf->len, DMA_BIDIRECTIONAL,
-					       DMA_ATTR_SKIP_CPU_SYNC);
-		}
-
-		dma_unmap_single_attrs(parent_dev, buf->dma_addr,
-				       buf->len, DMA_BIDIRECTIONAL,
-				       DMA_ATTR_SKIP_CPU_SYNC);
+		dma_unmap_resource(parent_dev, buf->dma_addr, buf->len,
+				   DMA_BIDIRECTIONAL, 0);
 		list_del(&buf->node);
 		kfree(buf);
 	}
