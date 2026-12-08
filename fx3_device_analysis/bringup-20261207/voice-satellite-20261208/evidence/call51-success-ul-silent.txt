@@ -1,0 +1,25 @@
+=== call state / media (no 401) ===
+12-08 21:19:03.762   827   922 D voice   : voice_start_usecase: enter usecase:voicemmode1-call
+12-08 21:19:03.762   827   922 D audio_hw_primary: select_devices for use case (voicemmode1-call)
+12-08 21:19:03.762   827   922 D audio_hw_primary: select_devices: changing use case voicemmode1-call output device from(0: , acdb -1) to (25: voice-handset, acdb 7)
+12-08 21:19:03.762   827   922 D audio_hw_primary: select_devices: changing use case voicemmode1-call input device from(0: , acdb -1) to (264: three-mic, acdb 41)
+12-08 21:19:03.794   827   922 D audio_hw_primary: enable_audio_route: apply mixer and update path: voicemmode1-call
+12-08 21:19:03.944   827   922 D voice   : voice_start_usecase: exit: status(0)
+12-08 21:19:03.950   827   922 D audio_hw_primary: select_devices for use case (voicemmode1-call)
+12-08 21:19:05.257  5670  5693 I RILQ    : RIL[0][qcril_qmi_ims_radio_service.cpp: 104] [DispatcherModul(5670,5693)] imsRadiolog: < [2364/150] onCallStateChanged_1_7: callList = [1]{{.state = CALL_ACTIVE, .index = 1, .toa = 129, .hasIsMpty = 1, .isMpty = 0, .hasIsMT = 1, .isMT = 0, .mtMultiLi
+12-08 21:19:05.460  1781  3484 I Telecom : Event: RecordEntry TC@1: SET_ACTIVE, active set explicitly
+12-08 21:19:08.591   827  9328 D voice_extn: update_calls: CALL_ACTIVE -> HOLD vsid:11c05000
+12-08 21:19:11.809  1781  3249 I Telecom : Event: RecordEntry TC@2: SET_ACTIVE, active set explicitly
+12-08 21:19:32.165   827   922 D audio_hw_primary: select_devices for use case (voicemmode1-call)
+12-08 21:19:36.243  5670  5693 I RILQ    : RIL[0][qcril_qmi_ims_radio_service.cpp: 104] [DispatcherModul(5670,5693)] imsRadiolog: < [4691/150] onCallStateChanged_1_7: callList = [2]{{.state = CALL_ACTIVE, .index = 2, .toa = 129, .hasIsMpty = 1, .isMpty = 0, .hasIsMT = 1, .isMT = 0, .mtMultiLi
+12-08 21:19:36.264   827   922 D voice_extn: update_calls: CALL_ACTIVE -> HOLD vsid:11c05000
+12-08 21:19:36.987  5670  5693 I RILQ    : RIL[0][qcril_qmi_ims_radio_service.cpp: 104] [DispatcherModul(5670,5693)] imsRadiolog: < [2364/150] onCallStateChanged_1_7: callList = [1]{{.state = CALL_ACTIVE, .index = 1, .toa = 129, .hasIsMpty = 1, .isMpty = 0, .hasIsMT = 1, .isMT = 0, .mtMultiLi
+12-08 21:19:37.128  1781  3251 I Telecom : Event: RecordEntry TC@1: SET_ACTIVE, active set explicitly
+
+=== teardown ===
+12-08 21:19:38.235  3503  3503 I QImsService: ImsCallSessionCallbackHandler : callSessionTerminated :: reason=ImsReasonInfo :: {501 : CODE_USER_TERMINATED, 0, }
+12-08 21:19:38.296  3443  3443 I ImsCall : callSessionTerminated :: session=[ImsCallSession objId:265449792 callId:1] reasonInfo=ImsReasonInfo :: {501 : CODE_USER_TERMINATED, 0, } ImsCall=[ImsCall objId:142465138 onHold:N mute:N mCallProfile:{ serviceType=1, callType=2, restrictCause=0, mediaProfile={ audioQuality=2, audioDirection=3, audioCodecAttribute=null, videoQuality=0, videoDirection=-1, rttMode=0, hasRttAudioSpeech=false }, emergencyServiceCategories=0, emergencyUrns=[], emergencyCallRouting=0, emergencyCallTesting=false, hasKnownUserIntentEmergency=false, mRestrictCause=0, mCallerNumberVerstat= 0, mAcceptedRtpHeaderExtensions= [] } networkType:13 updateRequest:NONE merging:N merge action pending:N merged:N cachedMultiParty:N confHost:N buried term:N isVideo: N wasVideo: N isWifi: N session:[ImsCallSession objId:265449792 callId:1] transientSession:null]
+12-08 21:19:38.297  3443  3443 I ImsCall : processCallTerminated :: reason=ImsReasonInfo :: {501 : CODE_USER_TERMINATED, 0, } userInitiated = true ImsCall=[ImsCall objId:142465138 onHold:N mute:N mCallProfile:{ serviceType=1, callType=2, restrictCause=0, mediaProfile={ audioQuality=2, audioDirection=3, audioCodecAttribute=null, videoQuality=0, videoDirection=-1, rttMode=0, hasRttAudioSpeech=false }, emergencyServiceCategories=0, emergencyUrns=[], emergencyCallRouting=0, emergencyCallTesting=false, hasKnownUserIntentEmergency=false, mRestrictCause=0, mCallerNumberVerstat= 0, mAcceptedRtpHeaderExtensions= [] } networkType:13 updateRequest:NONE merging:N merge action pending:N merged:N cachedMultiParty:N confHost:N buried term:N isVideo: N wasVideo: N isWifi: N session:[ImsCallSession objId:265449792 callId:1] transientSession:null]
+12-08 21:19:38.302  3443  9825 D CallAnalytics: [Normal Call, Success, CODE_USER_TERMINATED, (501), NR, (20), 0]
+12-08 21:19:38.374  3443  3443 D OplusImsCallStateTrackerIMS[0]: callrecord imscause:501,cause desc:ImsReasonInfo :: {501 : CODE_USER_TERMINATED, 0, }
+12-08 21:19:38.376  3443  3443 D OplusImsCallStateTrackerIMS[0]: callrecord imscause:501,cause desc:ImsReasonInfo :: {501 : CODE_USER_TERMINATED, 0, }
