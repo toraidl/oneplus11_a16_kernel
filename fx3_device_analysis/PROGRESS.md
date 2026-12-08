@@ -15144,3 +15144,12 @@ review-charging-20261205/runtime-20261205-neon2/.
 - UNVERIFIED (finding): charge_full 1.614 Ah is internally consistent with charge_counter at 87 % but far below a 4.5 Ah 2S pack. Design capacity needs a CONTROL write (zero-write policy), so this must not size any charging limit.
 - The probe script had never run on hardware; three wrong preconditions each produced a false STOP (relative resolved path depth, runtime PM required active although an idle GENI controller reports suspended, and the inherited trace-residue gate). Fixed the first two, kept the third deliberately.
 - [Stage A result](charging-0x55-identity-20261208/runs/20261208T0717Z/STAGE-A-RESULT.md).
+
+## 2026-12-08 -- Stage B built offline against the deployed gauge-ksu variant
+
+- SOURCE_VERIFIED: the boot-45 ramdisk carries the gauge-ksu build of the stopgap (lib/modules/5.15/fx3-bq28z610-bms.ko = ca0df7a2), not impl/gauge, so Stage B was rebased onto that file (diff applies with 1-line offsets).
+- SOURCE_VERIFIED: external Kbuild against pinned e5-src/out-ksu needed the modules-only peer symvers to resolve qcom_smem_get (0x5899664c); the full peer symvers collides on duplicated vmlinux exports. Result: fx3-bq28z610-bms.ko 454,784 B, vermagic identical to the deployed module, no exports.
+- SOURCE_VERIFIED: 41/41 imports CRC-match the pinned symvers. The five added imports are jiffies, jiffies_to_msecs, ktime_get_with_offset, sysfs_emit_at and qcom_smem_get; no write-capable symbol was added (no regmap_write, no i2c_smbus_write, no i2c_master_send), and the added block issues no CONTROL/MAC write.
+- Placement fixed by measurement: the module lives in the boot ramdisk, and modules.load must keep the gauge row immediately before qpnp-smb5-main.ko; modules.dep needs no gauge row.
+- UNVERIFIED: nothing about this build has run. Device still holds ca0df7a2. Read-back gate after a flash is cat /sys/bus/i2c/devices/3-0055/identity_snapshot with control_live=0xffa5, and the same capture resolves the current-sign contradiction from Stage A.
+- [Checklist](charging-0x55-identity-20261208/stage-b-build/CHECKLIST.md).
