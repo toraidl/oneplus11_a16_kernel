@@ -14701,3 +14701,16 @@ review-charging-20261205/runtime-20261205-neon2/.
 - INFERRED: Select Route A, preserving the current SMB5/USB/PD owner and adapting the original V1 policy through one board bridge. Default-off gates cover SuperVOOC and firmware updates. Phase 4 starts with a provider-only offline build. The boot-28 USB A/B design is an independent workstream.
 - DEVICE_VERIFIED entries are scoped to archived observations. This milestone did not access the device, build modules, modify kernel source or push.
 - [Design and evidence index](../docs/charging/README.md).
+
+## 2026-12-08 — 60/120 黑屏：只读核对完成，确定改为"无缝切换 + 失败即停"方向
+
+- Devin-Neon 子代理复核 boot-44 的 15 个完整样本：亮度归零到恢复
+  406–482 ms，日志确认期间面板确实断电再上电；并经 USB 回读确认设备运行的
+  boot-45 采用同一完整关屏流程（回读哈希 `e706f0f9…`，与刷入一致）。
+- 方案：恢复同分辨率无缝切换，面板保持点亮，在上一帧 `TX_COMPLETE` 且
+  DSI 空闲后再发切换命令；boot-41 已调用空闲检查但丢弃返回值，DMA 超时路径
+  只打日志仍继续发命令。下一版需记录这两个结果并在首次失败时停止发送，
+  完整关屏再开屏仅作为异常恢复手段。
+- 本轮为只读核对，未改代码、未刷机；无缝候选尚未实现与验证。
+- 证据：
+  [live-20261209 回读与身份](bringup-20261207/display-60hz-garble/boot44-refresh-switch/live-20261209.LsAjzw/)。
