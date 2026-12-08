@@ -1,0 +1,34 @@
+Use a full panel modeset for the S6E3HC3 60/120 Hz DMS pair.
+Repeated in-place changes have timed out in the DSI command DMA even
+after the boot-41 TE and idle changes. Keep both display modes and let
+the normal disable/enable path reinitialize the panel when they switch.
+
+diff --git a/msm/dsi/dsi_drm.c b/msm/dsi/dsi_drm.c
+--- a/msm/dsi/dsi_drm.c
++++ b/msm/dsi/dsi_drm.c
+@@ -510,6 +510,25 @@
+ 			adj_mode->timing.refresh_rate,
+ 			adj_mode->pixel_clk_khz,
+ 			adj_mode->panel_mode_caps);
++	}
++
++	/*
++	 * Rapid 60/120 Hz DMS on S6E3HC3 can wedge the command DMA.
++	 * Use the full disable/enable sequence for this mode pair.
++	 */
++	if ((adj_mode->dsi_mode_flags & DSI_MODE_FLAG_DMS) &&
++	    !crtc_state->active_changed && !display->is_cont_splash_enabled &&
++	    display->panel->panel_mode == DSI_OP_CMD_MODE &&
++	    display->panel->name && strstr(display->panel->name, "S6E3HC3") &&
++	    cur_dsi_mode.timing.h_active == adj_mode->timing.h_active &&
++	    cur_dsi_mode.timing.v_active == adj_mode->timing.v_active &&
++	    ((cur_dsi_mode.timing.refresh_rate == 60 && adj_mode->timing.refresh_rate == 120) ||
++	     (cur_dsi_mode.timing.refresh_rate == 120 && adj_mode->timing.refresh_rate == 60))) {
++		adj_mode->dsi_mode_flags &= ~(DSI_MODE_FLAG_DMS | DSI_MODE_FLAG_DMS_FPS |
++					     DSI_MODE_FLAG_SEAMLESS | DSI_MODE_FLAG_DFPS |
++					     DSI_MODE_FLAG_VBLANK_PRE_MODESET);
++		DSI_INFO("FX3 S6E3HC3 full modeset for %u -> %u Hz\n",
++			 cur_dsi_mode.timing.refresh_rate, adj_mode->timing.refresh_rate);
+ 	}
+ 
+ 	if (!dsi_display_mode_match(&cur_dsi_mode, adj_mode,

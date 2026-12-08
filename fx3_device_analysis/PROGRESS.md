@@ -14662,3 +14662,18 @@ review-charging-20261205/runtime-20261205-neon2/.
   是手机侧 USB 状态卡死而非线材问题。
 - 证据：[DEVICE_RUN_20261208.md](bringup-20261207/display-60hz-garble/boot44-refresh-switch/DEVICE_RUN_20261208.md)。
 - 未覆盖：QHD+ 分辨率切换（boot-43 范围）、长期多轮/息屏穿插稳定性。
+
+## 2026-12-08 — boot-45：分辨率切换 8 ms 保护 + 60/120 全 modeset 合并候选（离线通过）
+
+- 实机复测发现 boot-44 只覆盖同分辨率 60/120；FHD+ ↔ QHD+ 换分辨率仍花屏
+  不到 1 秒。boot-45 在 boot-41 基线上同时应用 `0012`（分辨率变化前
+  `usleep_range(8000,8100)`，复刻 4.19 `udelay(8000)`）与 `0013`
+  （同分辨率 60/120 走全 modeset），两者改 `dsi_display.c` / `dsi_drm.c`
+  不同函数，无冲突。
+- `boot-integrated-45-res-guard-refresh.img` SHA-256
+  `e706f0f91db140dfced0bef11d91786d4cacdeb9237d6d7e812a5156c5606788`，
+  22,225 × 4096 B。ABI/CFI/CRC 与 boot-41 一致，未解析符号与 CRC 失配均为 0，
+  ramdisk 仅 `msm_drm.ko` 变化，两个修复标记均在候选模块中。
+- 已备份 boot-44（`9e3e5a22…`）后写入并回读校验一致，重启完成；分辨率切换
+  的分轮目视验收待操作者执行。
+- 证据：[boot-45 REPORT](bringup-20261207/display-60hz-garble/boot45-res-guard-refresh/REPORT.md)。
