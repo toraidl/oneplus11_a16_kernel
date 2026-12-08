@@ -14693,3 +14693,11 @@ review-charging-20261205/runtime-20261205-neon2/.
   由操作者另行交给子代理跟进。
 - 证据：[boot-45 REPORT](bringup-20261207/display-60hz-garble/boot45-res-guard-refresh/REPORT.md)、
   [display 日志](bringup-20261207/display-60hz-garble/logs/boot45-live-display.txt)。
+
+## 2026-12-08 -- Find X3 charging 4.19 to 5.15 source audit and port decision
+
+- SOURCE_VERIFIED: Pinned the newest local maintained 4.19 branch, feat/oplus-kernel-log-v2 at 8e94f0df0ba0. Extracted stock #155's embedded config, matched it against the frozen device capture, and reproduced the selected DTB and DTBO partition hashes. The exact #155 build commit remains UNVERIFIED.
+- SOURCE_VERIFIED: Boot-28's deployed Path1 SMB5 is byte-identical to the archived external build from OnePlus 11 A16 msm-kernel, with the board match, APID31 quiesce and BMS fallback deltas. Documented the three-way source costs, original Charging V1 dependency closure, and 5.15 API contracts.
+- INFERRED: Select Route A, preserving the current SMB5/USB/PD owner and adapting the original V1 policy through one board bridge. Default-off gates cover SuperVOOC and firmware updates. Phase 4 starts with a provider-only offline build. The boot-28 USB A/B design is an independent workstream.
+- DEVICE_VERIFIED entries are scoped to archived observations. This milestone did not access the device, build modules, modify kernel source or push.
+- [Design and evidence index](../docs/charging/README.md).

@@ -1,0 +1,82 @@
+# Reference-tree choice: maintained 4.19 vs Find X3 OEM drop
+
+Generated 2026-12-08T01:47:54Z by the coordinator as a verification of the audit's
+reference-tree selection (.t3 worktree commit ae73d49ea Phase 0 scope).
+
+## maintained tree
+path: /home/bruce/android_kernel_oneplus_sm8250
+commit 8e94f0df0ba0f1f08748d3c5d4a02fcdf2475cf4
+subject oplus: goodix: pair fingerprint touch release with display commits
+
+## Find X3 OEM drop
+path: /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3
+present (no git metadata; tarball extraction)
+newest file mtime 2026-05-11 14:52:55.000000000 +0800
+
+## commands
+diff -rq /home/bruce/android_kernel_oneplus_sm8250/drivers/power/oplus /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/drivers/power/oplus
+diff -rq /home/bruce/android_kernel_oneplus_sm8250/drivers/power/supply/qcom /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/drivers/power/supply/qcom
+
+## result: drivers/power/oplus
+diff: /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/drivers/power/oplus: No such file or directory
+differing or only-in entries: 0
+
+## result: drivers/power/supply/qcom
+Files /home/bruce/android_kernel_oneplus_sm8250/drivers/power/supply/qcom/oplus_qpnp_qg.c and /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/drivers/power/supply/qcom/oplus_qpnp_qg.c differ
+Files /home/bruce/android_kernel_oneplus_sm8250/drivers/power/supply/qcom/qpnp-fg-gen4.c and /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/drivers/power/supply/qcom/qpnp-fg-gen4.c differ
+Files /home/bruce/android_kernel_oneplus_sm8250/drivers/power/supply/qcom/schgm-flash.h and /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/drivers/power/supply/qcom/schgm-flash.h differ
+Files /home/bruce/android_kernel_oneplus_sm8250/drivers/power/supply/qcom/smb1398-charger.c and /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/drivers/power/supply/qcom/smb1398-charger.c differ
+
+## nature of the four diffs (headers/copyright/include paths only)
+--- oplus_qpnp_qg.c
+--- /home/bruce/android_kernel_oneplus_sm8250/drivers/power/supply/qcom/oplus_qpnp_qg.c	2026-08-12 09:07:52.827867620 +0800
++++ /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/drivers/power/supply/qcom/oplus_qpnp_qg.c	2026-05-11 14:52:55.000000000 +0800
+@@ -39,9 +39,9 @@
+ #ifdef OPLUS_FEATURE_CHG_BASIC
+ #include <linux/rtc.h>
+ #include "../../oplus/oplus_gauge.h"
+-#include <soc/oplus/device_info.h>
+-#include <soc/oplus/oplus_project.h>
+-//#include <soc/oplus/boot_mode.h>
++#include <soc/oppo/device_info.h>
++#include <soc/oppo/oppo_project.h>
++//#include <soc/oppo/boot_mode.h>
+--- qpnp-fg-gen4.c
+--- /home/bruce/android_kernel_oneplus_sm8250/drivers/power/supply/qcom/qpnp-fg-gen4.c	2026-08-12 09:07:52.830867650 +0800
++++ /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/drivers/power/supply/qcom/qpnp-fg-gen4.c	2026-05-11 14:52:55.000000000 +0800
+@@ -1,7 +1,6 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ /*
+  * Copyright (c) 2018-2020 The Linux Foundation. All rights reserved.
+- * Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
+  */
+ 
+ #define pr_fmt(fmt)	"FG: %s: " fmt, __func__
+@@ -36,13 +35,12 @@
+ #define FG_MEM_IF_PM8150B		0x0D
+--- schgm-flash.h
+--- /home/bruce/android_kernel_oneplus_sm8250/drivers/power/supply/qcom/schgm-flash.h	2026-08-12 09:07:52.834867691 +0800
++++ /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/drivers/power/supply/qcom/schgm-flash.h	2026-05-11 14:52:55.000000000 +0800
+@@ -9,9 +9,9 @@
+ #include <linux/bitops.h>
+ #ifdef OPLUS_FEATURE_CHG_BASIC
+ #if defined(CONFIG_OPLUS_SM8250_CHARGER)
+-#include "../../oplus/v1/charger_ic/oplus_battery_msm8250.h"
++#include "../../oplus/charger_ic/oplus_battery_msm8250.h"
+ #elif defined(CONFIG_OPLUS_SM7250R_CHARGER)
+-#include "../../oplus/v1/charger_ic/oplus_battery_msm7250_R.h"
++#include "../../oplus/charger_ic/oplus_battery_msm7250_R.h"
+ #endif
+--- smb1398-charger.c
+--- /home/bruce/android_kernel_oneplus_sm8250/drivers/power/supply/qcom/smb1398-charger.c	2026-08-12 09:07:52.837867722 +0800
++++ /home/bruce/oplus_kernel_sm8250/android_kernel_oppo_sm8250-oppo-sm8250_u_14.0.0_oppo_find_x3/drivers/power/supply/qcom/smb1398-charger.c	2026-05-11 14:52:55.000000000 +0800
+@@ -1,7 +1,6 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ /*
+  * Copyright (c) 2020-2021 The Linux Foundation. All rights reserved.
+- * Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
+  */
+ 
+ #define pr_fmt(fmt) "SMB1398: %s: " fmt, __func__
+@@ -248,7 +247,6 @@
+ #define COMBO_PRE_REGULATOR		2
