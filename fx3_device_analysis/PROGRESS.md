@@ -14902,3 +14902,11 @@ review-charging-20261205/runtime-20261205-neon2/.
 - 由基带线程（thread `86958756…`）打 modem 补丁后**一次打包、一次刷写**；
   本轮未打包、未刷写。证据：
   [VENDOR_STAGING.md](bringup-20261207/camera-live-20261208/VENDOR_STAGING.md)。
+
+## 2026-12-08 — vendor 树用 mk_erofs.sh 打包验证通过（未刷写）
+
+- `bash mk_erofs.sh vendor /home/bruce/vendor-build-20261208/vroot` 33 s 出图：
+  387,325,952 B，`f8bf45d68941590d609d3c73501394de8eef79d828273a1443f3074d07d47c6c`。
+- `extract.erofs -p` 核对：6 个相机模块 + 7 个 modem 模块全部在位，
+  fsConfig `0 0 0644`、seLabel `vendor_file` 正确，基带无回退。
+- 该镜像仅验证打包链；modem 补丁合并后需重新打包再刷。

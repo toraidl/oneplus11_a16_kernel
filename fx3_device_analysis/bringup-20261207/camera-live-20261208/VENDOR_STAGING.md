@@ -69,3 +69,25 @@ sed -i 's|^/vendor-after/|/|; s|^/vendor-after |/ |' config/vendor_file_contexts
 - 由 modem 线程完成补丁后**一次打包、一次刷写**，避免两次 vendor 刷写。
 - 合并后需验证：`lsmod | grep -cE '^camera '` = 1、`/dev/video0/1` 存在、
   `Number of camera devices: 8`、5 条 `Probe success`。
+
+## 打包验证（已跑通，未刷写）
+
+```sh
+cd /home/bruce/coloros_port
+bash mk_erofs.sh vendor /home/bruce/vendor-build-20261208/vroot
+```
+
+- 用时 33 s，产出 `vroot/vendor.img` = 387,325,952 B，
+  SHA-256 `f8bf45d68941590d609d3c73501394de8eef79d828273a1443f3074d07d47c6c`
+  （比现状 384,393,216 B 增加约 2.9 MB，来自 6 个相机模块压缩后体积）。
+- 镜像内条目核对（`extract.erofs -p`）：13 个目标模块全部存在，
+  `fsConfig=[/lib/modules/5.15/<m>.ko 0 0 0644]`、
+  `seLabel=[u:object_r:vendor_file:s0]` 均正确：
+  camera / camcc-sm8250 / qcom-i2c-pmic / qcom_pm8008-regulator /
+  pm8008-pinctrl-gpio / leds-qpnp-flash-v2 + modem 七件
+  （qcom_esoc、fx3_esoc_subsys_shim、mhi_dev_uci、mhi_pci_generic、
+  fx3_rmnet_ctl、fx3_mhi_net、qrtr_mhi）全部保留，无回退。
+- 该镜像**仅用于验证打包链**，基带补丁打完后必须重新打包再刷。
+
+注意：`coloros_port/bin/Linux/x86_64` 只有 `extract.erofs` / `mkfs.erofs`，
+没有 `fsck.erofs`；结构校验可直接用 `extract.erofs -p -i <img>`。
