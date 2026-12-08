@@ -12,13 +12,17 @@
 # Usage:
 #   capture-s2idle-once.sh <serial> <out-dir> [--arm=12] [--dwell=20]
 #                          [--marker=TAG] [--display-events]
+#                          [--extra-events=group/event,group/event,...]
 #
 #   --arm=N          seconds until the RTC wake alarm (default 12)
 #   --dwell=N        seconds kept after the cycle before readback (default 20)
 #   --marker=TAG     write "<TAG> boot=<id> host=<utc>" to /dev/kmsg as the last
 #                    action before the freeze, so the host trace and a
 #                    reserve5 slot can be aligned by boot id + monotonic time
-#   --display-events also enable sde/dsi/drm events when the kernel has them
+#   --display-events also enable the verified sde/drm events (no dsi group
+#                    exists on this tree)
+#   --extra-events=LIST  additional events, e.g. arm_smmu/smmu, qrtr/qrtr_*;
+#                    every name is existence-checked and recorded MISSING if absent
 set -euo pipefail
 
 SERIAL=${1:?serial}
@@ -29,12 +33,17 @@ ARM=12
 DWELL=20
 MARKER=""
 DISPLAY=0
+EXTRA=()
 for arg in "$@"; do
     case "$arg" in
         --arm=*) ARM=${arg#*=} ;;
         --dwell=*) DWELL=${arg#*=} ;;
         --marker=*) MARKER=${arg#*=} ;;
         --display-events) DISPLAY=1 ;;
+        --extra-events=*)
+            # comma-separated group/event names; absent ones are recorded MISSING
+            IFS=',' read -r -a EXTRA <<< "${arg#*=}"
+            ;;
         *) echo "unknown argument: $arg" >&2; exit 2 ;;
     esac
 done
@@ -61,14 +70,19 @@ EVENTS=(
     i2c/i2c_result
 )
 if [ "$DISPLAY" = 1 ]; then
+    # Verified on 7f95dee9 (kernel 5.15.197, 20261208): the sde group exposes
+    # sde_encoder_underrun, sde_evtlog and sde_hw_fence_status among others; drm
+    # exposes drm_vblank_event; there is no dsi group at all on this tree.
     EVENTS+=(
         sde/sde_encoder_underrun
-        sde/sde_encoder_wait_done
-        sde/sde_commit
-        dsi/dsi_cmd_tx
-        dsi/dsi_panel_event
+        sde/sde_evtlog
+        sde/sde_hw_fence_status
         drm/drm_vblank_event
     )
+fi
+
+if [ ${#EXTRA[@]} -gt 0 ]; then
+    EVENTS+=("${EXTRA[@]}")
 fi
 
 capture_baseline() {

@@ -39,7 +39,8 @@ fx3_device_analysis/charging-s2idle-20261208/capture-s2idle-once.sh \
 | `--arm=N` | seconds until the RTC wake alarm (default 12) |
 | `--dwell=N` | seconds kept after the cycle before readback (default 20) |
 | `--marker=TAG` | one `/dev/kmsg` line `TAG boot=<id> host=<utc>` before the freeze |
-| `--display-events` | additionally enable `sde`/`dsi`/`drm` events when present |
+| `--display-events` | additionally enable the verified display events: `sde/sde_encoder_underrun`, `sde/sde_evtlog`, `sde/sde_hw_fence_status`, `drm/drm_vblank_event` |
+| `--extra-events=LIST` | comma-separated additional `group/event` names, e.g. `arm_smmu/smmu,qrtr/qrtr_ns`; absent names are recorded `MISSING` |
 
 Example, with the alignment marker and display events:
 
@@ -70,9 +71,13 @@ fx3_device_analysis/charging-s2idle-20261208/capture-s2idle-once.sh \
 - A suspend that never returns leaves the run unfinished; the host timeout
   stops the client, the trace stays on the device, and the first partial
   output is kept.
-- `--display-events` names are guesses for this tree; verify
-  `/sys/kernel/debug/tracing/events/sde` (and `dsi`, `drm`) exists on the
-  image under test, otherwise everything lands as `MISSING`.
+- The `--display-events` list was verified on the device on 2026-12-08: `sde`
+  exposes `sde_encoder_underrun`, `sde_evtlog`, `sde_hw_fence_status` (among
+  11 events) and `drm` exposes `drm_vblank_event`. **There is no `dsi` trace
+  group on this tree**, so any `dsi/*` request is recorded `MISSING`.
+- Other groups present on this kernel and useful for suspend work: `devfreq`,
+  `interconnect`, `clk`, `clk_gdsc`, `rpmh`, `iommu`, `arm_smmu`, `qrtr`,
+  `rproc_qcom`. Pass them with `--extra-events=`.
 
 ## Provenance
 
