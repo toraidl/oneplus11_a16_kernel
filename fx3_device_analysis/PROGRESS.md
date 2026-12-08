@@ -15048,3 +15048,17 @@ review-charging-20261205/runtime-20261205-neon2/.
   以及 cameraserver 与 provider 的连接。已把证据与下一步采集清单交回相机线程。
 - 副作用记录：第二轮 A/B 期间设备重启导致 `/data/local/tmp/cam-new.ko` 未落盘（push 后未 sync），
   重推并 `sync` 后正常；推送大文件后应显式 `sync`。
+
+## 2026-12-08 — 相机 0 devices 根因定案：modules.dep 缺 4 条（已修）
+
+- 根因：重打包镜像的 `modules.dep` 只有 2 条相机条目，缺
+  `qcom-i2c-pmic` / `qcom_pm8008-regulator` / `pm8008-pinctrl-gpio` /
+  `leds-qpnp-flash-v2`；`modprobe` 对无 dep 条目的模块直接拒绝加载（insmod 可以），
+  导致 camera.ko 及其依赖开机未加载、provider 持续 crash-loop，采样落在重试窗口
+  即显示 0 devices。
+- 修复：补齐 4 条 dep；新增 `fx3_camera_modules` 服务，由
+  `on property:sys.boot_completed=1` 触发（post-fs-data 太早，i2c/pm8008 未就绪）；
+  本线程把 6 条相机条目从 `modules.load` 移除，避免早期失败一次。
+- 实机：8 devices、provider ready、ICP 固件下载成功、SMMU warning 非致命、
+  节点齐全。5 个物理 id 属正常，8 为逻辑相机数。
+- 仍未验证：预览出帧（0001 C-PHY 修复未上机验证）。

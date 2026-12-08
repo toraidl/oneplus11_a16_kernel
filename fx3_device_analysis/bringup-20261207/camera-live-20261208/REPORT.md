@@ -211,3 +211,46 @@ camxoemhwcontroller.cpp:113 Find sensor CamSubDeV[0] /dev/v4l-subdev11 ... Map c
 - 基带线程负责刷写与双侧回归；本线程只做离线分析与改树。
 - 设备实测窗口由基带线程协调（当前被 PDN/VoLTE 排查占用），重启用
   `sysrq b`，禁用 `adb reboot`（会触发熄屏 LP1 死锁）。
+
+## 收口（2026-12-08 晚）：0 devices 根因 = modules.dep 缺 4 条
+
+### 根因
+
+重打包镜像的 `modules.dep` 只补了 2 条（`camcc-sm8250.ko:`、
+`camera.ko: leds-qpnp-flash-v2.ko`），缺 4 条：
+
+```
+qcom-i2c-pmic.ko:
+qcom_pm8008-regulator.ko:
+pm8008-pinctrl-gpio.ko:
+leds-qpnp-flash-v2.ko:
+```
+
+`modprobe` 对**没有 dep 条目**的模块直接拒绝加载（`insmod` 可以），于是开机那一组
+只有 camcc 成功，camera.ko 因硬依赖缺失 ENOENT。相机模块因此根本没进内核，
+provider 一直 crash-loop；`dumpsys media.camera` 采样落在重试窗口里就是 0。
+
+### 修复（已并入 vendor 树）
+
+1. `modules.dep` 补齐 4 条（基带线程完成）。
+2. 新增 `service fx3_camera_modules`（`vendor_modprobe.sh -a ...`，seclabel
+   `u:r:vendor_modprobe:s0`），由 `on property:sys.boot_completed=1` 触发
+   —— 实测 `post-fs-data` 太早（i2c/pm8008 未就绪）。
+3. 本线程把 6 个相机条目从 `modules.load` 移除，避免开机早期先失败一次；
+   文件、`modules.dep`、`fs_config`/`file_contexts` 均保留。
+
+### 实机验证（同一 boot，uptime 380 s）
+
+- `Number of camera devices: 8`、provider ready（`Camera Provider HAL legacy/0-1
+  (v2.5, remote) static info: 8 devices`），Device 0..7 已 ADD。
+- ICP：`Downloading firmware CAMERA_ICP.elf` → `FW download done successfully`
+  （CICP.FW.1.0-09-OPPOSHDR）。
+- `cam_smmu_get_region_info: FW uncached region not supported` ×2，非致命。
+- 节点齐全：`/dev/video0/1`、`/dev/media0/1`、`/dev/v4l-subdev0..24`。
+- 5 个物理 camera id 映射属正常；8 是逻辑相机数。
+
+### 仍未验证
+
+- **预览是否真正出帧**。8 devices 只证明 provider 注册成功；`0001` 的 C-PHY
+  修复（`lane_enable` 0x95 → 0x2a）尚未在实机验证。回归需包含：开相机看画面、
+  `dmesg` 无 SOF freeze / 无新 CAM_ERR。
