@@ -129,3 +129,19 @@ fastboot -s 7f95dee9 flash vendor <new_vendor.img>
 fastboot -s 7f95dee9 reboot
 ```
 
+---
+
+## 6. 今晚冷启动验收结果（KSU v2.1 `oplus_sensor5.ko`，2026-12-09 01:09 CST）
+
+证据：`evidence/31_coldboot_ksu_v21_verify.txt`、`32_coldboot_early_logs.txt`、`33_coldboot_snsfeature_check.txt`。
+
+- **验证通过项**：
+  - `post-fs-data.sh` 在 `on post-fs-data`（`on early-boot` 启动 SLPI 之前）无报错完成：`unbind sensor_devinfo` → `insmod oplus_sensor5.ko rc=0`，`sensor_devinf5` 正常绑定 `soc:oplus_sensor`，`/proc/sensor/pad_als/row_coe = 110 110`。
+  - 四个子系统（`lpass`、`ssc`、`turing`、`esoc0`）全部正常 `running`；`oplusSensor@1.0-service`、`oplus_sensor_fb`、`sscrpcd`、`sensors.qti` 均正常运行，**彻底消除了 v2.0 `oplus_sensor4.ko` 的 2256 B SMEM 越界写风险**。
+- **仍未解决项**：
+  - `dumpsys sensorservice` 仍为 `Total 21 h/w sensors`（仅有 SPI `lsm6dso` + 虚拟传感器），`mLightSensor=null`、`mAmbientLux=-1.0`。
+- **由此锁定的明天实机刷机二分目标（仅剩两个候选）**：
+  1. **首选（明天先刷 `vendor.img` 替换 `oplus_sensor.stripped.ko`）**：排除 SLPI 在 `smem_get_addr(130, &size)` 中因 `size == 5236 < 7492`（由旧 `oplus_sensor.ko` 在 `on post-fs` 首次分配定长导致）直接拒收 `SMEM_SENSOR` 的可能。
+  2. **若刷入完整 7492 B `oplus_sensor.ko` 后仍为 21 个传感器**：则根因锁定为 `qcom,ssc@5c00000` DT 缺失 4.19 原厂的 **`mboxes` + `mbox-names` + `qcom,signal-aop`**（指向已有节点 `qcom,qmp-aop@c300000`），导致 AOP 未收到 SLPI load-state / sensor island 电源投票（旁证：`logcat` 出现 `vendor.oplus.hardware.rpmh-V1-service: get SLPI_ISLAND data failed!`）。
+
+
