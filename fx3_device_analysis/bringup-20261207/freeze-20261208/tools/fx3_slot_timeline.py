@@ -19,7 +19,10 @@ def main():
     data = open(sys.argv[1], 'rb').read()
     rows = []
     for m in LINE.finditer(data):
-        up = int(m.group(2)) + int(m.group(3)) / 1000.0
+        # The kernel prints microsecond precision (6 decimals); scale by the
+        # actual digit count instead of a hard-coded /1000.
+        frac = m.group(3)
+        up = int(m.group(2)) + int(frac) / (10.0 ** len(frac))
         tsk = m.group(4).decode('latin1').strip()
         txt = m.group(5).decode('latin1').rstrip('\x00').strip()
         rows.append((up, m.group(1).decode(), tsk, txt))
