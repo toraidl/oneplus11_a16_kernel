@@ -35,14 +35,36 @@ bash mk_erofs.sh vendor /home/bruce/vendor-build-20261208/vroot
 | `pm8008-pinctrl-gpio.ko` | `6e11f5157290f2bd82868ffab72266d187f90307178c88470748c8e17aafd607` |
 | `camcc-sm8250.ko` | `761bae46793a0c69c9325beb50da5ff831de2c530bd091cbd1ac8bc1b72a3987` |
 | `leds-qpnp-flash-v2.ko` | `c67db513461e7cda5f3dd6e1c01a975f48c026eb3234991a9555de86fce92449` |
-| `camera.ko` | `b1646858dff0f0018665450e8258da3e18ce77c3b8b6be056f9a3479f56b0699` |
+| `camera.ko` | `71f7e8ebcbdc8313661457bdaf881fbaa9fc183c21171202bf32cae29dafd23e`（已含 4 个 C-PHY/ICP/DT/VFE 补丁，2026-12-08 重建） |
 
 `modules.load` 按依赖顺序追加（i2c-pmic → pm8008-regulator → pm8008-pinctrl →
 camcc → leds → camera）；`modules.dep` 追加
 `camcc-sm8250.ko:` 与 `camera.ko: leds-qpnp-flash-v2.ko`（其余依赖
 `clk-qcom`/`qcom-scm`/`qcom_iommu_util`/`mem_buf_dev` 在 boot ramdisk）。
 
-## 关键坑：extract.erofs 的路径前缀
+## 关键坑（已修正）：不要手工改写前缀，改镜像名即可
+
+**第一次重打包（`1b084cae…`）刷入后无法开机**，根因是手工改写
+`file_contexts` 前缀导致 SELinux 标签大面积退化：
+
+| 标签 | 原始 `c9ea28a7` | 错误重打包 `1b084cae` |
+|---|---|---|
+| `same_process_hal_file` | 147 | **1** |
+| `vendor_qti_init_shell_exec` | 14 | **0** |
+| `vendor_firmware_file` | 61 | 21 |
+| `vendor_location_exec` | 7 | 0 |
+
+HAL 库、init 脚本执行域、固件标签全被压成默认 `vendor_file` → init 无法 exec、
+HAL/固件不可用 → 内核起不来、掉回 bootloader。
+
+**正确做法**：`extract.erofs` 用镜像文件名作根目录名，所以把源镜像
+**命名为 `vendor.img`** 再解包，路径天然是 `/vendor/...`，**不要改任何前缀**。
+
+已验证的新基线：`/home/bruce/vendor-build-20261208/vroot2`
+（镜像 `5a0693f0…`，387,334,144 B，标签分布 1945/542/147/61/32/14/7/5/3
+与原始一致，13 个模块全在）。旧树已改名 `vroot-LABELS-BROKEN` 防止误用。
+
+## 历史记录：extract.erofs 的路径前缀（错误做法，勿再使用）
 
 `extract.erofs` 用镜像文件名做根目录名（本例为 `vendor-after/`），因此
 `vendor_fs_config` 与 `vendor_file_contexts` 里所有路径都带该前缀：

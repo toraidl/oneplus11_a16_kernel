@@ -14947,3 +14947,19 @@ review-charging-20261205/runtime-20261205-neon2/.
   `CONFIG_PSTORE_RAM/CONSOLE`）或 UART；本设备 pstore 与 ABL `logfs` 均不可用。
 - 证据：[REPORT.md](bringup-20261207/merge-20261208/REPORT.md)、
   [reserve5 槽位勘验](bringup-20261207/merge-20261208/RESERVE5-SLOT-SURVEY.md)。
+
+## 2026-12-08 — 重打包 vendor 开机失败：根因是 SELinux 标签退化（已修正）
+
+- 基带线程用合并镜像（`1b084cae…`）刷入后无法开机（120 s 后进 bootloader，
+  reserve5 无新 5.15 日志），已回滚 `c9ea28a7`。
+- 离线比对标签分布定位根因：`same_process_hal_file` 147→1、
+  `vendor_qti_init_shell_exec` 14→0、`vendor_firmware_file` 61→21，其余被压成
+  `vendor_file`。原因是手工 `sed` 改写了 `extract.erofs` 产物里的
+  `vendor-after/` 前缀，`mk_erofs` 的 contextpatch 随后按错位路径重建，
+  丢失特定标签 → init 脚本/HAL/固件不可用 → 开机失败。与相机 .ko 无关。
+- 正确做法：把源镜像**命名为 `vendor.img`** 再解包，根目录即 `vendor/`，
+  路径天然是 `/vendor/...`，不需要任何改写。
+- 新建 `vroot2` 并重打包：`5a0693f0…`（387,334,144 B），标签分布与原始一致
+  （1945/542/147/61/32/14/7/5/3，唯一差异是 vendor_file +6 即新增模块），
+  13 个模块全在。旧树改名 `vroot-LABELS-BROKEN`。
+- 已通知基带线程在新树上重打 3 个补丁、按标签放行检查后再刷。
