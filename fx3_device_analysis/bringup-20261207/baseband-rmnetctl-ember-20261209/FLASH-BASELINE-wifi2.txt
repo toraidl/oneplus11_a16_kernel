@@ -48,6 +48,21 @@ Host-side verification only (no device access while the WiFi thread flashes).
 - Therefore the next Android boot is expected to show ini `92dcebb6…`
   (not `202fbf62…`); verify with sha256 before drawing conclusions.
 
+## wifi2 boot result (2026-12-09 ~11:48)
+
+- After `fastboot reboot`, the device sits at the **boot logo** (not black),
+  90 s+ with no adb/USB. Interpretation: the probe now reads the fixed ini
+  (label correct) and proceeds further into CNSS FW powerup, where the
+  kernel wedges early. wifi1 failed earlier, at ini load, so the system
+  could still boot.
+- Rollback target: merged **wifi1** `4a8170f0` (verified 11:12 boot +
+  ESOC/QMAP), same 410,320,896 B, present on host.
+- Next isolation step if the logo hang reproduces on a cold boot:
+  build **wifi3** = wifi2 image with the **original** ini content
+  (`202fbf62…`, `gEnableLpassSupport=1`), KSU bind still disabled.
+  That isolates `gEnableLpassSupport=0` as the powerup wedge cause from
+  the label fix, which is already proven.
+
 ## Post-flash read-only checklist (after the WiFi thread hands back)
 
 1. `/vendor/lib/modules/5.15/qca_cld3_wlan.ko` = `a9e57efc…`,
