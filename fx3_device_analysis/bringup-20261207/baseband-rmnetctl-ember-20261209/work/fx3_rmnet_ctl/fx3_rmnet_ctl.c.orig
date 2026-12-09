@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: GPL-2.0-only
+#include <linux/module.h>
+#include <linux/mod_devicetable.h>
+#include <linux/slab.h>
+#include <linux/skbuff.h>
+#include <linux/mhi.h>
+
+#define RMNET_CTL_MRU 256
+
+struct fx3_rmnet_ctl {
+	struct mhi_device *mhi_dev;
+	spinlock_t rx_lock;
+};
+
+static void fx3_rmnet_ctl_refill(struct fx3_rmnet_ctl *ctx, gfp_t gfp, void *reuse)
+{
+	int n = mhi_get_free_desc_count(ctx->mhi_dev, DMA_FROM_DEVICE);
+	int i, rc;
+
+	if (!n && reuse) {
+		kfree(reuse);
+		return;
+	}
+	for (i = 0; i < n; i++) {
+		void *buf = reuse ? reuse : kmalloc(RMNET_CTL_MRU, gfp);
+		reuse = NULL;
+		if (!buf)
+			return;
+		spin_lock_bh(&ctx->rx_lock);
+		rc = mhi_queue_buf(ctx->mhi_dev, DMA_FROM_DEVICE, buf,
+				   RMNET_CTL_MRU, MHI_EOT);
+		spin_unlock_bh(&ctx->rx_lock);
+		if (rc) {
+			kfree(buf);
+			return;
+		}
+	}
+}
+
+static void fx3_rmnet_ctl_dl_cb(struct mhi_device *mhi_dev,
+				struct mhi_result *res)
+{
+	struct fx3_rmnet_ctl *ctx = dev_get_drvdata(&mhi_dev->dev);
+
+	if (res->transaction_status == -ENOTCONN) {
+		kfree(res->buf_addr);
+		return;
+	}
+	if (!res->transaction_status && res->bytes_xferd)
+		dev_info(&mhi_dev->dev, "RMNET_CTL rx %zu bytes\n",
+			 res->bytes_xferd);
+	fx3_rmnet_ctl_refill(ctx, GFP_ATOMIC, res->buf_addr);
+}
+
+static void fx3_rmnet_ctl_ul_cb(struct mhi_device *mhi_dev,
+				struct mhi_result *res)
+{
+	kfree(res->buf_addr);
+}
+
+static int fx3_rmnet_ctl_probe(struct mhi_device *mhi_dev,
+			       const struct mhi_device_id *id)
+{
+	struct fx3_rmnet_ctl *ctx;
+	int rc;
+
+	ctx = devm_kzalloc(&mhi_dev->dev, sizeof(*ctx), GFP_KERNEL);
+	if (!ctx)
+		return -ENOMEM;
+	ctx->mhi_dev = mhi_dev;
+	spin_lock_init(&ctx->rx_lock);
+	dev_set_drvdata(&mhi_dev->dev, ctx);
+
+	rc = mhi_prepare_for_transfer(mhi_dev);
+	if (rc) {
+		dev_err(&mhi_dev->dev, "mhi_prepare_for_transfer failed: %d\n", rc);
+		return rc;
+	}
+	fx3_rmnet_ctl_refill(ctx, GFP_KERNEL, NULL);
+	dev_info(&mhi_dev->dev, "fx3_rmnet_ctl probed\n");
+	return 0;
+}
+
+static void fx3_rmnet_ctl_remove(struct mhi_device *mhi_dev)
+{
+	mhi_unprepare_from_transfer(mhi_dev);
+	dev_set_drvdata(&mhi_dev->dev, NULL);
+	dev_info(&mhi_dev->dev, "fx3_rmnet_ctl removed\n");
+}
+
+static const struct mhi_device_id fx3_rmnet_ctl_match[] = {
+	{ .chan = "RMNET_CTL" },
+	{}
+};
+MODULE_DEVICE_TABLE(mhi, fx3_rmnet_ctl_match);
+
+static struct mhi_driver fx3_rmnet_ctl_driver = {
+	.probe = fx3_rmnet_ctl_probe,
+	.remove = fx3_rmnet_ctl_remove,
+	.dl_xfer_cb = fx3_rmnet_ctl_dl_cb,
+	.ul_xfer_cb = fx3_rmnet_ctl_ul_cb,
+	.id_table = fx3_rmnet_ctl_match,
+	.driver = {
+		.name = "fx3_rmnet_ctl",
+		.owner = THIS_MODULE,
+	},
+};
+module_mhi_driver(fx3_rmnet_ctl_driver);
+
+MODULE_DESCRIPTION("FX3 minimal upstream-ABI MHI RMNET_CTL binder");
+MODULE_LICENSE("GPL v2");

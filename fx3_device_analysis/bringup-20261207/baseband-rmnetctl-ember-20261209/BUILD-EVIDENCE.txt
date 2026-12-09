@@ -1,0 +1,15 @@
+build: make -C .kernel-sources/e5-src O=.kernel-sources/e5d9-v8-kernel-out ARCH=arm64 M=.../work/fx3_rmnet_ctl CC=clang LD=ld.lld OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip KBUILD_EXTRA_SYMBOLS=.../peer-mhi.symvers modules
+peer-mhi.symvers: 31 exports extracted from all-exports.symvers (lib/modules/5.15/mhi)
+result: CC/LTO/MODPOST/LD/BTF ok (2 builds: initial b273a03d superseded by IND-ACK correction)
+filename:       /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/baseband-rmnetctl-ember-20261209/work/fx3_rmnet_ctl/fx3_rmnet_ctl.ko
+description:    FX3 upstream-ABI MHI RMNET_CTL transport + QMAP ctl ACK handler
+license:        GPL v2
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           fx3_rmnet_ctl
+depends:        mhi
+alias:          mhi:RMNET_CTL
+scmversion:     gaaa84350fbbb-dirty
+c6f0061ac1b523189bcf5fb402ef6ab47ca411ca270e5468b494219dc7f449bb  /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/baseband-rmnetctl-ember-20261209/work/fx3_rmnet_ctl/fx3_rmnet_ctl.ko
+modversions: ok=30 mism=0 miss=0 providers={vmlinux:24, lib/modules/5.15/mhi:6}
+module_layout 0x0222dd63 ok; __cfi_check present (llvm-nm -a)
+old stub ko sha256: b2c355914c1c34973ec46afbc384e75a5f47836598b6c038f81a581a8c6fd669
