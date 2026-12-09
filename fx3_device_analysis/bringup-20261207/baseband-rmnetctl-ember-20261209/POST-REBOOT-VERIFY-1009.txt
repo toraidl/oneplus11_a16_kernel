@@ -1,0 +1,60 @@
+# Post-reboot verification — 2026-12-09 10:09:07
+
+- Device: PEDM00 `7f95dee9`, USB adb
+- `boot_completed=1`, uptime 342.31 s, `bootcount=2204` (same boot as the
+  10:05 capture; the reported force restart did not create a new bootcount)
+- Read-only; no module replacement, no settings, no reboot.
+
+## MHI / rmnet_ctl
+
+- `/sys/bus/mhi/devices/mhi1_RMNET_CTL` exists.
+- `fx3_rmnet_ctl 16384` loaded; vendor sha256
+  `b2c355914c1c34973ec46afbc384e75a5f47836598b6c038f81a581a8c6fd669`
+  (old stub; the QMAP ACK build is NOT loaded).
+- `dmesg | grep -iE "mhi1_RMNET_CTL|fx3_rmnet_ctl|Failed to receive RESET"`
+  returned no reset errors in the current tail.  The cold boot recovered the
+  MHI channel that the live swap left in "still resetting".
+
+## qcrild
+
+`vendor.qcrild`, `vendor.qcrild2`, `vendor.ims_rtp_daemon` = running.
+
+## Cellular / data
+
+```
+gsm.network.type = LTE,Unknown
+gsm.sim.state    = LOADED,ABSENT
+Phone0: IN_SERVICE; voice/data RAT = LTE; mDataConnectionState = 1
+Phone1: OUT_OF_SERVICE; mDataConnectionState = -1
+
+rmnet_data2: UP, inet 10.39.78.48/27
+main route:
+  10.39.78.32/27 dev rmnet_data2 proto kernel scope link src 10.39.78.48
+  172.30.231.153 via 172.30.231.153 dev vgate0
+policy tables: no IPv4 default for rmnet_data2
+ip rule: no rule selecting rmnet_data2 as an IPv4 default network
+ping -c2 223.5.5.5: Network is unreachable
+```
+
+`dumpsys connectivity`:
+
+```
+Active default network: none
+NetworkAgentInfo{network{101} ... MOBILE[LTE] CONNECTED extra: IMS ...}
+NetworkAgentInfo{network{107} ... MOBILE[LTE] CONNECTING extra: ctnet ...
+  LinkAddresses: [ ]  Routes: [ ]}
+```
+
+The ctnet network (107) is still **CONNECTING** (created at uptime ~304 s)
+and has no routes; `rmnet_data2`'s IPv4 address is present but not installed
+as a usable default network.  This is the known data-plane wedge class, not
+an MHI channel fault.
+
+## Conclusion
+
+- Cold boot fixed the MHI `RMNET_CTL` channel reset issue.
+- The cellular data plane is still not recovered: ctnet stuck CONNECTING,
+  no default route, ping unreachable.
+- The old stub is still loaded; the QMAP ACK fix remains unvalidated and
+  requires a normal-order `vendor.img` replacement + cold boot
+  (live swap is not viable).
