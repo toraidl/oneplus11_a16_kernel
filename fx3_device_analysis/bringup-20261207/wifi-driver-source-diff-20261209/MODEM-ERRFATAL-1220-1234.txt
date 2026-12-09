@@ -1,0 +1,71 @@
+# 12:20 楔死与 12:34 modem 崩溃 — slot 与实时证据（2026-12-09）
+
+## 1. 12:20 那次"关 WiFi 后卡死"的真实原因：modem errfatal
+
+opporeserve5 快照 `20261209-122732/slot.bin`（bootcount=2225,
+previous_slot=0）解析后：
+
+- 12:17 boot 的日志段（uptime 238–460 s；更早部分已被 2 MiB 环形覆盖）
+- **uptime 297.290 s（12:22:08）：`ext-mdm soc:qcom,mdm0: mdm_errfatal:
+  mdm sent errfatal interrupt`**
+- 之后日志几乎完全停止：300–399 s 仅 42 行、400–499 s 仅 5 行，
+  最后是 460 s 的 SMMU probe breadcrumb + `wlan_hdd_bus_resume`，
+  再往后只有上一 boot 的 stale 数据
+- 结论：**不是"关 WiFi 导致显示冻结"，而是 modem 在关 WiFi 后约 2 分钟
+  发 errfatal，随后系统整体停摆**。WiFi 关闭只是触发了移动数据业务。
+
+## 2. 当前 boot（12:22 起）的 modem 第二次崩溃
+
+- 12:32:20 `setupDataCallResponse` ctnet：`cause=ERROR_UNSPECIFIED(0xffff)`,
+  `cid=-1`, `ifname=`（QMI/RIL 层失败，未分配 cid）
+- 12:34:00 `onDataNetworkSetupDataFailed ... NO_RETRY_FAILURE(0x1000b)`
+- 12:34:20 框架侧 `Data disallowed reasons: PENDING_TEAR_DOWN_ALL`
+  （上一个数据调用一直没完成 teardown）
+- 12:34:41 附近 `vendor.ss_ramdump` 反复启动（SSR）
+- **uptime 449.912 s：`msm_subsys subsys0: esoc0: power-up vote dropped by
+  Binder:1014_3`（Binder:1014 = `pm-service`）**
+- `ext-mdm soc:qcom,mdm0: errfatal irq when in pwroff`
+- `mhi-pci-generic 0002:01:00.0: reset failed` /
+  `Recovery failed: -25`
+- 结果：`/sys/bus/mhi/devices/` 只剩 `mhi0*` + `mhi1`（28 → 5），
+  rmnet 接口 0 个，SIM `UNKNOWN` —— 本 boot 内已无法自行恢复。
+
+## 3. 与历史已知好配置的差异
+
+Dec 8 数据打通（`fx3_device_analysis/PROGRESS.md:14975,15106`）时：
+
+- qcrild 推迟到 `sys.boot_completed=1` 后启动
+- vendor 镜像 `e627c937…`（= vroot2 同源）自动加载 `rmnet.ko` +
+  **ioctl 版** `fx3_mhi_net.ko`，Internet PDN 可通
+- 当时 `fx3_rmnet_ctl` 是**只丢弃消息的 stub**（288,712 B），
+  `pdn-volte-20261208/CONTINUATION.md` 明确记录其"不是真正的 rmnet 控制"
+
+当前镜像（`52dca9f8…`）的模块：
+
+| 模块 | sha256 前缀 | 与 vroot2 |
+|---|---|---|
+| `rmnet.ko` | `c61a261bf81eda4b…` | 相同 |
+| `fx3_mhi_net.ko` | `81dc25d60e382166…` | 相同（ioctl 版） |
+| `fx3_rmnet_ctl.ko` | `7f3b19231ec458af…` | **被替换为 stage1 ACK 版**（386,984 B） |
+
+即：与 Dec 8 已知好配置相比，唯一数据面差异是 **rmnet_ctl 从
+discard stub 换成 stage1 QMAP ACK 版**。stage1 只对 `DFC_IND` 回 ACK，
+不处理 END_MARKER / grant 流控；在 ctnet 建立/拆除时会话量更大，存在
+"ACK 不完整 → FW 等待/看门狗 → errfatal" 的可能。
+
+## 4. 历史明确的禁区（必须继续遵守）
+
+- 不要 `stop vendor.qcrild`（per_mgr 会断电 modem → MDM2AP_ERRFATAL）
+- 不要 `svc data disable/enable`（同样复位 modem）
+- 熄屏 LP1 存在显示互斥锁死锁，`adb reboot`/`reboot fastboot` 可能黑屏
+  卡死；优先 sysrq 或人工强制重启
+
+## 5. 建议的下一步（待用户批准）
+
+1. 冷启动恢复 modem（当前 MHI recovery -25，本 boot 无法恢复）
+2. 保持 WiFi 开启；在选定数据栈之前不再尝试用关闭 WiFi 的方式测蜂窝
+3. 若要恢复蜂窝上网，优先回到 Dec 8 的已知好组合做单变量验证：
+   vroot2 基底 + factory qca + `rmnet` + ioctl `fx3_mhi_net` +
+   **stub `fx3_rmnet_ctl`(b2c35591, 288,712 B)**，不加载 stage1 ACK 版
+4. 若确认 stage1 ACK 是崩溃源，再评估是否必须做 stage1b/流控，或
+   维持 stub 并接受无 QMAP ACK
