@@ -1,0 +1,49 @@
+# 设备整机楔死（WiFi 关闭后）— 2026-12-09 12:20 左右
+
+## 时间线（宿主机时钟，CST）
+
+| 时间 | 事件 |
+|---|---|
+| 12:18:38 | 恢复版只读验收第 1 轮，正常；WiFi 为默认网络，IMS PDN 已建立 |
+| 12:19:46 | 第 2 轮验收正常 `mDataConnectionState=0`，`rmnet_data1` IPv6 默认路由，QMAP 10/10 |
+| ~12:20 | 用户在系统 UI 关闭 WiFi（"我已经关闭wifi了"） |
+| ~12:20:35 | 宿主机下发只读验证命令（`sleep 5` 后 adb shell） |
+| 12:20:40–12:27 | adb shell 无任何输出，180 s 后转后台；期间设备未返回 |
+| 12:26:37 | `adb shell` 返回 `error: closed` |
+| 12:26:42 | `adb get-state` → `device '7f95dee9' not found`，USB 消失 |
+
+## 判定
+
+- **整机楔死**，不仅是黑屏：adb 枚举消失、shell 无响应、USB 掉线。
+- 与 12:18–12:19 的验收相比，唯一变化是**关闭 WiFi**。
+- 当时运行的是**出厂模块 b6adc329**（不是重编 a9e57efc），所以这次楔死
+  与"重编模块回归"无关，是另一个独立问题。
+
+## 候选原因
+
+1. **WLAN stop / HDD 关停路径楔死**（首要嫌疑）：Android 关闭 WiFi 会走
+   HDD stop → FW shutdown/事件等待链；与开机时
+   `qdf_wait_for_event_completion` 那类等待同源，但发生在关停方向。
+   出厂模块此前只在 Dec 6/7 验证过"开 WiFi"，未验证过"关 WiFi"。
+2. **网络切换 + QMAP 流控**：WiFi 关闭瞬间移动数据升为默认，rmnet 流量
+   突增；当前 `fx3_rmnet_ctl` 是 stage1（仅 ctl ACK，无 grant 流控）。
+   但该模块最多导致数据停顿，难以解释整机日志/ adb 同时消失。
+3. **独立的 freeze/黑屏问题**（display-freeze 线）：此前多次出现关机/开机
+   卡死；本次是否同源需要 slot 证据判定。
+
+## 需要抓的证据
+
+- 下次开机后，oporeserve5 当前槽位（`slot = bootcount % 8`）应包含 12:20
+  关闭 WiFi 前的最后内核日志；重点看：
+  - `hdd_wlan_exit` / `hdd_stop` / `pld_shutdown` / `wlan_hdd_state`
+  - `qdf_wait_for_event_completion`、`wma_*`、`wmi_*`
+  - `rmnet` / `mhi` / `fx3_rmnet_ctl` 相关
+- 与 12:18–12:19 正常段对比，楔点应在 WiFi off 之后。
+
+## 后续测试的安全做法
+
+- 不要再通过"关闭 WiFi"来测蜂窝数据。
+- 替代（不改任何服务状态）：用源地址/独立路由表把测试流量绑定到
+  `rmnet_data1`/`data2`，例如 `ip rule add` + 专用 table，测试完删除；
+  或 `nc -s <rmnet 源地址>`（若 toybox 支持 -s）。
+- 每次只做一项变更，保留回滚命令。
