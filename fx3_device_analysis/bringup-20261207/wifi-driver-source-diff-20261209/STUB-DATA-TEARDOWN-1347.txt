@@ -1,0 +1,41 @@
+# stub 镜像数据面观察 — teardown 后无法重建（2026-12-09 13:46–13:50）
+
+镜像：`vendor-stub-test.img` `6cf8044f`（stub `fx3_rmnet_ctl` `b2c35591`，
+factory qca `b6adc329`，stock ini `202fbf62`）。冷启动 13:45:54。
+
+## 事实序列（radio log）
+
+| 时间 | 事件 |
+|---|---|
+| 13:46:32.548 | `setupDataCallResponse respErr=0 cid=0`，**IP/rmnet_data2/10.74.28.227/29**（ctnet 建立成功） |
+| 13:47:04.287 | 框架发起 `DEACTIVATE_DATA_CALL cid=0 reason=NORMAL` |
+| 13:48:25.479 | 再次 setup，RIL 处于 `DisconnectingState` → `OEM_DCFAILCAUSE_1(0x1001)`，cid=0、linkStatus=0 |
+| 13:48:34.292 | qcrild 的 9 s DeactivateDataCall 定时器到期，强制 `deactivateDataCallResponse resp=0` |
+| 13:49:44.805 | 再次 setup → **`respErr=5 cid=-1{65535,...}` = `ERROR_UNSPECIFIED(0xffff)`** |
+| 13:49:44 起 | 每 15 s 重试，全部 0xffff；`Active default network: none` |
+
+## 当前状态
+
+- MHI **32**（modem 活着），`fx3_modem_ready=1`，SIM LOADED，NR_SA HOME，
+  `DATA,MMS` available
+- **无 errfatal**，无 MHI 通道丢失，无 pm-service vote drop
+- `rmnet_data2` 仍留有 `10.74.28.227/29`，但没有 default route
+- WiFi 全程 disabled（dmesg 抓取 13:48:15 起无任何 wlan 事件）
+
+## 判读
+
+1. **stub 下没有复现 errfatal**：本次经历了"建立 → 拆除 → 重建失败"
+   完整周期，modem 没崩。对 H1（stage1 ctl ACK 触发 errfatal）是
+   支持性证据，但还缺一次真正的 WiFi on→off 切换。
+2. **H2 独立成立且 stub 不能修复**：teardown 之后 modem 拒绝新建
+   data call（0xffff），与 ACK 模块无关。这是"不能上网"的直接原因。
+3. 触发拆除的是框架自己（reason NORMAL，13:47:04），不是 WiFi 切换；
+   嫌疑为 Oplus 息屏/省电数据策略或网络请求消失。拆除没能在 modem
+   侧干净完成（靠 9 s 定时器兜底），留下无法复用的会话。
+
+## 立即处置
+
+- 冷启动可恢复上网（13:40 那次冷启动后 ctnet 直接可用，ping 2/2）；
+  但下一次 teardown 后仍会复现。
+- 真正的修复方向是 H2：让 teardown 在 modem 侧完成，或让新建调用
+  不受残留会话阻塞（需 Neon 继续分析 qcrild/WDS/DFC 侧）。
