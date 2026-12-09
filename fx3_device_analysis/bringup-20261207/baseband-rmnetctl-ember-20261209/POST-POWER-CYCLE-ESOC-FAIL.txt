@@ -1,0 +1,60 @@
+# Post full power-cycle verification — ESOC still fails (-5)
+
+- Date: 2026-12-09 10:28:13 CST
+- Device: PEDM00 `7f95dee9`, USB adb
+- Full power cycle performed by the user via bootloader (power off, wait, power on)
+- `sys.boot_completed=1`, uptime 126.72 s
+- Read-only; no flash/reboot/settings.
+
+## Modem / ESOC
+
+```
+mdm-4x esoc0: boot fail action PANIC requested; suppressed (allow_panic=0)
+mdm-4x esoc0: booting failed
+mdm-4x esoc0: boot failed; AP panic suppressed
+remoteproc remoteproc3: can't start rproc esoc0: -5
+msm_subsys subsys0: esoc0: rproc_boot failed: -5
+```
+
+- `vendor.radio.fx3_modem_stage` = empty
+- `vendor.radio.fx3_modem_ready` = empty
+- `init.svc.vendor.fx3_modem_bringup` = stopped
+- `vendor.mdm_helper` = running
+- `remoteproc*/state` unreadable/offline in this shell
+- `lsmod`: `qcom_esoc` + `fx3_esoc_subsys_shim` loaded; **no**
+  `fx3_rmnet_ctl` / `fx3_mhi_net`
+- `/sys/bus/mhi/devices/`: only `mhi0` (no `mhi1`)
+
+## Vendor image content
+
+- `/vendor/lib/modules/5.15/fx3_rmnet_ctl.ko` =
+  `7f3b19231ec458afd36b13e279476b57452b64dd383cb80761bc2cbb99d2d5dc`
+- vendor scripts/rc hashes match the `c9ea28a7` pack image:
+  - `fx3-modem-bringup.sh` = `acd399af...`
+  - `init.class_main.sh` = `6c0ee995...`
+  - `init.fx3-5.15.rc` = `714f06cf...`
+
+The ESOC failure occurs before `fx3_rmnet_ctl` is loaded, so it is not
+caused by the new QMAP handler code.  It persists after a full power
+cycle, so the remaining comparison is a rollback to the previous vendor
+image (`c9ea28a7`) to determine whether the repacked vendor image
+(despite matching scripts/rc/module hashes) is responsible, or the
+modem/ESOC state is independent.
+
+## Cellular
+
+- `gsm.network.type` = Unknown,Unknown
+- no `rmnet_data2`; only `vgate0` 172.30.231.153
+- `ping 223.5.5.5` -> Network is unreachable
+
+## Next
+
+- Synchronize with the auto-brightness thread.
+- Roll back vendor to `vendor-modem-pack/vendor-modem.img`
+  (`c9ea28a74c04f76ace2578b76080e7d71a4329f764df951a6f1f08eb647f5468`)
+  via fastbootd.
+- Compare modem bring-up after rollback:
+  - if ESOC works: the repacked vendor image is responsible; diff the two
+    images (all files, not just modules/scripts) and rebuild correctly;
+  - if ESOC still fails: the modem/ESOC state is independent of the
+    vendor image (CNSS debugfs powerup aftermath or hardware).
