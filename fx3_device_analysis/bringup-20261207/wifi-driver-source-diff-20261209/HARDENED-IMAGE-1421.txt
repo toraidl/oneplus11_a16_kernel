@@ -1,0 +1,37 @@
+# hardened Stage1b 镜像（待批准刷写）— 2026-12-09 14:21
+
+- 镜像：`wifi-rootfix-build-20261209/vendor-hardened-stage1b.img`
+- 大小 408,883,200 B
+- sha256 `d3314b0f910175d309ef09746f04fb79b6555c42613d5b8ea5315daa4b0c3986`
+  （宿主机复核一致）
+- 组成（stage 树逐项核对）：
+  - `fx3_rmnet_ctl.ko` = `09cfd7640a309e13…`，537,128 B（加固版 Stage1b，
+    我方在本仓库路径复现构建；vermagic 精确、`depends=mhi`、`__cfi_check`
+    存在、`U dev_get_by_name` / `U dev_queue_xmit`、含 `tx_inband_invalid`）
+  - `qca_cld3_wlan.ko` = `b6adc3299cb57aa3…`（factory）
+  - `WCNSS_qcom_cfg.ini` = `202fbf629865b740…`（stock，context
+    `vendor_firmware_file`）
+- 与当前 stub 镜像 `6cf8044f` 的唯一差异：`fx3_rmnet_ctl` stub
+  `b2c35591` → hardened `09cfd764`
+
+## 刷写方式
+
+从 bootloader/recovery 进 fastbootd（避开 `adb reboot fastboot`），
+`fastboot flash vendor`，然后 `fastboot reboot`。需要用户单次批准。
+
+## 回滚
+
+- 当前 stub 镜像 `vendor-stub-test.img` `6cf8044f`（408,784,896 B）
+- 或 `vendor-restored-shipped.img` `52dca9f8`（stage1 `7f3b1923`）
+
+## 刷后验收（G1–G6 精简版）
+
+1. 基线：MHI 32 含 `mhi1_RMNET_CTL`、esoc0 running、SIM LOADED、
+   `rmnet_mhi0` UP
+2. 模块身份：`09cfd764`，debugfs `/sys/kernel/debug/fx3_rmnet_ctl` 出现
+3. 轻载：`tc -s qdisc show dev rmnet_mhi0` 跑 100 包后 `backlog=0`、
+   `dropped=0`
+4. 重载：视频/大流量 2–3 分钟后 ping 仍通、DNS 正常
+5. 拆链：WiFi on→off 后 ctnet teardown < 2 s 且能重建
+6. 计数器恒等式：`tx_inband_ack == rx_dfc_ind + rx_end_marker`、
+   `tx_ctl_fallback == 0`、无 errfatal、MHI 保持 32
