@@ -1,0 +1,70 @@
+# Restored shipped-module vendor — read-only verification (2026-12-09 12:18–12:19)
+
+- Image flashed by the WiFi thread: `vendor-restored-shipped.img`
+  408,813,568 B, sha256 `52dca9f8…13e69e6`, 12:17 fastbootd, ~65 s to
+  boot_completed.
+- Device PEDM00 `7f95dee9`; checks at uptime 86.76 s and 154.75 s.
+
+## Vendor contents — match the approved image
+
+| file | sha256 (prefix) | size |
+|---|---|---|
+| `/vendor/lib/modules/5.15/qca_cld3_wlan.ko` | `b6adc3299cb57aa3…` | factory 16,388,800 B |
+| `/vendor/lib/modules/5.15/fx3_rmnet_ctl.ko` | `7f3b19231ec458af…` | 386,984 B |
+| `/vendor/firmware/wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini` | `202fbf629865b740…` | 8542 B |
+
+- ini context: `u:object_r:vendor_firmware_file:s0` (correct).
+
+## WiFi — restored (thread verified, spot-checked)
+
+- `/dev/wlan -> /dev/null` shim; `wlan.driver.status=ok`
+- `wlan0` UP, `192.168.2.169/24`, 648 Mbps, `cmd wifi status` connected
+  to NewMedia.
+- CNSS state includes `QMI_WLFW_CONNECTED|FW_MEM_READY|FW_READY|DRIVER_PROBED`.
+
+## Modem / ESOC — OK
+
+- `vendor.radio.fx3_modem_stage=amss_ready`, `vendor.radio.fx3_modem_ready=1`
+- `gsm.version.baseband=Q_V1_P14,Q_V1_P14`
+- `gsm.network.type=NR_SA,Unknown`; SIM `READY,ABSENT`
+- `mhi1_RMNET_CTL` present; loaded `fx3_rmnet_ctl`, `fx3_mhi_net`,
+  `mhi_pci_generic`, `mhi_dev_uci`, `rmnet`, `mhi`
+- Telephony: PS WWAN `HOME`, NR band 1, MCC/MNC 460/11, operator CHN-CT,
+  `ssRsrp=-79`, voice+data IN_SERVICE
+- `qcrild` running (pids 6864/6866); `fx3_modem_bringup` oneshot stopped.
+
+## Data plane
+
+- `Active default network: 100` — **WiFi is the default** this boot.
+- IMS PDN established at 12:18:52: `setupDataCallResponse respErr=0`,
+  `rmnet_data1` with `240e:576:c0:e389:18e5:b5ff:fee2:aaf7/64`,
+  gateway `fe80::ac3f:adde:5191:bac9`, MTU 1432.
+- `rmnet_mhi0`, `rmnet_data0`, `rmnet_data1` UP; `rmnet_data2..5` DOWN —
+  normal while WiFi carries the default network.
+- `ping 223.5.5.5` 3/3, RTT 6.8–30.4 ms — **this went via wlan0**
+  (`ip route get` shows `via 192.168.2.2 dev wlan0`), not cellular.
+- With WiFi default, Android keeps mobile data on the IMS PDN only; no
+  internet PDN exists, so cellular internet is not exercised this boot.
+  End-to-end cellular internet was proven on the 11:33 boot
+  (`rmnet_data2` default via 10.11.142.254, ping 2/2) — see
+  `MERGED-VERIFY-1133.txt`.
+
+## QMAP (stage1 ctl ACK)
+
+```
+rx_pkts=10  rx_dfc_ind=10  rx_err=0  rx_end_marker=0
+tx_pkts=10  tx_ack=10      tx_err=0  in_reset=0
+```
+
+ACK path healthy; no invalid/unsupported counters.
+
+## Conclusion
+
+- ESOC, MHI, RMNET_CTL and QMAP are all healthy on the restored
+  shipped-module vendor; WiFi now works with the **factory** module
+  b6adc329, confirming the recompiled a9e57efc was the sole regression.
+- Do not roll back: `vroot2` `f5112a3b` remains the fallback image only.
+- Cellular internet not re-exercised this boot because WiFi holds the
+  default route; a controlled WiFi-off / data-preferred test needs user
+  approval. No data toggle was performed.
+- QMAP stage1b (`90dba3df`) remains offline, undeployed.
