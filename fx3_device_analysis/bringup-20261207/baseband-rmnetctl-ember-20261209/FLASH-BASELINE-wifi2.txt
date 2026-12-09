@@ -55,6 +55,17 @@ Host-side verification only (no device access while the WiFi thread flashes).
   (label correct) and proceeds further into CNSS FW powerup, where the
   kernel wedges early. wifi1 failed earlier, at ini load, so the system
   could still boot.
+- opporeserve5 capture, two wifi2 boots (slot1/slot2), reproducible:
+  - 8.6 s `qca_cld3_wlan` insmod, exited 0
+  - WLFW connect, MHI poweron, FW target ready
+  - `service_ready` FW build `101604f8`, slot2 @ 8.993 s
+  - log stops abruptly 9.01–9.06 s; no bootanim/surfaceflinger
+  - last heartbeats: `D1 kworker/u16:5 qdf_wait_for_event_completion
+    [qca_cld3_wlan]`; PHOENIX writer in `submit_bio_wait`
+  - Consequence: the earlier "silent MHI/BHI/PCIe powerup failure" theory
+    is **falsified** — powerup and FW service_ready succeed. The wedge is
+    in HDD init after FW-ready, and the only difference vs wifi1 is the
+    ini content (`gEnableLpassSupport=0` / `gSuspendMode=1`).
 - Rollback target: merged **wifi1** `4a8170f0` (verified 11:12 boot +
   ESOC/QMAP), same 410,320,896 B, present on host.
 - Next isolation step if the logo hang reproduces on a cold boot:
