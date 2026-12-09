@@ -114,7 +114,7 @@ Order: cheapest and safest first. Each step is one reviewed run. Nothing here to
 ## 6. Risks and caveats
 
 - The ~105 s gap depends on the WLAN UTC stamps and the PMIC RTC. Early-boot stamps are consistent across both boots, but bootloader time is not measured here.
-- I did not observe the hung-task panic itself; it would not be persisted by design (§3). Please confirm the user-observed duration of the hang and whether the screen or vibration showed a panic or ramdump.
+- I did not observe the hung-task panic itself; it would not be persisted by design (§3). User confirmation (2026-12-09 follow-up): during the hang the screen was **black and the keys gave no response at all**; the host also saw no USB enumeration (not fastboot/9008, no ramdump display). This is consistent with a kernel-level stall (device_shutdown/machine_restart hang, or hung-task panic with a blank panic display and `panic=20`), and rules out a userspace-only freeze with a lit screen, but by itself it does **not** discriminate panic from a driver `.shutdown` hang. The ~105 s log-to-next-kernel gap remains the timing evidence.
 - The voice-nr5g "completed" reboot has the same EBUSY pattern, so EBUSY is necessary context but not sufficient to hang. The hang may be intermittent and depend on which drivers or esoc are active at shutdown.
 - D1's helper deliberately survives sysrq `e`. It must live on tmpfs and hold nothing on `/data`, otherwise it becomes a holder itself.
 - `initcall_debug` adds kmsg volume during shutdown only.
