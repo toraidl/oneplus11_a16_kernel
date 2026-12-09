@@ -107,3 +107,44 @@ Post-flash verify (read-only): `/dev/wlan` is a real chrdev (not the
   within ~20–30 s of next coordinated boot).
 - Device handed to modem thread for post-flash read-only verification
   (ESOC/MHI/route) at 11:14 CST.
+
+## wifi2 logo-hang analysis + restored-shipped flash (2026-12-09 11:46-12:18 CST)
+
+wifi2 (solidified patched ini, rebuilt qca a9e57efc) was flashed via
+fastbootd at 11:46 and deterministically wedged at the boot logo on two
+attempts. All 8 opporeserve5 slots were captured from recovery
+(bootcount 2219). Slot1/slot2 newest segments are the two wifi2 boots:
+qca insmod completes (8.6s), WLFW connects, MHI powers on, FW target
+ready, service_ready (FW build 101604f8, slot2 @8.993s) — then logging
+stops entirely at 9.01-9.06s (no bootanim/surfaceflinger; last
+heartbeat D1=kworker qdf_wait_for_event_completion [qca_cld3_wlan]).
+Slot5 (wifi1 rollback, stock ini 202fbf62 + same rebuilt module) wedged
+identically (FW build @8.807s, stop @8.942s): ini keys
+(gEnableLpassSupport=0, gSuspendMode=1) are EXONERATED — the only
+material delta vs working boots is the rebuilt module.
+
+Contrast (PROGRESS.md Dec 6 (13th-17th) + Dec 7 (2nd)): WiFi was
+natively verified working (wlan0 UP, AP join, DHCP, WiFi adb) with
+shipped module b6adc329 in all eras (wifi-4/wifi-8/vendor-5 readbacks
+hash-identical), stock ini (already carrying gInterfaceChangeWait=0,
+gRuntimePM=0), DT qcom,same-dt-multi-dev, fs_ready gating, and
+/dev/wlan -> /dev/null shim + wlan.driver.status=ok. The 09:08 boot
+(pre-KSU-bind, ini readable) likewise reached FW-ready @9.299s with
+b6adc329. The real /dev/wlan chrdev is not required; the rebuilt
+a9e57efc (OnePlus 11 / PHB110 2026-10 tree, scm g0c49c4c vs shipped
+gf9ca90b) was unnecessary and is deferred. A Find X3 Pro tree
+candidate was only copied host-side for offline evaluation (build
+hits 5.15 API mismatches); nothing from it was flashed.
+
+Restored image: vendor-restored-shipped.img, 408813568 B,
+sha256 52dca9f87a1a70b3244ecfd46cde8cc5e83c98d30d0993cf9fc777d2b13e69e6
+= vroot2 stage + shipped qca b6adc329 + rmnet 7f3b1923 + stock ini
+202fbf62 (vendor_firmware_file). User-approved flash from recovery via
+fastbootd at 12:17 CST; boot_completed at +65s. On-device verified:
+hashes b6adc329/7f3b1923/202fbf62, CNSS state includes
+QMI_WLFW_CONNECTED|FW_MEM_READY|FW_READY|DRIVER_PROBED, wlan0
+UP/LOWER_UP, /dev/wlan -> /dev/null, wlan.driver.status=ok,
+cmd wifi: enabled, connected "NewMedia", DHCP 192.168.2.169,
+648 Mbps, COMPLETED. Device handed to modem thread for read-only
+ESOC/MHI/route/QMAP acceptance. Rollback: vroot2 f5112a3b (ultimate)
+or this restored image once modem-accepted.
