@@ -1,0 +1,4 @@
+#!/system/bin/sh
+# launcher: keep the hang-evidence guard running without blocking service.d
+pidof fx3-guard-loop.sh >/dev/null 2>&1 && exit 0
+nohup /data/local/tmp/fx3-guard-loop.sh >/dev/null 2>&1 &

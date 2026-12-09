@@ -1,0 +1,16 @@
+#!/system/bin/sh
+# Keep hang evidence alive. Exits cleanly when a shutdown/reboot is requested so
+# it never holds /data busy or keeps a log file open during unmount.
+# F1 (2026-12-09): expansions quoted so shutdown detection actually works;
+# run from /dev tmpfs copy (see fx3-guard.sh launcher) so fd 10 is not on /data.
+cd /
+trap 'exit 0' TERM HUP
+while true; do
+  case "$(getprop sys.powerctl)" in
+    ?*) exit 0 ;;
+  esac
+  [ "$(getprop init.svc.vold)" = "stopping" ] && exit 0
+  echo 1 > /proc/sys/kernel/hung_task_panic 2>/dev/null
+  echo 60 > /proc/sys/kernel/hung_task_timeout_secs 2>/dev/null
+  sleep 1
+done

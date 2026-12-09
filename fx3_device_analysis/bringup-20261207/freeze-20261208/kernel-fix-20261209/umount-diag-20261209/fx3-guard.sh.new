@@ -1,0 +1,10 @@
+#!/system/bin/sh
+# launcher: keep the hang-evidence guard running without blocking service.d
+# F1 (2026-12-09): run the loop from /dev tmpfs so it holds no fd on /data
+# during shutdown umount. Rollback: restore fx3-guard.sh.bak-20261209-f1.
+for p in /proc/[0-9]*; do
+  grep -q fx3-guard-loop "$p/cmdline" 2>/dev/null && exit 0
+done
+cp /data/local/tmp/fx3-guard-loop.sh /dev/fx3-guard-loop.sh 2>/dev/null || exit 0
+chmod 755 /dev/fx3-guard-loop.sh
+nohup sh /dev/fx3-guard-loop.sh >/dev/null 2>&1 &

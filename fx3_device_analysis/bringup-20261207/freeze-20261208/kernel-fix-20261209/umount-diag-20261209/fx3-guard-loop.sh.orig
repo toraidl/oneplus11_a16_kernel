@@ -1,0 +1,18 @@
+#!/system/bin/sh
+# Keep hang evidence alive. Exits cleanly when a shutdown/reboot is requested so
+# it never holds /data busy or keeps a log file open during unmount.
+cd /
+LOG=/data/local/tmp/fx3-guard.log
+while true; do
+  case "" in
+    reboot*|shutdown*|*reboot*) exit 0 ;;
+  esac
+  [ "running" = "stopping" ] && exit 0
+  v=1
+  if [ "" != "1" ]; then
+    echo 1 > /proc/sys/kernel/hung_task_panic 2>/dev/null
+  fi
+  t=60
+  [ "" != "60" ] && echo 60 > /proc/sys/kernel/hung_task_timeout_secs 2>/dev/null
+  sleep 1
+done
