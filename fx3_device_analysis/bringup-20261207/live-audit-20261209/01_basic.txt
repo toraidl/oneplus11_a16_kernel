@@ -1,0 +1,446 @@
+Argument to option 'c' missing
+KernelSU
+
+Usage: su [options] [-] [user [argument...]]
+
+Options:
+    -c, --command COMMAND
+                        pass COMMAND to the invoked shell
+    -h, --help          display this help message and exit
+    -l, --login         pretend the shell to be a login shell
+    -p, --preserve-environment 
+                        preserve the entire environment
+    -s, --shell SHELL   use SHELL instead of the default /system/bin/sh
+    -v, --version       display version number and exit
+    -V                  display version code and exit
+    -M, --mount-master  force run in the global mount namespace
+    -g, --group GROUP   Specify the primary group
+    -G, --supp-group GROUP
+                        Specify a supplementary group. The first specified
+                        supplementary group is also used as a primary group if
+                        the option -g is not specified.
+    -W, --no-wrapper    don't use ksu fd wrapper
+===UPTIME===
+ 09:32:17 up 13 min,  0 users,  load average: 0.05, 0.83, 1.14
+779.13 5499.62
+===BATTERY===
+cat: /sys/class/power_supply/battery/capacity: Permission denied
+cat: /sys/class/power_supply/battery/status: Permission denied
+cat: /sys/class/power_supply/battery/health: Permission denied
+cat: /sys/class/power_supply/battery/temp: Permission denied
+cat: /sys/class/power_supply/battery/voltage_now: Permission denied
+cat: /sys/class/power_supply/battery/current_now: Permission denied
+===POWER===
+cat: /sys/power/wake_lock: Permission denied
+cat: /sys/power/wake_unlock: Permission denied
+cat: /sys/power/suspend_stats/success: Permission denied
+cat: /sys/power/suspend_stats/fail: Permission denied
+cat: /sys/power/pm_freeze_timeout: Permission denied
+===MEM===
+MemTotal:        7669664 kB
+MemFree:          821476 kB
+MemAvailable:    3612872 kB
+Buffers:            6948 kB
+Cached:          3169144 kB
+SwapCached:          512 kB
+Active:          1064632 kB
+Inactive:        4197932 kB
+Active(anon):     195036 kB
+Inactive(anon):  2046608 kB
+Active(file):     869596 kB
+Inactive(file):  2151324 kB
+Unevictable:      152312 kB
+Mlocked:          151204 kB
+SwapTotal:       4194300 kB
+SwapFree:        4012540 kB
+Dirty:               152 kB
+Writeback:             0 kB
+AnonPages:       2238560 kB
+Mapped:          1596240 kB
+---
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-0  1.0G 1.0G     0 100% /
+/dev/block/dm-13 106G  73G   33G  69% /data/user/0
+/dev/block/dm-1  370M 370M     0 100% /vendor
+/dev/block/dm-12 1.1G 1.1G     0 100% /odm
+/dev/block/dm-0  1.0G 1.0G     0 100% /
+---
+		total        used        free      shared     buffers
+Mem:             7.3G        6.5G        802M         19M        6.7M
+-/+ buffers/cache:           6.5G        809M
+Swap:            4.0G        178M        3.8G
+===MOUNTS_DATA===
+/dev/block/dm-1 on /vendor type erofs (ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround)
+/dev/block/dm-12 on /odm type erofs (ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround)
+/dev/block/dm-13 on /data type f2fs (rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf)
+/dev/block/dm-13 on /data_mirror/data_ce/null type f2fs (rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf)
+/dev/block/dm-13 on /data_mirror/data_de/null type f2fs (rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf)
+/dev/block/dm-13 on /data_mirror/misc_ce/null type f2fs (rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf)
+/dev/block/dm-13 on /data_mirror/misc_de/null type f2fs (rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf)
+/dev/block/dm-13 on /data_mirror/storage_area type f2fs (rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf)
+/dev/block/dm-13 on /data_mirror/cur_profiles type f2fs (rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf)
+/dev/block/dm-13 on /data_mirror/ref_profiles type f2fs (rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf)
+/dev/block/dm-13 on /data/user/0 type f2fs (rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf)
+/dev/block/dm-13 on /data_mirror/data_ce/null/0 type f2fs (rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf)
+/dev/block/dm-13 on /mnt/pass_through/0/emulated type f2fs (rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf)
+/dev/block/dm-0 / erofs ro,seclabel,nodev,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-3 /system_ext erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-2 /product erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-1 /vendor erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-12 /odm erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-4 /mnt/vendor/my_product erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-11 /mnt/vendor/my_engineering erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-6 /mnt/vendor/my_carrier erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-9 /mnt/vendor/my_region erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-7 /mnt/vendor/my_heytap erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-10 /mnt/vendor/my_stock erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-5 /mnt/vendor/my_bigball erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-8 /mnt/vendor/my_manifest erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-4 /my_product erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-11 /my_engineering erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-6 /my_carrier erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-9 /my_region erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-7 /my_heytap erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-10 /my_stock erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-5 /my_bigball erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-8 /my_manifest erofs ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround 0 0
+/dev/block/dm-13 /data f2fs rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf 0 0
+/dev/block/dm-13 /data_mirror/data_ce/null f2fs rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf 0 0
+/dev/block/dm-13 /data_mirror/data_de/null f2fs rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf 0 0
+/dev/block/dm-13 /data_mirror/misc_ce/null f2fs rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf 0 0
+/dev/block/dm-13 /data_mirror/misc_de/null f2fs rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf 0 0
+/dev/block/dm-13 /data_mirror/storage_area f2fs rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf 0 0
+/dev/block/dm-13 /data_mirror/cur_profiles f2fs rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf 0 0
+/dev/block/dm-13 /data_mirror/ref_profiles f2fs rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf 0 0
+/dev/block/dm-13 /data/user/0 f2fs rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf 0 0
+/dev/block/dm-13 /data_mirror/data_ce/null/0 f2fs rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf 0 0
+/dev/block/dm-13 /mnt/pass_through/0/emulated f2fs rw,lazytime,seclabel,nosuid,nodev,noatime,background_gc=on,discard,no_heap,user_xattr,inline_xattr,acl,inline_data,inline_dentry,flush_merge,extent_cache,mode=adaptive,active_logs=6,reserve_root=32768,reserve_node=0,resuid=0,resgid=1065,inlinecrypt,alloc_mode=default,checkpoint_merge,fsync_mode=nobarrier,compress_algorithm=lz4,compress_log_size=2,compress_mode=user,discard_unit=block,memory=normal,lookup_mode=perf 0 0
+===LSMOD===
+Module                  Size  Used by
+mhi_dev_satellite      24576  0 
+camera              10346496  41 
+leds_qpnp_flash_v2     49152  1 camera
+camcc_sm8250           94208  118 
+pm8008_pinctrl_gpio    24576  1 
+qcom_pm8008_regulator    32768  0 
+qcom_i2c_pmic          24576  0 
+qca_cld3_wlan       10952704  0 
+hybridmount            77824  0 
+oplus_sensor5          61440  0 [permanent]
+rmnet                  36864  0 
+fx3_mhi_net            28672  0 
+fx3_rmnet_ctl          16384  0 
+mhi_pci_generic        49152  0 
+mhi_dev_uci            28672  4 
+fx3_esoc_subsys_shim    20480  2 
+qcom_esoc             106496  4 
+btpower                36864  0 
+cnss2                 557056  1 qca_cld3_wlan
+cnss_nl                20480  0 
+wlan_firmware_service    57344  1 cnss2,[permanent]
+cnss_plat_ipc_qmi_svc    28672  1 cnss2
+cnss_utils             28672  2 btpower,cnss2
+cnss_prealloc          16384  1 cnss2
+qrtr_mhi               20480  0 
+cfg80211             1347584  1 qca_cld3_wlan
+pci_msm_drv           188416  1 cnss2,[permanent]
+oplus_sensor           61440  0 [permanent]
+msm_geni_serial       106496  0 
+qpnp_power_on          49152  1 qcom_esoc
+oplus_bsp_tp_tcm_oncell   135168  0 
+oplus_bsp_tp_syna_comnon    45056  1 oplus_bsp_tp_tcm_oncell
+oplus_bsp_tp_comon    430080  2 oplus_bsp_tp_tcm_oncell,oplus_bsp_tp_syna_comnon
+oplus_bsp_tp_custom    20480  2 oplus_bsp_tp_tcm_oncell,oplus_bsp_tp_comon
+goodix_optical_fp      40960  0 
+oplus_fp_common        32768  2 oplus_bsp_tp_comon,goodix_optical_fp
+panel_event_notifier    16384  1 oplus_bsp_tp_comon
+oplus_bsp_fw_update    16384  1 oplus_bsp_tp_comon
+oplus_project          24576  1 oplus_bsp_tp_custom
+oplusboot              20480  2 oplus_bsp_tp_comon,oplus_project
+buildvariant           16384  1 oplus_project
+fx3_cdsp_boot          16384  0 
+fx3_reboot_mode        16384  0 
+sensors_ssc            24576  0 
+oplus_hans             32768  0 
+aw8697                540672  6 
+haptic_feedback        24576  0 
+machine_dlkm          221184  8 
+wsa_macro_dlkm         90112  1 machine_dlkm
+wcd938x_dlkm          151552  2 machine_dlkm
+va_macro_dlkm         139264  0 
+tx_macro_dlkm         159744  0 
+rx_macro_dlkm         139264  0 
+native_dlkm           221184  0 
+wcd9xxx_dlkm           65536  16 wcd938x_dlkm
+usf_dlkm               65536  0 
+tfa98xx_v6_dlkm       221184  2 
+swr_ctrl_dlkm          73728  4 wsa_macro_dlkm,va_macro_dlkm,tx_macro_dlkm,rx_macro_dlkm
+platform_dlkm        3313664  65 native_dlkm
+pinctrl_lpi_dlkm       32768  6 
+bolero_cdc_dlkm        73728  6 machine_dlkm,wsa_macro_dlkm,va_macro_dlkm,tx_macro_dlkm,rx_macro_dlkm
+adsp_loader_dlkm       16384  0 
+q6_dlkm              1122304  13 machine_dlkm,va_macro_dlkm,native_dlkm,wcd9xxx_dlkm,usf_dlkm,tfa98xx_v6_dlkm,swr_ctrl_dlkm,platform_dlkm,pinctrl_lpi_dlkm,bolero_cdc_dlkm,adsp_loader_dlkm
+wsa881x_dlkm           65536  1 machine_dlkm
+wcd938x_slave_dlkm     28672  0 
+q6_notifier_dlkm       24576  2 pinctrl_lpi_dlkm,q6_dlkm
+mbhc_dlkm              90112  1 wcd938x_dlkm
+wcd_core_dlkm          40960  7 machine_dlkm,wsa_macro_dlkm,wcd938x_dlkm,va_macro_dlkm,tx_macro_dlkm,rx_macro_dlkm,wsa881x_dlkm
+swr_dlkm               40960  5 machine_dlkm,wcd938x_dlkm,swr_ctrl_dlkm,wsa881x_dlkm,wcd938x_slave_dlkm
+stub_dlkm              16384  1 
+snd_event_dlkm         16384  4 machine_dlkm,pinctrl_lpi_dlkm,bolero_cdc_dlkm,q6_dlkm
+q6_pdr_dlkm            16384  1 q6_notifier_dlkm
+pinctrl_wcd_dlkm       20480  0 
+hdmi_dlkm              28672  0 
+audio_extend_dlkm      16384  1 machine_dlkm
+ak4376_dlkm            45056  0 
+touchpanel_common_driver    16384  1 mbhc_dlkm
+mhi                    90112  8 mhi_dev_satellite,fx3_mhi_net,fx3_rmnet_ctl,mhi_pci_generic,mhi_dev_uci,cnss2,qrtr_mhi,q6_dlkm
+qcom_apr               24576  1 q6_dlkm
+frpc_adsprpc          507904  7 
+pdr_interface          28672  3 q6_pdr_dlkm,qcom_apr,frpc_adsprpc
+qcom_q6v5_pas          77824  3 
+qcom_q6v5              28672  1 qcom_q6v5_pas
+oplus_mdmrst           24576  1 qcom_q6v5
+qcom_ramdump           16384  2 frpc_adsprpc,qcom_q6v5_pas
+qcom_pil_info          16384  1 qcom_q6v5_pas
+qcom_sysmon            32768  3 qcom_esoc,qcom_q6v5_pas,qcom_q6v5
+qmi_helpers            28672  5 cnss2,wlan_firmware_service,cnss_plat_ipc_qmi_svc,pdr_interface,qcom_sysmon
+qrtr_smd               16384  0 
+qrtr                   86016  418 qrtr_mhi,qrtr_smd
+glink_probe            20480  0 
+rproc_qcom_common      45056  5 frpc_adsprpc,qcom_q6v5_pas,qcom_q6v5,qcom_sysmon,glink_probe
+qcom_glink_spss        16384  1 glink_probe
+qcom_glink_smem        16384  2 glink_probe,rproc_qcom_common
+qcom_glink             73728  6 pdr_interface,qrtr_smd,glink_probe,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem
+qcom_smd               36864  1 rproc_qcom_common
+qcom_aoss              40960  2 qcom_q6v5_pas,rproc_qcom_common
+smp2p                  28672  0 
+qcom_ipcc              20480  6 
+msm_kgsl             1896448  15 
+msm_drm              3104768  9 
+boot_mode              16384  4 oplus_bsp_tp_comon,goodix_optical_fp,tfa98xx_v6_dlkm,msm_drm
+qcom_va_minidump       24576  0 
+msm_performance        57344  0 [permanent]
+sched_walt            491520  1 msm_performance,[permanent]
+qcom_cpufreq_hw        40960  1 sched_walt
+qcom_pmu_lib           40960  1 msm_performance
+qcom_llcc_pmu          20480  1 qcom_pmu_lib
+refgen                 16384  8 
+mdt_loader             16384  2 qcom_q6v5_pas,msm_kgsl
+qcom_dcvs              86016  0 
+qcom_dma_heap_probe    20480  1 
+qcom_dma_heaps         86016  215 qcom_dma_heap_probe,[permanent]
+msm_dma_iommu_mapping    28672  1 qcom_dma_heaps
+mem_buf_dev            61440  6 camera,frpc_adsprpc,msm_kgsl,msm_drm,qcom_dma_heap_probe,qcom_dma_heaps
+llcc_qcom              45056  0 
+mdss_pll               57344  2 
+gpucc_sm8250           24576  8 
+dispcc_sm8250          61440  22 
+sg                     86016  0 
+qseecom                61440  1351 [permanent]
+dwc3_msm              118784  0 
+eud                    24576  0 
+redriver               20480  1 dwc3_msm
+phy_generic            20480  0 
+phy_msm_ssusb_qmp      20480  2 
+qpnp_pdphy             28672  0 
+usbpd                 106496  1 qpnp_pdphy
+qpnp_smb5_main        237568  0 
+fx3_bq28z610_bms       24576  0 
+phy_msm_snps_hs        28672  4 
+pinctrl_kona           98304  28 
+pinctrl_msm            65536  93 cnss2,wcd_core_dlkm,msm_drm,pinctrl_kona
+qnoc_kona             184320  0 [permanent]
+qnoc_qos               16384  1 qnoc_kona
+icc_rpmh               24576  1 qnoc_kona
+icc_bcm_voter          28672  1 icc_rpmh,[permanent]
+icc_debug              16384  1 icc_rpmh
+socinfo                73728  3 frpc_adsprpc,msm_kgsl,icc_rpmh
+msm_tsens_driver       57344  0 
+zram                   49152  2 
+zsmalloc               57344  1 zram
+oplus_kmsg_wb          20480  0 
+ufs_qcom              188416  0 
+phy_qcom_ufs_qmp_v4_kona    20480  0 
+phy_qcom_ufs_qmp_v4    20480  1 
+phy_qcom_ufs           32768  3 ufs_qcom,phy_qcom_ufs_qmp_v4_kona,phy_qcom_ufs_qmp_v4
+ufshcd_crypto_qti      16384  1 ufs_qcom
+crypto_qti_common      20480  2 ufs_qcom,ufshcd_crypto_qti
+crypto_qti_tz          16384  1 crypto_qti_common
+minidump             1155072  4 frpc_adsprpc,qcom_va_minidump,ufs_qcom,phy_qcom_ufs
+device_info            36864  3 oplus_bsp_tp_comon,msm_drm,ufs_qcom,[permanent]
+qcom_pdc               24576  0 [permanent]
+gcc_sm8250            135168  99 
+arm_smmu              192512  33 
+qcom_iommu_util        94208  4 camera,msm_kgsl,msm_drm,arm_smmu,[permanent]
+iommu_logger           16384  1 arm_smmu
+secure_buffer          40960  7 frpc_adsprpc,qcom_q6v5_pas,msm_kgsl,qcom_dma_heap_probe,qcom_dma_heaps,mem_buf_dev,qcom_iommu_util
+qcom_scm              135168  16 camera,qcom_q6v5_pas,msm_kgsl,msm_drm,mdt_loader,llcc_qcom,qseecom,eud,phy_msm_snps_hs,pinctrl_msm,msm_tsens_driver,ufs_qcom,crypto_qti_tz,qcom_pdc,arm_smmu,secure_buffer
+clk_qcom              266240  9 camera,camcc_sm8250,msm_kgsl,mdss_pll,gpucc_sm8250,dispcc_sm8250,dwc3_msm,ufs_qcom,gcc_sm8250
+rpmh_regulator         32768  105 
+gdsc_regulator         32768  54 clk_qcom
+clk_rpmh               57344  11 
+qcom_rpmh              73728  3 icc_bcm_voter,rpmh_regulator,clk_rpmh,[permanent]
+cmd_db                 20480  5 msm_kgsl,icc_rpmh,rpmh_regulator,clk_rpmh,qcom_rpmh,[permanent]
+smem                   24576  12 oplus_sensor5,oplus_sensor,oplus_project,qcom_q6v5_pas,qcom_q6v5,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem,qcom_smd,smp2p,socinfo,minidump
+qcom_hwspinlock        16384  1 
+pinctrl_spmi_gpio      45056  17 
+qcom_spmi_adc5         45056  0 
+qcom_vadc_common       32768  1 qcom_spmi_adc5
+rtc_pm8xxx             24576  1 
+qcom_spmi_pmic         20480  0 
+qti_regmap_debugfs     28672  1 qcom_spmi_pmic
+spmi_pmic_arb          57344  0 
+regmap_spmi            20480  1 qcom_spmi_pmic
+qcom_ipc_logging       40960  14 qcom_esoc,qrtr,glink_probe,qcom_glink_smem,qcom_glink,qcom_aoss,smp2p,dwc3_msm,usbpd,msm_tsens_driver,ufs_qcom,qcom_pdc,rpmh_regulator,qcom_rpmh
+fx3e5d8_observer       16384  0 
+===MODULE_PARAMS===
+ls: /sys/module/msm_geni_serial/parameters/: No such file or directory
+cat: /sys/module/msm_geni_serial/parameters/bt_wakeup_irq_enable: No such file or directory
+---
+qca_cld3_wlan       10952704  0 
+oplus_sensor5          61440  0 [permanent]
+cnss2                 557056  1 qca_cld3_wlan
+cnss_nl                20480  0 
+wlan_firmware_service    57344  1 cnss2,[permanent]
+cnss_plat_ipc_qmi_svc    28672  1 cnss2
+cnss_utils             28672  2 btpower,cnss2
+cnss_prealloc          16384  1 cnss2
+cfg80211             1347584  1 qca_cld3_wlan
+pci_msm_drv           188416  1 cnss2,[permanent]
+oplus_sensor           61440  0 [permanent]
+msm_geni_serial       106496  0 
+mhi                    90112  8 mhi_dev_satellite,fx3_mhi_net,fx3_rmnet_ctl,mhi_pci_generic,mhi_dev_uci,cnss2,qrtr_mhi,q6_dlkm
+qmi_helpers            28672  5 cnss2,wlan_firmware_service,cnss_plat_ipc_qmi_svc,pdr_interface,qcom_sysmon
+pinctrl_msm            65536  93 cnss2,wcd_core_dlkm,msm_drm,pinctrl_kona
+smem                   24576  12 oplus_sensor5,oplus_sensor,oplus_project,qcom_q6v5_pas,qcom_q6v5,rproc_qcom_common,qcom_glink_spss,qcom_glink_smem,qcom_smd,smp2p,socinfo,minidump
+===KSU_MODULES===
+ls: /data/adb/modules/: Permission denied
+-- /data/adb/modules/*/
+ls: /data/adb/modules/*/: Permission denied
+cat: /data/adb/modules/*//module.prop: Permission denied
+===SERVICE_D===
+ls: /data/adb/service.d/: Permission denied
+===WLAN_CFG===
+grep: /vendor/firmware/wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini: Permission denied
+---data---
+grep: /data/vendor/wifi/fw/wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini: Permission denied
+---mounts bind---
+===BT_WLAN_STATE===
+1
+0
+15: wlan0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc mq state DOWN group default qlen 3000
+    link/ether 00:03:7f:12:92:26 brd ff:ff:ff:ff:ff:ff
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: dummy0: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 qdisc noqueue state UNKNOWN group default qlen 1000
+3: ifb0: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UNKNOWN group default qlen 1000
+4: ifb1: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UNKNOWN group default qlen 1000
+5: tunl0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN group default qlen 1000
+6: gre0@NONE: <NOARP> mtu 1476 qdisc noop state DOWN group default qlen 1000
+7: gretap0@NONE: <BROADCAST,MULTICAST> mtu 1462 qdisc noop state DOWN group default qlen 1000
+8: erspan0@NONE: <BROADCAST,MULTICAST> mtu 1450 qdisc noop state DOWN group default qlen 1000
+9: ip_vti0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN group default qlen 1000
+10: ip6_vti0@NONE: <NOARP> mtu 1364 qdisc noop state DOWN group default qlen 1000
+11: sit0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN group default qlen 1000
+12: ip6tnl0@NONE: <NOARP> mtu 1452 qdisc noop state DOWN group default qlen 1000
+13: ip6gre0@NONE: <NOARP> mtu 1448 qdisc noop state DOWN group default qlen 1000
+15: wlan0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc mq state DOWN group default qlen 3000
+16: p2p0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN group default qlen 3000
+17: wifi-aware0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN group default qlen 3000
+18: ifb2: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UNKNOWN group default qlen 1000
+19: rmnet_mhi0: <POINTOPOINT,UP,LOWER_UP> mtu 16384 qdisc pfifo_fast state UNKNOWN group default qlen 1000
+20: vgate0: <POINTOPOINT,MULTICAST,NOARP,ALLMULTI,PROMISC,DEBUG,DYNAMIC,AUTOMEDIA,PORTSEL,UP,LOWER_UP> mtu 65500 qdisc mq state UNKNOWN group default qlen 500
+    inet 172.30.231.153/32 scope global vgate0
+21: rmnet_data0@rmnet_mhi0: <UP,LOWER_UP> mtu 16380 qdisc mq state UNKNOWN group default qlen 1000
+22: rmnet_data1@rmnet_mhi0: <UP,LOWER_UP> mtu 1460 qdisc mq state UNKNOWN group default qlen 1000
+23: rmnet_data2@rmnet_mhi0: <UP,LOWER_UP> mtu 1460 qdisc mq state UNKNOWN group default qlen 1000
+    inet 10.81.73.236/29 scope global rmnet_data2
+24: rmnet_data3@rmnet_mhi0: <> mtu 16380 qdisc noop state DOWN group default qlen 1000
+25: rmnet_data4@rmnet_mhi0: <> mtu 16380 qdisc noop state DOWN group default qlen 1000
+26: rmnet_data5@rmnet_mhi0: <> mtu 16380 qdisc noop state DOWN group default qlen 1000
+27: r_rmnet_data0@rmnet_mhi0: <> mtu 16380 qdisc noop state DOWN group default qlen 1000
+28: r_rmnet_data1@rmnet_mhi0: <> mtu 16380 qdisc noop state DOWN group default qlen 1000
+29: r_rmnet_data2@rmnet_mhi0: <> mtu 16380 qdisc noop state DOWN group default qlen 1000
+30: r_rmnet_data3@rmnet_mhi0: <> mtu 16380 qdisc noop state DOWN group default qlen 1000
+===THERMAL===
+/sys/class/thermal/thermal_zone0/temp 36300
+/sys/class/thermal/thermal_zone1/temp 36000
+/sys/class/thermal/thermal_zone10/temp 39100
+/sys/class/thermal/thermal_zone11/temp cat: /sys/class/thermal/thermal_zone11/temp: Invalid argument
+/sys/class/thermal/thermal_zone12/temp 38000
+/sys/class/thermal/thermal_zone13/temp cat: /sys/class/thermal/thermal_zone13/temp: Invalid argument
+/sys/class/thermal/thermal_zone14/temp 38400
+/sys/class/thermal/thermal_zone15/temp cat: /sys/class/thermal/thermal_zone15/temp: Invalid argument
+/sys/class/thermal/thermal_zone16/temp 41500
+/sys/class/thermal/thermal_zone17/temp cat: /sys/class/thermal/thermal_zone17/temp: Invalid argument
+/sys/class/thermal/thermal_zone18/temp 39900
+/sys/class/thermal/thermal_zone19/temp cat: /sys/class/thermal/thermal_zone19/temp: Invalid argument
+/sys/class/thermal/thermal_zone2/temp cat: /sys/class/thermal/thermal_zone2/temp: Invalid argument
+/sys/class/thermal/thermal_zone20/temp 41800
+/sys/class/thermal/thermal_zone21/temp cat: /sys/class/thermal/thermal_zone21/temp: Invalid argument
+/sys/class/thermal/thermal_zone22/temp 39100
+/sys/class/thermal/thermal_zone23/temp cat: /sys/class/thermal/thermal_zone23/temp: Invalid argument
+/sys/class/thermal/thermal_zone24/temp 41500
+/sys/class/thermal/thermal_zone25/temp cat: /sys/class/thermal/thermal_zone25/temp: Invalid argument
+/sys/class/thermal/thermal_zone26/temp 42600
+/sys/class/thermal/thermal_zone27/temp cat: /sys/class/thermal/thermal_zone27/temp: Invalid argument
+/sys/class/thermal/thermal_zone28/temp 39900
+/sys/class/thermal/thermal_zone29/temp cat: /sys/class/thermal/thermal_zone29/temp: Invalid argument
+/sys/class/thermal/thermal_zone3/temp cat: /sys/class/thermal/thermal_zone3/temp: Invalid argument
+/sys/class/thermal/thermal_zone30/temp 39100
+/sys/class/thermal/thermal_zone31/temp cat: /sys/class/thermal/thermal_zone31/temp: Invalid argument
+/sys/class/thermal/thermal_zone32/temp 40700
+/sys/class/thermal/thermal_zone33/temp 41100
+/sys/class/thermal/thermal_zone34/temp 34700
+/sys/class/thermal/thermal_zone35/temp cat: /sys/class/thermal/thermal_zone35/temp: Invalid argument
+/sys/class/thermal/thermal_zone36/temp 35900
+/sys/class/thermal/thermal_zone37/temp cat: /sys/class/thermal/thermal_zone37/temp: Invalid argument
+/sys/class/thermal/thermal_zone38/temp 34500
+/sys/class/thermal/thermal_zone39/temp 34700
+/sys/class/thermal/thermal_zone4/temp 34300
+/sys/class/thermal/thermal_zone40/temp cat: /sys/class/thermal/thermal_zone40/temp: Invalid argument
+/sys/class/thermal/thermal_zone41/temp cat: /sys/class/thermal/thermal_zone41/temp: Invalid argument
+/sys/class/thermal/thermal_zone42/temp cat: /sys/class/thermal/thermal_zone42/temp: Invalid argument
+/sys/class/thermal/thermal_zone43/temp cat: /sys/class/thermal/thermal_zone43/temp: Invalid argument
+/sys/class/thermal/thermal_zone44/temp cat: /sys/class/thermal/thermal_zone44/temp: Invalid argument
+/sys/class/thermal/thermal_zone45/temp cat: /sys/class/thermal/thermal_zone45/temp: Invalid argument
+/sys/class/thermal/thermal_zone46/temp cat: /sys/class/thermal/thermal_zone46/temp: Invalid argument
+/sys/class/thermal/thermal_zone47/temp cat: /sys/class/thermal/thermal_zone47/temp: Invalid argument
+/sys/class/thermal/thermal_zone48/temp cat: /sys/class/thermal/thermal_zone48/temp: Invalid argument
+/sys/class/thermal/thermal_zone49/temp cat: /sys/class/thermal/thermal_zone49/temp: Invalid argument
+/sys/class/thermal/thermal_zone5/temp cat: /sys/class/thermal/thermal_zone5/temp: Invalid argument
+/sys/class/thermal/thermal_zone50/temp cat: /sys/class/thermal/thermal_zone50/temp: Invalid argument
+/sys/class/thermal/thermal_zone51/temp cat: /sys/class/thermal/thermal_zone51/temp: Invalid argument
+/sys/class/thermal/thermal_zone52/temp cat: /sys/class/thermal/thermal_zone52/temp: Invalid argument
+/sys/class/thermal/thermal_zone53/temp cat: /sys/class/thermal/thermal_zone53/temp: Invalid argument
+/sys/class/thermal/thermal_zone54/temp cat: /sys/class/thermal/thermal_zone54/temp: Invalid argument
+/sys/class/thermal/thermal_zone55/temp cat: /sys/class/thermal/thermal_zone55/temp: Invalid argument
+/sys/class/thermal/thermal_zone56/temp cat: /sys/class/thermal/thermal_zone56/temp: Invalid argument
+/sys/class/thermal/thermal_zone57/temp 35500
+/sys/class/thermal/thermal_zone58/temp cat: /sys/class/thermal/thermal_zone58/temp: Invalid argument
+/sys/class/thermal/thermal_zone59/temp cat: /sys/class/thermal/thermal_zone59/temp: Invalid argument
+/sys/class/thermal/thermal_zone6/temp 36300
+/sys/class/thermal/thermal_zone60/temp 37400
+/sys/class/thermal/thermal_zone61/temp cat: /sys/class/thermal/thermal_zone61/temp: Invalid argument
+/sys/class/thermal/thermal_zone62/temp 35100
+/sys/class/thermal/thermal_zone63/temp cat: /sys/class/thermal/thermal_zone63/temp: Invalid argument
+/sys/class/thermal/thermal_zone64/temp cat: /sys/class/thermal/thermal_zone64/temp: Invalid argument
+/sys/class/thermal/thermal_zone65/temp cat: /sys/class/thermal/thermal_zone65/temp: Invalid argument
+/sys/class/thermal/thermal_zone66/temp cat: /sys/class/thermal/thermal_zone66/temp: Invalid argument
+/sys/class/thermal/thermal_zone67/temp cat: /sys/class/thermal/thermal_zone67/temp: Invalid argument
+/sys/class/thermal/thermal_zone68/temp cat: /sys/class/thermal/thermal_zone68/temp: Invalid argument
+/sys/class/thermal/thermal_zone69/temp cat: /sys/class/thermal/thermal_zone69/temp: Invalid argument
+/sys/class/thermal/thermal_zone7/temp cat: /sys/class/thermal/thermal_zone7/temp: Invalid argument
+/sys/class/thermal/thermal_zone70/temp cat: /sys/class/thermal/thermal_zone70/temp: Invalid argument
+/sys/class/thermal/thermal_zone71/temp cat: /sys/class/thermal/thermal_zone71/temp: Invalid argument
+/sys/class/thermal/thermal_zone72/temp cat: /sys/class/thermal/thermal_zone72/temp: Invalid argument
+/sys/class/thermal/thermal_zone73/temp cat: /sys/class/thermal/thermal_zone73/temp: Invalid argument
+/sys/class/thermal/thermal_zone74/temp cat: /sys/class/thermal/thermal_zone74/temp: Invalid argument
+/sys/class/thermal/thermal_zone75/temp cat: /sys/class/thermal/thermal_zone75/temp: Invalid argument
+/sys/class/thermal/thermal_zone76/temp cat: /sys/class/thermal/thermal_zone76/temp: Invalid argument
+/sys/class/thermal/thermal_zone77/temp cat: /sys/class/thermal/thermal_zone77/temp: Invalid argument
+/sys/class/thermal/thermal_zone78/temp cat: /sys/class/thermal/thermal_zone78/temp: Invalid argument
+/sys/class/thermal/thermal_zone79/temp cat: /sys/class/thermal/thermal_zone79/temp: Invalid argument
+/sys/class/thermal/thermal_zone8/temp 39900
+/sys/class/thermal/thermal_zone80/temp cat: /sys/class/thermal/thermal_zone80/temp: Invalid argument

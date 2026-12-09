@@ -1,0 +1,59 @@
+Live audit 2026-12-09 09:32 CST, serial 7f95dee9 (USB), uptime ~766-800s at capture.
+Generated locally from 07_dmesg_full.txt / 08_logcat_recent.txt / timelines. See REPORT.md.
+
+== Current boot (10_root.txt / 01_basic.txt / dumpsys) ==
+battery: capacity=83% status=Charging health=Good temp=341 (34.1C) voltage_now=8535000uV current_now=308000uA cycle_count=1847
+wake_lock=fx3_s2idle_guard ; suspend_stats/success=0 fail=0 (guard still holding; s2idle NOT yet validated live)
+remoteproc: lpass running, ssc/SLPI running, turing running, esoc0 running
+modules: oplus_sensor [permanent] AND oplus_sensor5 [permanent] both loaded; qca_cld3_wlan loaded; msm_geni_serial loaded (stock: /sys/module/msm_geni_serial/parameters/bt_wakeup_irq_enable ABSENT -> patched build NOT loaded)
+WCNSS: /vendor/firmware/.../WCNSS_qcom_cfg.ini gEnableLpassSupport=1 (no gSuspendMode line); /data/vendor/wifi/... patched copy has gEnableLpassSupport=0 gSuspendMode=1; mount table has NO wcnss bind -> post-fs-data.sh bind did NOT take effect this boot
+wifi_on=0 bluetooth_on=1 ; wlan0 UP NO-CARRIER no IP ; rmnet_data2 inet 10.81.73.236/29 (cellular data up)
+sensors: Total 21 h/w sensors (lsm6dso accel/gyro + virtual only); mLightSensor=null; mAmbientLux=-1.0; FallbackBrightnessStrategy; /proc/sensor/pad_als/row_coe=110 110; sensors_list.txt has no tcs3408/alsps/light (only lsm6dso-derived + virtual names)
+thermal zones readable (-step): 34.7-42.6C; battery/bms 34.1C; most -usr/skin/pm8150 zones empty temp. dumpsys thermalservice: HAL 2.0 connected=yes but Current temperatures EMPTY, cooling EMPTY, headroom [NaN x7], Thermal Status 0
+cpuidle/current_driver=none; cpu0/cpuidle absent (persists from thermal-20261209 Rank1)
+zombies now: pid796 ppid1 [bspFwUpdate], pid6728 ppid1142 [oemnvbkdaemon]
+/data: dm-13 f2fs 106G 73G used 69%; toybox `lsof /data` returned empty (insufficient; use /proc/*/fd scan)
+pstore: /sys/fs/pstore empty
+
+== logcat recent (08_logcat_recent.txt, 3000 lines = only 09:30:52-09:32:19, ~87s) ==
+Top normalized signatures (count in window):
+87x QTI_SDM_INFO qti_rmnet_peripheral Could not open device file (USB/diag)  [1/s respawn loop]
+87x hwservicemanager/libc android.hardware.nfc@1.2::INfc/default not registered, CTRL failed  [1/s]
+87x OplusGpuMinidump openfile error  [1/s]
+43x flags_health_check ServerConfigurableFlagsReset (0.5/s in this window)
+27x midasd thermal_zone11/17/31 temp Invalid argument [every ~10s x3/zones]
+19x charger-V6 Failed to open /sys/class/oplus_chg/common/plc
+18x APS_ALOG camera Failed to open directory / /data/vendor/cam_alog_*.txt [every 5s]
+17x subsystem_ramdump Unable to open enable_ramdumps [every 5s, exit 255]
+17x SmcInvoke/ion/FEATURE_ENABLER PFM fail; MSM-irqbalance Failed to sleep 5s [every 5s]
+10x PerformanceService sched_assist_scene No such file [every 10s]
+0x CamX / SIGABRT / camera.provider in this window -> camera-provider 5s SIGABRT loop from thermal-20261209 NOT reproduced in this 87s window; provider pid5871 alive 14min at 09:34 check
+single: sensors-hal ISystemSuspend::getService() failed (09:31:37); ThermalHAL not initialized properly + power.stats missing nodes every ~30s; LinkPower/OplusNetlinkSocket getFamilyId failed every ~20s
+
+== dmesg current boot (07_dmesg_full.txt, ring tail only from ~696s; early boot rolled out) ==
+0 error-pattern hits in retained tail (spam loops dominate ring turnover)
+
+== opporeserve5 slot 090805 (bootcount=2201, captured 09:08:05; timeline-090805.txt 18127 lines, 380.734s..5191.698s) ==
+suspend entry (s2idle): 0   (s2idle-guard held whole boot)
+hs_uart_wakeup resumes: 0
+ll_stats Target response timed out: 1 (4915.403s)
+NFC ctl.interface_start failures: 378
+WARNINGs: 2 (Goodix FP IRQ507 pair at 4808.279s: Unbalanced IRQ 507 wake disable + Trying to free already-free IRQ 507, gf_release)
+Shutdown: 5185.748s sys.powerctl='reboot,shell' from /system/bin/reboot (pid2976)
+Umount sequence 5188.851s: /data_mirror/* submounts Umounted OK (8); /data/user/0 Cannot umount Device or resource busy (first at 5188.852s); then /data Cannot umount busy looping every ~100ms (30 attempts captured 5188.967..5191.698 before slot end / forced power)
+Shutdown also logs untracked zombies not reaped: pid124 (init) Z, pid19067 (com.phoenix.read) Z ppid1
+
+== opporeserve5 slot 091930 (bootcount=2202, captured 09:19:30; timeline-091930.txt 17394 lines, 7.029s..631.843s) ==
+Boot: sys.boot_completed=1 at 57.827s; KSU post-fs-data exec 7.865..8.416s; fx3_wlan_module load 8.452s, qca_cld3_wlan Loading v5.2.1.62O at 8.529s (36ms after ksud post-fs-data exit)
+hybrid-mount (pid682) at 8.330s: 21x kernfs WARNING kernfs_remove_by_name_ns fs/kernfs/dir.c:1584 via ext4_unregister_sysfs/ext4_put_super (names: warning_ratelimit_burst, msg_ratelimit_*, errors_count, warning_count, msg_count, first/last_error_*, journal_task, mb_prefetch*)
+Goodix FP IRQ507 double-free pair at 13.482s and again 47.843s (Unbalanced wake disable + Trying to free already-free IRQ 507 in gf_release)
+SWR audio at 15.087s: Unbalanced enable for IRQ 506 in enable_irq <- swrm_runtime_suspend [swr_ctrl_dlkm]
+WLAN unload 79.717s (Hard Unloading/Removing driver; rmmod thread T8686 in cnss_driver_event_post at 79.885s); reload logs rolled out of slot ring (gap 79.914s -> 421.030s, no kernel lines retained)
+Suspends in retained tail: suspend entry 5x (421.207/421.569/421.927/422.231/631.792s), ALL resumed by IRQ453 hs_uart_wakeup; bus suspend succeeded 4x (WoW, lpass enabled); 5th suspend at 631.843s logs pmo_core_enable_wow_in_fw then slot ENDS (hang during bus suspend)
+NFC ctl failures: 32 in retained lines
+
+== Cross-checks against prior reports ==
+- Goodix gf_release IRQ double-free: LONG-KNOWN, present in sensors-20261208/live/dmesg.txt:358, pdn-volte crash timeline, display-lp1 timelines, voice timelines, fp-ta-fix/FP_TA_STATUS_ANALYSIS.md:269. Still unfixed, every boot.
+- ThermalHAL empty temps/cooling + NaN headroom + disabled -usr zones: already Rank5 in thermal-20261209/REPORT.md. Still present.
+- cpuidle driver none: already thermal-20261209 Rank1. Still present.
+- camera-provider 5s SIGABRT storm (thermal-20261209 Rank2): NOT seen in this window (see above) - may be boot-dependent or fixed by later boot; needs longer window to confirm.
