@@ -1,0 +1,66 @@
+# Merged vroot2 vendor — post-flash verification (2026-12-09 11:14–11:16)
+
+- Flashed image: `vendor-merged-wifi.img` 410,320,896 B
+  sha256 `4a8170f0098ba148daa7a5f415af25aa88f45d1d38fd111bb9d29f983d62ff39`
+  base vroot2 `f5112a3b`, plus qca_cld3_wlan a9e57efc + fx3_rmnet_ctl 7f3b1923
+- boot_completed=1; uptime 164.73 s at first check (11:14:40)
+
+## ESOC / modem — FIXED
+
+- `vendor.radio.fx3_modem_stage=amss_ready`
+- `vendor.radio.fx3_modem_ready=1`
+- `gsm.version.baseband=Q_V1_P14,Q_V1_P14`
+- `gsm.network.type=NR_SA,Unknown`; SIM LOADED,ABSENT
+- `0002:01:00.0` driver -> `mhi-pci-generic`
+- `/sys/bus/mhi/devices/`: `mhi0`, `mhi1`, `mhi1_RMNET_CTL` and the full channel set
+- loaded: `mhi_pci_generic`, `mhi_dev_uci`, `fx3_rmnet_ctl` (32768),
+  `fx3_mhi_net`, `rmnet`, `qca_cld3_wlan` (a9e57efc)
+- `vendor.fx3_modem_bringup=stopped` (oneshot completed), `mdm_helper`/qcrild running
+- The vroot2 fixed rc/scripts (waiting_amss line 76) work; the c9ea28a7
+  `/proc/version` SELinux exit bug is gone.
+
+## QMAP ACK — ACTIVE
+
+`/sys/kernel/debug/fx3_rmnet_ctl/stats`:
+
+```
+rx_pkts=35  rx_dfc_ind=35  rx_invalid=0  rx_err=0
+tx_pkts=35  tx_ack=35      tx_unsupported=0 tx_invalid=0 tx_err=0
+rx_end_marker=0  in_reset=0
+```
+
+The new handler is ACKing DFC_IND on the ctl channel.
+
+## Data plane — teardown still slow
+
+- At 11:14:10 RIL: `deactivateDataCall` -> `DisconnectingState`,
+  90 s timer.
+- At 11:14:40: `mDataConnectionState=4` (DISCONNECTING),
+  `Active default network: 102` (ctnet), `rmnet_data3` 10.60.114.165/30
+  with `default via 10.60.114.166 table rmnet_data3`, ping 100% loss.
+- At 11:16:18 RIL: `deactivateDataCallResponse` (~128 s after the
+  request; the 90 s timer did not make it fast).
+- At 11:16:49: `Active default network: none`, `mDataConnectionState=1`
+  (connecting), no default route, ping unreachable; `rx_end_marker=0`.
+- The ctnet PDN is not recovered yet; the system may reconnect.
+  This matches the Ember report's condition: `tx_ack` grows but the
+  teardown still hangs -> stage 1b (in-band IND/END_MARKER ACK) and/or
+  flow-control stage 2 is still needed.
+
+## WiFi
+
+- `/dev/wlan` is a real chrdev (not /dev/null), `qca_cld3_wlan` loaded;
+  no `wlan0`, `fwver` empty, CNSS has no FW_READY/QMI bits.
+- This is the WiFi line's separate firmware-powerup issue; the next
+  coordinated reboot should capture the first 20–30 s of CNSS dmesg.
+
+## Conclusion
+
+- The merged vroot2 image **fixes ESOC/modem**: baseband, MHI, RMNET_CTL,
+  rmnet and the QMAP module are all up. Do not roll back.
+- The QMAP ACK handler works (35/35 DFC_IND ACKs), but the data call
+  teardown is still slow and ctnet has not recovered; this is a QMAP
+  stage 1b/flow-control/data-call issue, not the vendor image/ESOC.
+- WiFi remains a separate firmware-powerup issue.
+- Do not stop qcrild/per_mgr while the modem is running; only a cold
+  boot recovers a modem power-up wedge.
