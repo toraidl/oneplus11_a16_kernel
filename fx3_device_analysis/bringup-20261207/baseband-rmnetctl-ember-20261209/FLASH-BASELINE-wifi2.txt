@@ -1,0 +1,34 @@
+# Flash baseline — vendor-merged-wifi2.img (2026-12-09 11:35)
+
+Host-side verification only (no device access while the WiFi thread flashes).
+
+- Image: `wifi-rootfix-build-20261209/vendor-merged-wifi2.img`
+  - size 410,320,896 B
+  - sha256 `36a3b547734c35997f3aa0a625563a9e9a39c9bba43f270047e80c673e812fea`
+    (matches the WiFi thread's reported hash)
+- Base: vroot2 tree (fixed rc/scripts, waiting_amss line 76)
+- Replaced files vs merged `4a8170f0`:
+  - `qca_cld3_wlan.ko` `a9e57efc…` (unchanged from merged)
+  - `fx3_rmnet_ctl.ko` `7f3b1923…` (stage1 ACK, unchanged from merged)
+  - WCNSS ini `qca_cld3_wlan/WCNSS_qcom_cfg.ini` sha256
+    `92dcebb671b6fdc6a98825b31de2b96750a4796a49c86b337fa0d79048db9948`
+    - `gEnableLpassSupport=0` (line 154)
+    - `gSuspendMode=1` (line 299)
+    - KSU bind mount dropped; ini固化进 vendor image, context
+      `vendor_firmware_file`
+- Rollback point unchanged: `/home/bruce/vendor-build-20261208/vroot2/vendor.img`
+  sha256 `f5112a3bb5c5e017…`, 388,218,880 B, mtime Dec 8 14:37.
+  The 11:35 ini edit touched only the unpacked tree, not this image.
+
+## Post-flash read-only checklist (after the WiFi thread hands back)
+
+1. `/vendor/lib/modules/5.15/qca_cld3_wlan.ko` = `a9e57efc…`,
+   `fx3_rmnet_ctl.ko` = `7f3b1923…`
+2. `WCNSS_qcom_cfg.ini` = `92dcebb6…`, `ls -Z` context `vendor_firmware_file`
+3. modem: `vendor.radio.fx3_modem_stage=amss_ready`,
+   `fx3_modem_ready=1`, `gsm.version.baseband=Q_V1_P14`,
+   `mhi1_RMNET_CTL`, modules loaded
+4. data: `Active default network`, `rmnet_data2` default route,
+   `ping 223.5.5.5`, QMAP `rx_dfc_ind`/`tx_ack`
+5. WiFi (thread's line): `wlan0`, fwver, CNSS FW_READY/QMI bits
+6. No `svc data disable/enable` unless the user approves it.
