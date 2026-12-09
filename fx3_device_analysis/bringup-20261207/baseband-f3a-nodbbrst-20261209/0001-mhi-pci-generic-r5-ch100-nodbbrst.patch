@@ -1,0 +1,22 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/baseband-f3a-nodbbrst-20261209/work-r5/pci_generic.c.orig	2026-12-09 16:13:19.215911843 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/baseband-f3a-nodbbrst-20261209/work-r5/pci_generic.c	2026-12-09 16:13:19.236120836 +0800
+@@ -21,7 +21,7 @@
+ #define MHI_PCI_DEFAULT_BAR_NUM 0
+ 
+ /* FX3: build identity, printed by probe and exposed via MODULE_VERSION. */
+-#define FX3_MHI_BUILD_ID "fx3-sdx55m-r5"
++#define FX3_MHI_BUILD_ID "fx3-sdx55m-r5-f3a"
+ 
+ /*
+  * FX3 bring-up safety gates:
+@@ -532,8 +532,8 @@
+ 		.num = 100, .name = "IP_HW0",
+ 		.num_elements = 512, .local_elements = 0, .event_ring = 7,
+ 		.dir = DMA_TO_DEVICE, .ee_mask = BIT(MHI_EE_AMSS), .pollcfg = 0,
+-		.doorbell = MHI_DB_BRST_ENABLE, .lpm_notify = false, .offload_channel = false,
+-		.doorbell_mode_switch = true, .auto_queue = false, .wake_capable = false,
++		.doorbell = MHI_DB_BRST_DISABLE, .lpm_notify = false, .offload_channel = false,
++		.doorbell_mode_switch = false, .auto_queue = false, .wake_capable = false,
+ 		.type = 0,
+ 	},
+ 	{
