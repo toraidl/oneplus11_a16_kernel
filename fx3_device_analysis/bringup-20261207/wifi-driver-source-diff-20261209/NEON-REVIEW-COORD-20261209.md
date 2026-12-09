@@ -80,12 +80,43 @@ Neon 的 G1-G5 里含"3× 受控 WiFi-off 蜂窝提升周期"。**不建议 3 �
 3. 判读：无 errfatal → H1 成立；有 errfatal → H1 证伪，转 H3
 4. 最多 2 个 boot 周期，超过即停、报告
 
+## 4.1 修订（Neon 指正，已复核）
+
+**本文件 §2 第 5 行（END_MARKER 短帧 INVALID）写错了**：stock 4.19
+`dfc_qmap_handle_end_marker_req()` 对短帧返回 `QMAP_CMD_INVALID`
+（`:283-284`），回到 ACK 分派处 `:346-352` 时 `cmd_name != QMAP_DFC_IND`
+→ 走 `dfc_qmap_send_cmd()`（ctl）。**只有合法 END_MARKER 的 cnf
+（`:420-452`，DONE 路径）才带内**。所以短帧 END_MARKER 保持 ctl 是
+正确行为，我原第 5 点不成立，撤回。
+
+**最终加固范围（4 处代码 + 2 个计数器）：**
+
+| # | 位置 | 改动 |
+|---|---|---|
+| 1 | `fx3_rmnet_ctl_send_ack()` :238-251 | 增加 `allow_ctl_fallback` 参数；DFC_IND/END_MARKER 的 ACK 调用传 false |
+| 2 | DFC_IND ACK :310 | 带内 only，失败 `tx_inband_err++` 后丢弃 |
+| 3 | DFC_IND 短帧 INVALID :288-291 | 带内 only（4.19 对 IND 一律带内，含 INVALID） |
+| 4 | END_MARKER ACK :334 | 带内 only |
+| — | END_MARKER 短帧 INVALID :325-328 | **保持 ctl**（4.19 行为） |
+| — | 其它命令（CONFIG/QUERY/UNKNOWN） | 保持 ctl |
+
+**计数器（Neon 指出的真实缺陷）：**
+`fx3_rmnet_ctl_tx_inband()` :230-231 当前不区分 `ack_type`，一律
+`tx_inband_ack++`。加固后 DFC_IND 短帧 INVALID 会走带内，会破坏
+`tx_inband_ack ≈ rx_dfc_ind + rx_end_marker` 的等式。改为：
+
+- `ack_type == QMAP_CMD_ACK` → `tx_inband_ack++`
+- `ack_type == QMAP_CMD_INVALID` → 新增 `tx_inband_invalid++`
+- 恒等式恢复为：`tx_inband_ack == rx_dfc_ind + rx_end_marker`，
+  `tx_inband_invalid == rx_dfc_ind_short`（END_MARKER 短帧走 ctl，
+  计入既有 `tx_invalid`）
+
 ## 5. 结论
 
 - 同意 §3 事实与 §5 排序：**stub 先行（6cf8044f）→ 加固 stage1b → 数据驱动
   Stage 2/3**。
-- 加固 stage1b 的范围按本文件 §2 扩充到 5 个调用点 + 1 个 helper，
-  而不是只改 DFC_IND 一处。
+- 加固 stage1b 的范围按本文件 §4.1 的最终版：**4 处代码 + 2 个计数器**
+  （原 §2 第 5 行 END_MARKER 短帧带内的说法已撤回，保持 ctl）。
 - warm-SSR（P1）同意为独立正交项：当前任何 SSR 都只能冷启动恢复，
   应并行修，但不阻塞 stub 判读。
 - 设备访问：Neon 优先；冷启动后我只做只读复核，不与其抢窗口。
