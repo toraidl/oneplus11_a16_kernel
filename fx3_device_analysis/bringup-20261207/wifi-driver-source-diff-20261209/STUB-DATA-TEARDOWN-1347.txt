@@ -39,3 +39,23 @@ factory qca `b6adc329`，stock ini `202fbf62`）。冷启动 13:45:54。
   但下一次 teardown 后仍会复现。
 - 真正的修复方向是 H2：让 teardown 在 modem 侧完成，或让新建调用
   不受残留会话阻塞（需 Neon 继续分析 qcrild/WDS/DFC 侧）。
+
+## 追加（14:12–14:17）：stub 的 UL 环在轻载下再次停摆，证实"能上网"只是瞬间
+
+- 14:12:25（uptime 117 s）冷启动后：`ping 223.5.5.5` 2/2 通过，
+  `tc` 显示 `Sent 1956 pkt, dropped 0, backlog 0`。
+  **该 2 包 ping 通过发生在 UL 环尚未填满的瞬间。**
+- 14:17:20（uptime 411 s）用户实际使用（播放视频）后：
+  - `ping -c 5 223.5.5.5` → **5/5 全丢**
+  - `ping www.baidu.com` → `unknown host`（DNS 失败）
+  - `tc -s qdisc show dev rmnet_mhi0` → `Sent 2497 pkt (dropped 2297),
+    backlog 87739b 1000p`
+  - `/proc/net/dev`：`rmnet_mhi0 TX 1985`，而 `rmnet_data2 TX 5764`
+    → 约 3.8k 包提交后仅 29 包完成，UL 环停摆
+  - `Active default network: none`，只剩 `MOBILE[LTE] ... IMS`
+- modem 仍活着（MHI 32、SIM LOADED、NR_SA），无 errfatal；
+  与 Neon §2.1 的 512 TREs 机制完全一致。
+
+结论：stub 在真实使用（视频）下 1–2 分钟内即复发 UL 停摆，
+"能上网"只是冷启动后环未填满的短暂窗口。stub 不可用，
+必须换加固版 Stage1b（带内 DFC_IND/END_MARKER ACK）。
