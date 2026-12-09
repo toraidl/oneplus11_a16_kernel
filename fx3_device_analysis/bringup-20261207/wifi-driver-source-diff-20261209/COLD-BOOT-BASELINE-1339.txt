@@ -1,0 +1,47 @@
+# 冷启动基线复核 — 2026-12-09 13:40:14（uptime 132 s）
+
+冷启动完成时间：13:39:05 `boot_completed=1`。设备 `7f95dee9`，
+镜像仍为 `vendor-restored-shipped.img` `52dca9f8`
+（factory qca `b6adc329` + stage1 `fx3_rmnet_ctl` `7f3b1923` + stock ini）。
+
+## Modem / ESOC — 完全恢复
+
+- `vendor.radio.fx3_modem_stage=amss_ready`，`fx3_modem_ready=1`
+- `gsm.version.baseband=Q_V1_P14,Q_V1_P14`
+- `gsm.sim.state=LOADED,ABSENT`；`gsm.network.type=NR_SA,Unknown`
+- `remoteproc0/1/2` = lpass/ssc/turing `running`
+- `remoteproc3` = **esoc0 `running`**
+- MHI 设备 **32** 个，含 `mhi1_RMNET_CTL`、`mhi1_IP_HW0`、
+  `mhi1_IP_HW0_RSC`
+- `rmnet_mhi0` UP（MTU 16384）；`rmnet_data0`/`rmnet_data1` UP
+- QMAP：`rx_dfc_ind=106` / `tx_ack=106`（stage1 ACK 正常）
+
+## 蜂窝数据 — 实测可通
+
+WiFi 处于 disabled（`cmd wifi status` = "Wifi is disabled"，`wlan0`
+NO-CARRIER，`wlan.driver.status=ok`），因此蜂窝为默认网络：
+
+- connectivity agents：`MOBILE[LTE] CONNECTED extra: ctnet` +
+  `MOBILE[LTE] CONNECTED extra: IMS`
+- `ip route get 223.5.5.5` → `via 10.21.102.165 dev rmnet_data2
+  table rmnet_data2 src 10.21.102.166`
+- `ping 223.5.5.5` **2/2，43.748–45.193 ms**
+
+## 结论
+
+1. 冷启动后 modem/MHI/ESOC/QMAP 全部恢复，无残留损伤。
+2. **蜂窝上网已恢复**：这一 boot 的默认网络就是 `rmnet_data2`，
+   ping 通。用户此前"不能上网"是 modem 崩溃后的状态，不是配置问题。
+3. stage1 `7f3b1923` 在"WiFi 从开机就关闭"的场景下不会立刻打死
+   modem，132 s 观察窗口内 ctnet 稳定。
+4. 之前 errfatal 的触发条件是 **WiFi on → off 的切换**（ctnet 被提升
+   为默认），不是"蜂窝存在"本身。因此 stub 单变量测试必须包含一次
+   WiFi on → off 切换，否则测不到触发条件。
+
+## 下一步
+
+- 等用户批准 fastbootd 刷 stub 镜像 `6cf8044f`（vroot2 + factory qca +
+  stub `fx3_rmnet_ctl` `b2c35591` + stock ini）
+- 刷后只读验收：MHI 32 / `mhi1_RMNET_CTL` / esoc0 running / SIM LOADED /
+  `rmnet_mhi0` / WiFi 连接
+- 然后按口径做 **1 次** WiFi-off 观察，最多 2 个 boot 周期
