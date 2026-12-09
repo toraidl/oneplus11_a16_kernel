@@ -1,0 +1,46 @@
+# OnePlus 8T (KB2000 / kebab) 5.15 Bring-Up — Project State
+
+> **Scope**: OnePlus 8T (`KB2000` / `OnePlus8T_CH` / `kebab`, Project `19805`, SM8250 Kona + SDX55M + QCA6390), ColorOS 17 (`KB2000_17.0.2.301(CN01)`, Android 17), SELinux `Enforcing`, A/B slots (`boot_a`/`boot_b`).
+> **Unified Kernel Repo**: `/home/bruce/kernel_sm8250_5.15` (`git@github.com:toraidl/kernel_sm8250_5.15.git`, `OPLUS_TARGET=kebab`).
+> **Isolation**: Strictly isolated from OPPO Find X3 (`fx3_device_analysis/` and root `PROJECT_STATE.md`).
+
+- **Last updated**: 2026-12-09 20:45 CST
+- **Current device state**: Stock/4.19 (`4.19.325-perf+ #170`, slot `_a`, `ro.boot.dtb_idx=9`, `ro.boot.dtbo_idx=3`)
+- **First-boot strategy**: `fastboot boot` only (non-destructive, zero partition writes until Gate 1–3 verified)
+
+---
+
+## 1. Evidence & State Legend
+
+- **Evidence grade**: `VERIFIED` | `REPRODUCED` | `HYPOTHESIS` | `REJECTED` | `REGRESSION`
+- **Lifecycle state**: `NOT-STARTED` → `DISCOVERED` → `PATCHED` → `BUILD-PASSED` → `BOOT-PASSED` → `FEATURE-PASSED` → `REGRESSION-PASSED` → `INTEGRATED`
+
+---
+
+## 2. Subsystem Bring-Up Matrix
+
+| Subsystem | State | Grade | Shared with Find X3? | Notes & Open Items |
+|---|---|---|---|---|
+| **Stock Baseline & DTB/DTBO Extraction** | `VERIFIED` | `VERIFIED` | Board-specific | `boot_ksu.img` (`d7f31ee8...`) `dtb[9]` (`kona v2.1 SoC 19805`) + `dtbo_ksu.img` (`57d79aa1...`) `dtbo[3]` (`kona MTP 19805`, `0x4d5d`) verified. |
+| **Crash Capture (`kernel_log` / `sde68`)** | `BUILD-PASSED` | `VERIFIED` | **Shared `.ko`** | `oplus_kmsg_wb.ko` (`kernel_sm8250_5.15@2f426ff3a`) auto-probes `oplusreserve5 -> opporeserve5 -> kernel_log`. Compiled with `clang-r450784e` (Strict CFI + ThinLTO). |
+| **4.19 → 5.15 DT Migration (`dt_migrate.py`)** | `NOT-STARTED` | — | Shared tool | Next P0: apply R01–R10 + dynamic phandle + strip GPI DMA on all enabled I²C buses including `qupv3_se2_i2c` + verify `fdtoverlay` with `dtbo.3.dtbo`. |
+| **Core Boot / SELinux Enforcing (`boot-kebab-v1`)** | `NOT-STARTED` | — | Shared `Image` | Reuse `5.15.197` `Image` + 8T stock `ramdisk.stock` (`1.45 MiB`, A/B `fstab`). First test via `fastboot boot`. |
+| **Display (`AMB655X` 1080×2400 60/120Hz DSC)** | `NOT-STARTED` | — | Audit needed | Verify `msm_drm.ko` isolates Find X3 `S6E3HC3`-specific quirks from `AMB655X`. |
+| **Touch (`Synaptics S3908` @ `0x4B`)** | `NOT-STARTED` | — | **100% Shared** | Same `oplus_bsp_tp_tcm_oncell` stack as Find X3. |
+| **Wi-Fi / BT (`QCA6390` + `998000` FIFO UART)** | `NOT-STARTED` | — | **100% Shared** | Same PCIe RC0 + `qca_cld3_wlan.ko` + `msm_geni_serial` FIFO stack. |
+| **5G Baseband (`SDX55M` + QMAP UL agg)** | `NOT-STARTED` | — | **100% Shared** | Directly inherits Find X3 12-09 verified `rmnet.ko` + `mhi_pci_generic.ko` shutdown fix. |
+| **Audio (`2x TFA9874` + `WCD938x` + `FSA4480`)** | `NOT-STARTED` | — | **100% Shared** | Use 8T's own `/odm/firmware/` `tfa98xx.cnt`. |
+| **Fingerprint (`Goodix G5/G6`, GPIO77 / PWR125)** | `NOT-STARTED` | — | **Shared `.ko`** | DT-driven; verify `G_OPTICAL_19805_G6_*` enum in `goodix_optical_fp.ko`. |
+| **Sensors (`SLPI glink-edge` + `oplus_sensor`)** | `NOT-STARTED` | — | **100% Shared** | `kona-19805-sensor.dtsi` (`als-type=2`, `als-row-coe=466`). |
+| **Alert Slider (`qupv3_se2_i2c` dual Hall)** | `NOT-STARTED` | — | OnePlus-specific | P2: port `oplus_tri_state_key.ko` under `OPLUS_FEATURE_TRI_STATE_KEY=yes`. |
+| **Camera (`PM8008` + 6 DLKMs)** | `NOT-STARTED` | — | **Shared `.ko`** | `pm8008_*` DLKMs already built in Find X3; verify `kona-oem-camera-lemonades_t0.dtsi`. |
+| **Charging / Fuel Gauge (2S 65W)** | `NOT-STARTED` | — | **100% Shared** | Same `BQ28Z610 + DA9313 + MP2650 + RK826` topology (no wireless charger). |
+
+---
+
+## 3. Active Queue
+
+1. **P0 — Implement `tools/sm8250/dt_migrate.py`**: Generate migrated 5.15 DTB for `kebab` (`dtb.9.dtb`) and verify `fdtoverlay` against `dtbo.3.dtbo` with zero symbol/phandle errors.
+2. **P0 — Audit `msm_drm.ko` for `AMB655X`**: Ensure `S6E3HC3` workarounds are gated by panel compatible.
+3. **P0 — Pack & `fastboot boot` `boot-kebab-v1.img`**: Verify Gate 1 (`uname -r`, ADB, `kernel_log` writeback, `AMB655X` display, `S3908` touch).
+4. **P1 — Enforcing Vendor Split (`/vendor/lib/modules/5.15/`)**: Stage shared Wi-Fi/BT/Modem/FP/Sensor/Camera modules.
