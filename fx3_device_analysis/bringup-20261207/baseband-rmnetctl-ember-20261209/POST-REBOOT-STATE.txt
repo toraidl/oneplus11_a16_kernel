@@ -1,0 +1,61 @@
+# Post-cold-boot state of the boot that later froze (2026-12-09 10:05)
+
+- Device: PEDM00 `7f95dee9`, USB adb
+- Kernel: `5.15.197-o-g5f6c469e916c-dirty`
+- `boot_completed=1`, uptime 96.87 s, battery 92 %, charging
+- This is the boot started by the auto-brightness thread at 10:02:19.
+  It reached boot_completed at ~10:03:57 but later black-screened/froze;
+  the user force-restarted.  The capture below is the last pre-freeze state.
+
+## MHI / rmnet_ctl
+
+```
+/sys/bus/mhi/devices/: mhi0 mhi1
+mhi1_RMNET_CTL exists
+fx3_rmnet_ctl 16384 0 - Live  (old stub)
+sha256 /vendor/lib/modules/5.15/fx3_rmnet_ctl.ko
+  = b2c355914c1c34973ec46afbc384e75a5f47836598b6c038f81a581a8c6fd669
+qcrild / qcrild2 / ims_rtp_daemon = running
+```
+
+`dmesg` (uptime 90–97 s) shows the old stub receiving frames and dropping
+them, with **no reset errors**:
+
+```
+[ 90.921529] fx3_rmnet_ctl mhi1_RMNET_CTL: RMNET_CTL rx 32 bytes
+[ 90.941654] fx3_rmnet_ctl mhi1_RMNET_CTL: RMNET_CTL rx 32 bytes
+[ 93.301765] fx3_rmnet_ctl mhi1_RMNET_CTL: RMNET_CTL rx 32 bytes
+[ 97.426711] fx3_rmnet_ctl mhi1_RMNET_CTL: RMNET_CTL rx 32 bytes
+...
+```
+
+Conclusion: after a cold boot the MHI `RMNET_CTL` channel is healthy; the
+live-swap failure was a channel-reset limitation, not a permanent channel
+fault.  The new QMAP ACK module is **not** loaded in this boot (vendor still
+has the old stub).
+
+## Cellular
+
+```
+gsm.sim.state   = LOADED,ABSENT
+gsm.network.type= LTE,Unknown
+Phone0: IN_SERVICE; voice/data RAT = LTE; mDataConnectionState = 2
+Phone1: OUT_OF_SERVICE; mDataConnectionState = -1
+rmnet_data2: UP, inet 10.39.78.48/27
+routes:
+  10.39.78.32/27 dev rmnet_data2 proto kernel scope link src 10.39.78.48
+  172.30.231.153 via 172.30.231.153 dev vgate0
+ping -c2 223.5.5.5: 2 transmitted, 0 received, 100% loss
+```
+
+No default route on `rmnet_data2` at this time; the data plane had not
+finished establishing (or was already wedged) before the device froze.
+This is the same class as the 2026-12-08 data-plane issue, not an MHI
+channel reset failure.
+
+## Follow-up
+
+- Pause all device operations until the auto-brightness thread confirms the
+  new boot and retrieves the previous `opporeserve5` slot for the freeze.
+- The new `fx3_rmnet_ctl` build still requires a normal-order load
+  (`vendor.img` replacement + cold boot); live swap is not viable.
