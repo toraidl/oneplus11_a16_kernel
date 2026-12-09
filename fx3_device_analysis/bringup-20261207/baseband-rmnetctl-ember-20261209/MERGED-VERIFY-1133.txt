@@ -1,0 +1,54 @@
+# Merged vroot2 verification — ESOC + data OK (2026-12-09 11:33:17)
+
+- Device: PEDM00 `7f95dee9`, USB adb
+- merged vendor `4a8170f0` (base vroot2 `f5112a3b`, qca_cld3_wlan a9e57efc,
+  fx3_rmnet_ctl 7f3b1923 stage1)
+- boot_completed=1, uptime 99.34 s
+
+## Modem / ESOC
+
+- `vendor.radio.fx3_modem_stage=amss_ready`
+- `vendor.radio.fx3_modem_ready=1`
+- `gsm.version.baseband=Q_V1_P14,Q_V1_P14`
+- `gsm.network.type=NR_SA,Unknown`
+- `mhi1_RMNET_CTL` present
+- loaded: `fx3_rmnet_ctl`, `fx3_mhi_net`, `mhi_pci_generic`,
+  `mhi_dev_uci`, `rmnet`, `qca_cld3_wlan`
+
+## Data — WORKING
+
+- `Active default network: 100`
+- `default via 10.11.142.254 dev rmnet_data2 table rmnet_data2`
+- IPv6 default also present
+- `ping -c2 223.5.5.5`: **2/2 received**, RTT 17.6–24.3 ms
+- The 128 s ctnet teardown residual from the 11:14 boot did not reproduce
+  on this boot; data is up.
+
+## QMAP
+
+```
+rx_pkts=74  rx_dfc_ind=74  rx_invalid=0  rx_err=0
+tx_pkts=74  tx_ack=74      rx_end_marker=0
+```
+
+The stage1 ctl ACK handler is active (74/74 DFC_IND ACKs).
+
+## WiFi (separate line, from the auto-brightness thread)
+
+- Root cause: the KSU bind-mounted WCNSS ini label was `adb_data_file`;
+  kernel `request_firmware` was denied -13, HDD probe failed, FW
+  disconnected.
+- Fixed by chcon to `vendor_firmware_file` (persistent) and a
+  post-fs-data.sh label correction after each mount; commit `72da5b311`.
+- The current boot still needs a reprobe (reboot or runtime reload);
+  user decision pending. It will briefly perturb the modem stack.
+
+## Next
+
+- Baseband primary goal (ESOC + data) is achieved on the merged vroot2
+  image; do not roll back.
+- A controlled `svc data disable/enable` teardown test still needs to be
+  synced with the WiFi thread and approved; if teardown remains >2 s,
+  deploy stage1b `90dba3df` from the merged vroot2 tree.
+- The WiFi reprobe/reboot is a separate user-approved window; after it,
+  recheck MHI/route/ping.
