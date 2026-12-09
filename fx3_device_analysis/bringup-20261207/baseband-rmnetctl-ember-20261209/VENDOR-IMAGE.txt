@@ -1,0 +1,82 @@
+# vendor.img with fx3_rmnet_ctl QMAP ACK — build & offline verification
+
+- Date: 2026-12-09 10:14 CST
+- Scope: replace only `/vendor/lib/modules/5.15/fx3_rmnet_ctl.ko`
+  in the current `vendor-modem.img`; no WiFi/sensor/other module change.
+- No device operation during build; no flash yet.
+
+## Source / current image (rollback)
+
+- `/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/vendor-modem-pack/vendor-modem.img`
+- size 384,393,216 B
+- sha256 `c9ea28a74c04f76ace2578b76080e7d71a4329f764df951a6f1f08eb647f5468`
+- this is the image that contains the six modem modules and matches the
+  running device (old stub `b2c35591...`).
+
+## New module
+
+- `/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/baseband-rmnetctl-ember-20261209/work/fx3_rmnet_ctl/fx3_rmnet_ctl.ko`
+- sha256 `7f3b19231ec458afd36b13e279476b57452b64dd383cb80761bc2cbb99d2d5dc`
+- name `fx3_rmnet_ctl`, vermagic
+  `5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64`
+- `__cfi_check` present; built against `.kernel-sources/e5-src` +
+  `e5d9-v8-kernel-out`, modpost clean.
+
+## Build method
+
+1. `extract.erofs -i vendor-modem.img -o build/qmap-images -x`
+   (root tree `vendor-modem`, config `vendor-modem_fs_config`,
+   `vendor-modem_file_contexts`, `vendor-modem_fs_options`).
+2. Replaced only `vendor-modem/lib/modules/5.15/fx3_rmnet_ctl.ko`.
+3. Repacked with the exact command embedded in the original image's
+   `vendor-modem_fs_options`:
+
+```
+mkfs.erofs -zlz4hc,1 -T 1648635685 \
+  -U 49be4e95-26ab-89d1-7e64-1e10c09c580e \
+  --mount-point=/vendor-modem \
+  --fs-config-file=.../config/vendor-modem_fs_config \
+  --file-contexts=.../config/vendor-modem_file_contexts \
+  .../vendor-modem_repack.img .../vendor-modem
+```
+
+## New image
+
+- `/home/bruce/coloros_port/build/qmap-images/vendor-modem_repack.img`
+- size 404,615,168 B (about 20 MB larger than the 384,393,216 B original;
+  the vendor partition is expected to be much larger, but confirm before
+  flashing if the partition is tight)
+- sha256 `0e84b652eeefff7dd6d32595b8a51b1e13cd49c9525a8ac148cfa655eadb7024`
+
+## Offline verification
+
+- `fsck.erofs` on the new image: PASS (no errors).
+- Re-extracted the new image; module hashes:
+  - `fx3_rmnet_ctl.ko` = `7f3b19231ec458afd36b13e279476b57452b64dd383cb80761bc2cbb99d2d5dc` (new)
+  - `qcom_esoc.ko` = `82a5bc1ef8f9b0fb86c7631be9484116f4fb4a7fa434f591f460b1809f1bd018` (unchanged)
+  - `fx3_esoc_subsys_shim.ko` = `c7be789f1c0919686eb42f97205b88b93b8531df10568484f438ef46a7a3cc83` (unchanged)
+  - `mhi_dev_uci.ko` = `acd5863c886eacb09b84f6e685ea61ebaaded09aa459b49221004f8016021aed` (unchanged)
+  - `mhi_pci_generic.ko` = `06ef2cf1b5b87cdd86fbc09707bfec604f34f3dc4b7b502ed1ef3a2eb590f82f` (unchanged)
+  - `fx3_mhi_net.ko` = `34b9be98ac04793c3813c5972b697f58c49baf00afd5a6ff6d505d60105353d6` (unchanged)
+- `modinfo` on extracted new module: name/vermagic/depends correct.
+- fs_config/file_contexts entry for
+  `lib/modules/5.15/fx3_rmnet_ctl.ko`: `0 0 0644`,
+  `u:object_r:vendor_file:s0`.
+
+## Flash / rollback (pending coordination with the auto-brightness thread)
+
+Flash new:
+```
+adb -s 7f95dee9 reboot fastboot
+fastboot -s 7f95dee9 flash vendor /home/bruce/coloros_port/build/qmap-images/vendor-modem_repack.img
+fastboot -s 7f95dee9 reboot
+```
+
+Rollback:
+```
+fastboot -s 7f95dee9 flash vendor /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/vendor-modem-pack/vendor-modem.img
+fastboot -s 7f95dee9 reboot
+```
+
+Do not flash until the auto-brightness thread (WiFi work) gives a window;
+verify the device vendor partition can hold 404,615,168 B first.
