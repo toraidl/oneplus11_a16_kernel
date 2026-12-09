@@ -1,0 +1,47 @@
+# WiFi 恢复决策：出厂模块 + stock ini（2026-12-09 12:15）
+
+## 实证链（WiFi thread 提供，本次核对）
+
+1. **09:08 启动**：ini 可读（KSU bind 09:25 才部署，该槽段无 bind、无
+   `-13`），出厂模块 b6adc329 在 9.299 s 到达 `FW ready`。即
+   "出厂模块 + stock ini 可读"是**已实证的安全组合**，不是推断。
+2. **Dec 6（13–17）与 Dec 7 vendor-5.15-enforcing 冷启动**：Enforcing 下
+   WiFi 原生跑通（`wlan0` UP、自动连接、DHCP、WiFi adb）。当时所用模块在
+   `wifi-4` / `wifi-8` / `vendor-5` 三处 hash 均为同一 **b6adc329**
+   （16,388,800 B）；ini 为 stock 自带（`gInterfaceChangeWait=0`、
+   `gRuntimePM=0`）。
+3. **`/dev/wlan` 不是必需**：`/dev/wlan -> /dev/null` 兼容链接 + status
+   props 即可，真实 chrdev 非必需。
+
+## 结论
+
+- 今天三次楔死（wifi2 slot1/slot2、wifi1 回滚）的**唯一共同变量**是
+  11:08 重编模块 **a9e57efc**（OnePlus 11 2026-10 树）。
+- 离线 diff 进一步确认：两树 WMI 服务 index 完全一致（349 项，0 位移，
+  `EXT2_MSG=220`），问题不在位图解析，而在 WMI 层实现（
+  `wmi_unified_tlv.c` diff 6737 行）。
+- **重编模块这条路线本身是多余的**：出厂模块已能跑通 WiFi，`/dev/wlan`
+  真实节点并非 HAL 必需。后续 `/dev/wlan` 相关工作应视为可选优化，不是
+  阻塞项。
+
+## 恢复镜像（待用户批准刷入）
+
+- `wifi-rootfix-build-20261209/vendor-restored-shipped.img`
+- 408,813,568 B
+- sha256 `52dca9f87a1a70b3244ecfd46cde8cc5e83c98d30d0993cf9fc777d2b13e69e6`
+  （宿主机复核一致）
+- 组成：vroot2 stage 基底 + 出厂 `qca_cld3_wlan.ko` b6adc329 +
+  `fx3_rmnet_ctl.ko` 7f3b1923 + stock ini 202fbf62
+  （context `vendor_firmware_file` 已核）
+- 回滚：`/home/bruce/vendor-build-20261208/vroot2/vendor.img`
+  sha256 `f5112a3b…`，388,218,880 B
+
+## 刷后只读验收清单（我方）
+
+1. `boot_completed`、`wlan0`、CNSS `FW_READY/QMI`
+2. `/vendor/lib/modules/5.15/qca_cld3_wlan.ko` = b6adc329(16,388,800 B)，
+   `fx3_rmnet_ctl.ko` = 7f3b1923
+3. ini = `202fbf62…`（8542 B）
+4. `amss_ready` / `fx3_modem_ready=1` / `Q_V1_P14` / `mhi1_RMNET_CTL`
+5. 默认路由 / `ping` / QMAP `rx_dfc_ind`、`tx_ack`
+6. 不做 data toggle、不复位 qcrild/per_mgr
