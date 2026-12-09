@@ -1,0 +1,55 @@
+# Rollback verification — c9ea28a7 also fails ESOC (-5)
+
+- Date: 2026-12-09 10:32:24 CST
+- Device: PEDM00 `7f95dee9`, USB adb
+- Rollback image flashed: `vendor-modem-pack/vendor-modem.img`
+  (`c9ea28a74c04f76ace2578b76080e7d71a4329f764df951a6f1f08eb647f5468`)
+- Flash output: `Resizing 'vendor' OKAY` + two sparse writes OKAY,
+  total 12.965 s.
+- After reboot: `boot_completed=1`, uptime 121.35 s.
+
+## Result
+
+- `/vendor/lib/modules/5.15/fx3_rmnet_ctl.ko` =
+  `b2c355914c1c34973ec46afbc384e75a5f47836598b6c038f81a581a8c6fd669`
+  (old stub restored).
+- `fx3_rmnet_ctl` still **not loaded**.
+- ESOC still fails:
+
+```
+[ 113.080296] mdm-4x esoc0: boot fail action PANIC requested; suppressed (allow_panic=0)
+[ 113.080357] mdm-4x esoc0: booting failed
+[ 113.080380] mdm-4x esoc0: boot failed; AP panic suppressed
+[ 113.080409] remoteproc remoteproc3: can't start rproc esoc0: -5
+[ 113.085834] msm_subsys subsys0: esoc0: rproc_boot failed: -5
+```
+
+- `vendor.radio.fx3_modem_stage` / `vendor.radio.fx3_modem_ready` empty
+- `init.svc.vendor.fx3_modem_bringup` = stopped
+- `qcom_esoc` + `fx3_esoc_subsys_shim` loaded; `fx3_rmnet_ctl` /
+  `fx3_mhi_net` not loaded
+- radio `Unknown,Unknown`; no `rmnet_data2`; only `vgate0` route;
+  `ping 223.5.5.5` unreachable
+
+## Conclusion
+
+The **new vendor image / new `fx3_rmnet_ctl` QMAP handler is NOT the cause**:
+the same ESOC `-5` failure occurs after rolling back to the known-good
+`c9ea28a7` pack image, and it also persists after a full power cycle.
+The failure happens before `fx3_rmnet_ctl` is loaded (the modem/ESOC
+power-up never completes).
+
+The remaining focus is the modem/ESOC state:
+- `mdm-4x esoc0` boot failure `-5` (EIO) from `qcom_esoc` /
+  `mdm_rproc_powerup` → `rproc_start` → `rproc_boot`;
+- `fx3_esoc_subsys_shim` opens `/dev/subsys_esoc0` and triggers the boot;
+- possible aftermath of the CNSS debugfs `dev_boot powerup` experiment +
+  multiple forced restarts (PDC/servreg, PMIC, modem firmware/Sahara);
+- `/vendor/firmware_mnt` (`sde4`) and modem firmware must be checked;
+- no further blind flashes/reboots; analyze first.
+
+## Next
+
+Hand off to Devin / Claude Opus 5.5 for a dedicated ESOC `-5`
+root-cause analysis. The new QMAP ACK build is currently rolled back and
+must not be re-flashed until the ESOC failure is understood and fixed.
