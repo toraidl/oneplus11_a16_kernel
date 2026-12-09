@@ -1,0 +1,144 @@
+=== cnss_wlan_register_driver diff (stock pci.c:2411-2482 vs cur pci.c:3544-3649) ===
+--- /dev/fd/63	2026-12-09 10:06:35.769253515 +0800
++++ /dev/fd/62	2026-12-09 10:06:35.770253500 +0800
+@@ -1,67 +1,101 @@
+ int cnss_wlan_register_driver(struct cnss_wlan_driver *driver_ops)
+ {
+ 	int ret = 0;
+-	struct cnss_plat_data *plat_priv = cnss_bus_dev_to_plat_priv(NULL);
++	struct cnss_plat_data *plat_priv;
+ 	struct cnss_pci_data *pci_priv;
++	const struct pci_device_id *id_table = driver_ops->id_table;
+ 	unsigned int timeout;
+-	struct cnss_cal_info *cal_info;
+-	u16 wlan_driver_delay_time = 1000;
+ 
+-	if (!plat_priv) {
+-		cnss_pr_err("plat_priv is NULL\n");
++	if (!cnss_check_driver_loading_allowed()) {
++		cnss_pr_info("No cnss2 dtsi entry present");
+ 		return -ENODEV;
+ 	}
+ 
++	plat_priv = cnss_get_plat_priv_by_driver_ops(driver_ops);
++
++	if (!plat_priv) {
++		cnss_pr_buf("plat_priv is not ready for register driver\n");
++		return -EAGAIN;
++	}
++
+ 	pci_priv = plat_priv->bus_priv;
+-	if (!pci_priv) {
+-		cnss_pr_err("pci_priv is NULL\n");
++	if (test_bit(CNSS_WLAN_HW_DISABLED, &plat_priv->driver_state)) {
++		while (id_table && id_table->device) {
++			if (plat_priv->device_id == id_table->device) {
++				if (plat_priv->device_id == KIWI_DEVICE_ID &&
++				    driver_ops->chip_version != 2) {
++					cnss_pr_err("WLAN HW disabled. kiwi_v2 only supported\n");
++					return -ENODEV;
++				}
++				cnss_pr_info("WLAN register driver deferred for device ID: 0x%x due to HW disable\n",
++					     id_table->device);
++				plat_priv->driver_ops = driver_ops;
++				return 0;
++			}
++			id_table++;
++		}
+ 		return -ENODEV;
+ 	}
+ 
+-	if (pci_priv->driver_ops) {
++	if (!test_bit(CNSS_PCI_PROBE_DONE, &plat_priv->driver_state)) {
++		cnss_pr_info("pci probe not yet done for register driver\n");
++		return -EAGAIN;
++	}
++
++	if (test_bit(CNSS_DRIVER_REGISTERED, &plat_priv->driver_state)) {
+ 		cnss_pr_err("Driver has already registered\n");
+ 		return -EEXIST;
+ 	}
+ 
+-	if (!driver_ops->id_table || !pci_dev_present(driver_ops->id_table)) {
+-		cnss_pr_err("PCIe device id is %x, not supported by loading driver\n",
+-			    pci_priv->device_id);
+-		return -ENODEV;
++	if (test_bit(CNSS_IN_REBOOT, &plat_priv->driver_state)) {
++		cnss_pr_dbg("Reboot/Shutdown is in progress, ignore register driver\n");
++		return -EINVAL;
+ 	}
+ 
+-	if (!test_bit(CNSS_COLD_BOOT_CAL, &plat_priv->driver_state))
+-		goto register_driver;
+-
+-	cnss_pr_dbg("Start to wait for calibration to complete\n");
+-
+-	timeout = cnss_get_timeout(plat_priv, CNSS_TIMEOUT_CALIBRATION);
+-	ret = wait_for_completion_timeout(&plat_priv->cal_complete,
+-					  msecs_to_jiffies(timeout));
+-	if (!ret) {
+-		cnss_pr_err("Timeout (%ums) waiting for calibration to complete\n",
+-			    timeout);
+-		if (!test_bit(CNSS_IN_REBOOT, &plat_priv->driver_state)) {
+-			CNSS_ASSERT(0);
++	if (!id_table || !pci_dev_present(id_table)) {
++		/* id_table pointer will move from pci_dev_present(),
++		 * so check again using local pointer.
++		 */
++		id_table = driver_ops->id_table;
++		while (id_table && id_table->vendor) {
++			cnss_pr_info("Host driver is built for PCIe device ID 0x%x\n",
++				     id_table->device);
++			id_table++;
+ 		}
+-
+-		cal_info = kzalloc(sizeof(*cal_info), GFP_KERNEL);
+-		if (!cal_info)
+-			return -ENOMEM;
+-
+-		cal_info->cal_status = CNSS_CAL_TIMEOUT;
+-		cnss_driver_event_post(plat_priv,
+-				       CNSS_DRIVER_EVENT_COLD_BOOT_CAL_DONE,
+-				       0, cal_info);
++		cnss_pr_err("Enumerated PCIe device id is 0x%x, reject unsupported driver\n",
++			    pci_priv->device_id);
++		return -ENODEV;
+ 	}
+ 
+-	if (test_bit(CNSS_IN_REBOOT, &plat_priv->driver_state)) {
+-		cnss_pr_dbg("Reboot or shutdown is in progress, ignore register driver\n");
+-		return -EINVAL;
++	if (driver_ops->chip_version != CNSS_CHIP_VER_ANY &&
++	    driver_ops->chip_version != plat_priv->device_version.major_version) {
++		cnss_pr_err("Driver built for chip ver 0x%x, enumerated ver 0x%x, reject unsupported driver\n",
++			    driver_ops->chip_version,
++			    plat_priv->device_version.major_version);
++		return -ENODEV;
+ 	}
+ 
++	cnss_get_driver_mode_update_fw_name(plat_priv);
++	set_bit(CNSS_DRIVER_REGISTER, &plat_priv->driver_state);
++
++	if (!plat_priv->cbc_enabled ||
++	    test_bit(CNSS_COLD_BOOT_CAL_DONE, &plat_priv->driver_state))
++		goto register_driver;
++
++	pci_priv->driver_ops = driver_ops;
++	/* If Cold Boot Calibration is enabled, it is the 1st step in init
++	 * sequence.CBC is done on file system_ready trigger. Qcacld will be
++	 * loaded from vendor_modprobe.sh at early boot and must be deferred
++	 * until CBC is complete
++	 */
++	timeout = cnss_get_timeout(plat_priv, CNSS_TIMEOUT_CALIBRATION);
++	INIT_DELAYED_WORK(&plat_priv->wlan_reg_driver_work,
++			  cnss_wlan_reg_driver_work);
++	schedule_delayed_work(&plat_priv->wlan_reg_driver_work,
++			      msecs_to_jiffies(timeout));
++	cnss_pr_info("WLAN register driver deferred for Calibration\n");
++	return 0;
+ register_driver:
+-	cnss_pr_dbg("Delay %dms before probe WLAN driver\n", wlan_driver_delay_time);
+-	msleep(wlan_driver_delay_time);
+ 	reinit_completion(&plat_priv->power_up_complete);
+ 	ret = cnss_driver_event_post(plat_priv,
+ 				     CNSS_DRIVER_EVENT_REGISTER_DRIVER,

@@ -1,0 +1,112 @@
+=== CURRENT __wlan_hdd_bus_suspend (driver_ops.c:1288-1421) vs STOCK (1098-1208): diff ===
+--- /dev/fd/63	2026-12-09 10:06:35.760253647 +0800
++++ /dev/fd/62	2026-12-09 10:06:35.761253633 +0800
+@@ -1,4 +1,5 @@
+-static int __wlan_hdd_bus_suspend(struct wow_enable_params wow_params)
++static int __wlan_hdd_bus_suspend(struct wow_enable_params wow_params,
++				  enum qdf_suspend_type type)
+ {
+ 	int err;
+ 	QDF_STATUS status;
+@@ -7,17 +8,21 @@
+ 	void *dp_soc;
+ 	struct pmo_wow_enable_params pmo_params;
+ 	int pending;
++	struct bbm_params param = {0};
+ 
+ 	hdd_info("starting bus suspend");
+ 
+ 	hdd_ctx = cds_get_context(QDF_MODULE_ID_HDD);
++	if (!hdd_ctx)
++		return -ENODEV;
+ 
+ 	err = wlan_hdd_validate_context(hdd_ctx);
+-	if (err)
+-		return err;
+-
+-	/* Wait for the stop module if already in progress */
+-	hdd_psoc_idle_timer_stop(hdd_ctx);
++	if (0 != err) {
++		if (pld_is_low_power_mode(hdd_ctx->parent_dev))
++			hdd_debug("low power mode (Deep Sleep/Hibernate)");
++		else
++			return err;
++	}
+ 
+ 	/* If Wifi is off, return success for system suspend */
+ 	if (hdd_ctx->driver_status != DRIVER_MODULES_ENABLED) {
+@@ -25,11 +30,10 @@
+ 		return 0;
+ 	}
+ 
++
+ 	hif_ctx = cds_get_context(QDF_MODULE_ID_HIF);
+-	if (!hif_ctx) {
+-		hdd_err("Failed to get hif context");
++	if (!hif_ctx)
+ 		return -EINVAL;
+-	}
+ 
+ 	err = hdd_to_pmo_wow_enable_params(&wow_params, &pmo_params);
+ 	if (err) {
+@@ -57,7 +61,7 @@
+ 	}
+ 
+ 	status = ucfg_pmo_psoc_bus_suspend_req(hdd_ctx->psoc,
+-					       QDF_SYSTEM_SUSPEND,
++					       type,
+ 					       &pmo_params);
+ 	err = qdf_status_to_os_return(status);
+ 	if (err) {
+@@ -73,29 +77,48 @@
+ 		goto resume_pmo;
+ 	}
+ 
++	status = ucfg_pmo_core_txrx_suspend(hdd_ctx->psoc);
++	err = qdf_status_to_os_return(status);
++	if (err) {
++		hdd_err("Failed to suspend TXRX: %d", err);
++		goto resume_hif;
++	}
++
+ 	pending = cdp_rx_get_pending(cds_get_context(QDF_MODULE_ID_SOC));
+ 	if (pending) {
+ 		hdd_debug("Prevent suspend, RX frame pending %d", pending);
+ 		err = -EBUSY;
+-		goto resume_hif;
++		goto resume_txrx;
++	}
++
++	if (hif_try_prevent_ep_vote_access(hif_ctx)) {
++		hdd_debug("Prevent suspend, ep work pending");
++		err = -EBUSY;
++		goto resume_txrx;
+ 	}
+ 
+ 	/*
+ 	 * Remove bus votes at the very end, after making sure there are no
+ 	 * pending bus transactions from WLAN SOC for TX/RX.
+ 	 */
+-	pld_request_bus_bandwidth(hdd_ctx->parent_dev, PLD_BUS_WIDTH_NONE);
++	param.policy = BBM_NON_PERSISTENT_POLICY;
++	param.policy_info.flag = BBM_APPS_SUSPEND;
++	ucfg_dp_bbm_apply_independent_policy(hdd_ctx->psoc, &param);
+ 
+ 	hdd_info("bus suspend succeeded");
+ 	return 0;
+ 
++resume_txrx:
++	status = ucfg_pmo_core_txrx_resume(hdd_ctx->psoc);
++	QDF_BUG(QDF_IS_STATUS_SUCCESS(status));
++
+ resume_hif:
+ 	status = hif_bus_resume(hif_ctx);
+ 	QDF_BUG(QDF_IS_STATUS_SUCCESS(status));
+ 
+ resume_pmo:
+ 	status = ucfg_pmo_psoc_bus_resume_req(hdd_ctx->psoc,
+-					      QDF_SYSTEM_SUSPEND);
++					      type);
+ 	QDF_BUG(QDF_IS_STATUS_SUCCESS(status));
+ 
+ late_hif_resume:
