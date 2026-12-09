@@ -38,6 +38,16 @@ Host-side verification only (no device access while the WiFi thread flashes).
 - A natural probe on the current boot (bind disabled, unpatched ini)
   only proves the label hypothesis; Lpass/WoW still require wifi2.
 
+## Flash status
+
+- 11:46 (approx.) `fastbootd flash vendor` **OKAY**, image `36a3b547…`,
+  13.4 s. The vendor partition now holds wifi2.
+- The following `fastboot reboot` produced no adb/fastboot for 90 s
+  (USB gone at 11:48) — a boot-stage black-screen hang, not a flash
+  failure. User bootloader force restart is the recovery.
+- Therefore the next Android boot is expected to show ini `92dcebb6…`
+  (not `202fbf62…`); verify with sha256 before drawing conclusions.
+
 ## Post-flash read-only checklist (after the WiFi thread hands back)
 
 1. `/vendor/lib/modules/5.15/qca_cld3_wlan.ko` = `a9e57efc…`,
