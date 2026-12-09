@@ -46,9 +46,9 @@ if ip link show rmnet_mhi0 >/dev/null 2>&1; then
     QDISC=$(tc -s qdisc show dev rmnet_mhi0 2>/dev/null | tr '\n' ' ')
     BACKLOG=$(echo "$QDISC" | sed -n 's/.*backlog [0-9]*b \([0-9]*\)p.*/\1/p')
     DROPPED=$(echo "$QDISC" | sed -n 's/.*dropped \([0-9]*\).*/\1/p')
-    RM_TX=$(awk '/rmnet_mhi0:/{print $11}' /proc/net/dev)
-    D2_TX=$(awk '/rmnet_data2:/{print $11}' /proc/net/dev)
-    D2_RX=$(awk '/rmnet_data2:/{print $3}' /proc/net/dev)
+    RM_TX=$(awk '/^[[:space:]]*rmnet_mhi0:/{print $11}' /proc/net/dev)
+    D2_TX=$(awk '/^[[:space:]]*rmnet_data2:/{print $11}' /proc/net/dev)
+    D2_RX=$(awk '/^[[:space:]]*rmnet_data2:/{print $3}' /proc/net/dev)
     if [ "${BACKLOG:-0}" -eq 0 ] && [ "${DROPPED:-0}" -eq 0 ]; then
         pass "rmnet_mhi0 qdisc healthy (backlog=0p dropped=0 mhi_tx=${RM_TX:-0} data2_tx=${D2_TX:-0} data2_rx=${D2_RX:-0})"
     else
