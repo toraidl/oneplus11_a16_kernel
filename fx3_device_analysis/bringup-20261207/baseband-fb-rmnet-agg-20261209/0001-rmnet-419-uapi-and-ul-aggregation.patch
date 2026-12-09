@@ -1,0 +1,459 @@
+--- rmnet_config.h.orig	2026-12-09 17:24:15.213880711 +0800
++++ rmnet_config.h	2026-12-09 17:24:15.241397632 +0800
+@@ -6,6 +6,9 @@
+  */
+ 
+ #include <linux/skbuff.h>
++#include <linux/hrtimer.h>
++#include <linux/workqueue.h>
++#include <linux/spinlock.h>
+ #include <net/gro_cells.h>
+ 
+ #ifndef _RMNET_CONFIG_H_
+@@ -22,6 +25,16 @@
+ /* One instance of this structure is instantiated for each real_dev associated
+  * with rmnet.
+  */
++
++#define FX3_RMNET_EGRESS_FORMAT_AGGREGATION (1U << 31)
++
++struct rmnet_egress_agg_params {
++	u16 agg_size;
++	u8 agg_count;
++	u8 agg_features;
++	u32 agg_time;
++};
++
+ struct rmnet_port {
+ 	struct net_device *dev;
+ 	u32 data_format;
+@@ -30,6 +43,17 @@
+ 	struct hlist_head muxed_ep[RMNET_MAX_LOGICAL_EP];
+ 	struct net_device *bridge_ep;
+ 	struct net_device *rmnet_dev;
++
++	/* FX3 4.19 UL aggregation state */
++	struct rmnet_egress_agg_params egress_agg_params;
++	spinlock_t agg_lock;
++	struct sk_buff *agg_skb;
++	int agg_state;
++	u8 agg_count;
++	u64 agg_time_ns;
++	u64 agg_last_ns;
++	struct hrtimer hrtimer;
++	struct work_struct agg_wq;
+ };
+ 
+ extern struct rtnl_link_ops rmnet_link_ops;
+--- rmnet_config.c.orig	2026-12-09 17:24:15.215073942 +0800
++++ rmnet_config.c	2026-12-09 17:24:15.242226525 +0800
+@@ -8,16 +8,28 @@
+ #include <linux/module.h>
+ #include <linux/netlink.h>
+ #include <linux/netdevice.h>
++#include <linux/rtnetlink.h>
+ #include "rmnet_config.h"
++#include "rmnet_map.h"
+ #include "rmnet_handlers.h"
+ #include "rmnet_vnd.h"
+ #include "rmnet_private.h"
+ 
+ /* Local Definitions and Declarations */
+ 
+-static const struct nla_policy rmnet_policy[IFLA_RMNET_MAX + 1] = {
+-	[IFLA_RMNET_MUX_ID]	= { .type = NLA_U16 },
+-	[IFLA_RMNET_FLAGS]	= { .len = sizeof(struct ifla_rmnet_flags) },
++enum {
++	IFLA_RMNET_DFC_QOS = __IFLA_RMNET_MAX,
++	IFLA_RMNET_UL_AGG_PARAMS,
++	__IFLA_RMNET_EXT_MAX,
++};
++
++#define IFLA_RMNET_EXT_MAX (__IFLA_RMNET_EXT_MAX - 1)
++
++static const struct nla_policy rmnet_policy[__IFLA_RMNET_EXT_MAX] = {
++	[IFLA_RMNET_MUX_ID]		= { .type = NLA_U16 },
++	[IFLA_RMNET_FLAGS]		= { .len = sizeof(struct ifla_rmnet_flags) },
++	[IFLA_RMNET_DFC_QOS]		= { .len = sizeof(struct tcmsg) },
++	[IFLA_RMNET_UL_AGG_PARAMS]	= { .len = sizeof(struct rmnet_egress_agg_params) },
+ };
+ 
+ static int rmnet_is_real_dev_registered(const struct net_device *real_dev)
+@@ -40,6 +52,7 @@
+ 		return -EINVAL;
+ 
+ 	netdev_rx_handler_unregister(real_dev);
++	rmnet_map_tx_aggregate_exit(port);
+ 
+ 	kfree(port);
+ 
+@@ -79,6 +92,8 @@
+ 	for (entry = 0; entry < RMNET_MAX_LOGICAL_EP; entry++)
+ 		INIT_HLIST_HEAD(&port->muxed_ep[entry]);
+ 
++	rmnet_map_tx_aggregate_init(port);
++
+ 	netdev_dbg(real_dev, "registered with rmnet\n");
+ 	return 0;
+ }
+@@ -112,6 +127,36 @@
+ 	rmnet_unregister_real_device(bridge_dev);
+ }
+ 
++
++#define FX3_VENDOR_RMNET_INGRESS_CKSUMV5  (1U << 5)
++#define FX3_VENDOR_RMNET_EGRESS_CKSUMV5   (1U << 6)
++
++static u32 fx3_rmnet_vendor_to_upstream_flags(u32 v)
++{
++	u32 u = v & 0x0fU;
++
++	if (v & FX3_VENDOR_RMNET_INGRESS_CKSUMV5)
++		u |= RMNET_FLAGS_INGRESS_MAP_CKSUMV5;
++	if (v & FX3_VENDOR_RMNET_EGRESS_CKSUMV5)
++		u |= RMNET_FLAGS_EGRESS_MAP_CKSUMV5;
++	if (v & FX3_RMNET_EGRESS_FORMAT_AGGREGATION)
++		u |= FX3_RMNET_EGRESS_FORMAT_AGGREGATION;
++	return u;
++}
++
++static u32 fx3_rmnet_upstream_to_vendor_flags(u32 u)
++{
++	u32 v = u & 0x0fU;
++
++	if (u & RMNET_FLAGS_INGRESS_MAP_CKSUMV5)
++		v |= FX3_VENDOR_RMNET_INGRESS_CKSUMV5;
++	if (u & RMNET_FLAGS_EGRESS_MAP_CKSUMV5)
++		v |= FX3_VENDOR_RMNET_EGRESS_CKSUMV5;
++	if (u & FX3_RMNET_EGRESS_FORMAT_AGGREGATION)
++		v |= FX3_RMNET_EGRESS_FORMAT_AGGREGATION;
++	return v;
++}
++
+ static int rmnet_newlink(struct net *src_net, struct net_device *dev,
+ 			 struct nlattr *tb[], struct nlattr *data[],
+ 			 struct netlink_ext_ack *extack)
+@@ -161,15 +206,28 @@
+ 
+ 	if (data[IFLA_RMNET_FLAGS]) {
+ 		struct ifla_rmnet_flags *flags;
++		u32 uflags, umask;
+ 
+ 		flags = nla_data(data[IFLA_RMNET_FLAGS]);
+-		data_format &= ~flags->mask;
+-		data_format |= flags->flags & flags->mask;
++		uflags = fx3_rmnet_vendor_to_upstream_flags(flags->flags);
++		umask = fx3_rmnet_vendor_to_upstream_flags(flags->mask);
++		netdev_info(dev, "fx3_rmnet: newlink flags 0x%x/0x%x -> 0x%x/0x%x\n",
++			    flags->flags, flags->mask, uflags, umask);
++		data_format &= ~umask;
++		data_format |= uflags & umask;
+ 	}
+ 
+ 	netdev_dbg(dev, "data format [0x%08X]\n", data_format);
+ 	port->data_format = data_format;
+ 
++	if (data[IFLA_RMNET_UL_AGG_PARAMS]) {
++		struct rmnet_egress_agg_params *ap = nla_data(data[IFLA_RMNET_UL_AGG_PARAMS]);
++		netdev_info(dev, "fx3_rmnet: newlink ul_agg size=%u count=%u feat=%u time=%u\n",
++			    ap->agg_size, ap->agg_count, ap->agg_features, ap->agg_time);
++		rmnet_map_update_ul_agg_config(port, ap->agg_size, ap->agg_count,
++					       ap->agg_features, ap->agg_time);
++	}
++
+ 	return 0;
+ 
+ err2:
+@@ -333,12 +391,16 @@
+ 
+ 	if (data[IFLA_RMNET_FLAGS]) {
+ 		struct ifla_rmnet_flags *flags;
+-		u32 old_data_format;
++		u32 old_data_format, uflags, umask;
+ 
+ 		old_data_format = port->data_format;
+ 		flags = nla_data(data[IFLA_RMNET_FLAGS]);
+-		port->data_format &= ~flags->mask;
+-		port->data_format |= flags->flags & flags->mask;
++		uflags = fx3_rmnet_vendor_to_upstream_flags(flags->flags);
++		umask = fx3_rmnet_vendor_to_upstream_flags(flags->mask);
++		netdev_info(dev, "fx3_rmnet: changelink flags 0x%x/0x%x -> 0x%x/0x%x\n",
++			    flags->flags, flags->mask, uflags, umask);
++		port->data_format &= ~umask;
++		port->data_format |= uflags & umask;
+ 
+ 		if (rmnet_vnd_update_dev_mtu(port, real_dev)) {
+ 			port->data_format = old_data_format;
+@@ -347,6 +409,14 @@
+ 		}
+ 	}
+ 
++	if (data[IFLA_RMNET_UL_AGG_PARAMS]) {
++		struct rmnet_egress_agg_params *ap = nla_data(data[IFLA_RMNET_UL_AGG_PARAMS]);
++		netdev_info(dev, "fx3_rmnet: changelink ul_agg size=%u count=%u feat=%u time=%u\n",
++			    ap->agg_size, ap->agg_count, ap->agg_features, ap->agg_time);
++		rmnet_map_update_ul_agg_config(port, ap->agg_size, ap->agg_count,
++					       ap->agg_features, ap->agg_time);
++	}
++
+ 	return 0;
+ }
+ 
+@@ -356,7 +426,9 @@
+ 		/* IFLA_RMNET_MUX_ID */
+ 		nla_total_size(2) +
+ 		/* IFLA_RMNET_FLAGS */
+-		nla_total_size(sizeof(struct ifla_rmnet_flags));
++		nla_total_size(sizeof(struct ifla_rmnet_flags)) +
++		/* IFLA_RMNET_UL_AGG_PARAMS */
++		nla_total_size(sizeof(struct rmnet_egress_agg_params));
+ }
+ 
+ static int rmnet_fill_info(struct sk_buff *skb, const struct net_device *dev)
+@@ -373,7 +445,7 @@
+ 
+ 	if (rmnet_is_real_dev_registered(real_dev)) {
+ 		port = rmnet_get_port_rtnl(real_dev);
+-		f.flags = port->data_format;
++		f.flags = fx3_rmnet_upstream_to_vendor_flags(port->data_format);
+ 	} else {
+ 		f.flags = 0;
+ 	}
+@@ -391,7 +463,7 @@
+ 
+ struct rtnl_link_ops rmnet_link_ops __read_mostly = {
+ 	.kind		= "rmnet",
+-	.maxtype	= IFLA_RMNET_MAX,
++	.maxtype	= IFLA_RMNET_EXT_MAX,
+ 	.priv_size	= sizeof(struct rmnet_priv),
+ 	.setup		= rmnet_vnd_setup,
+ 	.validate	= rmnet_rtnl_validate,
+--- rmnet_handlers.c.orig	2026-12-09 17:24:15.216687976 +0800
++++ rmnet_handlers.c	2026-12-09 17:24:15.241702369 +0800
+@@ -252,6 +252,11 @@
+ 
+ 	rmnet_vnd_tx_fixup(skb, orig_dev);
+ 
++	if (port->data_format & FX3_RMNET_EGRESS_FORMAT_AGGREGATION) {
++		rmnet_map_tx_aggregate(skb, port);
++		return;
++	}
++
+ 	dev_queue_xmit(skb);
+ 	return;
+ 
+--- rmnet_map.h.orig	2026-12-09 17:24:15.218220488 +0800
++++ rmnet_map.h	2026-12-09 17:24:15.241504601 +0800
+@@ -54,4 +54,11 @@
+ 				      int csum_type);
+ int rmnet_map_process_next_hdr_packet(struct sk_buff *skb, u16 len);
+ 
++
++void rmnet_map_tx_aggregate(struct sk_buff *skb, struct rmnet_port *port);
++void rmnet_map_tx_aggregate_init(struct rmnet_port *port);
++void rmnet_map_tx_aggregate_exit(struct rmnet_port *port);
++void rmnet_map_update_ul_agg_config(struct rmnet_port *port, u16 size,
++				    u8 count, u8 features, u32 time);
++
+ #endif /* _RMNET_MAP_H_ */
+--- rmnet_map_data.c.orig	2026-12-09 17:24:15.219513594 +0800
++++ rmnet_map_data.c	2026-12-09 17:24:15.241603405 +0800
+@@ -520,3 +520,198 @@
+ 
+ 	return 0;
+ }
++
++/*
++ * FX3: 4.19-compatible QMAP UL packet aggregation.
++ * Mirrors working 4.19 rmnet_map_data.c:1295-1671 (10ms bypass, 1ms limit,
++ * hrtimer + workqueue flush).
++ */
++#define FX3_RMNET_AGG_TIME_LIMIT_NS   1000000ULL   /* 1 ms */
++#define FX3_RMNET_AGG_BYPASS_TIME_NS  10000000ULL  /* 10 ms */
++
++static void rmnet_map_flush_tx_packet_work(struct work_struct *work)
++{
++	struct sk_buff *skb = NULL;
++	struct rmnet_port *port;
++	unsigned long flags;
++
++	port = container_of(work, struct rmnet_port, agg_wq);
++
++	spin_lock_irqsave(&port->agg_lock, flags);
++	if (likely(port->agg_state == -EINPROGRESS)) {
++		if (likely(port->agg_skb)) {
++			skb = port->agg_skb;
++			port->agg_skb = NULL;
++			port->agg_count = 0;
++			port->agg_time_ns = 0;
++		}
++		port->agg_state = 0;
++	}
++	spin_unlock_irqrestore(&port->agg_lock, flags);
++
++	if (skb) {
++		local_bh_disable();
++		dev_queue_xmit(skb);
++		local_bh_enable();
++	}
++}
++
++static enum hrtimer_restart rmnet_map_flush_tx_packet_queue(struct hrtimer *t)
++{
++	struct rmnet_port *port = container_of(t, struct rmnet_port, hrtimer);
++
++	schedule_work(&port->agg_wq);
++	return HRTIMER_NORESTART;
++}
++
++static void rmnet_map_send_agg_skb(struct rmnet_port *port, unsigned long flags)
++{
++	struct sk_buff *agg_skb;
++
++	if (!port->agg_skb) {
++		spin_unlock_irqrestore(&port->agg_lock, flags);
++		return;
++	}
++
++	agg_skb = port->agg_skb;
++	port->agg_skb = NULL;
++	port->agg_count = 0;
++	port->agg_time_ns = 0;
++	port->agg_state = 0;
++	spin_unlock_irqrestore(&port->agg_lock, flags);
++
++	hrtimer_cancel(&port->hrtimer);
++	dev_queue_xmit(agg_skb);
++}
++
++static int rmnet_map_append_skb(struct sk_buff *dst, struct sk_buff *src)
++{
++	if (skb_tailroom(dst) < src->len)
++		return -ENOSPC;
++	return skb_copy_bits(src, 0, skb_put(dst, src->len), src->len);
++}
++
++void rmnet_map_tx_aggregate(struct sk_buff *skb, struct rmnet_port *port)
++{
++	u64 now_ns, last_ns;
++	int size;
++	unsigned long flags;
++
++new_packet:
++	spin_lock_irqsave(&port->agg_lock, flags);
++	last_ns = port->agg_last_ns;
++	now_ns = ktime_get_ns();
++	port->agg_last_ns = now_ns;
++
++	if (!port->agg_skb) {
++		u16 max_sz = port->egress_agg_params.agg_size;
++
++		size = (int)max_sz - (int)skb->len;
++		if (port->egress_agg_params.agg_count <= 1 ||
++		    (last_ns && (now_ns - last_ns) > FX3_RMNET_AGG_BYPASS_TIME_NS) ||
++		    size <= 0) {
++			spin_unlock_irqrestore(&port->agg_lock, flags);
++			skb->protocol = htons(ETH_P_MAP);
++			dev_queue_xmit(skb);
++			return;
++		}
++
++		port->agg_skb = alloc_skb(max_sz, GFP_ATOMIC);
++		if (!port->agg_skb) {
++			port->agg_count = 0;
++			port->agg_time_ns = 0;
++			spin_unlock_irqrestore(&port->agg_lock, flags);
++			skb->protocol = htons(ETH_P_MAP);
++			dev_queue_xmit(skb);
++			return;
++		}
++
++		if (rmnet_map_append_skb(port->agg_skb, skb)) {
++			kfree_skb(port->agg_skb);
++			port->agg_skb = NULL;
++			port->agg_count = 0;
++			port->agg_time_ns = 0;
++			spin_unlock_irqrestore(&port->agg_lock, flags);
++			skb->protocol = htons(ETH_P_MAP);
++			dev_queue_xmit(skb);
++			return;
++		}
++		port->agg_skb->dev = skb->dev;
++		port->agg_skb->protocol = htons(ETH_P_MAP);
++		port->agg_count = 1;
++		port->agg_time_ns = now_ns;
++		dev_kfree_skb_any(skb);
++		goto schedule;
++	}
++
++	size = (int)port->egress_agg_params.agg_size - (int)port->agg_skb->len;
++	if ((int)skb->len > size ||
++	    port->agg_count >= port->egress_agg_params.agg_count ||
++	    (now_ns - port->agg_time_ns) > FX3_RMNET_AGG_TIME_LIMIT_NS) {
++		rmnet_map_send_agg_skb(port, flags);
++		goto new_packet;
++	}
++
++	if (rmnet_map_append_skb(port->agg_skb, skb)) {
++		rmnet_map_send_agg_skb(port, flags);
++		goto new_packet;
++	}
++	port->agg_count++;
++	dev_kfree_skb_any(skb);
++
++schedule:
++	if (port->agg_state != -EINPROGRESS) {
++		u32 t = port->egress_agg_params.agg_time;
++
++		if (t < 1000000U)
++			t = 1000000U;
++		port->agg_state = -EINPROGRESS;
++		hrtimer_start(&port->hrtimer, ns_to_ktime(t), HRTIMER_MODE_REL);
++	}
++	spin_unlock_irqrestore(&port->agg_lock, flags);
++}
++
++void rmnet_map_update_ul_agg_config(struct rmnet_port *port, u16 size,
++				    u8 count, u8 features, u32 time)
++{
++	unsigned long irq_flags;
++
++	if (size > 16384)
++		size = 16384;
++	if (time < 1000000U)
++		time = 1000000U;
++
++	spin_lock_irqsave(&port->agg_lock, irq_flags);
++	port->egress_agg_params.agg_size = size;
++	port->egress_agg_params.agg_count = count;
++	port->egress_agg_params.agg_features = features;
++	port->egress_agg_params.agg_time = time;
++	spin_unlock_irqrestore(&port->agg_lock, irq_flags);
++}
++
++void rmnet_map_tx_aggregate_init(struct rmnet_port *port)
++{
++	hrtimer_init(&port->hrtimer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
++	port->hrtimer.function = rmnet_map_flush_tx_packet_queue;
++	spin_lock_init(&port->agg_lock);
++	INIT_WORK(&port->agg_wq, rmnet_map_flush_tx_packet_work);
++	rmnet_map_update_ul_agg_config(port, PAGE_SIZE - 1, 20, 0, 3000000);
++}
++
++void rmnet_map_tx_aggregate_exit(struct rmnet_port *port)
++{
++	unsigned long flags;
++
++	hrtimer_cancel(&port->hrtimer);
++	cancel_work_sync(&port->agg_wq);
++
++	spin_lock_irqsave(&port->agg_lock, flags);
++	if (port->agg_skb) {
++		kfree_skb(port->agg_skb);
++		port->agg_skb = NULL;
++		port->agg_count = 0;
++		port->agg_time_ns = 0;
++	}
++	port->agg_state = 0;
++	spin_unlock_irqrestore(&port->agg_lock, flags);
++}
