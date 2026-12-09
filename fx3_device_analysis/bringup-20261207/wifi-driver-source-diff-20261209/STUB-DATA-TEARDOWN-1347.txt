@@ -59,3 +59,14 @@ factory qca `b6adc329`，stock ini `202fbf62`）。冷启动 13:45:54。
 结论：stub 在真实使用（视频）下 1–2 分钟内即复发 UL 停摆，
 "能上网"只是冷启动后环未填满的短暂窗口。stub 不可用，
 必须换加固版 Stage1b（带内 DFC_IND/END_MARKER ACK）。
+
+## 终态留证（14:25:10，uptime 881.72 s，进 fastbootd 前）
+
+- `tc -s qdisc show dev rmnet_mhi0`：`Sent 2497 pkt (dropped 2298), backlog 87739b 1000p`
+- `/proc/net/dev`：`rmnet_mhi0 TX 1985` vs `rmnet_data2 TX 5764`（约 3.8k 包未完成）
+- `ping 223.5.5.5` → `Network is unreachable`（无默认路由）
+- MHI 32（modem 仍活），dmesg 暂无 errfatal
+- radio：`qmi_client_send_msg_sync returns : -3` 于 14:20:14 / 14:21:35 / 14:23:15 持续复现
+  → WDS 死锁已开始，后续会走向 0xffff 与断电重启
+
+即 stub 镜像在真实使用下 UL 停摆不可恢复，确认换 hardened Stage1b。
