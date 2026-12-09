@@ -84,3 +84,26 @@ FW_READY/QMI); capture early-boot dmesg within ~30 s of next boot.
 Post-flash verify (read-only): `/dev/wlan` is a real chrdev (not the
 `/dev/null` symlink), `wlan0` present, HAL logs no driver-param ENOENT,
 `fx3_rmnet_ctl.ko` hash `7f3b1923…`, MHI1_RMNET_CTL bound, default route.
+
+## Flash result (2026-12-09 11:11–11:14 CST, user-approved)
+
+- `adb reboot fastboot` → fastbootd at +20 s; `flash vendor` OK
+  (Resizing + sparse 1/2, 2/2 OKAY); `fastboot reboot` → boot_completed
+  at +65 s, no hang on this cycle.
+- On-device hashes verified: qca_cld3_wlan.ko `a9e57efc…`,
+  fx3_rmnet_ctl.ko `7f3b1923…` ✓. Both modules loaded; oplus_project
+  resident (new dep satisfied).
+- `/dev/wlan` is a real chrdev `crw-rw---- wifi wifi 491,0` — the
+  WLAN_CTRL_NAME fix works at device-node level. ✓
+- BUT at uptime 2 min: still no `wlan0`, `vendor.wlan.firmware.version`
+  empty, Wi-Fi DisabledState, CNSS debugfs state
+  `0x6d06010` (DRIVER_LOADING|COEX|IMS|DMS|PCI_PROBE_DONE|
+  DRIVER_REGISTER|FS_READY|DRIVER_REGISTERED) — QMI_WLFW_CONNECTED /
+  FW_MEM_READY / FW_READY bits still clear, Host/Dev SOL -22.
+  Driver registration completes and powerup returns 0, yet FW never
+  becomes ready (same pattern as boot2205, pre-fix). The remaining
+  suspect is the CNSS2 FW download/MHI-start/QMI handshake failing
+  silently (early-boot dmesg rolled out of the ring by ~90 s; capture
+  within ~20–30 s of next coordinated boot).
+- Device handed to modem thread for post-flash read-only verification
+  (ESOC/MHI/route) at 11:14 CST.
