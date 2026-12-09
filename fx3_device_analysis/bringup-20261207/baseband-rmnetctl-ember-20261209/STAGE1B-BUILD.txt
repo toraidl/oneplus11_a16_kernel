@@ -1,0 +1,24 @@
+# Stage 1b rebuild evidence (host-side, no device)
+
+- Source: `work/fx3_rmnet_ctl/fx3_rmnet_ctl.c` (stage1b: in-band IND/END_MARKER
+  ACK via `dev_get_by_name("rmnet_mhi0")` + `dev_queue_xmit`, ctl fallback)
+- Build:
+  `make -C .kernel-sources/e5-src O=.kernel-sources/e5d9-v8-kernel-out
+   M=.../work/fx3_rmnet_ctl ARCH=arm64 CC=clang LD=ld.lld
+   OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip
+   KBUILD_EXTRA_SYMBOLS=.../peer-mhi.symvers modules`
+- Result: `work/fx3_rmnet_ctl/fx3_rmnet_ctl.ko`, 534,264 B
+- sha256: `90dba3dfbe3b4682dcca8f344dc8605b286a4becb64a1c21eefbd27673feaec6`
+  (matches the Ember STAGE1B report)
+- `modinfo`: name `fx3_rmnet_ctl`, depends `mhi`,
+  vermagic `5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64`
+- `__cfi_check` present; undefined imports include `dev_get_by_name`,
+  `dev_queue_xmit` (both vmlinux-exported; Ember reported modversions 36/36).
+- `modules.dep` unchanged (same `depends=mhi`).
+
+Deployment remains: replace only
+`vendor/lib/modules/5.15/fx3_rmnet_ctl.ko` in the **merged vroot2 tree**
+(vroot2 fixed rc/scripts + qca_cld3_wlan a9e57efc + this stage1b module),
+repack with the same merged-image build script, flash via fastbootd with
+explicit user approval.  Rollback: vroot2 `f5112a3b` or the stage1
+`7f3b1923` module.
