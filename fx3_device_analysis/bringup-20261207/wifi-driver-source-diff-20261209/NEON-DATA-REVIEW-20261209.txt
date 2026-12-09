@@ -1,0 +1,56 @@
+# 协调方复核：Neon 数据面回归分析（2026-12-09 14:00）
+
+复核对象：`NEON-DATA-REGRESSION-20261209.md`（未提交，由本线程提交）。
+原始日志已从设备拉回宿主机（不入 git，仅记录哈希）：
+
+- `/tmp/opencode/neon-data-20261209/dmesg-wifioff-1348.log`
+  3,286,052 B  sha256 `47be726f92ae48d1…`
+- `/tmp/opencode/neon-data-20261209/radio-1348-r.log`
+  5,853,184 B（设备端 `/data/local/tmp/radio-wifioff-1348.log`）
+
+## 关键结论逐条核对（原始日志原文）
+
+| 结论 | 原始证据 | 结果 |
+|---|---|---|
+| 拆链触发是 DATA_STALL，不是 Oplus 省电 | `onDataStallReestablishInternet: Tear down data networks that support internet.`、`onTearDown: reason=DATA_STALL`（radio log，2 处 DATA_STALL） | ✔ |
+| qcrild 拆除定时器是 **90 s** 不是 9 s | `Timer started for DeactivateDataCall for 90000ms`（13:47:04.292） | ✔ |
+| modem 侧 QMI_WDS 死锁 `rc=-3`，NAS 正常 | `qmi_client_send_msg_sync returns : -3` 共 6 处（13:49:24 / 13:50:40 / 13:52:00 等） | ✔ |
+| 重建返回 `0xffff` | `setupDataCallResponse resp=respErr=5 cid=-1{65535,...}`（13:49:44.805） | ✔ |
+| 10 分钟后升级为 modem 断电 | dmesg：`esoc0: power-up vote dropped by Binder:1006_2` → `errfatal irq when in pwroff` → `Recovery failed: -25` | ✔ |
+
+## UL 环 512 TREs 算术闭环（Neon §2.1）
+
+- `rmnet_mhi0` TX 完成 **46 包**（`mhi_net_ul_callback` 计数）
+- qdisc 向 `mhi_ndo_xmit` 提交 **558 包**；`558 - 46 = 512` = `mhi1_IP_HW0`
+  UL 环深度（512 TREs）
+- 接口侧：`data0 18 + data1 11 + data2 3105 + 1 requeue = 3135`，
+  qdisc 侧 `Sent 558 + backlog 1001 + dropped 1576 = 3135`，两侧精确吻合
+- 结论：第 512 个未完成 TRE 入环后 `netif_stop_queue()`，modem 不再消费，
+  `netif_wake_queue()` 永不触发 → 上行永久卡死 → 26 s 后 NetworkMonitor
+  判 INVALID → DATA_STALL
+
+该算术自洽，且与 `mhi_net.c:89-90` 的 stop 条件一致，接受为根因链。
+
+## 设备当前状态（14:03 复核）
+
+- `remoteproc3 (esoc0)` = **offline**
+- MHI = **5**（仅 mhi0* + mhi1）
+- rmnet 接口 = 0
+- 与 Neon 报告一致：13:57:17 的 warm-SSR 失败后 modem 未恢复
+
+## 结论
+
+1. 根因链成立：**stub 无 DFC_IND ACK → UL 环 512 TREs 堵死 → DATA_STALL →
+   WDS teardown 死锁 → 全部重建 0xffff → 10 分钟后 pm-service 断电重启
+   撞上 5.15 warm-SSR 缺陷 → modem 永久离线**。
+2. 这解释了"为什么 stub 也没修好上网"：stub 不 ACK，正是 H2a 的输入端。
+3. 修复方向与 Neon 一致：加固版 Stage1b（4 处代码 + 2 计数器，
+   零 ctl fallback）+ 可选 `fx3_mhi_net` UL ring-full 遥测；先过 G0
+   离线门禁，再按 G1–G6 上机。
+4. 回归防控：§6 的 G0–G6 矩阵把
+   `tc -s qdisc show dev rmnet_mhi0`（100 包后 backlog/dropped 必须为 0）
+   纳入强制门禁，这是本次最能提前发现 512 TREs 堵死的探针。
+
+## 需要用户执行
+
+物理冷启动一次恢复 modem（不要用 `adb reboot`，当前熄屏/关机路径有卡死史）。
