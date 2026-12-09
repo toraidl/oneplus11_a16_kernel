@@ -1,0 +1,56 @@
+# vendor flash result — 2026-12-09 10:19-10:22
+
+## What was actually flashed
+
+- Image: `/home/bruce/coloros_port/build/qmap-images/vendor-modem_repack12.img`
+- size: 384,417,792 B
+- sha256: `cd924e94a6f57a49d53310590e001333f26854ae963842fd92705ea2f77297d0`
+- compression: `lz4hc,12`
+- vendor logical partition size: `0x1723C000` = 388,218,880 B
+  (the image fits; the earlier `vendor-modem_repack.img` `0e84b652…`
+   404,615,168 B was **not** flashed because it exceeds the partition)
+- flash output:
+  - `Resizing 'vendor' OKAY`
+  - `Sending sparse 'vendor' 1/2` / `Writing 'vendor' OKAY`
+  - `Sending sparse 'vendor' 2/2` / `Writing 'vendor' OKAY`
+  - `Finished. Total time: 12.466s`
+- rollback image: `vendor-modem-pack/vendor-modem.img`
+  `c9ea28a74c04f76ace2578b76080e7d71a4329f764df951a6f1f08eb647f5468`
+  (384,393,216 B)
+
+## Post-flash verification
+
+- `/vendor/lib/modules/5.15/fx3_rmnet_ctl.ko` on device =
+  `7f3b19231ec458afd36b13e279476b57452b64dd383cb80761bc2cbb99d2d5dc`
+  (the new QMAP ctl ACK module is in the image).
+- vendor scripts/rc hashes on device match the old pack image exactly:
+  - `fx3-modem-bringup.sh` = `acd399af...`
+  - `init.class_main.sh` = `6c0ee995...`
+  - `init.fx3-5.15.rc` = `714f06cf...`
+- BUT the modem failed **before** `fx3_rmnet_ctl` could load:
+  - `mdm-4x esoc0: boot fail action PANIC requested; suppressed`
+  - `remoteproc3: can't start rproc esoc0: -5`
+  - `msm_subsys subsys0: esoc0: rproc_boot failed: -5`
+  - `vendor.radio.fx3_modem_stage` / `vendor.radio.fx3_modem_ready` empty
+  - `init.svc.vendor.fx3_modem_bringup` = stopped
+  - `fx3_modem_mhi` never started, so `fx3_rmnet_ctl` / `fx3_mhi_net`
+    were not loaded; qcrild running but radio OUT_OF_SERVICE and
+    `rmnet_data2` absent.
+
+## Interpretation
+
+The vendor image content is the same as the working `c9ea28a7` pack image
+except the one `fx3_rmnet_ctl.ko`.  The ESOC/modem boot failure happens
+before the RMNET_CTL module is loaded, so it is not caused by the new QMAP
+handler.  The likely cause is that the SDX55M remained wedged after the
+CNSS debugfs powerup experiment and the forced restarts; a full power-off
+(not reboot) is required.
+
+## Next
+
+1. Full power cycle (power off, wait >= 10 s, power on); the auto-brightness
+   thread coordinates this.
+2. After boot, read-only verify: module load/hash, `mhi1_RMNET_CTL`,
+   debugfs stats, `rmnet_data2` default route/ping.
+3. If `esoc0 -5` persists after the full power cycle, synchronize with the
+   thread and roll vendor back to `c9ea28a7` for comparison.
