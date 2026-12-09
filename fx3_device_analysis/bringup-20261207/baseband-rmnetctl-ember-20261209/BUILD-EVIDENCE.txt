@@ -13,3 +13,32 @@ c6f0061ac1b523189bcf5fb402ef6ab47ca411ca270e5468b494219dc7f449bb  /home/bruce/ke
 modversions: ok=30 mism=0 miss=0 providers={vmlinux:24, lib/modules/5.15/mhi:6}
 module_layout 0x0222dd63 ok; __cfi_check present (llvm-nm -a)
 old stub ko sha256: b2c355914c1c34973ec46afbc384e75a5f47836598b6c038f81a581a8c6fd669
+=== stage1b build (supersedes stage1) ===
+build: make -C .kernel-sources/e5-src O=.kernel-sources/e5d9-v8-kernel-out ARCH=arm64 M=.../work/fx3_rmnet_ctl CC=clang LD=ld.lld OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip KBUILD_EXTRA_SYMBOLS=.../peer-mhi.symvers modules
+filename:       /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/baseband-rmnetctl-ember-20261209/work/fx3_rmnet_ctl/fx3_rmnet_ctl.ko
+description:    FX3 upstream-ABI MHI RMNET_CTL transport + QMAP ctl ACK handler
+license:        GPL v2
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           fx3_rmnet_ctl
+depends:        mhi
+alias:          mhi:RMNET_CTL
+scmversion:     g944a45053ffb-dirty
+90dba3dfbe3b4682dcca8f344dc8605b286a4becb64a1c21eefbd27673feaec6  /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/baseband-rmnetctl-ember-20261209/work/fx3_rmnet_ctl/fx3_rmnet_ctl.ko
+stage1 on-device ko sha256 (coordinator): 7f3b1923... (prefix as reported)
+stub ko sha256: b2c355914c1c34973ec46afbc384e75a5f47836598b6c038f81a581a8c6fd669
+modversions: ok=36 mism=0 miss=0 providers={vmlinux:30, lib/modules/5.15/mhi:6} (new: dev_get_by_name, dev_queue_xmit)
+module_layout 0x0222dd63 ok; __cfi_check present
+vermagic: 5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+=== hardened stage1b build (supersedes stage1b-v1 90dba3df) ===
+filename:       /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/baseband-rmnetctl-ember-20261209/work/fx3_rmnet_ctl/fx3_rmnet_ctl.ko
+description:    FX3 upstream-ABI MHI RMNET_CTL transport + QMAP ctl ACK handler
+license:        GPL v2
+vermagic:       5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64
+name:           fx3_rmnet_ctl
+depends:        mhi
+alias:          mhi:RMNET_CTL
+scmversion:     gaf9b7017b642-dirty
+-rw-rw-r-- 1 bruce bruce 537128 Dec  9 14:14 /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/baseband-rmnetctl-ember-20261209/work/fx3_rmnet_ctl/fx3_rmnet_ctl.ko
+cfce29d6f51e694813443d79b71b63020563ec86b8a9d0838f2dbe0d63b5d94b  /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/baseband-rmnetctl-ember-20261209/work/fx3_rmnet_ctl/fx3_rmnet_ctl.ko
+modversions: ok=36 mism=0 miss=0 providers={vmlinux:30, lib/modules/5.15/mhi:6}
+module_layout 0x0222dd63 ok; __cfi_check present; vermagic exact match

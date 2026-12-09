@@ -1,6 +1,6 @@
 --- a/fx3_rmnet_ctl.c
 +++ b/fx3_rmnet_ctl.c
-@@ -1,17 +1,291 @@
+@@ -1,17 +1,419 @@
  // SPDX-License-Identifier: GPL-2.0-only
 -#include <linux/module.h>
 +/*
@@ -29,17 +29,25 @@
 + *                 the frames the modem can send to a software-QMAP host
 + *                 that has not enabled the DFC QMI service:
 + *                   - validate cd_bit and pkt_len (else drop, no ACK)
-+ *                   - QMAP_DFC_IND (11): ACK on the ctl channel
-+ *                     (both 4.19 stock dfc_qmap_handle_ind and datarmnet
-+ *                     return QMAP_CMD_ACK; 4.19 sends that ACK in-band
-+ *                     on the data dev, datarmnet on the ctl channel --
-+ *                     the modem cmd processor accepts either path.
-+ *                     Burst grant queue control is deliberately not done
-+ *                     in this minimal revision, preserving current data
-+ *                     behaviour while adding visibility)
-+ *                   - QMAP_DFC_END_MARKER (13) REQUEST: ACK on the ctl
-+ *                     channel (vendor fallback when no bearer/QoS state
-+ *                     defers the confirm)
++ *                   - QMAP_DFC_IND (11): ACK in-band ONLY (hardened
++ *                     stage 1b).  Both 4.19 stock dfc_qmap_handle_ind
++ *                     and datarmnet return QMAP_CMD_ACK; 4.19 sends it
++ *                     in-band on the data dev.  Stage 1 (ctl ACK)
++ *                     proved insufficient on device (rx_dfc_ind=35 =
++ *                     tx_ack=35 yet deactivate wedged 128 s) and ctl
++ *                     ACKs are now suspected of worse (H1), so IND
++ *                     ACKs -- valid and short-frame INVALID alike --
++ *                     go only via dev_queue_xmit() on rmnet_mhi0;
++ *                     failure counts tx_inband_err and drops.
++ *                     Burst grant queue control is still deliberately
++ *                     not done; IND tx_info/grant fields are counted
++ *                     (rx_ind_txinfo / rx_ind_tx_down / grant bytes) so
++ *                     the next run can decide whether stage 2 queue
++ *                     control is needed at all.
++ *                   - QMAP_DFC_END_MARKER (13) REQUEST: ACK in-band
++ *                     ONLY (4.19 sends the confirm in-band via
++ *                     rmnet_map_tx_qmap_cmd()).  Short-frame INVALID
++ *                     stays on ctl (4.19 send_cmd path for non-IND).
 + *                   - QMAP_DFC_CONFIG (10) ACK: record, no reply;
 + *                     REQUEST: UNSUPPORTED (vendor default case)
 + *                   - QMAP_DFC_QUERY (12) ACK: record, no reply;
@@ -50,8 +58,12 @@
 + *                     mirroring the vendor length checks
 + *
 + * ACK frames are a byte copy of the received frame with cmd_type
-+ * replaced, queued on the RMNET_CTL UL channel, exactly as
-+ * rmnet_qmap_cmd_handler() does with its skb.
++ * replaced.  In-band ACKs are queued with dev_queue_xmit() on
++ * rmnet_mhi0 (looked up by name per ACK, reference released after
++ * xmit -- no cached netdev pointer, so physical-driver unload/reload
++ * cannot stale it); ctl ACKs are queued on the RMNET_CTL UL channel
++ * with mhi_queue_buf(), exactly as rmnet_qmap_cmd_handler() does
++ * with its skb.  UNSUPPORTED/INVALID protocol replies stay on ctl.
 + *
 + * Counters are exposed read-only at
 + * /sys/kernel/debug/fx3_rmnet_ctl/stats.
@@ -61,6 +73,7 @@
  #include <linux/mod_devicetable.h>
 +#include <linux/mhi.h>
 +#include <linux/module.h>
++#include <linux/netdevice.h>
 +#include <linux/seq_file.h>
  #include <linux/slab.h>
  #include <linux/skbuff.h>
@@ -129,6 +142,13 @@
 +	atomic64_t tx_invalid;
 +	atomic64_t tx_err;
 +	atomic64_t tx_pkts;
++	atomic64_t tx_inband_ack;
++	atomic64_t tx_inband_invalid;
++	atomic64_t tx_inband_err;
++	atomic64_t tx_ctl_fallback;
++	atomic64_t rx_ind_txinfo;
++	atomic64_t rx_ind_tx_down;
++	atomic64_t rx_ind_grant_bytes;
 +};
  
  struct fx3_rmnet_ctl {
@@ -140,6 +160,7 @@
 +	struct dentry *dbgfs_dir;
  };
  
++/* Queue an ACK copy on the RMNET_CTL UL channel (stage 1 path). */
 +static void fx3_rmnet_ctl_tx_frame(struct fx3_rmnet_ctl *ctx,
 +				   const void *data, size_t len, u8 ack_type)
 +{
@@ -173,6 +194,87 @@
 +		atomic64_inc(&ctx->stats.tx_unsupported);
 +	else if (ack_type == QMAP_CMD_INVALID)
 +		atomic64_inc(&ctx->stats.tx_invalid);
++}
++
++/*
++ * Stage 1b: send an ACK in-band on the physical data netdev
++ * (rmnet_mhi0, IP_HW0), mirroring 4.19 dfc_qmap_send_inband_ack()
++ * which dev_queue_xmit()s the (cmd_type-patched) frame on the real
++ * device.  The netdev is looked up by name on every ACK and the
++ * reference is dropped right after xmit, so no stale-pointer or
++ * unload-order coupling to fx3_mhi_net is introduced; no helper
++ * export from fx3_mhi_net is needed.  dev_queue_xmit() consumes
++ * the skb in all paths.  Returns 0 on success, negative errno when
++ * the netdev is absent or queueing failed; every failure path is
++ * counted in tx_inband_err.  Hardened stage 1b: IND and END_MARKER
++ * ACKs (including short-IND INVALID, matching 4.19 where IND replies
++ * are always in-band) never fall back to the ctl channel -- on-device
++ * stage 1 ctl ACKs did not complete teardown and are suspected of
++ * worse (H1).  Callers pass allow_ctl_fallback=false for those; a
++ * failed in-band attempt is dropped after counting.  END_MARKER
++ * short-frame INVALID and CONFIG/QUERY/UNKNOWN replies stay on ctl,
++ * matching 4.19 dfc_qmap_send_cmd().
++ */
++static int fx3_rmnet_ctl_tx_inband(struct fx3_rmnet_ctl *ctx,
++				   const void *data, size_t len, u8 ack_type)
++{
++	struct mhi_device *mhi_dev = ctx->mhi_dev;
++	struct net_device *dev;
++	struct sk_buff *skb;
++	int rc;
++
++	dev = dev_get_by_name(&init_net, "rmnet_mhi0");
++	if (!dev) {
++		atomic64_inc(&ctx->stats.tx_inband_err);
++		return -ENODEV;
++	}
++
++	skb = alloc_skb(len, GFP_ATOMIC);
++	if (!skb) {
++		dev_put(dev);
++		atomic64_inc(&ctx->stats.tx_inband_err);
++		return -ENOMEM;
++	}
++	skb_put_data(skb, data, len);
++	/* cmd_type occupies the low two bits of byte 5. */
++	skb->data[5] = (skb->data[5] & 0xfc) | (ack_type & 0x03);
++	skb->protocol = htons(ETH_P_MAP);
++	skb->dev = dev;
++
++	rc = dev_queue_xmit(skb);
++	dev_put(dev);
++	if (rc == NET_XMIT_SUCCESS || rc == NET_XMIT_CN) {
++		if (ack_type == QMAP_CMD_ACK)
++			atomic64_inc(&ctx->stats.tx_inband_ack);
++		else if (ack_type == QMAP_CMD_INVALID)
++			atomic64_inc(&ctx->stats.tx_inband_invalid);
++		return 0;
++	}
++	atomic64_inc(&ctx->stats.tx_inband_err);
++	dev_err_ratelimited(&mhi_dev->dev,
++			    "RMNET_CTL in-band ack xmit failed: %d\n", rc);
++	return rc ? rc : -EIO;
++}
++
++static void fx3_rmnet_ctl_send_ack(struct fx3_rmnet_ctl *ctx,
++				   const void *data, size_t len,
++				   u8 ack_type, bool prefer_inband,
++				   bool allow_ctl_fallback)
++{
++	if (prefer_inband &&
++	    !fx3_rmnet_ctl_tx_inband(ctx, data, len, ack_type))
++		return;
++	if (prefer_inband) {
++		/* In-band was attempted and failed (already counted in
++		 * tx_inband_err).  Hardened stage 1b callers for IND /
++		 * END_MARKER pass allow_ctl_fallback=false: drop here,
++		 * never ACK those commands on the ctl channel.
++		 */
++		if (!allow_ctl_fallback)
++			return;
++		atomic64_inc(&ctx->stats.tx_ctl_fallback);
++	}
++	fx3_rmnet_ctl_tx_frame(ctx, data, len, ack_type);
 +}
 +
 +static void fx3_qmap_cmd_handler(struct fx3_rmnet_ctl *ctx,
@@ -210,18 +312,39 @@
 +			return;
 +		}
 +		if (len < FX3_QMAP_DFC_IND_LEN) {
++			/* 4.19: IND replies (incl. INVALID) are always
++			 * in-band.  Hardened stage 1b: in-band only, no
++			 * ctl fallback (failure counts tx_inband_err).
++			 */
 +			atomic64_inc(&ctx->stats.rx_dfc_ind_short);
-+			fx3_rmnet_ctl_tx_frame(ctx, data, len,
-+					       QMAP_CMD_INVALID);
++			fx3_rmnet_ctl_send_ack(ctx, data, len,
++					       QMAP_CMD_INVALID, true, false);
 +			return;
 +		}
-+		/* Vendor: handle_ind returns QMAP_CMD_ACK.  4.19 stock
-+		 * sends that ACK in-band; datarmnet sends it on the ctl
-+		 * channel.  We ACK on ctl (see file header); grant-based
-+		 * queue control is counted only in this revision.
++		/* Vendor: handle_ind returns QMAP_CMD_ACK.  Hardened
++		 * stage 1b sends it in-band ONLY (4.19 stock behaviour;
++		 * no ctl fallback); grant-based queue control is counted
++		 * only in this revision so the next run reveals whether
++		 * the modem signalled tx-down / zero grants at teardown.
++		 * qmap_dfc_ind payload (offset from frame start):
++		 *   flags @17: tx_info_valid=bit0, tx_info=bit1,
++		 *              rx_bytes_valid=bit2
++		 *   grant @20: __be32 (ignored when tx_info_valid)
 +		 */
 +		atomic64_inc(&ctx->stats.rx_dfc_ind);
-+		fx3_rmnet_ctl_tx_frame(ctx, data, len, QMAP_CMD_ACK);
++		if (((const u8 *)data)[17] & 0x01) {
++			atomic64_inc(&ctx->stats.rx_ind_txinfo);
++			if (!(((const u8 *)data)[17] & 0x02))
++				atomic64_inc(&ctx->stats.rx_ind_tx_down);
++		} else {
++			__be32 grant_be;
++
++			memcpy(&grant_be, (const u8 *)data + 20, sizeof(grant_be));
++			atomic64_add(ntohl(grant_be),
++				     &ctx->stats.rx_ind_grant_bytes);
++		}
++		fx3_rmnet_ctl_send_ack(ctx, data, len, QMAP_CMD_ACK,
++				       true, false);
 +		return;
 +	case QMAP_DFC_END_MARKER:
 +		if (cmd_type != QMAP_CMD_REQUEST) {
@@ -235,7 +358,12 @@
 +			return;
 +		}
 +		atomic64_inc(&ctx->stats.rx_end_marker);
-+		fx3_rmnet_ctl_tx_frame(ctx, data, len, QMAP_CMD_ACK);
++		/* 4.19 sends end-marker confirm in-band.  Hardened
++		 * stage 1b: in-band ONLY, no ctl fallback.  (Short-frame
++		 * INVALID above stays on ctl, per 4.19 send_cmd path.)
++		 */
++		fx3_rmnet_ctl_send_ack(ctx, data, len, QMAP_CMD_ACK,
++				       true, false);
 +		return;
 +	case QMAP_DFC_CONFIG:
 +		if (cmd_type == QMAP_CMD_ACK) {
@@ -295,7 +423,7 @@
  static void fx3_rmnet_ctl_refill(struct fx3_rmnet_ctl *ctx, gfp_t gfp, void *reuse)
  {
  	int n = mhi_get_free_desc_count(ctx->mhi_dev, DMA_FROM_DEVICE);
-@@ -42,13 +316,20 @@
+@@ -42,13 +444,20 @@
  {
  	struct fx3_rmnet_ctl *ctx = dev_get_drvdata(&mhi_dev->dev);
  
@@ -319,7 +447,7 @@
  	fx3_rmnet_ctl_refill(ctx, GFP_ATOMIC, res->buf_addr);
  }
  
-@@ -58,6 +339,82 @@
+@@ -58,6 +467,96 @@
  	kfree(res->buf_addr);
  }
  
@@ -358,6 +486,13 @@
 +	seq_printf(seq, "tx_unsupported=%lld\n", (long long)atomic64_read(&s->tx_unsupported));
 +	seq_printf(seq, "tx_invalid=%lld\n", (long long)atomic64_read(&s->tx_invalid));
 +	seq_printf(seq, "tx_err=%lld\n", (long long)atomic64_read(&s->tx_err));
++	seq_printf(seq, "tx_inband_ack=%lld\n", (long long)atomic64_read(&s->tx_inband_ack));
++	seq_printf(seq, "tx_inband_invalid=%lld\n", (long long)atomic64_read(&s->tx_inband_invalid));
++	seq_printf(seq, "tx_inband_err=%lld\n", (long long)atomic64_read(&s->tx_inband_err));
++	seq_printf(seq, "tx_ctl_fallback=%lld\n", (long long)atomic64_read(&s->tx_ctl_fallback));
++	seq_printf(seq, "rx_ind_txinfo=%lld\n", (long long)atomic64_read(&s->rx_ind_txinfo));
++	seq_printf(seq, "rx_ind_tx_down=%lld\n", (long long)atomic64_read(&s->rx_ind_tx_down));
++	seq_printf(seq, "rx_ind_grant_bytes=%lld\n", (long long)atomic64_read(&s->rx_ind_grant_bytes));
 +	seq_printf(seq, "in_reset=%d\n", atomic_read(&ctx->in_reset));
 +	return 0;
 +}
@@ -397,12 +532,19 @@
 +	atomic64_set(&s->tx_invalid, 0);
 +	atomic64_set(&s->tx_err, 0);
 +	atomic64_set(&s->tx_pkts, 0);
++	atomic64_set(&s->tx_inband_ack, 0);
++	atomic64_set(&s->tx_inband_invalid, 0);
++	atomic64_set(&s->tx_inband_err, 0);
++	atomic64_set(&s->tx_ctl_fallback, 0);
++	atomic64_set(&s->rx_ind_txinfo, 0);
++	atomic64_set(&s->rx_ind_tx_down, 0);
++	atomic64_set(&s->rx_ind_grant_bytes, 0);
 +}
 +
  static int fx3_rmnet_ctl_probe(struct mhi_device *mhi_dev,
  			       const struct mhi_device_id *id)
  {
-@@ -69,6 +426,9 @@
+@@ -69,6 +568,9 @@
  		return -ENOMEM;
  	ctx->mhi_dev = mhi_dev;
  	spin_lock_init(&ctx->rx_lock);
@@ -412,7 +554,7 @@
  	dev_set_drvdata(&mhi_dev->dev, ctx);
  
  	rc = mhi_prepare_for_transfer(mhi_dev);
-@@ -77,12 +437,23 @@
+@@ -77,12 +579,23 @@
  		return rc;
  	}
  	fx3_rmnet_ctl_refill(ctx, GFP_KERNEL, NULL);
@@ -436,7 +578,7 @@
  	mhi_unprepare_from_transfer(mhi_dev);
  	dev_set_drvdata(&mhi_dev->dev, NULL);
  	dev_info(&mhi_dev->dev, "fx3_rmnet_ctl removed\n");
-@@ -99,6 +470,7 @@
+@@ -99,6 +612,7 @@
  	.remove = fx3_rmnet_ctl_remove,
  	.dl_xfer_cb = fx3_rmnet_ctl_dl_cb,
  	.ul_xfer_cb = fx3_rmnet_ctl_ul_cb,
@@ -444,7 +586,7 @@
  	.id_table = fx3_rmnet_ctl_match,
  	.driver = {
  		.name = "fx3_rmnet_ctl",
-@@ -107,5 +479,5 @@
+@@ -107,5 +621,5 @@
  };
  module_mhi_driver(fx3_rmnet_ctl_driver);
  
