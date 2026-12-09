@@ -1,0 +1,88 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/mhi-shutdown-fix-20261209/work/pci_generic.c.orig	2026-12-09 17:07:40.438519958 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/mhi-shutdown-fix-20261209/work/pci_generic.c	2026-12-09 17:07:40.458355028 +0800
+@@ -21,7 +21,7 @@
+ #define MHI_PCI_DEFAULT_BAR_NUM 0
+ 
+ /* FX3: build identity, printed by probe and exposed via MODULE_VERSION. */
+-#define FX3_MHI_BUILD_ID "fx3-sdx55m-r5"
++#define FX3_MHI_BUILD_ID "fx3-sdx55m-r5-sd1"
+ 
+ /*
+  * FX3 bring-up safety gates:
+@@ -1230,16 +1230,19 @@
+ 	struct pci_dev *pdev = to_pci_dev(mhi_cntrl->cntrl_dev);
+ 	int err;
+ 
++	if (system_state != SYSTEM_RUNNING)
++		return;
++
+ 	dev_warn(&pdev->dev, "device recovery started\n");
+ 
+ 	del_timer(&mhi_pdev->health_check_timer);
+ 	pm_runtime_forbid(&pdev->dev);
+ 
+-	/* Clean up MHI state */
+-	if (test_and_clear_bit(MHI_PCI_DEV_STARTED, &mhi_pdev->status)) {
++	/* Clean up MHI state (always clear PREPARED to prevent double unprepare) */
++	if (test_and_clear_bit(MHI_PCI_DEV_STARTED, &mhi_pdev->status))
+ 		mhi_power_down(mhi_cntrl, false);
++	if (test_and_clear_bit(MHI_PCI_DEV_PREPARED, &mhi_pdev->status))
+ 		mhi_unprepare_after_power_down(mhi_cntrl);
+-	}
+ 
+ 	pci_set_power_state(pdev, PCI_D0);
+ 	pci_load_saved_state(pdev, mhi_pdev->pci_state);
+@@ -1251,6 +1254,7 @@
+ 	err = mhi_prepare_for_power_up(mhi_cntrl);
+ 	if (err)
+ 		goto err_try_reset;
++	set_bit(MHI_PCI_DEV_PREPARED, &mhi_pdev->status);
+ 
+ 	err = mhi_sync_power_up(mhi_cntrl);
+ 	if (err)
+@@ -1263,7 +1267,8 @@
+ 	return;
+ 
+ err_unprepare:
+-	mhi_unprepare_after_power_down(mhi_cntrl);
++	if (test_and_clear_bit(MHI_PCI_DEV_PREPARED, &mhi_pdev->status))
++		mhi_unprepare_after_power_down(mhi_cntrl);
+ err_try_reset:
+ 	err = pci_reset_function(pdev);
+ 	if (err)
+@@ -1275,8 +1280,9 @@
+ 	struct mhi_pci_device *mhi_pdev = from_timer(mhi_pdev, t, health_check_timer);
+ 	struct mhi_controller *mhi_cntrl = &mhi_pdev->mhi_cntrl;
+ 
+-	if (!test_bit(MHI_PCI_DEV_STARTED, &mhi_pdev->status) ||
+-			test_bit(MHI_PCI_DEV_SUSPENDED, &mhi_pdev->status))
++	if (system_state != SYSTEM_RUNNING ||
++	    !test_bit(MHI_PCI_DEV_STARTED, &mhi_pdev->status) ||
++	    test_bit(MHI_PCI_DEV_SUSPENDED, &mhi_pdev->status))
+ 		return;
+ 
+ 	if (!mhi_pci_is_alive(mhi_cntrl)) {
+@@ -1653,8 +1659,21 @@
+ 
+ static void mhi_pci_shutdown(struct pci_dev *pdev)
+ {
+-	mhi_pci_remove(pdev);
+-	pci_set_power_state(pdev, PCI_D3hot);
++	struct mhi_pci_device *mhi_pdev = pci_get_drvdata(pdev);
++	struct mhi_controller *mhi_cntrl = &mhi_pdev->mhi_cntrl;
++
++	cancel_delayed_work_sync(&mhi_pdev->bringup_work);
++	del_timer_sync(&mhi_pdev->health_check_timer);
++	cancel_work_sync(&mhi_pdev->recovery_work);
++
++	/*
++	 * Match 4.19 mhi_qcom: esoc reboot notifier may have already reset or
++	 * powered down SDX55M; avoid graceful BAR MMIO, unregister, and D3hot.
++	 */
++	if (test_and_clear_bit(MHI_PCI_DEV_STARTED, &mhi_pdev->status))
++		mhi_power_down(mhi_cntrl, false);
++	if (test_and_clear_bit(MHI_PCI_DEV_PREPARED, &mhi_pdev->status))
++		mhi_unprepare_after_power_down(mhi_cntrl);
+ }
+ 
+ static void mhi_pci_reset_prepare(struct pci_dev *pdev)
