@@ -1,0 +1,99 @@
+Find X3 信号0 只读证据摘录（2026-12-09，USB adb -s 7f95dee9）
+完整 telephony.registry 原文见 telephony.registry-20261209.txt（09:34 抓取）。
+
+=== 连接与启动类型 ===
+$ adb devices -l
+7f95dee9 device usb:5-1 product:PEDM00 model:PEDM00 device:OP4E5D
+$ adb connect 192.168.144.247:5555
+failed to connect ... No route to host
+$ su -c "cat /sys/class/remoteproc/remoteproc*/name ..."（逐项）
+remoteproc0 17300000.qcom,lpass running
+remoteproc1 5c00000.qcom,ssc      running
+remoteproc2 8300000.qcom,turing   running
+remoteproc3 esoc0                 running
+getprop: ro.boot.bootreason=reboot; sys.boot.reason=reboot; gsm.sim.state=LOADED,ABSENT
+gsm.operator.alpha=CHN-CT; gsm.network.type=NR_SA,Unknown; gsm.version.baseband=Q_V1_P14
+init.svc.qti-modem-daemon-0/1=running; init.svc.fx3_modem_esoc/mhi=stopped（oneshot 完成态）
+lsmod: mhi_dev_satellite, rmnet, fx3_mhi_net, fx3_rmnet_ctl, mhi_pci_generic,
+       mhi_dev_uci, fx3_esoc_subsys_shim, qcom_esoc, qrtr_mhi, qrtr 均 Live
+ps: qcrild(6016), qcrild(6018), tftp_server, subsys_daemon x2, com.oplus.subsys(3605)
+ls /sys/bus/mhi/devices: mhi1_QMI0/QMI1/ RMNET_CTL/ IP_HW0... 齐全; /dev/subsys_esoc0 存在
+PCI: 0002:01:00.0 (17cb:0306 SDX55M)
+
+=== 09:41 复核信号（dumpsys telephony.registry，前 40 行 tr ',' 展开） ===
+mLte=CellSignalStrengthLte: rssi=-51 rsrp=-75 rsrq=-8 rssnr=20 ... level=4
+mNr=CellSignalStrengthNr:{ csiRsrp=2147483647 csiRsrq=2147483647 csiCqiTableIndex=2147483647
+  csiCqiReport=[] ssRsrp=2147483647 ssRsrq=2147483647 ssSinr=2147483647 level=0 ... }
+primary=CellSignalStrengthLte
+CellInfoNr:{ mRegistered=YES ... mBands=[] mMcc=null mMnc=null ... ssRsrp=2147483647 ... level=0 }
+Phone0 mServiceState: IN_SERVICE, getRilVoiceRadioTechnology=14(LTE), getRilDataRadioTechnology=20(NR_SA)
+Phone0 mDataConnectionState=0；Phone1 OUT_OF_SERVICE，mDataConnectionState=-1
+09:33 时 dumpsys connectivity: Active default network: none（WiFi 接管前）→ 09:38 起 : 113（WiFi）
+
+=== 数据面（09:20–09:33，telephony.registry notifyDataConnection 历史） ===
+09:20:54 CONNECTING netId100 CTNET(LTE) / netId101 IMS
+09:20:55 CONNECTED IMS id1; CONNECTED CTNET id0 NR
+  rmnet_data2 [10.81.73.236/29, 240e:476:c4:f556:.../64] DNS /218.6.200.139,/61.139.2.69,...
+  Routes: [0.0.0.0/0 -> 10.81.73.237 rmnet_data2 mtu 1460, ::/0 -> fe80::... rmnet_data2]
+09:21:26.485 DISCONNECTING id0 netId100
+09:22:36.485 DISCONNECTED netId100 fail cause: LOST_CONNECTION(0x10004)   （70.0s）
+09:22:36–09:22:47 netId102–106 CONNECTING→DISCONNECTED, OEM_DCFAILCAUSE_1(0x1001)
+09:22:57 netId107 CONNECTING → 09:24:07 DISCONNECTED ERROR_UNSPECIFIED(0xffff)
+09:24:22–09:33:30 netId108–112 同模式（各 ~60s 后 0xffff）
+$ ip -4 addr（09:33–09:41）: rmnet_data2 inet 10.81.73.236/29 scope global（残留）
+$ ip route: 10.81.73.232/29 dev rmnet_data2；无 0.0.0.0/0（蜂窝侧）
+$ ping -c2 223.5.5.5 → connect: Network is unreachable（09:33，WiFi 接管前）
+
+=== qcril 卡死原文（logcat -b radio，09:22–09:24） ===
+09:22:47.374 [CallSM_0]: Processing SetupDataCall in DisconnectingState msg=... Serial=[371]
+09:22:47.374 [DisconnectingState]: Setupdatacall with the same parameters is requested
+09:22:47.374 [DisconnectingState]: 371< setupDataCallResponse respErr=0 cid=0{4097,-1,0,...}
+09:22:43.291 SST-0: RAT switched NR_SA -> LTE at cell 131714356
+09:22:43.297 OplusNetworkManagerImpl: Original dataNetworkType: NR, displayNetworkType: NONE
+09:22:48.320 qcril_qmi_nas: nr5g_srv_status_info val 1
+09:22:50.829 qcril_cell_location_to_ril_cell_info_v12: Serving cell rsrp: -758... Output rsrp: 75, rsrq: 6, bandwidth: 20000 band: 3
+09:22:56.482 [DisconnectingState]: Timer expired for DeactivateDataCall
+09:22:56.483 [CallSM_0]: Going to DisconnectedState / deactivateDataCallCompleted = 0
+09:23:06.491 [CallSM_0]: Processing SetupDataCall in IdleState Serial=[382]
+09:23:06.491 [DataConfig]: persist.vendor.radio.shutdown_deactivate_timer property is 90
+09:23:46.492 [WDSModemEndPoint::setDefaultProfileNum] = -1 ... QMI_RAW_SEND_SYNC msgId=74
+09:23:46.993 qmi_client_send_msg_sync returns : -3
+09:23:46.993 [WDSModemEndPoint] Failed to send QMI_WDS_SET_DEFAULT_PROFILE_NUM_V01 ... rc=-3
+09:24:06.996 [IdleState]: setupDataCallCompleted = 5 / respErr=5 cid=-1{65535,...}
+09:37:53.057 RIL[1] [NasModemEndPointModule : qmi_client_send_msg_sync returns : 0   （NAS 对照秒回）
+统计（09:34 radio 缓冲内）: qmi_client_send_msg_sync returns: 0 ×31，-3 ×6；respErr=5 ×6
+
+=== WiFi（排除 09:21 teardown 触发 + 标记 09:34 接管） ===
+dumpsys wifi/connectivity（09:35 后台抓取回执）:
+09:20:15 handleScreenStateChanged: screenOn=true; wifiEnabled=false
+09:34:28.536 NetworkAgentInfo{network{113} ni{WIFI CONNECTED} firstValidated...}
+09:35 wlan0 inet 192.168.2.169/24；Active default network: 113
+
+=== subsystem_ramdump 循环（证伪崩溃） ===
+logcat main: 09:34:35/40/45/50/55、09:35:00/05/10... I/subsystem_ramdump Usage:...
+  E/subsystem_ramdump: Unable to open /sys/module/subsystem_restart/parameters/enable_ramdumps（每 ~5s）
+dmesg(su): init: starting service 'vendor.ss_ramdump'... exited with status 255（~5s 一轮）
+dmesg: KernelSU: hook_manager: unmark <pid> exec /system/vendor/bin/subsystem_ramdump
+/vendor/etc/init/hw/init.qcom.rc:507 service vendor.ss_ramdump（disabled, class main, 无 oneshot）
+  :541 on property:persist.vendor.ssr.enable_ramdumps=1 → start vendor.ss_ramdump
+/vendor/etc/init/hw/init.wlan.qcom.rc:477 同名服务重复定义，:510-513 同触发
+getprop: persist.vendor.ssr.enable_ramdumps=1; init.svc.vendor.ss_ramdump=restarting
+sys.oplus.radio.subsys.exception=true（存在；写入者/时刻未见于存活日志）
+su: ls /sys/module/subsystem* → No such file or directory；ls /sys/module | grep subsys → 仅 fx3_esoc_subsys_shim
+su: ls /data/vendor/ramdump_ssr/ → 空（wc -l = 0）
+源码侧（宿主机）: grep -r qrtr_data_ingress|FX3E5C9 于 .kernel-sources/ 与 oneplus11_a16/ 无命中；
+  e5-src 内无 subsystem_restart 文件，.config 无 SUBSYSTEM_RESTART —— 参数缺失与设备侧一致
+
+=== qrtr_data_ingress node9（dmesg 存活窗口，su） ===
+[ 922.452] FX3E5C9 qrtr_data_ingress ver=1 type=1 src=9:11 dst=1:16574 len=401 qmi_type=4 txn=589 msg=0x22（每 2.0s，txn 递增）
+窗口首样本 uptime 896–904s len=3495/3529，随后（≥910s）稳定 len=401；每条双记（两层日志）
+汇总 (src/dst/len/qmi_type/msg): 9:11→1:16574 len401 type4 0x22 ×18；
+  len3495 ×5 / len3529 ×2；3:87→1:17089 len14 msg0x38/0x39/0x51（node3 Location 服务）
+qrtr-lookup(su): node3 port58=NAS(3), 63=WDS(1), 71=DSD(42), 87=Location(16v2)；
+  node9 port11 = service 400 v1 <unknown>；node1 = APPS 本地服务表
+cat /proc/net/qrtr → No such file or directory（16574 属主未能定位）
+
+=== 日志回绕 caveat ===
+dmesg 头时间戳 [1051.885]（09:37 抓取时）→ 开机早期行已回绕，SSR 有无仅能对存活窗口断言
+radio 缓冲头为 09:22:48（09:34 抓取时）→ 09:21:26 teardown 触发段已丢失，不归因
+dmesg 高频噪音: init flags_health_check UPDATABLE_CRASHING 每 ~0.5–2s exec 一次（exec 650…725+）
