@@ -1,0 +1,46 @@
+# Find X3 (PEDM00) Image Manifest
+
+> Every device test report **must** cite the exact `boot` and `vendor` image SHA256 from this manifest and the source commit SHA.
+> **Manifest-driven packing rule**: Never assume `/home/bruce/coloros_port/build/portrom/images/` contains a clean staging tree. Always verify every input `.ko` and `WCNSS_qcom_cfg.ini` SHA256 against this manifest (Gate **G0**) before packing or flashing.
+
+---
+
+## 1. Active & Rollback `vendor.img` Lineage
+
+All 2026-12-09 vendor images share the `vroot2` SELinux-clean base (`same_process_hal_file=147`, `vendor_qti_init_shell_exec=14`, `vendor_firmware_file=61`), `rmnet.ko` (`c61a261b`), and ioctl `fx3_mhi_net.ko` (`81dc25d6`).
+
+| Role | Image File | SHA256 (first 16 / full) | `fx3_rmnet_ctl.ko` | `qca_cld3_wlan.ko` | `WCNSS_qcom_cfg.ini` | Highest Gate & Verdict |
+|---|---|---|---|---|---|---|
+| **CURRENT (On Device)** | `fx3_device_analysis/bringup-20261207/wifi-rootfix-build-20261209/vendor-hardened-stage1b.img` | `d3314b0f910175d3...4b0c3986` (`d3314b0f910175d309ef09746f04fb79b6555c42613d5b8ea5315daa4b0c3986`) | `09cfd764` (537,128 B, hardened Stage1b: in-band ACK only, `tx_ctl_fallback=0`, commit `be1695ea4`) | `b6adc329` (factory) | `202fbf62` (stock) | **G0/G1/G5 PASS; G2 UL ring PASS (`dropped=0, backlog=0`); G2/G4 E2E FAIL** (25s validation INVALID → pending 0–25s cold-boot window test) |
+| **Diagnostic Baseline (Stub)** | `fx3_device_analysis/bringup-20261207/wifi-rootfix-build-20261209/vendor-stub-test.img` | `6cf8044f504b14d1...cff58d51` (`6cf8044f504b14d18677c4f494f393fdf1b22e18cd53a7235cf5eb82cff58d51`) | `b2c35591` (288,712 B, discard-only stub, no debugfs) | `b6adc329` (factory) | `202fbf62` (stock) | **G1 PASS; G2 FAIL** (0 errfatal, but 512-TRE UL ring stalls under real traffic → WDS `rc=-3` deadlock; unusable for daily data) |
+| **Safe Rollback (Wi-Fi Verified)** | `fx3_device_analysis/bringup-20261207/wifi-rootfix-build-20261209/vendor-restored-shipped.img` | `52dca9f87a1a70b3...2b13e69e6` (`52dca9f87a1a70b3244ecfd46cde8cc5e83c98d30d0993cf9fc777d2b13e69e6`) | `7f3b1923` (stage1 ctl ACK) | `b6adc329` (factory) | `202fbf62` (stock) | **G1 PASS + Wi-Fi VERIFIED**; known risk: off-spec ctl ACK (`7f3b1923`) linked to spontaneous `mdm_errfatal` on Wi-Fi off |
+| **DO NOT FLASH (Regression)** | `fx3_device_analysis/bringup-20261207/wifi-rootfix-build-20261209/vendor-merged-wifi2.img` | `36a3b547734c3599...80c673e8` (`36a3b547734c35997f3aa0a625563a9e9a39c9bba43f270047e80c673e812fea`) | — | `a9e57efc` (rebuilt OP11 A16) | — | **G1 FAIL (`REGRESSION`)**: boots to logo then wedges at CNSS FW powerup / post-ready HDD init |
+
+---
+
+## 2. Active & Rollback `boot.img` Lineage
+
+| Role | Image File | SHA256 | Key Contents & Verdict |
+|---|---|---|---|
+| **CURRENT (On Device)** | `fx3_device_analysis/bringup-20261207/display-wrptr-20261208/boot52-merged/boot-integrated-52-dce-wait.img` | `d3e946c04588ccb1f909e7db70c62707e04dcc5ffba89b27168d79f5e3b43afb` | Enforcing 5.15 kernel + WRPTR 0004 display fix + voice merge. Display verified in dialer; AOD→`adb reboot` still wedges. |
+| **Previous Integrated** | `fx3_device_analysis/bringup-20261207/display-wrptr-20261208/boot51-merged/boot-integrated-51-display-voice.img` | `0268dc3f3fd14d3a485a6272942583d6a4d70c49fce17fed51c258ddaf2c7d59` | Display + voice merge prior to `dce-wait`. |
+| **Display Rollback** | `fx3_device_analysis/bringup-20261207/display-lp1-deadlock-20261208/boot48b-seamless/boot-integrated-48b-seamless.img` | `68f24756f8aa8f63dcc716414548c9597bb187069a5d53fb80355756fb0dabc6` | Seamless + 0001/0002 display candidate; AOD off/on OK. |
+| **Voice Diagnostic** | `fx3_device_analysis/bringup-20261207/voice-audio-20261208/boot47-voice-hostless/boot-integrated-47-voice-hostless.img` | `7be6bd76cff140ec40ed72905a80a79e96963e9e` (verify before use) | `VoiceMMode1` hostless test (patch not hit in dial test). |
+
+---
+
+## 3. Required Device Test Record Template
+
+Every device test report must start with:
+
+```text
+Test ID:
+Source Commit:
+Boot Image SHA256:
+Vendor Image SHA256:
+Key Module SHA256s (fx3_rmnet_ctl / qca_cld3_wlan / ...):
+Boot Method: physical cold boot | recovery->fastbootd->reboot
+Gates Run: G0 / G1 / G2 / G3 / G4 / G5 / G6
+Result: PASS | FAIL | INCONCLUSIVE
+Evidence Path:
+```

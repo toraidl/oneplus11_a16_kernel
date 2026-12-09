@@ -246,3 +246,17 @@ Single source of truth: `fx3_device_analysis/MODULE_LAYOUT.md`.
   `/data/local/tmp/fx3_crash/<ts>/slot.bin`（保留 10 份）。
 - 还原时间线：`python3 fx3_device_analysis/bringup-20261207/freeze-20261208/tools/fx3_slot_timeline.py slot.bin out.txt`
 - 备份/取证前先 pull 快照；`/data/vendor` 是 700，必须用 `/data/local/tmp`。
+
+## Single-Coordinator Governance & Regression Control (2026-12-09)
+
+Single sources of truth at repository root:
+- `PROJECT_STATE.md` — live subsystem state machine & blockers (**ONLY the single Coordinator thread or user may edit**; `fx3_device_analysis/PROGRESS.md` is append-only historical archive).
+- `IMAGE_MANIFEST.md` — authoritative `boot.img` / `vendor.img` / `.ko` SHA256 lineage & test record template.
+- `REGRESSION_MATRIX.md` — protected invariants (I1–I8), quality gates (G0–G6), and change→gate mapping.
+
+Non-negotiable rules:
+1. **Single Coordinator, Single Device Owner**: Keep **one** top-level Coordinator thread for Find X3 bring-up. Specialist tasks run via `delegate_task` (`isolation: "worktree"` for edits, `"shared"` for read-only) — never run peer top-level threads negotiating device windows or sharing a mutable staging tree.
+2. **Evidence Grades Mandatory**: Every technical claim must be labeled `VERIFIED` (code/log/device proven), `REPRODUCED`, `HYPOTHESIS`, `REJECTED`, or `REGRESSION`. Never treat an unverified hypothesis from another thread as fact.
+3. **Manifest-Driven Image Packing**: Never rely on residual files in `/home/bruce/coloros_port/build/portrom/images/`. Before packing or flashing any `vendor.img`/`boot.img`, verify every input `.ko` and `WCNSS_qcom_cfg.ini` SHA256 against `IMAGE_MANIFEST.md` (Gate **G0**).
+4. **No Premature PASS**: Compilation, booting, or a 2-packet ping right after cold boot is **never** enough to declare a subsystem working. Run the required gates in `REGRESSION_MATRIX.md` (including `fx3-health-check.sh` and `tc -s qdisc show dev rmnet_mhi0` under real load) and record exact `Source Commit` + `Boot/Vendor SHA256`.
+5. **Separation of Authoring & Verification**: The agent that writes a patch does not sign off on its own acceptance; independent review or automated device gate output is required.
