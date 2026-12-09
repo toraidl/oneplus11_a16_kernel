@@ -23,3 +23,22 @@
 ## 计划的恢复序列（待用户确认后执行，未执行）
 预置 `wifi_on=0` → 重启 → `sys.boot_completed=1` 后再开 WiFi（复现 09:19 良好时序）。
 注意重启可能再次触发已知的黑屏卡死（约 1–2 分钟），需强制重启兜底。
+
+## Resolution (2026-12-09 11:32, after merged-vendor flash)
+
+Root cause proven from early slot (boot2215, captured at uptime ~15s):
+08.685 cnss QMI WLFW connected → 09.005 `loading .../WCNSS_qcom_cfg.ini
+failed with error -13` (EACCES) → `Failed to probe host driver, err=-1`
+→ WLFW disconnected 09.062. The KSU fx3-wifi-suspend-fix bind mount
+(post-fs-data, deployed 09:25, effective from boot2204) mounts the ini
+from /data whose SELinux label is adb_data_file; kernel firmware
+loading requires vendor_firmware_file, so request_firmware was denied
+and HDD probe aborted before FW ready. Earlier boots worked because
+the bind was not yet effective (stock erofs ini, correct label).
+
+Fix applied live 11:33: `chcon u:object_r:vendor_firmware_file:s0` on
+the bind source inode (persists in f2fs xattr across reboots) and
+post-fs-data.sh updated to relabel after every bind mount. Current
+boot still needs a driver reprobe (reboot or reload) to take effect.
+Note: the first script rewrite via nested heredoc was mangled by outer
+shell expansion; immediately replaced via host push (verified syntax).
