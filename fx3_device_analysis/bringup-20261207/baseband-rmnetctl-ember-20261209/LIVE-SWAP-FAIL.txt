@@ -1,0 +1,62 @@
+# fx3_rmnet_ctl live-swap test — FAILED (MHI channel reset)
+
+- Date: 2026-12-09 09:58–10:01 CST
+- Device: PEDM00 `7f95dee9`, USB adb, kernel `5.15.197-o-g5f6c469e916c-dirty`
+- Scope: cellular only; no WiFi/guard/sensor/adfr changes; no flash; no reboot.
+- Purpose: validate the Ember QMAP ctl ACK build by live replacement
+  (stop qcrild → rmmod old stub → insmod new → restart qcrild).
+
+## Result
+
+`rmmod fx3_rmnet_ctl` and `insmod /data/local/tmp/fx3_rmnet_ctl_new.ko`
+both returned rc=0, and the new module was visible in `/proc/modules`
+(size 32768).  However, the MHI `RMNET_CTL` channel reset did not complete,
+so the new module never bound its MHI client:
+
+```
+[ 761.899599] fx3_rmnet_ctl mhi1_RMNET_CTL: 110: Failed to receive RESET channel command completion
+[ 761.899623] fx3_rmnet_ctl mhi1_RMNET_CTL: 110: Failed to reset channel, still resetting
+[ 761.899662] fx3_rmnet_ctl mhi1_RMNET_CTL: fx3_rmnet_ctl removed
+```
+
+No `/sys/kernel/debug/fx3_rmnet_ctl/stats` appeared (probe/bind failed).
+The modem went out of service: `gsm.network.type=Unknown,Unknown`,
+`mDataConnectionState=0/-1`, only the `vgate0` route remained.
+
+## Rollback
+
+```
+setprop ctl.stop vendor.qcrild / vendor.qcrild2 / vendor.ims_rtp_daemon
+rmmod fx3_rmnet_ctl                  # rc=0
+insmod /vendor/lib/modules/5.15/fx3_rmnet_ctl.ko   # rc=0
+setprop ctl.start ...
+```
+
+The old stub is loaded again (`fx3_rmnet_ctl 16384`, sha256
+`b2c355914c1c34973ec46afbc384e75a5f47836598b6c038f81a581a8c6fd669`),
+but the MHI channel is still in "still resetting" state and the modem
+remains out of service.  A cold boot is required to reset the MHI/modem
+state (the same cold-boot recovery used for the earlier data wedges).
+
+## Hashes
+
+- old stub in vendor: `b2c355914c1c34973ec46afbc384e75a5f47836598b6c038f81a581a8c6fd669`
+- new module on device (rebuilt from the corrected source):
+  `7f3b19231ec458afd36b13e279476b57452b64dd383cb80761bc2cbb99d2d5dc`
+  (Ember's offline build was `c6f0061ac1b523189bcf5fb402ef6ab47ca411ca270e5468b494219dc7f449bb`;
+  the rebuild differs only in the embedded scmversion)
+- new module vermagic: `5.15.197-o-g5f6c469e916c-dirty ...`
+- `__cfi_check` present; `.modinfo`/`__versions` sections present.
+
+## Conclusion
+
+- Live replacement (report §5 Option A) is **not viable** on this device:
+  the MHI `RMNET_CTL` channel cannot be reset by module remove/reinsert
+  while the modem is running.
+- The new module's ACK path was therefore **not exercised**; the failure is
+  in the MHI channel lifecycle, not evidence against the QMAP handler.
+- Next validation must be a normal-order load: replace
+  `vendor/lib/modules/5.15/fx3_rmnet_ctl.ko` with the new build (same name,
+  same dependencies), rebuild `vendor.img`, fastbootd flash, cold boot.
+  This requires explicit approval and a tested rollback to the current
+  vendor image.
