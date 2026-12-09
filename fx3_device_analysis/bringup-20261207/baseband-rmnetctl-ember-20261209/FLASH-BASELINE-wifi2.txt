@@ -20,6 +20,24 @@ Host-side verification only (no device access while the WiFi thread flashes).
   sha256 `f5112a3bb5c5e017…`, 388,218,880 B, mtime Dec 8 14:37.
   The 11:35 ini edit touched only the unpacked tree, not this image.
 
+## ini version disambiguation (important during verification)
+
+- Current boot (merged `4a8170f0`, wifi1) carries the **unpatched** ini:
+  `/vendor/firmware/wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini`
+  8542 B, sha256 `202fbf629865b740…`, `gEnableLpassSupport=1`.
+- wifi2 image carries the patched ini: 8557 B, sha256 `92dcebb6…`,
+  `gEnableLpassSupport=0` / `gSuspendMode=1`.
+- Driver request path observed in the opporeserve5 capture: only
+  `/vendor/firmware/wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini`,
+  `failed -13` at 9.005 s (KSU bind file label `adb_data_file`).
+  No legacy `/mnt/vendor/persist/...` request was seen.
+- `/vendor/firmware/wlan/qca_cld/WCNSS_qcom_cfg.ini` is a symlink to
+  `/mnt/vendor/persist/wlan/qca_cld/WCNSS_qcom_cfg.ini`; the persist path
+  has **no** `vendor_file_contexts` rule. Not requested by the driver,
+  so chcon of persist is a fallback only.
+- A natural probe on the current boot (bind disabled, unpatched ini)
+  only proves the label hypothesis; Lpass/WoW still require wifi2.
+
 ## Post-flash read-only checklist (after the WiFi thread hands back)
 
 1. `/vendor/lib/modules/5.15/qca_cld3_wlan.ko` = `a9e57efc…`,
