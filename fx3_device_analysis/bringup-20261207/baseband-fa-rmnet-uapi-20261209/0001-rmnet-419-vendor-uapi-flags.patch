@@ -1,0 +1,95 @@
+--- /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/baseband-fa-rmnet-uapi-20261209/work/rmnet_config.c.orig	2026-12-09 16:33:40.081809181 +0800
++++ /home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/baseband-fa-rmnet-uapi-20261209/work/rmnet_config.c	2026-12-09 16:33:40.102771577 +0800
+@@ -112,6 +112,45 @@
+ 	rmnet_unregister_real_device(bridge_dev);
+ }
+ 
++
++/*
++ * FX3 4.19 vendor netmgrd UAPI compatibility:
++ *   4.19 if_link.h:
++ *     bit 0..3: DEAGGREGATION / MAP_COMMANDS / INGRESS_CKSUMV4 / EGRESS_CKSUMV4
++ *     bit 4 (0x10): RMNET_FLAGS_INGRESS_COALESCE (not in upstream 5.15)
++ *     bit 5 (0x20): RMNET_FLAGS_INGRESS_MAP_CKSUMV5
++ *     bit 6 (0x40): RMNET_FLAGS_EGRESS_MAP_CKSUMV5
++ *     bit 7 (0x80): RMNET_FLAGS_EGRESS_MAP_CKSUMV3 (not in upstream 5.15)
++ *   5.15 upstream if_link.h:
++ *     bit 0..3: identical
++ *     bit 4 (0x10): RMNET_FLAGS_INGRESS_MAP_CKSUMV5
++ *     bit 5 (0x20): RMNET_FLAGS_EGRESS_MAP_CKSUMV5
++ */
++#define FX3_VENDOR_RMNET_INGRESS_CKSUMV5  (1U << 5)
++#define FX3_VENDOR_RMNET_EGRESS_CKSUMV5   (1U << 6)
++
++static u32 fx3_rmnet_vendor_to_upstream_flags(u32 v)
++{
++	u32 u = v & 0x0fU;
++
++	if (v & FX3_VENDOR_RMNET_INGRESS_CKSUMV5)
++		u |= RMNET_FLAGS_INGRESS_MAP_CKSUMV5;
++	if (v & FX3_VENDOR_RMNET_EGRESS_CKSUMV5)
++		u |= RMNET_FLAGS_EGRESS_MAP_CKSUMV5;
++	return u;
++}
++
++static u32 fx3_rmnet_upstream_to_vendor_flags(u32 u)
++{
++	u32 v = u & 0x0fU;
++
++	if (u & RMNET_FLAGS_INGRESS_MAP_CKSUMV5)
++		v |= FX3_VENDOR_RMNET_INGRESS_CKSUMV5;
++	if (u & RMNET_FLAGS_EGRESS_MAP_CKSUMV5)
++		v |= FX3_VENDOR_RMNET_EGRESS_CKSUMV5;
++	return v;
++}
++
+ static int rmnet_newlink(struct net *src_net, struct net_device *dev,
+ 			 struct nlattr *tb[], struct nlattr *data[],
+ 			 struct netlink_ext_ack *extack)
+@@ -161,10 +200,15 @@
+ 
+ 	if (data[IFLA_RMNET_FLAGS]) {
+ 		struct ifla_rmnet_flags *flags;
++		u32 uflags, umask;
+ 
+ 		flags = nla_data(data[IFLA_RMNET_FLAGS]);
+-		data_format &= ~flags->mask;
+-		data_format |= flags->flags & flags->mask;
++		uflags = fx3_rmnet_vendor_to_upstream_flags(flags->flags);
++		umask = fx3_rmnet_vendor_to_upstream_flags(flags->mask);
++		netdev_info(dev, "fx3_rmnet: newlink flags 0x%x/0x%x -> 0x%x/0x%x\n",
++			    flags->flags, flags->mask, uflags, umask);
++		data_format &= ~umask;
++		data_format |= uflags & umask;
+ 	}
+ 
+ 	netdev_dbg(dev, "data format [0x%08X]\n", data_format);
+@@ -333,12 +377,16 @@
+ 
+ 	if (data[IFLA_RMNET_FLAGS]) {
+ 		struct ifla_rmnet_flags *flags;
+-		u32 old_data_format;
++		u32 old_data_format, uflags, umask;
+ 
+ 		old_data_format = port->data_format;
+ 		flags = nla_data(data[IFLA_RMNET_FLAGS]);
+-		port->data_format &= ~flags->mask;
+-		port->data_format |= flags->flags & flags->mask;
++		uflags = fx3_rmnet_vendor_to_upstream_flags(flags->flags);
++		umask = fx3_rmnet_vendor_to_upstream_flags(flags->mask);
++		netdev_info(dev, "fx3_rmnet: changelink flags 0x%x/0x%x -> 0x%x/0x%x\n",
++			    flags->flags, flags->mask, uflags, umask);
++		port->data_format &= ~umask;
++		port->data_format |= uflags & umask;
+ 
+ 		if (rmnet_vnd_update_dev_mtu(port, real_dev)) {
+ 			port->data_format = old_data_format;
+@@ -373,7 +421,7 @@
+ 
+ 	if (rmnet_is_real_dev_registered(real_dev)) {
+ 		port = rmnet_get_port_rtnl(real_dev);
+-		f.flags = port->data_format;
++		f.flags = fx3_rmnet_upstream_to_vendor_flags(port->data_format);
+ 	} else {
+ 		f.flags = 0;
+ 	}
