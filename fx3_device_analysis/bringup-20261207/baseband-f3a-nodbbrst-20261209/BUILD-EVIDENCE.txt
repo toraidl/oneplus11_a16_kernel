@@ -1,0 +1,73 @@
+# FX3 F3(a) Build & Gate G0 Offline Evidence (2026-12-09)
+
+Target: OPPO Find X3 (PEDM00, SM8250 + SDX55M, Linux 5.15.197-o-g5f6c469e916c-dirty, SELinux Enforcing)
+Change: Single-variable vendor-only F3(a) candidate — disable MHI burst doorbell & doorbell mode switch on ch100 (`IP_HW0` UL) in `mhi_pci_generic.ko`.
+
+## 1. Unified Diff (`0001-mhi-pci-generic-ch100-nodbbrst.patch`)
+
+```diff
+--- pci_generic.c.orig	2026-12-09 16:03:26.610734633 +0800
++++ pci_generic.c	2026-12-09 16:03:32.436433110 +0800
+@@ -532,8 +532,8 @@
+ 		.num = 100, .name = "IP_HW0",
+ 		.num_elements = 512, .local_elements = 0, .event_ring = 7,
+ 		.dir = DMA_TO_DEVICE, .ee_mask = BIT(MHI_EE_AMSS), .pollcfg = 0,
+-		.doorbell = MHI_DB_BRST_ENABLE, .lpm_notify = false, .offload_channel = false,
+-		.doorbell_mode_switch = true, .auto_queue = false, .wake_capable = false,
++		.doorbell = MHI_DB_BRST_DISABLE, .lpm_notify = false, .offload_channel = false,
++		.doorbell_mode_switch = false, .auto_queue = false, .wake_capable = false,
+ 		.type = 0,
+ 	},
+ 	{
+```
+
+## 2. Build Recipe & Compiler
+
+- Kernel source: `/home/bruce/kernel_build/.kernel-sources/e5-src`
+- Kernel out: `/home/bruce/kernel_build/.kernel-sources/e5d9-v8-kernel-out` (`5.15.197-o-g5f6c469e916c-dirty`)
+- Extra symvers: `/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/all-exports.symvers`
+- Clang: `/home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin`
+- Command:
+  `make -C "$E" O="$O" ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- M="$W/work" KBUILD_EXTRA_SYMBOLS="$SYM_ALL" modules`
+- Warnings / errors: 0
+
+## 3. Built `mhi_pci_generic.ko` Validation
+
+- Path: `fx3_device_analysis/bringup-20261207/baseband-f3a-nodbbrst-20261209/out/mhi_pci_generic.ko`
+- Size: `474808` bytes
+- SHA256: `c82b791541bc011f193abf792e883bf06600f1778021918e6c5de9758b1c571a`
+- Baseline SHA256 (in `d3314b0f`): `06ef2cf1b5b87cdd86fbc09707bfec604f34f3dc4b7b502ed1ef3a2eb590f82f`
+- `vermagic`: `5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64` (exact match)
+- `depends`: `mhi` (matches baseline `mhi`)
+- `__cfi_check`: present (`cfi_jt: 28`)
+- Imported symbol CRCs: `ok=74 mism=0 miss=0` (`vmlinux=64`, `lib/modules/5.15/mhi=10`)
+
+## 4. Repack Commands (Isolated `/tmp/fx3-f3a-repack`)
+
+- Baseline input: `/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/wifi-rootfix-build-20261209/vendor-hardened-stage1b.img` (`d3314b0f910175d309ef09746f04fb79b6555c42613d5b8ea5315daa4b0c3986`)
+- Copied as `vendor.img` (per I3 rule), unpacked via `extract.erofs -x -i vendor.img -o /tmp/fx3-f3a-repack/extracted -T0`
+- Replaced ONLY `lib/modules/5.15/mhi_pci_generic.ko` (`chmod 0644`)
+- Repacked with `mkfs.erofs 1.8.10-g878e67d4`:
+  `mkfs.erofs -zlz4hc,1 -T 1648635685 -U 9e0dc425-e252-45b6-9c53-4738a2b439b0 --mount-point=/vendor --fs-config-file=/tmp/fx3-f3a-repack/extracted/config/vendor_fs_config --file-contexts=/tmp/fx3-f3a-repack/extracted/config/vendor_file_contexts out/vendor-f3a-nodbbrst.img /tmp/fx3-f3a-repack/extracted/vendor`
+
+## 5. Gate G0 Readback Verification (`vendor-f3a-nodbbrst.img`)
+
+- Output path: `fx3_device_analysis/bringup-20261207/baseband-f3a-nodbbrst-20261209/out/vendor-f3a-nodbbrst.img`
+- Size: `408883200` bytes
+- SHA256: `70c09971ddb47e70ba847ccc3d2db3e5a6efa342281773c15536939bb86daf31`
+- Readback SHA256s (`extract.erofs -x`):
+  - `lib/modules/5.15/mhi_pci_generic.ko`: `c82b791541bc011f193abf792e883bf06600f1778021918e6c5de9758b1c571a` (matches new build, differs from baseline `06ef2cf1...`)
+  - `lib/modules/5.15/fx3_rmnet_ctl.ko`: `09cfd7640a309e131f1e676d1d8498fa0519e9c8c131278b73b32883fde8a9d` (unchanged)
+  - `lib/modules/5.15/fx3_mhi_net.ko`: `81dc25d60e382166160f362f923bb2df70791299db6aeb1d258cd4fa7ca21381` (unchanged)
+  - `lib/modules/5.15/rmnet.ko`: `c61a261bf81eda4baa7ed238f2a464605f25edff735fe4fe331cc27856752ca1` (unchanged)
+  - `lib/modules/5.15/qca_cld3_wlan.ko`: `b6adc3299cb57aa33a765b83185035ffa21960a6f2d755b498682547a81d5b8d` (unchanged)
+  - `firmware/wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini`: `202fbf629865b74082f0b165c8fc6693df0765dc785b9c5e18f57e098f47268c` (unchanged; `gInterfaceChangeWait=0` at L297, `gRuntimePM=0` at L298 before `END` at L299)
+  - `lib/modules/5.15/modules.dep`: `3a43c346a887b50abc9a2cf46e8969fae2568032533feac2c274acd9e7bf52aa` (unchanged)
+- SELinux xattrs & modes (`extract.erofs -P`):
+  - `lib/modules/5.15/mhi_pci_generic.ko`: `type=FILE dataLayout=COMPRESSED_COMPACT fsConfig=[/lib/modules/5.15/mhi_pci_generic.ko 0 0 0644] seLabel=[u:object_r:vendor_file:s0]`
+  - `firmware/wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini`: `type=FILE dataLayout=COMPRESSED_COMPACT fsConfig=[/firmware/wlan/qca_cld/qca_cld3_wlan/WCNSS_qcom_cfg.ini 0 0 0644] seLabel=[u:object_r:vendor_firmware_file:s0]`
+- `vroot2` SELinux label counts (readback `vendor_file_contexts` vs baseline):
+  - `same_process_hal_file`: `147`
+  - `vendor_qti_init_shell_exec`: `14`
+  - `vendor_firmware_file`: `61`
+- Gate G0 verdict: **PASS**
