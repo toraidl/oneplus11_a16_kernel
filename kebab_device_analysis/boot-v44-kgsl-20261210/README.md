@@ -71,3 +71,28 @@ appending to `/data/local/tmp/fx3probe.txt` (root-owned, 0644, readable by
 First attempt aborted: the 8T disappeared from the host USB bus at ~17:45 before
 `adb reboot bootloader` could run (no `usb 1-2` events afterwards; only the Find X3
 remains). Replug and `fastboot boot out/kebab/boot-kebab-v44-diag.img` to continue.
+
+## v44/v45-diag run (17:5x) — forced bind still fails, no probe message
+
+```text
+echo qcom,kgsl-3d0 > .../driver_override   -> ovr=0   (v44, wrong value:
+                                             driver_override matches drv->name)
+echo kgsl-3d       > .../driver_override   -> ovr=0   (v45, correct)
+echo <dev> > /sys/bus/platform/drivers/kgsl-3d/bind -> bind=1 (both)
+ls /dev/kgsl*                              -> No such file or directory
+dmesg | tail                               -> no kgsl line at all
+```
+
+So even a forced match does not reach a printing probe path. `bind_store()` returns
+the probe error but the driver core does not log it for a sysfs-initiated bind, and
+the shell only reports exit status 1. Next options (pick one):
+
+1. `dyndbg="file drivers/gpu/msm/* +p"` on the cmdline (kgsl is `msm_kgsl.ko`, so
+   `module msm_kgsl +p`) to make `dev_dbg`/`dev_err`-less paths visible, then bind
+   again and read `/data/local/tmp/fx3probe.txt`.
+2. Rebuild `msm_kgsl.ko` with the same breadcrumb technique already used for
+   `arm-smmu`/`dwc3-msm` (the FX3 tree has that pattern), then bind and read the
+   breadcrumb directly.
+3. Compare the 8T's kgsl DT node against Find X3's working one (the FX3 is on adb)
+   for missing properties (`qcom,gmu`, `qcom,arc-level`, `qcom,gx-bus-votes`,
+   `qcom,iommu-dma = "disabled"`, `qcom,initial-pwrlevel`, ...).
