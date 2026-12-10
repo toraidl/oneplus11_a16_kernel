@@ -1,0 +1,45 @@
+# 2026-12-10 16:50-16:51, adb shell on 50a390b0 (5.15.197-o-g5f6c469e916c-dirty)
+
+$ uname -r
+5.15.197-o-g5f6c469e916c-dirty
+
+$ cat /sys/class/udc/a600000.dwc3/state
+configured
+$ cat /sys/class/udc/a600000.dwc3/current_speed
+high-speed
+$ cat /sys/bus/platform/devices/a600000.ssusb/mode
+peripheral
+
+$ for k in present online real_type typec_mode voltage_now; do echo "$k=$(cat /sys/class/power_supply/usb/$k)"; done
+present=1
+online=0
+real_type=
+typec_mode=
+voltage_now=4949220
+
+$ getprop | grep -E 'init.svc.(surfaceflinger|vendor.qti.hardware.display.composer|zygote|bootanim)'
+[init.svc.surfaceflinger]: [running]
+[init.svc.vendor.qti.hardware.display.composer]: [running]
+[init.svc.zygote]: [running]
+[init.svc.zygote_next]: [running]
+[init.svc.zygote_secondary]: [running]
+[init.svc.bootanim]: [running]
+sys.boot_completed: (empty)
+
+$ pidof surfaceflinger ; pidof vendor.qti.hardware.display.composer-service
+972
+803
+
+$ service list | grep SurfaceFlinger      -> (nothing)
+$ dumpsys SurfaceFlinger
+Can't find service: SurfaceFlinger
+$ logcat -d -b main | grep SurfaceFlingerAIDL | tail -1
+W libbinder.ServiceManagerCppClient: Waited one second for SurfaceFlingerAIDL
+
+$ ls /sys/class/backlight ; cat /sys/class/backlight/*/brightness ; ls /dev/dri
+panel0-backlight
+360
+card0  renderD128
+
+$ adb root
+adbd cannot run as root in production builds
