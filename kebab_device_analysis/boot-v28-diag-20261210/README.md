@@ -80,3 +80,47 @@ python3 ../boot-v26-20261210/pack_boot_diag.py \
 
 `patch_wrapper_v28.py` is byte-reproducible: it regenerates `f2b76a47…` from the
 shipped v26-diag image without a compiler.
+
+## Run result (2026-12-10, bootcount 9) — chain confirmed, display plug found
+
+Image booted via `fastboot boot`; dump pulled from `kernel_log` `20–31 MiB`
+(`capture/v28_state_probes.txt`, `d29b0f98…`, 9 identical probes over ~90 s):
+
+```
+---D---  /sys/kernel/debug/devices_deferred
+c440000…:qcom,pm8150b@2:qcom,qpnp-smb5      supplier …:vadc@3100 not ready
+c440000…:qcom,pm8150b@2:qcom,usb-pdphy@1700 supplier …:qcom,qpnp-smb5 not ready
+88e8000.ssphy                               supplier …:qcom,usb-pdphy@1700 not ready
+a600000.ssusb                               supplier …:qcom,usb-pdphy@1700 not ready
+---E---  /sys/class/extcon -> extcon0      /sys/class/udc -> (empty)
+         driver dirs present: msm-dwc3, msm-usb-ssphy-qmp, msm-usb-hsphy-snps-femto,
+         qcom,qpnp-smb5, qpnp-pdphy   (all registered, none bound)
+---S---  P=939 (surfaceflinger) wchan=futex
+         futex_wait_queue_me / futex_wait / do_futex / __arm64_sys_futex
+```
+
+- USB: the upstream root is PM8150B `vadc@3100`, exactly as predicted. Because
+  `fw_devlink` is on, a failed vadc pins `smb5` forever, which pins `pdphy`, which pins
+  both PHYs and `ssusb`, so `dwc3_msm_extcon_register()` never runs and no UDC exists.
+  The driver itself tolerates missing IIO channels (`smb5-lib.c:83-100` returns 0),
+  so the block is the *devlink*, not a hard smb5 dependency.
+- Display: `surfaceflinger` is parked in a userspace **futex** wait, i.e. it is blocked
+  on a peer thread (composer/allocator) rather than on a kernel driver. That matches the
+  "hang, not crash" conclusion and narrows the next step to the SDM/composer thread.
+
+### Follow-up image: `boot-kebab-v29-diag` (built)
+
+Same bytes as v28-diag with only the cmdline extended by `fw_devlink=off`
+(15 changed bytes), to confirm the chain is purely devlink ordering:
+
+| Item | Value |
+|---|---|
+| Image | `out/kebab/boot-kebab-v29-diag.img` |
+| SHA-256 | `6ecc095248d10c9185e9f4217772489a3b7e4072c2e10ca903316ff4f12a4711` |
+| cmdline delta | `… panic=5` → `… panic=5 fw_devlink=off` |
+
+If `---E---` then lists `a600000.dwc3` under `/sys/class/udc` and `adb devices` shows the
+8T, the permanent fix is a vadc DT repair (disable the five 4.19-only channels —
+`chgID_voltage_adc 0x14`, `board_id 0x12`, `usb_temp_adc 0x30`,
+`usb_supplementary_temp_adc 0x35`, `chg_sbux 0x99` — which have no PMIC5 table entry)
+rather than shipping `fw_devlink=off`.
