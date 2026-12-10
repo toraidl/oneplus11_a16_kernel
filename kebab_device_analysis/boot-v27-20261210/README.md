@@ -1,4 +1,8 @@
-# boot-kebab-v27 — `/soc/dma_dev` fastmap/SMMU fix + base camera DT alignment (built, offline-verified)
+# boot-kebab-v27 — `/soc/dma_dev` fastmap/SMMU fix + base camera DT alignment
+
+> **On-device result (2026-12-10)**: the SMMU fix is VERIFIED on hardware — see
+> `ONDEVICE-20261210.md`. USB and display turned out to be independent defects
+> (no `msm-dwc3`/PHY probe; composer/SF zombies), not SMMU symptoms.
 
 ## Evidence Chain from `v26-pure` Live Runs (`bootcount=5, 6`)
 
