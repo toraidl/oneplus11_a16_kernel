@@ -1,0 +1,54 @@
+# v40-pure / v41-v43-diag — nvmem_qfprom in ramdisk; kgsl still not binding
+
+2026-12-10 17:16-17:45. All runs `fastboot boot`, zero partition writes.
+
+## What changed
+
+`784000.qfprom` is the devlink supplier that keeps `3d00000.qcom,kgsl-3d0` deferred,
+`CONFIG_QCOM_QFPROM` is not set in the kernel, and the 8T vendor modules are 4.19, so
+`nvmem_qfprom.ko` (`5d8e507a…`, from the same vendor build as `usbpd`/`dwc3-msm`) is now
+in the ramdisk via `tools/sm8250/add_ramdisk_module.py`, inserted in `modules.load`
+right before `msm_kgsl.ko` and keyed as `nvmem_qfprom.ko:` in `modules.dep`.
+
+`cohort-reconcile.py` for the module: **VERDICT PASS**, 42/42 kernel symbols, 0 exports.
+
+One trap worth recording: this vendor `modules.dep` keys entries by **bare file name**
+(`foo.ko: deps`), not full path. The first v40 build used the full path and the
+`pack_boot_diag` gate rejected it; the first boot of that broken image also failed to
+reach userspace.
+
+## Result
+
+| Image | Result |
+|---|---|
+| v40-pure `f65c5154…` (fixed dep) | **ADB at +54 s**, `Enforcing`, `784000.qfprom` bound to `qcom,qfprom` |
+| v41-diag `ef35dd81…` | ADB +75 s (wrapper, Permissive) |
+| v42-diag `503740c7…` | live probe dump to `/data/local/tmp/fx3probe.txt` |
+| v43-diag `123e810b…` | same + manual `bind` attempt |
+
+## Still broken: kgsl-3d0 does not bind
+
+```text
+/dev/kgsl*                        -> No such file or directory
+/sys/bus/platform/drivers/kgsl-3d -> bind module uevent unbind   (no device link)
+3d00000.qcom,kgsl-3d0/driver      -> does not exist
+/sys/kernel/debug/devices_deferred-> kgsl not listed (not deferred)
+module OF_COMPATIBLE_0=qcom,kgsl-3d0 ; module alias of:N*T*Cqcom,kgsl-3d0
+msm_kgsl loaded and Live, kmod has qcom,kgsl-3d0 in its of_match strings
+dmesg | grep -i kgsl              -> nothing (no probe error at all)
+echo 3d00000.qcom,kgsl-3d0 > /sys/bus/platform/drivers/kgsl-3d/bind -> fails
+```
+
+So the device is neither bound nor deferred and the driver prints nothing. Since the
+`EXTRA_FIRMWARE`/GPU firmware path already fails (`Direct firmware load for cdsp.mdt
+failed with error -2`, and GPU firmware lives on /vendor), the next step is to force the
+match and see the real probe error:
+
+```sh
+echo qcom,kgsl-3d0 > /sys/bus/platform/devices/3d00000.qcom,kgsl-3d0/driver_override
+echo 3d00000.qcom,kgsl-3d0 > /sys/bus/platform/drivers/kgsl-3d/bind
+dmesg | tail -40
+```
+
+If the override bind also fails, the probe error is the next thing to chase (firmware,
+gmu, or iommu). Display (`SurfaceFlingerAIDL`) stays blocked until the GPU stack is up.
