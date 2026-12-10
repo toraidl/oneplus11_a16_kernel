@@ -4,8 +4,8 @@
 > **Unified Kernel Repo**: `/home/bruce/kernel_sm8250_5.15` (`git@github.com:toraidl/kernel_sm8250_5.15.git`, `OPLUS_TARGET=kebab`).
 > **Isolation**: Strictly isolated from OPPO Find X3 (`fx3_device_analysis/` and root `PROJECT_STATE.md`).
 
-- **Last updated**: 2026-12-09 20:45 CST
-- **Current device state**: Stock/4.19 (`4.19.325-perf+ #170`, slot `_a`, `ro.boot.dtb_idx=9`, `ro.boot.dtbo_idx=3`)
+- **Last updated**: 2026-12-10 10:48 CST
+- **Current device state**: Recovery (`50a390b0`, slot `_a`, `boot_a` currently holds `boot-kebab-v25.img` `67865e63...` — zero-log wrapper bug confirmed; stock rollback `boot_ksu.img` `d7f31ee8...` archived on host)
 - **First-boot strategy**: `fastboot boot` only (non-destructive, zero partition writes until Gate 1–3 verified)
 
 ---
@@ -23,8 +23,8 @@
 |---|---|---|---|---|
 | **Stock Baseline & DTB/DTBO Extraction** | `VERIFIED` | `VERIFIED` | Board-specific | `boot_ksu.img` (`d7f31ee8...`) `dtb[9]` (`kona v2.1 SoC 19805`) + `dtbo_ksu.img` (`57d79aa1...`) `dtbo[3]` (`kona MTP 19805`, `0x4d5d`) verified. |
 | **Crash Capture (`kernel_log` / `sde68`)** | `BUILD-PASSED` | `VERIFIED` | **Shared `.ko`** | `oplus_kmsg_wb.ko` (`kernel_sm8250_5.15@2f426ff3a`) auto-probes `oplusreserve5 -> opporeserve5 -> kernel_log`. Compiled with `clang-r450784e` (Strict CFI + ThinLTO). |
-| **4.19 → 5.15 DT Migration (`dt_migrate.py`)** | `BUILD-PASSED` | `VERIFIED` | Shared tool | R01–R09 complete (incl. 6 Kona NoC `interconnect@*`, `bcm_voter`, `gcc`/`dispcc`/`gpucc`, `kgsl zap-shader`, `gmu` iommus, dynamic phandles `0x61b..0x623`). `fdtoverlay` PASS on both Find X3 (`1,142,644` B) and OnePlus 8T (`820,978` B). |
-| **Core Boot / SELinux Enforcing (`boot-kebab-v1`..`v24`)** | `FAILED` (v1–v19) / early-boot + display probe OK (v20–v22) / userspace stall at keystore2, diagnostic v24 built | `VERIFIED` | Shared `Image` | Three DT fixes verified on device (channel@0, DISP_AHB→HF_AXI, sde-reg-bus flatten; public `d67c7a6a1`/`47fae1f54`/`aa156daff`). Remaining stall: keystore2 never registers because keymaster HAL never reaches usable state (instance1 TA lookup+send then SIGABRT; instance2 silent after ion ENOTTY) — FX3 positive control is E5b-noGPU log (listener response + registration), not audio-38. SELinux ruled out (v23 permissive identical); `fx3_shmbridge_nodt=1` already active on kebab. External reviews: Devin Opus 5.5 (channel@0) + Devin SWE-2.1 (keystore chain; next step = capture HAL stderr/logcat). v24 (`877680a3…`) = fixed DTB + evidence-only wrapper (socinfo added, deps-first staged loads, periodic logcat dumps into kernel_log) awaiting one flash test judged by REC-pulled logcat sections. Device currently on stock `boot_ksu.img` (verified boot_completed=1). See `boot-v24-20261209/README.md`. |
+| **4.19 → 5.15 DT Migration (`dt_migrate.py`)** | `BUILD-PASSED` | `VERIFIED` | Shared tool | R00–R09 complete (`kernel_sm8250_5.15@5f5b48db0`): RPMh `channel@0`, DISP_HF_AXI, `sde-reg-bus` flatten, all QMP PHYs 3→2 + `0xffffffff` strip + `88e8000` reg-offset/pipe_clk + `88eb000` disabled, `ssusb` ICC nom/svs, `apps-smmu` `qcom,active-only`, `cont_splash` phandle, `kgsl` bus-tables + `gmu` `iommu-dma=disabled`. `fdtoverlay` PASS on both Find X3 (`1,144,833` B) and OnePlus 8T (`823,167` B). |
+| **Core Boot / SELinux Enforcing (`boot-kebab-v1`..`v26`)** | `BUILD-PASSED` (v26-pure + v26-diag built, awaiting flash) | `VERIFIED` | Shared `Image` | Root causes VERIFIED (2026-12-10): (1) v20–v23 `keystore2` stall caused by missing `fx3.odm_manifest_dsds=1` cmdline flag (`pack_boot.py` @ `6814c9adb`) — `/odm/etc/vintf/manifest/manifest_telephony_nfc.xml -> /proc/oplusVersion/manifest` broke `libvintf` (`NULL VINTF MANIFEST!: device`); (2) v24–v25 zero-log caused by `wrapper_v24.c` passing `uargs=NULL` to `finit_module` (`-EFAULT`) + `SYS_read` on `/sys/class/block` (`-EISDIR`). Built & offline-verified `boot-kebab-v26-pure.img` (`1dc917f6…`, Enforcing, pure stock init) and `boot-kebab-v26-diag.img` (`c9404b51…`, Permissive, pure-bypass `wrapper_v26_bypass` `94c24422…` writing kmsg + 10 s `logcat` + VINTF/USB probe to `kernel_log`@20–31 MiB). See `boot-v26-20261210/README.md`. |
 | **Display (`AMB655X` 1080×2400 60/120Hz DSC)** | `PATCHED` | `VERIFIED` | **100% Shared** | Audited `boot52` `msm_drm.ko`: all `S6E3HC3` patches (`0002`, `0012`, `0014`) are strictly gated on `strstr(panel->name, "S6E3HC3")`; `0001`/`0003`/`0004` are generic DSI CMD fixes. Safe to reuse directly on `AMB655X`. |
 | **Touch (`Synaptics S3908` @ `0x4B`)** | `NOT-STARTED` | — | **100% Shared** | Same `oplus_bsp_tp_tcm_oncell` stack as Find X3. |
 | **Wi-Fi / BT (`QCA6390` + `998000` FIFO UART)** | `NOT-STARTED` | — | **100% Shared** | Same PCIe RC0 + `qca_cld3_wlan.ko` + `msm_geni_serial` FIFO stack. |
@@ -40,7 +40,7 @@
 
 ## 3. Active Queue
 
-1. **P0 — Implement `tools/sm8250/dt_migrate.py`**: Generate migrated 5.15 DTB for `kebab` (`dtb.9.dtb`) and verify `fdtoverlay` against `dtbo.3.dtbo` with zero symbol/phandle errors.
-2. **P0 — Audit `msm_drm.ko` for `AMB655X`**: Ensure `S6E3HC3` workarounds are gated by panel compatible.
-3. **P0 — Pack & `fastboot boot` `boot-kebab-v1.img`**: Verify Gate 1 (`uname -r`, ADB, `kernel_log` writeback, `AMB655X` display, `S3908` touch).
-4. **P1 — Enforcing Vendor Split (`/vendor/lib/modules/5.15/`)**: Stage shared Wi-Fi/BT/Modem/FP/Sensor/Camera modules.
+1. **P0 — Flash & Test `boot-kebab-v26-pure.img` (`1dc917f6…`)**: Verify `fx3.odm_manifest_dsds=1` eliminates `NULL VINTF MANIFEST`, unblocks `keystore2`/`vold`, brings up USB (`88e8000.ssphy` fixed), and boots to launcher + `adb shell` (`uname -r = 5.15.197`).
+2. **P0 (Fallback) — If `v26-pure` still stalls, flash `boot-kebab-v26-diag.img` (`c9404b51…`)**: Wait ~90 s, enter Recovery, pull `kernel_log` @ 20–31 MiB to inspect `KEBABWRAP LOGCAT SNAP` and `KEBABWRAP STATE PROBE`.
+3. **P1 — Gate 2 Crash Infrastructure**: Deploy Find X3's `llkd.rc` guard (`khungtask.enable=1`) and previous-slot snapshot collector adapted to `kernel_log` (`/dev/block/sde68`).
+4. **P1 — Gate 3 Shared Subsystems (`/vendor/lib/modules/5.15/`)**: Stage Find X3-verified Touch (`S3908`), Wi-Fi/BT (`QCA6390` factory `.ko`), 5G Modem (`SDX55M` + F-b `rmnet.ko` + shutdown fix), Audio/Haptics/Sensors, then 8T-specific Goodix G5/G6 FP, Alert Slider, Camera, and 2S Charging.
