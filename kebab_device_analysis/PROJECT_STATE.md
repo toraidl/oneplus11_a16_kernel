@@ -4,7 +4,7 @@
 > **Unified Kernel Repo**: `/home/bruce/kernel_sm8250_5.15` (`git@github.com:toraidl/kernel_sm8250_5.15.git`, `OPLUS_TARGET=kebab`).
 > **Isolation**: Strictly isolated from OPPO Find X3 (`fx3_device_analysis/` and root `PROJECT_STATE.md`).
 
-- **Last updated**: 2026-12-10 14:20 CST
+- **Last updated**: 2026-12-10 14:05 CST
 - **Current device state**: Recovery (`50a390b0`, slot `_a`, `boot_a` still holds `boot-kebab-v25.img` `67865e63...`; stock rollback `boot_ksu.img` `d7f31ee8...` on host). `boot-kebab-v27-pure.img` was booted twice with `fastboot boot` (bootcount 7 = 31 min Android run, bootcount 8 = 81 s early-window capture) — zero partition writes. See `boot-v27-20261210/ONDEVICE-20261210.md`.
 - **First-boot strategy**: `fastboot boot` only (non-destructive, zero partition writes until Gate 1–3 verified)
 
@@ -40,8 +40,8 @@
 
 ## 3. Active Queue
 
-1. **P0 — USB/ADB: `msm-dwc3` never probes (v27, `VERIFIED` symptom)**: `dwc3-msm.ko` loads at 2.694 s but no `msm-dwc3 a600000.ssusb` / `dwc3: Core release` / PHY probe appears, so `UDC` writes stay `-19`. Build `boot-kebab-v28-diag` (v27 kernel+DTB + `wrapper_v26_bypass`) to dump `/sys/kernel/debug/devices_deferred`, `/sys/class/udc`, the `msm-dwc3`/`qcom-usb-ssphy-qmp`/`msm-usb-hsphy-snps-femto` driver bind lists and regulator summary into the free `20–31.6 MiB` of `kernel_log`. Suspects ranked: PHY probe deferral (regulator/clock), `usb_nop_phy` vs `usb-phy` ordering, ICC/`interconnect` deferral.
-2. **P0 — Display: kernel side OK, `composer` + `surfaceflinger` still die every ~26–51 s**: SDE/DSI/panel/splash/SMMU all probe (`sde hardware revision:0x60000000`, `FX3_SPLASH: adopt active splash`), but `SurfaceFlingerAIDL` never registers and both processes become zombies. Capture a composer tombstone (`logcat -b crash`, `/data/tombstones`) in the same v28-diag run.
+1. **P0 — Boot `boot-kebab-v28-diag.img` (`c6322083…`, built)**: v27 kernel+DTB + patched `wrapper_v26_bypass` (`f2b76a47…`), Permissive, dumps `devices_deferred` / `/sys/class/{extcon,udc}` / dwc3-PHY-smb5-pdphy bind lists / SF+composer `wchan`+`stack` into `kernel_log` `20–31 MiB`. Confirms the source-level chain `PM8150B vadc@3100 (-22) → smb5 → smb5-vbus/vconn → qpnp-pdphy → extcon (stock DTBO: ssusb extcon=<0x62c 0x39c>) → dwc3_msm_extcon_register() -517 → no UDC`. See `boot-v28-diag-20261210/README.md`.
+2. **P0 — Display: kernel side complete, userspace HANGS (not a crash loop)**: SDE/DSI/panel/splash/SMMU/GPU all probe, but `surfaceflinger` (pid 1101) and `composer` (pid 1230) stay alive without ever registering `SurfaceFlingerAIDL`; the `state: Z` bursts (66–106 lines/second) are Watchdog `crash_dump64` children, so `logcat -b crash` will be empty. Capture `wchan`/`stack` via v28-diag and re-test under Permissive (Enforcing denies `init.qti.display.sh` getattr and `vendor_display_notch_prop` read).
 3. **P0 (Fallback) — Preserve evidence before any partition write**: `kernel_log` (`/dev/block/sde68`, 33,161,216 B) ring header is `PHOENIX2.0` @4 MiB with 8 × 2 MiB slots keyed by `bootcount % 8`; early-boot evidence survives only if the phone is rebooted within ~2–3 min of a run (the ADSP/composer spam overwrites a slot in ~4 min).
 4. **P1 — Gate 2 Crash Infrastructure**: Deploy Find X3's `llkd.rc` guard (`khungtask.enable=1`) and previous-slot snapshot collector adapted to `kernel_log` (`/dev/block/sde68`).
 5. **P1 — Gate 3 Shared Subsystems (`/vendor/lib/modules/5.15/`)**: Stage Find X3-verified Touch (`S3908`), Wi-Fi/BT (`QCA6390` factory `.ko`), 5G Modem (`SDX55M` + F-b `rmnet.ko` + shutdown fix), Audio/Haptics/Sensors, then 8T-specific Goodix G5/G6 FP, Alert Slider, Camera, and 2S Charging.
