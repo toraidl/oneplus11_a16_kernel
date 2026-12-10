@@ -52,3 +52,22 @@ dmesg | tail -40
 
 If the override bind also fails, the probe error is the next thing to chase (firmware,
 gmu, or iommu). Display (`SurfaceFlingerAIDL`) stays blocked until the GPU stack is up.
+
+## v44-diag (built, not yet run)
+
+`boot-kebab-v44-diag.img` = v40-pure + wrapper `11941176…` that, once
+`/config/usb_gadget/g1/UDC` is bound, runs once per snapshot:
+
+```sh
+echo qcom,kgsl-3d0 > /sys/bus/platform/devices/3d00000.qcom,kgsl-3d0/driver_override
+echo /sys/bus/platform/devices/3d00000.qcom,kgsl-3d0 > /sys/bus/platform/drivers/kgsl-3d/bind
+ls /dev/kgsl*
+dmesg | tail -25
+```
+
+appending to `/data/local/tmp/fx3probe.txt` (root-owned, 0644, readable by
+`adb pull`), so no recovery round-trip is needed.
+
+First attempt aborted: the 8T disappeared from the host USB bus at ~17:45 before
+`adb reboot bootloader` could run (no `usb 1-2` events afterwards; only the Find X3
+remains). Replug and `fastboot boot out/kebab/boot-kebab-v44-diag.img` to continue.
