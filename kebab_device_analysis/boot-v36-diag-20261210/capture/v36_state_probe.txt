@@ -1,0 +1,32 @@
+=== KEBABWRAP STATE PROBE ===
+mount: 'none'->'/sys/kernel/debug': Device or resource busy
+---D---
+soc:qcom,msm-voip-dsp	
+soc:qcom,smp2p-npu	platform: supplier 9900000.qcom,msm_npu not ready
+3d00000.qcom,kgsl-3d0	platform: supplier 784000.qfprom not ready
+soc:regulator-dbb1	platform: supplier c440000.qcom,spmi:qcom,pm8009@a:pinctrl@c000 not ready
+soc:qcom,msm-pcm-voice	
+---E---
+/sys/class/extcon:
+extcon0
+extcon1
+extcon2
+
+/sys/class/udc:
+a600000.dwc3
+---P---
+lrwxrwxrwx 1 root root 0 1970-03-30 00:50 a600000.dwc3 -> ../../../devices/platform/soc/a600000.ssusb/a600000.dwc3
+---B---
+lrwxrwxrwx 1 root root 0 1970-03-30 00:50 /sys/bus/platform/devices/a600000.dwc3/driver -> ../../../../../bus/platform/drivers/dwc3
+---R---
+total 0
+lrwxrwxrwx 1 root root    0 1970-03-30 00:50 a600000.dwc3 -> ../../../../devices/platform/soc/a600000.ssusb/a600000.dwc3
+--w------- 1 root root 4096 1970-03-30 00:50 bind
+--w------- 1 root root 4096 1970-03-30 00:50 uevent
+--w------- 1 root root 4096 1970-03-30 00:50 unbind
+38,5432,10018523,-,caller=T448;type=1400 audit(7577449.395:744): avc:  denied  { read } for  comm="init" scontext=u:r:kernel:s0 tcontext=u:r:init:s0 tclass=file permissive=1
+38,5433,10018627,-,
+
+--- init UDC writes ---
+14,11756,46972087,-,caller=T1;init: Command 'write /config/usb_gadget/g1/UDC ${sys.usb.controller}' action=sys.usb.config=adb && sys.usb.configfs=1 && sys.usb.ffs.ready=1 (/system/etc/init/hw/init.usb.configfs.rc:51) took 150ms and succeeded
+14,11795,46990143,-,caller=T1;init: Command 'write /config/usb_gadget/g1/UDC ${sys.usb.controller}' action=sys.usb.config=adb && sys.usb.configfs=1 && sys.usb.ffs.ready=1 (/system/etc/init/hw/init.usb.configfs.rc:51) took 0ms and failed: Unable to write to file '/config/usb_gadget/g1/UDC': Unable to write file contents: Device or resource busy
