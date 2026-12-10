@@ -1,0 +1,40 @@
+=== KEBABWRAP STATE PROBE ===
+mount: 'none'->'/sys/kernel/debug': Device or resource busy
+---D---
+soc:qcom,smp2p-npu	platform: supplier 9900000.qcom,msm_npu not ready
+3d00000.qcom,kgsl-3d0	platform: supplier 784000.qfprom not ready
+soc:regulator-dbb1	platform: supplier c440000.qcom,spmi:qcom,pm8009@a:pinctrl@c000 not ready
+soc:qcom,msm-pcm-voice	
+soc:qcom,msm-voip-dsp	
+---E---
+/sys/class/extcon:
+extcon0
+extcon1
+extcon2
+
+/sys/class/udc:
+dwc3
+dwc3-of-simple
+dwc3-qcom
+msm-dwc3
+msm-eud
+msm-usb-hsphy
+msm-usb-ssphy-qmp
+qcom,qpnp-smb5
+qpnp-pdphy
+---V---
+[    2.537648] FX3SEL hb n=4 c=5 dt=1801 ph=- sb=- it=0 pr=0 st=3 t1=D/6/0 sw=415 thr=157 irq=588,339,190,185,260i,215,255i,384i D0=1:init.stock:msleep D1=101:kworker/u16:2:blk_execute_rq nD=4 t1stk=__switch_to<msleep<smb5_init_hw [qpnp_smb5_main]<smb5_probe [qpnp_smb5_main]<platform_probe<really_probe<kretprobe_trampoline.cfi_jt<driver_probe_de
+
+--- dwc3 / ssphy ---
+4,1447,2681229,-,caller=T1;msm-usb-ssphy-qmp 88e8000.ssphy: supply usb3_dp_phy_gdsc not found, using dummy regulator
+6,1448,2681372,-,caller=T1;msm-usb-ssphy-qmp 88e8000.ssphy: No separate ID extcon device
+6,1449,2681378,-,caller=T1;msm-usb-ssphy-qmp 88e8000.ssphy: extcon device c440000.qcom,spmi:qcom,pm8150b@2:qcom,usb-pdphy@1700 supports no USB charger cables; charger type tracking disabled
+6,1466,3202298,-,caller=T1;msm-dwc3 a600000.ssusb: Adding to iommu group 3
+3,1467,3202743,-,caller=T1;msm-dwc3 a600000.ssusb: DWC3-PROBE-BREADCRUMB step=probe_entry ret=0
+3,1468,3203124,-,caller=T1;msm-dwc3 a600000.ssusb: IRQ hs_phy_irq not found
+3,1469,3203781,-,caller=T1;msm-dwc3 a600000.ssusb: DWC3-PROBE-BREADCRUMB step=ahb2phy ret=0 present=0 gdsc_only=0
+3,1470,3203793,-,caller=T1;msm-dwc3 a600000.ssusb: DWC3-PROBE-BREADCRUMB step=dbm ret=0 dbm_is_1p4=0
+3,1471,3204269,-,caller=T1;msm-dwc3 a600000.ssusb: DWC3-PROBE-BREADCRUMB step=parse_params ret=0
+3,1472,3204555,-,caller=T1;msm-dwc3 a600000.ssusb: DWC3-PROBE-BREADCRUMB step=parse_core_params ret=3
+3,1473,3204740,-,caller=T1;msm-dwc3 a600000.ssusb: DWC3-PROBE-BREADCRUMB step=extcon ret=0
+3,1474,3204866,-,caller=T1;msm-dwc3 a600000.ssusb: DWC3-PROBE-BREADCRUMB step=probe_success ret=0
