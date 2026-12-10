@@ -61,8 +61,24 @@ python3 tools/sm8250/pack_boot.py --board kebab \
 
 ## 已知遗留
 
-1. **显示仍卡在 bootanim**：`sys.boot_completed` 不置位，`SurfaceFlingerAIDL` 未注册
-   （SF/composer 进程活着但阻塞）。USB 与显示已确认互不影响。
+1. **显示仍卡在 bootanim**：`sys.boot_completed` 不置位。17:05 的 live 采样：
+
+   ```text
+   init.svc.surfaceflinger                          = running
+   init.svc.qti_display_boot                        = stopped     ← 该 oneshot 没跑起来
+   init.svc.display-color-hal-1-0 / displaypanelfeature-1-0 = running
+   logcat: Waited one second for SurfaceFlingerAIDL（每 1 s 重复）
+           Unable to set property "ctl.interface_start" to
+           "aidl/SurfaceFlingerAIDL": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+   ```
+
+   SF 进程在，但从未注册 AIDL 服务；结合 v26/v27 里同一条拒绝
+   `avc: denied { getattr } … path="/product/bin/init.qti.display.sh"
+   scontext=u:r:init:s0 tcontext=u:object_r:vendor_sys_qti_display_exec:s0`
+   （导致 `start vendor_sys_qti_display` 直接失败），下一轮应优先核对
+   **FX3SEL lazy-label 补丁是否把 `/product` 下的文件标错**，而不是继续查 SDM/HWC。
+
+   USB 与显示已确认互不影响。
 2. **插拔自动化仍是补丁级**：`usbpd` 在 IIO 缺失时不会根据 `present/online` 触发
    `EXTCON_USB`，所以拔插后重新枚举仍可能不完整。长期方案见
    `../boot-v37-diag-20261210/FINDINGS.md` 的路线 A（补 pdphy `io-channels`）。
