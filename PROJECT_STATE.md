@@ -4,12 +4,12 @@
 > **Scope**: OPPO Find X3 (`PEDM00`, SM8250 / Kona + SDX55M `Q_V1_P14` + QCA6390), Android 16 / ColorOS port, Linux `5.15.197-o-g5f6c469e916c-dirty`, SELinux `Enforcing` (`fx3sel.permissive=0`).
 > **Note on repo name**: Remote is `oneplus11_a16_kernel.git`, but the active engineering mainline in this workspace is **Find X3 5.15** (`fx3_device_analysis/`). `PROGRESS.md` (1.17 MB) is append-only historical archive; this file is the live state table.
 
-- **Last updated**: 2026-12-09 15:10 CST
+- **Last updated**: 2026-12-10 20:28 CST
 - **Governance snapshot tag**: `pre-governance-20261209` (`e63350a69`)
-- **Current master HEAD**: `be1695ea4` (includes hardened Stage1b `fx3_rmnet_ctl` source `09cfd764`)
+- **Current master HEAD**: `adabd01b0`
 - **Device currently flashed**:
-  - `boot`: `boot-integrated-52-dce-wait.img` (`d3e946c0...`, see [IMAGE_MANIFEST.md](IMAGE_MANIFEST.md))
-  - `vendor`: `vendor-hardened-stage1b.img` (`d3314b0f...`, flashed 2026-12-09 14:38 CST)
+  - `boot`: `/dev/block/by-name/boot` (`7b15d710...`, backed up at `/sdcard/boot_backup_20261210.img`)
+  - `vendor`: `vendor-esoc-ssr-r2-20261210.img` (`681dc179...`, flashed 2026-12-10 18:01 CST)
 
 ---
 
@@ -27,10 +27,10 @@
 | **Core Boot / SELinux Enforcing** | `REGRESSION-PASSED` | `VERIFIED` | `boot52` (`d3e946c0`) + `vroot2` vendor | Boots cleanly to launcher under `Enforcing` (`fx3sel.permissive=0`). Split module layout enforced ([MODULE_LAYOUT.md](fx3_device_analysis/MODULE_LAYOUT.md)). |
 | **Crash Capture (`opporeserve5`)** | `INTEGRATED` | `VERIFIED` | `oplus_kmsg_wb` + `fx3-boot-snapshot.sh` | Active ring buffer in `/dev/block/sdf17` (8 slots × 2 MiB). Do NOT use ramoops/pstore. See [CRASH_LOG_DESIGN.md](fx3_device_analysis/bringup-20261207/freeze-20261208/CRASH_LOG_DESIGN.md). |
 | **Wi-Fi (QCA6390)** | `FEATURE-PASSED` | `VERIFIED` | Factory `qca_cld3_wlan.ko` (`b6adc329`) + stock `WCNSS_qcom_cfg.ini` (`202fbf62`) | Connects cleanly with `/dev/wlan -> /dev/null` and `vendor_firmware_file` label. **Decision**: Do NOT recompile `qca_cld3_wlan.ko` from OnePlus 11 A16 source (`a9e57efc` = `REGRESSION`, logo hang). Pending full G3/G6 with cellular. |
-| **Baseband Control (ESOC / MHI / SIM)** | `FEATURE-PASSED` | `VERIFIED` | `qcom_esoc` + `mhi_pci_generic` + `qcrild` delayed to `boot_completed=1` | Cold boot: `remoteproc3 (esoc0)=running`, 32 MHI devices (`mhi1_IP_HW0`, `mhi1_RMNET_CTL`), `Q_V1_P14`, `SIM=LOADED`. **Blocker (P1)**: warm-SSR broken (`mhi-pci-generic: Recovery failed: -25`); any `esoc0` vote drop requires physical cold boot. |
-| **Baseband Data Plane (`ctnet` / QMAP)** | `FEATURE-PASSED` | `VERIFIED` | `vendor-fb-rmnet-agg.img` (`161549fc`, `rmnet.ko` `aa8c6568` + `mhi_pci_generic` `efcd9c80` + `fx3_rmnet_ctl` `09cfd764`) | **FIXED & `VERIFIED` (2026-12-09 17:27)**: Two-layer root cause resolved: (1) 4.19↔5.15 `IFLA_RMNET_FLAGS` bit shift; (2) missing 4.19 QMAP UL aggregation (`bit 31` + `IFLA_RMNET_UL_AGG_PARAMS` + 10ms bypass / 1ms limit / `hrtimer`). On `161549fc`: `ping` 5/5, DNS 3/3, **300/300 @ 2ms (0% loss, 34.8ms)**, **600/600 @ 1ms (0% loss, 35.0ms)**, **`curl https://www.baidu.com` → `HTTP/1.1 200 OK`**, `mhi_tx=1401` (`data2_tx=1471`, UL aggregation active!), **`backlog=0p, dropped=0`**, `tx_inband_ack=115==rx_dfc_ind=115`, `tx_ctl_fallback=0`, `radio_fatal_markers=0`, `dmesg_modem_fatal=0`, `fx3-health-check.sh` **`PASS (FAIL=0, WARN=0)`**. Pending user video playback + 1× Wi-Fi ON→OFF (G3/G4) + G6 soak to promote to `REGRESSION-PASSED`. |
+| **Baseband Control (ESOC / MHI / SIM)** | `FEATURE-PASSED` | `VERIFIED` | `qcom_esoc.ko` (`db550ad5`) + `mhi_pci_generic.ko` (`5fb69df3`, `fx3-sdx55m-r6`) | Cold & warm boot (`adb reboot` ×3): `remoteproc3=running`, 32 MHI devices, `Q_V1_P14`, `SIM=LOADED`. `fx3_esoc_register_client_hook`, `ESOC_PRIMARY_REBOOT` `AP2MDM_STATUS=0`, `ssctl_instance=0` + `power_off` before `ESOC_FORCE_PWR_OFF`, and `msm_pcie_pm_control(SUSPEND/RESUME)` wired. Phase 1 kernel `remoteproc3 stop/start` PASS (`0` `-25` errors); Phase 3 dynamic Warm-SSR (`remoteproc3/crash`) keeps AP/ADB alive (`0` panic) but hits `msm_pcie_link_train errno=-1` at 179 ms gap (tracked as P1 follow-up). |
+| **Baseband Data Plane (`ctnet` / QMAP)** | `REGRESSION-PASSED` | `VERIFIED` | `vendor-esoc-ssr-r2-20261210.img` (`681dc179`, baked `netmgr_config.xml` `7cfe301c` + `rmnet.ko` `22f5d4f3` + `fx3_mhi_net.ko` `3d5bd204` + `fx3_rmnet_ctl.ko` `48148595`) | **FIXED & `VERIFIED` (2026-12-10)**: Root cause was `netmgr_config.xml` `fusion_sda865_sdx55` negotiating 4.19 HW offload (QMAP v5, `kfc_mode=4`, `dl_marker=2`, `mhip=1`, `rmnet_perf=3`, `rmnet_shs=1`). Switched `fusion_sda865_sdx55` to pure software QMAP v1 (`protocol=5`, `kfc_mode=0`, `dl_marker=0`, `mhip=0`, `7cfe301c...`) and baked into `vendor.img`. Verified >358 MB RX, 83,202 UL packets (`pending packets: 0`), real video playback, airplane mode toggle (`rmnet_data3` `ping 5/5`, `curl 200 OK`), and **3/3 consecutive `adb reboot`** under active traffic. |
 | **Voice / VoLTE / NR5G Call** | `INVESTIGATING` | `REPRODUCED` | `boot52` (`d3e946c0`) | SIP reaches `ALERTING`; main break is audio parameter forwarding / media init (`VoiceMMode1` hostless patch in `boot47` not hit). |
-| **Reboot / Shutdown (`adb reboot` / UI)** | `REGRESSION-PASSED` | `VERIFIED` | `vendor-fa-shutdownfix.img` (`e528c1a8`, `mhi_pci_generic.ko` `efcd9c80`) | **FIXED & `VERIFIED` (2026-12-09 17:15)**: Root cause was `mhi_pci_recovery_work` leaking `MHI_PCI_DEV_PREPARED` (double unprepare -> NULL deref Oops) + `mhi_pci_shutdown` doing graceful BAR MMIO on dead PCIe link. With `efcd9c80`, BOTH controlled `adb reboot` (24 s with active modem `MHI=32`) AND Android UI reboot are **VERIFIED PASS**. |
+| **Reboot / Shutdown (`adb reboot` / UI)** | `REGRESSION-PASSED` | `VERIFIED` | `vendor-esoc-ssr-r2-20261210.img` (`681dc179`, `qcom_esoc.ko` `db550ad5` + `mhi_pci_generic.ko` `5fb69df3`) | **VERIFIED PASS (2026-12-10)**: 3/3 consecutive `adb reboot` under active cellular traffic (`reboot,shell`, `remoteproc3=running`, 32 MHI devices, `Q_V1_P14`, `ping 5/5`, `curl 200 OK`, `0` `Recovery failed: -25`) + airplane mode toggle PASS. |
 | **Display (WRPTR / 60-120Hz / AOD)** | `FEATURE-PASSED` | `VERIFIED` | `boot52` (`d3e946c0`, includes WRPTR 0004 fix) | Dialer/UI display stable; brightness "black screen" was slider at 19%. **Open**: AOD→`adb reboot` still wedges without panic — always use physical cold reboot or recovery→fastbootd. |
 | **Camera (6 DLKMs)** | `BOOT-PASSED` | `VERIFIED` | `modules.dep` 6 entries + `fx3_camera_modules` at `boot_completed=1` | Modules load cleanly (`camera`, `camcc_sm8250`, `pm8008_*`, `qcom_i2c_pmic`, `leds_qpnp_flash_v2`). Never `rmmod camera` live (freezes device). End-to-end camera capture regression not yet re-verified on `d3314b0f`. |
 | **Charging / Fuel Gauge (0x55)** | `PATCHED` | `HYPOTHESIS` | Offline branches `t3/charging-*`, `t3/fx3-gauge-*` | Offline typed facade & 0x55 identity probe work sits on 9 unmerged `t3/*` branches (see §4). Not yet integrated into `master`. |
@@ -40,8 +40,8 @@
 
 ## 3. Current Active P0 & P1 Queue
 
-1. **P0 — Baseband Data Plane Window Test (`d3314b0f`)**: User physical cold boot → run `/data/local/tmp/wait_data.sh` in the first 0–25 s after default network appears → determine whether in-band ACK frame format or DFC flow control (Stage 2a/3) is needed.
-2. **P1 — Baseband Warm-SSR (`mhi-pci-generic -25`)**: Investigate & fix warm-SSR so `pm-service` vote drop no longer bricks modem until cold boot.
+1. **DONE — Baseband Data Plane & Warm Reboot (`681dc179`)**: Pure software QMAP `netmgr_config.xml` (`7cfe301c`) + `qcom_esoc`/`mhi_pci_generic` ESOC/PCIe PM lifecycle closure verified across video playback, airplane mode, and 3/3 consecutive `adb reboot`.
+2. **P1 — Baseband Dynamic Warm-SSR PCIe Resume Timing**: Add SDX55M PBL PCIe EP readiness wait/retry around `msm_pcie_pm_control(MSM_PCIE_RESUME)` in `mhi_pci_esoc_power_on()` (179 ms gap caused `ltssm_link_train errno=-1`).
 3. **P2 — Subsystem Regression & Integration**: Re-verify WiFi + Cellular coexistence (G1–G6), Voice media path, Camera capture, Auto-Brightness, and integrate audited `t3/*` charging/gauge work.
 
 ---

@@ -1,0 +1,435 @@
+--- Kbuild.orig	2026-12-10 17:48:54.613748449 +0800
++++ Kbuild	2026-12-10 17:50:23.062572013 +0800
+@@ -1,2 +1,7 @@
+ obj-m += mhi_pci_generic.o
+ mhi_pci_generic-y := pci_generic.o
++
++ccflags-y += -I$(src)/../qcom_esoc/include \
++	     -I$(src)/../qcom_esoc/include/uapi \
++	     -I/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/modem-fix/work/mhi-cohort/include \
++	     -DCONFIG_QCOM_ESOC_CLIENT=1 -DCONFIG_PCI_MSM=1
+--- pci_generic.c.orig	2026-12-10 17:48:54.611736486 +0800
++++ pci_generic.c	2026-12-10 17:49:48.975395630 +0800
+@@ -12,8 +12,11 @@
+ #include <linux/atomic.h>
+ #include <linux/delay.h>
+ #include <linux/device.h>
++#include <linux/esoc_client.h>
+ #include <linux/mhi.h>
+ #include <linux/module.h>
++#include <linux/msm_pcie.h>
++#include <linux/mutex.h>
+ #include <linux/pci.h>
+ #include <linux/pm_runtime.h>
+ #include <linux/timer.h>
+@@ -24,7 +27,7 @@
+ #define MHI_PCI_DEFAULT_BAR_NUM 0
+ 
+ /* FX3: build identity, printed by probe and exposed via MODULE_VERSION. */
+-#define FX3_MHI_BUILD_ID "fx3-sdx55m-r5-sd1"
++#define FX3_MHI_BUILD_ID "fx3-sdx55m-r6-esoc-ssr"
+ 
+ /*
+  * FX3 bring-up safety gates:
+@@ -1008,7 +1011,7 @@
+ 	{  }
+ };
+ MODULE_DEVICE_TABLE(pci, mhi_pci_id_table);
+-MODULE_VERSION("fx3-sdx55m-r4");
++MODULE_VERSION("fx3-sdx55m-r6");
+ 
+ enum mhi_pci_device_status {
+ 	MHI_PCI_DEV_STARTED,
+@@ -1016,6 +1019,7 @@
+ 	MHI_PCI_DEV_REGISTERED,
+ 	MHI_PCI_DEV_PREPARED,
+ 	MHI_PCI_DEV_RPM_ACTIVE,
++	MHI_PCI_DEV_LINK_SUSPENDED,
+ };
+ 
+ struct mhi_pci_device {
+@@ -1025,6 +1029,9 @@
+ 	struct work_struct recovery_work;
+ 	struct delayed_work bringup_work;
+ 	struct timer_list health_check_timer;
++	struct mutex pm_mutex;
++	struct esoc_client_hook esoc_hook;
++	bool esoc_hook_registered;
+ 	unsigned long status;
+ };
+ 
+@@ -1265,7 +1272,7 @@
+ 		goto err_try_reset;
+ 	set_bit(MHI_PCI_DEV_PREPARED, &mhi_pdev->status);
+ 
+-	err = mhi_sync_power_up(mhi_cntrl);
++	err = mhi_async_power_up(mhi_cntrl);
+ 	if (err)
+ 		goto err_unprepare;
+ 
+@@ -1301,6 +1308,12 @@
+ 		return;
+ 
+ 	if (!mhi_pci_is_alive(mhi_cntrl)) {
++		if (mhi_pdev->esoc_hook_registered) {
++			dev_err(mhi_cntrl->cntrl_dev,
++				"FX3 %s: link dead, deferring recovery to qcom_esoc\n",
++				FX3_MHI_BUILD_ID);
++			return;
++		}
+ 		dev_err(mhi_cntrl->cntrl_dev, "Device died\n");
+ 		queue_work(system_long_wq, &mhi_pdev->recovery_work);
+ 		return;
+@@ -1458,6 +1471,164 @@
+ 	return 0;
+ }
+ 
++static void mhi_pci_esoc_mdm_crash(void *priv)
++{
++	struct mhi_pci_device *mhi_pdev = priv;
++	struct pci_dev *pdev = to_pci_dev(mhi_pdev->mhi_cntrl.cntrl_dev);
++
++	atomic_set(&fx3_esoc_crashed, 1);
++	smp_wmb();
++	del_timer(&mhi_pdev->health_check_timer);
++	dev_err(&pdev->dev,
++		"FX3 %s: esoc mdm_crash hook -> blocked BAR0 MMIO & stopped health_check\n",
++		FX3_MHI_BUILD_ID);
++}
++
++static void mhi_pci_esoc_power_off(void *priv, unsigned int flags)
++{
++	struct mhi_pci_device *mhi_pdev = priv;
++	struct mhi_controller *mhi_cntrl = &mhi_pdev->mhi_cntrl;
++	struct pci_dev *pdev = to_pci_dev(mhi_cntrl->cntrl_dev);
++	bool crashed = !!(flags & ESOC_HOOK_MDM_CRASH);
++	int err;
++
++	dev_info(&pdev->dev, "FX3 %s: esoc power_off hook (flags=0x%x crashed=%d)\n",
++		 FX3_MHI_BUILD_ID, flags, crashed);
++
++	cancel_delayed_work_sync(&mhi_pdev->bringup_work);
++	del_timer_sync(&mhi_pdev->health_check_timer);
++	cancel_work_sync(&mhi_pdev->recovery_work);
++
++	mutex_lock(&mhi_pdev->pm_mutex);
++
++	if (crashed) {
++		atomic_set(&fx3_esoc_crashed, 1);
++		smp_wmb();
++	}
++
++	if (test_and_clear_bit(MHI_PCI_DEV_STARTED, &mhi_pdev->status))
++		mhi_power_down(mhi_cntrl, false);
++
++	if (test_and_clear_bit(MHI_PCI_DEV_PREPARED, &mhi_pdev->status))
++		mhi_unprepare_after_power_down(mhi_cntrl);
++
++	if (!test_and_set_bit(MHI_PCI_DEV_LINK_SUSPENDED, &mhi_pdev->status)) {
++		if (!crashed)
++			pci_set_power_state(pdev, PCI_D3hot);
++		err = msm_pcie_pm_control(MSM_PCIE_SUSPEND,
++					  pci_domain_nr(pdev->bus),
++					  pdev, NULL,
++					  crashed ? MSM_PCIE_CONFIG_LINKDOWN : 0);
++		if (err) {
++			dev_err(&pdev->dev,
++				"FX3 %s: msm_pcie_pm_control(SUSPEND) failed: %d\n",
++				FX3_MHI_BUILD_ID, err);
++			clear_bit(MHI_PCI_DEV_LINK_SUSPENDED, &mhi_pdev->status);
++		} else {
++			dev_info(&pdev->dev,
++				 "FX3 %s: PCIe RC%d suspended cleanly\n",
++				 FX3_MHI_BUILD_ID, pci_domain_nr(pdev->bus));
++		}
++	}
++
++	mutex_unlock(&mhi_pdev->pm_mutex);
++}
++
++static int mhi_pci_esoc_power_on(void *priv, unsigned int flags)
++{
++	struct mhi_pci_device *mhi_pdev = priv;
++	struct mhi_controller *mhi_cntrl = &mhi_pdev->mhi_cntrl;
++	struct pci_dev *pdev = to_pci_dev(mhi_cntrl->cntrl_dev);
++	int err;
++
++	mutex_lock(&mhi_pdev->pm_mutex);
++
++	if (test_bit(MHI_PCI_DEV_STARTED, &mhi_pdev->status) ||
++	    (!test_bit(MHI_PCI_DEV_LINK_SUSPENDED, &mhi_pdev->status) &&
++	     delayed_work_pending(&mhi_pdev->bringup_work))) {
++		dev_info(&pdev->dev,
++			 "FX3 %s: esoc power_on: already active/bringing up, skipping\n",
++			 FX3_MHI_BUILD_ID);
++		mutex_unlock(&mhi_pdev->pm_mutex);
++		return 0;
++	}
++
++	dev_info(&pdev->dev, "FX3 %s: esoc power_on hook (flags=0x%x)\n",
++		 FX3_MHI_BUILD_ID, flags);
++
++	atomic_set(&fx3_esoc_crashed, 0);
++	smp_wmb();
++
++	if (test_bit(MHI_PCI_DEV_LINK_SUSPENDED, &mhi_pdev->status)) {
++		err = msm_pcie_pm_control(MSM_PCIE_RESUME,
++					  pci_domain_nr(pdev->bus),
++					  pdev, NULL, 0);
++		if (err) {
++			dev_err(&pdev->dev,
++				"FX3 %s: msm_pcie_pm_control(RESUME) failed: %d\n",
++				FX3_MHI_BUILD_ID, err);
++			mutex_unlock(&mhi_pdev->pm_mutex);
++			return err;
++		}
++		clear_bit(MHI_PCI_DEV_LINK_SUSPENDED, &mhi_pdev->status);
++		dev_info(&pdev->dev,
++			 "FX3 %s: PCIe RC%d resumed cleanly\n",
++			 FX3_MHI_BUILD_ID, pci_domain_nr(pdev->bus));
++	}
++
++	pci_set_power_state(pdev, PCI_D0);
++	pci_load_saved_state(pdev, mhi_pdev->pci_state);
++	pci_restore_state(pdev);
++	pci_set_master(pdev);
++
++	err = fx3_mhi_pci_audit(pdev);
++	if (err) {
++		mutex_unlock(&mhi_pdev->pm_mutex);
++		return err;
++	}
++
++	if (!test_bit(MHI_PCI_DEV_REGISTERED, &mhi_pdev->status)) {
++		err = mhi_register_controller(mhi_cntrl, mhi_pdev->cfg);
++		if (err) {
++			dev_err(&pdev->dev,
++				"FX3 %s: mhi_register_controller failed: %d\n",
++				FX3_MHI_BUILD_ID, err);
++			mutex_unlock(&mhi_pdev->pm_mutex);
++			return err;
++		}
++		set_bit(MHI_PCI_DEV_REGISTERED, &mhi_pdev->status);
++	}
++
++	err = mhi_prepare_for_power_up(mhi_cntrl);
++	if (err) {
++		dev_err(&pdev->dev,
++			"FX3 %s: mhi_prepare_for_power_up failed: %d\n",
++			FX3_MHI_BUILD_ID, err);
++		mutex_unlock(&mhi_pdev->pm_mutex);
++		return err;
++	}
++	set_bit(MHI_PCI_DEV_PREPARED, &mhi_pdev->status);
++
++	err = mhi_async_power_up(mhi_cntrl);
++	if (err) {
++		dev_err(&pdev->dev,
++			"FX3 %s: mhi_async_power_up failed: %d\n",
++			FX3_MHI_BUILD_ID, err);
++		if (test_and_clear_bit(MHI_PCI_DEV_PREPARED, &mhi_pdev->status))
++			mhi_unprepare_after_power_down(mhi_cntrl);
++		mutex_unlock(&mhi_pdev->pm_mutex);
++		return err;
++	}
++
++	set_bit(MHI_PCI_DEV_STARTED, &mhi_pdev->status);
++	mod_timer(&mhi_pdev->health_check_timer, jiffies + HEALTH_CHECK_PERIOD);
++	dev_info(&pdev->dev, "FX3 %s: esoc power_on completed (async BHI -> SAHARA)\n",
++		 FX3_MHI_BUILD_ID);
++
++	mutex_unlock(&mhi_pdev->pm_mutex);
++	return 0;
++}
++
+ static void mhi_pci_bringup_work(struct work_struct *work)
+ {
+ 	struct mhi_pci_device *mhi_pdev = container_of(to_delayed_work(work),
+@@ -1467,17 +1638,39 @@
+ 	struct pci_dev *pdev = to_pci_dev(mhi_cntrl->cntrl_dev);
+ 	int err;
+ 
++	if (!mhi_pdev->esoc_hook_registered) {
++		err = fx3_esoc_register_client_hook(0, &mhi_pdev->esoc_hook);
++		if (!err) {
++			mhi_pdev->esoc_hook_registered = true;
++			dev_info(&pdev->dev,
++				 "FX3 %s: registered esoc0 client hook (deferred)\n",
++				 FX3_MHI_BUILD_ID);
++		} else {
++			dev_warn(&pdev->dev,
++				 "FX3 %s: deferred esoc0 hook registration failed: %d\n",
++				 FX3_MHI_BUILD_ID, err);
++		}
++	}
++
++	mutex_lock(&mhi_pdev->pm_mutex);
++
++	if (test_bit(MHI_PCI_DEV_STARTED, &mhi_pdev->status) ||
++	    test_bit(MHI_PCI_DEV_LINK_SUSPENDED, &mhi_pdev->status)) {
++		mutex_unlock(&mhi_pdev->pm_mutex);
++		return;
++	}
++
+ 	dev_info(&pdev->dev, "FX3 %s: deferred bringup start (max_stage=%u defer_ms=%u rpm=%d)\n",
+ 		 FX3_MHI_BUILD_ID, fx3_max_stage, fx3_defer_ms, fx3_enable_rpm);
+ 
+ 	err = fx3_mhi_pci_audit(pdev);
+ 	if (err)
+-		return;
++		goto out_unlock;
+ 
+ 	if (fx3_max_stage <= 1) {
+ 		dev_info(&pdev->dev, "FX3 %s: stopping after stage 1 (no BAR0 MMIO)\n",
+ 			 FX3_MHI_BUILD_ID);
+-		return;
++		goto out_unlock;
+ 	}
+ 
+ 	dev_info(&pdev->dev, "FX3 %s: stage 2: calling mhi_register_controller\n",
+@@ -1487,7 +1680,7 @@
+ 		dev_err(&pdev->dev,
+ 			"FX3 %s: mhi_register_controller failed: %d\n",
+ 			FX3_MHI_BUILD_ID, err);
+-		return;
++		goto out_unlock;
+ 	}
+ 	set_bit(MHI_PCI_DEV_REGISTERED, &mhi_pdev->status);
+ 	dev_info(&pdev->dev, "FX3 %s: stage 2 ok: %s soc=%u:%u rev=%u.%u\n",
+@@ -1498,7 +1691,7 @@
+ 	if (fx3_max_stage <= 2) {
+ 		dev_info(&pdev->dev, "FX3 %s: stopping after stage 2\n",
+ 			 FX3_MHI_BUILD_ID);
+-		return;
++		goto out_unlock;
+ 	}
+ 
+ 	dev_info(&pdev->dev, "FX3 %s: stage 3: calling mhi_prepare_for_power_up\n",
+@@ -1508,7 +1701,7 @@
+ 		dev_err(&pdev->dev,
+ 			"FX3 %s: mhi_prepare_for_power_up failed: %d\n",
+ 			FX3_MHI_BUILD_ID, err);
+-		return;
++		goto out_unlock;
+ 	}
+ 	set_bit(MHI_PCI_DEV_PREPARED, &mhi_pdev->status);
+ 	dev_info(&pdev->dev, "FX3 %s: stage 3 ok: bhi_off=0x%lx\n",
+@@ -1518,7 +1711,7 @@
+ 	if (fx3_max_stage <= 3) {
+ 		dev_info(&pdev->dev, "FX3 %s: stopping after stage 3\n",
+ 			 FX3_MHI_BUILD_ID);
+-		return;
++		goto out_unlock;
+ 	}
+ 
+ 	/*
+@@ -1534,7 +1727,7 @@
+ 		dev_err(&pdev->dev,
+ 			"FX3 %s: mhi_async_power_up failed: %d\n",
+ 			FX3_MHI_BUILD_ID, err);
+-		return;
++		goto out_unlock;
+ 	}
+ 
+ 	set_bit(MHI_PCI_DEV_STARTED, &mhi_pdev->status);
+@@ -1550,6 +1743,9 @@
+ 		pm_runtime_put_noidle(&pdev->dev);
+ 		set_bit(MHI_PCI_DEV_RPM_ACTIVE, &mhi_pdev->status);
+ 	}
++
++out_unlock:
++	mutex_unlock(&mhi_pdev->pm_mutex);
+ }
+ 
+ static int mhi_pci_probe(struct pci_dev *pdev, const struct pci_device_id *id)
+@@ -1571,6 +1767,7 @@
+ 	INIT_WORK(&mhi_pdev->recovery_work, mhi_pci_recovery_work);
+ 	INIT_DELAYED_WORK(&mhi_pdev->bringup_work, mhi_pci_bringup_work);
+ 	timer_setup(&mhi_pdev->health_check_timer, health_check, 0);
++	mutex_init(&mhi_pdev->pm_mutex);
+ 
+ 	mhi_cntrl_config = info->config;
+ 	mhi_pdev->cfg = mhi_cntrl_config;
+@@ -1630,6 +1827,23 @@
+ 		goto err_disable_reporting;
+ 	}
+ 
++	mhi_pdev->esoc_hook.name = "mhi_pci_generic";
++	mhi_pdev->esoc_hook.priv = mhi_pdev;
++	mhi_pdev->esoc_hook.prio = ESOC_MHI_HOOK;
++	mhi_pdev->esoc_hook.esoc_link_power_on = mhi_pci_esoc_power_on;
++	mhi_pdev->esoc_hook.esoc_link_power_off = mhi_pci_esoc_power_off;
++	mhi_pdev->esoc_hook.esoc_link_mdm_crash = mhi_pci_esoc_mdm_crash;
++	err = fx3_esoc_register_client_hook(0, &mhi_pdev->esoc_hook);
++	if (!err) {
++		mhi_pdev->esoc_hook_registered = true;
++		dev_info(&pdev->dev, "FX3 %s: registered esoc0 client hook\n",
++			 FX3_MHI_BUILD_ID);
++	} else {
++		dev_info(&pdev->dev,
++			 "FX3 %s: esoc0 client hook deferred (%d), will retry in bringup_work\n",
++			 FX3_MHI_BUILD_ID, err);
++	}
++
+ 	/*
+ 	 * FX3: defer BAR0 MMIO + MHI registration/power-up until after
+ 	 * msm_pcie_enumerate() finishes pci_host_probe(), sets dev->enumerated,
+@@ -1653,10 +1867,17 @@
+ 	struct mhi_pci_device *mhi_pdev = pci_get_drvdata(pdev);
+ 	struct mhi_controller *mhi_cntrl = &mhi_pdev->mhi_cntrl;
+ 
++	if (mhi_pdev->esoc_hook_registered) {
++		fx3_esoc_unregister_client_hook(0, &mhi_pdev->esoc_hook);
++		mhi_pdev->esoc_hook_registered = false;
++	}
++
+ 	cancel_delayed_work_sync(&mhi_pdev->bringup_work);
+ 	del_timer_sync(&mhi_pdev->health_check_timer);
+ 	cancel_work_sync(&mhi_pdev->recovery_work);
+ 
++	mutex_lock(&mhi_pdev->pm_mutex);
++
+ 	if (test_and_clear_bit(MHI_PCI_DEV_STARTED, &mhi_pdev->status))
+ 		mhi_power_down(mhi_cntrl, true);
+ 
+@@ -1669,6 +1890,9 @@
+ 
+ 	if (test_and_clear_bit(MHI_PCI_DEV_REGISTERED, &mhi_pdev->status))
+ 		mhi_unregister_controller(mhi_cntrl);
++
++	mutex_unlock(&mhi_pdev->pm_mutex);
++
+ 	pci_disable_pcie_error_reporting(pdev);
+ }
+ 
+@@ -1681,6 +1905,8 @@
+ 	del_timer_sync(&mhi_pdev->health_check_timer);
+ 	cancel_work_sync(&mhi_pdev->recovery_work);
+ 
++	mutex_lock(&mhi_pdev->pm_mutex);
++
+ 	/*
+ 	 * Match 4.19 mhi_qcom: esoc reboot notifier may have already reset or
+ 	 * powered down SDX55M; avoid graceful BAR MMIO, unregister, and D3hot.
+@@ -1689,6 +1915,8 @@
+ 		mhi_power_down(mhi_cntrl, false);
+ 	if (test_and_clear_bit(MHI_PCI_DEV_PREPARED, &mhi_pdev->status))
+ 		mhi_unprepare_after_power_down(mhi_cntrl);
++
++	mutex_unlock(&mhi_pdev->pm_mutex);
+ }
+ 
+ static void mhi_pci_reset_prepare(struct pci_dev *pdev)
+@@ -1737,10 +1965,10 @@
+ 		return;
+ 	}
+ 
+-	err = mhi_sync_power_up(mhi_cntrl);
++	err = mhi_async_power_up(mhi_cntrl);
+ 	if (err) {
+ 		dev_err(&pdev->dev,
+-			"FX3 %s: mhi_sync_power_up failed: %d\n",
++			"FX3 %s: mhi_async_power_up failed: %d\n",
+ 			FX3_MHI_BUILD_ID, err);
+ 		mhi_unprepare_after_power_down(mhi_cntrl);
+ 		return;

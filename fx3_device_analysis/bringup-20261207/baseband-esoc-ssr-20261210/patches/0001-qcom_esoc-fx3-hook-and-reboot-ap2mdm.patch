@@ -1,0 +1,171 @@
+--- include/linux/esoc_client.h.orig	2026-12-10 17:48:54.606048393 +0800
++++ include/linux/esoc_client.h	2026-12-10 17:49:07.286653496 +0800
+@@ -48,6 +48,10 @@
+ 				struct esoc_client_hook *client_hook);
+ int esoc_unregister_client_hook(struct esoc_desc *desc,
+ 				struct esoc_client_hook *client_hook);
++int fx3_esoc_register_client_hook(int esoc_id,
++				    struct esoc_client_hook *client_hook);
++int fx3_esoc_unregister_client_hook(int esoc_id,
++				      struct esoc_client_hook *client_hook);
+ 
+ #else
+ struct esoc_desc *devm_register_esoc_client(struct device *dev,
+@@ -77,5 +81,15 @@
+ {
+ 	return -EPERM;
+ }
++int fx3_esoc_register_client_hook(int esoc_id,
++				    struct esoc_client_hook *client_hook)
++{
++	return -EPERM;
++}
++int fx3_esoc_unregister_client_hook(int esoc_id,
++				      struct esoc_client_hook *client_hook)
++{
++	return -EPERM;
++}
+ #endif
+ #endif
+--- esoc_client.c.orig	2026-12-10 17:48:54.607968776 +0800
++++ esoc_client.c	2026-12-10 17:49:07.287653481 +0800
+@@ -189,3 +189,62 @@
+ 	return -EINVAL;
+ }
+ EXPORT_SYMBOL(esoc_unregister_client_hook);
++
++int fx3_esoc_register_client_hook(int esoc_id,
++				    struct esoc_client_hook *client_hook)
++{
++	struct esoc_clink *esoc_clink;
++
++	if (IS_ERR_OR_NULL(client_hook) ||
++	    client_hook->prio >= ESOC_MAX_HOOKS) {
++		pr_err("%s: Invalid parameters\n", __func__);
++		return -EINVAL;
++	}
++
++	esoc_clink = get_esoc_clink(esoc_id);
++	if (IS_ERR_OR_NULL(esoc_clink))
++		return -EPROBE_DEFER;
++
++	if (esoc_clink->client_hook[client_hook->prio] != NULL) {
++		put_esoc_clink(esoc_clink);
++		return -EBUSY;
++	}
++
++	esoc_clink->client_hook[client_hook->prio] = client_hook;
++	dev_info(&esoc_clink->dev,
++		 "fx3_esoc: registered client hook '%s' (prio=%d)\n",
++		 client_hook->name ? client_hook->name : "unknown",
++		 client_hook->prio);
++	return 0;
++}
++EXPORT_SYMBOL(fx3_esoc_register_client_hook);
++
++int fx3_esoc_unregister_client_hook(int esoc_id,
++				      struct esoc_client_hook *client_hook)
++{
++	struct esoc_clink *esoc_clink;
++
++	if (IS_ERR_OR_NULL(client_hook) ||
++	    client_hook->prio >= ESOC_MAX_HOOKS)
++		return -EINVAL;
++
++	esoc_clink = get_esoc_clink(esoc_id);
++	if (IS_ERR_OR_NULL(esoc_clink))
++		return -ENODEV;
++
++	if (esoc_clink->client_hook[client_hook->prio] != client_hook) {
++		put_esoc_clink(esoc_clink);
++		return -EINVAL;
++	}
++
++	esoc_clink->client_hook[client_hook->prio] = NULL;
++	dev_info(&esoc_clink->dev,
++		 "fx3_esoc: unregistered client hook '%s' (prio=%d)\n",
++		 client_hook->name ? client_hook->name : "unknown",
++		 client_hook->prio);
++	/* Release both this lookup's ref and the register-time ref */
++	put_esoc_clink(esoc_clink);
++	put_esoc_clink(esoc_clink);
++	return 0;
++}
++EXPORT_SYMBOL(fx3_esoc_unregister_client_hook);
+--- esoc-mdm-4x.c.orig	2026-12-10 17:48:54.609734241 +0800
++++ esoc-mdm-4x.c	2026-12-10 17:49:07.288892547 +0800
+@@ -439,6 +439,10 @@
+ 		mdm_disable_irqs(mdm);
+ 		mdm->debug = 0;
+ 		mdm->ready = false;
++		if (!esoc->statusline_not_a_powersource) {
++			esoc_mdm_log("ESOC_PRIMARY_REBOOT: setting AP2MDM_STATUS = 0\n");
++			gpio_set_value(MDM_GPIO(mdm, AP2MDM_STATUS), 0);
++		}
+ 		esoc_mdm_log("ESOC_PRIMARY_REBOOT: Powering down the modem\n");
+ 		mdm_power_down(mdm);
+ 		break;
+--- esoc_bus.c.orig	2026-12-10 17:59:01.635086787 +0800
++++ esoc_bus.c	2026-12-10 17:59:08.311075604 +0800
+@@ -236,9 +236,16 @@
+ 	 */
+ 	esoc_clink->rproc->recovery_disabled = true;
+ 	esoc_clink->rproc->auto_boot = false;
++	/*
++	 * FX3: pass ssctl_instance=0 so sysmon_stop() does NOT send
++	 * SSCTL_SHUTDOWN_REQ to SDX55M before mdm_rproc_shutdown() tears down
++	 * MHI and suspends PCIe RC2 (otherwise SDX55M drops PCIe while MHI is
++	 * live, causing an AP AXI hard lock). Other subsystems (adsp/slpi/cdsp)
++	 * still receive BEFORE/AFTER_SHUTDOWN notifications.
++	 */
+ 	esoc_clink->rproc_sysmon = qcom_add_sysmon_subdev(esoc_clink->rproc,
+ 							  esoc_clink->sysmon_name,
+-							  esoc_clink->ssctl_id);
++							  0);
+ 	if (IS_ERR(esoc_clink->rproc_sysmon)) {
+ 		dev_err(&esoc_clink->dev, "Failed to register sysmon\n");
+ 		ret = PTR_ERR(esoc_clink->rproc_sysmon);
+--- esoc-mdm-drv.c.orig	2026-12-10 17:59:01.636361339 +0800
++++ esoc-mdm-drv.c	2026-12-10 17:59:08.312764910 +0800
+@@ -318,32 +318,19 @@
+ 			esoc_mdm_log("mdm already powered-off\n");
+ 			goto unlock;
+ 		}
+-		if (!qcom_sysmon_shutdown_acked(esoc_clink->rproc_sysmon)) {
+-			esoc_mdm_log(
+-			"Executing the ESOC_FORCE_PWR_OFF command\n");
+-			ret = clink_ops->cmd_exe(ESOC_FORCE_PWR_OFF,
+-							esoc_clink);
+-		} else {
+-			if (mdm_dbg_stall_cmd(ESOC_PWR_OFF)) {
+-				/* Since power off command is masked
+-				 * we return success, and leave the state
+-				 * of the command engine as is.
+-				 */
+-				goto unlock;
+-			}
+-			dev_dbg(&esoc_clink->dev, "Sending sysmon-shutdown\n");
+-			esoc_mdm_log("Executing the ESOC_PWR_OFF command\n");
+-			ret = clink_ops->cmd_exe(ESOC_PWR_OFF, esoc_clink);
+-		}
++		/*
++		 * FX3: always tear down MHI and suspend PCIe RC2 BEFORE resetting
++		 * or powering off SDX55M to prevent dead-link PCIe BAR0 MMIO hang.
++		 */
++		esoc_client_link_power_off(esoc_clink, ESOC_HOOK_MDM_DOWN);
++		esoc_mdm_log("Executing the ESOC_FORCE_PWR_OFF command\n");
++		ret = clink_ops->cmd_exe(ESOC_FORCE_PWR_OFF, esoc_clink);
+ 		if (ret) {
+ 			esoc_mdm_log(
+-			"Executing the ESOC_PWR_OFF command failed\n");
+-			dev_err(&esoc_clink->dev, "failed to exe power off\n");
++			"Executing the ESOC_FORCE_PWR_OFF command failed\n");
++			dev_err(&esoc_clink->dev, "failed to exe force power off\n");
+ 			goto unlock;
+ 		}
+-		esoc_client_link_power_off(esoc_clink, ESOC_HOOK_MDM_DOWN);
+-		/* Pull the reset line low to turn off the device */
+-		clink_ops->cmd_exe(ESOC_FORCE_PWR_OFF, esoc_clink);
+ 		mdm_drv->mode = PWR_OFF;
+ 	}
+ 	esoc_mdm_log("Shutdown completed\n");
