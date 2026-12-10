@@ -83,3 +83,25 @@ python3 tools/sm8250/pack_boot.py --board kebab \
    `EXTCON_USB`，所以拔插后重新枚举仍可能不完整。长期方案见
    `../boot-v37-diag-20261210/FINDINGS.md` 的路线 A（补 pdphy `io-channels`）。
 3. `IRQ hs_phy_irq not found` 等 4.19/5.15 IRQ 命名差异仍在（不影响本次枚举）。
+
+## 显示排查（2026-12-10 17:10 live，Enforcing）
+
+```text
+ps: surfaceflinger pid 944 (S<) , vendor.qti.hardware.display.composer-service pid 779 , zygote 698/699
+init.svc.surfaceflinger = running ; init.svc.qti_display_boot = stopped ; vendor_sys_qti_display = (空)
+
+ls -Zd /product/bin/init.qti.display.sh -> Permission denied
+avc: denied { getattr } for comm="ls" path="/product/bin/init.qti.display.sh"
+     scontext=u:r:shell:s0 tcontext=u:object_r:vendor_sys_qti_display_exec:s0
+```
+
+结论：**文件 label 是对的**（`u:object_r:vendor_sys_qti_display_exec:s0`），所以不是
+FX3SEL 标错文件；是 `init`/`shell` 对该 type 没有 `getattr` 授权（策略侧），
+`vendor_sys_qti_display` 因此起不来、`qti_display_boot` 随之 stopped。
+但这不一定是 SF 卡住的直接原因 —— SF(944) 与 composer(779) 都在运行，SF 只是从未注册
+`SurfaceFlingerAIDL`，logcat 里每 1 s 重复 `Waited one second for SurfaceFlingerAIDL`。
+
+要拿到 SF 的用户态栈，shell 权限不够（`/proc/944/stack` 被拒、`debuggerd` 需 root）；
+下一步仍是 diag wrapper（kernel-domain root, Permissive）里执行
+`debuggerd -b 944` + `/proc/944/task/*/stack` + composer(779) 同样内容，
+以区分“卡在 binder 等 composer”还是“卡在 drm/gralloc ioctl”。
