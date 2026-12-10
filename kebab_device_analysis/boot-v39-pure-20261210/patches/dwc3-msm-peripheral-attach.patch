@@ -1,0 +1,26 @@
+diff --git a/drivers/usb/dwc3/dwc3-msm-core.c b/drivers/usb/dwc3/dwc3-msm-core.c
+index b5eee1a2d..bcc238511 100755
+--- a/drivers/usb/dwc3/dwc3-msm-core.c
++++ b/drivers/usb/dwc3/dwc3-msm-core.c
+@@ -6174,8 +6174,20 @@ static int dwc3_msm_probe(struct platform_device *pdev)
+ 		return 0;
+ 	}
+ 
+-	if (of_property_read_bool(node, "qcom,msm-probe-core-init"))
++	if (of_property_read_bool(node, "qcom,msm-probe-core-init")) {
++		/*
++		 * The stock 4.19 DTBOs describe an extcon provider (qpnp-pdphy)
++		 * whose policy engine cannot report VBUS on this kernel, so the
++		 * OTG state machine would park in DRD_STATE_IDLE and the gadget
++		 * would never pull up. When the board is not host-only, attach
++		 * as a peripheral the same way the "mode" sysfs attribute does.
++		 */
++		if (mdwc->dr_mode != USB_DR_MODE_HOST) {
++			mdwc->vbus_active = true;
++			mdwc->id_state = DWC3_ID_FLOAT;
++		}
+ 		dwc3_ext_event_notify(mdwc);
++	}
+ 
+ 	mdwc->force_disconnect = false;
+ 	return 0;

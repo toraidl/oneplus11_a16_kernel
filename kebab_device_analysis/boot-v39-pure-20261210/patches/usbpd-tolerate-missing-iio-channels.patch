@@ -1,0 +1,50 @@
+diff --git a/drivers/usb/pd/policy_engine.c b/drivers/usb/pd/policy_engine.c
+index c69cd1419..96eb9626f 100644
+--- a/drivers/usb/pd/policy_engine.c
++++ b/drivers/usb/pd/policy_engine.c
+@@ -536,6 +536,9 @@ int usbpd_get_psy_iio_property(struct usbpd *pd,
+ {
+ 	int ret, value;
+ 
++	if (!pd->iio_channels[prop])
++		return -ENODEV;
++
+ 	ret = iio_read_channel_processed(pd->iio_channels[prop], &value);
+ 	if (ret < 0) {
+ 		usbpd_err(&pd->dev, "failed to get IIO property: %d\n", prop);
+@@ -551,6 +554,9 @@ int usbpd_set_psy_iio_property(struct usbpd *pd,
+ {
+ 	int ret;
+ 
++	if (!pd->iio_channels[prop])
++		return -ENODEV;
++
+ 	ret = iio_write_channel_raw(pd->iio_channels[prop], val->intval);
+ 	if (ret < 0) {
+ 		usbpd_err(&pd->dev, "failed to set IIO property: %d\n", prop);
+@@ -4734,9 +4740,24 @@ struct usbpd *usbpd_create(struct device *parent,
+ 		pd->iio_channels[i] = devm_iio_channel_get(parent,
+ 						usbpd_iio_channel_map[i]);
+ 		if (IS_ERR(pd->iio_channels[i])) {
++			ret = PTR_ERR(pd->iio_channels[i]);
++			/*
++			 * 4.19-era DTBOs (OnePlus 8T PM8150B pdphy) do not
++			 * describe these charger-property channels at all, so
++			 * the lookup returns -ENODEV instead of a dependency
++			 * that will ever resolve. Tolerate the absence and keep
++			 * the policy engine usable for basic attach/enumerate;
++			 * a real -EPROBE_DEFER must still abort so we retry.
++			 */
++			if (ret == -ENODEV) {
++				usbpd_dbg(&pd->dev,
++					"%s iio channel absent, continuing\n",
++					usbpd_iio_channel_map[i]);
++				pd->iio_channels[i] = NULL;
++				continue;
++			}
+ 			usbpd_err(&pd->dev, "failed to get %s iio channel\n",
+ 						usbpd_iio_channel_map[i]);
+-			ret = PTR_ERR(pd->iio_channels[i]);
+ 			goto put_psy;
+ 		}
+ 	}
