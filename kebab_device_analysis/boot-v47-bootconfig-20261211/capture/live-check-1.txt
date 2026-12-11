@@ -1,0 +1,40 @@
+=== 3. Live probe (t=+52s) ===
+--- UNAME / ENFORCE / BOOT ---
+Linux localhost 5.15.197-o-g5f6c469e916c-dirty #18 SMP PREEMPT Sat Dec 5 11:53:06 CST 2026 aarch64 Toybox
+Enforcing
+sys.boot_completed=
+service.bootanim.exit=0
+init.svc.bootanim=running
+init.svc.surfaceflinger=running
+init.svc.qti_display_boot=stopped
+ro.boot.bootconfig / proc/bootconfig:
+kernel.firmware_class.path = "/vendor/firmware,/vendor/firmware_mnt/image,/odm/firmware"
+kernel.log_buf_len = "4M"
+--- DEV KGSL / DRI ---
+
+crw-rw-rw- 1 system system 504,   0 1970-03-30 20:06 /dev/kgsl-3d0
+
+/dev/dri:
+total 0
+drwxr-xr-x  2 root root           80 1970-03-30 20:06 .
+drwxr-xr-x 28 root root         2660 2026-12-11 11:32 ..
+crw-rw-rw-  1 root graphics 226,   0 1970-03-30 20:06 card0
+crw-rw-rw-  1 root graphics 226, 128 1970-03-30 20:06 renderD128
+--- SERVICE LIST (SurfaceFlinger / display / window) ---
+4	SurfaceFlinger: [android.ui.ISurfaceComposer]
+5	SurfaceFlingerAIDL: [android.gui.ISurfaceComposer]
+6	activity_task: [android.app.IActivityTaskManager]
+36	display: [android.hardware.display.IDisplayManager]
+37	display.smomoservice: [android.display.ISmomoService]
+82	vendor.oplus.hardware.displaypanelfeature.IDisplayPanelFeature/default: []
+--- PS (SF/composer/bootanim/system_server/launcher) ---
+root           715     1    8627660 247532 0                   0 S zygote64
+root           716     1    1656196 134824 0                   0 S zygote
+system         798     1    2412528  34200 0                   0 S vendor.qti.hardware.display.composer-service
+system         994     1    4256032  97112 0                   0 S surfaceflinger
+system        1113     1    3114148  82744 0                   0 S bootanimation
+root          1128     1    3370816  58368 0                   0 S zygote_next
+gps           1546     1    2212132   5456 0                   0 S loc_launcher
+system        1713   715   11940244 289104 0                   0 R system_server
+--- DUMPSYS SurfaceFlinger (head) ---
+16666666
