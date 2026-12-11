@@ -1,0 +1,87 @@
+=== EARLY CHARGING CHECK ===
+uname: 5.15.197-o-g5f6c469e916c-dirty enforce: Enforcing
+--- lsmod charging/pon/tp ---
+oplus_fastchg          73728  0 
+qpnp_power_on          49152  0 
+oplus_bsp_tp_tcm_oncell   135168  0 
+oplus_bsp_tp_syna_comnon    45056  1 oplus_bsp_tp_tcm_oncell
+oplus_bsp_tp_comon    430080  2 oplus_bsp_tp_tcm_oncell,oplus_bsp_tp_syna_comnon
+oplus_bsp_tp_custom    20480  2 oplus_bsp_tp_tcm_oncell,oplus_bsp_tp_comon
+oplus_project          24576  1 oplus_bsp_tp_custom
+qpnp_smb5_main        237568  0 
+oplus_bq28z610_bms     28672  2 oplus_fastchg,qpnp_smb5_main
+--- I2C charging bindings ---
+  8-005c -> oplus-mp2650-charger
+  10-0055 -> oplus-bq28z610-bms
+  10-0068 -> oplus-da9313-divider
+  10-000a -> oplus-rk826-fastcg
+  9-004b -> synaptics-s3908
+--- /sys/class/power_supply targets & labels ---
+  battery -> /sys/devices/platform/soc/soc:discrete_charger/power_supply/battery
+  bms -> /sys/devices/platform/soc/888000.i2c/i2c-10/10-0055/power_supply/bms
+  dc -> /sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/0-02/c440000.qcom,spmi:qcom,pm8150b@2:qcom,qpnp-smb5/power_supply/dc
+  pc_port -> /sys/devices/platform/soc/soc:discrete_charger/power_supply/pc_port
+  usb -> 
+ls: /sys/devices/platform/soc/soc:discrete_charger/power_supply/battery/capacity: Permission denied
+ls: /sys/devices/platform/soc/soc:discrete_charger/power_supply/usb/online: Permission denied
+--- /sys/class/oplus_chg ---
+total 0
+drwxr-xr-x  2 root root 0 1970-03-30 23:12 .
+drwxr-xr-x 87 root root 0 1970-03-30 23:12 ..
+l?????????  ? ?    ?    ?                ? ac -> ?
+l?????????  ? ?    ?    ?                ? battery -> ?
+l?????????  ? ?    ?    ?                ? common -> ?
+l?????????  ? ?    ?    ?                ? usb -> ?
+cat: /sys/class/oplus_chg/common/chg_diag: Permission denied
+=== FINAL CHECK ===
+sys.boot_completed=1 bootanim.exit=1 enforce=Enforcing
+--- dumpsys battery ---
+Current OPLUS Battery Service state:
+  Charger voltage : 4850
+  Battery current : -322
+  ChargerTechnology: 0
+  ChargeFastCharger: false
+  PlugType: 2
+  UpdatesStopped: false
+  UsbHwStatus: 0
+  BatteryHwStatus: -2147483648
+  HwStatusIsSet: 1
+  BatteryIcStatus: -2147483648
+  IcStatusIsSet: 1
+
+  mUsbStatus: 0
+  PhoneTemp: -10
+  ThermalFeatureOn: true
+Current Battery Service state:
+  AC powered: false
+  USB powered: true
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 50000
+ Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +1m56s383ms
+  Max charging voltage: 5000000
+  Charge counter: 1945000
+  status: 2
+  health: 2
+  present: true
+  level: 100
+  scale: 100
+  voltage: 4356
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: +1m59s919ms
+ The last voltage value sent via the battery changed broadcast: 4356
+  temperature: 327
+  technology: Li-ion
+  Charging state: 0
+  Charging policy: 0
+  Capacity level: -1
+--- chg_diag ---
+cat: /sys/class/oplus_chg/common/chg_diag: Permission denied
+--- /proc/da9313 & /proc/charger ---
+cat: /proc/da9313/work_mode: Permission denied
+cat: /proc/charger/hmac: Permission denied
+cat: /proc/charger/input_current_now: Permission denied
+--- dumpsys window focus ---
+  mCurrentFocus=Window{1f0e876 u0 NotificationShade}
+  mFocusedApp=ActivityRecord{5763180 u0 com.android.launcher/.Launcher t6}
+--- hal_health AVC check (last 20) ---
+12-11 14:40:05.847  1214  1214 I adbd    : logcat -d 2>&1 | grep -iE "hal_health_default.*avc:.*denied|hal_charger_oplus.*avc:.*denied" | tail -n 20 || true

@@ -1,0 +1,28 @@
+=== 4. Check touch binding & input devices ===
+uname: 5.15.197-o-g5f6c469e916c-dirty enforce: Enforcing
+sys.boot_completed= bootanim.exit=0
+--- i2c 9-004b driver ---
+9-004b -> UNBOUND
+ls: /sys/bus/i2c/drivers/*synaptics*: No such file or directory
+ls: /sys/bus/i2c/drivers/*s3908*: No such file or directory
+ls: /sys/bus/i2c/drivers/*tcm*: No such file or directory
+--- getevent -il (input devices) ---
+add device 1: /dev/input/event2
+  name:     "kona-mtp-snd-card Button Jack"
+add device 2: /dev/input/event1
+  name:     "kona-mtp-snd-card Headset Jack"
+add device 3: /dev/input/event0
+  name:     "gpio-keys"
+--- /proc/touchpanel ---
+ls: /proc/touchpanel/: No such file or directory
+=== FINAL CHECK ===
+sys.boot_completed=1 bootanim.exit=1 enforce=Enforcing
+9-004b -> UNBOUND
+add device 1: /dev/input/event2
+  name:     "kona-mtp-snd-card Button Jack"
+add device 2: /dev/input/event1
+  name:     "kona-mtp-snd-card Headset Jack"
+add device 3: /dev/input/event0
+  name:     "gpio-keys"
+  mCurrentFocus=Window{551116e u0 NotificationShade}
+  mFocusedApp=ActivityRecord{93518552 u0 com.android.launcher/.powersave.SuperPowerSaveModeLauncher t6}

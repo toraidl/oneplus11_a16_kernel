@@ -1,0 +1,73 @@
+=== EARLY LIVE CHECK ===
+uname: 5.15.197-o-g5f6c469e916c-dirty enforce: Enforcing
+--- PON & Touch drivers ---
+total 0
+drwxr-xr-x   2 root root 0 1970-03-30 22:51 .
+drwxr-xr-x 195 root root 0 1970-03-30 22:51 ..
+-?????????   ? ?    ?    ?                ? bind
+lrwxrwxrwx   1 root root 0 2026-12-11 14:18 c440000.qcom,spmi:qcom,pm8150@0:qcom,power-on@800 -> ../../../../devices/platform/soc/c440000.qcom,spmi/spmi-0/0-00/c440000.qcom,spmi:qcom,pm8150@0:qcom,power-on@800
+lrwxrwxrwx   1 root root 0 2026-12-11 14:18 c440000.qcom,spmi:qcom,pm8150b@2:qcom,power-on@800 -> ../../../../devices/platform/soc/c440000.qcom,spmi/spmi-0/0-02/c440000.qcom,spmi:qcom,pm8150b@2:qcom,power-on@800
+lrwxrwxrwx   1 root root 0 2026-12-11 14:18 c440000.qcom,spmi:qcom,pm8150l@4:qcom,power-on@800 -> ../../../../devices/platform/soc/c440000.qcom,spmi/spmi-0/0-04/c440000.qcom,spmi:qcom,pm8150l@4:qcom,power-on@800
+lrwxrwxrwx   1 root root 0 2026-12-11 14:18 c440000.qcom,spmi:qcom,pmxprairie@8:qcom,power-on@800 -> ../../../../devices/platform/soc/c440000.qcom,spmi/spmi-0/0-08/c440000.qcom,spmi:qcom,pmxprairie@8:qcom,power-on@800
+lrwxrwxrwx   1 root root 0 2026-12-11 14:18 module -> ../../../../module/qpnp_power_on
+-?????????   ? ?    ?    ?                ? uevent
+-?????????   ? ?    ?    ?                ? unbind
+9-004b -> ../../../../../../bus/i2c/drivers/synaptics-s3908
+--- getevent -il (devices + KEY_POWER + ABS_MT) ---
+add device 1: /dev/input/event5
+  name:     "kona-mtp-snd-card Button Jack"
+    KEY (0001): KEY_VOLUMEDOWN        KEY_VOLUMEUP          KEY_MEDIA             BTN_4                
+add device 2: /dev/input/event4
+  name:     "kona-mtp-snd-card Headset Jack"
+add device 3: /dev/input/event0
+  name:     "gpio-keys"
+    KEY (0001): KEY_VOLUMEDOWN        KEY_VOLUMEUP         
+add device 4: /dev/input/event2
+  name:     "touchpanel_kpd"
+add device 5: /dev/input/event1
+  name:     "touchpanel"
+                ABS_MT_POSITION_X     : value 0, min 0, max 1078, fuzz 0, flat 0, resolution 0
+                ABS_MT_POSITION_Y     : value 0, min 0, max 2398, fuzz 0, flat 0, resolution 0
+add device 6: /dev/input/event3
+  name:     "qpnp_pon"
+    KEY (0001): KEY_VOLUMEDOWN        KEY_POWER            
+--- backlight & panel ---
+--- battery / power_supply ---
+PSU battery: status= cap= volt= online=
+PSU bms: status= cap= volt= online=
+PSU dc: status= cap= volt= online=
+PSU pc_port: status= cap= volt= online=
+=== FINAL CHECK ===
+sys.boot_completed=1 bootanim.exit=1 enforce=Enforcing
+--- backlight after wakeup ---
+--- dumpsys power ---
+  mWakefulness=Awake
+  mIsPowered=true
+  mBatteryLevel=0
+  mStayOn=true
+  mScreenBrightnessBoostInProgress=false
+  mScreenBrightnessMinimum=0.016
+  mScreenBrightnessMaximum=1.0
+  mScreenBrightnessDefault=0.75
+Display Power: com.android.server.power.PowerManagerService$1@188a83f
+  mIsPowered=true
+  mBatteryLevel=0
+mWakefulness=1
+--- dumpsys display ---
+  Display State=ON
+  DisplayDeviceInfo{"内置屏幕": uniqueId="local:4630946950956839809", 1080 x 2400, modeId 1, renderFrameRate 60.000004, hasArrSupport false, frameRateCategoryRate FrameRateCategoryRate {normal=60.0, high=90.0}, supportedRefreshRates [120.00001, 60.000004, 40.0, 30.000002, 24.000002, 20.0], defaultModeId 1, userPreferredModeId -1, supportedModes [{id=1, parentModeId=-1, sfModeId=0, flags=, width=1080, height=2400, fps=60.000004, vsync=60.000004, alternativeRefreshRates=[120.00001], supportedHdrTypes=[2, 3, 4]}, {id=2, parentModeId=-1, sfModeId=1, flags=, width=1080, height=2400, fps=120.00001, vsync=120.00001, alternativeRefreshRates=[60.000004], supportedHdrTypes=[2, 3, 4]}], colorMode 0, supportedColorModes [0, 7, 9], hdrCapabilities HdrCapabilities{mSupportedHdrTypes=[2, 3, 4], mMaxLuminance=540.0, mMaxAverageLuminance=270.1, mMinLuminance=0.2}, isForceSdr false, allmSupported false, gameContentTypeSupported false, density 480, 391.885 x 403.708 dpi, appVsyncOff 1000000, presDeadline 16666666, cutout DisplayCutout{insets=Rect(0, 103 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 165, 103), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1080 displayHeight=2400 physicalDisplayWidth=1080 physicalDisplayHeight=2400 density={3.0} cutoutSpec={M -540,0 L -540,103 L -375,103 L -375,0 Z} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}, touch INTERNAL, rotation 0, type INTERNAL, address StablePhysical{id=4630946950956839809, port=129}, deviceProductInfo DeviceProductInfo{name=, manufacturerPnpId=QCM, productId=1, modelYear=null, manufactureDate=ManufactureDate{week=27, year=2006}, connectionToSinkType=1, edidStructureMetadata=EdidStructureMetadata{version=0, revision=0}, videoInputType=0}, state ON, committedState ON, frameRateOverride , brightnessMinimum 0.016, brightnessMaximum 1.0, brightnessDefault 4745.597, brightnessDim 0.05, hdrSdrRatio 1.0, FLAG_ALLOWED_TO_BE_DEFAULT_DISPLAY, FLAG_ROTATES_WITH_CONTENT, FLAG_SECURE, FLAG_SUPPORTS_PROTECTED_BUFFERS, FLAG_TRUSTED, installOrientation 0, displayShape DisplayShape{type=2, displayWidth=1080, displayHeight=2400, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}}
+    mActiveModeId=1
+    mBacklight=null, mNits=null, mRawBacklight=null, mRawNits=null, mInterpolationType=0mBrightness=null
+    Display 0 [id=local:4630946950956839809,stack=0],isFirst=true,activeMode=1,state=ON,commitState=ON,devInfo:DisplayDeviceInfo{"内置屏幕": uniqueId="local:4630946950956839809", 1080 x 2400, modeId 1, renderFrameRate 60.000004, hasArrSupport false, frameRateCategoryRate FrameRateCategoryRate {normal=60.0, high=90.0}, supportedRefreshRates [120.00001, 60.000004, 40.0, 30.000002, 24.000002, 20.0], defaultModeId 1, userPreferredModeId -1, supportedModes [{id=1, parentModeId=-1, sfModeId=0, flags=, width=1080, height=2400, fps=60.000004, vsync=60.000004, alternativeRefreshRates=[120.00001], supportedHdrTypes=[2, 3, 4]}, {id=2, parentModeId=-1, sfModeId=1, flags=, width=1080, height=2400, fps=120.00001, vsync=120.00001, alternativeRefreshRates=[60.000004], supportedHdrTypes=[2, 3, 4]}], colorMode 0, supportedColorModes [0, 7, 9], hdrCapabilities HdrCapabilities{mSupportedHdrTypes=[2, 3, 4], mMaxLuminance=540.0, mMaxAverageLuminance=270.1, mMinLuminance=0.2}, isForceSdr false, allmSupported false, gameContentTypeSupported false, density 480, 391.885 x 403.708 dpi, appVsyncOff 1000000, presDeadline 16666666, cutout DisplayCutout{insets=Rect(0, 103 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 165, 103), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1080 displayHeight=2400 physicalDisplayWidth=1080 physicalDisplayHeight=2400 density={3.0} cutoutSpec={M -540,0 L -540,103 L -375,103 L -375,0 Z} rotation={0} scale={1.0} physicalPixelDisplaySizeRatio={1.0}}} sideOverrides={}}, touch INTERNAL, rotation 0, type INTERNAL, address StablePhysical{id=4630946950956839809, port=129}, deviceProductInfo DeviceProductInfo{name=, manufacturerPnpId=QCM, productId=1, modelYear=null, manufactureDate=ManufactureDate{week=27, year=2006}, connectionToSinkType=1, edidStructureMetadata=EdidStructureMetadata{version=0, revision=0}, videoInputType=0}, state ON, committedState ON, frameRateOverride , brightnessMinimum 0.016, brightnessMaximum 1.0, brightnessDefault 4745.597, brightnessDim 0.05, hdrSdrRatio 1.0, FLAG_ALLOWED_TO_BE_DEFAULT_DISPLAY, FLAG_ROTATES_WITH_CONTENT, FLAG_SECURE, FLAG_SUPPORTS_PROTECTED_BUFFERS, FLAG_TRUSTED, installOrientation 0, displayShape DisplayShape{type=2, displayWidth=1080, displayHeight=2400, physicalPixelDisplaySizeRatio=1.0, rotation=0, offsetX=0, offsetY=0, scale=1.0}}
+  mScreenState=ON
+  mBrightness=0.0
+--- dumpsys window focus ---
+  mCurrentFocus=Window{d8bf9c7 u0 NotificationShade}
+  mFocusedApp=ActivityRecord{109368090 u0 com.android.launcher/.powersave.SuperPowerSaveModeLauncher t2}
+--- ps display/ui ---
+system         830     1    2576980  35060 0                   0 S vendor.qti.hardware.display.composer-service
+system         996     1    4053392 100240 0                   0 S surfaceflinger
+gps           1608     1    2220324   5428 0                   0 S loc_launcher
+u0_a269       3772   747   11557520 392248 0                   0 S com.android.systemui
+u0_a262       3862   747    9715128 353420 0                   0 S com.android.launcher
+--- dmesg pon/drm/backlight/tp (if readable) ---
