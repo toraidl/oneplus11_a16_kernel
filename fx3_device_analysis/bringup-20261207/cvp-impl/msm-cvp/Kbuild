@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-2.0-only
+ccflags-y += -I$(src)
+ccflags-y += -I$(src)/include
+ccflags-y += -I$(src)/../../synx-impl/include
+ccflags-y += -I$(KERNEL_ROOT)/include
+ccflags-y += -DCONFIG_MSM_CVP_V4L2=1 -DCONFIG_QCOM_MDT_LOADER=1 -DSMEM_IMAGE_VERSION_TABLE=469 -DLLCC_CVPFW=32 -DOPLUS_FEATURE_CAMERA_COMMON=1
+ccflags-y += -Wno-unused-function -Wno-unused-variable -Wno-format
+
+msm-cvp-y := msm_v4l2_cvp.o \
+	msm_v4l2_private.o \
+	msm_cvp_platform.o \
+	msm_cvp_common.o \
+	msm_cvp_core.o \
+	msm_cvp.o \
+	msm_smem.o \
+	msm_cvp_debug.o \
+	msm_cvp_res_parse.o \
+	cvp_hfi.o \
+	hfi_response_handler.o \
+	hfi_packetization.o \
+	cvp_core_hfi.o \
+	msm_cvp_clocks.o \
+	msm_cvp_dsp.o \
+	msm_cvp_synx_compat.o
+
+obj-m := msm-cvp.o

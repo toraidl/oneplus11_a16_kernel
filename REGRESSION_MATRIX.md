@@ -12,7 +12,7 @@
 | **I1** | `qcrild` starts after `sys.boot_completed=1` | `vendor.radio.qcril_pre_init_lock_held=0`, `gsm.version.baseband=Q_V1_P14,Q_V1_P14`, `gsm.sim.state=LOADED,...` |
 | **I2** | Data PDN + IMS module stack | `rmnet.ko` (`c61a261b`) + `fx3_mhi_net.ko` (`81dc25d6`) loaded; `rmnet_mhi0` UP (MTU 16384); `rmnet_mhi0` qdisc `backlog=0p, dropped=0` |
 | **I3** | `vroot2` vendor SELinux labels & packing | Unpack source named `vendor.img` (no `sed` path hacks); `same_process_hal_file=147`, `vendor_qti_init_shell_exec=14`, `vendor_firmware_file=61` |
-| **I4** | Camera 6 DLKMs in `modules.dep` | All 6 camera modules in `modules.dep`, NOT in `modules.load`, loaded at `boot_completed=1` |
+| **I4** | Camera / SYNX / CVP 9 DLKMs in `modules.dep` | All 9 camera-stack modules (`camera`, `camcc-sm8250`, `pm8008_*`, `qcom-i2c-pmic`, `leds-qpnp-flash-v2`, `synx-driver`, `videocc-sm8250`, `msm-cvp`) in `modules.dep` (`camera` & `msm-cvp` depend on `synx-driver`), NOT in `modules.load`, loaded at `boot_completed=1`; `/dev/synx_device`, `/dev/cvp`, `/proc/qcom_flash` ready, `switch_0/max_current=3750`, `msm_cvp` `enable_hw_pc=1` & `fence_stage=4`, 0 `SOF freeze` on C-PHY `IMX766` |
 | **I5** | ESOC / MHI cold-boot baseline | `remoteproc3 (esoc0)=running`, MHI devices ≥ 28 (incl. `mhi1_IP_HW0`, `mhi1_RMNET_CTL`) |
 | **I6** | Wi-Fi factory module + stock ini | `qca_cld3_wlan.ko` = `b6adc329`, `WCNSS_qcom_cfg.ini` = `202fbf62` (`gInterfaceChangeWait=0` & `gRuntimePM=0` before `END`, label `vendor_firmware_file`), `/dev/wlan -> /dev/null` |
 | **I7** | QMAP ACK protocol boundary | `DFC_IND` ACK / short INVALID and valid `END_MARKER` cnf are **in-band only** (`tx_ctl_fallback=0`); short `END_MARKER` & CONFIG/QUERY stay ctl |

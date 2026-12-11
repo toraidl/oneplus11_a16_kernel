@@ -25,7 +25,8 @@ make -C "$out" -j"${JOBS:-12}" M="$work/flash-led" KERNEL_ROOT="$ks" \
 make -C "$cam" cam_generated_h
 make -C "$out" -j"${JOBS:-12}" M="$cam" CAMERA_KERNEL_ROOT="$cam" KERNEL_ROOT="$ks" \
   MODNAME=camera CONFIG_ARCH_KONA=y BOARD_PLATFORM=kona CAMERA_KONA_E5=1 CAMERA_KONA_FLASH=1 \
-  KBUILD_EXTRA_SYMBOLS="$work/providers.symvers $work/flash-led/Module.symvers" modules
+  CAMERA_KONA_SYNX=1 SYNX_ROOT="$work/../synx-impl" \
+  KBUILD_EXTRA_SYMBOLS="$work/providers.symvers $work/flash-led/Module.symvers $work/../synx-impl/Module.symvers" modules
 make -C "$out" -j"${JOBS:-12}" M="$work/camcc" KERNEL_ROOT="$ks" \
   KBUILD_EXTRA_SYMBOLS="$work/providers.symvers" modules
 make -C "$out" -j"${JOBS:-12}" M="$work/pm8008" KERNEL_ROOT="$ks" \

@@ -1,0 +1,1633 @@
+--- a/msm_cvp.c
++++ b/msm_cvp.c
+@@ -5,6 +5,7 @@
+ 
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
+ #include <linux/kernel.h>
++#include <linux/moduleparam.h>
+ #include <linux/wait.h>
+ #include <linux/kthread.h>
+ #include <linux/sched.h>
+@@ -12,9 +13,7 @@
+ #endif
+ #include "msm_cvp.h"
+ #include "cvp_hfi.h"
+-#ifndef OPLUS_FEATURE_CAMERA_COMMON
+ #include <synx_api.h>
+-#endif
+ #include "cvp_core_hfi.h"
+ #include "cvp_hfi_helper.h"
+ 
+@@ -34,7 +33,7 @@
+ 		dprintk(tag,
+ 		"%s: %x : idx %2d fd %d off %d %s size %d flags %#x iova %#x",
+ 		str, hash32_ptr(inst->session), cbuf->buf.index, cbuf->buf.fd,
+-		cbuf->buf.offset, cbuf->smem.dma_buf->buf_name, cbuf->buf.size,
++		cbuf->buf.offset, cbuf->smem.dma_buf->name, cbuf->buf.size,
+ 		cbuf->buf.flags, cbuf->smem.device_addr);
+ 	} else {
+ 		dprintk(tag,
+@@ -446,7 +445,7 @@
+ 
+ 	dprintk(CVP_DBG,
+ 	"%s: %x : fd %d %s size %d", "map persist", hash32_ptr(inst->session),
+-	cbuf->smem.fd, cbuf->smem.dma_buf->buf_name, cbuf->smem.size);
++	cbuf->smem.fd, cbuf->smem.dma_buf->name, cbuf->smem.size);
+ 	return rc;
+ 
+ exit:
+@@ -1126,7 +1125,6 @@
+ 	f = list_first_entry(&q->wait_list,
+ 			struct msm_cvp_fence_thread_data, list);
+ 	list_del_init(&f->list);
+-	list_add_tail(&q->sched_list, &f->list);
+ 
+ 	spin_unlock(&q->lock);
+ 	*fence = f;
+@@ -1135,6 +1133,10 @@
+ }
+ #endif
+ #define CVP_FENCE_RUN	0x100
++static int fence_stage = 4;
++module_param(fence_stage, int, 0644);
++MODULE_PARM_DESC(fence_stage, "CVP fence debug stage: 1=log only, 2=input synx, 3=hfi send+wait, 4=full");
++
+ static int msm_cvp_thread_fence_run(void *data)
+ {
+ 	int i, rc = 0;
+@@ -1145,9 +1147,6 @@
+ 	struct cvp_kmd_hfi_fence_packet *in_fence_pkt;
+ 	struct cvp_kmd_hfi_packet *in_pkt;
+ 	struct msm_cvp_inst *inst;
+-#ifdef OPLUS_FEATURE_CAMERA_COMMON
+-	struct sched_param param = {.sched_priority = 64 };
+-#endif
+ 	int *fence;
+ 	int ica_enabled = 0;
+ 	int pkt_idx;
+@@ -1155,29 +1154,19 @@
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
+ 	u64 ktid;
+ 	struct cvp_hfi_cmd_session_hdr *cmd_hdr;
+-
+-	sched_setscheduler(current, SCHED_FIFO, &param);
+ #endif
+ 
+ 	if (!data) {
+ 		dprintk(CVP_ERR, "%s Wrong input data %pK\n", __func__, data);
+-#ifdef OPLUS_FEATURE_CAMERA_COMMON
+ 		return -EINVAL;
+-#else
+-		do_exit(-EINVAL);
+-#endif
+ 	}
+ 
+ 	fence_thread_data = data;
+ 	inst = fence_thread_data->inst;
+ 	if (!inst) {
+ 		dprintk(CVP_ERR, "%s Wrong inst %pK\n", __func__, inst);
+-#ifdef OPLUS_FEATURE_CAMERA_COMMON
++		kmem_cache_free(cvp_driver->fence_data_cache, fence_thread_data);
+ 		return -EINVAL;
+-#else
+-		rc = -EINVAL;
+-		return rc;
+-#endif
+ 	}
+ 	inst->cur_cmd_type = CVP_FENCE_RUN;
+ 	in_fence_pkt = (struct cvp_kmd_hfi_fence_packet *)
+@@ -1201,6 +1190,16 @@
+ #endif
+ 
+ 	//wait on synx before signaling HFI
++	dprintk(CVP_DBG, "fence_run stage=%d type=%#x size=%u ktid=%#llx f=[%d:%u %d:%u %d:%u %d:%u %d:%u %d:%u %d:%u %d:%u]\n",
++		fence_stage, cvp_hfi_defs[pkt_idx].type, in_pkt->pkt_data[0],
++		(unsigned long long)ktid,
++		fence[0], fence[1], fence[2], fence[3],
++		fence[4], fence[5], fence[6], fence[7],
++		fence[8], fence[9], fence[10], fence[11],
++		fence[12], fence[13], fence[14], fence[15]);
++	if (fence_stage <= 1)
++		goto exit;
++
+ 	switch (cvp_hfi_defs[pkt_idx].type) {
+ 	case HFI_CMD_SESSION_CVP_DME_FRAME:
+ 	{
+@@ -1239,10 +1238,17 @@
+ 			}
+ 		}
+ 
++		dprintk(CVP_DBG, "fence_run post-in-synx stage=%d synx_state=%d ica=%d ktid=%#llx\n",
++			fence_stage, synx_state, ica_enabled, (unsigned long long)ktid);
++		if (fence_stage <= 2)
++			goto exit;
++
+ 		if (synx_state != SYNX_STATE_SIGNALED_ERROR) {
+ #ifndef OPLUS_FEATURE_CAMERA_COMMON
+ 			mutex_lock(&inst->fence_lock);
+ #endif
++			dprintk(CVP_DBG, "fence_run calling session_send ktid=%#llx\n",
++				(unsigned long long)ktid);
+ 			rc = call_hfi_op(hdev, session_send,
+ 					(void *)inst->session, in_pkt);
+ 			if (rc) {
+@@ -1253,17 +1259,23 @@
+ 				synx_state = SYNX_STATE_SIGNALED_ERROR;
+ 			}
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
+-			rc = cvp_wait_process_message(inst,
+-					&inst->session_queue_fence,
+-					&ktid, timeout_ms, NULL);
++			if (synx_state != SYNX_STATE_SIGNALED_ERROR)
++				rc = cvp_wait_process_message(inst,
++						&inst->session_queue_fence,
++						&ktid, msecs_to_jiffies(500),
++						NULL);
+ #else
+ 			rc = wait_for_sess_signal_receipt_fence(inst,
+ 					HAL_SESSION_DME_FRAME_CMD_DONE);
+ #endif
++			dprintk(CVP_DBG, "fence_run post-hfi-wait rc=%d synx_state=%d ktid=%#llx\n",
++				rc, synx_state, (unsigned long long)ktid);
+ 			if (rc) {
+ 				dprintk(CVP_ERR,
+ 				"%s: wait for signal failed, rc %d\n",
+ 				__func__, rc);
++				call_hfi_op(hdev, flush_debug_queue,
++					hdev->hfi_device_data);
+ 				synx_state = SYNX_STATE_SIGNALED_ERROR;
+ 			}
+ #ifndef OPLUS_FEATURE_CAMERA_COMMON
+@@ -1271,6 +1283,9 @@
+ #endif
+ 		}
+ 
++		if (fence_stage <= 3)
++			goto exit;
++
+ 		if (ica_enabled) {
+ 			rc = synx_import(fence[2], fence[3], &synx_obj);
+ 			if (rc) {
+@@ -1438,13 +1453,15 @@
+ 		}
+ 
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
+-		rc = cvp_wait_process_message(inst, &inst->session_queue_fence,
+-						&ktid, timeout_ms, NULL);
+-		if (rc) {
+-			dprintk(CVP_ERR,
+-			"%s: wait for signal failed, rc %d\n",
+-			__func__, rc);
+-			synx_state = SYNX_STATE_SIGNALED_ERROR;
++		if (synx_state != SYNX_STATE_SIGNALED_ERROR) {
++			rc = cvp_wait_process_message(inst, &inst->session_queue_fence,
++							&ktid, msecs_to_jiffies(500), NULL);
++			if (rc) {
++				dprintk(CVP_ERR,
++				"%s: wait for signal failed, rc %d\n",
++				__func__, rc);
++				synx_state = SYNX_STATE_SIGNALED_ERROR;
++			}
+ 		}
+ #else
+ 		if (synx_state != SYNX_STATE_SIGNALED_ERROR) {
+@@ -1540,14 +1557,16 @@
+ 
+ 	rc = msm_cvp_thread_fence_run(fence_data);
+ 	if (rc)
+-		goto exit;
++		dprintk(CVP_WARN, "%s frame failed rc=%d, continuing\n",
++			current->comm, rc);
+ 
+ 	goto wait;
+ exit:
+ 	dprintk(CVP_DBG, "%s exit\n", current->comm);
+ 	cvp_put_inst(inst);
+-	do_exit(rc);
++	return rc;
+ }
++static int cvp_fence_thread_start(struct msm_cvp_inst *inst);
+ #endif
+ 
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
+@@ -1624,17 +1643,26 @@
+ 	max_buf_num = sizeof(struct cvp_kmd_hfi_packet)
+ 						/ sizeof(struct cvp_buf_type);
+ 
+-	if (buf_num > max_buf_num)
+-		return -EINVAL;
++	if (buf_num > max_buf_num) {
++		rc = -EINVAL;
++		goto free_and_exit;
++	}
+ 
+ 	if ((offset + buf_num * sizeof(struct cvp_buf_type)) >
+-					sizeof(struct cvp_kmd_hfi_packet))
+-		return -EINVAL;
++					sizeof(struct cvp_kmd_hfi_packet)) {
++		rc = -EINVAL;
++		goto free_and_exit;
++	}
+ 
+ 	rc = msm_cvp_map_buf(inst, in_pkt, offset, buf_num);
+ 	if (rc)
+ 		goto free_and_exit;
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
++	if (!inst->fence_threads_started) {
++		rc = cvp_fence_thread_start(inst);
++		if (rc)
++			goto free_and_exit;
++	}
+ 	cmd_hdr = (struct cvp_hfi_cmd_session_hdr *)in_pkt;
+ 	cmd_hdr->client_data.kdata |= FENCE_BIT;
+ 	fence_thread_data->inst = inst;
+@@ -2207,7 +2235,7 @@
+ 	struct cvp_fence_queue *q;
+ 	struct cvp_session_queue *sq;
+ 
+-	if (!inst->prop.fthread_nr)
++	if (!inst->prop.fthread_nr || inst->fence_threads_started)
+ 		return 0;
+ 
+ 	q = &inst->fence_cmd_queue;
+@@ -2223,8 +2251,10 @@
+ 
+ 		snprintf(tname, sizeof(tname), "fthread_%d", tnum++);
+ 		thread = kthread_run(cvp_fence_thread, inst, tname);
+-		if (!thread) {
+-			dprintk(CVP_ERR, "%s create %s fail", __func__, tname);
++		if (IS_ERR(thread)) {
++			dprintk(CVP_ERR, "%s create %s fail rc=%ld",
++				__func__, tname, PTR_ERR(thread));
++			cvp_put_inst(inst);
+ 			rc = -ECHILD;
+ 			goto exit;
+ 		}
+@@ -2234,6 +2264,7 @@
+ 	spin_lock(&sq->lock);
+ 	sq->state = QUEUE_ACTIVE;
+ 	spin_unlock(&sq->lock);
++	inst->fence_threads_started = true;
+ 
+ exit:
+ 	if (rc) {
+@@ -2253,6 +2284,7 @@
+ 	if (!inst->prop.fthread_nr)
+ 		return 0;
+ 
++	inst->fence_threads_started = false;
+ 	q = &inst->fence_cmd_queue;
+ 
+ 	spin_lock(&q->lock);
+@@ -2718,7 +2750,7 @@
+ 				"remove from frame list",
+ 				hash32_ptr(inst->session),
+ 				buf->fd, buf->offset, buf->size,
+-				buf->dbuf->buf_name);
++				buf->dbuf->name);
+ 
+ 			list_del(&frame_buf->list);
+ 			kmem_cache_free(cvp_driver->frame_buf_cache,
+--- a/msm_cvp_core.c
++++ b/msm_cvp_core.c
+@@ -272,6 +272,30 @@
+ 	spin_unlock(&inst->session_queue.lock);
+ 
+ 	wake_up_all(&inst->session_queue.wq);
++#ifdef OPLUS_FEATURE_CAMERA_COMMON
++	spin_lock(&inst->session_queue_fence.lock);
++	list_for_each_entry_safe(msg, tmpmsg, &inst->session_queue_fence.msgs, node) {
++		list_del_init(&msg->node);
++		kmem_cache_free(cvp_driver->msg_cache, msg);
++	}
++	inst->session_queue_fence.msg_count = 0;
++	inst->session_queue_fence.state = QUEUE_STOP;
++	spin_unlock(&inst->session_queue_fence.lock);
++	wake_up_all(&inst->session_queue_fence.wq);
++
++	{
++		struct msm_cvp_fence_thread_data *fdata, *tmpf;
++
++		spin_lock(&inst->fence_cmd_queue.lock);
++		list_for_each_entry_safe(fdata, tmpf, &inst->fence_cmd_queue.wait_list, list) {
++			list_del_init(&fdata->list);
++			kmem_cache_free(cvp_driver->fence_data_cache, fdata);
++		}
++		inst->fence_cmd_queue.state = QUEUE_STOP;
++		spin_unlock(&inst->fence_cmd_queue.lock);
++		wake_up_all(&inst->fence_cmd_queue.wq);
++	}
++#endif
+ }
+ 
+ void *msm_cvp_open(int core_id, int session_type)
+--- a/msm_cvp_common.c
++++ b/msm_cvp_common.c
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ /*
+- * Copyright (c) 2018-2020, The Linux Foundation. All rights reserved.
++ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
+  */
+ 
+ #include <linux/jiffies.h>
+@@ -122,8 +122,12 @@
+ 		core->resources.max_secure_inst_count :
+ 		core->resources.max_inst_count;
+ 
+-	memcpy(core->capabilities, sys_init_msg->capabilities,
+-		sys_init_msg->codec_count * sizeof(struct msm_cvp_capability));
++	pr_info("msm_cvp: handle_sys_init_done: dev=%u caps=%pK codec_cnt=%u max_sess=%u\n",
++		response->device_id, sys_init_msg->capabilities,
++		sys_init_msg->codec_count, sys_init_msg->max_sessions_supported);
++	if (sys_init_msg->capabilities && sys_init_msg->codec_count)
++		memcpy(core->capabilities, sys_init_msg->capabilities,
++			sys_init_msg->codec_count * sizeof(struct msm_cvp_capability));
+ 
+ 	dprintk(CVP_DBG,
+ 		"%s: max_inst_count %d, max_secure_inst_count %d\n",
+@@ -1827,14 +1831,13 @@
+ 			dprintk(CVP_DBG,
+ 			"%s: %x : fd %d %s size %d",
+ 			"free arp", hash32_ptr(inst->session), buf->smem.fd,
+-			buf->smem.dma_buf->buf_name, buf->smem.size);
++			buf->smem.dma_buf->name, buf->smem.size);
+ 			msm_cvp_smem_free(handle);
+ 		} else if (buf->buffer_ownership == CLIENT) {
+ 			dprintk(CVP_DBG,
+ 			"%s: %x : fd %d %s size %d",
+ 			"unmap persist", hash32_ptr(inst->session),
+-			buf->smem.fd, buf->smem.dma_buf->buf_name,
+-			buf->smem.size);
++			buf->smem.fd, buf->smem.dma_buf->name, buf->smem.size);
+ 			msm_cvp_smem_unmap_dma_buf(inst, &buf->smem);
+ 		}
+ 
+--- a/msm_cvp_internal.h
++++ b/msm_cvp_internal.h
+@@ -366,6 +366,7 @@
+ 	u32 cur_cmd_type;
+ #ifdef OPLUS_FEATURE_CAMERA_COMMON
+ 	struct cvp_fence_queue fence_cmd_queue;
++	bool fence_threads_started;
+ #else
+ 	struct mutex fence_lock;
+ #endif
+--- a/msm_cvp_res_parse.c
++++ b/msm_cvp_res_parse.c
+@@ -851,9 +851,13 @@
+ int msm_cvp_smmu_fault_handler(struct iommu_domain *domain,
+ 		struct device *dev, unsigned long iova, int flags, void *token)
+ {
++	static atomic_t smmu_fault_cnt = ATOMIC_INIT(0);
+ 	struct msm_cvp_core *core = token;
+ 	struct msm_cvp_inst *inst;
+ 	u32 *pfaddr = &core->last_fault_addr;
++	struct context_bank_info *cb = NULL;
++	const char *cb_name = "unknown";
++	unsigned int cnt;
+ 
+ 	if (!domain || !core) {
+ 		dprintk(CVP_ERR, "%s - invalid param %pK %pK\n",
+@@ -861,30 +865,35 @@
+ 		return -EINVAL;
+ 	}
+ 
+-	if (core->smmu_fault_handled) {
+-		if (core->resources.non_fatal_pagefaults) {
+-			WARN_ONCE(1, "%s: non-fatal pagefault address: %lx\n",
+-					__func__, iova);
+-			*pfaddr = (*pfaddr == 0) ? iova : (*pfaddr);
+-			return 0;
++	list_for_each_entry(cb, &core->resources.context_banks, list) {
++		if (cb->domain == domain) {
++			cb_name = cb->name ? cb->name : "unnamed";
++			break;
+ 		}
+ 	}
+ 
+-	dprintk(CVP_ERR, "%s - faulting address: %lx\n", __func__, iova);
++	cnt = (unsigned int)atomic_inc_return(&smmu_fault_cnt);
++	pr_err_ratelimited("msm_cvp: smmu fault #%u cb=%s dev=%s iova=%#lx flags=%#x\n",
++		cnt, cb_name, dev ? dev_name(dev) : "null", iova, flags);
+ 
+-	mutex_lock(&core->lock);
+-	list_for_each_entry(inst, &core->instances, list) {
+-		msm_cvp_comm_print_inst_info(inst);
++	if (cnt == 1) {
++		if (mutex_trylock(&core->lock)) {
++			list_for_each_entry(inst, &core->instances, list) {
++				msm_cvp_comm_print_inst_info(inst);
++			}
++			core->smmu_fault_handled = true;
++			mutex_unlock(&core->lock);
++		} else {
++			core->smmu_fault_handled = true;
++			pr_warn("msm_cvp: smmu fault handler skipped core->lock (contended)\n");
++		}
+ 	}
+-	core->smmu_fault_handled = true;
+-	mutex_unlock(&core->lock);
++	*pfaddr = (*pfaddr == 0) ? (u32)iova : (*pfaddr);
+ 	/*
+-	 * Return -EINVAL to elicit the default behaviour of smmu driver.
+-	 * If we return -ENOSYS, then smmu driver assumes page fault handler
+-	 * is not installed and prints a list of useful debug information like
+-	 * FAR, SID etc. This information is not printed if we return 0.
++	 * Return 0 so arm_smmu_context_fault clears FSR and terminates any
++	 * stalled transaction without deadlocking or tripping BUG_ON.
+ 	 */
+-	return -EINVAL;
++	return 0;
+ }
+ 
+ static int msm_cvp_populate_context_bank(struct device *dev,
+--- a/msm_smem.c
++++ b/msm_smem.c
+@@ -5,6 +5,10 @@
+ 
+ #include <asm/dma-iommu.h>
+ #include <linux/dma-buf.h>
++#include <linux/dma-heap.h>
++#include <linux/qcom-dma-mapping.h>
++#include <linux/mem-buf.h>
++#include <soc/qcom/secure_buffer.h>
+ #include <linux/dma-direction.h>
+ #include <linux/iommu.h>
+ #include <linux/msm_dma_iommu_mapping.h>
+@@ -68,7 +72,7 @@
+ 		 * Get the scatterlist for the given attachment
+ 		 * Mapping of sg is taken care by map attachment
+ 		 */
+-		attach->dma_map_attrs = DMA_ATTR_DELAYED_UNMAP;
++		attach->dma_map_attrs = 0;
+ 		/*
+ 		 * We do not need dma_map function to perform cache operations
+ 		 * on the whole buffer size and hence pass skip sync flag.
+@@ -76,7 +80,7 @@
+ 		 * required buffer size
+ 		 */
+ 		attach->dma_map_attrs |= DMA_ATTR_SKIP_CPU_SYNC;
+-		if (res->sys_cache_present)
++		if (res->sys_cache_present && !msm_cvp_syscache_disable)
+ 			attach->dma_map_attrs |=
+ 				DMA_ATTR_IOMMU_USE_UPSTREAM_HINT;
+ 
+@@ -219,16 +223,24 @@
+ 		get_dma_buf(dbuf);
+ 	}
+ 
+-	rc = dma_buf_get_flags(dbuf, &ion_flags);
+-	if (rc) {
+-		dprintk(CVP_ERR, "Failed to get dma buf flags: %d\n", rc);
+-		goto exit;
+-	}
+-	if (ion_flags & ION_FLAG_CACHED)
++	{
++		int *vmid_list = NULL, *perms_list = NULL, nelems = 0, i;
++		int vrc = mem_buf_dma_buf_copy_vmperm(dbuf, &vmid_list, &perms_list, &nelems);
++		if (!vrc && vmid_list) {
++			for (i = 0; i < nelems; i++) {
++				if (vmid_list[i] == VMID_CP_PIXEL) {
++					ion_flags |= ION_FLAG_SECURE | ION_FLAG_CP_PIXEL;
++					smem->flags |= SMEM_SECURE;
++				} else if (vmid_list[i] == VMID_CP_NON_PIXEL) {
++					ion_flags |= ION_FLAG_SECURE | ION_FLAG_CP_NON_PIXEL;
++					smem->flags |= SMEM_SECURE;
++				}
++			}
++		}
++		kfree(vmid_list);
++		kfree(perms_list);
+ 		smem->flags |= SMEM_CACHED;
+-
+-	if (ion_flags & ION_FLAG_SECURE)
+-		smem->flags |= SMEM_SECURE;
++	}
+ 
+ 	buffer_size = smem->size;
+ 	if (smem->offset > dbuf->size - 1 ||
+@@ -349,10 +361,36 @@
+ 
+ 	trace_msm_cvp_smem_buffer_dma_op_start("ALLOC", (u32)ion_flags,
+ 		heap_mask, size, align, flags, map_kernel);
+-	dbuf = ion_alloc(size, heap_mask, ion_flags);
++	{
++		const char *heap_name;
++		struct dma_heap *heap;
++
++		if (flags & SMEM_SECURE) {
++			heap_name = (flags & SMEM_NON_PIXEL) ?
++				"qcom,secure-non-pixel" : "qcom,secure-pixel";
++			heap = dma_heap_find(heap_name);
++		} else {
++			heap_name = (flags & SMEM_CACHED) ?
++				"qcom,system" : "qcom,system-uncached";
++			heap = dma_heap_find(heap_name);
++			if (!heap)
++				heap = dma_heap_find("qcom,system");
++			if (!heap)
++				heap = dma_heap_find("system");
++		}
++		if (!heap) {
++			dprintk(CVP_ERR, "Failed to find dma_heap %s\n", heap_name);
++			rc = -ENOMEM;
++			goto fail_shared_mem_alloc;
++		}
++		dbuf = dma_heap_buffer_alloc(heap, size, O_RDWR | O_CLOEXEC, 0);
++		dma_heap_put(heap);
++		pr_info("msm_cvp: alloc_dma_mem heap=%s size=%zu flags=%#x rc=%d\n",
++			heap_name, size, flags, IS_ERR_OR_NULL(dbuf) ? -1 : 0);
++	}
+ 	if (IS_ERR_OR_NULL(dbuf)) {
+ 		dprintk(CVP_ERR,
+-		"Failed to allocate shared memory = %x bytes, %llx, %x\n",
++		"Failed to allocate shared memory = %zx bytes, %lx, %x\n",
+ 		size, heap_mask, ion_flags);
+ 		rc = -ENOMEM;
+ 		goto fail_shared_mem_alloc;
+@@ -382,8 +420,10 @@
+ 	}
+ 
+ 	if (map_kernel) {
++		struct dma_buf_map dmap;
+ 		dma_buf_begin_cpu_access(dbuf, DMA_BIDIRECTIONAL);
+-		mem->kvaddr = dma_buf_vmap(dbuf);
++		if (!dma_buf_vmap(dbuf, &dmap) && !dma_buf_map_is_null(&dmap))
++			mem->kvaddr = dmap.vaddr;
+ 		if (!mem->kvaddr) {
+ 			dprintk(CVP_ERR,
+ 				"Failed to map shared mem in kernel\n");
+@@ -420,7 +460,8 @@
+ 	}
+ 
+ 	if (mem->kvaddr) {
+-		dma_buf_vunmap(mem->dma_buf, mem->kvaddr);
++		struct dma_buf_map dmap = DMA_BUF_MAP_INIT_VADDR(mem->kvaddr);
++		dma_buf_vunmap(mem->dma_buf, &dmap);
+ 		mem->kvaddr = NULL;
+ 		dma_buf_end_cpu_access(mem->dma_buf, DMA_BIDIRECTIONAL);
+ 	}
+@@ -481,15 +522,7 @@
+ 		return -EINVAL;
+ 	}
+ 
+-	/* Return if buffer doesn't support caching */
+-	rc = dma_buf_get_flags(dbuf, &flags);
+-	if (rc) {
+-		dprintk(CVP_ERR, "%s: dma_buf_get_flags failed, err %d\n",
+-			__func__, rc);
+-		return rc;
+-	} else if (!(flags & ION_FLAG_CACHED)) {
+-		return rc;
+-	}
++	(void)flags;
+ 
+ 	switch (cache_op) {
+ 	case SMEM_CACHE_CLEAN:
+--- a/cvp_hfi.c
++++ b/cvp_hfi.c
+@@ -14,7 +14,12 @@
+ #include <linux/io.h>
+ #include <linux/iommu.h>
+ #include <linux/iopoll.h>
++#include <linux/moduleparam.h>
+ #include <linux/of.h>
++#include <linux/of_address.h>
++#include <linux/firmware.h>
++#include <linux/soc/qcom/mdt_loader.h>
++#include <linux/clk-provider.h>
+ #include <linux/pm_qos.h>
+ #include <linux/regulator/consumer.h>
+ #include <linux/slab.h>
+@@ -22,7 +27,7 @@
+ #include <linux/platform_device.h>
+ #include <linux/soc/qcom/llcc-qcom.h>
+ #include <soc/qcom/scm.h>
+-#include <soc/qcom/socinfo.h>
++/* socinfo.h omitted (SMEM_IMAGE_VERSION_TABLE defined via Kbuild) */
+ #include <linux/soc/qcom/smem.h>
+ #include <soc/qcom/subsystem_restart.h>
+ #include <linux/dma-mapping.h>
+@@ -283,6 +288,169 @@
+ static int __set_clocks(struct iris_hfi_device *device, u32 freq);
+ static int __iface_cmdq_write(struct iris_hfi_device *device,
+ 					void *pkt);
++
++static int boot_stage = 5;
++module_param(boot_stage, int, 0644);
++MODULE_PARM_DESC(boot_stage, "CVP boot stage stop point: 1=power_on, 2=mdt_load, 3=pas_auth, 4=queues_init, 5=full");
++
++static int mvs1_bcr_reset = 1;
++module_param(mvs1_bcr_reset, int, 0644);
++MODULE_PARM_DESC(mvs1_bcr_reset, "Pulse VIDEO_CC_MVS1_BCR (0xF0D94) in reset_ahb2axi_bridge");
++
++static int enable_hw_pc = 1;
++module_param(enable_hw_pc, int, 0644);
++MODULE_PARM_DESC(enable_hw_pc, "Call __enable_hw_power_collapse after FW auth (0=off, 1=on)");
++
++static struct icc_path *cvp_pas_crypto_bw_enable(struct device *dev)
++{
++	struct icc_path *path;
++	int rc;
++
++	path = icc_get(dev, CVP_515_ICC_MASTER_CRYPTO, CVP_515_ICC_SLAVE_EBI1);
++	if (IS_ERR_OR_NULL(path)) {
++		pr_warn("msm_cvp: crypto_ddr icc_get(31->512) unavailable rc=%ld (continuing)\n",
++			IS_ERR(path) ? PTR_ERR(path) : -ENODEV);
++		return NULL;
++	}
++	rc = icc_set_bw(path, UINT_MAX, UINT_MAX);
++	pr_info("msm_cvp: crypto_ddr icc_set_bw(MAX) rc=%d\n", rc);
++	return path;
++}
++
++static void cvp_pas_crypto_bw_disable(struct icc_path *path)
++{
++	if (!path)
++		return;
++	icc_set_bw(path, 0, 0);
++	icc_put(path);
++}
++
++static void *cvp_pas_load_fw(struct device *dev, const char *fw_name)
++{
++	struct device_node *pil_np = NULL, *mem_np = NULL;
++	const struct firmware *fw = NULL;
++	struct icc_path *crypto_path = NULL;
++	struct resource res = {0};
++	char fw_file[64];
++	u32 pas_id = TZBSP_CVP_PAS_ID;
++	size_t res_size;
++	ssize_t fw_size;
++	void *virt = NULL;
++	int rc;
++
++	for_each_compatible_node(pil_np, NULL, "qcom,pil-tz-generic") {
++		const char *name = NULL;
++		if (!of_property_read_string(pil_np, "qcom,firmware-name", &name) &&
++		    !strcmp(name, fw_name ? fw_name : "cvpss"))
++			break;
++	}
++	if (!pil_np) {
++		dprintk(CVP_ERR, "%s: failed to find DT pil node for %s\n",
++			__func__, fw_name ? fw_name : "cvpss");
++		return ERR_PTR(-ENODEV);
++	}
++
++	of_property_read_u32(pil_np, "qcom,pas-id", &pas_id);
++	mem_np = of_parse_phandle(pil_np, "memory-region", 0);
++	of_node_put(pil_np);
++	if (!mem_np) {
++		dprintk(CVP_ERR, "%s: missing memory-region for %s\n", __func__, fw_name);
++		return ERR_PTR(-EINVAL);
++	}
++
++	rc = of_address_to_resource(mem_np, 0, &res);
++	of_node_put(mem_np);
++	if (rc) {
++		dprintk(CVP_ERR, "%s: of_address_to_resource failed: %d\n", __func__, rc);
++		return ERR_PTR(rc);
++	}
++	res_size = resource_size(&res);
++
++	scnprintf(fw_file, sizeof(fw_file), "%s.mdt", fw_name ? fw_name : "cvpss");
++	pr_info("msm_cvp: fw step 1: request_firmware(%s) pas_id=%u pa=%pa size=%#zx\n",
++		fw_file, pas_id, &res.start, res_size);
++
++	rc = request_firmware(&fw, fw_file, dev);
++	if (rc) {
++		dprintk(CVP_ERR, "%s: request_firmware(%s) failed: %d\n", __func__, fw_file, rc);
++		return ERR_PTR(rc);
++	}
++
++	fw_size = qcom_mdt_get_size(fw);
++	pr_info("msm_cvp: fw step 2: mdt_get_size=%zd region=%zu, memremap\n", fw_size, res_size);
++	if (fw_size < 0 || res_size < (size_t)fw_size) {
++		dprintk(CVP_ERR, "%s: invalid fw size %zd vs region %zu\n",
++			__func__, fw_size, res_size);
++		release_firmware(fw);
++		return ERR_PTR(-EINVAL);
++	}
++
++	virt = memremap(res.start, res_size, MEMREMAP_WC);
++	if (!virt) {
++		release_firmware(fw);
++		return ERR_PTR(-ENOMEM);
++	}
++
++	crypto_path = cvp_pas_crypto_bw_enable(dev);
++
++	pr_info("msm_cvp: fw step 3: qcom_mdt_load(%s, pas_id=%u)\n", fw_file, pas_id);
++	rc = qcom_mdt_load(dev, fw, fw_file, pas_id, virt, res.start, res_size, NULL);
++	pr_info("msm_cvp: fw step 3 done: qcom_mdt_load rc=%d\n", rc);
++	if (rc) {
++		dprintk(CVP_ERR, "%s: qcom_mdt_load(%s) failed: %d\n", __func__, fw_file, rc);
++		cvp_pas_crypto_bw_disable(crypto_path);
++		memunmap(virt);
++		release_firmware(fw);
++		return ERR_PTR(rc);
++	}
++
++	if (boot_stage <= 2) {
++		pr_info("msm_cvp: stopping at boot_stage=%d (after mdt_load, calling pas_shutdown)\n", boot_stage);
++		qcom_scm_pas_shutdown(pas_id);
++		cvp_pas_crypto_bw_disable(crypto_path);
++		memunmap(virt);
++		release_firmware(fw);
++		return ERR_PTR(-EAGAIN);
++	}
++
++	pr_info("msm_cvp: fw step 4: qcom_scm_pas_auth_and_reset(%u)\n", pas_id);
++	rc = qcom_scm_pas_auth_and_reset(pas_id);
++	pr_info("msm_cvp: fw step 4 done: qcom_scm_pas_auth_and_reset rc=%d\n", rc);
++	cvp_pas_crypto_bw_disable(crypto_path);
++	memunmap(virt);
++	release_firmware(fw);
++	if (rc) {
++		dprintk(CVP_ERR, "%s: qcom_scm_pas_auth_and_reset(%u) failed: %d\n",
++			__func__, pas_id, rc);
++		return ERR_PTR(rc);
++	}
++
++	pr_info("msm_cvp: loaded and authenticated %s (pas_id=%u, pa=%pa, size=%#zx)\n",
++		fw_file, pas_id, &res.start, res_size);
++
++	if (boot_stage == 3) {
++		pr_info("msm_cvp: stopping at boot_stage=3 (after pas_auth_and_reset, calling pas_shutdown)\n");
++		msleep(50);
++		crypto_path = cvp_pas_crypto_bw_enable(dev);
++		qcom_scm_pas_shutdown(pas_id);
++		cvp_pas_crypto_bw_disable(crypto_path);
++		return ERR_PTR(-EAGAIN);
++	}
++	return (void *)(uintptr_t)pas_id;
++}
++
++static void cvp_pas_unload_fw(struct device *dev, void *cookie)
++{
++	u32 pas_id = (u32)(uintptr_t)cookie;
++	struct icc_path *crypto_path;
++
++	if (!pas_id)
++		return;
++	crypto_path = cvp_pas_crypto_bw_enable(dev);
++	qcom_scm_pas_shutdown(pas_id);
++	cvp_pas_crypto_bw_disable(crypto_path);
++}
++
+ static int __load_fw(struct iris_hfi_device *device);
+ static void __unload_fw(struct iris_hfi_device *device);
+ static int __tzbsp_set_cvp_state(enum tzbsp_subsys_state state);
+@@ -1317,31 +1485,13 @@
+ 
+ static int __tzbsp_set_cvp_state(enum tzbsp_subsys_state state)
+ {
+-	int tzbsp_rsp = 0;
+-	int rc = 0;
+-	struct scm_desc desc = {0};
+-
+-	desc.args[0] = state;
+-	desc.args[1] = TZBSP_CVP_PAS_ID;
+-	desc.arginfo = SCM_ARGS(2);
+-
+-	rc = scm_call2(SCM_SIP_FNID(SCM_SVC_BOOT,
+-			TZBSP_PIL_SET_STATE), &desc);
+-	tzbsp_rsp = desc.ret[0];
++	int rc = qcom_scm_set_remote_state(state, TZBSP_CVP_PAS_ID);
+ 
+ 	if (rc) {
+-		dprintk(CVP_ERR, "Failed scm_call %d\n", rc);
++		dprintk(CVP_ERR, "Failed qcom_scm_set_remote_state(%d): %d\n", state, rc);
+ 		return rc;
+ 	}
+-
+-	dprintk(CVP_DBG, "Set state %d, resp %d\n", state, tzbsp_rsp);
+-	if (tzbsp_rsp) {
+-		dprintk(CVP_ERR,
+-			"Failed to set cvp core state to suspend: %d\n",
+-			tzbsp_rsp);
+-		return -EINVAL;
+-	}
+-
++	dprintk(CVP_DBG, "Set state %d ok\n", state);
+ 	return 0;
+ }
+ 
+@@ -1412,7 +1562,7 @@
+ 
+ 	if (!dev)
+ 		return;
+-	if (!dev->power_enabled || dev->reg_dumped)
++	if (!dev->power_enabled)
+ 		return;
+ 	reg = __read_register(dev, CVP_WRAPPER_CPU_STATUS);
+ 	dprintk(CVP_ERR, "CVP_WRAPPER_CPU_STATUS: %x\n", reg);
+@@ -1432,6 +1582,12 @@
+ 	dprintk(CVP_ERR, "CVP_CC_MVS1C_GDSCR: %x\n", reg);
+ 	reg = __read_register(dev, CVP_CC_MVS1C_CBCR);
+ 	dprintk(CVP_ERR, "CVP_CC_MVS1C_CBCR: %x\n", reg);
++	dprintk(CVP_ERR, "MVS1_GDSCR=%#x MVS1_CBCR=%#x MVS1_DIV2_CBCR=%#x NOC_VLD=%#x NOC_CORE_VLD=%#x\n",
++		__read_register(dev, 0x000F0D98),
++		__read_register(dev, 0x000F0DB4),
++		__read_register(dev, 0x000F0DF4),
++		__read_register(dev, CVP_NOC_ERR_ERRVLD_LOW_OFFS),
++		__read_register(dev, CVP_NOC_CORE_ERR_ERRVLD_LOW_OFFS));
+ 	dev->reg_dumped = true;
+ }
+ 
+@@ -1454,6 +1610,18 @@
+ 		goto exit;
+ 	}
+ 	__flush_debug_queue(device, NULL);
++	if (device->iface_queues[CVP_IFACEQ_CMDQ_IDX].q_hdr &&
++	    device->iface_queues[CVP_IFACEQ_MSGQ_IDX].q_hdr &&
++	    device->iface_queues[CVP_IFACEQ_DBGQ_IDX].q_hdr) {
++		struct cvp_hfi_queue_header *qc = device->iface_queues[CVP_IFACEQ_CMDQ_IDX].q_hdr;
++		struct cvp_hfi_queue_header *qm = device->iface_queues[CVP_IFACEQ_MSGQ_IDX].q_hdr;
++		struct cvp_hfi_queue_header *qd = device->iface_queues[CVP_IFACEQ_DBGQ_IDX].q_hdr;
++
++		dprintk(CVP_ERR, "HFI Q cmd(%u,%u) msg(%u,%u) dbg(%u,%u)\n",
++			qc->qhdr_read_idx, qc->qhdr_write_idx,
++			qm->qhdr_read_idx, qm->qhdr_write_idx,
++			qd->qhdr_read_idx, qd->qhdr_write_idx);
++	}
+ exit:
+ 	mutex_unlock(&device->lock);
+ 	return rc;
+@@ -2269,14 +2437,26 @@
+ 		dev->cvp_hal_data->register_base);
+ 
+ 
++	pr_info("msm_cvp: core_init step 5: __interface_queues_init\n");
+ 	rc = __interface_queues_init(dev);
++	pr_info("msm_cvp: core_init step 5 done: rc=%d iface_q=%#llx dsp_q=%#llx\n",
++		rc, (u64)dev->iface_q_table.align_device_addr,
++		(u64)dev->dsp_iface_q_table.align_device_addr);
+ 	if (rc) {
+ 		dprintk(CVP_ERR, "failed to init queues\n");
+ 		rc = -ENOMEM;
+ 		goto err_core_init;
+ 	}
+ 
++	if (boot_stage <= 4) {
++		pr_info("msm_cvp: stopping at boot_stage=%d (after queues_init)\n", boot_stage);
++		rc = -EAGAIN;
++		goto err_core_init;
++	}
++
++	pr_info("msm_cvp: core_init step 6: __boot_firmware\n");
+ 	rc = __boot_firmware(dev);
++	pr_info("msm_cvp: core_init step 6 done: __boot_firmware rc=%d\n", rc);
+ 	if (rc) {
+ 		dprintk(CVP_ERR, "Failed to start core\n");
+ 		rc = -ENODEV;
+@@ -2284,6 +2464,7 @@
+ 	}
+ 
+ 	dev->version = __read_register(dev, CVP_VERSION_INFO);
++	pr_info("msm_cvp: core_init step 7: CVP_VERSION_INFO=%#x, sending sys_init\n", dev->version);
+ 
+ 	rc =  call_hfi_pkt_op(dev, sys_init, &pkt, 0);
+ 	if (rc) {
+@@ -2309,11 +2490,7 @@
+ 	__sys_set_idle_indicator(device, true);
+ 
+ 	if (dev->res->pm_qos_latency_us) {
+-#ifdef CONFIG_SMP
+-		dev->qos.type = PM_QOS_REQ_AFFINE_IRQ;
+-		dev->qos.irq = dev->cvp_hal_data->irq;
+-#endif
+-		pm_qos_add_request(&dev->qos, PM_QOS_CPU_DMA_LATENCY,
++		cpu_latency_qos_add_request(&dev->qos,
+ 				dev->res->pm_qos_latency_us);
+ 	}
+ 
+@@ -2322,6 +2499,7 @@
+ 		schedule_delayed_work(&dev->dsp_init_work,
+ 				msecs_to_jiffies(CVP_MAX_WAIT_TIME));
+ 
++	pr_info("msm_cvp: Core inited successfully\n");
+ 	dprintk(CVP_DBG, "Core inited successfully\n");
+ 	mutex_unlock(&dev->lock);
+ 	return 0;
+@@ -2349,8 +2527,8 @@
+ 	mutex_lock(&device->lock);
+ 	dprintk(CVP_WARN, "Core releasing\n");
+ 	if (device->res->pm_qos_latency_us &&
+-		pm_qos_request_active(&device->qos))
+-		pm_qos_remove_request(&device->qos);
++		cpu_latency_qos_request_active(&device->qos))
++		cpu_latency_qos_remove_request(&device->qos);
+ 
+ 	__resume(device);
+ 	__set_state(device, IRIS_STATE_DEINIT);
+@@ -2949,6 +3127,7 @@
+ 	dprintk(CVP_WARN, "Skip PC(%#x, %#x, %#x)\n",
+ 		wfi_status, idle_status, pc_ready);
+ 	__flush_debug_queue(device, device->raw_packet);
++	__dsp_resume(device, 0);
+ 	return -EAGAIN;
+ }
+ 
+@@ -3033,7 +3212,9 @@
+ 				(struct cvp_hfi_msg_sys_debug_packet *) packet;
+ 
+ 			SKIP_INVALID_PKT(pkt->size,
+-				pkt->msg_size, sizeof(*pkt));
++				pkt->msg_size,
++				offsetof(struct cvp_hfi_msg_sys_debug_packet,
++					 rg_msg_data) + sizeof(u8));
+ 
+ 			/*
+ 			 * All fw messages starts with new line character. This
+@@ -3431,7 +3612,7 @@
+ 
+ 	hal->irq = res->irq;
+ 	hal->firmware_base = res->firmware_base;
+-	hal->register_base = devm_ioremap_nocache(&res->pdev->dev,
++	hal->register_base = devm_ioremap(&res->pdev->dev,
+ 			res->register_base, res->register_size);
+ 	hal->register_size = res->register_size;
+ 	if (!hal->register_base) {
+@@ -3495,6 +3676,25 @@
+ 	iris_hfi_for_each_clock(device, cl) {
+ 		if (!cl->clk) {
+ 			cl->clk = clk_get(&device->res->pdev->dev, cl->name);
++			if (!IS_ERR_OR_NULL(cl->clk) && !strcmp(cl->name, "gcc_video_axi1") &&
++			    strcmp(__clk_get_name(cl->clk), "gcc_video_axi1_clk") != 0) {
++				struct device_node *gcc_np = of_find_compatible_node(NULL, NULL, "qcom,gcc-sm8250");
++				if (gcc_np) {
++					struct of_phandle_args clkspec = {
++						.np = gcc_np,
++						.args_count = 1,
++						.args = { 198 }, /* 5.15 GCC_VIDEO_AXI1_CLK */
++					};
++					struct clk *fixed = of_clk_get_from_provider(&clkspec);
++					of_node_put(gcc_np);
++					if (!IS_ERR_OR_NULL(fixed)) {
++						pr_info("msm_cvp: remapped gcc_video_axi1 %s -> %s\n",
++							__clk_get_name(cl->clk), __clk_get_name(fixed));
++						clk_put(cl->clk);
++						cl->clk = fixed;
++					}
++				}
++			}
+ 			if (IS_ERR_OR_NULL(cl->clk)) {
+ 				dprintk(CVP_ERR,
+ 					"Failed to get clock: %s\n", cl->name);
+@@ -3579,13 +3779,13 @@
+ 	iris_hfi_for_each_clock_reverse(device, cl) {
+ 		dprintk(CVP_DBG, "Clock: %s disable and unprepare\n",
+ 				cl->name);
+-		rc = clk_set_flags(cl->clk, CLKFLAG_NORETAIN_PERIPH);
++		rc = qcom_clk_set_flags(cl->clk, CLKFLAG_NORETAIN_PERIPH);
+ 		if (rc) {
+ 			dprintk(CVP_WARN,
+ 				"Failed set flag NORETAIN_PERIPH %s\n",
+ 					cl->name);
+ 		}
+-		rc = clk_set_flags(cl->clk, CLKFLAG_NORETAIN_MEM);
++		rc = qcom_clk_set_flags(cl->clk, CLKFLAG_NORETAIN_MEM);
+ 		if (rc) {
+ 			dprintk(CVP_WARN,
+ 				"Failed set flag NORETAIN_MEM %s\n",
+@@ -3624,6 +3824,16 @@
+ 		}
+ 	}
+ 
++	if (mvs1_bcr_reset) {
++		u32 bcr_before = __read_register(device, 0x000F0D94);
++
++		__write_register(device, 0x000F0D94, 0x1);
++		usleep_range(150, 250);
++		__write_register(device, 0x000F0D94, 0x0);
++		pr_info("msm_cvp: pulsed MVS1_BCR (0xF0D94) before=%#x after=%#x\n",
++			bcr_before, __read_register(device, 0x000F0D94));
++	}
++
+ 	return 0;
+ 
+ failed_to_reset:
+@@ -3649,13 +3859,13 @@
+ 		if (cl->has_scaling)
+ 			clk_set_rate(cl->clk, clk_round_rate(cl->clk, 0));
+ 
+-		rc = clk_set_flags(cl->clk, CLKFLAG_RETAIN_PERIPH);
++		rc = qcom_clk_set_flags(cl->clk, CLKFLAG_RETAIN_PERIPH);
+ 		if (rc) {
+ 			dprintk(CVP_WARN,
+ 				"Failed set flag RETAIN_PERIPH %s\n",
+ 					cl->name);
+ 		}
+-		rc = clk_set_flags(cl->clk, CLKFLAG_RETAIN_MEM);
++		rc = qcom_clk_set_flags(cl->clk, CLKFLAG_RETAIN_MEM);
+ 		if (rc) {
+ 			dprintk(CVP_WARN,
+ 				"Failed set flag RETAIN_MEM %s\n",
+@@ -3743,8 +3953,8 @@
+ 				dev_name(bus->dev));
+ 		dev_set_drvdata(bus->dev, device);
+ 
+-		bus->client = msm_bus_scale_register(bus->master, bus->slave,
+-				bus->name, false);
++		bus->client = cvp_icc_bus_register(bus->dev, bus->master,
++				bus->slave, bus->name);
+ 		if (IS_ERR_OR_NULL(bus->client)) {
+ 			rc = PTR_ERR(bus->client) ?: -EBADHANDLE;
+ 			dprintk(CVP_ERR, "Failed to register bus %s: %d\n",
+@@ -3853,7 +4063,7 @@
+ 		return -EINVAL;
+ 	}
+ 
+-	if (!is_sys_cache_present(device))
++	if (msm_cvp_syscache_disable || !is_sys_cache_present(device))
+ 		return 0;
+ 
+ 	iris_hfi_for_each_subcache(device, sinfo) {
+@@ -3868,21 +4078,19 @@
+ 		if (IS_ERR_OR_NULL(sinfo->subcache)) {
+ 			rc = PTR_ERR(sinfo->subcache) ?
+ 				PTR_ERR(sinfo->subcache) : -EBADHANDLE;
+-			dprintk(CVP_ERR,
+-				 "init_subcaches: invalid subcache: %s rc %d\n",
++			dprintk(CVP_WARN,
++				 "init_subcaches: subcache %s unavailable (rc %d), disabling syscache\n",
+ 				sinfo->name, rc);
+ 			sinfo->subcache = NULL;
+-			goto err_subcache_get;
++			__deinit_subcaches(device);
++			device->res->sys_cache_present = false;
++			return 0;
+ 		}
+ 		dprintk(CVP_DBG, "init_subcaches: %s\n",
+ 			sinfo->name);
+ 	}
+ 
+ 	return 0;
+-
+-err_subcache_get:
+-	__deinit_subcaches(device);
+-	return rc;
+ }
+ 
+ static int __init_resources(struct iris_hfi_device *device,
+@@ -3952,7 +4160,6 @@
+ 	unsigned int resp = 0;
+ 	int rc = 0;
+ 	struct context_bank_info *cb;
+-	struct scm_desc desc = {0};
+ 
+ 	if (!device)
+ 		return -EINVAL;
+@@ -3964,16 +4171,16 @@
+ 
+ 	list_for_each_entry(cb, &device->res->context_banks, list) {
+ 		if (!strcmp(cb->name, "cvp_hlos")) {
+-			desc.args[1] = memprot.cp_size =
++			memprot.cp_size =
+ 				cb->addr_range.start;
+ 			dprintk(CVP_DBG, "%s memprot.cp_size: %#x\n",
+ 				__func__, memprot.cp_size);
+ 		}
+ 
+ 		if (!strcmp(cb->name, "cvp_sec_nonpixel")) {
+-			desc.args[2] = memprot.cp_nonpixel_start =
++			memprot.cp_nonpixel_start =
+ 				cb->addr_range.start;
+-			desc.args[3] = memprot.cp_nonpixel_size =
++			memprot.cp_nonpixel_size =
+ 				cb->addr_range.size;
+ 			dprintk(CVP_DBG,
+ 				"%s memprot.cp_nonpixel_start: %#x size: %#x\n",
+@@ -3982,9 +4189,9 @@
+ 		}
+ 	}
+ 
+-	desc.arginfo = SCM_ARGS(4);
++	/* Stock 4.19 Kona CVP intentionally skips QCOM_SCM_MP_VIDEO_VAR here. */
+ 	rc = 0;
+-	resp = desc.ret[0];
++	resp = 0;
+ 
+ 	if (rc) {
+ 		dprintk(CVP_ERR, "Failed to protect memory(%d) response: %d\n",
+@@ -4338,52 +4545,83 @@
+ 		goto fail_vote_buses;
+ 	}
+ 
++	pr_info("msm_cvp: power_on step 1: enable_regulators\n");
+ 	rc = __enable_regulators(device);
+ 	if (rc) {
+ 		dprintk(CVP_ERR, "Failed to enable GDSC, err = %d\n", rc);
+ 		goto fail_enable_gdsc;
+ 	}
+ 
++	pr_info("msm_cvp: power_on step 2: reset_ahb2axi_bridge\n");
+ 	rc = call_iris_op(device, reset_ahb2axi_bridge, device);
+ 	if (rc) {
+ 		dprintk(CVP_ERR, "Failed to reset ahb2axi: %d\n", rc);
+ 		goto fail_enable_clks;
+ 	}
+ 
++	pr_info("msm_cvp: power_on step 3: prepare_enable_clks\n");
+ 	rc = __prepare_enable_clks(device);
+ 	if (rc) {
+ 		dprintk(CVP_ERR, "Failed to enable clocks: %d\n", rc);
+ 		goto fail_enable_clks;
+ 	}
+ 
++	pr_info("msm_cvp: power_on step 4: scale_clocks\n");
+ 	rc = __scale_clocks(device);
+ 	if (rc) {
+ 		dprintk(CVP_WARN,
+ 			"Failed to scale clocks, perf may regress\n");
+ 		rc = 0;
+ 	}
++	{
++		struct clock_info *cl;
++
++		iris_hfi_for_each_clock(device, cl) {
++			if (cl->clk)
++				pr_info("msm_cvp: clk[%s] real=%s rate=%lu Hz\n",
++					cl->name, __clk_get_name(cl->clk),
++					clk_get_rate(cl->clk));
++		}
++	}
++
++	pr_info("msm_cvp: power_on step 5: regs + interrupt_init (fw_loaded=%d)\n",
++		!!device->resources.fw.cookie);
++	{
++		u32 hw_ver, cpu_st, core_cc, cpu_cc;
+ 
+-	dprintk(CVP_DBG, "Done with scaling\n");
++		hw_ver = __read_register(device, CVP_WRAPPER_HW_VERSION);
++		cpu_st = __read_register(device, CVP_WRAPPER_CPU_STATUS);
++		core_cc = __read_register(device, CVP_WRAPPER_CORE_CLOCK_CONFIG);
++		cpu_cc = __read_register(device, CVP_WRAPPER_CPU_CLOCK_CONFIG);
++		pr_info("msm_cvp: pre-set_regs HW_VER=%#x CPU_STATUS=%#x CORE_CC=%#x CPU_CC=%#x\n",
++			hw_ver, cpu_st, core_cc, cpu_cc);
++		pr_info("msm_cvp: gdsc/cc MVS1C_GDSCR=%#x MVS1_GDSCR=%#x MVS1C_CBCR=%#x MVS1_CBCR=%#x MVS1C_BCR=%#x MVS1_BCR=%#x\n",
++			__read_register(device, 0x000F0C98),
++			__read_register(device, 0x000F0D98),
++			__read_register(device, 0x000F0CD4),
++			__read_register(device, 0x000F0DB4),
++			__read_register(device, 0x000F0C94),
++			__read_register(device, 0x000F0D94));
++	}
+ 	/*
+-	 * Re-program all of the registers that get reset as a result of
+-	 * regulator_disable() and _enable()
++	 * Defer __set_registers() (0xB0088=0) until after cvp_pas_load_fw()
++	 * during cold boot; un-gating core clock before PAS auth/reset
++	 * triggers cvp_hlos SMMU faults and PS_HOLD hard resets.
+ 	 */
+-	__set_registers(device);
++	if (device->resources.fw.cookie)
++		__set_registers(device);
+ 
+ 	dprintk(CVP_DBG, "Done with register set\n");
+ 	call_iris_op(device, interrupt_init, device);
+ 	dprintk(CVP_DBG, "Done with interrupt enabling\n");
+ 	device->intr_status = 0;
+ 	enable_irq(device->cvp_hal_data->irq);
+-
+-	/*
+-	 * Hand off control of regulators to h/w _after_ enabling clocks.
+-	 * Note that the GDSC will turn off when switching from normal
+-	 * (s/w triggered) to fast (HW triggered) unless the h/w vote is
+-	 * present. Since Iris isn't up yet, the GDSC will be off briefly.
+-	 */
+-	if (__enable_hw_power_collapse(device))
+-		dprintk(CVP_ERR, "Failed to enabled inter-frame PC\n");
++	if (enable_hw_pc && device->resources.fw.cookie) {
++		if (__enable_hw_power_collapse(device))
++			dprintk(CVP_ERR, "Failed to enable inter-frame PC\n");
++	}
++	pr_info("msm_cvp: power_on step 6: done (hw_pc=%d)\n",
++		enable_hw_pc && !!device->resources.fw.cookie);
+ 
+ 	return rc;
+ 
+@@ -4429,8 +4667,8 @@
+ 	dprintk(CVP_PROF, "Entering suspend\n");
+ 
+ 	if (device->res->pm_qos_latency_us &&
+-		pm_qos_request_active(&device->qos))
+-		pm_qos_remove_request(&device->qos);
++		cpu_latency_qos_request_active(&device->qos))
++		cpu_latency_qos_remove_request(&device->qos);
+ 
+ 	rc = __tzbsp_set_cvp_state(TZ_SUBSYS_STATE_SUSPEND);
+ 	if (rc) {
+@@ -4457,6 +4695,8 @@
+ 	if (!device->power_enabled)
+ 		return;
+ 
++	pr_info("msm_cvp: power_off_iris2 enter\n");
++
+ 	if (!(device->intr_status & CVP_WRAPPER_INTR_STATUS_A2HWD_BMSK))
+ 		disable_irq_nosync(device->cvp_hal_data->irq);
+ 	device->intr_status = 0;
+@@ -4547,6 +4787,7 @@
+ 	if (__unvote_buses(device))
+ 		dprintk(CVP_WARN, "Failed to unvote for buses\n");
+ 	device->power_enabled = false;
++	pr_info("msm_cvp: power_off_iris2 done\n");
+ }
+ 
+ static inline int __resume(struct iris_hfi_device *device)
+@@ -4604,11 +4845,7 @@
+ 	__set_threshold_registers(device);
+ 
+ 	if (device->res->pm_qos_latency_us) {
+-#ifdef CONFIG_SMP
+-		device->qos.type = PM_QOS_REQ_AFFINE_IRQ;
+-		device->qos.irq = device->cvp_hal_data->irq;
+-#endif
+-		pm_qos_add_request(&device->qos, PM_QOS_CPU_DMA_LATENCY,
++		cpu_latency_qos_add_request(&device->qos,
+ 				device->res->pm_qos_latency_us);
+ 	}
+ 
+@@ -4659,12 +4896,18 @@
+ 		goto fail_iris_power_on;
+ 	}
+ 
++	if (boot_stage <= 1) {
++		pr_info("msm_cvp: stopping at boot_stage=%d (power_on only, sleeping 100ms)\n", boot_stage);
++		msleep(100);
++		rc = -EAGAIN;
++		goto fail_load_fw;
++	}
++
+ 	if ((!device->res->use_non_secure_pil && !device->res->firmware_base)
+ 			|| device->res->use_non_secure_pil) {
+ 		if (!device->resources.fw.cookie)
+ 			device->resources.fw.cookie =
+-				subsystem_get_with_fwname("cvpss",
+-				device->res->fw_name);
++				cvp_pas_load_fw(&device->res->pdev->dev, device->res->fw_name);
+ 
+ 		if (IS_ERR_OR_NULL(device->resources.fw.cookie)) {
+ 			dprintk(CVP_ERR, "Failed to download firmware\n");
+@@ -4674,6 +4917,17 @@
+ 		}
+ 	}
+ 
++	pr_info("msm_cvp: post-pas_auth: calling __set_registers (0xB0088=0)\n");
++	__set_registers(device);
++	pr_info("msm_cvp: post-pas_auth: CPU_STATUS=%#x CORE_CC=%#x CPU_CC=%#x\n",
++		__read_register(device, CVP_WRAPPER_CPU_STATUS),
++		__read_register(device, CVP_WRAPPER_CORE_CLOCK_CONFIG),
++		__read_register(device, CVP_WRAPPER_CPU_CLOCK_CONFIG));
++	if (enable_hw_pc) {
++		if (__enable_hw_power_collapse(device))
++			dprintk(CVP_ERR, "Failed to enable post-fw inter-frame PC\n");
++	}
++
+ 	if (!device->res->firmware_base) {
+ 		rc = __protect_cp_mem(device);
+ 		if (rc) {
+@@ -4685,7 +4939,7 @@
+ 	return rc;
+ fail_protect_mem:
+ 	if (device->resources.fw.cookie)
+-		subsystem_put(device->resources.fw.cookie);
++		cvp_pas_unload_fw(&device->res->pdev->dev, device->resources.fw.cookie);
+ 	device->resources.fw.cookie = NULL;
+ fail_load_fw:
+ 	call_iris_op(device, power_off, device);
+@@ -4706,7 +4960,7 @@
+ 	if (device->state != IRIS_STATE_DEINIT)
+ 		flush_workqueue(device->iris_pm_workq);
+ 
+-	subsystem_put(device->resources.fw.cookie);
++	cvp_pas_unload_fw(&device->res->pdev->dev, device->resources.fw.cookie);
+ 	__interface_queues_release(device);
+ 	call_iris_op(device, power_off, device);
+ 	device->resources.fw.cookie = NULL;
+--- a/hfi_response_handler.c
++++ b/hfi_response_handler.c
+@@ -9,7 +9,7 @@
+ #include <linux/interrupt.h>
+ #include <linux/hash.h>
+ #include <linux/soc/qcom/smem.h>
+-#include <soc/qcom/socinfo.h>
++/* socinfo.h omitted (SMEM_IMAGE_VERSION_TABLE defined via Kbuild) */
+ #include "cvp_hfi_helper.h"
+ #include "cvp_hfi_io.h"
+ #include "msm_cvp_debug.h"
+@@ -426,7 +426,7 @@
+ 			}
+ 		}
+ 
+-		inst = match ? inst : NULL;
++		inst = match && kref_get_unless_zero(&inst->kref) ? inst : NULL;
+ 		mutex_unlock(&core->lock);
+ 	} else {
+ 		if (core->state == CVP_CORE_UNINIT)
+@@ -495,7 +495,7 @@
+ 	}
+ 	session_id = (void *)(uintptr_t)get_msg_session_id(pkt);
+ 	core = list_first_entry(&cvp_driver->cores, struct msm_cvp_core, list);
+-	inst = cvp_get_inst_from_id(core, (unsigned int)session_id);
++	inst = cvp_get_inst_from_id(core, (unsigned int)(uintptr_t)session_id);
+ 
+ 	if (!inst) {
+ 		dprintk(CVP_ERR, "%s: invalid session\n", __func__);
+@@ -508,6 +508,7 @@
+ 			|| pkt->packet_type == HFI_MSG_SESSION_CVP_FD) {
+ 			u64 ktid;
+ 			u32 kdata1, kdata2;
++			int rc;
+ 
+ 			kdata1 = pkt->client_data.kdata1;
+ 			kdata2 = pkt->client_data.kdata2;
+@@ -519,8 +520,10 @@
+ 
+ 			msm_cvp_unmap_buf_cpu(inst, ktid);
+ 
+-			return _deprecated_hfi_msg_process(device_id,
+-				pkt, info, inst);
++			rc = _deprecated_hfi_msg_process(device_id, pkt, info,
++							 inst);
++			cvp_put_inst(inst);
++			return rc;
+ 		}
+ 		dprintk(CVP_ERR, "Invalid deprecate_bitmask %#x\n",
+ 					inst->deprecate_bitmask);
+@@ -535,7 +538,7 @@
+ 	sess_msg = kmem_cache_alloc(cvp_driver->msg_cache, GFP_KERNEL);
+ 	if (sess_msg == NULL) {
+ 		dprintk(CVP_ERR, "%s runs out msg cache memory\n", __func__);
+-		return -ENOMEM;
++		goto error_no_mem;
+ 	}
+ 
+ 	memcpy(&sess_msg->pkt, pkt, get_msg_size());
+@@ -572,6 +575,7 @@
+ #endif
+ 	info->response_type = HAL_NO_RESP;
+ 
++	cvp_put_inst(inst);
+ 	return 0;
+ 
+ error_handle_msg:
+@@ -581,6 +585,8 @@
+ 	spin_unlock(&inst->session_queue.lock);
+ #endif
+ 	kmem_cache_free(cvp_driver->msg_cache, sess_msg);
++error_no_mem:
++	cvp_put_inst(inst);
+ 	return -ENOMEM;
+ }
+ 
+@@ -778,9 +784,6 @@
+ 		struct cvp_hal_msg_pkt_hdr *msg_hdr,
+ 		struct msm_cvp_cb_info *info)
+ {
+-	typedef int (*pkt_func_def)(u32, void *, struct msm_cvp_cb_info *info);
+-	pkt_func_def pkt_func = NULL;
+-
+ 	if (!info || !msg_hdr || msg_hdr->size < CVP_IFACEQ_MIN_PKT_SIZE) {
+ 		dprintk(CVP_ERR, "%s: bad packet/packet size\n",
+ 			__func__);
+@@ -790,48 +793,33 @@
+ 	dprintk(CVP_DBG, "Received HFI MSG with type %#x\n", msg_hdr->packet);
+ 	switch (msg_hdr->packet) {
+ 	case HFI_MSG_EVENT_NOTIFY:
+-		pkt_func = (pkt_func_def)hfi_process_event_notify;
+-		break;
+-	case  HFI_MSG_SYS_INIT_DONE:
+-		pkt_func = (pkt_func_def)hfi_process_sys_init_done;
+-		break;
++		return hfi_process_event_notify(device_id, (void *)msg_hdr, info);
++	case HFI_MSG_SYS_INIT_DONE:
++		return hfi_process_sys_init_done(device_id, (void *)msg_hdr, info);
+ 	case HFI_MSG_SYS_SESSION_INIT_DONE:
+-		pkt_func = (pkt_func_def)hfi_process_session_init_done;
+-		break;
++		return hfi_process_session_init_done(device_id, (void *)msg_hdr, info);
+ 	case HFI_MSG_SYS_PROPERTY_INFO:
+-		pkt_func = (pkt_func_def)hfi_process_sys_property_info;
+-		break;
++		return hfi_process_sys_property_info(device_id, (void *)msg_hdr, info);
+ 	case HFI_MSG_SYS_SESSION_END_DONE:
+-		pkt_func = (pkt_func_def)hfi_process_session_end_done;
+-		break;
++		return hfi_process_session_end_done(device_id, (void *)msg_hdr, info);
+ 	case HFI_MSG_SESSION_CVP_SET_BUFFERS:
+-		pkt_func = (pkt_func_def) hfi_process_session_set_buf_done;
+-		break;
++		return hfi_process_session_set_buf_done(device_id, (void *)msg_hdr, info);
+ 	case HFI_MSG_SESSION_CVP_RELEASE_BUFFERS:
+-		pkt_func = (pkt_func_def)hfi_process_session_rel_buf_done;
+-		break;
++		return hfi_process_session_rel_buf_done(device_id, (void *)msg_hdr, info);
+ 	case HFI_MSG_SYS_SESSION_ABORT_DONE:
+-		pkt_func = (pkt_func_def)hfi_process_session_abort_done;
+-		break;
++		return hfi_process_session_abort_done(device_id, (void *)msg_hdr, info);
+ 	case HFI_MSG_SESSION_CVP_OPERATION_CONFIG:
+ 	case HFI_MSG_SESSION_CVP_SET_PERSIST_BUFFERS:
+ 	case HFI_MSG_SESSION_CVP_SET_MODEL_BUFFERS:
+-		pkt_func =
+-			(pkt_func_def)hfi_process_session_cvp_operation_config;
+-		break;
++		return hfi_process_session_cvp_operation_config(device_id, (void *)msg_hdr, info);
+ 	case HFI_MSG_SESSION_CVP_DS:
+ 	case HFI_MSG_SESSION_CVP_DFS:
+ 	case HFI_MSG_SESSION_CVP_DME:
+ 	case HFI_MSG_SESSION_CVP_FD:
+-		pkt_func = (pkt_func_def)hfi_process_session_cvp_msg;
+-		break;
++		return hfi_process_session_cvp_msg(device_id, (void *)msg_hdr, info);
+ 	default:
+ 		dprintk(CVP_DBG, "Use default msg handler: %#x\n",
+ 				msg_hdr->packet);
+-		pkt_func = (pkt_func_def)hfi_process_session_cvp_msg;
+-		break;
++		return hfi_process_session_cvp_msg(device_id, (void *)msg_hdr, info);
+ 	}
+-
+-	return pkt_func ?
+-		pkt_func(device_id, (void *)msg_hdr, info) : -ENOTSUPP;
+ }
+--- a/msm_cvp_dsp.c
++++ b/msm_cvp_dsp.c
+@@ -5,7 +5,7 @@
+ #include <linux/module.h>
+ #include <linux/rpmsg.h>
+ #include <linux/of_platform.h>
+-#include <linux/of_fdt.h>
++#include <linux/of.h>
+ #include <soc/qcom/secure_buffer.h>
+ #include "cvp_core_hfi.h"
+ #include "msm_cvp_dsp.h"
+@@ -300,7 +300,15 @@
+ 	local_cmd_msg.cmd_msg_type = CVP_DSP_SEND_HFI_CMD_QUEUE;
+ 	local_cmd_msg.msg_ptr = (uint64_t)phys_addr;
+ 	local_cmd_msg.msg_ptr_len = size_in_bytes;
+-	local_cmd_msg.ddr_type = of_fdt_get_ddrtype();
++	{
++		struct device_node *mem = of_find_node_by_path("/memory");
++		u32 ddr_type = 0x7;
++		if (mem) {
++			of_property_read_u32(mem, "ddr_device_type", &ddr_type);
++			of_node_put(mem);
++		}
++		local_cmd_msg.ddr_type = ddr_type;
++	}
+ 	if (local_cmd_msg.ddr_type < 0) {
+ 		dprintk(CVP_ERR,
+ 			"%s: Incorrect DDR type value %d\n",
+@@ -577,7 +585,7 @@
+ 	},
+ };
+ 
+-static int __init cvp_dsp_device_init(void)
++int cvp_dsp_device_init(void)
+ {
+ 	struct cvp_dsp_apps *me = &gfa_cv;
+ 	int err;
+@@ -608,7 +616,7 @@
+ 	return err;
+ }
+ 
+-static void __exit cvp_dsp_device_exit(void)
++void cvp_dsp_device_exit(void)
+ {
+ 	struct cvp_dsp_apps *me = &gfa_cv;
+ 
+@@ -621,7 +629,4 @@
+ 		unregister_rpmsg_driver(&cvp_dsp_rpmsg_client);
+ }
+ 
+-late_initcall(cvp_dsp_device_init);
+-module_exit(cvp_dsp_device_exit);
+-
+-MODULE_LICENSE("GPL v2");
++/* Initialized and exited from msm_v4l2_cvp.c */
+--- a/msm_cvp_debug.c
++++ b/msm_cvp_debug.c
+@@ -171,14 +171,8 @@
+ 	}
+ 
+ #define __debugfs_create(__type, __name, __value) ({                          \
+-	struct dentry *f = debugfs_create_##__type(__name, 0644,	\
+-		dir, __value);                                                \
+-	if (IS_ERR_OR_NULL(f)) {                                              \
+-		dprintk(CVP_ERR, "Failed creating debugfs file '%pd/%s'\n",  \
+-			dir, __name);                                         \
+-		f = NULL;                                                     \
+-	}                                                                     \
+-	f;                                                                    \
++	debugfs_create_##__type(__name, 0644, dir, __value);                  \
++	true;                                                                 \
+ })
+ 
+ 	ok =
+--- a/msm_v4l2_cvp.c
++++ b/msm_v4l2_cvp.c
+@@ -18,6 +18,7 @@
+ #include "msm_cvp_core.h"
+ #include "msm_cvp_common.h"
+ #include "msm_cvp_debug.h"
++#include "msm_cvp_dsp.h"
+ #include "msm_cvp_internal.h"
+ #include "msm_cvp_res_parse.h"
+ #include "msm_cvp_resources.h"
+@@ -59,7 +60,7 @@
+ 	return rc;
+ }
+ 
+-static unsigned int cvp_poll(struct file *filp, struct poll_table_struct *p)
++static __poll_t cvp_poll(struct file *filp, struct poll_table_struct *p)
+ {
+ 	int rc = 0;
+ 	struct msm_cvp_inst *inst = filp->private_data;
+@@ -75,6 +76,13 @@
+ 	return rc;
+ }
+ 
++static char *cvp_devnode(struct device *dev, umode_t *mode)
++{
++	if (mode)
++		*mode = 0666;
++	return NULL;
++}
++
+ static const struct file_operations cvp_fops = {
+ 	.owner = THIS_MODULE,
+ 	.open = cvp_open,
+@@ -233,6 +241,10 @@
+ 
+ static DEVICE_ATTR_RO(sku_version);
+ 
++static int no_close_on_boot = 0;
++module_param(no_close_on_boot, int, 0644);
++MODULE_PARM_DESC(no_close_on_boot, "Skip msm_cvp_close() in boot_store");
++
+ static ssize_t boot_store(struct device *dev,
+ 			struct device_attribute *attr,
+ 			const char *buf, size_t count)
+@@ -247,7 +259,7 @@
+ 		return -EINVAL;
+ 	}
+ 
+-	if (val > 0 && booted == 0) {
++	if (val > 0 && (booted == 0 || val == 2)) {
+ 		struct msm_cvp_inst *inst;
+ 
+ 		inst = msm_cvp_open(MSM_CORE_CVP, MSM_CVP_BOOT);
+@@ -256,14 +268,20 @@
+ 			"Failed to create cvp instance\n");
+ 			return -ENOMEM;
+ 		}
+-		rc = msm_cvp_close(inst);
+-		if (rc) {
+-			dprintk(CVP_ERR,
+-			"Failed to close cvp instance\n");
+-			return rc;
++		if (!no_close_on_boot) {
++			pr_info("msm_cvp: boot_store: msm_cvp_open ok, calling msm_cvp_close\n");
++			rc = msm_cvp_close(inst);
++			pr_info("msm_cvp: boot_store: msm_cvp_close rc=%d\n", rc);
++			if (rc) {
++				dprintk(CVP_ERR,
++				"Failed to close cvp instance\n");
++				return rc;
++			}
++		} else {
++			pr_info("msm_cvp: boot_store: msm_cvp_open ok, skipping close (no_close_on_boot=1)\n");
+ 		}
++		booted = 1;
+ 	}
+-	booted = 1;
+ 	return count;
+ }
+ 
+@@ -329,6 +347,7 @@
+ 		goto err_class_create;
+ 	}
+ 
++	core->class->devnode = cvp_devnode;
+ 	core->dev = device_create(core->class, NULL,
+ 		core->dev_num, NULL, DRIVER_NAME);
+ 	if (IS_ERR(core->dev)) {
+@@ -581,12 +600,13 @@
+ 	cvp_driver->frame_buf_cache = KMEM_CACHE(msm_cvp_frame_buf, 0);
+ 	cvp_driver->internal_buf_cache = KMEM_CACHE(msm_cvp_internal_buffer, 0);
+ 
++	cvp_dsp_device_init();
+ 	return rc;
+ }
+ 
+ static void __exit msm_cvp_exit(void)
+ {
+-
++	cvp_dsp_device_exit();
+ 	kmem_cache_destroy(cvp_driver->msg_cache);
+ 	kmem_cache_destroy(cvp_driver->fence_data_cache);
+ 	kmem_cache_destroy(cvp_driver->frame_cache);

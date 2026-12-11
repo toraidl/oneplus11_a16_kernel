@@ -1,0 +1,153 @@
+--- a/leds-qpnp-flash-v2.c
++++ b/leds-qpnp-flash-v2.c
+@@ -959,8 +959,8 @@
+ 
+ 	/* RESISTANCE = esr_uohm + rslow_uohm */
+ 	rc = qpnp_flash_iio_getprop(led, RBATT, &rbatt_uohm);
+-	/* Do not return error if the QG driver is not probed */
+-	if (rc == -EPROBE_DEFER) {
++	/* Do not return error if the QG driver is not probed or IIO channels are absent */
++	if (rc == -EPROBE_DEFER || rc == -ENODEV || rc == -ENOENT || rc == -EINVAL) {
+ 		*max_current = FLASH_LED_MAX_TOTAL_CURRENT_MA;
+ 		return 0;
+ 	} else if (rc < 0) {
+@@ -2242,8 +2242,13 @@
+ 		fnode->strobe_pinctrl = NULL;
+ 	}
+ 
+-	if (fnode->strobe_sel == HW_STROBE)
+-		return qpnp_flash_led_parse_hw_strobe_dt(fnode);
++	if (fnode->strobe_sel == HW_STROBE) {
++		rc = qpnp_flash_led_parse_hw_strobe_dt(fnode);
++		if (rc) {
++			led_classdev_unregister(&fnode->cdev);
++			return rc;
++		}
++	}
+ 
+ 	return 0;
+ }
+@@ -2326,7 +2331,9 @@
+ 			pr_err("Cannot lookup LED active state\n");
+ 			devm_pinctrl_put(snode->led_en_pinctrl);
+ 			snode->led_en_pinctrl = NULL;
+-			return PTR_ERR(snode->gpio_state_active);
++			rc = PTR_ERR(snode->gpio_state_active);
++			led_classdev_unregister(&snode->cdev);
++			return rc ?: -EINVAL;
+ 		}
+ 
+ 		snode->gpio_state_suspend =
+@@ -2336,7 +2343,9 @@
+ 			pr_err("Cannot lookup LED disable state\n");
+ 			devm_pinctrl_put(snode->led_en_pinctrl);
+ 			snode->led_en_pinctrl = NULL;
+-			return PTR_ERR(snode->gpio_state_suspend);
++			rc = PTR_ERR(snode->gpio_state_suspend);
++			led_classdev_unregister(&snode->cdev);
++			return rc ?: -EINVAL;
+ 		}
+ 	}
+ 
+@@ -2978,7 +2987,7 @@
+ 	struct qpnp_flash_led *led;
+ 	struct device_node *node, *temp;
+ 	const char *temp_string;
+-	int rc, i = 0, j = 0;
++	int rc, i, j, registered_leds = 0, registered_switches = 0;
+ 
+ 	node = pdev->dev.of_node;
+ 	if (!node) {
+@@ -3056,9 +3065,6 @@
+ 	if (!led->snode)
+ 		return -ENOMEM;
+ 
+-	temp = NULL;
+-	i = 0;
+-	j = 0;
+ 	for_each_available_child_of_node(node, temp) {
+ 		rc = of_property_read_string(temp, "label", &temp_string);
+ 		if (rc < 0) {
+@@ -3069,35 +3075,37 @@
+ 		if (!strcmp("flash", temp_string) ||
+ 				!strcmp("torch", temp_string)) {
+ 			rc = qpnp_flash_led_parse_each_led_dt(led,
+-					&led->fnode[i], temp);
++					&led->fnode[registered_leds], temp);
+ 			if (rc < 0) {
+ 				pr_err("Unable to parse flash node %d rc=%d\n",
+-					i, rc);
+-				goto error_led_register;
++					registered_leds, rc);
++				of_node_put(temp);
++				goto unregister_children;
+ 			}
+-			i++;
++			registered_leds++;
+ 		}
+ 
+ 		if (!strcmp("switch", temp_string)) {
+ 			rc = qpnp_flash_led_parse_and_register_switch(led,
+-					&led->snode[j], temp);
++					&led->snode[registered_switches], temp);
+ 			if (rc < 0) {
+ 				pr_err("Unable to parse and register switch node, rc=%d\n",
+ 					rc);
+-				goto error_switch_register;
++				of_node_put(temp);
++				goto unregister_children;
+ 			}
+-			j++;
++			registered_switches++;
+ 		}
+ 	}
+ 
+ 	rc = qpnp_flash_led_register_interrupts(led);
+ 	if (rc < 0)
+-		goto error_switch_register;
++		goto unregister_children;
+ 
+ 	rc = qpnp_flash_led_init_settings(led);
+ 	if (rc < 0) {
+ 		pr_err("Failed to initialize flash LED, rc=%d\n", rc);
+-		goto error_switch_register;
++		goto unregister_children;
+ 	}
+ 
+ 	for (i = 0; i < led->num_snodes; i++) {
+@@ -3112,7 +3120,6 @@
+ 	}
+ 
+ 	dev_set_drvdata(&pdev->dev, led);
+-
+ 	return 0;
+ 
+ sysfs_fail:
+@@ -3126,14 +3133,11 @@
+ 					&qpnp_flash_led_attrs[j].attr);
+ 	}
+ 
+-	i = led->num_snodes;
+-error_switch_register:
+-	while (i > 0)
+-		led_classdev_unregister(&led->snode[--i].cdev);
+-	i = led->num_fnodes;
+-error_led_register:
+-	while (i > 0)
+-		led_classdev_unregister(&led->fnode[--i].cdev);
++unregister_children:
++	while (registered_switches > 0)
++		led_classdev_unregister(&led->snode[--registered_switches].cdev);
++	while (registered_leds > 0)
++		led_classdev_unregister(&led->fnode[--registered_leds].cdev);
+ 
+ 	return rc;
+ }
+@@ -3202,6 +3206,7 @@
+ 	{ .compatible = "qcom,qpnp-flash-led-v2", .data = (void *)PM8150L},
+ 	{ },
+ };
++MODULE_DEVICE_TABLE(of, qpnp_flash_led_match_table);
+ 
+ static struct platform_driver qpnp_flash_led_driver = {
+ 	.driver		= {

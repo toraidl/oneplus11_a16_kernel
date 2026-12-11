@@ -15268,3 +15268,18 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 **结论**：“熄屏充电后像睡死”里至少有一部分是亮度停在最低、屏幕看起来是黑的；
 真正的 freeze（`mhi_sat` probe 循环 / 界面冻结）是另一条独立的线。
 光感 DT（TCS3408/STK37600 + `oplus_cct`）没做之前，自动亮度必须保持关闭。
+
+## 2026-12-11 — Find X3 5.15 五摄 + CVP + SYNX + 闪光灯完整 Bring-Up 闭环（KSU 覆写实机 VERIFIED，待固化 `vendor.img`）
+
+- **状态**: `FEATURE-PASSED` / `VERIFIED`（基线 `boot-fp-ofp-fix-r5-20261211.img` `384705a4` + `vendor-fp-ofp-r5-20261211.img` `8898ff50`，通过 `/data/adb/modules/fx3-cam-synx-cvp` 覆写 5 枚模块，`SELinux Enforcing`，零运行期 sysfs 调参）。
+- **核心根因与修复链**:
+  1. **PM8150L 闪光灯与 `/proc/qcom_flash`**: 修复 `leds-qpnp-flash-v2.ko`（`f244ed4a`）的 `switch_0/max_current=3750` 与清理路径，在 `camera.ko` `cam_flash_dev.c` 接入 `oplus_cam_flash_proc_init()`；实机手电筒开关正常（`torch_0=110` / `switch_0=1 -> 0`）。
+  2. **SYNX 跨模块同步 (`synx-driver.ko` `2b25d531`)**: 移植 Kona `synx-driver.ko`，在 `camera-impl/build-modules.sh` 开启 `CAMERA_KONA_SYNX=1`，对齐 `camera.ko` 与 `msm-cvp.ko` CFI 签名，实机建立 `synx: registered bind ops type 0 for cam_sync` 与 `/dev/synx_device`。
+  3. **CVP OPLUS Fence 管线 (`msm-cvp.ko` `801be961`)**: 启用 `-DOPLUS_FEATURE_CAMERA_COMMON=1` 对齐用户态 `libcvp2.so` `0x10001045` (`CVP_KMD_SEND_FENCE_CMD_PKT`)，修复 `cvp_fence_wait()` 反转链表/UAF、移除 5.15 未导出 `sched_setscheduler()`、`IS_ERR`/`do_exit` 及单帧异常杀线程问题。
+  4. **CVP Frame 0 瞬时硬复位 (`poweron reason hard_reset`)**: 通过 `fence_stage` 二分锁定在首帧 `HFI_CMD_SESSION_CVP_DME_FRAME` DMA；排除 LLCC syscache 与 `QCOM_SCM_MP_VIDEO_VAR`（4.19 Kona CVP `__protect_cp_mem()` 本为空实现）。根因为 `msm_smem.c` 将 `INTERNAL_PERSIST_1`（1 MiB ARP，`SMEM_SECURE | SMEM_NON_PIXEL`）从非安全堆 `qcom,system-uncached` 分配后映射入安全上下文库 `cvp_sec_nonpixel`（SID `0x2124`），引发 TZ/XPU 硬复位。改为严格从 `qcom,secure-non-pixel` / `qcom,secure-pixel` 分配后硬复位清零。
+  5. **CVP Frame 0 引擎挂起 (`CvpICA` 握手超时)**: 修复 `cvp_hfi.c:__flush_debug_queue()` 因 `sizeof(*pkt)` 多算 3 字节对齐导致丢弃 ~75% 固件日志的 bug，抓到 `Starting HW ... CvpICA` -> `PC on is_needed 1 and refcount 0`；在 PAS 认证后及恢复路径默认开启 `enable_hw_pc=1`（`__enable_hw_power_collapse()` 移交 `mvs1_gdsc` 硬件触发），ICA+FDU 单帧耗时收敛至 ~1.9 ms，挂起计数全 0。
+  6. **IMX766 / IMX766_UW C-PHY `SOF freeze` 与系统相机黑屏 (`camera.ko` `cea2df84`)**: 4.19 `cam_csiphy_info` 的 `csiphy_3phase` 位于 offset 4，被 5.15 误解析为 `mipi_flags` 导致 CSIPHY 3/0 按 D-PHY 启动。在 `cam_csiphy_core.c` 增加 `cam_uapi_legacy()` 下的 `struct cam_419_csiphy_info` 兼容解析并对齐 Find X3 原厂 `cam_csiphy_1_2_1_hwreg.h` 3-phase 寄存器表后，两颗 IMX766 解除 `SOF freeze`，`com.oplus.camera`（7.012.64）默认 SAT 预览与实拍直接恢复。
+- **实机验收**: 工程相机五摄全通（主摄 `IMX766` 46 帧、超广角 `IMX766_UW` 45 帧、前置 `IMX615` 112 帧 / 20.1 FPS、长焦 `S5K3M5` 43 帧 / 21.7 FPS、显微镜 `GC5035` 25 帧 / 20.0 FPS）；系统相机 SAT 后置预览 16.6 FPS、后置实拍 `3072x4096`（6.15 MB）、切前置预览 18.5-21.3 FPS 与实拍 `4928x6560`（8.84 MB）、录像模式预览 31.1 FPS、手电筒开关均 PASS，全程 0 `SOF freeze` / 0 `msm_cvp` 错 / 0 SMMU / 0 CFI。
+- **离线校验**: `camera-impl/verify-modules.py` 扩展校验全部 9 枚模块（`camera`, `leds-qpnp-flash-v2`, `camcc-sm8250`, `pm8008`×3, `synx-driver`, `videocc-sm8250`, `msm-cvp`），9/9 `pass: true`。
+- **文档与补丁**: [REPORT.md](bringup-20261207/camera-cvp-synx-20261211/REPORT.md), [SHA256SUMS](bringup-20261207/camera-cvp-synx-20261211/SHA256SUMS), [module-validation.json](bringup-20261207/camera-cvp-synx-20261211/module-validation.json), `bringup-20261207/camera-cvp-synx-20261211/patches/0001..0003`.
+- **后续**: 暂缓固化 `vendor.img`，优先排查视频拍摄失败问题。
