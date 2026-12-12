@@ -15304,3 +15304,7 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 ## 2026-12-12 · SM8250 迁移 03b · 共享核心首次完整构建
 
 - **VERIFIED · BUILD-PASSED** 由原生 `gpt-6-luna` / `max` 在 `984d79b3c` 从干净树编译 271 秒，Image 为 `056c29e5…`。8,638 项 vmlinux.symvers 与两版旧归档逐字节相同。两机归档 kmsg_wb 导入符号的 CRC 均匹配。保留 BTF 警告及未验收边界，见[构建记录](../docs/sm8250-migration/03b-core.md)。无打包或设备操作。
+
+## 2026-12-12 · SM8250 双机旧模块 CRC 复核
+
+- **VERIFIED** 对新核心 `984d79b3c` 和两套历史模块逐项离线核验。354 个模块中，直接引用新核心的 22,486 个版本条目均命中。两套归档的 `q6_dlkm.ko` 与 `mhi.ko` 各有相同 4 项 CRC 不符。保留检查，后续需重建并复核音频模块。见[复核报告](../docs/sm8250-migration/03b-archive-crcs.md)。
