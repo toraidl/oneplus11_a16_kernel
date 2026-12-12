@@ -15328,3 +15328,7 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 ## 2026-12-12 · SM8250 迁移 07 · 共享 Synaptics 声明
 
 - **VERIFIED** 原生 `gpt-6-luna` / `max` 主题提交 `cde33eeec` 将两份重复声明移入共享触控特性。协调者核对两份原始归档哈希、load 位置和展开前后的顺序。两目标均为 28 项，关闭后均余 26 项。见[复核记录](../docs/sm8250-migration/07-touch.md)。
+
+## 2026-12-12 · SM8250 迁移 05 · 双机身份校验与集成顺序
+
+- **VERIFIED** 原生 `gpt-6-luna` / `max` 完成 `3b5c21272`，随后按序拣入 06 `c5b3483bc`、07 `d747dcfed`。两机迁移与历史 5.15 donor 只读预检通过。**REPRODUCED** 开发中 4.19 空模块 donor 曾误通过，提交版与协调者复跑均明确拒绝。见[设备身份记录](../docs/sm8250-migration/05-identity.md)。
