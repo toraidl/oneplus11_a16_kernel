@@ -13,7 +13,7 @@ Universal fixes for `s2idle` sleep/wake hard-lockups on Qualcomm SM8250 (Kona) d
    - **Fix**: Keep QCA6390 (`0x17cb:0x1101`) PCIe RC0 in L0 (`cnss_wlan_pm_control(dev, true)` -> `disable_pc=1`), hold MHI in M0 (`cnss_pci_force_wake_request`), and skip redundant `s2idle` WLAN bus PM callbacks (`skip_wlan_bus_pm=1`), either via the zero-reflash runtime helper module `sm8250_cnss_s2idle_fix.ko` or natively via `0002-qcacld-3.0-add-sm8250-skip-bus-pm-module-param.patch`.
 
 3. **Legacy PDEV suspend config (`WCNSS_qcom_cfg.sm8250-s2idle.snippet.ini`)**
-   - Set `gEnableLpassSupport=0`, `gSuspendMode=1`, `gRuntimePM=0` in `WCNSS_qcom_cfg.ini` to disable WoW (`pmo_core_enable_wow_in_fw`) and runtime PM transitions during `s2idle`.
+   - Set `gEnableLpassSupport=0`, `gSuspendMode=2`, `gRuntimePM=0` in `WCNSS_qcom_cfg.ini` (`gEnableLpassSupport=0` avoids LPASS WoW hangs, `gRuntimePM=0` disables runtime PM transitions during `s2idle`, and `gSuspendMode=2` keeps `wiphy->wowlan` registered so `wiphy_suspend()` does not disconnect Wi-Fi via `cfg80211_leave_all()` on every `s2idle` entry).
 
 ## Verification
 
