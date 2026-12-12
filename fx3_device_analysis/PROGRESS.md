@@ -15336,3 +15336,7 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 ## 2026-12-12 · SM8250 迁移 10 · vendor 离线导出
 
 - **VERIFIED** 原生 `gpt-6-luna` / `max` 主题提交 `6448e3488` 分别从 r5 与 v3 导出，协调者核对 49 / 52 项哈希和原镜像元数据。两机旧加载器均只匹配旧内核版本，release_ready=false，未动 ROM 或设备。见[核验与限制](../docs/sm8250-migration/10-vendor.md)。
+
+## 2026-12-12 · SM8250 迁移 08 · 显式内核输入
+
+- **VERIFIED** 原生 `gpt-6-luna` / `max` 交付已集成至 `e0e25f48f`，两种内核来源互斥、重新计算 Boot v2 ID 并回读五段。7 项主机检查通过。两份历史归档 ID 均过期，兼容范围限于已核实完整哈希的 donor。见[回读与边界](../docs/sm8250-migration/08-image.md)。
