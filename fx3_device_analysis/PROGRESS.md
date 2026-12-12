@@ -15300,3 +15300,7 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 ## 2026-12-12 · SM8250 迁移 03a · 独立生成 KMI 白名单
 
 - **VERIFIED** 内核 `693b689ea` 移除 defconfig 的旧宿主路径，仓内生成的白名单逐字节匹配原 8,648 行。原生 `gpt-6-luna` / `max` 实施。[核验记录](../docs/sm8250-migration/03a-whitelist.md) 包含配置变化与缺表、路径和 CFI 失败样本。
+
+## 2026-12-12 · SM8250 迁移 03b · 共享核心首次完整构建
+
+- **VERIFIED · BUILD-PASSED** 由原生 `gpt-6-luna` / `max` 在 `984d79b3c` 从干净树编译 271 秒，Image 为 `056c29e5…`。8,638 项 vmlinux.symvers 与两版旧归档逐字节相同。两机归档 kmsg_wb 导入符号的 CRC 均匹配。保留 BTF 警告及未验收边界，见[构建记录](../docs/sm8250-migration/03b-core.md)。无打包或设备操作。
