@@ -15283,3 +15283,8 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 - **离线校验**: `camera-impl/verify-modules.py` 扩展校验全部 9 枚模块（`camera`, `leds-qpnp-flash-v2`, `camcc-sm8250`, `pm8008`×3, `synx-driver`, `videocc-sm8250`, `msm-cvp`），9/9 `pass: true`。
 - **文档与补丁**: [REPORT.md](bringup-20261207/camera-cvp-synx-20261211/REPORT.md), [SHA256SUMS](bringup-20261207/camera-cvp-synx-20261211/SHA256SUMS), [module-validation.json](bringup-20261207/camera-cvp-synx-20261211/module-validation.json), `bringup-20261207/camera-cvp-synx-20261211/patches/0001..0003`.
 - **后续**: 暂缓固化 `vendor.img`，优先排查视频拍摄失败问题。
+
+## 2026-12-12 · SM8250 双机源码迁移盘点（离线）
+
+- **VERIFIED** [迁移计划、命名与原子提交队列](../docs/sm8250-migration/README.md) 对照内核库 `7231617de`。Find X3 r5 与 kebab v61/v3 存档同路径模块中，boot 129/137、vendor 30/38 字节相同。另核对 kebab v64 boot，三份 kernel 段均匹配归档 Image-ksu-v3.2.2。完整输入及差异见 [snapshot.json](../docs/sm8250-migration/snapshot.json)。
+- **REPRODUCED** 独立内核源码的 CPU、storage 两处 Kconfig 外链阻断。临时目录改用固定 OnePlusOSS `46a66233` 选集后配置与原 defconfig 一致，12 个目标文件编译成功，见 [BUILD.md](../docs/sm8250-migration/BUILD.md)。未改内核工作树，未完整构建、打包、接触设备或发布。此条不改变两机验收状态。
