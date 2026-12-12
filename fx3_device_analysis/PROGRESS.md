@@ -15316,3 +15316,7 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 ## 2026-12-12 · SM8250 迁移 04b · 第一阶段构建交付
 
 - **VERIFIED** 原生 `gpt-6-luna` / `max` 在 `dd188296c` 修复 scmversion。协调者从最终提交用核心 `984d79b3c` 在 Git 仓内和普通临时目录复编，三件版本正确，双机各 42/42 CRC 匹配。[交付与命令](../docs/sm8250-migration/04b-scmversion.md)。后续为 05 设备和原厂输入校验，尚未打包或上机。
+
+## 2026-12-12 · SM8250 迁移 05a · 设备树输入独立核验
+
+- **VERIFIED** Find X3 的 DTB/DTBO 为 0/0，8T 为 9/3。两机各有三个 DTB 满足项目号，结合 SoC 版本后各剩一个。Find X3 的两个 boot 样本设备树相同，内核与 ramdisk 不同。见[输入身份与哈希](../docs/sm8250-migration/05a-stock.md)。
