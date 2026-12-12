@@ -1,0 +1,72 @@
+From: SM8250 Linux 5.15 Bring-up <codex@localhost>
+Subject: [PATCH] qcacld-3.0: add sm8250_skip_bus_pm param to skip s2idle WMI/HIF bus PM when CNSS holds L0/M0
+
+When CNSS keeps QCA6390 PCIe RC0 in L0 (disable_pc=1) and MHI in M0
+(force_wake), running WMI PDEV suspend/resume, HIF CE IRQ disable/enable,
+and BBM bus bandwidth vote toggling on every s2idle cycle is redundant and
+sporadically hangs inside wlan_hdd_bus_resume() with userspace frozen.
+
+Add a runtime-toggleable module parameter sm8250_skip_bus_pm (default true)
+in wlan_hdd_driver_ops.c to cleanly short-circuit the PLD bus suspend/resume
+and noirq callbacks.
+
+--- a/core/hdd/src/wlan_hdd_driver_ops.c
++++ b/core/hdd/src/wlan_hdd_driver_ops.c
+@@ -1995,6 +1995,16 @@
+  *
+  * Return: 0 on success
+  */
++/*
++ * SM8250 QCA6390 s2idle fix: when CNSS keeps PCIe RC0 in L0 (disable_pc=1)
++ * and QCA6390 MHI in M0 (force_wake), running WMI PDEV suspend/resume +
++ * HIF CE IRQ disable/enable + BBM bus vote thrashing during every s2idle
++ * cycle is unnecessary and causes sporadic hangs in wlan_hdd_bus_resume().
++ */
++static bool sm8250_skip_bus_pm = true;
++module_param(sm8250_skip_bus_pm, bool, 0644);
++MODULE_PARM_DESC(sm8250_skip_bus_pm,
++		 "Skip WMI/HIF bus suspend/resume during s2idle (SM8250 QCA6390)");
++
+ static int wlan_hdd_pld_suspend(struct device *dev,
+ 				enum pld_bus_type bus_type,
+ 				pm_message_t state)
+@@ -2004,6 +2014,9 @@
+ 	int errno;
+ 	struct hdd_context *hdd_ctx;
+ 
++	if (sm8250_skip_bus_pm)
++		return 0;
++
+ 	hdd_ctx = cds_get_context(QDF_MODULE_ID_HDD);
+ 	if (!hdd_ctx)
+ 		return -ENODEV;
+@@ -2048,6 +2061,9 @@
+ 	struct osif_psoc_sync *psoc_sync;
+ 	int errno;
+ 
++	if (sm8250_skip_bus_pm)
++		return 0;
++
+ 	errno = osif_psoc_sync_op_start(dev, &psoc_sync);
+ 	if (errno)
+ 		return errno;
+@@ -2078,6 +2094,9 @@
+ 	struct osif_psoc_sync *psoc_sync;
+ 	int errno;
+ 
++	if (sm8250_skip_bus_pm)
++		return 0;
++
+ 	errno = osif_psoc_sync_op_start(dev, &psoc_sync);
+ 	if (errno)
+ 		return errno;
+@@ -2108,6 +2127,9 @@
+ 	struct osif_psoc_sync *psoc_sync;
+ 	int errno;
+ 
++	if (sm8250_skip_bus_pm)
++		return 0;
++
+ 	errno = osif_psoc_sync_op_start(dev, &psoc_sync);
+ 	if (errno)
+ 		return errno;

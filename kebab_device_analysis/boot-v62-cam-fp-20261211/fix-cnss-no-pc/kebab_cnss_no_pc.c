@@ -3,8 +3,33 @@
 #include <linux/pci.h>
 
 extern int cnss_wlan_pm_control(struct device *dev, bool vote);
+extern int cnss_pci_force_wake_request(struct device *dev);
+extern int cnss_pci_force_wake_release(struct device *dev);
+
+static bool hold_m0 = true;
+module_param(hold_m0, bool, 0444);
+MODULE_PARM_DESC(hold_m0, "Hold QCA6390 MHI force-wake (M0) during s2idle");
+
+static bool skip_wlan_bus_pm = true;
+module_param(skip_wlan_bus_pm, bool, 0444);
+MODULE_PARM_DESC(skip_wlan_bus_pm, "Clear cnss2 driver_ops suspend/resume callbacks when PCIe L0 + MHI M0 are held");
+
+/* Verified offsets from kebab shipped cnss2.ko disassembly */
+#define CNSS_PCI_DATA_PCIDEV_OFF	0
+#define CNSS_PCI_DATA_DRVOPS_OFF	40
+#define CNSS_DRVOPS_NAME_OFF		0
+#define CNSS_DRVOPS_SUSPEND_OFF		64
+#define CNSS_DRVOPS_RESUME_OFF		72
+#define CNSS_DRVOPS_SUSPEND_NOIRQ_OFF	80
+#define CNSS_DRVOPS_RESUME_NOIRQ_OFF	88
 
 static struct pci_dev *g_pdev;
+static bool g_fwake_held;
+static u8 *g_drvops;
+static void *g_saved_suspend;
+static void *g_saved_resume;
+static void *g_saved_suspend_noirq;
+static void *g_saved_resume_noirq;
 
 #define QCOM_PCI_VENDOR_ID	0x17cb
 #define QCA6390_PCI_DEVICE_ID	0x1101
@@ -28,13 +53,68 @@ static int __init kebab_cnss_no_pc_init(void)
 		g_pdev = NULL;
 		return ret;
 	}
+
+	if (hold_m0) {
+		ret = cnss_pci_force_wake_request(&g_pdev->dev);
+		pr_info("kebab_cnss_no_pc: cnss_pci_force_wake_request(%s) ret=%d\n",
+			pci_name(g_pdev), ret);
+		if (!ret)
+			g_fwake_held = true;
+	}
+
+	if (skip_wlan_bus_pm) {
+		u8 *pci_priv = pci_get_drvdata(g_pdev);
+
+		if (pci_priv &&
+		    *(struct pci_dev **)(pci_priv + CNSS_PCI_DATA_PCIDEV_OFF) == g_pdev) {
+			u8 *ops = *(u8 **)(pci_priv + CNSS_PCI_DATA_DRVOPS_OFF);
+
+			if (ops) {
+				const char *name = *(const char **)(ops + CNSS_DRVOPS_NAME_OFF);
+
+				g_saved_suspend = *(void **)(ops + CNSS_DRVOPS_SUSPEND_OFF);
+				g_saved_resume = *(void **)(ops + CNSS_DRVOPS_RESUME_OFF);
+				g_saved_suspend_noirq = *(void **)(ops + CNSS_DRVOPS_SUSPEND_NOIRQ_OFF);
+				g_saved_resume_noirq = *(void **)(ops + CNSS_DRVOPS_RESUME_NOIRQ_OFF);
+
+				*(void **)(ops + CNSS_DRVOPS_SUSPEND_OFF) = NULL;
+				*(void **)(ops + CNSS_DRVOPS_RESUME_OFF) = NULL;
+				*(void **)(ops + CNSS_DRVOPS_SUSPEND_NOIRQ_OFF) = NULL;
+				*(void **)(ops + CNSS_DRVOPS_RESUME_NOIRQ_OFF) = NULL;
+				g_drvops = ops;
+
+				pr_info("kebab_cnss_no_pc: cleared driver_ops (%s) suspend/resume/noirq (%pS/%pS)\n",
+					name ? name : "?", g_saved_suspend, g_saved_resume);
+			} else {
+				pr_warn("kebab_cnss_no_pc: pci_priv->driver_ops is NULL (wlan not registered yet)\n");
+			}
+		} else {
+			pr_warn("kebab_cnss_no_pc: pci_priv mismatch (%p)\n", pci_priv);
+		}
+	}
 	return 0;
 }
 
 static void __exit kebab_cnss_no_pc_exit(void)
 {
+	if (g_drvops) {
+		*(void **)(g_drvops + CNSS_DRVOPS_SUSPEND_OFF) = g_saved_suspend;
+		*(void **)(g_drvops + CNSS_DRVOPS_RESUME_OFF) = g_saved_resume;
+		*(void **)(g_drvops + CNSS_DRVOPS_SUSPEND_NOIRQ_OFF) = g_saved_suspend_noirq;
+		*(void **)(g_drvops + CNSS_DRVOPS_RESUME_NOIRQ_OFF) = g_saved_resume_noirq;
+		pr_info("kebab_cnss_no_pc: restored driver_ops suspend/resume/noirq\n");
+		g_drvops = NULL;
+	}
 	if (g_pdev) {
-		int ret = cnss_wlan_pm_control(&g_pdev->dev, false);
+		int ret;
+
+		if (g_fwake_held) {
+			ret = cnss_pci_force_wake_release(&g_pdev->dev);
+			pr_info("kebab_cnss_no_pc: cnss_pci_force_wake_release(%s) ret=%d\n",
+				pci_name(g_pdev), ret);
+			g_fwake_held = false;
+		}
+		ret = cnss_wlan_pm_control(&g_pdev->dev, false);
 		pr_info("kebab_cnss_no_pc: cnss_wlan_pm_control(%s, false) ret=%d\n",
 			pci_name(g_pdev), ret);
 		pci_dev_put(g_pdev);
@@ -45,4 +125,4 @@ static void __exit kebab_cnss_no_pc_exit(void)
 module_init(kebab_cnss_no_pc_init);
 module_exit(kebab_cnss_no_pc_exit);
 MODULE_LICENSE("GPL v2");
-MODULE_DESCRIPTION("Disable cnss2 PCIe bus power collapse during s2idle on SM8250 (QCA6390)");
+MODULE_DESCRIPTION("Disable cnss2 PCIe bus power collapse, hold MHI M0, and skip WLAN bus PM during s2idle on SM8250 (QCA6390)");
