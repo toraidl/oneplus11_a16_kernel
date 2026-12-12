@@ -15288,3 +15288,7 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 
 - **VERIFIED** [迁移计划、命名与原子提交队列](../docs/sm8250-migration/README.md) 对照内核库 `7231617de`。Find X3 r5 与 kebab v61/v3 存档同路径模块中，boot 129/137、vendor 30/38 字节相同。另核对 kebab v64 boot，三份 kernel 段均匹配归档 Image-ksu-v3.2.2。完整输入及差异见 [snapshot.json](../docs/sm8250-migration/snapshot.json)。
 - **REPRODUCED** 独立内核源码的 CPU、storage 两处 Kconfig 外链阻断。临时目录改用固定 OnePlusOSS `46a66233` 选集后配置与原 defconfig 一致，12 个目标文件编译成功，见 [BUILD.md](../docs/sm8250-migration/BUILD.md)。未改内核工作树，未完整构建、打包、接触设备或发布。此条不改变两机验收状态。
+
+## 2026-12-12 · SM8250 迁移 01 · 调度与存储依赖
+
+- **VERIFIED** 内核 `topic/sm8250-build@1322586e5` 替换两条失效外链，22 个文件与固定上游 blob 一致。配置逐字节一致，12 个对象编译通过。保留上游 7 处空白问题。实现为原生 `gpt-6-luna` / `max`，详见[证据与边界](../docs/sm8250-migration/01-scheduler-storage.md)。未改变设备状态。
