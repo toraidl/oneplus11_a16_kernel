@@ -15320,3 +15320,7 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 ## 2026-12-12 · SM8250 迁移 05a · 设备树输入独立核验
 
 - **VERIFIED** Find X3 的 DTB/DTBO 为 0/0，8T 为 9/3。两机各有三个 DTB 满足项目号，结合 SoC 版本后各剩一个。Find X3 的两个 boot 样本设备树相同，内核与 ramdisk 不同。见[输入身份与哈希](../docs/sm8250-migration/05a-stock.md)。
+
+## 2026-12-12 · SM8250 迁移 06 · 模块清单独立核对
+
+- **VERIFIED** 原生 `gpt-6-luna` / `max` 主题提交 `f28c321dc` 提供分目标、分区、有序清单。协调者核对了四棵目录 380 项，保留两份 boot 的孤立文件和 Find X3 六项 override。四份板级列表仍不完整。见[清单和证据](../docs/sm8250-migration/06-manifests.md)。
