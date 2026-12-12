@@ -15324,3 +15324,7 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 ## 2026-12-12 · SM8250 迁移 06 · 模块清单独立核对
 
 - **VERIFIED** 原生 `gpt-6-luna` / `max` 主题提交 `f28c321dc` 提供分目标、分区、有序清单。协调者核对了四棵目录 380 项，保留两份 boot 的孤立文件和 Find X3 六项 override。四份板级列表仍不完整。见[清单和证据](../docs/sm8250-migration/06-manifests.md)。
+
+## 2026-12-12 · SM8250 迁移 07 · 共享 Synaptics 声明
+
+- **VERIFIED** 原生 `gpt-6-luna` / `max` 主题提交 `cde33eeec` 将两份重复声明移入共享触控特性。协调者核对两份原始归档哈希、load 位置和展开前后的顺序。两目标均为 28 项，关闭后均余 26 项。见[复核记录](../docs/sm8250-migration/07-touch.md)。
