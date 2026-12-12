@@ -15332,3 +15332,7 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 ## 2026-12-12 · SM8250 迁移 05 · 双机身份校验与集成顺序
 
 - **VERIFIED** 原生 `gpt-6-luna` / `max` 完成 `3b5c21272`，随后按序拣入 06 `c5b3483bc`、07 `d747dcfed`。两机迁移与历史 5.15 donor 只读预检通过。**REPRODUCED** 开发中 4.19 空模块 donor 曾误通过，提交版与协调者复跑均明确拒绝。见[设备身份记录](../docs/sm8250-migration/05-identity.md)。
+
+## 2026-12-12 · SM8250 迁移 10 · vendor 离线导出
+
+- **VERIFIED** 原生 `gpt-6-luna` / `max` 主题提交 `6448e3488` 分别从 r5 与 v3 导出，协调者核对 49 / 52 项哈希和原镜像元数据。两机旧加载器均只匹配旧内核版本，release_ready=false，未动 ROM 或设备。见[核验与限制](../docs/sm8250-migration/10-vendor.md)。
