@@ -15312,3 +15312,7 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 ## 2026-12-12 · SM8250 迁移 04 · 外置模块构建隔离
 
 - **VERIFIED** 原生 `gpt-6-luna` / `max` 提交 `2fc119a0e`，kmsg_wb 两机正反序隔离，42 个版本导入均匹配，十项反向检查均拒绝。**REPRODUCED** 另一个仓库内的输出目录会使模块记录错误的 scmversion，已隔离本轮复跑件。见[记录](../docs/sm8250-migration/04-modules.md)。
+
+## 2026-12-12 · SM8250 迁移 04b · 第一阶段构建交付
+
+- **VERIFIED** 原生 `gpt-6-luna` / `max` 在 `dd188296c` 修复 scmversion。协调者从最终提交用核心 `984d79b3c` 在 Git 仓内和普通临时目录复编，三件版本正确，双机各 42/42 CRC 匹配。[交付与命令](../docs/sm8250-migration/04b-scmversion.md)。后续为 05 设备和原厂输入校验，尚未打包或上机。
