@@ -15308,3 +15308,7 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 ## 2026-12-12 · SM8250 双机旧模块 CRC 复核
 
 - **VERIFIED** 对新核心 `984d79b3c` 和两套历史模块逐项离线核验。354 个模块中，直接引用新核心的 22,486 个版本条目均命中。两套归档的 `q6_dlkm.ko` 与 `mhi.ko` 各有相同 4 项 CRC 不符。保留检查，后续需重建并复核音频模块。见[复核报告](../docs/sm8250-migration/03b-archive-crcs.md)。
+
+## 2026-12-12 · SM8250 迁移 04 · 外置模块构建隔离
+
+- **VERIFIED** 原生 `gpt-6-luna` / `max` 提交 `2fc119a0e`，kmsg_wb 两机正反序隔离，42 个版本导入均匹配，十项反向检查均拒绝。**REPRODUCED** 另一个仓库内的输出目录会使模块记录错误的 scmversion，已隔离本轮复跑件。见[记录](../docs/sm8250-migration/04-modules.md)。
