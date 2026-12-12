@@ -15296,3 +15296,7 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 ## 2026-12-12 · SM8250 迁移 02 · Oplus 内部符号清单
 
 - **VERIFIED** 内核 `topic/sm8250-build@7a2308d82` 将内部清单断链替换为固定上游文件，76 个唯一符号，当前跟踪链接均可解析。单独保留已有 8,648 行白名单语义。原生 `gpt-6-luna` / `max` 实施，见[核验记录](../docs/sm8250-migration/02-abi.md)。
+
+## 2026-12-12 · SM8250 迁移 03a · 独立生成 KMI 白名单
+
+- **VERIFIED** 内核 `693b689ea` 移除 defconfig 的旧宿主路径，仓内生成的白名单逐字节匹配原 8,648 行。原生 `gpt-6-luna` / `max` 实施。[核验记录](../docs/sm8250-migration/03a-whitelist.md) 包含配置变化与缺表、路径和 CFI 失败样本。
