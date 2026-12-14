@@ -16,18 +16,28 @@
   },
   "kebab": {
     "boot": {
-      "image": "/home/bruce/kernel_build/out/sm8250-s2idle-baseline-20261213/boot-kebab-5.15-ksulkm-v3.3.2-20261214.img",
-      "size": 84774912,
-      "sha256": "d9411581faec9c1a0eaafb233a68a01995fc5a4eb52f2e5b4d7e92f7b4ec9c85",
+      "image": "/home/bruce/kernel_build/out/sm8250-s2idle-baseline-20261213/boot-kebab-5.15-ksulkm-v3.3.2-vidc-r12-aw8697-r5-usbpd-drm-qseed-i2c400k-20261214.img",
+      "size": 85155840,
+      "sha256": "578ba23202056690c6a8c86be0645296e85b9b9741f21b2628ce39587f7e3e6c",
+      "previous_image": "/home/bruce/kernel_build/out/sm8250-s2idle-baseline-20261213/boot-kebab-5.15-ksulkm-v3.3.2-20261214.img",
+      "previous_sha256": "d9411581faec9c1a0eaafb233a68a01995fc5a4eb52f2e5b4d7e92f7b4ec9c85",
       "noksu_image": "/home/bruce/kernel_build/out/sm8250-s2idle-baseline-20261213/boot-kebab-5.15-noksu-20261214.img",
       "noksu_sha256": "ea87a9c7d0fcf857dd9c6e656580f3fdaa7d6dec8809ee209810c6646b89e186",
       "kernelsu_lkm_version": "v3.3.2 (32767)",
       "kernelsu_ko_sha256": "6af26c5d5227a2f12b31cb46027a1d7cf0678e74ce506a69c699dec984c6a575",
       "arm_smmu_sha256": "0b918bdbcb5a63a6cada76916f5903d8144253ee0c73fd245456df2e5395d4ae",
-      "usbpd_sha256": "7e0ff44a436baf607d259b64777e120a07e55caa7965e1651da2eb054c457e4c",
+      "usbpd_sha256": "14b96999f92dd81ba39069f18bf18fd0ed3ef4471d04566e833ba85f978b5cf8",
+      "aw8697_sha256": "fe41b3b4d38417731bb1d764b3968705bc5ddeedb5b906bc1b2c0f88e111c26f",
+      "msm_drm_sha256": "2209d5f2160b658037a22afe4433b7fafbf6413e5130c1beca23bfe16e08d43d",
+      "videocc_sm8250_sha256": "6afce704c906d49633db8100baafbcb091c78d387c2e05b650ae7770ac4d1fcc",
+      "msm_vidc_sha256": "e3fa662f100417ab0b1b8e6cf710893d634f24eaf0a6a476950b3bd180dab095",
       "dwc3_msm_sha256": "4d022ed658b51457a03fc8bdddf154dfc70e0582c1b5bce752613909faacef58",
       "qpnp_smb5_main_sha256": "00764d03135178d7847768f4cb6fbc6d54ff661af93ccd1a84caf70cbe3c3e37",
-      "oplus_fastchg_sha256": "49bc11c26b935c57a0588863bd77f111a5f833e6965fd16d06a6aa9e9a754752"
+      "oplus_fastchg_sha256": "49bc11c26b935c57a0588863bd77f111a5f833e6965fd16d06a6aa9e9a754752",
+      "dtb_patches": [
+        "/soc/i2c@a8c000 clock-frequency=<0x61a80> (400 kHz)",
+        "/soc/qcom,mdss_mdp@ae00000 qcom,sde-qseed-scalar-version=<0x3000>"
+      ]
     },
     "vendor": {
       "image": "/home/bruce/kernel_build/out/sm8250-s2idle-baseline-20261213/vendor-kebab-5.15-noksu-20261214.img",
@@ -62,9 +72,11 @@
   },
   "fx3": {
     "boot": {
-      "image": "/home/bruce/kernel_build/out/sm8250-s2idle-baseline-20261213/boot-fx3-5.15-ksulkm-v3.3.2-20261214.img",
-      "size": 90599424,
-      "sha256": "6e06ba5b432c8ae21a0e03e0555f72f98d711102cb57750f1e46e8b19cd2a1fb",
+      "image": "/home/bruce/kernel_build/out/sm8250-s2idle-baseline-20261213/boot-fx3-5.15-ksulkm-v3.3.2-vidc-r12-aw8697-r5-usbpd-drm-qseed-i2c400k-20261214.img",
+      "size": 90611712,
+      "sha256": "6a06b1df20a80f36b0936dcca17bbf202a28b161aec016aa39ae6dd95475eaf7",
+      "previous_image": "/home/bruce/kernel_build/out/sm8250-s2idle-baseline-20261213/boot-fx3-5.15-ksulkm-v3.3.2-20261214.img",
+      "previous_sha256": "6e06ba5b432c8ae21a0e03e0555f72f98d711102cb57750f1e46e8b19cd2a1fb",
       "noksu_image": "/home/bruce/kernel_build/out/sm8250-s2idle-baseline-20261213/boot-fx3-5.15-noksu-20261214.img",
       "noksu_sha256": "9907bf034c241757623f904334cb4a4b3eb787ab440b00dd1d6d101984f39ae6",
       "kernelsu_lkm_version": "v3.3.2 (32767)",
@@ -72,12 +84,28 @@
       "changed_entries": [
         "lib/modules/5.15/arm_smmu.ko",
         "lib/modules/5.15/qpnp-smb5-main.ko",
+        "lib/modules/5.15/usbpd.ko",
+        "lib/modules/5.15/aw8697.ko",
+        "lib/modules/5.15/msm_drm.ko",
+        "lib/modules/5.15/videocc-sm8250.ko",
+        "lib/modules/5.15/msm-vidc.ko",
         "init (ksuinit-aarch64)",
         "init.real",
         "kernelsu.ko"
       ],
       "arm_smmu_sha256": "0b918bdbcb5a63a6cada76916f5903d8144253ee0c73fd245456df2e5395d4ae",
-      "qpnp_smb5_main_sha256": "00764d03135178d7847768f4cb6fbc6d54ff661af93ccd1a84caf70cbe3c3e37"
+      "qpnp_smb5_main_sha256": "00764d03135178d7847768f4cb6fbc6d54ff661af93ccd1a84caf70cbe3c3e37",
+      "usbpd_sha256": "14b96999f92dd81ba39069f18bf18fd0ed3ef4471d04566e833ba85f978b5cf8",
+      "aw8697_sha256": "fe41b3b4d38417731bb1d764b3968705bc5ddeedb5b906bc1b2c0f88e111c26f",
+      "msm_drm_sha256": "2209d5f2160b658037a22afe4433b7fafbf6413e5130c1beca23bfe16e08d43d",
+      "videocc_sm8250_sha256": "6afce704c906d49633db8100baafbcb091c78d387c2e05b650ae7770ac4d1fcc",
+      "msm_vidc_sha256": "e3fa662f100417ab0b1b8e6cf710893d634f24eaf0a6a476950b3bd180dab095",
+      "dtb_patches": [
+        "/soc/i2c@a8c000 clock-frequency=<0x61a80> (400 kHz)",
+        "/soc/qcom,mdss_mdp@ae00000 qcom,sde-qseed-sw-lib-rev=\"qseedv3lite\"",
+        "/soc/qcom,mdss_mdp@ae00000 qcom,sde-qseed-scalar-version=<0x3000>",
+        "/soc/qcom,mdss_mdp@ae00000 qcom,sde-highest-bank-bit=<0x00 0x03>"
+      ]
     },
     "vendor": {
       "image": "/home/bruce/kernel_build/out/sm8250-s2idle-baseline-20261213/vendor-fx3-5.15-noksu-20261214.img",

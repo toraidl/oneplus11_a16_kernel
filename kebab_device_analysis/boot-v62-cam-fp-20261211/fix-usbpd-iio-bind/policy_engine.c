@@ -944,7 +944,12 @@ static int pd_select_pdo(struct usbpd *pd, int pdo_pos, int uv, int ua)
 	int max_current;
 	bool mismatch = false;
 	u8 type;
-	u32 pdo = pd->received_pdos[pdo_pos - 1];
+	u32 pdo;
+
+	if (pdo_pos < 1 || pdo_pos > PD_MAX_DATA_OBJ)
+		return -EINVAL;
+
+	pdo = pd->received_pdos[pdo_pos - 1];
 
 	type = PD_SRC_PDO_TYPE(pdo);
 	if (type == PD_SRC_PDO_TYPE_FIXED) {
@@ -1349,6 +1354,9 @@ static void log_decoded_request(struct usbpd *pd, u32 rdo)
 	int type;
 
 	usbpd_dbg(&pd->dev, "RDO: 0x%08x\n", pd->rdo);
+
+	if (pos < 1 || pos > PD_MAX_DATA_OBJ)
+		return;
 
 	if (pd->current_pr == PR_SINK)
 		pdos = pd->received_pdos;
@@ -2863,8 +2871,14 @@ static void handle_state_snk_select_capability(struct usbpd *pd,
 	union power_supply_propval val = {0};
 
 	if (IS_CTRL(rx_msg, MSG_ACCEPT)) {
-		u32 pdo = pd->received_pdos[pd->requested_pdo - 1];
-		bool same_pps = (pd->selected_pdo == pd->requested_pdo)
+		u32 pdo;
+		bool same_pps;
+
+		if (pd->requested_pdo < 1 || pd->requested_pdo > PD_MAX_DATA_OBJ)
+			return;
+
+		pdo = pd->received_pdos[pd->requested_pdo - 1];
+		same_pps = (pd->selected_pdo == pd->requested_pdo)
 			&& (PD_SRC_PDO_TYPE(pdo) ==
 					PD_SRC_PDO_TYPE_AUGMENTED);
 
@@ -4391,8 +4405,13 @@ static ssize_t rdo_h_show(struct device *dev, struct device_attribute *attr,
 {
 	struct usbpd *pd = dev_get_drvdata(dev);
 	int pos = PD_RDO_OBJ_POS(pd->rdo);
-	int type = PD_SRC_PDO_TYPE(pd->received_pdos[pos - 1]);
+	int type;
 	int len;
+
+	if (pos < 1 || pos > PD_MAX_DATA_OBJ)
+		return scnprintf(buf, PAGE_SIZE, "No RDO\n");
+
+	type = PD_SRC_PDO_TYPE(pd->received_pdos[pos - 1]);
 
 	len = scnprintf(buf, PAGE_SIZE, "Request Data Object\n"
 			"\tObj Pos:%d\n"
