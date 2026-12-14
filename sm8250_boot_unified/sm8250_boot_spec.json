@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "description": "SM8250 Linux 5.15 unified boot ramdisk specification (OPPO Find X3 PEDM00 + OnePlus 8T KB2000)",
+  "tools": {
+    "llvm_strip": "/home/bruce/kernel_build/oneplus11_a16/kernel_platform/prebuilts/clang/host/linux-x86/clang-r450784e/bin/llvm-strip",
+    "extract_erofs": "/home/bruce/coloros_port/bin/Linux/x86_64/extract.erofs",
+    "vmlinux_symvers": "/home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/impl/vmlinux.symvers-control-noksu"
+  },
+  "boot_cap_bytes": 100663296,
+  "ksu_lkm": {
+    "ksuinit": "/home/bruce/kernel_build/sm8250_ksu_lkm/upstream/release-assets/ksuinit-aarch64",
+    "ksuinit_sha256": "3136bb33b578d462",
+    "kernelsu_ko": "/home/bruce/kernel_build/sm8250_ksu_lkm/out/kernelsu.stripped.ko",
+    "kernelsu_ko_sha256": "6af26c5d5227a2f1"
+  },
+  "shared_ko_overrides": {
+    "dwc3-msm.ko": {
+      "path": "/home/bruce/kernel_build/kebab_device_analysis/boot-v62-cam-fp-20261211/fix-dwc3-unpatched/dwc3-msm.stripped.ko",
+      "sha256_prefix": "4d022ed658b51457",
+      "reason": "Clean SM8250 dwc3-msm without gdsc_only/probe-breadcrumb hacks; supports DWC3 LPM and s2idle"
+    },
+    "oplus_kmsg_wb.ko": {
+      "path": "/home/bruce/kernel_sm8250_5.15/oplus/kmsg_wb/oplus_kmsg_wb.ko",
+      "sha256_prefix": "439134d90c3be212",
+      "reason": "Unified SM8250 crash kmsg writeback (part_name=auto: oplusreserve5/opporeserve5/kernel_log)"
+    },
+    "fx3_cdsp_boot.ko": {
+      "path": "/home/bruce/kernel_build/kebab_device_analysis/boot-v57-full-bringup-20261211/cdsp-boot-src/fx3_cdsp_boot.ko",
+      "sha256_prefix": "4fed832265b36828",
+      "reason": "Unified SM8250 CDSP+ADSP+SLPI remoteproc loader + rvh_override_creds(1000) + DT-gated MBHC sanitize"
+    },
+    "qseecom.ko": {
+      "path": "/home/bruce/kernel_build/kebab_device_analysis/boot-v60-fp-cam-vib-20261211/out/qseecom.ko",
+      "sha256_prefix": "fa461ddb7bac92b3",
+      "reason": "Unified stripped SM8250 QSEECOM with QTEE SHM Bridge + ureq==ursp aliasing fix"
+    }
+  },
+  "drop_ko": [
+    "i2c-qcom-geni.ko",
+    "fx3e5d8_observer.ko"
+  ],
+  "load_first": [
+    "oplus_kmsg_wb.ko"
+  ],
+  "banned_ramdisk_paths": [
+    "fx3-drm-test",
+    "fx3-drm-test-e5d9-display",
+    "fx3-early-adb",
+    "fx3-stage4-probe",
+    "fx3-persist.sh",
+    "init.stock",
+    "vendor",
+    "vendor/firmware",
+    "vendor/firmware/tfa98xx.cnt",
+    "lib/modules/5.15/fx3_override",
+    "lib/modules/5.15/i2c-qcom-geni.ko",
+    "lib/modules/5.15/fx3e5d8_observer.ko"
+  ],
+  "unified_modules_options": [
+    "options arm_smmu disable_bypass=0",
+    "options qcom-scm download_mode=0 diag_skip_dload_query=1 fx3_shmbridge_nodt=1",
+    "options msm_drm fx3_cold_takeover=1"
+  ],
+  "unified_cmdline": [
+    "androidboot.hardware=qcom",
+    "androidboot.memcg=1",
+    "androidboot.usbcontroller=a600000.dwc3",
+    "bootconfig"
+  ],
+  "unified_bootconfig": [
+    "kernel.firmware_class.path = \"/vendor/firmware,/vendor/firmware_mnt/image,/odm/firmware\"",
+    "kernel.log_buf_len = \"4M\"",
+    "kernel.audit = \"0\"",
+    "kernel.lpm_levels.sleep_disabled = \"1\"",
+    "kernel.service_locator.enable = \"1\"",
+    "kernel.swiotlb = \"2048\"",
+    "kernel.loop.max_part = \"7\"",
+    "kernel.cgroup.memory = \"nokmem,nosocket\"",
+    "kernel.reboot = \"panic_warm\"",
+    "kernel.kpti = \"off\"",
+    "kernel.buildvariant = \"user\"",
+    "kernel.fx3.mod_strict_abi = \"1\"",
+    "kernel.fx3.ufs_no_pm = \"1\"",
+    "kernel.fx3.odm_manifest_dsds = \"1\"",
+    "kernel.fx3sel.permissive = \"0\"",
+    "kernel.fx3sel.lazy_label = \"1\"",
+    "kernel.printk.devkmsg = \"on\"",
+    "kernel.panic = \"5\""
+  ],
+  "known_baseline_crc_mismatches": [
+    "boot/msm-vidc.ko:iommu_dma_enable_best_fit_algo(need=0x3b5c9384,got=0xeeab3cba)",
+    "boot/q6_dlkm.ko:__mhi_driver_register(need=0xdf676903,got=0x818a869f)",
+    "boot/q6_dlkm.ko:mhi_device_get_sync(need=0x7639d9fe,got=0xb9016cf7)",
+    "boot/q6_dlkm.ko:mhi_device_put(need=0x3374a94a,got=0xdcb032e7)",
+    "boot/q6_dlkm.ko:mhi_driver_unregister(need=0x96500622,got=0x818b67a4)",
+    "boot/qpnp-pdphy.ko:usbpd_create(need=0x67759cae,got=0x228308b0)"
+  ],
+  "boards": {
+    "fx3": {
+      "codename": "OP4E5D",
+      "model": "PEDM00",
+      "base_boot": "/home/bruce/kernel_build/out/sm8250-baseband-s2idle-20261214/boot-fx3-5.15-i2c400k-cpuidle-20261214.img",
+      "base_boot_sha256_prefix": "372b40d7b4229a13",
+      "paired_vendor": "/home/bruce/kernel_build/out/sm8250-s2idle-baseline-20261213/vendor-fx3-5.15-noksu-20261214.img",
+      "stock_init_entry": "init.stock",
+      "stock_init_sha256_prefix": "8773fd85c7cabc21",
+      "skeleton_allowlist": [
+        "avb",
+        "avb/q-gsi.avbpubkey",
+        "avb/r-gsi.avbpubkey",
+        "avb/s-gsi.avbpubkey",
+        "debug_ramdisk",
+        "dev",
+        "fstab.qcom",
+        "mnt",
+        "oplus.fstab",
+        "proc",
+        "sys"
+      ],
+      "board_only_ko": []
+    },
+    "kebab": {
+      "codename": "OnePlus8T",
+      "model": "KB2000",
+      "base_boot": "/home/bruce/kernel_build/out/sm8250-baseband-s2idle-20261214/boot-kebab-5.15-i2c400k-cpuidle-20261214.img",
+      "base_boot_sha256_prefix": "8a05023a7fb78d8d",
+      "paired_vendor": "/home/bruce/kernel_build/out/sm8250-s2idle-baseline-20261213/vendor-kebab-5.15-noksu-20261214.img",
+      "stock_init_entry": "init.real",
+      "stock_init_sha256_prefix": "2f4405f0d58d7306",
+      "skeleton_allowlist": [
+        "avb",
+        "avb/q-gsi.avbpubkey",
+        "avb/r-gsi.avbpubkey",
+        "avb/s-gsi.avbpubkey",
+        "debug_ramdisk",
+        "dev",
+        "fstab.qcom",
+        "mnt",
+        "oplus.fstab",
+        "proc",
+        "sys",
+        "system",
+        "system/bin",
+        "system/bin/e2fsck"
+      ],
+      "board_only_ko": [
+        "oplus_fastchg.ko"
+      ]
+    }
+  }
+}
