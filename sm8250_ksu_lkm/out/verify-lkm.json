@@ -1,0 +1,628 @@
+{
+  "gate": "G-LKM-1",
+  "verdict": "PASS",
+  "upstream_pin": {
+    "upstream_repo": "https://github.com/tiann/KernelSU.git",
+    "pinned_tag": "v3.3.2",
+    "pinned_commit": "fdd2012b811825045f757d6dc502707558f140f7",
+    "commit_count": "2767",
+    "expected_ksu_version": "32767",
+    "expected_package_name": "me.weishu.kernelsu",
+    "expected_cert_size": "0x033b",
+    "expected_cert_hash": "c371061b19d8c7d7d6133c6a9bafe198fa944e50c1b31c9d8daa8d7f1fc2d2d6",
+    "is_shallow": "false",
+    "pinned_date": "2026-12-14",
+    "release_assets_downloaded": "ksuinit-aarch64,KernelSU_v3.3.2_32767-release.apk",
+    "metamodule_note": "meta-overlayfs is distributed separately and required in Phase 4 if mounting /system or /vendor KSU modules on v3+"
+  },
+  "artifacts": {
+    "kernelsu_stripped_ko": "/home/bruce/kernel_build/sm8250_ksu_lkm/out/kernelsu.stripped.ko",
+    "kernelsu_stripped_sha256": "6af26c5d5227a2f12b31cb46027a1d7cf0678e74ce506a69c699dec984c6a575",
+    "kernelsu_raw_ko": "/home/bruce/kernel_build/sm8250_ksu_lkm/out/kernelsu.ko",
+    "kernelsu_raw_sha256": "d1ae08fa7b16df3019b88d5cd66fa569d5af9cc243740d6a8561907734154c01"
+  },
+  "checks": {
+    "1_vermagic": {
+      "pass": true,
+      "expected": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "elf_modinfo": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64",
+      "cli_modinfo": "5.15.197-o-g5f6c469e916c-dirty SMP preempt mod_unload modversions aarch64"
+    },
+    "2_exported_crc": {
+      "pass": true,
+      "module_layout_crc": "0x0222dd63",
+      "expected_module_layout_crc": "0x0222dd63",
+      "total_versioned_entries": 158,
+      "modprobe_entry_count": 158,
+      "matched_count": 158,
+      "mismatched": [],
+      "not_in_vmlinux_symvers": []
+    },
+    "3_unexported_symbols": {
+      "pass": true,
+      "total_undef_symbols": 246,
+      "exported_undef_count": 157,
+      "unexported_count": 89,
+      "resolved_exact_count": 89,
+      "resolved_normalized_count": 0,
+      "missing": [],
+      "unexported_exact": [
+        {
+          "symbol": "__arm64_sys_close",
+          "matches": [
+            "ffffffc00845dabc:T"
+          ]
+        },
+        {
+          "symbol": "__arm64_sys_setns",
+          "matches": [
+            "ffffffc008184358:T"
+          ]
+        },
+        {
+          "symbol": "__arm64_sys_unshare",
+          "matches": [
+            "ffffffc008149774:T"
+          ]
+        },
+        {
+          "symbol": "__hashtab_insert",
+          "matches": [
+            "ffffffc0086fd048:T"
+          ]
+        },
+        {
+          "symbol": "__set_fixmap",
+          "matches": [
+            "ffffffc0080eb0dc:T"
+          ]
+        },
+        {
+          "symbol": "__tracepoint_sys_enter",
+          "matches": [
+            "ffffffc00a7a3e98:D"
+          ]
+        },
+        {
+          "symbol": "abort_creds",
+          "matches": [
+            "ffffffc0081862dc:T"
+          ]
+        },
+        {
+          "symbol": "alloc_file_pseudo",
+          "matches": [
+            "ffffffc008463b00:T"
+          ]
+        },
+        {
+          "symbol": "alloc_uid",
+          "matches": [
+            "ffffffc008161368:T"
+          ]
+        },
+        {
+          "symbol": "audit_log_end",
+          "matches": [
+            "ffffffc00827570c:T"
+          ]
+        },
+        {
+          "symbol": "audit_log_format",
+          "matches": [
+            "ffffffc0082748b8:T"
+          ]
+        },
+        {
+          "symbol": "audit_log_start",
+          "matches": [
+            "ffffffc0082744ac:T"
+          ]
+        },
+        {
+          "symbol": "avc_has_perm",
+          "matches": [
+            "ffffffc0086e8100:T"
+          ]
+        },
+        {
+          "symbol": "avc_ss_reset",
+          "matches": [
+            "ffffffc0086e7308:T"
+          ]
+        },
+        {
+          "symbol": "avtab_alloc",
+          "matches": [
+            "ffffffc0086ff3f4:T"
+          ]
+        },
+        {
+          "symbol": "avtab_destroy",
+          "matches": [
+            "ffffffc0086ff320:T"
+          ]
+        },
+        {
+          "symbol": "avtab_insert_nonunique",
+          "matches": [
+            "ffffffc0086fedf8:T"
+          ]
+        },
+        {
+          "symbol": "avtab_search_node",
+          "matches": [
+            "ffffffc0086ff170:T"
+          ]
+        },
+        {
+          "symbol": "avtab_search_node_next",
+          "matches": [
+            "ffffffc0086ff2a8:T"
+          ]
+        },
+        {
+          "symbol": "bpf_get_btf_vmlinux",
+          "matches": [
+            "ffffffc0082f020c:T"
+          ]
+        },
+        {
+          "symbol": "btf_find_by_name_kind",
+          "matches": [
+            "ffffffc00831f6e0:T"
+          ]
+        },
+        {
+          "symbol": "btf_name_by_offset",
+          "matches": [
+            "ffffffc00831f854:T"
+          ]
+        },
+        {
+          "symbol": "btf_type_by_id",
+          "matches": [
+            "ffffffc00831f810:T"
+          ]
+        },
+        {
+          "symbol": "btf_type_skip_modifiers",
+          "matches": [
+            "ffffffc00831f898:T"
+          ]
+        },
+        {
+          "symbol": "change_pid",
+          "matches": [
+            "ffffffc00817ad68:T"
+          ]
+        },
+        {
+          "symbol": "commit_creds",
+          "matches": [
+            "ffffffc008186934:T"
+          ]
+        },
+        {
+          "symbol": "cond_compute_av",
+          "matches": [
+            "ffffffc00870d888:T"
+          ]
+        },
+        {
+          "symbol": "copy_to_kernel_nofault",
+          "matches": [
+            "ffffffc008374e7c:T"
+          ]
+        },
+        {
+          "symbol": "copy_to_user_nofault",
+          "matches": [
+            "ffffffc0083752a0:T"
+          ]
+        },
+        {
+          "symbol": "current_is_single_threaded",
+          "matches": [
+            "ffffffc008839da0:T"
+          ]
+        },
+        {
+          "symbol": "dcache_clean_inval_poc",
+          "matches": [
+            "ffffffc0080164a8:T"
+          ]
+        },
+        {
+          "symbol": "ebitmap_cmp",
+          "matches": [
+            "ffffffc0086fbfd0:T"
+          ]
+        },
+        {
+          "symbol": "ebitmap_contains",
+          "matches": [
+            "ffffffc0086fc5d0:T"
+          ]
+        },
+        {
+          "symbol": "ebitmap_destroy",
+          "matches": [
+            "ffffffc0086fc188:T"
+          ]
+        },
+        {
+          "symbol": "ebitmap_get_bit",
+          "matches": [
+            "ffffffc0086fc368:T"
+          ]
+        },
+        {
+          "symbol": "ebitmap_set_bit",
+          "matches": [
+            "ffffffc0086fc3d8:T"
+          ]
+        },
+        {
+          "symbol": "ext4_unregister_sysfs",
+          "matches": [
+            "ffffffc0085a5798:T"
+          ]
+        },
+        {
+          "symbol": "filp_open",
+          "matches": [
+            "ffffffc00845cf74:T"
+          ]
+        },
+        {
+          "symbol": "fsnotify_add_mark",
+          "matches": [
+            "ffffffc0084c9584:T"
+          ]
+        },
+        {
+          "symbol": "fsnotify_alloc_group",
+          "matches": [
+            "ffffffc0084c8308:T"
+          ]
+        },
+        {
+          "symbol": "fsnotify_destroy_group",
+          "matches": [
+            "ffffffc0084c8030:T"
+          ]
+        },
+        {
+          "symbol": "fsnotify_destroy_mark",
+          "matches": [
+            "ffffffc0084c9050:T"
+          ]
+        },
+        {
+          "symbol": "fsnotify_init_mark",
+          "matches": [
+            "ffffffc0084c9c38:T"
+          ]
+        },
+        {
+          "symbol": "fsnotify_put_mark",
+          "matches": [
+            "ffffffc0084c8710:T"
+          ]
+        },
+        {
+          "symbol": "groups_alloc",
+          "matches": [
+            "ffffffc00818b9cc:T"
+          ]
+        },
+        {
+          "symbol": "groups_sort",
+          "matches": [
+            "ffffffc00818ba54:T"
+          ]
+        },
+        {
+          "symbol": "init_mm",
+          "matches": [
+            "ffffffc00a68dd18:D"
+          ]
+        },
+        {
+          "symbol": "kallsyms_lookup",
+          "matches": [
+            "ffffffc008254988:T"
+          ]
+        },
+        {
+          "symbol": "kallsyms_lookup_name",
+          "matches": [
+            "ffffffc00825439c:T"
+          ]
+        },
+        {
+          "symbol": "kallsyms_lookup_size_offset",
+          "matches": [
+            "ffffffc00825474c:T"
+          ]
+        },
+        {
+          "symbol": "kernel_read",
+          "matches": [
+            "ffffffc00845ecbc:T"
+          ]
+        },
+        {
+          "symbol": "kernel_write",
+          "matches": [
+            "ffffffc00845f3c0:T"
+          ]
+        },
+        {
+          "symbol": "kvrealloc",
+          "matches": [
+            "ffffffc0083a6678:T"
+          ]
+        },
+        {
+          "symbol": "mls_compute_context_len",
+          "matches": [
+            "ffffffc00870df34:T"
+          ]
+        },
+        {
+          "symbol": "mls_context_to_sid",
+          "matches": [
+            "ffffffc00870e62c:T"
+          ]
+        },
+        {
+          "symbol": "mls_sid_to_context",
+          "matches": [
+            "ffffffc00870e144:T"
+          ]
+        },
+        {
+          "symbol": "mntns_operations",
+          "matches": [
+            "ffffffc009d09ae8:D"
+          ]
+        },
+        {
+          "symbol": "ns_get_path",
+          "matches": [
+            "ffffffc0084b547c:T"
+          ]
+        },
+        {
+          "symbol": "path_mount",
+          "matches": [
+            "ffffffc008495efc:T"
+          ]
+        },
+        {
+          "symbol": "path_umount",
+          "matches": [
+            "ffffffc0084944e8:T"
+          ]
+        },
+        {
+          "symbol": "policydb_context_isvalid",
+          "matches": [
+            "ffffffc008700c34:T"
+          ]
+        },
+        {
+          "symbol": "policydb_destroy",
+          "matches": [
+            "ffffffc0087001c8:T"
+          ]
+        },
+        {
+          "symbol": "policydb_filenametr_search",
+          "matches": [
+            "ffffffc008700004:T"
+          ]
+        },
+        {
+          "symbol": "policydb_load_isids",
+          "matches": [
+            "ffffffc008700ae4:T"
+          ]
+        },
+        {
+          "symbol": "policydb_read",
+          "matches": [
+            "ffffffc008700dcc:T"
+          ]
+        },
+        {
+          "symbol": "policydb_write",
+          "matches": [
+            "ffffffc008702c14:T"
+          ]
+        },
+        {
+          "symbol": "seccomp_filter_release",
+          "matches": [
+            "ffffffc0082885b4:T"
+          ]
+        },
+        {
+          "symbol": "security_bounded_transition",
+          "matches": [
+            "ffffffc0087069e4:T"
+          ]
+        },
+        {
+          "symbol": "security_inode_init_security_anon",
+          "matches": [
+            "ffffffc0086de2ec:T"
+          ]
+        },
+        {
+          "symbol": "security_release_secctx",
+          "matches": [
+            "ffffffc0086e34bc:T"
+          ]
+        },
+        {
+          "symbol": "security_secctx_to_secid",
+          "matches": [
+            "ffffffc0086e33f0:T"
+          ]
+        },
+        {
+          "symbol": "security_secid_to_secctx",
+          "matches": [
+            "ffffffc0086e332c:T"
+          ]
+        },
+        {
+          "symbol": "selinux_blob_sizes",
+          "matches": [
+            "ffffffc009f09a64:D"
+          ]
+        },
+        {
+          "symbol": "selinux_state",
+          "matches": [
+            "ffffffc00a849458:B"
+          ]
+        },
+        {
+          "symbol": "selinux_status_update_policyload",
+          "matches": [
+            "ffffffc0086fbf1c:T"
+          ]
+        },
+        {
+          "symbol": "selnl_notify_policyload",
+          "matches": [
+            "ffffffc0086faf10:T"
+          ]
+        },
+        {
+          "symbol": "set_cred_ucounts",
+          "matches": [
+            "ffffffc0081868bc:T"
+          ]
+        },
+        {
+          "symbol": "set_fs_pwd",
+          "matches": [
+            "ffffffc0084b3578:T"
+          ]
+        },
+        {
+          "symbol": "set_groups",
+          "matches": [
+            "ffffffc00818bb18:T"
+          ]
+        },
+        {
+          "symbol": "sidtab_context_to_sid",
+          "matches": [
+            "ffffffc0086fddd4:T"
+          ]
+        },
+        {
+          "symbol": "sidtab_destroy",
+          "matches": [
+            "ffffffc0086fe9e8:T"
+          ]
+        },
+        {
+          "symbol": "sidtab_search_entry",
+          "matches": [
+            "ffffffc0086fdbe8:T"
+          ]
+        },
+        {
+          "symbol": "sidtab_sid2str_get",
+          "matches": [
+            "ffffffc0086fed24:T"
+          ]
+        },
+        {
+          "symbol": "sidtab_sid2str_put",
+          "matches": [
+            "ffffffc0086feb84:T"
+          ]
+        },
+        {
+          "symbol": "static_key_count",
+          "matches": [
+            "ffffffc008362140:T"
+          ]
+        },
+        {
+          "symbol": "strncpy_from_user_nofault",
+          "matches": [
+            "ffffffc008375470:T"
+          ]
+        },
+        {
+          "symbol": "symtab_insert",
+          "matches": [
+            "ffffffc0086fd4d0:T"
+          ]
+        },
+        {
+          "symbol": "symtab_search",
+          "matches": [
+            "ffffffc0086fd5d0:T"
+          ]
+        },
+        {
+          "symbol": "task_work_add",
+          "matches": [
+            "ffffffc00817bb0c:T"
+          ]
+        }
+      ],
+      "unexported_normalized": []
+    },
+    "4_cfi_and_elf": {
+      "pass": true,
+      "e_machine": 183,
+      "e_type": 1,
+      "has_defined___cfi_check": true,
+      "has_undef___cfi_slowpath": true,
+      "nm___cfi_check": [
+        "0000000000000000 T __cfi_check"
+      ],
+      "import_ns": [
+        "VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver"
+      ],
+      "license": [
+        "GPL"
+      ]
+    },
+    "5_version_mode_and_kdir": {
+      "pass": true,
+      "expected_version": "32767",
+      "expected_banner": "welcome to KernelSU version 32767, package name me.weishu.kernelsu",
+      "banner_found": true,
+      "late_load_string_found": true,
+      "bundled_param_found": true,
+      "preinit_strings_present": true,
+      "modinfo_params": [
+        "allow_shell:bool",
+        "norc:bool",
+        "bundled:bool",
+        "preinit:bool"
+      ],
+      "frozen_kdir_max_mtime_epoch": 1796467804.1840131,
+      "frozen_kdir_max_mtime_path": "/home/bruce/kernel_build/fx3_device_analysis/review-ksu-20261205/build-v3.2.2/out-control/arch/arm64/crypto",
+      "frozen_kdir_untouched": true
+    },
+    "6_size": {
+      "pass": true,
+      "stripped_bytes": 470568,
+      "raw_bytes": 8467280,
+      "limit_bytes": 1572864
+    }
+  }
+}

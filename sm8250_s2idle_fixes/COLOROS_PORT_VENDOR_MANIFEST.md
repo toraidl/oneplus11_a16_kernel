@@ -105,6 +105,9 @@ gRuntimePM=0
 2. **新增 `.ko` 的 `fs_config` / `file_contexts` 模板**：
    - `vendor_fs_config` 追加：`vendor/lib/modules/5.15/<name>.ko 0 0 0644`
    - `vendor_file_contexts` 追加：`/vendor/lib/modules/5\.15/<escaped_name>\.ko u:object_r:vendor_file:s0`
-3. **切换 LKM KSU 注意事项**：
-   - 双机硬件功能已完全脱离 KSU 模块与 `/data/adb/service.d`；
-   - 切换 LKM KSU 时务必保证 `/data/adb/ksud` 版本与内核 KSU / ReSukiSU uapi 版本一致（避免 `ksud` `sepolicy` ioctl 返回 `EINVAL` 引发 Zygisk/Vector 连续重启 `zygote`）。
+3. **LKM KernelSU `v3.3.2`（`KSU_VERSION=32767`）已验证落地（2026-12-14）**：
+   - 双机硬件功能已完全脱离 KSU 模块与 `/data/adb/service.d`，内核已切换为纯净无内置 KSU 的 `Image-control-noksu-v3.2.2`（`8,638/8,638` 符号 CRC 与内置 KSU 版零差异），通过 ramdisk 注入 `ksuinit-aarch64` + 同源编译裁剪的 `kernelsu.stripped.ko`（`6af26c5d`，Gate `G-LKM-1` 6/6 PASS）加载；
+   - **8T 基线**：LKM `boot-kebab-5.15-ksulkm-v3.3.2-20261214.img`（`d9411581...`，`#BOOTCONFIG=612 B`）/ 纯净无 KSU `boot-kebab-5.15-noksu-20261214.img`（`ea87a9c7...`）；
+   - **Find X3 基线**：LKM `boot-fx3-5.15-ksulkm-v3.3.2-20261214.img`（`6e06ba5b...`，`#BOOTCONFIG=156 B`）/ 纯净无 KSU `boot-fx3-5.15-noksu-20261214.img`（`9907bf03...`）；
+   - 配套打包脚本：[pack_lkm_boot.py](../sm8250_ksu_lkm/scripts/pack_lkm_boot.py)，构建与校验脚本：[build_ksu_lkm.sh](../sm8250_ksu_lkm/scripts/build_ksu_lkm.sh)、[verify_ksu_lkm.py](../sm8250_ksu_lkm/scripts/verify_ksu_lkm.py)；
+   - 注意：务必保证 `/data/adb/ksud` 为 `3.3.2 (uapi: 7)`（与 `kernelsu.ko` `32767` 一致），并在 SM8250 ColorOS 17 上将 KernelSU 管理器设置 `enable_blur=false`（或切换 Material 风格）以规避 Miuix 实时毛玻璃在 Adreno 650 KGSL 上的渲染卡死。
