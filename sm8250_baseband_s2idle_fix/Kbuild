@@ -1,0 +1,7 @@
+obj-m += fx3_mhi_pci.o
+fx3_mhi_pci-y := pci_generic.o
+
+ccflags-y += -I$(src)/qcom_esoc_include \
+	     -I$(src)/qcom_esoc_include/uapi \
+	     -I/home/bruce/kernel_build/fx3_device_analysis/bringup-20261207/modem-fix/work/mhi-cohort/include \
+	     -DCONFIG_QCOM_ESOC_CLIENT=1 -DCONFIG_PCI_MSM=1
