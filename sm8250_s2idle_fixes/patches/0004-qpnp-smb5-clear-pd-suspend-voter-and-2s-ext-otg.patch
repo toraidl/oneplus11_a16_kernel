@@ -1,5 +1,5 @@
---- /home/bruce/kernel_build/kebab_device_analysis/boot-v55-charging-20261211/src/include/oplus_smb5_otg.h	1970-01-01 08:00:00.000000000 +0800
-+++ /home/bruce/kernel_build/kebab_device_analysis/boot-v62-cam-fp-20261211/fix-smb5-pd-suspend/include/oplus_smb5_otg.h	1970-01-01 08:00:00.000000000 +0800
+--- /dev/null	2026-11-30 22:19:11.090040359 +0800
++++ /home/bruce/kernel_build/kebab_device_analysis/boot-v62-cam-fp-20261211/fix-smb5-pd-suspend/include/oplus_smb5_otg.h	2026-12-14 01:38:29.443773288 +0800
 @@ -0,0 +1,14 @@
 +/* SPDX-License-Identifier: GPL-2.0-only */
 +#ifndef _OPLUS_SMB5_OTG_H_
@@ -16,7 +16,7 @@
 +
 +#endif /* _OPLUS_SMB5_OTG_H_ */
 --- /home/bruce/kernel_build/kebab_device_analysis/boot-v55-charging-20261211/src/oplus_smb5/smb5-lib.c	2026-12-11 14:36:25.182058642 +0800
-+++ /home/bruce/kernel_build/kebab_device_analysis/boot-v62-cam-fp-20261211/fix-smb5-pd-suspend/oplus_smb5/smb5-lib.c	2026-12-14 01:38:29.443773288 +0800
++++ /home/bruce/kernel_build/kebab_device_analysis/boot-v62-cam-fp-20261211/fix-smb5-pd-suspend/oplus_smb5/smb5-lib.c	2026-12-14 10:32:26.828398905 +0800
 @@ -24,6 +24,7 @@
  #include "smb5-iio.h"
  #include "battery-profile-loader.h"
@@ -25,7 +25,39 @@
  
  #define smblib_err(chg, fmt, ...)		\
  	pr_err("%s: %s: " fmt, chg->name,	\
-@@ -2014,13 +2015,65 @@
+@@ -711,10 +712,22 @@
+ 	return rc;
+ }
+ 
++static bool smb5_has_external_mp2650(void);
++
+ static int smblib_set_usb_suspend(struct smb_charger *chg, bool suspend)
+ {
+ 	int rc = 0;
+ 
++	/*
++	 * On SM8250 2S boards with an external MP2650 charger IC (stock
++	 * oplus_battery_msm8250.c:smblib_set_usb_suspend), PM8150B handles
++	 * Type-C/PD/APSD detection only and its internal USBIN power path
++	 * must remain suspended so it does not fight MP2650 on VBUS or
++	 * trigger aicl-done / chg-state-change IRQ storms.
++	 */
++	if (smb5_has_external_mp2650())
++		suspend = true;
++
+ 	if (suspend)
+ 		vote(chg->icl_irq_disable_votable, USB_SUSPEND_VOTER,
+ 				true, 0);
+@@ -1615,7 +1628,7 @@
+ 	}
+ 
+ 	/* Re-run AICL */
+-	if (icl_override != SW_OVERRIDE_HC_MODE)
++	if (!smb5_has_external_mp2650() && icl_override != SW_OVERRIDE_HC_MODE)
+ 		rc = smblib_run_aicl(chg, RERUN_AICL);
+ out:
+ 	return rc;
+@@ -2014,13 +2027,65 @@
   * OTG REGULATOR *
   *****************/
  
@@ -91,7 +123,7 @@
  	rc = smblib_masked_write(chg, DCDC_CMD_OTG_REG, OTG_EN_BIT, OTG_EN_BIT);
  	if (rc < 0) {
  		smblib_err(chg, "Couldn't enable OTG rc=%d\n", rc);
-@@ -2033,10 +2086,27 @@
+@@ -2033,10 +2098,27 @@
  int smblib_vbus_regulator_disable(struct regulator_dev *rdev)
  {
  	struct smb_charger *chg = rdev_get_drvdata(rdev);
@@ -119,7 +151,7 @@
  	rc = smblib_masked_write(chg, DCDC_CMD_OTG_REG, OTG_EN_BIT, 0);
  	if (rc < 0) {
  		smblib_err(chg, "Couldn't disable OTG regulator rc=%d\n", rc);
-@@ -2049,9 +2119,20 @@
+@@ -2049,9 +2131,20 @@
  int smblib_vbus_regulator_is_enabled(struct regulator_dev *rdev)
  {
  	struct smb_charger *chg = rdev_get_drvdata(rdev);
@@ -140,7 +172,59 @@
  	rc = smblib_read(chg, DCDC_CMD_OTG_REG, &cmd);
  	if (rc < 0) {
  		smblib_err(chg, "Couldn't read CMD_OTG rc=%d", rc);
-@@ -4863,6 +4944,7 @@
+@@ -2236,6 +2329,20 @@
+ 	}
+ 	dc_online = (bool)pval.intval;
+ 
++	if (smb5_has_external_mp2650()) {
++		if (!usb_online && !dc_online) {
++			val->intval = POWER_SUPPLY_STATUS_DISCHARGING;
++		} else {
++			rc = smblib_get_prop_from_bms(chg, SMB5_QG_CAPACITY,
++						      &pval.intval);
++			if (!rc && pval.intval >= 100)
++				val->intval = POWER_SUPPLY_STATUS_FULL;
++			else
++				val->intval = POWER_SUPPLY_STATUS_CHARGING;
++		}
++		return 0;
++	}
++
+ 	rc = smblib_read(chg, BATTERY_CHARGER_STATUS_1_REG, &stat);
+ 	if (rc < 0) {
+ 		smblib_err(chg, "Couldn't read BATTERY_CHARGER_STATUS_1 rc=%d\n",
+@@ -3473,6 +3580,14 @@
+ 		return rc;
+ 	}
+ 
++	if (smb5_has_external_mp2650()) {
++		if (chg->otg_en) {
++			val->intval = 0;
++			return 0;
++		}
++		return smblib_get_prop_usb_present(chg, val);
++	}
++
+ 	if (is_client_vote_enabled_locked(chg->usb_icl_votable,
+ 					CHG_TERMINATION_VOTER)) {
+ 		rc = smblib_get_prop_usb_present(chg, val);
+@@ -4572,6 +4687,15 @@
+ 	union power_supply_propval pval;
+ 	int rc = 0;
+ 
++	/*
++	 * Stock OPLUS SM8250 (dwc3-msm.c OPLUS_FEATURE_CHG_BASIC):
++	 * ignore 0mA / 2mA USB suspend current updates so USB gadget suspend
++	 * during SuperVOOC D+/D- switch or wall charging never votes
++	 * USB_PSY_VOTER=2000uA and drops usb/online to 0.
++	 */
++	if (smb5_has_external_mp2650() && !chg->pd_active && val <= 2000)
++		return 0;
++
+ 	if (!chg->pd_active) {
+ 		rc = smblib_get_prop_usb_present(chg, &pval);
+ 		if (rc < 0) {
+@@ -4863,6 +4987,7 @@
  		}
  	} else {
  		vote(chg->usb_icl_votable, PD_VOTER, false, 0);
@@ -148,7 +232,17 @@
  		vote(chg->limited_irq_disable_votable, CHARGER_TYPE_VOTER,
  				true, 0);
  		vote(chg->hdc_irq_disable_votable, CHARGER_TYPE_VOTER,
-@@ -6445,6 +6527,7 @@
+@@ -5324,6 +5449,9 @@
+ 
+ 	smblib_dbg(chg, PR_INTERRUPT, "IRQ: %s\n", irq_data->name);
+ 
++	if (smb5_has_external_mp2650())
++		return IRQ_HANDLED;
++
+ 	rc = smblib_read(chg, BATTERY_CHARGER_STATUS_1_REG, &stat);
+ 	if (rc < 0) {
+ 		smblib_err(chg, "Couldn't read BATTERY_CHARGER_STATUS_1 rc=%d\n",
+@@ -6445,6 +6573,7 @@
  	vote(chg->usb_icl_votable, SW_ICL_MAX_VOTER, true,
  			is_flash_active(chg) ? SDP_CURRENT_UA : SDP_100_MA);
  	vote(chg->usb_icl_votable, PD_VOTER, false, 0);
@@ -156,6 +250,19 @@
  	vote(chg->usb_icl_votable, USB_PSY_VOTER, false, 0);
  	vote(chg->usb_icl_votable, DCP_VOTER, false, 0);
  	vote(chg->usb_icl_votable, SW_QC3_VOTER, false, 0);
+@@ -8558,6 +8687,12 @@
+ 				"Couldn't register notifier rc=%d\n", rc);
+ 			return rc;
+ 		}
++
++		if (smb5_has_external_mp2650()) {
++			vote(chg->chg_disable_votable, "EXT_MP2650_VOTER",
++			     true, 0);
++			smblib_set_usb_suspend(chg, true);
++		}
+ 		break;
+ 	case PARALLEL_SLAVE:
+ 		break;
 --- /home/bruce/kernel_build/kebab_device_analysis/boot-v55-charging-20261211/src/oplus_smb5/smb5-iio.c	2026-12-11 14:36:25.182027003 +0800
 +++ /home/bruce/kernel_build/kebab_device_analysis/boot-v62-cam-fp-20261211/fix-smb5-pd-suspend/oplus_smb5/smb5-iio.c	2026-12-14 00:22:56.079084556 +0800
 @@ -315,6 +315,9 @@
