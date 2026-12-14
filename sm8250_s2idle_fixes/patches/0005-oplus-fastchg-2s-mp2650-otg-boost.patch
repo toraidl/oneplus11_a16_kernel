@@ -1,0 +1,231 @@
+--- /home/bruce/kernel_build/kebab_device_analysis/boot-v55-charging-20261211/src/oplus_fastchg/oplus_fastchg.h	2026-12-11 14:36:25.185851408 +0800
++++ /home/bruce/kernel_build/kebab_device_analysis/boot-v62-cam-fp-20261211/fix-smb5-pd-suspend/oplus_fastchg/oplus_fastchg.h	2026-12-14 01:38:29.443773288 +0800
+@@ -110,6 +110,7 @@
+ 	int chg_up_limit;
+ 	int boot_completed;
+ 	int otg_switch;
++	bool otg_active;
+ 
+ 	/* Hardware readiness */
+ 	bool mp2650_ready;
+@@ -164,6 +165,9 @@
+ int oplus_mp2650_burst_mode_enable(bool enable);
+ int oplus_mp2650_get_vbus_mv(void);
+ int oplus_mp2650_get_ibus_ma(void);
++int oplus_mp2650_otg_enable(void);
++int oplus_mp2650_otg_disable(void);
++int oplus_mp2650_otg_is_enabled(void);
+ int oplus_mp2650_dump_summary(char *buf, size_t len);
+ 
+ /* DA9313 API */
+--- /home/bruce/kernel_build/kebab_device_analysis/boot-v55-charging-20261211/src/oplus_fastchg/oplus_mp2650.c	2026-12-11 14:36:25.185789142 +0800
++++ /home/bruce/kernel_build/kebab_device_analysis/boot-v62-cam-fp-20261211/fix-smb5-pd-suspend/oplus_fastchg/oplus_mp2650.c	2026-12-14 01:38:29.445464197 +0800
+@@ -17,6 +17,7 @@
+ #include <linux/uaccess.h>
+ 
+ #include "oplus_fastchg.h"
++#include "oplus_smb5_otg.h"
+ 
+ /* ---------------- MP2650 Register Map ---------------- */
+ #define MP2650_REG_ICL1			0x00
+@@ -60,6 +61,7 @@
+ #define MP2650_REG_VSYS_RIPPLE		0x2d
+ #define MP2650_REG_VSYS_SKIP		0x31
+ #define MP2650_REG_BURST_MODE		0x3e
++#define MP2650_REG_OTG_WORKAROUND	0x3f
+ #define MP2650_REG_UNLOCK		0x53
+ 
+ struct oplus_mp2650_dev {
+@@ -67,6 +69,9 @@
+ 	struct device *dev;
+ 	struct mutex i2c_lock;
+ 	int otg_en_gpio;
++	struct pinctrl *pinctrl;
++	struct pinctrl_state *otg_en_active;
++	struct pinctrl_state *otg_en_sleep;
+ 	atomic_t suspended;
+ };
+ 
+@@ -317,6 +322,106 @@
+ 	return (hi * 25) + (((lo >> 6) * 625) / 100);
+ }
+ 
++static void mp2650_set_otg_en_gpio(struct oplus_mp2650_dev *mp, bool enable)
++{
++	if (!mp || !gpio_is_valid(mp->otg_en_gpio))
++		return;
++
++	if (enable) {
++		gpio_direction_output(mp->otg_en_gpio, 1);
++		if (!IS_ERR_OR_NULL(mp->pinctrl) && !IS_ERR_OR_NULL(mp->otg_en_active))
++			pinctrl_select_state(mp->pinctrl, mp->otg_en_active);
++	} else {
++		gpio_direction_output(mp->otg_en_gpio, 0);
++		if (!IS_ERR_OR_NULL(mp->pinctrl) && !IS_ERR_OR_NULL(mp->otg_en_sleep))
++			pinctrl_select_state(mp->pinctrl, mp->otg_en_sleep);
++	}
++}
++
++int oplus_mp2650_otg_enable(void)
++{
++	struct oplus_mp2650_dev *mp = g_mp2650;
++	u8 reg3f = 0;
++	int ret, retry;
++
++	if (!mp || !oplus_enable_mp2650_ctrl)
++		return 0;
++
++	dev_info(mp->dev, "mp2650: enabling 2S OTG 5V boost\n");
++
++	oplus_mp2650_burst_mode_enable(true);
++
++	/* Disable WDT while OTG boost is active (stock mp2650_otg_enable) */
++	mp2650_update_bits(MP2650_REG_TIMER, MP2650_REG_TIMER_WTD_MASK, 0);
++
++	mutex_lock(&mp->i2c_lock);
++	mp2650_write_byte(mp, MP2650_REG_UNLOCK, 0x95);
++	mp2650_write_byte(mp, MP2650_REG_OTG_WORKAROUND, 0x20);
++	mp2650_write_byte(mp, MP2650_REG_UNLOCK, 0x00);
++	mutex_unlock(&mp->i2c_lock);
++
++	mp2650_set_otg_en_gpio(mp, true);
++
++	/* OTG current limit 1.25A (0x05 in bits 3:0) */
++	mp2650_update_bits(MP2650_REG_OTG_CURR_CELL, 0x0f, 0x05);
++	ret = mp2650_update_bits(MP2650_REG_CTRL0, MP2650_REG_CTRL0_OTG_EN,
++				 MP2650_REG_CTRL0_OTG_EN);
++	if (ret) {
++		dev_err(mp->dev, "mp2650: failed to set REG08 OTG_EN: %d\n", ret);
++		mp2650_set_otg_en_gpio(mp, false);
++		return ret;
++	}
++
++	msleep(10);
++
++	/* Clear REG3F bit 5 (stock MP2650 OTG errata) */
++	mutex_lock(&mp->i2c_lock);
++	for (retry = 0; retry < 3; retry++) {
++		if (mp2650_write_byte(mp, MP2650_REG_UNLOCK, 0x95))
++			continue;
++		if (mp2650_write_byte(mp, MP2650_REG_OTG_WORKAROUND, 0x00))
++			continue;
++		if (!mp2650_read_byte(mp, MP2650_REG_OTG_WORKAROUND, &reg3f) &&
++		    reg3f == 0)
++			break;
++	}
++	mp2650_write_byte(mp, MP2650_REG_UNLOCK, 0x00);
++	mutex_unlock(&mp->i2c_lock);
++
++	g_oplus_chg.otg_active = true;
++	return 0;
++}
++
++int oplus_mp2650_otg_disable(void)
++{
++	struct oplus_mp2650_dev *mp = g_mp2650;
++	int ret;
++
++	if (!mp || !oplus_enable_mp2650_ctrl)
++		return 0;
++
++	dev_info(mp->dev, "mp2650: disabling 2S OTG 5V boost\n");
++
++	mp2650_set_otg_en_gpio(mp, false);
++	ret = mp2650_update_bits(MP2650_REG_CTRL0, MP2650_REG_CTRL0_OTG_EN, 0);
++	mp2650_update_bits(MP2650_REG_TIMER, MP2650_REG_TIMER_WTD_MASK,
++			   MP2650_REG_TIMER_WTD_40S);
++
++	g_oplus_chg.otg_active = false;
++	return ret;
++}
++
++int oplus_mp2650_otg_is_enabled(void)
++{
++	return g_oplus_chg.otg_active ? 1 : 0;
++}
++
++static const struct smb5_ext_otg_ops mp2650_ext_otg_ops = {
++	.enable = oplus_mp2650_otg_enable,
++	.disable = oplus_mp2650_otg_disable,
++	.is_enabled = oplus_mp2650_otg_is_enabled,
++};
++
+ int oplus_mp2650_hw_init(void)
+ {
+ 	struct oplus_mp2650_dev *mp = g_mp2650;
+@@ -431,9 +536,18 @@
+ 				      "oplus-mps-otg-en"))
+ 			mp->otg_en_gpio = -EINVAL;
+ 	}
++	mp->pinctrl = devm_pinctrl_get(&client->dev);
++	if (!IS_ERR_OR_NULL(mp->pinctrl)) {
++		mp->otg_en_active = pinctrl_lookup_state(mp->pinctrl,
++							 "mps_otg_en_active");
++		mp->otg_en_sleep = pinctrl_lookup_state(mp->pinctrl,
++							"mps_otg_en_sleep");
++	}
++	mp2650_set_otg_en_gpio(mp, false);
+ 
+ 	g_mp2650 = mp;
+ 	g_oplus_chg.mp2650_ready = true;
++	smb5_register_ext_otg_ops(&mp2650_ext_otg_ops);
+ 
+ 	if (oplus_enable_mp2650_ctrl)
+ 		oplus_mp2650_hw_init();
+@@ -446,6 +560,9 @@
+ 
+ static int oplus_mp2650_remove(struct i2c_client *client)
+ {
++	smb5_unregister_ext_otg_ops(&mp2650_ext_otg_ops);
++	if (g_oplus_chg.otg_active)
++		oplus_mp2650_otg_disable();
+ 	g_oplus_chg.mp2650_ready = false;
+ 	g_mp2650 = NULL;
+ 	return 0;
+@@ -454,6 +571,8 @@
+ static void oplus_mp2650_shutdown(struct i2c_client *client)
+ {
+ 	if (g_mp2650 && oplus_enable_mp2650_ctrl) {
++		if (g_oplus_chg.otg_active)
++			oplus_mp2650_otg_disable();
+ 		oplus_mp2650_suspend_charger(false);
+ 		oplus_mp2650_set_icl_ma(OPLUS_ICL_SDP_MA);
+ 	}
+--- /home/bruce/kernel_build/kebab_device_analysis/boot-v55-charging-20261211/src/oplus_fastchg/oplus_fastchg_core.c	2026-12-11 14:36:25.222118560 +0800
++++ /home/bruce/kernel_build/kebab_device_analysis/boot-v62-cam-fp-20261211/fix-smb5-pd-suspend/oplus_fastchg/oplus_fastchg_core.c	2026-12-14 01:38:29.445676341 +0800
+@@ -208,6 +208,10 @@
+ 	if (!g_oplus_chg.mp2650_ready)
+ 		return;
+ 
++	/* Do not fight MP2650 while 2S OTG 5V boost is active */
++	if (g_oplus_chg.otg_active)
++		return;
++
+ 	oplus_mp2650_kick_wdt();
+ 
+ 	/* Do not override MP2650 while SuperVOOC direct-charge holds suspend */
+@@ -564,7 +568,7 @@
+ static ssize_t otg_online_show(struct device *dev,
+ 			       struct device_attribute *attr, char *buf)
+ {
+-	return sysfs_emit(buf, "0\n");
++	return sysfs_emit(buf, "%d\n", g_oplus_chg.otg_active ? 1 : 0);
+ }
+ static DEVICE_ATTR_RO(otg_online);
+ 
+--- /home/bruce/kernel_build/kebab_device_analysis/boot-v55-charging-20261211/src/oplus_fastchg/oplus_vooc_rk826.c	2026-12-11 14:36:25.221998817 +0800
++++ /home/bruce/kernel_build/kebab_device_analysis/boot-v62-cam-fp-20261211/fix-smb5-pd-suspend/oplus_fastchg/oplus_vooc_rk826.c	2026-12-14 01:38:29.445879789 +0800
+@@ -777,6 +777,13 @@
+ 
+ 	mutex_lock(&rk->proto_lock);
+ 
++	if (g_oplus_chg.otg_active) {
++		if (g_oplus_chg.sv_active || rk->switch_mode == OPLUS_SWITCH_VOOC_MODE)
++			rk826_exit_fastchg_locked(rk, "otg_active", false, false);
++		mutex_unlock(&rk->proto_lock);
++		return;
++	}
++
+ 	/* If unplugged, return D+/D- to NORMAL_CHARGER_MODE; debounce 3s before clearing sv_to_normal */
+ 	if (!t->usb_present) {
+ 		if (g_oplus_chg.sv_active || rk->switch_mode == OPLUS_SWITCH_VOOC_MODE)

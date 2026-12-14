@@ -1,0 +1,170 @@
+--- /home/bruce/kernel_build/kebab_device_analysis/boot-v55-charging-20261211/src/include/oplus_smb5_otg.h	1970-01-01 08:00:00.000000000 +0800
++++ /home/bruce/kernel_build/kebab_device_analysis/boot-v62-cam-fp-20261211/fix-smb5-pd-suspend/include/oplus_smb5_otg.h	1970-01-01 08:00:00.000000000 +0800
+@@ -0,0 +1,14 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef _OPLUS_SMB5_OTG_H_
++#define _OPLUS_SMB5_OTG_H_
++
++struct smb5_ext_otg_ops {
++	int (*enable)(void);
++	int (*disable)(void);
++	int (*is_enabled)(void);
++};
++
++void smb5_register_ext_otg_ops(const struct smb5_ext_otg_ops *ops);
++void smb5_unregister_ext_otg_ops(const struct smb5_ext_otg_ops *ops);
++
++#endif /* _OPLUS_SMB5_OTG_H_ */
+--- /home/bruce/kernel_build/kebab_device_analysis/boot-v55-charging-20261211/src/oplus_smb5/smb5-lib.c	2026-12-11 14:36:25.182058642 +0800
++++ /home/bruce/kernel_build/kebab_device_analysis/boot-v62-cam-fp-20261211/fix-smb5-pd-suspend/oplus_smb5/smb5-lib.c	2026-12-14 01:38:29.443773288 +0800
+@@ -24,6 +24,7 @@
+ #include "smb5-iio.h"
+ #include "battery-profile-loader.h"
+ #include "oplus_bms_api.h"
++#include "oplus_smb5_otg.h"
+ 
+ #define smblib_err(chg, fmt, ...)		\
+ 	pr_err("%s: %s: " fmt, chg->name,	\
+@@ -2014,13 +2015,65 @@
+  * OTG REGULATOR *
+  *****************/
+ 
++static DEFINE_MUTEX(smb5_ext_otg_lock);
++static const struct smb5_ext_otg_ops *smb5_ext_otg_ops_ptr;
++
++void smb5_register_ext_otg_ops(const struct smb5_ext_otg_ops *ops)
++{
++	mutex_lock(&smb5_ext_otg_lock);
++	smb5_ext_otg_ops_ptr = ops;
++	mutex_unlock(&smb5_ext_otg_lock);
++}
++EXPORT_SYMBOL_GPL(smb5_register_ext_otg_ops);
++
++void smb5_unregister_ext_otg_ops(const struct smb5_ext_otg_ops *ops)
++{
++	mutex_lock(&smb5_ext_otg_lock);
++	if (smb5_ext_otg_ops_ptr == ops)
++		smb5_ext_otg_ops_ptr = NULL;
++	mutex_unlock(&smb5_ext_otg_lock);
++}
++EXPORT_SYMBOL_GPL(smb5_unregister_ext_otg_ops);
++
++static bool smb5_has_external_mp2650(void)
++{
++	static int cached = -1;
++
++	if (cached < 0) {
++		struct device_node *np = of_find_compatible_node(NULL, NULL,
++						"oplus,mp2650-charger");
++		cached = np ? 1 : 0;
++		of_node_put(np);
++	}
++	return cached > 0;
++}
++
+ int smblib_vbus_regulator_enable(struct regulator_dev *rdev)
+ {
+ 	struct smb_charger *chg = rdev_get_drvdata(rdev);
++	const struct smb5_ext_otg_ops *ops;
+ 	int rc;
+ 
+ 	smblib_dbg(chg, PR_OTG, "enabling OTG\n");
+ 
++	mutex_lock(&smb5_ext_otg_lock);
++	ops = smb5_ext_otg_ops_ptr;
++	mutex_unlock(&smb5_ext_otg_lock);
++
++	if (ops && ops->enable) {
++		rc = ops->enable();
++		if (!rc)
++			chg->otg_en = true;
++		return rc;
++	}
++
++	if (smb5_has_external_mp2650()) {
++		dev_info(chg->dev,
++			 "smb5: 2S MP2650 board - skipping PM8150B DCDC_CMD_OTG_REG enable\n");
++		chg->otg_en = true;
++		return 0;
++	}
++
+ 	rc = smblib_masked_write(chg, DCDC_CMD_OTG_REG, OTG_EN_BIT, OTG_EN_BIT);
+ 	if (rc < 0) {
+ 		smblib_err(chg, "Couldn't enable OTG rc=%d\n", rc);
+@@ -2033,10 +2086,27 @@
+ int smblib_vbus_regulator_disable(struct regulator_dev *rdev)
+ {
+ 	struct smb_charger *chg = rdev_get_drvdata(rdev);
++	const struct smb5_ext_otg_ops *ops;
+ 	int rc;
+ 
+ 	smblib_dbg(chg, PR_OTG, "disabling OTG\n");
+ 
++	mutex_lock(&smb5_ext_otg_lock);
++	ops = smb5_ext_otg_ops_ptr;
++	mutex_unlock(&smb5_ext_otg_lock);
++
++	if (ops && ops->disable) {
++		rc = ops->disable();
++		if (!rc)
++			chg->otg_en = false;
++		return rc;
++	}
++
++	if (smb5_has_external_mp2650()) {
++		chg->otg_en = false;
++		return 0;
++	}
++
+ 	rc = smblib_masked_write(chg, DCDC_CMD_OTG_REG, OTG_EN_BIT, 0);
+ 	if (rc < 0) {
+ 		smblib_err(chg, "Couldn't disable OTG regulator rc=%d\n", rc);
+@@ -2049,9 +2119,20 @@
+ int smblib_vbus_regulator_is_enabled(struct regulator_dev *rdev)
+ {
+ 	struct smb_charger *chg = rdev_get_drvdata(rdev);
++	const struct smb5_ext_otg_ops *ops;
+ 	int rc = 0;
+ 	u8 cmd;
+ 
++	mutex_lock(&smb5_ext_otg_lock);
++	ops = smb5_ext_otg_ops_ptr;
++	mutex_unlock(&smb5_ext_otg_lock);
++
++	if (ops && ops->is_enabled)
++		return ops->is_enabled();
++
++	if (smb5_has_external_mp2650())
++		return chg->otg_en ? 1 : 0;
++
+ 	rc = smblib_read(chg, DCDC_CMD_OTG_REG, &cmd);
+ 	if (rc < 0) {
+ 		smblib_err(chg, "Couldn't read CMD_OTG rc=%d", rc);
+@@ -4863,6 +4944,7 @@
+ 		}
+ 	} else {
+ 		vote(chg->usb_icl_votable, PD_VOTER, false, 0);
++		vote(chg->usb_icl_votable, PD_SUSPEND_SUPPORTED_VOTER, false, 0);
+ 		vote(chg->limited_irq_disable_votable, CHARGER_TYPE_VOTER,
+ 				true, 0);
+ 		vote(chg->hdc_irq_disable_votable, CHARGER_TYPE_VOTER,
+@@ -6445,6 +6527,7 @@
+ 	vote(chg->usb_icl_votable, SW_ICL_MAX_VOTER, true,
+ 			is_flash_active(chg) ? SDP_CURRENT_UA : SDP_100_MA);
+ 	vote(chg->usb_icl_votable, PD_VOTER, false, 0);
++	vote(chg->usb_icl_votable, PD_SUSPEND_SUPPORTED_VOTER, false, 0);
+ 	vote(chg->usb_icl_votable, USB_PSY_VOTER, false, 0);
+ 	vote(chg->usb_icl_votable, DCP_VOTER, false, 0);
+ 	vote(chg->usb_icl_votable, SW_QC3_VOTER, false, 0);
+--- /home/bruce/kernel_build/kebab_device_analysis/boot-v55-charging-20261211/src/oplus_smb5/smb5-iio.c	2026-12-11 14:36:25.182027003 +0800
++++ /home/bruce/kernel_build/kebab_device_analysis/boot-v62-cam-fp-20261211/fix-smb5-pd-suspend/oplus_smb5/smb5-iio.c	2026-12-14 00:22:56.079084556 +0800
+@@ -315,6 +315,9 @@
+ 		break;
+ 	case PSY_IIO_PD_USB_SUSPEND_SUPPORTED:
+ 		chg->system_suspend_supported = val;
++		if (!val)
++			vote(chg->usb_icl_votable, PD_SUSPEND_SUPPORTED_VOTER,
++					false, 0);
+ 		break;
+ 	case PSY_IIO_CTM_CURRENT_MAX:
+ 		rc = vote(chg->usb_icl_votable, CTM_VOTER,
