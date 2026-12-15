@@ -24,3 +24,7 @@ python3 -B sm8250_boot_unified/pack_fx3_dmic.py --base diagnostic --out-dir out/
 **VERIFIED**　检查 137 个 boot 与 47 个 vendor 模块，未发现缺失符号。按统一打包器的符号表算法，active 原有 6 项 CRC 差异，diagnostic 原有 2 项，逐项前后一致，详见同目录 JSON。实机 47 个 vendor 模块与 a557580a 镜像逐个匹配。qca_cld3_wlan/WCNSS_qcom_cfg.ini 实机和镜像 SHA256 均为 e0226e5e61d04845cd1e6249eb85a7ef398ccb8635ca686e2f65be27a818538a，gInterfaceChangeWait=0。
 
 **HYPOTHESIS**　恢复 boot53 的供电链可解决本次上行静音。未刷机、未重启、未进行通话验收。经协调者独立审核后仅测试 active 一次。核对启动、Enforcing、音频服务和模块 Build ID，确认静态 MIC BIAS1 → Digital Mic1 → TX DMIC1，接通后检查 Digital Mic1/TX DMIC1 On、LPI 6–13 及对端听感。挂断后确认路由释放、媒体播放、显示和休眠恢复。异常保留首轮现场并停止，不在线卸载模块。
+
+## 实机刷入结果（2026-12-15 21:32 CST）
+
+**VERIFIED**　协调者按用户批准用 `dd` 刷入 active 镜像至 Find X3 `boot`：`12451` 块写入 `dd_rc=0`，回读 SHA-256 `ae7e05e4...` 与镜像一致；刷前 boot 首 `50,999,296 B` = `84408c6f...`，完整分区备份 `boot-fx3-pre-dmic-partition-backup.img`（`0d3b6f8a...`）。强制重启后 `machine_dlkm` Build ID = `ce55238e...`，音频 HAL/audioserver running，DAPM 静态路由已恢复 `MIC BIAS1 -> Digital Mic1 -> TX DMIC1`（DMIC2 同理），基带 `radio_ready`/`Q_V1_P14`/`NR_SA`/`lock=0` 正常。**P0 暖重启卡死仍复现**：`adb reboot` 的 shutdown gate `exec 869` 成功退出后，日志在 SIGTERM 中途（`9803.748s`）停止，无 umount/reboot，需强制重启；动态通话验收仍待完成。完整记录见 [docs/sm8250-5.15-optimization/evidence/boot-fx3-dmic-20261215/REPORT.md](/home/bruce/kernel_build/docs/sm8250-5.15-optimization/evidence/boot-fx3-dmic-20261215/REPORT.md)。
