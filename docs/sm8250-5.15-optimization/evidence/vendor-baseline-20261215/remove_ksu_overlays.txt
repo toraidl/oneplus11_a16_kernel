@@ -1,0 +1,76 @@
+=== REMOVE KSU overlays on kebab (50a390b0) ===
++ rm -rf /data/adb/modules/sm8250_515_stage1 /data/adb/modules/sm8250_515_stage5a /data/adb/modules/sm8250_515_stage6_shutdown_cpuidle /data/adb/modules/fx3_mhi_pci_r7
++ rm -rf /metadata/vold/ksu/preinit/sm8250_515_stage1 /metadata/vold/ksu/preinit/sm8250_515_stage5a /metadata/vold/ksu/preinit/sm8250_515_stage6_shutdown_cpuidle
+rm: feature_enabler_client.rc: Device or resource busy
+rm: init.qcom.rc: Device or resource busy
+rm: sm8250-modem-bringup.sh: Device or resource busy
+rm: init.class_main.sh: Device or resource busy
+rm: init.sm8250-5.15.rc: Device or resource busy
+rm: init.sm8250-5.15.rc: Device or resource busy
++ '[' -x /data/adb/ksud ']'
++ 2>&1 
++ /data/adb/ksud initrc refresh
+=== REMAINING_STAGE_MODULES
+sm8250_515_stage1=removed
+sm8250_515_stage5a=removed
+sm8250_515_stage6_shutdown_cpuidle=removed
++ set +x
+fx3_mhi_pci_r7=removed
+=== PREINIT_DIR
+total 24
+drwxr-xr-x 5 root root 4096 1970-04-04 02:08 .
+drwxr-xr-x 3 root root 4096 2026-12-15 17:57 ..
+-rw-rw-rw- 1 root root 1239 1970-04-04 02:08 .manifest
+drwxr-xr-x 3 root root 4096 2026-12-15 17:57 sm8250_515_stage1
+drwxr-xr-x 3 root root 4096 2026-12-15 17:57 sm8250_515_stage5a
+drwxr-xr-x 3 root root 4096 2026-12-15 17:57 sm8250_515_stage6_shutdown_cpuidle
+=== PREINIT_MANIFEST
+sm8250_515_stage1	d	0	1797302823.301629583	755	bin
+sm8250_515_stage1	f	1424	1797302823.385629583	755	bin/overlay_rc
+sm8250_515_stage1	f	292	1797302823.353629583	644	preinit.conf
+sm8250_515_stage1	d	0	1797302823.301629583	755	rc
+sm8250_515_stage1	f	713	1797302823.353629583	644	rc/feature_enabler_client.rc
+sm8250_515_stage1	f	42092	1797302823.353629583	644	rc/init.qcom.rc
+sm8250_515_stage5a	d	0	1797321199.671999119	755	bin
+sm8250_515_stage5a	f	1384	1797321199.687999119	755	bin/overlay_bind
+sm8250_515_stage5a	d	0	1797321199.671999119	755	files
+sm8250_515_stage5a	f	7040	1797321199.739999119	755	files/init.class_main.sh
+sm8250_515_stage5a	f	3589	1797321199.731999119	644	files/init.sm8250-5.15.rc
+sm8250_515_stage5a	f	12149	1797321199.747999119	755	files/sm8250-modem-bringup.sh
+sm8250_515_stage5a	f	535	1797321199.679999119	644	preinit.conf
+sm8250_515_stage6_shutdown_cpuidle	d	0	1797325363.543999456	755	bin
+sm8250_515_stage6_shutdown_cpuidle	f	1384	1797325363.559999456	755	bin/overlay_bind
+sm8250_515_stage6_shutdown_cpuidle	d	0	1797325363.543999456	755	files
+sm8250_515_stage6_shutdown_cpuidle	f	4966	1797325363.567999456	644	files/init.sm8250-5.15.rc
+sm8250_515_stage6_shutdown_cpuidle	f	187	1797325363.551999456	644	preinit.conf
+=== PREINIT_STATUS
+preinit: bootcount 0/3
+=== ALL_MODULES
+adb-ndk
+cos17_boot_adbd_5555
+hybrid_mount
+ksu_antidizzy_fake_motion
+oh_my_keymint
+reqable-magisk
+sm8250_515_panic_capture
+zygisk_vector
+zygisksu
+=== REMOVE KSU overlays on fx3 (7f95dee9) ===
++ rm -rf /data/adb/modules/sm8250_515_stage1 /data/adb/modules/sm8250_515_stage5a /data/adb/modules/sm8250_515_stage6_shutdown_cpuidle /data/adb/modules/fx3_mhi_pci_r7
++ rm -rf /metadata/vold/ksu/preinit/sm8250_515_stage1 /metadata/vold/ksu/preinit/sm8250_515_stage5a /metadata/vold/ksu/preinit/sm8250_515_stage6_shutdown_cpuidle
++ '[' -x /data/adb/ksud ']'
++ 2>&1 
++ /data/adb/ksud initrc refresh
++ set +x
+=== REMAINING_STAGE_MODULES
+sm8250_515_stage1=removed
+sm8250_515_stage5a=removed
+sm8250_515_stage6_shutdown_cpuidle=removed
+fx3_mhi_pci_r7=removed
+=== PREINIT_DIR
+=== PREINIT_MANIFEST
+=== PREINIT_STATUS
+preinit: bootcount 0/3
+=== ALL_MODULES
+cos17_boot_adbd_5555
+hybrid_mount
