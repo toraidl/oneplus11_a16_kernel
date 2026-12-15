@@ -15344,3 +15344,9 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 ## 2026-12-12 · SM8250 双机迁移暂停留档
 
 - **VERIFIED** 按用户要求停止实施。集成线停在 `e0e25f48f`，09 和 09a 两处工作区六个在途文本均原地保留并做本机校验备份。10 的 `6448e3488` 尚待集成。保留所有已完成 MD 和[后续完整计划](../docs/sm8250-migration/CONTINUE.md)。未执行本阶段最终全编、上机或发布。
+
+## 2026-12-15 · SM8250 双机 `unified-ksulkm-mhir7` 在线验收与整夜 `s2idle` 实测归档
+
+- **VERIFIED** 基于 `7cef09999` 双机通过 ADB Wi-Fi 完成 `boot`/`boot_a` 全分区备份、刷入 `out/sm8250-boot-unified-20261214/boot-{fx3,kebab}-5.15-unified-ksulkm-mhir7-20261214.img`（Find X3 `84408c6f...`，8T `22662d3a...`）与清缓存回读 100% SHA-256 校验。从 Recovery 启动后全项只读验收 PASS（`Enforcing`、LKM KSU `v3.3.2 / 32767`、`psci_idle`、MHI r7 `fx3_mhi_pci`、`remoteproc0..3=running`、`32` MHI、`Q_V1_P14`、`rmnet_mhi0` 零丢包、0 严重 `dmesg` 错误），并只读关闭指纹 `mFingerprintEnabled=false`（0 录入/开关关闭）与 `fault=20`（历史上限）假阳性。
+- **VERIFIED** 整夜深度休眠实测通过：8T（`8h 01m`，无卡）深睡 `7h 41m`（`95.8%`）、`288` 次 `s2idle`、MHI r7 `M0:299/M3:298`、掉电 `2.0%/h`（`58%→42%`，`20.2°C`，较此前 `~4.4%/h` 降幅 >50%）；Find X3（`9h 26m`，电信 5G `NR_SA` 实体卡）深睡 `8h 21m`（`88.6%`）、`1,017` 次 `s2idle`、MHI r7 `M0:1,169/M3:1,168`、`01:03→07:03` 静止掉电 `3.0%/h`（`47.8 mA` / `1,604 mAh`、`17.2–19.1°C`），晨间 5G 通勤收发 `5,020 pkt / 918 KB` 零丢包。
+- **REPRODUCED** 12-14 `23:07` 双机在 `unified-ksulkm-mhir7` 运行态亮屏下发 5.15 `adb reboot` 时于 `<500 ms` 无 panic 硬锁；离线反汇编已排除 `qcom-scm` 与 `pinctrl-msm` 参数，高度指向 PSCI `cpuidle` DTB（`cluster-e3 0x4100c244`）关机竞态，留作 P0 专项修复。完整报告与原始文本证据见 [sm8250_boot_unified/verify-20261215/REPORT.md](../sm8250_boot_unified/verify-20261215/REPORT.md)。

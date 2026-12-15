@@ -1,0 +1,204 @@
+================ [fx3] READ-ONLY FULL VERIFICATION ================
+DATE=2026-12-14 23:36:31 CST
+MODEL=PEDM00 DEVICE=OP4E5D SLOT=
+UNAME=Linux localhost 5.15.197-o-g5f6c469e916c-dirty #18 SMP PREEMPT Sat Dec 5 11:53:06 CST 2026 aarch64 Toybox
+UPTIME=100.68 299.07
+BOOT_COMPLETED=1
+SELINUX=Enforcing
+BOOTREASON=reboot,shell SYS_BOOT_REASON=reboot,shell
+--- [1] BOOT PARTITION READBACK & BACKUPS ---
+PART=/dev/block/by-name/boot BLOCKS=12451
+READBACK_SHA256=84408c6faa0e61ef641166ed540a4c6426009f5e02d8333d6654346a9ee344ac
+EXPECTED_SHA256=84408c6faa0e61ef641166ed540a4c6426009f5e02d8333d6654346a9ee344ac
+PARTITION_SHA256_MATCH=PASS
+-rw-rw---- 1 u0_a330 media_rw 96M 2026-12-14 23:07 /sdcard/boot_backup_20261214_2306.img
+-rw-rw---- 1 u0_a330 media_rw 96M 2026-12-14 22:52 /sdcard/boot_backup_pre_unified_20261214.img
+--- [2] CMDLINE & BOOTCONFIG ---
+CMDLINE_LEN=2078
+CMDLINE=firmware_class.path="/vendor/firmware,/vendor/firmware_mnt/image,/odm/firmware" log_buf_len="4M" audit="0" lpm_levels.sleep_disabled="1" service_locator.enable="1" swiotlb="2048" loop.max_part="7" cgroup.memory="nokmem,nosocket" reboot="panic_warm" kpti="off" buildvariant="user" fx3.mod_strict_abi="1" fx3.ufs_no_pm="1" fx3.odm_manifest_dsds="1" fx3sel.permissive="0" fx3sel.lazy_label="1" printk.devkmsg="on" panic="5" stack_depot_disable=on kasan.stacktrace=off kvm-arm.mode=protected cgroup_disable=pressure rcupdate.rcu_expedited=1 rcu_nocbs=0-7 kasan_multi_shot androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 bootconfig module_blacklist=mhi_pci_generic lk_version=V1.0 androidboot.startupmode=dc_charger androidboot.mode=reboot printk.disable_uart=1 short_c_feature_sw_status=0 phx_rus_conf.main_on=1 phx_rus_conf.recovery_method=2 phx_rus_conf.kernel_time=240 phx_rus_conf.android_time=250 smooth_soc_switch=0 simcardnum.doublesim=1 androidboot.opt_sim_count=2 saupwk.en=1 androidboot.prjname=20061 esim.status=0 androidboot.verifiedbootstate=orange androidboot.keymaster=1  androidboot.bootdevice=1d84000.ufshc androidboot.fstab_suffix=default androidboot.boot_devices=soc/1d84000.ufshc androidboot.serialno=<REDACTED> androidboot.baseband=mdm msm_drm.dsi_display0=qcom,mdss_dsi_oplus20061_samsung_1440_3216_dsc_cmd_dvt_id07: androidboot.panel_err=0 androidboot.dtbo_idx=0 androidboot.dtb_idx=0 androidboot.mode=normal androidboot.recoveryreason=000 androidboot.project_codename=instantnoodle androidboot.hw_version=40 androidboot.rf_version=3 androidboot.prj_version=20061 androidboot.platform_id=356 androidboot.platform_name=SM8250 androidboot.startupmode=dc_charger androidboot.enable_dm_verity=1 androidboot.at_location=factory androidboot.power_cut_test=0 androidboot.secboot=enabled androidboot.battery.absent=false androidboot.rpmb_enable=true androidboot.type=nonrelease androidboot.qe=1 androidboot.prmec=true androidboot.cust=0 oplus.avbkeysha256=2544763afe29a6da3a4a7a41ab88b1fd28a29e38bbd2debea4602b20cd838545
+BOOTCONFIG:
+kernel.firmware_class.path = "/vendor/firmware,/vendor/firmware_mnt/image,/odm/firmware"
+kernel.log_buf_len = "4M"
+kernel.audit = "0"
+kernel.lpm_levels.sleep_disabled = "1"
+kernel.service_locator.enable = "1"
+kernel.swiotlb = "2048"
+kernel.loop.max_part = "7"
+kernel.cgroup.memory = "nokmem,nosocket"
+kernel.reboot = "panic_warm"
+kernel.kpti = "off"
+kernel.buildvariant = "user"
+kernel.fx3.mod_strict_abi = "1"
+kernel.fx3.ufs_no_pm = "1"
+kernel.fx3.odm_manifest_dsds = "1"
+kernel.fx3sel.permissive = "0"
+kernel.fx3sel.lazy_label = "1"
+kernel.printk.devkmsg = "on"
+kernel.panic = "5"
+--- [3] KERNELSU LKM & MODULES ---
+ksud 3.3.2 (uapi: 7)
+LSMOD_LINES=184
+arm_smmu 196608 40 - Live 0x0000000000000000 (OE)
+aw8697 540672 2 - Live 0x0000000000000000 (OE)
+camera 10350592 41 - Live 0x0000000000000000 (OE)
+cnss2 557056 2 sm8250_cnss_s2idle_fix,qca_cld3_wlan, Live 0x0000000000000000 (OE)
+dwc3_msm 118784 0 - Live 0x0000000000000000 (OE)
+fx3_cdsp_boot 16384 0 [permanent], Live 0x0000000000000000 (OE)
+fx3_mhi_net 139264 0 - Live 0x0000000000000000 (OE)
+fx3_mhi_pci 57344 0 - Live 0x0000000000000000 (OE)
+fx3_reboot_mode 16384 0 - Live 0x0000000000000000 (OE)
+fx3_rmnet_ctl 40960 0 - Live 0x0000000000000000 (OE)
+goodix_optical_fp 45056 3 - Live 0x0000000000000000 (OE)
+kernelsu 262144 0 - Live 0x0000000000000000 (OE)
+msm_cvp 372736 0 - Live 0x0000000000000000 (OE)
+msm_drm 3112960 11 goodix_optical_fp, Live 0x0000000000000000 (OE)
+msm_kgsl 1896448 15 - Live 0x0000000000000000 (OE)
+msm_vidc 1974272 0 - Live 0x0000000000000000 (OE)
+oplus_kmsg_wb 24576 0 - Live 0x0000000000000000 (OE)
+oplus_sensor6 57344 0 [permanent], Live 0x0000000000000000 (OE)
+qca_cld3_wlan 10952704 0 - Live 0x0000000000000000 (OE)
+qcom_esoc 110592 6 fx3_mhi_pci, Live 0x0000000000000000 (OE)
+qpnp_smb5_main 245760 0 - Live 0x0000000000000000 (OE)
+qseecom 65536 1057 [permanent], Live 0x0000000000000000 (OE)
+rmnet 45056 0 - Live 0x0000000000000000 (OE)
+sm8250_bt_wakeup_fix 16384 0 - Live 0x0000000000000000 (OE)
+sm8250_cnss_s2idle_fix 16384 0 - Live 0x0000000000000000 (OE)
+smp2p_sleepstate 16384 0 [permanent], Live 0x0000000000000000 (OE)
+synx_driver 90112 2 msm_cvp,camera, Live 0x0000000000000000 (OE)
+usbpd 110592 1 qpnp_pdphy, Live 0x0000000000000000 (OE)
+KSU_MODULES:
+cos17_boot_adbd_5555
+fx3_mhi_pci_r7
+hybrid_mount
+--- [4] CPUIDLE & POWER ---
+CPUIDLE_DRIVER=psci_idle
+CPUIDLE_GOV=menu
+  cpu0/state0: name=WFI usage=33443 time=10064987 disabled=0
+  cpu0/state1: name=silver-c4 usage=8139 time=22651534 disabled=0
+  cpu4/state0: name=WFI usage=16892 time=10235157 disabled=0
+  cpu4/state1: name=gold-c4 usage=2957 time=16543852 disabled=0
+WAKE_LOCK=
+BATTERY: cap=50% status=Charging volt=4033000 curr=248 temp=319 usb_online=1
+--- [5] REMOTEPROC / BASEBAND / MHI / SIM / DATA ---
+  remoteproc0: name=17300000.qcom,lpass state=running
+  remoteproc1: name=5c00000.qcom,ssc state=running
+  remoteproc2: name=8300000.qcom,turing state=running
+  remoteproc3: name=esoc0 state=running
+MHI_DEV_COUNT=32
+mhi0_IPCR mhi1_IPCR mhi1_IP_HW0 mhi1_IP_HW0_RSC mhi1_RMNET_CTL 
+MHI1_STATES:
+PM state: M0 Device: Active MHI state: M0 EE: MISSION MODE wake: true
+M0: 1 M2: 0 M3: 0 device wake: 1 pending packets: 0
+BASEBAND=Q_V1_P14,Q_V1_P14
+SIM_STATE=LOADED,ABSENT
+PRE_INIT_LOCK=0
+MODEM_STAGE=amss_ready
+RMNET_MHI0:
+rmnet_mhi0       UNKNOWN        <POINTOPOINT,UP,LOWER_UP> 
+qdisc pfifo_fast 0: root refcnt 2 bands 3 priomap  1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1
+ Sent 7608 bytes 91 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0 
+FX3_RMNET_CTL_STATS:
+rx_pkts=0
+rx_invalid=0
+rx_err=0
+rx_dfc_ind=0
+rx_dfc_ind_short=0
+rx_end_marker=0
+rx_end_marker_short=0
+rx_dfc_config_ack=0
+rx_dfc_config_req=0
+rx_dfc_query_ack=0
+rx_dfc_query_req=0
+rx_powersave_req=0
+rx_ll_req=0
+rx_unknown_req=0
+rx_other=0
+tx_pkts=0
+tx_ack=0
+tx_unsupported=0
+tx_invalid=0
+tx_err=0
+tx_inband_ack=0
+tx_inband_invalid=0
+tx_inband_err=0
+tx_ctl_fallback=0
+rx_ind_txinfo=0
+rx_ind_tx_down=0
+rx_ind_grant_bytes=0
+rx_ind_zero_grant=0
+rx_ind_all_bearer=0
+rx_ind_tcp_bidir=0
+fc_stop_cnt=0
+fc_wake_cnt=0
+fc_pause_timeout=0
+fc_miss_dev=0
+fc_tx_during_pause=0
+fc_pause_max_ms=0
+fc_last_ntxq=0
+fc_last_real_ntxq=0
+fc_paused_now=0
+in_reset=0
+QRTR_MODEM_SVCS:
+        3       1        0    3    58 Network Access Service
+       11       1        0    3    61 User Identity Module service
+        1       1        0    3    63 Wireless Data Service
+        2       1        0    3    73 Device Management Service
+--- [6] WIFI / BT / NFC ---
+wlan0            UP             192.168.144.247/24 fe80::2428:3ff:fe09:8bc8/64 
+      optional_codecs_enabled: true
+      optional_codecs_enabled: true
+GmapServer is enabled: 0
+connection_manager state:
+no /dev/nq-nci
+--- [7] DISPLAY / GPU / VIDC / AUDIO / HAPTICS / TOUCH / USB ---
+  mLightSensor={Sensor name="tcs3408 Ambient Light Sensor Non-wakeup", vendor="oplus", version=1, type=5, maxRange=65535.0, resolution=1.0, power=0.08, minDelay=0}
+  mLightSensor={Sensor name="tcs3408 Ambient Light Sensor Non-wakeup", vendor="oplus", version=1, type=5, maxRange=65535.0, resolution=1.0, power=0.08, minDelay=0}
+crw-rw-rw- 1 system system 504,   0 1970-01-01 23:35 /dev/kgsl-3d0
+crw-rw---- 1 system camera  81,   0 1970-01-01 23:35 /dev/video32
+crw-rw---- 1 system camera  81,   1 1970-01-01 23:35 /dev/video33
+GPU_MODEL=Adreno650v3
+SND_DEV_COUNT=61
+ 0 [konamtpsndcard ]: kona-mtp-snd-ca - kona-mtp-snd-card
+                      kona-mtp-snd-card
+I2C_HAPTIC_CLK_HEX=801a0600
+-rw-rw-r-- 1 system system    0 2026-12-14 23:36 /proc/vibrator/touch_style
+-rw-r--r-- 1 system system 4096 2026-12-14 23:35 /sys/class/leds/vibrator/activate
+INPUT_DEVS:
+gpio-keys,touchpanel,touchpanel_kpd,qpnp_pon,
+USB_DWC3_RPM=unsupported
+--- [8] FINGERPRINT / CAMERA / SENSORS ---
+crw-rw---- 1 system camera 490,   0 2026-12-14 23:35 /dev/cvp
+crw------- 1 system system 498,   0 1970-01-01 23:35 /dev/goodix_fp
+crw-rw---- 1 root   camera 491,   0 2026-12-14 23:35 /dev/synx_device
+-rw-rw-rw- 1 root   root          0 2026-12-14 23:36 /proc/qcom_flash
+Dumping for sensorId: 0, provider: FingerprintProvider
+HAL deaths since last reboot: 0
+mSensorType = 3
+mFingerprintEnabled = false
+CAM_VIDEOS=4
+Total 37 h/w sensors, 37 running 0 disabled clients:
+0x00000033) active-count = 1; sampling_period(ms) = {200.0}, selected = 200.00 ms; batching_period(ms) = {0.0}, selected = 0.00 ms
+0x00000052) active-count = 3; sampling_period(ms) = {20.0, 200.0, 200.0}, selected = 20.00 ms; batching_period(ms) = {0.0, 0.0, 0.0}, selected = 0.00 ms
+0x000000ac) active-count = 1; sampling_period(ms) = {1.0}, selected = 1.00 ms; batching_period(ms) = {0.0}, selected = 0.00 ms
+0x000000bf) active-count = 2; sampling_period(ms) = {200.0, 200.0}, selected = 200.00 ms; batching_period(ms) = {0.0, 0.0}, selected = 0.00 ms
+0x00000110) active-count = 1; sampling_period(ms) = {66.7}, selected = 66.67 ms; batching_period(ms) = {0.0}, selected = 0.00 ms
+0x0000053e) active-count = 2; sampling_period(ms) = {200.0, 20.0}, selected = 20.00 ms; batching_period(ms) = {0.0, 0.0}, selected = 0.00 ms
+0x00000552) active-count = 4; sampling_period(ms) = {200.0, 200.0, 200.0, 200.0}, selected = 200.00 ms; batching_period(ms) = {0.0, 0.0, 0.0, 0.0}, selected = 0.00 ms
+0x0000055c) active-count = 8; sampling_period(ms) = {200.0, 200.0, 200.0, 200.0, 200.0, 200.0, 200.0, 200.0}, selected = 200.00 ms; batching_period(ms) = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0}, selected = 0.00 ms
+0x0000060f) active-count = 1; sampling_period(ms) = {200.0}, selected = 200.00 ms; batching_period(ms) = {0.0}, selected = 0.00 ms
+--- [9] DMESG HEALTH & KEY MARKERS ---
+[   78.422443] KernelSU: handle umount for uid: 10384, pid: 11904
+[   79.198317] KernelSU: handle umount for uid: 10129, pid: 12111
+[   79.806342] KernelSU: packages.list detected: 128
+[   79.819155] KernelSU: manager uid unchanged, skip search!
+[   79.947938] KernelSU: handle umount for uid: 10354, pid: 12188
+[   98.964750] KernelSU: handle umount for uid: 10126, pid: 12621
+[  100.642550] KernelSU: newfstatat su->ksud!
+[  100.642575] KernelSU: faccessat su->ksud!
+[  100.643005] KernelSU: sys_execve su found
+[  100.643021] KernelSU: Already root, don't escape!
+[  100.644739] KernelSU: ksu fd installed: 3 for pid 12733
+[  100.657544] KernelSU: ksu fd released
+[  100.817282] KernelSU: handle umount for uid: 10126, pid: 12758
+DMESG_CRITICAL_ERRORS:

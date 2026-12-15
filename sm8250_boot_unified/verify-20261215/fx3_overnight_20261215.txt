@@ -1,0 +1,99 @@
+=== BASIC ===
+2026-12-15 09:01:24 CST
+MODEL=PEDM00 DEVICE=OP4E5D
+UPTIME=33993.88 28090.29
+WAKEFULNESS=  mWakefulness=Awake
+=== SUSPEND STATS ===
+  fail=531 
+  failed_freeze=375 
+  failed_prepare=0 
+  failed_resume=0 
+  failed_resume_early=0 
+  failed_resume_noirq=0 
+  failed_suspend=155 
+  failed_suspend_late=1 
+  failed_suspend_noirq=0 
+  last_failed_dev=alarmtimer.0.auto 
+  last_failed_errno=-16 
+  last_failed_step=freeze 
+  success=1017 
+WAKE_LOCK=
+=== BATTERY & CHARGING ===
+  bat_capacity=53
+  bat_status=Discharging
+  bat_voltage_now=3831000
+  bat_current_now=-319
+  bat_charge_counter=843000
+  bat_temp=261
+  bat_health=Good
+  usb_online=0
+=== CPUIDLE & PM_GENPD ===
+CPUIDLE_DRIVER=psci_idle
+  cpu0: WFI(u=366303,t=162.8s) | silver-c4(u=542759,t=3193.1s)
+  cpu1: WFI(u=107699,t=83.3s) | silver-c4(u=145044,t=3387.1s)
+  cpu2: WFI(u=114943,t=93.6s) | silver-c4(u=145608,t=3373.7s)
+  cpu3: WFI(u=146894,t=141.3s) | silver-c4(u=197905,t=3320.6s)
+  cpu4: WFI(u=365638,t=382.4s) | gold-c4(u=244479,t=2924.2s)
+  cpu5: WFI(u=278318,t=259.1s) | gold-c4(u=184683,t=3088.2s)
+  cpu6: WFI(u=476475,t=444.0s) | gold-c4(u=272771,t=2750.9s)
+  cpu7: WFI(u=20281,t=16.6s) | gold-c4(u=10700,t=3491.2s)
+cluster-pd                      on                                                 0
+                                                cpu-pd0, cpu-pd1, cpu-pd2, cpu-pd3, cpu-pd4, cpu-pd5, cpu-pd6, cpu-pd7
+cpu-pd7                         off-0                                              0
+cpu-pd6                         on                                                 0
+cpu-pd5                         off-0                                              0
+cpu-pd4                         on                                                 0
+cpu-pd3                         off-0                                              0
+cpu-pd2                         off-0                                              0
+cpu-pd1                         off-0                                              0
+cpu-pd0                         off-0                                              0
+=== MHI1 & BASEBAND & PCIE & WIFI ===
+PM state: M0 Device: Active MHI state: M0 EE: MISSION MODE wake: true
+M0: 1169 M2: 0 M3: 1168 device wake: 1 pending packets: 0
+RPROC3=running MHI_CNT=32
+BASEBAND=Q_V1_P14,Q_V1_P14 SIM=LOADED,ABSENT
+PCIE0_LINK=D0 PCIE2_LINK=D0
+DWC3_RPM=suspended
+wlan0            UP             192.168.2.169/24 fe80::f032:5aff:fee8:58cc/64 
+rmnet_mhi0       UNKNOWN        <POINTOPOINT,UP,LOWER_UP> 
+qdisc pfifo_fast 0: root refcnt 2 bands 3 priomap  1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1
+ Sent 918344 bytes 5020 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0 
+=== TOP WAKEUP SOURCES (by active_time) ===
+qcom_rx_wakelock                 active=3389 event=23005 wakeup=14 total_ms=265531 max_ms=1535
+8-004b                           active=49469 event=49469 wakeup=375 total_ms=259008 max_ms=31
+998000.qcom,qup_uart             active=150 event=150 wakeup=1 total_ms=192802 max_ms=4813
+hal_bluetooth_lock               active=150 event=150 wakeup=1 total_ms=187885 max_ms=4776
+[timerfd]                        active=2028 event=2028 wakeup=1014 total_ms=130086 max_ms=345
+alarmtimer.0.auto                active=62 event=62 wakeup=62 total_ms=125083 max_ms=2030
+prox_lock                        active=69 event=69 wakeup=0 total_ms=95677 max_ms=2030
+pedometer_minute_lock            active=565 event=565 wakeup=0 total_ms=84971 max_ms=2028
+[timerfd]                        active=801 event=801 wakeup=198 total_ms=47633 max_ms=1089
+smp2p-sleepstate                 active=183 event=183 wakeup=1 total_ms=37088 max_ms=207
+[timerfd]                        active=621 event=621 wakeup=144 total_ms=24254 max_ms=133
+qcom-battery                     active=15 event=15 wakeup=0 total_ms=20482 max_ms=3075
+lux_aod_lock                     active=8 event=8 wakeup=0 total_ms=16153 max_ms=2030
+[timerfd]                        active=270 event=270 wakeup=68 total_ms=12016 max_ms=117
+kickstart                        active=55 event=55 wakeup=0 total_ms=9349 max_ms=689
+=== BATTERYSTATS SUMMARY ===
+  Estimated battery capacity: 1604 mAh
+  Time on battery: 11h 16m 54s 159ms (88.4%) realtime, 3h 44m 33s 244ms (33.2%) uptime
+  Time on battery screen off: 10h 31m 47s 509ms (93.3%) realtime, 2h 59m 26s 595ms (26.5%) uptime
+  Total run time: 12h 45m 27s 54ms realtime, 4h 23m 41s 929ms uptime
+  Discharge: 974 mAh
+  Screen off discharge: 711 mAh
+  Start clock time: 2026-12-14-18-05-06
+  Screen on: 45m 6s 650ms (6.7%) 24x, Interactive: 44m 42s 238ms (6.6%)
+=== BATTERYSTATS TOP KERNEL WAKELOCKS ===
+  Kernel Wake lock PowerManagerService.WakeLocks: 25m 55s 147ms (1287 times) realtime
+  Kernel Wake lock SuspendControl.TotalSuspendDelay: 11m 19s 849ms (2080 times) realtime
+  Kernel Wake lock SuspendControl.FailedSuspendDelay: 8m 57s 965ms (665 times) realtime
+  Kernel Wake lock NETLINK: 5m 26s 405ms (3734 times) realtime
+  Kernel Wake lock 998000.qcom,qup_uart: 3m 55s 137ms (194 times) realtime
+  Kernel Wake lock hal_bluetooth_lock: 3m 51s 94ms (195 times) realtime
+  Kernel Wake lock qcom_rx_wakelock: 2m 29s 798ms (1355 times) realtime
+  Kernel Wake lock SuspendControl.NormalSuspendDelay: 2m 21s 881ms (1415 times) realtime
+  Kernel Wake lock PowerManagerService.Broadcasts: 49s 215ms (23 times) realtime
+  Kernel Wake lock lux_aod_lock: 39s 927ms (22 times) realtime
+=== DMESG TAIL & SUSPEND / MHI R7 ===
+DMESG_LAST_LINE: [ 3891.308269] binder: release 6748:6768 transaction 1137619 out, still active
