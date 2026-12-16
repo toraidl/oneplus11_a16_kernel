@@ -1,10 +1,13 @@
 # SM8250 5.15 双机移植进度与后续完整计划
 
-**2026-12-12 已按用户要求暂停。** 实现任务已停止。恢复工作前先核对下面的工作区与未提交文件。原始[迁移计划、命名、拆分和发布检查](README.md)、[构建前置分析](BUILD.md)、[四份归档基准与后期对照](snapshot.json) 和各阶段证据全部保留。本文更新实施状态，原文中的“拟议”“从 05 开始”属于当时的历史状态。
+**2026-12-16 已恢复并确立为最高优先级。** 完整回归取证（通话上行 DMIC `boot52` 继承回归、Find X3 户外高亮 `S6E3HC3` `GLOBAL_HBM_CASE_4` 缺失致 11-bit DBV 溢出瞬黑缓亮、KSU `baseband_r8` overlay 漂移）、`~/kernel_sm8250_5.15` 双线分叉核验及 **Phase A–C 原子提交执行队列** 见 **[11-sync-20261216.md](11-sync-20261216.md)**。原始[迁移计划、命名、拆分和发布检查](README.md)、[构建前置分析](BUILD.md)、[四份归档基准与后期对照](snapshot.json) 和各阶段证据全部保留。
 
-> **2026-12-14 跨仓基线同步注记（记录库 `ab9629f74` → `bef65343b`）**：内核仓迁移集成线仍暂停于 `topic/sm8250-build@e0e25f48f`，但记录库 `~/kernel_build` 在 12-12 晚至 12-14 已合入 7 笔提交（`9f976c794`–`bef65343b`），双机已提交基线推进至 `out/sm8250-s2idle-baseline-20261213/`（8T `boot` `a5d1ef97` / `vendor` `a873a324`，Find X3 候选 `boot` `c38a9476` / `vendor` `ce17541e`），已超出 `snapshot.json` 冻结的 `r5` 与 `v61/v3`。另磁盘上存在 12-13 15:11 至 12-14 10:26 产出的未提交实验产物（`*-cpuidle-*`、`*-panel-event-*`、`*-otg-v2-*`、`boot-fx3-5.15-smb5-fix-*`、`vendor-kebab-5.15-fastboot*`、`sm8250_usb_otg_fixes_20261213/`、`sm8250_515_opt/`），均**不视作已提交基线**，严禁混入当前迁移锁。
+> **2026-12-16 双仓状态刷新（记录库 `d218e2fbc` / 内核仓 `main@ab3f4ef11` & `topic/sm8250-chronological@1c4f89fbc`）**：
+> 1. 原先记录的“停在 `08`、09/09a 未提交”已过时：`topic/sm8250-chronological@1c4f89fbc` 在 12-14 已完成 **01–10 全部 13 笔提交** 并通过干净核心全编（`5.15.197-o-g1c4f89fbce50`，`vmlinux.symvers` `88cb4810` 逐字节一致）与双机离线 extract/pack/vendor 回读，但未合入 `main` 上新增的 2 笔提交（`9044ffdc7` `dt_migrate.py` 400kHz/QSEED/`project-id`、`ab3f4ef11` `oplus_kmsg_wb` 分页 CRC 恢复）；且 `main` 工作区另有未提交的 `oplus_kmsg_wb.c` reboot-flush 改动（保留不动）。
+> 2. **唯一新集成主线**：基于 `main@ab3f4ef11` 新建干净 worktree `/home/bruce/kernel_sm8250_5.15-sync`（分支 `topic/sm8250-sync-20261216`），先按 Phase A1 重放 01–10（统一 `Bruce Teng` 署名），再按 Phase A2 原子合入可选 PSCI `cpuidle` DT、`S6E3HC3` `GLOBAL_HBM_CASE_4` DT 注入与统一 boot strip/LKM/8-gate 规则，随后依次推进 Phase B（核心 13 项差异）与 Phase C1–C7（全部外置驱动与基带/Vendor 固化）。
+> 3. **禁止回归红线**：停止在 `kernel_build` 中以历史 `.img` donor 热补丁方式追加新打包器；8T 与 Find X3 硬件差异严格按 DT / 面板 / 板级清单门控（尤其严禁对 8T `AMB655X` 启用 `GLOBAL_HBM_CASE_4`，严禁丢失 Find X3 `machine_dlkm` DMIC 供电重连）。
 
-## VERIFIED · 停在何处
+## 历史暂停点留档（2026-12-12）
 
 记录库在 `~/kernel_build`。内核库主工作区 `~/kernel_sm8250_5.15` 的 `main@7231617de` 保留原有 DT 修改和缓存。实际集成线是 `~/kernel_sm8250_5.15-build` 的 `topic/sm8250-build@e0e25f48f`，工作区干净。没有推送、合并进 main、公开发布、刷机或设备测试。实施模型为原生 `gpt-6-luna`，`max`，无 T3 链接。
 
