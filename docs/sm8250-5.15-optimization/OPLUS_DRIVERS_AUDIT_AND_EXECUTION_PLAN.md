@@ -1,7 +1,7 @@
 # SM8250 Linux 5.15 Oplus 厂商驱动全量审计报告与分阶段集成执行方案
 
 > **文档路径**：`docs/sm8250-5.15-optimization/OPLUS_DRIVERS_AUDIT_AND_EXECUTION_PLAN.md`  
-> **编写日期**：2026-12-15（**2026-12-18 更新**：Phase 1 + Phase 2 已合入 `kernel_sm8250_5.15@a363634d2` 并双机实机刷写验收通过）  
+> **编写日期**：2026-12-15（**2026-12-18 更新**：Phase 1 + 2 + 3 + 4 + 5A 共 23 个默认模块已合入 `kernel_sm8250_5.15@72159871a` 并完成双机实机刷写验收）  
 > **适用范围**：SM8250 (`kona`, 4+3+1) 4.19 → 5.15.197 移植项目双机统一配套  
 > - **OnePlus 8T (`KB2000` / `kebab`)**：USB ADB `50a390b0`，ColorOS `KB2000_17.0.2.301(CN01)`  
 > - **OPPO Find X3 (`PEDM00` / `OP4E5D`)**：USB ADB `7f95dee9`，ColorOS `PEDM00_17.0.2.301(CN01)`  
@@ -10,7 +10,8 @@
 > - `PROJECT_STATE.md`（单协调者全局状态表，子 Agent 严禁直接修改）
 > - `docs/sm8250-5.15-optimization/EXECUTION_PLAN.md`（用户空间 4.19→5.15 路径断层与前期 Tier 1/2 规划）
 > - `docs/sm8250-5.15-optimization/NEXT_STEPS_RUNBOOK.md`（Stage 0–8 服务清理、WALT/PerfHAL、基带 r7/r8 固化手册）
-> - `docs/sm8250-migration/13-dual-sync-p1p2-20261218.md`（2026-12-18 双机 `a363634d2` 打包、刷机与全项验收报告）
+> - `docs/sm8250-migration/13-dual-sync-p1p2-20261218.md`（2026-12-18 双机 `a363634d2` 打包、刷机与 Phase 1/2 验收报告）
+> - `docs/sm8250-migration/14-dual-vendor-p3p4p5a-20261218.md`（2026-12-18 双机 `72159871a` Phase 3 + 4 + 5A `vendor` 打包、刷机与全项验收报告）
 > - `sm8250_nfc_nq_nci/README.md`（SM8250 通用 `nxp-nci.ko` 适配记录）
 > - 本地离线试编审计归档：`/home/bruce/sm8250-oplus-audit-fJqoOSoN/{README.md,matrix.csv,qabi.tsv,reference419.txt,walt-build.txt,qcom.sh,qcom-extra.sh}`
 
@@ -18,17 +19,20 @@
 
 ## 0A. 2026-12-18 执行进度快照（`VERIFIED`，双机实机已刷写）
 
-> **活跃代码基线**：`~/kernel_sm8250_5.15@a363634d2`，共享核心 `5.15.197-o-g8d7cf4db3a07`（KMI/CRC 零改动，`out/core/SHA256SUMS` 不变）。
-> **实机在役镜像**（`out/release-20261218-a363634d2/`，详见 `docs/sm8250-migration/13-dual-sync-p1p2-20261218.md`）：
-> - **OPPO Find X3 (`7f95dee9`)**：`boot-findx3-5.15.197-a363634d2-drv-ksulkm.img` (`7f8beec0...`) + `vendor-findx3-5.15.197-a363634d2-drv-p1p2.img` (`8b9ccad0...`)，同步 QCA6390 DRV/`sync_state` 7/7 + Phase 1/2 全量固化。
-> - **OnePlus 8T (`50a390b0`)**：`boot-kebab-5.15.197-icc-syncstate-fix-sm8250-ksulkm-drv.img` (`6f7de33e...`) + `vendor-kebab-5.15.197-a363634d2-drv-p1p2.img` (`79b06d92...`)。
+> **活跃代码基线**：`~/kernel_sm8250_5.15@72159871a`，共享核心 `5.15.197-o-g8d7cf4db3a07`（KMI/CRC 零改动，`out/core/SHA256SUMS` 不变）。
+> **实机在役镜像**（`out/release-20261218-72159871a/`，详见 `docs/sm8250-migration/14-dual-vendor-p3p4p5a-20261218.md`）：
+> - **OPPO Find X3 (`7f95dee9`)**：`boot-findx3-5.15.197-a363634d2-drv-ksulkm.img` (`7f8beec0...`, 不变) + `vendor-findx3-5.15.197-72159871a-p3p4p5a.img` (`e85ee322...`，`137 + 68 = 205` `.ko`，Phase 1/2/3/4/5A 全量固化)。
+> - **OnePlus 8T (`50a390b0`)**：`boot-kebab-5.15.197-icc-syncstate-fix-sm8250-ksulkm-drv.img` (`6f7de33e...`, 不变) + `vendor-kebab-5.15.197-72159871a-p3p4p5a.img` (`fe819fed...`，`138 + 71 = 209` `.ko`，Phase 1/2/3/4/5A 全量固化)。
 
 | 阶段 | 状态 | 提交（`kernel_sm8250_5.15`） | 双机验收结论 & 范围调整记录 |
 |---|---|---|---|
-| **Phase 1（基础接口止血）** | ✅ **INTEGRATED & VERIFIED** | `944e17af3`, `cf5e1bb16`, `4f49a1620`, `3864860f9`, `5d33365d8`, `a363634d2` | `rq_stats`、`nxp-nci`、`horae_shell_temp`、`oplus_bsp_mm_osvelte`、`oplus_bsp_midas`（修 `rasm_data` 踩内存与 Find X3 双 probe）、`oplus_nfc` 全部在 `post-fs` 自动加载；双机 `horae` ENOENT = 0、`/proc/oplus_nfc/chipset=SN100T`、`/dev/osvelte` & `/dev/midas_dev` & `/dev/binder_stats` 权限与 SELinux 标签正常。**延后项**：`fsa4480-i2c` 延后至音频/USB-PD 专项（5.15 依赖 `ucsi_glink`、4.19 依赖已移除的 `POWER_SUPPLY_PROP_TYPEC_MODE`，且当前 `machine_dlkm` 未启用消费）。 |
-| **Phase 2（观测与负载监控）** | ✅ **INTEGRATED & VERIFIED** | `f97d3c1f7`, `deaca5c8e`, `00c083573`, `6141e9a59`, `5d33365d8`, `a363634d2` | `oplus_procs_load` (`/proc/oplus_power/top_process`)、`oplus_freqqos_monitor` (`/proc/oplus_freqreq_monitor/*`, 3 簇 + `policy_ready=1`)、`oplus_bsp_task_cpustats` (`/proc/task_cpustats`)、`sm8250_sleep_stats` 均双机固化自启并通过验收。**范围调整**：① `oplus_subsys_sleep_monitor` 已修补空指针/泄漏并保留为可选源码（不默认自启），因双机实测 SM8250 4.19 ADSP/CDSP/SLPI 固件不写 SMEM 590/591（`-ENOENT`）；② `oplus_bsp_waker_identify` 延后至 Phase 4（其注册 `android_rvh_try_to_wake_up_success` 与 `game_opt/rt_info.c` 抢占受限 hook 槽位，且并非 `s2idle` 唤醒源工具）。 |
-| **Phase 3（调度基座）** | 🔜 **READY（已完成静态 RVH/数据槽位审计）** | — | 已核验 `kernel/tracepoint.c` 支持 `ANDROID_RVH_NR_PROBES_MAX=2`，现有 `sched_walt` 与 Phase 3/4 共享 RVH 均 ≤ 2/2 无 `-EBUSY` 冲突；`android_oem_data1[0]` 与 `sched_walt` (`vendor_data1`)/`sched_tune` (`oem_data1[2]`) 正交；`qcom/perf/` 已源码化且自带 Oplus 协同宏。下一步直接迁入 `sched_assist` + 修复 `cpu_info_read` 2176B 栈帧的 `sched_info` + `task_load`。 |
-| **Phase 4–8** | ⏳ 待推进 | — | 按原路线图依次推进（注意 Phase 5 `qos_sched` 的 `wake_up_new_task` 需由 `sched_assist` 链式转发以避开第 3 个 RVH 注册者）。 |
+| **Phase 1（基础接口止血）** | ✅ **INTEGRATED & VERIFIED** | `944e17af3`, `cf5e1bb16`, `4f49a1620`, `3864860f9`, `5d33365d8`, `a363634d2` | `rq_stats`、`nxp-nci`、`horae_shell_temp`、`oplus_bsp_mm_osvelte`、`oplus_bsp_midas`（修 `rasm_data` 踩内存与 Find X3 双 probe，息屏 219/193 次 `s2idle` 零异常）、`oplus_nfc` 全部在 `post-fs` 自动加载；双机 `horae` ENOENT = 0、`/proc/oplus_nfc/chipset=SN100T`、`/dev/osvelte` & `/dev/midas_dev` & `/dev/binder_stats` 权限与 SELinux 标签正常。**延后项**：`fsa4480-i2c` 延后至音频/USB-PD 专项（5.15 依赖 `ucsi_glink`、4.19 依赖已移除的 `POWER_SUPPLY_PROP_TYPEC_MODE`，且当前 `machine_dlkm` 未启用消费）。 |
+| **Phase 2（观测与负载监控）** | ✅ **INTEGRATED & VERIFIED** | `f97d3c1f7`, `deaca5c8e`, `00c083573`, `6141e9a59`, `5d33365d8`, `a363634d2` | `oplus_procs_load` (`/proc/oplus_power/top_process`)、`oplus_freqqos_monitor` (`/proc/oplus_freqreq_monitor/*`, 3 簇 + `policy_ready=1`)、`oplus_bsp_task_cpustats` (`/proc/task_cpustats`)、`sm8250_sleep_stats` 均双机固化自启并通过验收。**范围调整**：① `oplus_subsys_sleep_monitor` 已修补空指针/泄漏并保留为可选源码（不默认自启），因双机实测 SM8250 4.19 ADSP/CDSP/SLPI 固件不写 SMEM 590/591（`-ENOENT`）；② `oplus_bsp_waker_identify` 延后（注册 `android_rvh_try_to_wake_up_success` 与 `game_opt/rt_info.c` 共享槽位，且并非 `s2idle` 唤醒源工具）。 |
+| **Phase 3（调度基座）** | ✅ **INTEGRATED & VERIFIED**（含 6 笔审核修复；1 处低危 SLUB WARN 待补） | `7956b27ab`, `5b949f120`, `2664d04d7`, `7a9dbf725`, `c75dfb74d..61b7d02a4` | `oplus_bsp_sched_assist`（去 `kprobe` 规避 CFI Panic、统一 `oplus_sched_flags.mk` 锁定 `oplus_task_struct`、可回滚/永久初始化拆分）、`oplus_schedinfo`（修 `cpu_info_read` 2176B 栈帧与 `osi_preemptirq` 槽位 Bug）、`oplus_bsp_task_load` 双机固化自启。双机 `sched_assist_enabled=1`、29 个 cgroup 完整识别、`PerformanceService` `cpu_loading`/`sched_assist` 报错归零。**实机新抓 1 处供体 Bug**：Find X3 过载时 `osi_hotthread.c` 对带 `ctor` 的 slab 调 `kmem_cache_zalloc` 触发 1 次非致命 `WARN_ON_ONCE`（`mm/slub.c:1998`），下轮去掉 `ctor` 即可根除。 |
+| **Phase 4（帧调度与游戏优化）** | ✅ **INTEGRATED & VERIFIED** | `27b5cb426`, `c9531d6ec`, `841318e2d`, `ca7b6bc74`, `7bba1bf8d` | `oplus_bsp_frame_boost` (V1)、`ua_cpu_ioctl` (V1)、`task_overload` 与 16 节点全量版 `game_opt`（含 5.15 移植 `dstate_dump.c`、`render_thread_info`、`ui_assist_thread`、`key_tasks`）双机固化自启。实测 ColorOS 17 `/proc/oplus_frame_boost/info` 已活跃录入 `ndroid.launcher`/`RenderThread` 与 `surfaceflinger`/`RenderEngine`，`gameopt-service` 活跃持有 `cpu_max_freq`/`cpu_min_freq` FD，0 AVC。 |
+| **Phase 5A（Binder/锁/任务/QoS 调度）** | ✅ **INTEGRATED & VERIFIED** | `24ab80abe`, `eda4ad365`, `53ad3935b`, `e6258041f`, `22380e909`, `72159871a` | `oplus_binder_strategy` (`async_ux_enable=1`, 9 节点)、`oplus_locking_strategy` (mutex/rwsem/futex)、`oplus_bsp_task_sched` (`version=2`, 10 节点)、`oplus_bsp_qos_sched`（经 `sched_assist:qos_wake_up_new_task_callback` 链式转发规避第 3 个 RVH 注册者 `-EBUSY`，首次实机开机自启成功，5 节点读写正常）双机固化验收通过，0 BUG/CFI/AVC。 |
+| **Phase 5B（WALT 完整协同重编）** | 🔜 **NEXT（需同步 `boot` `sched_walt.ko`）** | — | 待在 `qcom/perf/` 打开 `sched_walt.ko` 与 SA/FBG 双向协同宏，解耦循环依赖并评估切换 `walt` governor 及清理 4.19 `post_boot` 写入路径。 |
+| **Phase 6–8** | ⏳ 待推进 | — | Phase 6 内存优化（`kswapd_opt` / `uxmem_opt` / `zram_opt` / `dynamic_readahead`，复用 `oplus_sched_flags.mk`）、Phase 7 网络优化、Phase 8 深度平台专项按路线图推进。 |
 
 ---
 
@@ -348,7 +352,7 @@ make -s -C "$B" M="$PWD/qcom" ARCH=arm64 LLVM=1 LLVM_IAS=1 CC=clang \
   - 所有观测模块加载后零 oops/SMEM 越界，息屏 30 分钟不增加额外唤醒次数。
 - **回滚**：移除 Phase 2 overlay 重启。
 
-#### Phase 3：Oplus 调度基座 `Sched Assist` + `SchedInfo` 落地（P0/P1 核心）
+#### Phase 3：Oplus 调度基座 `Sched Assist` + `SchedInfo` 落地（P0/P1 核心）— ✅ 已完成并双机固化验收（2026-12-18，`72159871a`）
 - **目标模块**：`oplus_bsp_sched_assist.ko` (141 CRC)、`oplus_schedinfo.ko` (149 CRC)、`oplus_bsp_task_load.ko` (36 CRC)。
 - **工程任务**：
   1. **修复 `oplus_schedinfo` 栈帧警告**：将 `cpu_info_read` 的 `2176B` 栈变量改为堆分配，确保编译 0 stack-frame warning；
@@ -360,7 +364,7 @@ make -s -C "$B" M="$PWD/qcom" ARCH=arm64 LLVM=1 LLVM_IAS=1 CC=clang \
   - `/proc/oplus_scheduler/sched_assist/*` 与 `/proc/oplus_healthinfo/cpu_loading` 节点就绪，`PerformanceService: open /proc/oplus_healthinfo/cpu_loading failed` 归零；
   - 连续 20 次滑动/冷启及 30 分钟 `s2idle` 稳定无异常。
 
-#### Phase 4：帧调度加速与游戏优化 (`Frame Boost` + `UA ioctl` + `Game Opt`)（P1）
+#### Phase 4：帧调度加速与游戏优化 (`Frame Boost` + `UA ioctl` + `Game Opt`)（P1）— ✅ 已完成并双机固化验收（2026-12-18，`72159871a`）
 - **目标模块**：`oplus_bsp_frame_boost.ko` (89 CRC)、`ua_cpu_ioctl.ko` (73 CRC)、`task_overload.ko` (40 CRC)、`game_opt.ko` (86 CRC，改造版)。
 - **工程任务**：
   1. 与 Phase 3 同套 `Module.symvers` + 宏开关构建 `oplus_bsp_frame_boost.ko`、`ua_cpu_ioctl.ko`、`task_overload.ko`；
@@ -371,7 +375,7 @@ make -s -C "$B" M="$PWD/qcom" ARCH=arm64 LLVM=1 LLVM_IAS=1 CC=clang \
   - `/proc/oplus_frame_boost/sys_ctrl` 与 13 个 `/proc/game_opt/*` 节点全部可读可写且 `gameopt_hal_service` 零 ENOENT/EINVAL；
   - `dumpsys gfxinfo` 20 次桌面/信息流滑动 Jank % 及典型游戏帧率稳定性不低于并优于基线；`s2idle` 无回归。
 
-#### Phase 5：WALT 完整协同重编 + `QoS` / `Task Sched` / `Binder` / `Locking`（P1 核心收益期）
+#### Phase 5：WALT 完整协同重编 + `QoS` / `Task Sched` / `Binder` / `Locking`（P1 核心收益期）— 🟡 Phase 5A（4 模块）已完成固化验收（2026-12-18，`72159871a`）；Phase 5B（WALT 协同）待推进
 - **目标模块**：Oplus 协同版 `sched_walt.ko` + 全套联合编译的 `oplus_bsp_sched_assist.ko`、`oplus_bsp_frame_boost.ko`、`oplus_bsp_qos_sched.ko`、`oplus_bsp_task_sched.ko`、`oplus_binder_strategy.ko`、`oplus_locking_strategy.ko`（按需评估开启 `FAKE_CAP`/`IOWAIT_PROTECT` 后的 `oplus_bsp_eas_opt.ko`）。
 - **工程任务**：
   1. 在 `msm-kernel/kernel/sched/walt/` 启用 `CONFIG_OPLUS_FEATURE_SCHED_ASSIST=m`、`CONFIG_OPLUS_FEATURE_FRAME_BOOST=m`（核对 `walt_rt.c:118–138`、`cpufreq_walt.c` 等协同路径），解耦或处理 `sched_walt.ko` 与 SA/FBG 间的函数指针注册（避免模块循环依赖）；
