@@ -15367,3 +15367,11 @@ boot53（`ed7275e7…`）上屏幕看起来全黑，但 `screencap` 能拿到完
 ### 2026-12-15 — PEDM00 voice uplink DMIC regression, offline repair
 
 REGRESSION: running unified boot 84408c6f has the boot52 machine Build ID and TX DMIC1 bypasses Digital Mic1. VERIFIED offline: [FX3 DMIC finalizer and evidence](../out/fx3-dmic-20261215/REPORT.md) restore boot53's machine driver only. Active candidate ae7e05e4 pairs with a557580a vendor. The separate a8757259 image retains the experimental cluster-e3-off base. Both images and JSON reports reproduced byte-for-byte. No flash, reboot or live call acceptance. Coordinator review and far-end voice verification pending.
+
+## 2026-12-18 · Find X3 基带不可用根因（IPCR HELLO 竞态）与内核修复
+
+- **VERIFIED** 根因：modem 首个 IPCR HELLO 为广播（modem 主动）时节点 2 注册 RFS(14)/5003、节点 3 发布 44 项服务；若 AP 由 `qrtr_endpoint_register()` 主动发出的 HELLO 先到，modem 回定向 HELLO，节点 2 不起 RFS，节点 3 停在 10 项早期服务，`qcril_pre_init_lock_held=1`。修复前 6 次启动 2 好 4 坏，与首个 HELLO 目的地址 6/6 对应。
+- **REJECTED** IPCR 上行丢包（`tx_ring_full=0`/`tx_drops=0`）、qcom_esoc 内核预启动（`early_boot=N` 时好坏都出现）、单纯 QCRIL 启动顺序。
+- **VERIFIED** 修复 `kernel_sm8250_5.15@94eb503c9`：源码构建 `qrtr_mhi.ko`，扣住 AP HELLO 直到 modem HELLO 到达（5 s 兜底），并含 UL 反压、原厂 DT net-id 3、IPCR 计数与日志；`8fdde038a` 恢复原厂 `init.class_main.sh` 与 QCRIL/IMS 顺序。已推送 `origin/main`。
+- **VERIFIED** fastbootd 刷入 vendor `8e533cd3...`（仅换 `qrtr_mhi.ko`，基于 `6f58895b`，回滚 `668f6891`），6/6 次启动 `Q_V1_P14`、`NR_SA`、`lock=0`、节点 3 44 项、节点 2 含 14/5003，HELLO 在 modem 广播后 0–12 ms 放行，兜底未触发。刷机前 `adb reboot` P0 卡死复现一次（无关）。报告与证据见[12-baseband-hello](../docs/sm8250-migration/12-baseband-hello-20261218.md)。
+- **PENDING** 关 Wi-Fi 实测蜂窝数据面；8T 同步打包验证；调低 `qrtr_mhi` 默认日志量。
